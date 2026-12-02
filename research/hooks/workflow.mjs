@@ -164,7 +164,8 @@ export function parsePart(answer) {
   const sources = listed.map(s => {
     const url = publicUrl(s?.url)
     if (!url) throw Error('Invalid deep source URL')
-    return { url, title: String(s.title || ''), read: (answer.readUrls || []).includes(url) }
+    // the mod never reads a deep source itself: an agent's citation stays unverified
+    return { url, title: String(s.title || ''), read: false }
   })
   if (!sources.length || !/\[\d+\]/.test(text)) throw Error('Deep part has no citations')
   return { text, sources }

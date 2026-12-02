@@ -1252,3 +1252,77 @@ Autor: RelAI (Opus 5.5) + Lukasz
 
 - Pomiar na żywo stopki Effort po poprawce Aneksu B (po `keep` przy poziomie bazowym stopki nie
   ma) — w E5.
+
+### 2026-12-02 — POPRAWKI_MODOW E3: Porządki
+
+Autor: RelAI (Opus 5.5) + Lukasz
+
+**Zrobione:**
+
+- Linia `Instalacja w projekcie: \`claude plugin install relai-<mod>@relai --scope local\`.` (wzór
+  Research) w `browser/`, `input-router/`, `model-router/`, `effort/README.md`.
+- Opis Browsera w `.claude-plugin/marketplace.json` i `browser/.claude-plugin/plugin.json`:
+  „Needs Claude Code 2.1.332 or later (agent.report)”. Opisy `input-router`, `model-router`,
+  `effort` **bez zmiany numeru** („measured on 2.1.325”): to zdanie nadal prawdziwe, a nowego
+  pomiaru tych modów na 2.1.332 w E3 nie było (zasada 2; Effort zmierzono na żywo w E2 tylko pod
+  kątem stopki).
+- **Aneks C** (decyzja Łukasza „Aneks: popraw w E3”): zdanie opisu Effort „the record's from is
+  the level the mod last applied” → „the record's from is the session's base level” w obu plikach
+  (zachowanie po E2).
+- Panel: `routerView` w `core/panel/savings-view.mjs` liczy obok `unpriced` dwie przyczyny osobno —
+  `noPrice` (model przed albo po routerze bez ceny w żadnym cenniku) i `noCache` (rekord bez
+  podziału cache, sprzed Aneksu E.8); rekord z obiema wchodzi do obu. `panel/hooks/pane-savings.tsx`:
+  „Model Router: N zmian modelu subagenta, różnicy nie liczę.” + zdanie dla każdej przyczyny
+  z liczbą rekordów. Kopia rdzenia `sync-panel-core` (zmieniła się tylko `panel/hooks/core`).
+- Research: `readUrls` usunięte z `register.tsx` i `workflow.mjs`; źródło deep ma jawnie
+  `read: false` — tak działało faktycznie, bo `register.tsx` zawsze oddawał `readUrls: []`.
+  W `workflow.test.ts` żaden test nie zniknął: dwa przestały nieść `readUrls`, jeden zmienił nazwę
+  („a deep source stays unverified whatever the agent claims”).
+- **Aneks A:** `runtime-contract.test.mjs` czyta wersję z `plugin.json` i porównuje ją z wpisem
+  `relai-research` w marketplace (plus kształt semver) — porównanie pliku z samym sobą nie
+  sprawdzałoby niczego, a to przeżyje podbicie w E5, bo wydanie zmienia oba pliki.
+
+**Zweryfikowane — jak dokładnie:**
+
+- Stan wyjściowy (binarka aplikacji 2.1.332): `input-router` 82, `effort` 38, `browser` 33,
+  `research` 67, `node --test research` 7 (6/1) — zgodne z promptem.
+- `plugin validate` dziewięciu modów, porównanie z worktree HEAD skryptem Node: uwagi „no line that
+  installs” 4 → 0; pozostałe identyczne, w `panel` te same pięć błędów TypeScriptu
+  `narrow.test.ts` przesuniętych o dwie linie (dodana fikstura). Kontrola pozytywna instrumentu:
+  stan wyjściowy kontra HEAD daje 4 uwagi instalacji i identyczne listy (L-0345).
+- Linii instalacji nie uruchomiono dosłownie: `claude plugin install` nie ma trybu bez zmian, a próba
+  zapisałaby instalację w rejestrze pluginów maszyny. Sprawdzone zamiast tego: składnia
+  `plugin@marketplace` i `--scope local` z `plugin install --help` (2.1.332), a nazwy czterech modów
+  w kopii katalogu `~/.claude/plugins/marketplaces/relai`. Instalacja z marketplace — w E5.
+- `git grep "measured on 2.1.325" -- .claude-plugin browser/.claude-plugin` → 3 trafienia, żadne
+  Browsera; opis w marketplace i `plugin.json` identyczny dla pięciu modów (porównanie w Node);
+  `git grep "level the mod last applied"` → tylko cytat w Aneksie C.
+- Panel: nowe testy czerwone przed kodem (`actual: undefined, expected: 3`; dwa testy zakładki ze
+  starym zdaniem), po kodzie rdzeń 265/0, `plugin test panel` 225/0 (HEAD 224). Test układu
+  `narrow.test.ts` dostał rekord Routera z obiema przyczynami — mierzy najdłuższą linię we wszystkich
+  progach szerokości. Mutacja `noCache++` → `noCache += 0` wywraca test (`actual: 0, expected: 2`),
+  przywrócona. `sync-panel-core --check` zgodne.
+- Research: `git grep readUrls -- research/` → 0; `plugin test research` 67/0;
+  `node --test research/hooks/*.test.mjs` 7/7; mutacja wersji w marketplace (0.1.9) wywraca test
+  kontraktu, przywrócona.
+- Bez spadku na HEAD i po zmianach: `browser` 33, `cache-keeper` 219, `effort` 38, `input-router` 82,
+  `model-router` 104, `mods` 92, `progress` 51, `research` 67; `validate-adapters.js` „spojne”.
+- Katalog roboczy `.claude/relai/work/POPRAWKI_MODOW/E3/`: przed 0 plików, w trakcie 28 (1,3 MB:
+  wyniki `plugin validate` i skrypt porównania), po „tak” Łukasza 0. Spoza katalogu: tymczasowy
+  worktree HEAD-a `relai-e3-head` w scratchpadzie — usunięty (`git worktree remove`, `prune`);
+  `.claude/relai/clean-raport.json` z `clean-work.js raport` — ignorowany przez gita.
+
+**Świadomie odłożone:**
+
+- Numer silnika w opisach `input-router`, `model-router`, `effort` — zmiana tylko z pomiarem na
+  2.1.332 (E5 albo później).
+- Pomiar zakładki „Oszczędności” na żywo — E5 (bramka).
+- Przegląd kodu przez agenta (L-0330) — diff kodu ~20 linii, przegląd własny; pomiar na żywo i tak
+  w E5.
+- Rotacja `docs/LEKCJE.md`, `docs/USTAWIENIA.md` i skrócenie `docs/STATE.md` (303 linie przy
+  progu 300) — do „kończymy na dziś”.
+
+**Do zrobienia przez człowieka:**
+
+- Pomiar na żywo zakładki „Oszczędności” z rekordem Routera bez ceny (dwie przyczyny osobno) —
+  w E5.

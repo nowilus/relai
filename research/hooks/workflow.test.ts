@@ -16,7 +16,7 @@ function io(overrides: any = {}) {
     fetch: async (url: string) => { w.fetched.push(url); return PAGE },
     get: async () => '', firecrawl: async () => '',
     // each part its own page: one URL shared by parts merges into one source (Aneks E.6)
-    spawn: async (request: any) => { w.spawned.push(request); return { text: `Acme [1]\nSOURCES:\n[{"url":"https://example.org/release/${w.spawned.length}"}]`, readUrls: [], usage: { model: 'sonnet', in: 30, out: 10 } } },
+    spawn: async (request: any) => { w.spawned.push(request); return { text: `Acme [1]\nSOURCES:\n[{"url":"https://example.org/release/${w.spawned.length}"}]`, usage: { model: 'sonnet', in: 30, out: 10 } } },
     record: async (r: any) => { w.records.push(r) },
     agentType: 'relai-research:reader',
     ...overrides,
@@ -196,9 +196,9 @@ describe('research workflow: real outcomes', () => {
     expect(result.ok).toBe(false)
     expect(w.spawned.length).toBe(0)
   })
-  test('a deep source is verified only by tool-read evidence, not the agent claim', async () => {
+  test('a deep source stays unverified whatever the agent claims', async () => {
     let n = 0
-    const w = io({ spawn: async () => ({ text: `Fact [1]\nSOURCES:\n[{"url":"https://example.org/release/${++n}","read":true}]`, readUrls: [] }) })
+    const w = io({ spawn: async () => ({ text: `Fact [1]\nSOURCES:\n[{"url":"https://example.org/release/${++n}","read":true}]` }) })
     const result = await deepResearch('Acme', { parts: ['Release', 'Cost'] }, w.deps)
     expect(result.sources.length).toBe(2)
     expect(result.sources[0].read).toBe(false)

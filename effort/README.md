@@ -2,6 +2,8 @@
 
 Mod Claude Code. Wymaga Claude Code z modami (zmierzono na Claude Code 2.1.325).
 
+Instalacja w projekcie: `claude plugin install relai-effort@relai --scope local`.
+
 ## Co robi
 
 Przed turą głównego czatu pomocnik-sędzia proponuje poziom effortu (low, medium albo high). Sędzią jest model poziomu balanced z listy modeli projektu (`.claude/relai/MODELE-claude-code.md`); w pomiarze był to `claude-sonnet-5-5`. W trybie `ask` propozycja pojawia się jako karta i to człowiek decyduje, czy przełączyć. W trybie `auto` mod przełącza sam. Jawny effort etapu RelAI jest chroniony w trybie `auto` i nie zostaje nadpisany.

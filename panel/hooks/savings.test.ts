@@ -118,8 +118,22 @@ describe('the savings tab', () => {
     world(on, { '2026-11-11-sesja-a.jsonl': route + '\n' })
     const ui = await savings($, 'desktop')
     const all = textOf(await ui.drawn())
-    expect(all).toContain('Model Router: 1 zmiana modelu subagenta — 1 bez ceny w cenniku, różnicy nie liczę.')
+    expect(all).toContain('Model Router: 1 zmiana modelu subagenta, różnicy nie liczę. Bez ceny modelu w cenniku: 1 rekord.')
+    expect(all).not.toContain('bez podziału cache')
     expect(all).toContain('Bilans: brak')
+  })
+
+  test('says the two reasons for no price apart, each with its count (POPRAWKI_MODOW E3)', async ($, on) => {
+    const route = (id: string, from: string, cache: boolean) => JSON.stringify({ ts: '2026-11-11T11:00:00.000Z', session: 'sesja-a', tool_use_id: id, mod: 'relai-model-router', part: '0', tool: 'Agent', action: 'route-changed', from, to: 'haiku', measured: true, helper: { model: 'claude-haiku-5-5', in: 400, out: 45 }, subagent: { model: 'claude-haiku-5-5', in: 140000, out: 1000, ...(cache ? { cacheRead: 0, cacheWrite: 0 } : {}) } })
+    // r3: no cache split only; r4: both reasons at once
+    world(on, { '2026-11-11-sesja-a.jsonl': [route('r3', 'opus', false), route('r4', 'claude-nieznany-9-9', false)].join('\n') + '\n' })
+    for (const surface of ['desktop', 'terminal'] as const) {
+      const ui = await savings($, surface)
+      const all = textOf(await ui.drawn())
+      expect(all).toContain('Model Router: 2 zmiany modelu subagenta, różnicy nie liczę. Bez ceny modelu w cenniku: 1 rekord. Bez podziału cache (zapis sprzed jego rozdzielenia): 2 rekordy.')
+      expect(all).not.toContain('bez ceny w cenniku')
+      await ui.unmount()
+    }
   })
 
   test('says an empty ledger in words, never a zero sum', async ($, on) => {

@@ -62,6 +62,8 @@ const FILES: Record<string, string> = {
   [`${HOME}/.claude/relai/oszczednosci/rejestr/2026-10-08-session-1.jsonl`]: [
     JSON.stringify({ ts: '2026-10-08T10:00:00.000Z', session: 'session-1', tool_use_id: 't1', mod: 'relai-browser', action: 'describe', before: 1844, after: 300, measured: true, helper: { model: 'claude-haiku-5-5', in: 2000, out: 350 } }),
     JSON.stringify({ ts: '2026-10-08T10:01:00.000Z', session: 'session-1', tool_use_id: 't2', mod: 'relai-browser', action: 'shrink', before: 600000, after: 300 }),
+    // a router record with both reasons for no price (POPRAWKI_MODOW E3): the longest router line
+    JSON.stringify({ ts: '2026-10-08T10:02:00.000Z', session: 'session-1', tool_use_id: 't3', mod: 'relai-model-router', action: 'route-changed', from: 'claude-nieznany-9-9', to: 'haiku', measured: true, helper: { model: 'claude-haiku-5-5', in: 400, out: 45 }, subagent: { model: 'claude-haiku-5-5', in: 140000, out: 1000 } }),
     '{"zla',
   ].join('\n') + '\n',
 }

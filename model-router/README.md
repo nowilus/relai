@@ -2,6 +2,8 @@
 
 Mod Claude Code. Wymaga Claude Code z modami (zmierzono na Claude Code 2.1.325).
 
+Instalacja w projekcie: `claude plugin install relai-model-router@relai --scope local`.
+
 ## Co robi
 
 Przed startem subagenta pomocnik-sędzia (haiku, do 200 tokenów, najwyżej 8 s) czyta zadanie i wskazuje najtańszy poziom, który je dobrze wykona: fast, balanced albo deep. Poziomy są mapowane na listę modeli projektu RelAI (domyślnie haiku, sonnet, opus). Obniżenie poziomu wymaga pewności 0,6 lub więcej, podwyższenie 0,3. Zadanie, które może zmienić produkcję, przesunąć pieniądze lub usunąć dane, zawsze idzie na poziom deep. Model głównego czatu nie jest zmieniany.

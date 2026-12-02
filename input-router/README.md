@@ -2,6 +2,8 @@
 
 Mod Claude Code. Wymaga Claude Code z modami (zmierzono na Claude Code 2.1.325).
 
+Instalacja w projekcie: `claude plugin install relai-input-router@relai --scope local`.
+
 ## Co robi
 
 Duży odczyt trafia najpierw do modelu pomocniczego (domyślnie `claude-haiku-5-5`), który zwraca notatki z numerami linii. Claude dostaje notatki i ścieżkę do pełnej treści. Dotyczy to plików od 2000 tokenów, PDF-ów dłuższych niż 5 stron, dużego wyjścia poleceń odczytu (`cat`, `head`, `tail`) oraz wyników konektorów MCP od 16 000 znaków. Wynik MCP najpierw traci puste pola i krótkie fragmenty tekstu, a to, co dalej przekracza 8000 znaków, idzie do modelu w częściach.

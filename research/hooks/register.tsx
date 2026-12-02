@@ -145,7 +145,7 @@ function deps($: any, id: string, at: number) {
         while (agent.answer === undefined && (await $.clock.now()) < end && await live()) await $.clock.sleep(250)
         if (agent.answer === undefined || !(await live())) throw Error('Research agent timed out or invalidated')
         completed = true
-        return { text: agent.answer, usage: agent.usage, readUrls: [] }
+        return { text: agent.answer, usage: agent.usage }
       } finally {
         if (!completed) await record({ action: 'research-deep-part-failed', measured: !!agent.usage, ...(agent.usage ? { helper: agent.usage } : {}), detail: 'Agent timed out or invalidated; observed usage only' })
         agents.delete(r.agentId)

@@ -85,21 +85,27 @@ const isRouted = (r) => r.mod === ROUTER && r.action === 'route-changed' && r.su
 /**
  * The router's measured saving (spec, section 5): the same subagent tokens priced on the model
  * before the router and on the model it ran on. The judge is the record's helper and is
- * subtracted there, never here.
+ * subtracted there, never here. A record left unpriced is counted once in `unpriced` and in each
+ * of its reasons apart (POPRAWKI_MODOW E3): `noPrice` — a model before or after the router has no
+ * price in any list; `noCache` — the record has no cache split (before Aneks E.8).
  */
 function routerView(records, lists) {
   const routed = records.filter(isRouted);
-  const models = newest(lists).models;
+  const known = newest(lists);
   let usd = 0;
   let unpriced = 0;
+  let noPrice = 0;
+  let noCache = 0;
   for (const r of routed) {
-    const from = listedModel(r.from, models);
+    const from = listedModel(r.from, known.models);
     const before = from ? priceAt(subagentRecord(r, from), lists) : { usd: null };
     const after = priceAt(subagentRecord(r, String(r.subagent.model || '')), lists);
-    if (before.usd === null || after.usd === null) unpriced++;
-    else usd += before.usd - after.usd;
+    if (before.usd !== null && after.usd !== null) { usd += before.usd - after.usd; continue; }
+    unpriced++;
+    if (!from || modelPrice(from, known) === null || modelPrice(String(r.subagent.model || ''), known) === null) noPrice++;
+    if (cacheOf(r.subagent.cacheRead) === null || cacheOf(r.subagent.cacheWrite) === null) noCache++;
   }
-  return { calls: routed.length, usd, unpriced };
+  return { calls: routed.length, usd, unpriced, noPrice, noCache };
 }
 
 /**

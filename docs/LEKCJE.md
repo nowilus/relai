@@ -158,7 +158,8 @@ w wyzwalacz, przed pracą doczytujesz pełne brzmienie zasady z sekcji „Pełne
      1,00 : 1 na całej linii to najpierw instrument (L-0213); skrypt mutacji wymusza format
      wyniku, który parsuje (`--test-reporter=tap`), a „wszystkie przeżyły” to najpierw instrument
      (L-0270); wzorzec polskiego słowa bierze rdzeń
-     sprzed oboczności (`piętna[sś]`) i ma kontrolę na każdej formie z repo (L-0261).
+     sprzed oboczności (`piętna[sś]`) i ma kontrolę na każdej formie z repo (L-0261); porównanie
+     dwóch wyników drukuje liczności obu stron, „0/0” przy niepustym wejściu to instrument (L-0345).
    - **Parsowanie:** separator niepoprzedzony znakiem ucieczki i liczba pól po podmianie; zbiór
      znaków zachowywanych wypisany raz; filtr „to nie przypadek” ma wyjątek dla linii o rzeczy
      sprawdzanej; każdy przypadek graniczny ma własną kontrolę; nazwy narzędzi w cudzym
@@ -210,7 +211,8 @@ w wyzwalacz, przed pracą doczytujesz pełne brzmienie zasady z sekcji „Pełne
    L-0110, L-0111, L-0113, L-0124, L-0125, L-0127, L-0130, L-0131, L-0135, L-0141, L-0143, L-0151,
    L-0160, L-0164, L-0169, L-0170, L-0173, L-0181, L-0211, L-0213, L-0215, L-0238, L-0239, L-0240,
    L-0242, L-0243, L-0246, L-0247, L-0248, L-0249, L-0257, L-0258, L-0259, L-0261, L-0262, L-0265,
-   L-0267, L-0268, L-0270, L-0283, L-0290, L-0298, L-0299, L-0302, L-0309, L-0311, L-0312, L-0329)
+   L-0267, L-0268, L-0270, L-0283, L-0290, L-0298, L-0299, L-0302, L-0309, L-0311, L-0312, L-0329,
+   L-0345)
 6. **Próg jest liczbą, którą ktoś liczy:** kalibrujesz na realnych plikach, zapisujesz w jednostce
    mechanizmu z komendą sprawdzającą, z **jednym** wyzwalaczem. Porównujesz do wielkości, którą
    mechanizm kontroluje (część usuwalna); zatkanie sygnalizuje **różnica możliwego i wykonanego**,
@@ -857,6 +859,17 @@ w wyzwalacz, przed pracą doczytujesz pełne brzmienie zasady z sekcji „Pełne
   sprawdzenia „czy jest Python” zawisło na 120 s i poszło w tło; zamknięte `TaskStop`.
 - **Zasada:** na tej maszynie edycję dokumentu robisz narzędziem Edit/Write, a skrypt pomocniczy
   piszesz w Node; `python3`/`python` z Bash nie wołasz bez sprawdzenia `command -v` z limitem.
+
+### L-0345 — Porównanie `plugin validate` z backslashem w `sed` dało „0/0 IDENTYCZNE” dla wszystkich modów · 2026-12-02 · AKTYWNA
+
+- **Trigger:** POPRAWKI_MODOW E3: normalizacja ścieżek w funkcji powłoki `sed -e 's#\\#/#g'`
+  padła („unterminated `s' command”), a pętla i tak wypisała dla dziewięciu modów „uwag=0/0
+  IDENTYCZNE” — porównanie pustych zbiorów. Ten sam etap zaczynał polecenia Bash od
+  `cd <repo> &&`, choć `CLAUDE.md` tego zakazuje (L-0298) — `bash-guard` nie zatrzymał.
+- **Zasada:** porównanie dwóch wyników drukuje liczności obu stron i ma kontrolę pozytywną
+  w tym samym przebiegu (stan, który **musi** dać różnicę); „0/0” przy niepustym wejściu to defekt
+  instrumentu. Normalizację z backslashem piszesz od razu w skrypcie Node narzędziem Write
+  (`split('\\').join('/')`), nie w powłoce. Polecenia Bash bez `cd` także wtedy, gdy guard milczy.
 
 ## Lekcje zwinięte
 

@@ -11,8 +11,8 @@ w E5.
 |---|---|---|---|---|
 | E1 | Browser bez hand-backu | ZREALIZOWANY 2026-12-02 | [PROMPT_ETAP_1.md](PROMPT_ETAP_1.md) | [POMIAR_E1](POMIAR_E1.md): 0 hand-back, rekord raz |
 | E2 | Input Router i Effort | ZREALIZOWANY 2026-12-02 | [PROMPT_ETAP_2.md](PROMPT_ETAP_2.md) | [POMIAR_E2](POMIAR_E2.md): stopka zmierzona, + Aneks B |
-| E3 | Porządki | GOTOWY DO STARTU | [PROMPT_ETAP_3.md](PROMPT_ETAP_3.md) | + Aneks A: test kontraktu Research |
-| E4 | Skrót raportu wydania | OCZEKUJE | — | zamyka P-077 |
+| E3 | Porządki | ZREALIZOWANY 2026-12-02 | [PROMPT_ETAP_3.md](PROMPT_ETAP_3.md) | + Aneks A (test kontraktu), + Aneks C (opis Effort) |
+| E4 | Skrót raportu wydania | GOTOWY DO STARTU | [PROMPT_ETAP_4.md](PROMPT_ETAP_4.md) | zamyka P-077 |
 | E5 | Pomiar i wydanie | OCZEKUJE | — | jeden pomiar na żywo, `/relai-release` |
 
 ## Bramki manualne
@@ -28,6 +28,8 @@ w E5.
   `keep` → Aneks B.
 - E5 — pomiar na żywo stopki po poprawce Aneksu B (po `keep` przy poziomie bazowym stopki nie ma)
   — OTWARTA.
+- E5 — pomiar na żywo zakładki „Oszczędności” z rekordem Routera bez ceny (przyczyny „bez ceny
+  modelu” i „bez podziału cache” osobno, każda z liczbą) — OTWARTA.
 - E5 — numery wersji przy wydaniu (H2) i każdy krok zewnętrzny `/relai-release` — OTWARTA.
 
 ## Dziennik wdrożenia
@@ -44,3 +46,8 @@ w E5.
 - 2026-12-02 — E2 zrealizowany: „gotowe”/„zrobione”/„done”/„ready” w `isBareYes`, `from` bazowe
   w rekordzie Effort, Aneks B (stopka tylko przy realnym nadpisaniu) po pomiarze na żywo; testy
   82/0 i 38/0; `PROMPT_ETAP_3.md`.
+- 2026-12-02 — E3 rozpoczęty (Opus 5.5, zgoda Łukasza na karcie startu w czacie).
+- 2026-12-02 — E3 zrealizowany: linia instalacji w 4 README, Browser „2.1.332” w opisach, Aneks C
+  (zdanie o `from` w opisie Effort), panel rozdziela „bez ceny modelu” i „bez podziału cache”,
+  `readUrls` usunięte, test kontraktu Research czyta wersję; testy panelu 225/0, rdzenia 265/0,
+  Research 67/0 i 7/7; `PROMPT_ETAP_4.md`.

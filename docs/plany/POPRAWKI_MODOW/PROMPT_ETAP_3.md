@@ -114,26 +114,26 @@ rozróżnienia przyczyn braku ceny w panelu; Research bez `readUrls`; zielonego 
 Każdy punkt Weryfikacji, który przeszedł, odhaczasz w `PROMPT_ETAP_3.md` (`- [ ]` → `- [x]`)
 zaraz po jego sprawdzeniu, nie na końcu etapu; punkt, który nie przeszedł, zostaje pusty.
 
-- [ ] Model sesji to Opus 5.5; commit E2 jest w `git log`, a `git status --short` przed pracą
+- [x] Model sesji to Opus 5.5; commit E2 jest w `git log`, a `git status --short` przed pracą
       pokazuje tylko `.claude/launch.json` (inaczej — zatrzymaj się, R5).
-- [ ] Liczby wyjściowe testów jak w „Stanie wyjściowym” (inna liczba → zatrzymaj się i zapytaj).
-- [ ] `plugin validate` każdego z dziewięciu modów: zero uwag „no line that installs”; poza nią
+- [x] Liczby wyjściowe testów jak w „Stanie wyjściowym” (inna liczba → zatrzymaj się i zapytaj).
+- [x] `plugin validate` każdego z dziewięciu modów: zero uwag „no line that installs”; poza nią
       ostrzeżenia identyczne z HEAD (porównanie list w worktree).
-- [ ] `git grep "measured on 2.1.325" -- .claude-plugin browser/.claude-plugin` → 0 dla Browsera;
+- [x] `git grep "measured on 2.1.325" -- .claude-plugin browser/.claude-plugin` → 0 dla Browsera;
       opis Browsera w marketplace i `plugin.json` zawiera „2.1.332”; opisy pozostałych trzech mają
       numer z pomiaru albo bez zmian z adnotacją w dzienniku.
-- [ ] Panel: nowe testy czerwone przed kodem, zielone po; rekord z obiema przyczynami pokazuje obie
+- [x] Panel: nowe testy czerwone przed kodem, zielone po; rekord z obiema przyczynami pokazuje obie
       liczby; `sync-panel-core --check` zgodne; `plugin test` każdego drzewa z kopią rdzenia bez
       spadku liczby testów.
-- [ ] Research: `git grep readUrls -- research/` → 0 trafień w kodzie i testach; `plugin test
+- [x] Research: `git grep readUrls -- research/` → 0 trafień w kodzie i testach; `plugin test
       research` zielony (liczba może spaść o testy `readUrls` — wypisz które);
       `node --test research/hooks/*.test.mjs` 7 z 7.
-- [ ] Bez spadku: `input-router` 82, `effort` 38, `browser` 33; `node core/tools/validate-adapters.js`
+- [x] Bez spadku: `input-router` 82, `effort` 38, `browser` 33; `node core/tools/validate-adapters.js`
       → „spojne”.
-- [ ] Granica: `git status --short` pokazuje wyłącznie README i opisy czterech modów,
+- [x] Granica: `git status --short` pokazuje wyłącznie README i opisy czterech modów,
       `.claude-plugin/marketplace.json`, `core/panel/`, kopie rdzenia z `sync-panel-core`,
       `panel/hooks/`, `research/**`, `docs/plany/POPRAWKI_MODOW/**` i dokumenty rytuału.
-- [ ] Katalog roboczy `.claude/relai/work/POPRAWKI_MODOW/E3/` przejrzany
+- [x] Katalog roboczy `.claude/relai/work/POPRAWKI_MODOW/E3/` przejrzany
       (`node .claude/relai/tools/clean-work.js raport`; katalog otwartego etapu raport pomija —
       wtedy `find`/`du`), skasowany po „tak”, liczby przed i po we wpisie; artefakty spoza katalogu
       (worktree HEAD-a, pliki w `$TMPDIR`) wypisane z nazwy z tym, co się z nimi stało.

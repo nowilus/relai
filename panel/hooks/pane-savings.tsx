@@ -74,7 +74,9 @@ export function savingsTab(c: Ctx, p: Parts, d: SavingsData, s: SavingsCtx) {
     `SZACUNEK: ${nTokens(v.saved)}, których Claude nie przeczytał, × cena wejścia ${v.mainModel ?? 'modelu sesji'}, bez mnożnika cache.`)
   const router = v.router
   const routed = router.calls === 0 ? [] : [line('sv-router', router.unpriced > 0
-    ? `Model Router: ${router.calls} ${plural(router.calls, 'zmiana', 'zmiany', 'zmian')} modelu subagenta — ${router.unpriced} bez ceny w cenniku, różnicy nie liczę.`
+    ? `Model Router: ${router.calls} ${plural(router.calls, 'zmiana', 'zmiany', 'zmian')} modelu subagenta, różnicy nie liczę.`
+      + (router.noPrice > 0 ? ` Bez ceny modelu w cenniku: ${nRecords(router.noPrice)}.` : '')
+      + (router.noCache > 0 ? ` Bez podziału cache (zapis sprzed jego rozdzielenia): ${nRecords(router.noCache)}.` : '')
     : `Model Router (zmierzone): ${router.calls} ${plural(router.calls, 'zmiana', 'zmiany', 'zmian')} modelu subagenta, te same tokeny na dwóch modelach: ~${signed(router.usd)}.`,
     router.usd < 0 ? THEME.accentText : THEME.title)]
   const net = line('sv-net', v.netUsd === null

@@ -213,3 +213,23 @@ test('router: rekord bez podzialu cache (sprzed E.8) jest bez ceny — bilans br
   assert.equal(v.router.usd, 0);
   assert.equal(v.netUsd, null);
 });
+
+test('router: dwie przyczyny braku ceny liczone osobno, rekord z obiema w obu (POPRAWKI_MODOW E3)', () => {
+  // bez ceny modelu: "fable" nie ma w cenniku; bez podzialu cache: rekord sprzed E.8; oba naraz
+  const noPrice = route({ tool_use_id: 'p1', action: 'route-changed', from: 'fable', to: 'haiku', subagent: { model: 'claude-haiku-5-5', in: 1_000_000, out: 0 } });
+  const noCache = { ...route({ tool_use_id: 'p2', action: 'route-changed', from: 'opus', to: 'haiku' }), subagent: { model: 'claude-haiku-5-5', in: 1_000_000, out: 0 } };
+  const both = { ...route({ tool_use_id: 'p3', action: 'route-changed', from: 'fable', to: 'haiku' }), subagent: { model: 'claude-haiku-5-5', in: 1_000_000, out: 0 } };
+  const unknownAfter = route({ tool_use_id: 'p4', action: 'route-changed', from: 'opus', to: 'haiku', subagent: { model: 'claude-nieznany-1-0', in: 1_000_000, out: 0 } });
+  const priced = route({ tool_use_id: 'p5', action: 'route-changed', from: 'opus', to: 'haiku', subagent: { model: 'claude-haiku-5-5', in: 1_000_000, out: 0 } });
+  const v = V.savingsView([noPrice, noCache, both, unknownAfter, priced], atRouter());
+  assert.equal(v.router.calls, 5);
+  assert.equal(v.router.unpriced, 4, 'rekord z obiema przyczynami liczony raz jako bez ceny');
+  assert.equal(v.router.noPrice, 3, 'fable (dwa rekordy) i model subagenta spoza cennika');
+  assert.equal(v.router.noCache, 2, 'rekord sprzed E.8 i rekord z obiema przyczynami');
+  close(v.router.usd, 4.9);
+  assert.equal(v.netUsd, null);
+  // kontrola pozytywna: rekord wyceniony nie wchodzi do zadnej przyczyny
+  const ok = V.savingsView([priced], atRouter());
+  assert.equal(ok.router.noPrice, 0);
+  assert.equal(ok.router.noCache, 0);
+});

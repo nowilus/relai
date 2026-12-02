@@ -2,6 +2,8 @@
 
 Mod Claude Code. Wymaga Claude Code 2.1.332 albo nowszego: mod przejmuje raport modelu opisu zdarzeniem `agent.report`, którego starszy silnik nie zna i wtedy nie wczytuje modu wcale, także zmniejszania obrazów.
 
+Instalacja w projekcie: `claude plugin install relai-browser@relai --scope local`.
+
 ## Co robi
 
 Zmniejsza obrazy, które narzędzia przekazują Claude: zrzuty przeglądarki, odczyt obrazu przez `Read` i obrazy z konektorów MCP. Domyślnie dłuższy bok obrazu jest zmniejszany o połowę, nie poniżej 512 px. JPEG zostaje JPEG (jakość 85), inne formaty zapisywane są jako PNG. Współrzędne kliknięć na zmniejszonym zrzucie są przeliczane, więc kliknięcie trafia w ten sam element. W trybie `describe` Claude dostaje zamiast obrazu opis słowny przygotowany przez model pomocniczy. Opis trafia do czatu raz, jako wynik narzędzia; raport modelu pomocniczego zostaje w modzie.
