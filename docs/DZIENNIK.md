@@ -1114,3 +1114,29 @@ usunąć, wydać od razu po pomiarze):**
 - Lokalnie: `relai` 3.9.1 (user i RelAI), `relai-research` 0.1.1 i `relai-effort` 0.2.0
   w RelAI, ExpensesManager i TargiKielce. `relai` w ExpensesManager (3.9.0) i TargiKielce (3.7.0)
   bez zmian.
+
+### 2026-12-02 — Plan POPRAWKI_MODOW utworzony (do akceptacji)
+
+Autor: RelAI (Opus 5.5 w Claude Code) + Lukasz
+
+**Zrobione:**
+
+- Plan [POPRAWKI_MODOW](plany/POPRAWKI_MODOW/STATUS.md): `PLAN.html` z szablonu pluginu
+  (builder: fonty osadzone, 0 znaczników) i `STATUS.md`; linia aktywnego planu w `CLAUDE.md`
+  i `AGENTS.md`, STATE „Nad czym pracujemy”.
+- Wywiad (jedno pytanie startowe): zakres = rdzeń (Browser `agent.report`, Input Router
+  „gotowe”, Effort `from` i stopka w README, linia instalacji) + P-077 + drobne LOW (komunikat ceny
+  w panelu, `readUrls`); poza zakresem render filmu i uwagi ścisłego TypeScriptu. Wykonawca:
+  Opus 5.5 w Claude Code (nie Codex). Wydanie: jedno, w E5.
+
+**Zweryfikowane — jak dokładnie:**
+
+- `zbuduj.js` kod 0; w przeglądarce: zwijanie notatki działa, brak przewijania w poziomie przy
+  1009 px i 375 px, 0 pozostałych znaczników `{{…}}`.
+
+**Do zrobienia przez człowieka:**
+
+- ~~Akceptacja planu~~ — zaakceptowany 2026-12-02 („Akceptuję”, bez poprawek, bez Aneksu A);
+  wygenerowany `PROMPT_ETAP_1.md`, E1 `GOTOWY DO STARTU`.
+- ~~Decyzja H1 (Browser wymaga silnika 2.1.332) przed E1~~ — ROZSTRZYGNIĘTA 2026-12-02: „Tak,
+  2.1.332” (Łukasz); bramka w `STATUS.md` zamknięta.

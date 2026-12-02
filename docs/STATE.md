@@ -1,6 +1,6 @@
 # STATE — RelAI
 
-Stan na: 2026-12-02 (RelAI 3.9.1 wydany — poprawki modów po pomiarach; aktywny plan: brak)
+Stan na: 2026-12-02 (RelAI 3.9.1 wydany — poprawki modów po pomiarach; aktywny plan: POPRAWKI_MODOW, zaakceptowany)
 
 ## Gdzie jesteśmy
 
@@ -21,7 +21,7 @@ oszczędzania tu nie zainstalowano, a paczkę BenAI `token-saving-mods` odinstal
 Tryb „RelAI tylko w projektach” jest dostępny (`relai-scope.js apply`), ale nie jest włączony.
 Plan MODY_OSZCZEDZANIA zamknięty 2026-11-17 (10 etapów w siedem dni: E1–E6 Opus, E7–E9 Codex
 wg Aneksu C, E10 Claude; pomiar całego pakietu na żywo, Aneks E, jedno wydanie 3.9.0 z dziewięcioma
-modami); aktywny plan: brak.
+modami); aktywny plan: [POPRAWKI_MODOW](plany/POPRAWKI_MODOW/STATUS.md) — zaakceptowany 2026-12-02, E1 gotowy do startu.
 Każdy push do `main` uruchamia testy rdzenia i adapterów (`testy.yml`).
 PANEL_CODEX (Codex) wstrzymany 2026-10-27 decyzją Łukasza. Opinii spoza projektu nadal nie ma.
 
@@ -130,7 +130,13 @@ PANEL_CODEX (Codex) wstrzymany 2026-10-27 decyzją Łukasza. Opinii spoza projek
 
 ## Nad czym pracujemy teraz
 
-- Aktywnego planu brak. Ostatni zamknięty: [MODY_OSZCZEDZANIA](archiwum/plany/MODY_OSZCZEDZANIA/STATUS.md)
+- **Aktywny plan: [POPRAWKI_MODOW](plany/POPRAWKI_MODOW/STATUS.md)** — ZAAKCEPTOWANY
+  2026-12-02, E1 gotowy do startu ([PROMPT_ETAP_1](plany/POPRAWKI_MODOW/PROMPT_ETAP_1.md)), 5 etapów w świeżych sesjach Opus 5.5, jedno wydanie w E5: E1 Browser bez hand-backu
+  (`agent.report`; H1 rozstrzygnięta 2026-12-02 — wymaganie silnika 2.1.332 przyjęte), E2 Input Router („gotowe”) i Effort
+  (`from`, stopka w README), E3 porządki (linia instalacji, wymaganie silnika, komunikat ceny
+  w panelu, `readUrls`), E4 skrót raportu wydania (P-077), E5 pomiar i wydanie. Poza zakresem:
+  render filmu i uwagi ścisłego TypeScriptu.
+- Ostatni zamknięty: [MODY_OSZCZEDZANIA](archiwum/plany/MODY_OSZCZEDZANIA/STATUS.md)
   (2026-11-17, wydany w 3.9.0) — pięć modów oszczędzania tokenów (`relai-input-router`,
   `relai-browser`, `relai-model-router`, `relai-effort`, `relai-research`, własny kod, zachowanie
   jak paczka BenAI), rdzeń `savings-gates`/`savings-ledger` i zakładka „Oszczędności”
