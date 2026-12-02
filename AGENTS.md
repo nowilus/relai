@@ -42,7 +42,7 @@ Pierwsza wiadomość sesji to komenda (zaczyna się od `/`) → najpierw komenda
 | Plany zamknięte | 23, ostatni MODY_OSZCZEDZANIA 2026-11-17 (wydany w 3.9.0) | [archiwum planów](docs/archiwum/plany/), [docs/STATE.md](docs/STATE.md) |
 | Odnogi i wątki samodzielne | 1 otwarta: `OPIS_REPO` (od 2026-09-24); zamknięte — karty w [docs/fixy/](docs/fixy/) | [docs/STATE.md](docs/STATE.md) |
 
-Aktywny plan: [POPRAWKI_MODOW](docs/plany/POPRAWKI_MODOW/STATUS.md) — ZAAKCEPTOWANY 2026-12-02, 5 etapów, Opus 5.5; E1–E3 zrealizowane 2026-12-02 (+ Aneksy B i C), E4 gotowy do startu. Ostatni zamknięty: [MODY_OSZCZEDZANIA](docs/archiwum/plany/MODY_OSZCZEDZANIA/STATUS.md), 2026-11-17 (wydany w 3.9.0). [PANEL_CODEX](docs/plany/PANEL_CODEX/STATUS.md) **WSTRZYMANY 2026-10-27** decyzją Łukasza.
+Aktywny plan: [POPRAWKI_MODOW](docs/plany/POPRAWKI_MODOW/STATUS.md) — ZAAKCEPTOWANY 2026-12-02, 5 etapów, Opus 5.5; E1–E4 zrealizowane 2026-12-02 (+ Aneksy B i C), E5 gotowy do startu. Ostatni zamknięty: [MODY_OSZCZEDZANIA](docs/archiwum/plany/MODY_OSZCZEDZANIA/STATUS.md), 2026-11-17 (wydany w 3.9.0). [PANEL_CODEX](docs/plany/PANEL_CODEX/STATUS.md) **WSTRZYMANY 2026-10-27** decyzją Łukasza.
 
 ## Reguły procesu
 

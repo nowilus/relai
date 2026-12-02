@@ -12,7 +12,9 @@
 // Uruchamiany RECZNIE, przed wydaniem:
 //   node core/tools/release-check.js               # drzewo robocze wobec bazy
 //   node core/tools/release-check.js --rev <rew>   # drzewo rewizji w tymczasowym git worktree
-//   flagi: --json (raport JSON), --szybko (bez ciezkich zestawow, raport mowi, co pominieto),
+//   flagi: --json (raport JSON), --skrot (z --json: skrot dla kroku 2 /relai-release - pelne bledy
+//          i ostrzezenia, bez list plikow i powodow; POPRAWKI_MODOW E4, P-077),
+//          --szybko (bez ciezkich zestawow, raport mowi, co pominieto),
 //          --tylko <id,id> (wybrane kontrole), --mapa <plik>, --repo <katalog> (fixtury testow),
 //          --wydanie (tryb wydania: komponent ze zmianami i numerem bazy = czerwien "podbicie"),
 //          --komponent <mod> (E3: wydanie samego modu - kontrole z wierszy mapy "mod:<nazwa>",
@@ -34,10 +36,11 @@ const numery = require('./release-version.js');
 class NieDaSie extends Error {}
 
 function argumenty(argv) {
-  const a = { rev: null, json: false, szybko: false, wydanie: false, tylko: null, komponent: null, mapa: path.join(__dirname, 'release-map.json'), repo: path.resolve(__dirname, '..', '..') };
+  const a = { rev: null, json: false, skrot: false, szybko: false, wydanie: false, tylko: null, komponent: null, mapa: path.join(__dirname, 'release-map.json'), repo: path.resolve(__dirname, '..', '..') };
   for (let i = 0; i < argv.length; i++) {
     const x = argv[i];
     if (x === '--json') a.json = true;
+    else if (x === '--skrot') a.skrot = true;
     else if (x === '--wydanie') a.wydanie = true;
     else if (x === '--szybko') a.szybko = true;
     else if (x === '--rev') a.rev = argv[++i];
@@ -355,6 +358,41 @@ function raportTekst(r) {
   return o.join('\n') + '\n';
 }
 
+// --- skrot (POPRAWKI_MODOW E4, P-077) -----------------------------------------------------
+// Pelny JSON z dziesiecioma komponentami przekroczyl limit wyniku Bash (~30 000 znakow) przy 3.9.0.
+// Skrot niesie pola, ktore czyta krok 2 /relai-release: bazy modow tylko ze zmianami, propozycje
+// z pierwszym powodem (plus kazdy powod decyzji czlowieka: BREAKING, poziom niepewny, usunieta
+// komenda), zmiany jako liczby. Kontrole maja PELNE bledy i ostrzezenia (ryzyko R4: skrot nie
+// ukrywa czerwieni); info zastepuje liczba - krok 2 ich nie raportuje, a pelny --json zostaje
+// do diagnozy. Raportu wejsciowego nie mutuje.
+
+const UWAGA_POWODU = /BREAKING|^poziom niepewny|^usunieta/;
+
+function liczby(grupy) {
+  return Object.fromEntries(Object.entries(grupy).map(([k, pliki]) => [k, pliki.length]));
+}
+
+function skrot(r) {
+  const rdzen = r.bazy.rdzen;
+  return {
+    wersjaSkryptu: r.wersjaSkryptu, skrot: true, rewizja: r.rewizja, wersja: r.wersja, trybWydania: r.trybWydania,
+    komponent: r.komponent ? { nazwa: r.komponent.nazwa, wiersze: r.komponent.wiersze } : null,
+    bazy: {
+      rdzen: { ref: rdzen.ref, commit: rdzen.commit.slice(0, 7), wersja: rdzen.wersja, ...(rdzen.uwaga ? { uwaga: rdzen.uwaga } : {}) },
+      mody: r.bazy.mody.filter((m) => m.zmienionych).map((m) => ({ nazwa: m.nazwa, wersja: m.wersja, wersjaBazy: m.wersjaBazy, ref: m.ref, zrodlo: m.zrodlo, zmienionych: m.zmienionych })),
+      modyBezZmian: r.bazy.mody.filter((m) => !m.zmienionych).length,
+    },
+    propozycje: r.propozycje.map((p) => ({
+      komponent: p.komponent, wersjaBazy: p.wersjaBazy, wersja: p.wersja, propozycja: p.propozycja, poziom: p.poziom, stan: p.stan,
+      plikow: p.plikow, commitow: p.commitow, bezCommitu: p.bezCommitu,
+      powod: p.powody[0], powodow: p.powody.length, uwagi: p.powody.filter((x) => UWAGA_POWODU.test(x)),
+    })),
+    zmiany: { plikow: r.zmiany.plikow, pominieteNiesledzone: r.zmiany.pominieteNiesledzone, typy: liczby(r.zmiany.typy), osobne: liczby(r.zmiany.osobne) },
+    kontrole: r.kontrole.map((k) => ({ id: k.id, bledy: k.bledy, ostrzezenia: k.ostrzezenia, licznik: k.licznik, infoLiczba: k.info.length })),
+    pominiete: r.pominiete, czerwone: r.czerwone, czasS: r.czasS, kod: r.kod,
+  };
+}
+
 // --- przebieg ------------------------------------------------------------------------------
 
 async function sprawdz(a) {
@@ -444,11 +482,13 @@ async function main() {
   try {
     a = argumenty(process.argv.slice(2));
     const r = await sprawdz(a);
-    process.stdout.write(a.json ? JSON.stringify(r, null, 2) + '\n' : raportTekst(r));
+    process.stdout.write(a.json ? JSON.stringify(a.skrot ? skrot(r) : r, null, 2) + '\n' : raportTekst(r));
     return r.kod;
   } catch (e) {
     const opis = e instanceof NieDaSie ? e.message : (e && e.stack) || String(e);
-    if (a && a.json) process.stdout.write(JSON.stringify({ kod: 2, blad: opis }, null, 2) + '\n');
+    // Blad samych argumentow (np. --rev bez rewizji) tez idzie jako JSON, gdy wolano --json:
+    // komenda czyta stdout, a bez tego dostawala pusty wynik (E4).
+    if (a ? a.json : process.argv.includes('--json')) process.stdout.write(JSON.stringify({ kod: 2, blad: opis }, null, 2) + '\n');
     else process.stderr.write('RelAI release-check: NIE DA SIE SPRAWDZIC - ' + opis + '\n');
     return 2;
   }
@@ -456,4 +496,4 @@ async function main() {
 
 if (require.main === module) main().then((kod) => { process.exitCode = kod; });
 
-module.exports = { argumenty, bazaRdzenia, bazaModu, kontrolaMapy, klasyfikuj, wierszeDla, propozycjeNumerow, zestawKomponentu, raportTekst, sprawdz };
+module.exports = { argumenty, bazaRdzenia, bazaModu, kontrolaMapy, klasyfikuj, wierszeDla, propozycjeNumerow, zestawKomponentu, raportTekst, skrot, sprawdz };

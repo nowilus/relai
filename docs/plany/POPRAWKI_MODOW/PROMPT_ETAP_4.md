@@ -111,27 +111,27 @@ Kroku 1 komendy na skrócie; zamknięcia P-077.
 Każdy punkt Weryfikacji, który przeszedł, odhaczasz w `PROMPT_ETAP_4.md` (`- [ ]` → `- [x]`)
 zaraz po jego sprawdzeniu, nie na końcu etapu; punkt, który nie przeszedł, zostaje pusty.
 
-- [ ] Model sesji to Opus 5.5; commit E3 jest w `git log`, a `git status --short` przed pracą
+- [x] Model sesji to Opus 5.5; commit E3 jest w `git log`, a `git status --short` przed pracą
       pokazuje tylko `.claude/launch.json` (inaczej — zatrzymaj się, R5).
-- [ ] Liczba wyjściowa: `node --test core/process/tests/release-check.test.js` 61/61 (inna liczba →
+- [x] Liczba wyjściowa: `node --test core/process/tests/release-check.test.js` 61/61 (inna liczba →
       zatrzymaj się i zapytaj); rozmiar pełnego raportu na dziś zmierzony i wpisany do dziennika.
-- [ ] Nowe testy czerwone z asercji przed kodem, zielone po; całość bez spadku (61 + nowe, 0 fail);
+- [x] Nowe testy czerwone z asercji przed kodem, zielone po; całość bez spadku (61 + nowe, 0 fail);
       mutacja gubiąca jeden błąd w skrócie wywraca test, przywrócona.
-- [ ] Prawdziwe repo: `node core/tools/release-check.js --json --skrot` (pełny przebieg, bez
+- [x] Prawdziwe repo: `node core/tools/release-check.js --json --skrot` (pełny przebieg, bez
       `--szybko`) mieści się w budżecie z punktu zakresu 2 i czyta się **jednym** wynikiem Bash bez
       „characters truncated”; `czerwone` i `kod` równe przebiegowi pełnemu tej samej rewizji.
-- [ ] Kod 2: `node core/tools/release-check.js --json --skrot --rev` (bez rewizji) → `{ kod: 2, blad }`,
+- [x] Kod 2: `node core/tools/release-check.js --json --skrot --rev` (bez rewizji) → `{ kod: 2, blad }`,
       kod wyjścia 2.
-- [ ] Komenda: Krok 1 `relai-release.md` woła skrót; `git grep -n "10–15 KB" -- .claude/commands` → 0;
+- [x] Komenda: Krok 1 `relai-release.md` woła skrót; `git grep -n "10–15 KB" -- .claude/commands` → 0;
       wiersz `/relai-release` w `ARTEFAKTY.md` ma wersję 4.
-- [ ] P-077 ma status `NIEAKTUALNA` z powodem i stoi w sekcji „Nieaktualne”; wpis nie skasowany
+- [x] P-077 ma status `NIEAKTUALNA` z powodem i stoi w sekcji „Nieaktualne”; wpis nie skasowany
       (dowód: `git diff` pokazuje przeniesienie, nie usunięcie treści).
-- [ ] Bez spadku: `node core/tools/validate-adapters.js` → „spojne”; testy hooka
+- [x] Bez spadku: `node core/tools/validate-adapters.js` → „spojne”; testy hooka
       `core/process/tests/release-pre-push.test.js` zielone.
-- [ ] Granica: `git status --short` pokazuje wyłącznie `core/tools/release-check.js`,
+- [x] Granica: `git status --short` pokazuje wyłącznie `core/tools/release-check.js`,
       `core/process/tests/release-check.test.js`, `.claude/commands/relai-release.md`,
       `docs/ARTEFAKTY.md`, `docs/PULAPKI.md`, `docs/plany/POPRAWKI_MODOW/**` i dokumenty rytuału.
-- [ ] Katalog roboczy `.claude/relai/work/POPRAWKI_MODOW/E4/` przejrzany
+- [x] Katalog roboczy `.claude/relai/work/POPRAWKI_MODOW/E4/` przejrzany
       (`node .claude/relai/tools/clean-work.js raport`; katalog otwartego etapu raport pomija —
       wtedy `find`/`du`), skasowany po „tak”, liczby przed i po we wpisie; artefakty spoza katalogu
       (worktree, pliki w `$TMPDIR` albo scratchpadzie) wypisane z nazwy z tym, co się z nimi stało.

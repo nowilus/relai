@@ -159,7 +159,8 @@ w wyzwalacz, przed pracą doczytujesz pełne brzmienie zasady z sekcji „Pełne
      wyniku, który parsuje (`--test-reporter=tap`), a „wszystkie przeżyły” to najpierw instrument
      (L-0270); wzorzec polskiego słowa bierze rdzeń
      sprzed oboczności (`piętna[sś]`) i ma kontrolę na każdej formie z repo (L-0261); porównanie
-     dwóch wyników drukuje liczności obu stron, „0/0” przy niepustym wejściu to instrument (L-0345).
+     dwóch wyników drukuje liczności obu stron, „0/0” przy niepustym wejściu to instrument (L-0345);
+     linie `git diff` wybierasz wykluczeniem nagłówków `---`/`+++`, nie `^-[^-]` (L-0346).
    - **Parsowanie:** separator niepoprzedzony znakiem ucieczki i liczba pól po podmianie; zbiór
      znaków zachowywanych wypisany raz; filtr „to nie przypadek” ma wyjątek dla linii o rzeczy
      sprawdzanej; każdy przypadek graniczny ma własną kontrolę; nazwy narzędzi w cudzym
@@ -212,7 +213,7 @@ w wyzwalacz, przed pracą doczytujesz pełne brzmienie zasady z sekcji „Pełne
    L-0160, L-0164, L-0169, L-0170, L-0173, L-0181, L-0211, L-0213, L-0215, L-0238, L-0239, L-0240,
    L-0242, L-0243, L-0246, L-0247, L-0248, L-0249, L-0257, L-0258, L-0259, L-0261, L-0262, L-0265,
    L-0267, L-0268, L-0270, L-0283, L-0290, L-0298, L-0299, L-0302, L-0309, L-0311, L-0312, L-0329,
-   L-0345)
+   L-0345, L-0346)
 6. **Próg jest liczbą, którą ktoś liczy:** kalibrujesz na realnych plikach, zapisujesz w jednostce
    mechanizmu z komendą sprawdzającą, z **jednym** wyzwalaczem. Porównujesz do wielkości, którą
    mechanizm kontroluje (część usuwalna); zatkanie sygnalizuje **różnica możliwego i wykonanego**,
@@ -870,6 +871,15 @@ w wyzwalacz, przed pracą doczytujesz pełne brzmienie zasady z sekcji „Pełne
   w tym samym przebiegu (stan, który **musi** dać różnicę); „0/0” przy niepustym wejściu to defekt
   instrumentu. Normalizację z backslashem piszesz od razu w skrypcie Node narzędziem Write
   (`split('\\').join('/')`), nie w powłoce. Polecenia Bash bez `cd` także wtedy, gdy guard milczy.
+
+### L-0346 — `grep '^-[^-]'` na `git diff` zgubił linie listy `- **…**` przy dowodzie przeniesienia · 2026-12-02 · AKTYWNA
+
+- **Trigger:** POPRAWKI_MODOW E4: dowód, że P-077 przeniesiona bez zmiany treści, wybierał linie
+  usunięte wzorcem `^-[^-]`, żeby ominąć nagłówek `---`. Linia dokumentu `- **Objaw:** …` w diffie
+  zaczyna się od `--`, więc wypadła: 6 linii usuniętych wobec 10 dodanych. Liczności obu stron
+  (L-0345) pokazały to od razu.
+- **Zasada:** linie diffu wybierasz `grep -v '^---\|^+++'`, a potem `^-` / `^+`; wynik porównania
+  drukuje liczności obu stron, zanim orzekniesz „identyczne” albo „różne”.
 
 ## Lekcje zwinięte
 

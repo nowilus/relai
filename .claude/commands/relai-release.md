@@ -20,17 +20,26 @@ gotowe. Zmiana kontroli = zmiana w `core/tools/release-checks.js` z testem, nie 
 Uruchom (Bash, `timeout: 600000` — pełny przebieg z testami trwa ~2 minuty):
 
 ```bash
-node core/tools/release-check.js --json $ARGUMENTS
+node core/tools/release-check.js --json --skrot $ARGUMENTS
 ```
 
 - Kod 2 albo pole `blad` → pokaż błąd jednym zdaniem i zakończ (brak bazy, mapy, rewizji).
 - Kod 0 albo 1 → JSON jest raportem. **Kod 1 to „są czerwone kontrole”, nie awaria:** narzędzie
-  oznaczy wynik jako błąd („Exit code 1”), ale cały JSON (~10–15 KB) stoi w tym samym wyniku —
-  czytasz go stamtąd. Nie uruchamiasz skryptu drugi raz, nie dopisujesz `echo`/`|| true` i nie
-  zapisujesz raportu do pliku (`.claude/` to ścieżka wrażliwa harnessu, `/tmp` jest poza
-  katalogiem roboczym — pierwszy przebieg frazy 2026-10-25 stracił na tym cztery wywołania). Czytasz z niego: `bazy`, `propozycje`, `zmiany`
-  (`typy`, `osobne`), `kontrole` (`id`, `bledy`, `ostrzezenia`, `info`, `licznik`), `pominiete`,
-  `czerwone`.
+  oznaczy wynik jako błąd („Exit code 1”), ale cały skrót stoi w tym samym wyniku — czytasz go
+  stamtąd. Skrót zmierzony 2026-12-02: 10 376 znaków na drzewie roboczym, 11 503 na `--rev v3.9.0`
+  (rdzeń + dziewięć modów); budżet 20 000 znaków wyjścia, sprawdzany poleceniem
+  `node core/tools/release-check.js --json --skrot | wc -m`. Pełny `--json` tej samej rewizji
+  v3.9.0 ma 30 184 znaki — ponad limit wyniku Bash (P-077), dlatego krok 1 go nie woła. Nie uruchamiasz
+  skryptu drugi raz, nie dopisujesz `echo`/`|| true` i nie zapisujesz raportu do pliku
+  (`.claude/` to ścieżka wrażliwa harnessu, `/tmp` jest poza katalogiem roboczym — pierwszy
+  przebieg frazy 2026-10-25 stracił na tym cztery wywołania). Czytasz z niego: `bazy` (`rdzen`,
+  `mody` — tylko mody ze zmianami, `modyBezZmian` — liczba pozostałych), `propozycje` (`powod`
+  — pierwszy powód, `powodow` — ile ich jest, `uwagi` — każdy powód decyzji człowieka: BREAKING,
+  „poziom niepewny”, usunięta komenda), `zmiany` (`typy`, `osobne` — liczby plików), `kontrole`
+  (`id`, `bledy` i `ostrzezenia` w całości, `licznik`, `infoLiczba`), `pominiete`, `czerwone`.
+- **Pełny raport** (`--json` bez `--skrot`: listy plików, wszystkie powody, `info` kontroli) jest
+  trybem diagnozy — wołasz go tylko dla jednej sprawy i zawężony (`--tylko <id>`, `--komponent`),
+  nigdy w kroku 1.
 
 ## Krok 2 — raport po polsku
 
@@ -99,8 +108,9 @@ blokuje wydanie.
 
 ## Krok 6 — publikacja (tylko zielony raport w trybie wydania)
 
-Warunek wejścia: `node core/tools/release-check.js --json --wydanie` → kod 0. Z `--rev` publikacji
-nie ma. Każdy krok **zewnętrzny** (oznaczony ⚑) to **osobne pytanie i osobne „tak”**; „tak” na
+Warunek wejścia: `node core/tools/release-check.js --json --skrot --wydanie` → kod 0. Skrót, bo
+warunek czyta tylko `kod` i listę czerwieni, a skrót ma ten sam kod i pełne `bledy`, zaś pełny
+JSON tej samej rewizji może nie zmieścić się w wyniku (P-077). Z `--rev` publikacji nie ma. Każdy krok **zewnętrzny** (oznaczony ⚑) to **osobne pytanie i osobne „tak”**; „tak” na
 jeden krok nie obejmuje następnego. Kolejność (P-005; pierwszy przebieg tą komendą w 3.4.0,
 plan PIPELINE_WYDAN E5):
 

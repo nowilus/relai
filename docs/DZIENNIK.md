@@ -1326,3 +1326,72 @@ Autor: RelAI (Opus 5.5) + Lukasz
 
 - Pomiar na żywo zakładki „Oszczędności” z rekordem Routera bez ceny (dwie przyczyny osobno) —
   w E5.
+
+### 2026-12-02 — POPRAWKI_MODOW E4: Skrót raportu wydania
+
+Autor: RelAI (Opus 5.5) + Lukasz
+
+**Zrobione:**
+
+- `core/tools/release-check.js`: flaga `--skrot` (z `--json`), funkcja `skrot()` eksportowana.
+  Skrót niesie: rewizję, wersję, tryb wydania, komponent; bazę rdzenia; bazy **tylko modów ze
+  zmianami** i liczbę pozostałych (`modyBezZmian`); propozycje z polami liczbowymi, pierwszym
+  powodem (`powod`), liczbą powodów (`powodow`) i `uwagi` — każdy powód decyzji człowieka
+  (BREAKING, „poziom niepewny”, usunięta komenda), żeby żaden nie zginął za pierwszym (rozszerzenie
+  wobec „pierwszego powodu” z promptu, bo Krok 3 komendy kieruje te powody do człowieka); `zmiany`
+  jako liczby plików na typ; kontrole z **pełnymi** `bledy` i `ostrzezenia`, `licznik`
+  i `infoLiczba` zamiast `info` (Krok 2 komendy nie raportuje `info`, pełny `--json` zostaje do
+  diagnozy); `pominiete`, `czerwone`, `kod` bez zmian. Pełny `--json` przy sukcesie bez zmian.
+- Ścieżka błędu: błąd samych argumentów (np. `--rev` bez rewizji) przy `--json` wychodzi teraz
+  jako `{ kod: 2, blad }` na stdout; dotąd szedł tekstem na stderr, bo `a` było puste w `catch`.
+  Dotyczy też pełnego `--json` — bez tego punkt Weryfikacji „kod 2” nie dawał się spełnić; hook
+  `pre-push` obsługuje obie postacie (11/11 zielonych).
+- `core/process/tests/release-check.test.js`: trzy testy — każdy `bledy`/`ostrzezenia` pełnego
+  JSON-u w skrócie, `czerwone`/`kod`/kod wyjścia równe (fikstura z dwiema czerwonymi kontrolami,
+  kontrola pozytywna w teście); pola Kroku 2, `powod` = `powody[0]`, `uwagi` z „poziom niepewny”,
+  skrót krótszy niż pełny; kod 2 (`--rev` nieznana — `blad` identyczny; `--rev` bez wartości —
+  JSON).
+- `.claude/commands/relai-release.md`: Krok 1 woła `--json --skrot`, zmierzony rozmiar i budżet
+  zamiast „~10–15 KB”, lista czytanych pól zgodna ze skrótem, pełny `--json` opisany jako tryb
+  diagnozy (zawężony `--tylko`/`--komponent`). Krok 6: warunek wejścia też na skrócie — czyta tylko
+  `kod` i czerwienie, a pełny JSON rewizji z wieloma modami nie mieści się w wyniku.
+- `docs/ARTEFAKTY.md`: `/relai-release` wersja 4. `docs/PULAPKI.md`: P-077 →
+  `NIEAKTUALNA 2026-12-02` w nowej sekcji „Nieaktualne” (treść bez zmian).
+
+**Zweryfikowane — jak dokładnie:**
+
+- Start: model Opus 5.5, commit E3 `4a3a80a` w `git log`, `git status` tylko `.claude/launch.json`.
+  Liczba wyjściowa `node --test core/process/tests/release-check.test.js`: 61/61 (106,5 s).
+- Rozmiar przed zmianą (`FAKT`, znaki wyjścia, długość tekstu w Node): pełny `--json` drzewa
+  roboczego 15 541 znaków (kod 0, 136,6 s); z `--szybko` 15 158 bajtów. Na `--rev v3.9.0` (rdzeń
+  + dziewięć modów, przypadek P-077) pełny ma **30 184** znaki — ponad limit wyniku Bash;
+  największe pole `zmiany` 14 507.
+- Testy: trzy nowe czerwone z asercji przed kodem (`--skrot` najpierw jako sama flaga bez
+  działania, żeby czerwień szła z asercji, nie z „nieznany argument”); po kodzie 3/3. Mutacje:
+  `bledy.slice(1)` → czerwony („walidator”), `uwagi.slice(1)` → czerwony („relai”), przywrócone.
+  Całość 64/64, 0 fail (121,4 s).
+- Prawdziwe repo, pełny przebieg (bez `--szybko`): `--json --skrot` przeczytany **jednym** wynikiem
+  Bash bez obcięcia, `czerwone` 0, `kod` 0, testy rdzenia 775/775; pełny `--json` tego samego
+  drzewa: `czerwone` 0, `kod` 0, 15 884 znaki. Skrót: 10 376 znaków (drzewo robocze), **11 503**
+  na `--rev v3.9.0` — budżet 20 000 znaków wyjścia (2/3 limitu ~30 000), polecenie
+  `node core/tools/release-check.js --json --skrot | wc -m` (10 415 po zmianach dokumentów).
+- Kod 2: `--json --skrot --rev` → `{ "kod": 2, "blad": "--rev bez rewizji" }`, kod wyjścia 2.
+- `git grep -n "10–15 KB" -- .claude/commands` → 0 trafień; ARTEFAKTY `/relai-release` wersja 4.
+- P-077: porównanie linii usuniętych i dodanych w `git diff docs/PULAPKI.md` bez nagłówków —
+  10/10, identyczne. Pierwsza wersja porównania (`grep '^-[^-]'`) dała 6/10: wzorzec gubi linie
+  `- **…**` (w diffie zaczynają się od `--`) — liczności obu stron to wychwyciły (L-0345, L-0346).
+- `validate-adapters.js` → „spojne”; `release-pre-push.test.js` 11/11.
+- Katalog roboczy `.claude/relai/work/POPRAWKI_MODOW/E4/`: przed 0 plików, w trakcie 5 (80 KB:
+  `dlugosc.cjs` i cztery raporty JSON), po „tak” Łukasza 0. Spoza katalogu: tymczasowe worktree
+  `relai-release-check-*` w `%TEMP%` z przebiegów `--rev v3.9.0` — usunięte przez sam skrypt
+  (`git worktree list` pokazuje tylko repo).
+
+**Świadomie odłożone:**
+
+- `--skrot` bez `--json` jest ignorowany (raport tekstowy i tak jest krótki) — bez komunikatu.
+- Przegląd kodu przez agenta (L-0330) — diff kodu ~40 linii, przegląd własny; zachowanie
+  potwierdzone testami i przebiegiem na prawdziwym repo.
+- Rotacja `docs/LEKCJE.md`, `docs/USTAWIENIA.md` (6,4 KB przy progu 6 KB) i skrócenie
+  `docs/STATE.md` (306 linii przy progu 300) — do „kończymy na dziś”.
+
+**Do zrobienia przez człowieka:** —

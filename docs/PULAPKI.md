@@ -30,19 +30,6 @@ Specyfikacja: `SPEC_PULAPKI.md`.
 - **Zasięg:** Claude Code 2.1.332 (desktop), `relai-research` 0.1.1; `relai-browser` (opis
   słowami) — poprawione w POPRAWKI_MODOW E1 (2026-12-02, niewydane do E5), pomiar POMIAR_E1.
 
-### P-077 — Raport `release-check.js --json` z dziesięcioma komponentami nie mieści się w wyniku narzędzia Bash · 2026-11-17 · AKTYWNA
-
-- **Objaw:** pierwszy przebieg `/relai-release` przy 3.9.0 (rdzeń + dziewięć modów) zwrócił JSON
-  obcięty w środku („[20010 characters truncated]”) — bez reszty `propozycje`, `zmiany`
-  i połowy `kontrole`; komenda każe czytać raport z tego jednego wyniku i nie uruchamiać drugi raz.
-- **Przyczyna:** wynik Bash ma limit ~30 000 znaków; raport z dziesięcioma bazami, propozycjami
-  z pełną listą `powody` i `zmiany.typy` z ~280 plikami go przekracza (przy 3.4.0 miał 10–15 KB).
-- **Obejście:** przepuść raport przez filtr skrótu zapisany narzędziem Write w scratchpadzie
-  (`node core/tools/release-check.js --json | node <scratchpad>/summarize-release.js`) — bez pliku
-  raportu w `.claude/` i `/tmp`. Trwała poprawka (tryb skrótu w skrypcie albo krok 1 komendy)
-  czeka na decyzję człowieka. To samo zjawisko opisała L-0308 (2026-10-28); powtórka: L-0341.
-- **Zasięg:** `/relai-release` od wydania z dziewięcioma modami (3.9.0).
-
 ### P-076 — `next(e)` hooka `AbovePrompt` to od 2.1.323 uchwyt silnika, nie drzewo pasków pod spodem · 2026-11-17 · AKTYWNA
 
 - **Objaw:** kreska między paskami RelAI zniknęła na desktopie; testy „a RelAI bar beneath”
@@ -1538,3 +1525,18 @@ Specyfikacja: `SPEC_PULAPKI.md`.
   ścieżką** i weryfikuj **wynik**, nie kod wyjścia: nagłówek pliku, lista wpisów, otwarcie natywnym
   narzędziem platformy docelowej.
 - **Zasięg:** Git Bash na Windows z GNU tar w `PATH`. Źródło: L-0021.
+
+## Nieaktualne
+
+### P-077 — Raport `release-check.js --json` z dziesięcioma komponentami nie mieści się w wyniku narzędzia Bash · 2026-11-17 · NIEAKTUALNA 2026-12-02 — krok 1 `/relai-release` czyta tryb `--json --skrot` (POPRAWKI_MODOW E4): pełne `bledy`, bez list plików i powodów, mierzony w jednym wyniku Bash
+
+- **Objaw:** pierwszy przebieg `/relai-release` przy 3.9.0 (rdzeń + dziewięć modów) zwrócił JSON
+  obcięty w środku („[20010 characters truncated]”) — bez reszty `propozycje`, `zmiany`
+  i połowy `kontrole`; komenda każe czytać raport z tego jednego wyniku i nie uruchamiać drugi raz.
+- **Przyczyna:** wynik Bash ma limit ~30 000 znaków; raport z dziesięcioma bazami, propozycjami
+  z pełną listą `powody` i `zmiany.typy` z ~280 plikami go przekracza (przy 3.4.0 miał 10–15 KB).
+- **Obejście:** przepuść raport przez filtr skrótu zapisany narzędziem Write w scratchpadzie
+  (`node core/tools/release-check.js --json | node <scratchpad>/summarize-release.js`) — bez pliku
+  raportu w `.claude/` i `/tmp`. Trwała poprawka (tryb skrótu w skrypcie albo krok 1 komendy)
+  czeka na decyzję człowieka. To samo zjawisko opisała L-0308 (2026-10-28); powtórka: L-0341.
+- **Zasięg:** `/relai-release` od wydania z dziewięcioma modami (3.9.0).

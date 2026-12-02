@@ -21,7 +21,7 @@ oszczędzania tu nie zainstalowano, a paczkę BenAI `token-saving-mods` odinstal
 Tryb „RelAI tylko w projektach” jest dostępny (`relai-scope.js apply`), ale nie jest włączony.
 Plan MODY_OSZCZEDZANIA zamknięty 2026-11-17 (10 etapów w siedem dni: E1–E6 Opus, E7–E9 Codex
 wg Aneksu C, E10 Claude; pomiar całego pakietu na żywo, Aneks E, jedno wydanie 3.9.0 z dziewięcioma
-modami); aktywny plan: [POPRAWKI_MODOW](plany/POPRAWKI_MODOW/STATUS.md) — E1–E3 zrealizowane 2026-12-02, E4 gotowy do startu.
+modami); aktywny plan: [POPRAWKI_MODOW](plany/POPRAWKI_MODOW/STATUS.md) — E1–E4 zrealizowane 2026-12-02, E5 gotowy do startu.
 Każdy push do `main` uruchamia testy rdzenia i adapterów (`testy.yml`).
 PANEL_CODEX (Codex) wstrzymany 2026-10-27 decyzją Łukasza. Opinii spoza projektu nadal nie ma.
 
@@ -141,9 +141,11 @@ PANEL_CODEX (Codex) wstrzymany 2026-10-27 decyzją Łukasza. Opinii spoza projek
   **Aneks B**: stopka tylko przy realnym nadpisaniu (pomiar po poprawce w E5). **E3 zrealizowany
   2026-12-02:** linia instalacji w README czterech modów, Browser „2.1.332” w opisach, Aneks C
   (zdanie o `from` w opisie Effort), zakładka „Oszczędności” rozdziela „bez ceny modelu” i „bez
-  podziału cache”, `readUrls` usunięte, test kontraktu Research zielony (Aneks A). **E4 gotowy do
-  startu** ([PROMPT_ETAP_4](plany/POPRAWKI_MODOW/PROMPT_ETAP_4.md)): skrót raportu wydania
-  (P-077); dalej E5 pomiar i wydanie.
+  podziału cache”, `readUrls` usunięte, test kontraktu Research zielony (Aneks A). **E4 zrealizowany
+  2026-12-02:** `release-check.js --json --skrot` (pełne `bledy`, bez list plików i powodów),
+  Krok 1 i 6 `/relai-release` na skrócie; skrót v3.9.0 11 503 znaki wobec 30 184 pełnego,
+  P-077 nieaktualna. **E5 gotowy do startu**
+  ([PROMPT_ETAP_5](plany/POPRAWKI_MODOW/PROMPT_ETAP_5.md)): pomiar na żywo i wydanie.
 - Ostatni zamknięty: [MODY_OSZCZEDZANIA](archiwum/plany/MODY_OSZCZEDZANIA/STATUS.md)
   (2026-11-17, wydany w 3.9.0) — pięć modów oszczędzania tokenów (własny kod, zachowanie jak
   paczka BenAI), rdzeń `savings-gates`/`savings-ledger` i zakładka „Oszczędności” w `relai-panel`;
@@ -178,7 +180,8 @@ PANEL_CODEX (Codex) wstrzymany 2026-10-27 decyzją Łukasza. Opinii spoza projek
   aktywne” jako indeks); tryb ciągły optymalizatora dla Cursora i Codeksa z licznikiem kosztu
   (2026-10-15); ustalenia spoza audytu modów (pięć `outOfScope`, wariant B „jedna listwa”) —
   plan, odnoga albo odrzucić.
-- **`/relai-release` i wydania:** krok 1 bez filtra raportu (L-0308, L-0341, P-077); kolejność
+- **`/relai-release` i wydania:** krok 1 bez filtra raportu (L-0308, L-0341, P-077) — zamknięte
+  w POPRAWKI_MODOW E4 trybem `--skrot`; kolejność
   „tag → wydanie z zasobami → push `main`” przy zasobach na stronie (L-0280) i krok 8 bez
   restartu przed `--sesja`; `--scope user` w kroku 8; `strona-film` nie pilnuje czasu ani rozmiaru
   filmu w odtwarzaczu; bramka bez testów filmu (`--rev` bez `node_modules`); raport wydania bez

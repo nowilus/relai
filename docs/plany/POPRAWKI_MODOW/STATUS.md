@@ -12,8 +12,8 @@ w E5.
 | E1 | Browser bez hand-backu | ZREALIZOWANY 2026-12-02 | [PROMPT_ETAP_1.md](PROMPT_ETAP_1.md) | [POMIAR_E1](POMIAR_E1.md): 0 hand-back, rekord raz |
 | E2 | Input Router i Effort | ZREALIZOWANY 2026-12-02 | [PROMPT_ETAP_2.md](PROMPT_ETAP_2.md) | [POMIAR_E2](POMIAR_E2.md): stopka zmierzona, + Aneks B |
 | E3 | Porządki | ZREALIZOWANY 2026-12-02 | [PROMPT_ETAP_3.md](PROMPT_ETAP_3.md) | + Aneks A (test kontraktu), + Aneks C (opis Effort) |
-| E4 | Skrót raportu wydania | GOTOWY DO STARTU | [PROMPT_ETAP_4.md](PROMPT_ETAP_4.md) | zamyka P-077 |
-| E5 | Pomiar i wydanie | OCZEKUJE | — | jeden pomiar na żywo, `/relai-release` |
+| E4 | Skrót raportu wydania | ZREALIZOWANY 2026-12-02 | [PROMPT_ETAP_4.md](PROMPT_ETAP_4.md) | P-077 nieaktualna; skrót v3.9.0: 11 503 zn. (pełny 30 184) |
+| E5 | Pomiar i wydanie | GOTOWY DO STARTU | [PROMPT_ETAP_5.md](PROMPT_ETAP_5.md) | jeden pomiar na żywo, `/relai-release` |
 
 ## Bramki manualne
 
@@ -51,3 +51,8 @@ w E5.
   (zdanie o `from` w opisie Effort), panel rozdziela „bez ceny modelu” i „bez podziału cache”,
   `readUrls` usunięte, test kontraktu Research czyta wersję; testy panelu 225/0, rdzenia 265/0,
   Research 67/0 i 7/7; `PROMPT_ETAP_4.md`.
+- 2026-12-02 — E4 rozpoczęty (Opus 5.5, zgoda Łukasza na karcie startu w czacie).
+- 2026-12-02 — E4 zrealizowany: `release-check.js --json --skrot` (pełne `bledy`, bazy modów ze
+  zmianami, pierwszy powód + `uwagi`), błąd argumentów jako JSON przy `--json`; testy 64/0
+  (61 + 3), mutacje wywracają; skrót 10 376 / 11 503 zn. (v3.9.0, pełny 30 184); Krok 1 i 6
+  `/relai-release` na skrócie, ARTEFAKTY v4, P-077 → Nieaktualne; `PROMPT_ETAP_5.md`.
