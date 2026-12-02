@@ -1102,3 +1102,15 @@ usunąć, wydać od razu po pomiarze):**
   2026-12-02: kopia usunięta, `relai-research@relai` włączony lokalnie (L-0340).
 - Potknięcie: gołe `cd research` w poleceniu Bash (L-0298, L-0302) — katalog sesji zmienił się
   na chwilę, wrócony od razu; bez skutków w plikach.
+
+**Wydanie 3.9.1 (`/relai-release`, każdy krok zewnętrzny po „tak” Łukasza):**
+
+- Razem z `relai-effort` 0.2.0 — zmiany z innej sesji (poziom effortu w stopce), numer minor
+  decyzją Łukasza; README modu nie opisuje jeszcze stopki.
+- Raport: przed naprawami 1 czerwona (`strona-fakty`); po naprawach w trybie wydania 0 czerwonych.
+  Commit `25bf6d8`, tagi `v3.9.1`, `relai-research-v0.1.1`, `relai-effort-v0.2.0` przez
+  `pre-push` (91 s, 6 s, 5 s), trzy wydania GitHub, push `main` (strona i testy na GitHubie:
+  success). `release-verify --sesja`: relai 1739/1739, research 22/22, effort 15/15, 0 rozjazdów.
+- Lokalnie: `relai` 3.9.1 (user i RelAI), `relai-research` 0.1.1 i `relai-effort` 0.2.0
+  w RelAI, ExpensesManager i TargiKielce. `relai` w ExpensesManager (3.9.0) i TargiKielce (3.7.0)
+  bez zmian.

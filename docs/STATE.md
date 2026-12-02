@@ -1,10 +1,10 @@
 # STATE — RelAI
 
-Stan na: 2026-12-02 (RelAI 3.9.1 w wydaniu — poprawki modów po pomiarach; aktywny plan: brak)
+Stan na: 2026-12-02 (RelAI 3.9.1 wydany — poprawki modów po pomiarach; aktywny plan: brak)
 
 ## Gdzie jesteśmy
 
-RelAI **3.9.1** w wydaniu 2026-12-02 (poprawki modów po pomiarach POMIAR_E10: `relai-research`
+RelAI **3.9.1** wydany 2026-12-02 (poprawki modów po pomiarach POMIAR_E10: `relai-research`
 0.1.1, `relai-effort` 0.2.0); poprzednio 3.9.0 z 2026-11-17 (plan MODY_OSZCZEDZANIA — mody
 oszczędzania tokenów). Plugin `relai` działa
 w trzech narzędziach — Claude Code, Cursorze i Codeksie — na jednym rdzeniu procesu, z szesnastoma
@@ -157,7 +157,7 @@ PANEL_CODEX (Codex) wstrzymany 2026-10-27 decyzją Łukasza. Opinii spoza projek
   (Research) najpierw **NIEZGODNY** (raporty agentów deep z sekretem wracały do czatu przez
   hand-back silnika, skaner przed agentem martwy), po poprawce `relai-research` 0.1.1
   (`agent.report` przejmuje raporty, martwy skaner usunięty, komunikat o wstrzymanych częściach)
-  **ZGODNY** na kopii w dev-mods; wydanie 0.1.1 w toku, wymaga silnika 2.1.332 (P-078). Ten sam
+  **ZGODNY** na kopii w dev-mods; wydany w 3.9.1 (2026-12-02), wymaga silnika 2.1.332 (P-078). Ten sam
   hand-back dotyczy opisu słowami w `relai-browser` — kandydat do poprawki tym samym hookiem.
   **Świadomie odłożone:** Input Router traktuje odpowiedź
   „gotowe” jako treść zadania (lista `isBareYes` zna tylko „tak”, LOW) — poprawka przy następnym
@@ -229,7 +229,7 @@ PANEL_CODEX (Codex) wstrzymany 2026-10-27 decyzją Łukasza. Opinii spoza projek
 
 ### Wersja i instalacja
 
-Repo i publicznie **3.9.0** (tag `v3.9.0` na `29f65d3`); marketplace w tym repozytorium (scope
+Repo i publicznie **3.9.1** (tag `v3.9.1` na `25bf6d8`, z `relai-research-v0.1.1` i `relai-effort-v0.2.0`); marketplace w tym repozytorium (scope
 `user`) niesie dziesięć pluginów: `relai` i dziewięć modów z własnymi wersjami i tagami
 (`relai-panel-v0.23.0`, `relai-progress-v0.8.0`, `relai-cache-keeper-v0.14.0`,
 `relai-mods-v0.4.0`, `relai-browser-v0.1.0`, `relai-input-router-v0.1.0`,
@@ -277,7 +277,7 @@ mają status pełny, nie „early access” (decyzja Łukasza 2026-11-17), wspó
 
 ### Wymagania i linki
 
-Claude Code, Cursor albo Codex • Node.js 14+ w `PATH` • git (opcjonalnie) • Repo: github.com/nowilus/relai • Wydanie: github.com/nowilus/relai/releases/tag/v3.9.0 • Plany
+Claude Code, Cursor albo Codex • Node.js 14+ w `PATH` • git (opcjonalnie) • Repo: github.com/nowilus/relai • Wydanie: github.com/nowilus/relai/releases/tag/v3.9.1 • Plany
 zamknięte: [docs/archiwum/plany/](archiwum/plany/) • Backupy: `C:\Users\Lukasz\Backupy\RelAI` •
 [PRZENOSNOSC.md](PRZENOSNOSC.md) • [PULAPKI.md](PULAPKI.md) • [KOMENDY.md](KOMENDY.md)
 
