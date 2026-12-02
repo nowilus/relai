@@ -10,7 +10,7 @@ const KEY = ['s', 'k-ant-api03-', 'AbCdEfGhIjKlMnOpQrStUvWxYz0123456789'].join('
 function world(on: On, options: { twin?: boolean, consent?: boolean, home?: string, exitCode?: number, homeThrows?: boolean } = {}) {
   const w = { calls: 0, cards: 0, steps: [] as string[], answer: { isAnswered: true, text: '{"level":"low","why":"simple"}' } as { isAnswered: boolean, text: string, reason?: string }, disk: { [`${CWD}/docs/USTAWIENIA.md`]: options.consent === false ? SETTINGS.replace('zgoda', 'brak zgody') : SETTINGS, [`${HOME}/.claude/settings.json`]: JSON.stringify({ enabledPlugins: { 'effort-optimizer@token-saving-mods': !!options.twin } }) } as Record<string, string> }
   const key = (p: string) => p.replace(/\\/g, '/')
-  const activity = { reads: [] as string[], writes: [] as string[], toasts: [] as string[], requests: [] as any[], duringJudge: null as null | (() => Promise<void>), duringCard: null as null | (() => Promise<void>) }
+  const activity = { reads: [] as string[], writes: [] as string[], toasts: [] as string[], statuses: [] as (string | undefined)[], requests: [] as any[], duringJudge: null as null | (() => Promise<void>), duringCard: null as null | (() => Promise<void>) }
   mock.store(on, {})
   on('session.start', ($, e) => ({ cwd: e.cwd }))
   on('session.id', () => ({ value: 'test' }))
@@ -24,6 +24,7 @@ function world(on: On, options: { twin?: boolean, consent?: boolean, home?: stri
   on('tool.call', async ($, e) => { w.cards++; const questions = (e as any).questions; await activity.duringCard?.(); return { result: { questions, answers: { [questions[0].question]: 'Switch' } } } as never })
   on('ui.log', () => ({ value: undefined }) as never)
   on('ui.toast', ($, e) => { activity.toasts.push(JSON.stringify(e)); return { value: undefined } as never })
+  on('ui.status', ($, e) => { activity.statuses.push((e as any).text); return { value: undefined } as never })
   on('command.run', ($, e) => ({ text: `ran ${e.command}` }) as never)
   on('turn.complete', ($, e) => ({ text: (e as any).answer || '' }) as never)
   on('turn.step', async function* ($, e) { w.steps.push(String((e as any).effort)); return { turnId: (e as any).turnId, index: (e as any).index, answer: '', toolUses: [], stopReason: 'end_turn' } as never })
@@ -162,6 +163,29 @@ describe('effort safety gates', () => {
     expect(w.steps).toEqual(['low', 'low'])
     expect(w.activity.requests[1].prompt.includes('Current effort: low')).toBe(true)
     expect(w.cards).toBe(1)
+  })
+  test('footer line names the override while it applies and clears without one', async ($, on) => {
+    const w = world(on)
+    await $.session.start({ cwd: CWD } as never)
+    await step($)
+    expect(w.activity.statuses).toEqual([undefined])
+    await $.prompt.submit({ text: 'Count files', origin: { kind: 'composer' } } as never)
+    await step($)
+    await step($)
+    expect(w.activity.statuses).toEqual([undefined, 'effort low (mod; base high)'])
+    await $.turn.complete({ turnId: 't', answer: 'Done' } as never)
+    await $.command.run({ command: 'compact', args: '' } as never)
+    await step($, undefined, 'next-turn')
+    expect(w.steps).toEqual(['high', 'low', 'low', 'high'])
+    expect(w.activity.statuses).toEqual([undefined, 'effort low (mod; base high)', undefined])
+  })
+  test('footer line clears when the mod is switched off', async ($, on) => {
+    const w = world(on)
+    await $.session.start({ cwd: CWD } as never)
+    await $.prompt.submit({ text: 'Count files', origin: { kind: 'composer' } } as never)
+    await step($)
+    await $.command.run({ command: 'relai-effort', args: 'off' } as never)
+    expect(w.activity.statuses).toEqual(['effort low (mod; base high)', undefined])
   })
   test('human prompt is judged and applied only to main chat', async ($, on) => {
     const w = world(on)

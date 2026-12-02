@@ -1,6 +1,8 @@
-# RelAI Research — 0.1.0
+# RelAI Research — 0.1.1
 
-Mod Claude Code. Wymaga Claude Code z modami (zmierzono na Claude Code 2.1.325).
+Mod Claude Code. Wymaga Claude Code 2.1.332 lub nowszego: starszy silnik nie zna zdarzenia `agent.report` i nie wczyta modu.
+
+Instalacja w projekcie: `claude plugin install relai-research@relai --scope local`.
 
 ## Co robi
 
@@ -20,7 +22,8 @@ Planer wybiera dla pytania tryb quick albo deep. Quick czyta do czterech stron r
 
 - Zgoda: wiersz „Mody oszczędzania” w `docs/USTAWIENIA.md` pyta raz na projekt. Do czasu odpowiedzi sesja bez człowieka zostaje bierna.
 - Bliźniak BenAI: gdy włączony jest `research-router@token-saving-mods`, mod śpi.
-- Skaner sekretów: pytanie z sekretem jest wstrzymywane. Wynik narzędzia z sekretem zatrzymuje się przed przekazaniem agentowi.
+- Skaner sekretów: pytanie z sekretem jest wstrzymywane. Agent deep czyta strony bez skanera, bo silnik nie pokazuje modowi wywołań narzędzi jego agentów. Skaner sprawdza raport każdego agenta, zanim cokolwiek z niego trafi do raportu badania. Raport agenta z sekretem jest odrzucany w całości, a raport badania mówi, ile części odrzucono i dlaczego.
+- Raporty agentów deep nie trafiają do czatu bezpośrednio. Mod przejmuje je przez zdarzenie `agent.report`, więc do czatu trafia tylko sprawdzony raport badania.
 - Agenci deep nie dostają Read, Bash ani kolejnych Agent.
 
 ## Źródła

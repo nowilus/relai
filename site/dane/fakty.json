@@ -7,7 +7,7 @@
     "cursor"
   ],
   "wersje": {
-    "relai": "3.9.0",
+    "relai": "3.9.1",
     "relai-panel": "0.23.0",
     "relai-progress": "0.8.0",
     "relai-cache-keeper": "0.14.0",
@@ -15,8 +15,8 @@
     "relai-browser": "0.1.0",
     "relai-input-router": "0.1.0",
     "relai-model-router": "0.1.0",
-    "relai-effort": "0.1.0",
-    "relai-research": "0.1.0"
+    "relai-effort": "0.2.0",
+    "relai-research": "0.1.1"
   },
   "komendy": [
     {

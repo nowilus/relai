@@ -1060,3 +1060,45 @@ Autor: RelAI (Opus 5.5 w Claude Code) + Lukasz
 **Do zrobienia przez człowieka:**
 
 - —
+
+### 2026-12-02 — Mody oszczędzania w trzech projektach, pomiary POMIAR_E10 nr 23 i 26
+
+Autor: RelAI (Opus 5.5 w Claude Code) + Lukasz
+
+**Zrobione:**
+
+- Pięć modów oszczędzania 0.1.0 (`relai-input-router`, `relai-browser`, `relai-model-router`,
+  `relai-effort`, `relai-research`) zainstalowane z marketplace `--scope local` w RelAI,
+  ExpensesManager i TargiKielce (prośba Łukasza). TargiKielce ma starsze lokalne kopie `relai`
+  3.7.0, panelu 0.22.1 i cache-keepera 0.13.0 — aktualizacja „nie teraz” (Łukasz).
+- Pomiar nr 26 (Cache Keeper, wariant A) — **ZGODNY**; nr 23 (Research, skaner) — **NIEZGODNY**,
+  dwa HIGH i jeden MEDIUM w `relai-research`. Szczegóły w wierszach
+  [POMIAR_E10](archiwum/plany/MODY_OSZCZEDZANIA/POMIAR_E10.md), naprawa w STATE „Co dalej”.
+
+**Zweryfikowane — jak dokładnie:**
+
+- Instalacje: `installed_plugins.json` (wersje i `projectPath`) oraz `.claude/settings.local.json`
+  trzech projektów.
+- Nr 23: materiał z kontrolą pozytywną i negatywną skanera; transkrypty czterech agentów, rejestr
+  `relai-research`, plik raportu (`secret-scan.js` → `BRAK`). Klucz testowy fałszywy.
+- Nr 26: magazyn i `~/.claude/settings.json` po każdym kroku; wartości `/config` odczytał Łukasz.
+  Stan sprzed pomiaru przywrócony, `diff` reszty `settings.json` pusty (L-0340).
+
+**Do zrobienia przez człowieka:**
+
+- —
+
+**Dopisane tego samego dnia — poprawka `relai-research` 0.1.1 (decyzje Łukasza: martwy skaner
+usunąć, wydać od razu po pomiarze):**
+
+- `agent.report` na typie `relai-research:reader` przejmuje raport agenta (`{ consumed }`), tekst
+  idzie tylko do moda i jego skanera; `agentToolAllowed`, `agentResult`, gałąź `tool.call` agentów
+  i licznik odczytów usunięte; raport bez części mówi, ile odrzucono za sekret. README uczciwie
+  o skanerze, linia instalacji, wymóg silnika 2.1.332; pułapka P-078.
+- Testy: trzy nowe najpierw czerwone, potem `plugin test` 67/67 (binarka aplikacji 2.1.332 —
+  `claude` 2.1.323 z PATH nie zna `agent.report`), `node --test` 7/7, `plugin validate` zielony.
+- Pomiar na kopii w dev-mods (zainstalowana 0.1.0 wyłączona lokalnie na czas pomiaru): ta sama
+  komenda, 0 hand-backów w głównym czacie, raport „4 of 4 parts held back”. Przywrócenie
+  2026-12-02: kopia usunięta, `relai-research@relai` włączony lokalnie (L-0340).
+- Potknięcie: gołe `cd research` w poleceniu Bash (L-0298, L-0302) — katalog sesji zmienił się
+  na chwilę, wrócony od razu; bez skutków w plikach.

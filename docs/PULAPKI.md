@@ -8,6 +8,23 @@ Specyfikacja: `SPEC_PULAPKI.md`.
 
 ## Pułapki
 
+### P-078 — Raport agenta uruchomionego z modu wraca do głównego czatu bez bramek modu · 2026-12-02 · AKTYWNA
+
+- **Objaw:** pomiar POMIAR_E10 nr 23: `/relai-research deep` na stronie z fałszywym `API_KEY=`.
+  Skaner modu wstrzymał wszystkie części raportu badania, a mimo to do głównej sesji przyszły
+  cztery wiadomości „Subagent hand-back” z surowymi raportami agentów, w trzech z nich klucz.
+- **Przyczyna:** silnik oddaje raport każdego agenta jego rodzicowi (P-064: drugi raz, obok
+  `turn.complete`). Bramka modu na `turn.complete` niczego nie zatrzymuje, bo hand-back idzie
+  osobną drogą. Bramki na wejściu agenta też nie ma (P-075).
+- **Obejście:** hook `agent.report` na własnym typie agenta: tekst trafia do modu, a odpowiedź
+  `{ consumed: powód }` sprawia, że rodzic nie dostaje nic (`research/hooks/register.tsx`,
+  `isOwnReport`). `turn.complete` agenta może mieć wtedy pustą odpowiedź, więc tekst bierzesz
+  z `agent.report`. Zdarzenie istnieje od silnika 2.1.332: `claude` 2.1.323 z PATH odrzuca cały
+  moduł („"agent.report" is not an event”). Testy modu uruchamiasz binarką aplikacji
+  (`"$CLAUDE_CODE_EXECPATH" plugin test …`, P-024).
+- **Zasięg:** Claude Code 2.1.332 (desktop), `relai-research` 0.1.1. Ten sam wzorzec dotyczy
+  opisu słowami w `relai-browser` (`HAND_BACK_COPIES`), poprawka tam jeszcze nie zrobiona.
+
 ### P-077 — Raport `release-check.js --json` z dziesięcioma komponentami nie mieści się w wyniku narzędzia Bash · 2026-11-17 · AKTYWNA
 
 - **Objaw:** pierwszy przebieg `/relai-release` przy 3.9.0 (rdzeń + dziewięć modów) zwrócił JSON

@@ -1,6 +1,6 @@
 # KOMENDY — RelAI
 
-RelAI 3.9.0
+RelAI 3.9.1
 
 Nic z tej listy nie jest obowiązkowe. RelAI działa w zwykłej rozmowie — piszesz normalnie,
 a struktura projektu nadąża. Komendy są skrótem do rzadszych operacji.

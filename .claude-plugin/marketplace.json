@@ -12,7 +12,7 @@
     {
       "name": "relai",
       "source": "./",
-      "version": "3.9.0",
+      "version": "3.9.1",
       "description": "Your project remembers everything — documentation-first process framework for Claude Code, Cursor and Codex",
       "category": "productivity",
       "homepage": "https://github.com/nowilus/relai",
@@ -140,7 +140,7 @@
     {
       "name": "relai-effort",
       "source": "./effort",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "description": "Needs Claude Code with mods (measured on 2.1.325). RelAI Effort suggests a reasoning effort (low, medium or high) before a main chat turn using a helper model (the balanced model of the project's list); a card (ask) or auto mode chooses whether to switch. An explicit RelAI stage effort is protected in auto mode. When a verdict fails the engine returns to the base level; the record's from is the level the mod last applied. The secret scanner and project consent gate the helper, and an enabled BenAI effort optimizer puts this mod to sleep. Commands: stats, on, off, ask, auto, pane.",
       "category": "productivity",
       "homepage": "https://github.com/nowilus/relai",
@@ -150,8 +150,8 @@
     {
       "name": "relai-research",
       "source": "./research",
-      "version": "0.1.0",
-      "description": "Needs Claude Code with mods (measured on 2.1.325). RelAI Research: quick research reads up to four pages in parallel and cites only pages it read ('verified: page read'); deep research splits a question into 2–4 parts run by the mod's own reader agent type (WebSearch, WebFetch and ToolSearch only), labels its sources 'unverified: cited by an agent, not read by the mod', and drops a part over 250 words. Auto compresses a main-chat WebSearch comment only above 800 tokens, which the engine rarely lets happen. Deep parts are routed by the model router without an explicit model. Project consent and an active BenAI twin ('research-router') gate every helper; the secret scanner runs before each one. Copies and reports go to ~/.claude/relai/oszczednosci/research/. Commands: [deep] question, pane, on, off, auto, manual, stats, model id.",
+      "version": "0.1.1",
+      "description": "Needs Claude Code 2.1.332 or later (agent.report). RelAI Research: quick research reads up to four pages in parallel and cites only pages it read ('verified: page read'); deep research splits a question into 2–4 parts run by the mod's own reader agent type (WebSearch, WebFetch and ToolSearch only), labels its sources 'unverified: cited by an agent, not read by the mod', and drops a part over 250 words. Auto compresses a main-chat WebSearch comment only above 800 tokens, which the engine rarely lets happen. Deep parts are routed by the model router without an explicit model. Project consent and an active BenAI twin ('research-router') gate every helper; the secret scanner runs before each one. Deep agents' reports never reach the main chat on their own: the mod keeps them and scans them before the research notes. Copies and reports go to ~/.claude/relai/oszczednosci/research/. Commands: [deep] question, pane, on, off, auto, manual, stats, model id.",
       "category": "productivity",
       "homepage": "https://github.com/nowilus/relai",
       "repository": "https://github.com/nowilus/relai",

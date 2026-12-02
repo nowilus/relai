@@ -1,6 +1,6 @@
 {
   "name": "relai-effort",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Needs Claude Code with mods (measured on 2.1.325). RelAI Effort suggests a reasoning effort (low, medium or high) before a main chat turn using a helper model (the balanced model of the project's list); a card (ask) or auto mode chooses whether to switch. An explicit RelAI stage effort is protected in auto mode. When a verdict fails the engine returns to the base level; the record's from is the level the mod last applied. The secret scanner and project consent gate the helper, and an enabled BenAI effort optimizer puts this mod to sleep. Commands: stats, on, off, ask, auto, pane.",
   "author": { "name": "nowilus", "url": "https://github.com/nowilus" },
   "homepage": "https://github.com/nowilus/relai",

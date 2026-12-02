@@ -5,7 +5,7 @@ import { scanText } from './core/secret-scan.mjs'
 import { createLedgerQueue } from './ledger'
 import { shouldCompress } from './auto.mjs'
 import { compressAuto, deepResearch, planResearch, publicUrl, quickResearch, scanContent, usageOf } from './workflow.mjs'
-import { agentResult, agentToolAllowed, searchShape, toolText, withDeadline } from './runtime'
+import { REPORT_KEPT, isOwnReport, searchShape, toolText, withDeadline } from './runtime'
 
 const MOD = 'relai-research'
 const onState = atom({ plugin: 'relai-research', key: 'on' } as const, true)
@@ -17,12 +17,12 @@ let consent: 'yes' | 'no' | null = null
 let generation = 0, counter = 0, busy = false, model = 'claude-haiku-5-5'
 let consentPending: Promise<void> | null = null
 let queue: ReturnType<typeof createLedgerQueue> | null = null
-type Agent = { answer?: string, usage: any, reads: Set<string> }
+type Agent = { answer?: string, usage: any }
 let agents = new Map<string, Agent>()
-let ownedAgents = new Map<string, number>()
 /**
  * The deep agents' type: web tools only, held by the engine. The engine skips a mod's own hooks in the
- * loops of agents it spawned (recursion skip, live E10), so a tool.call gate here never sees them (Aneks E.7).
+ * loops of agents it spawned (recursion skip, live E10), so no tool.call gate can scan what they read
+ * (Aneks E.7, POMIAR_E10 row 23); their reports are scanned instead, and kept from the main chat by agent.report.
  */
 const READER = 'reader'
 const READER_TOOLS = ['WebSearch', 'WebFetch', 'ToolSearch'] as const
@@ -30,7 +30,7 @@ const READER_PROMPT = 'You research one part of a question on the public web for
 let readerType: string | null = null
 const safe = (s: string) => s.replace(/[^A-Za-z0-9_-]/g, '').slice(0, 36) || 'unknown'
 const agentOf = (id: string) => {
-  if (!agents.has(id)) agents.set(id, { usage: null, reads: new Set() })
+  if (!agents.has(id)) agents.set(id, { usage: null })
   while (agents.size > 64) agents.delete(agents.keys().next().value as string)
   return agents.get(id)!
 }
@@ -145,7 +145,7 @@ function deps($: any, id: string, at: number) {
         while (agent.answer === undefined && (await $.clock.now()) < end && await live()) await $.clock.sleep(250)
         if (agent.answer === undefined || !(await live())) throw Error('Research agent timed out or invalidated')
         completed = true
-        return { text: agent.answer, usage: agent.usage, readUrls: [...agent.reads] }
+        return { text: agent.answer, usage: agent.usage, readUrls: [] }
       } finally {
         if (!completed) await record({ action: 'research-deep-part-failed', measured: !!agent.usage, ...(agent.usage ? { helper: agent.usage } : {}), detail: 'Agent timed out or invalidated; observed usage only' })
         agents.delete(r.agentId)
@@ -171,7 +171,7 @@ async function runResearch($: any, task: string, deep: boolean, at: number, id: 
 
 export const register: Register = (on) => {
   on('session.start', async ($, e, next) => {
-    generation++; counter = 0; busy = false; human = false; toldTwin = false; agents = new Map(); ownedAgents = new Map(); question = ''; consentPending = null
+    generation++; counter = 0; busy = false; human = false; toldTwin = false; agents = new Map(); question = ''; consentPending = null
     cwd = String(e.cwd || '').replace(/\\/g, '/'); claudeDir = ''
     const windows = /^[A-Za-z]:\//.test(cwd)
     try {
@@ -206,31 +206,22 @@ export const register: Register = (on) => {
     return r
   })
   on('turn.complete', async ($, e, next) => {
-    if ((e as any).agentId) agentOf((e as any).agentId).answer = String((e as any).answer || '')
-    const r = await next(e)
-    ownedAgents.delete((e as any).agentId)
-    return r
+    const x: any = e
+    // A kept report may leave this answer empty; agent.report then gives the text (an empty one never ends the wait).
+    if (x.agentId && String(x.answer || '')) agentOf(x.agentId).answer = String(x.answer)
+    return next(e)
   })
-  on('agent.spawn', async ($, e, next) => {
-    const own = (e as any).origin?.plugin === MOD
-    const at = generation
-    const r: any = await next(e)
-    // Core assigns the id; remember it before the caller can observe the spawn result.
-    if (own && r?.agentId) ownedAgents.set(r.agentId, at)
-    return r
+  on('agent.report', async ($, e, next) => {
+    const x: any = e
+    if (!isOwnReport(x, readerType)) return next(e)
+    if (x.agentId) agentOf(x.agentId).answer = String(x.text || '')
+    return { consumed: REPORT_KEPT }
   })
   on('tool.call', async ($, e, next) => {
     const x: any = e
     const entered = generation
-    const own = x.agentId && ownedAgents.has(x.agentId)
-    if (own && (ownedAgents.get(x.agentId) !== generation || !(await ready($)) || !agentToolAllowed(x, scanText))) return { result: 'relai-research: tool held back', isError: true } as never
-    const raw: any = await next(e)
-    const ran: any = own ? agentResult(raw, scanText, entered === generation) : raw
-    if (entered !== generation) return ran
-    if (x.agentId) {
-      if (e.tool === 'WebFetch' && publicUrl(x.url) && !ran?.isError && toolText(ran).length >= 200) agentOf(x.agentId).reads.add(publicUrl(x.url)!)
-      return ran
-    }
+    const ran: any = await next(e)
+    if (entered !== generation || x.agentId) return ran
     const shape = searchShape(ran?.result)
     if (e.tool !== 'WebSearch' || !shape || x.origin?.plugin === MOD) return ran
     if (Math.ceil(shape.commentary.length / 4) <= 800) return ran

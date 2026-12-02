@@ -169,6 +169,12 @@ export function parsePart(answer) {
   if (!sources.length || !/\[\d+\]/.test(text)) throw Error('Deep part has no citations')
   return { text, sources }
 }
+/** Why no deep part made it, said so a person understands it; never the held-back text itself. */
+function noPartText(errors) {
+  const held = errors.filter(e => e.includes('Deep result held back')).length
+  const why = held ? `${held} of ${errors.length} parts held back: their result looked like it holds a secret (a key, token or password), so nothing from them was passed on. ` : ''
+  return `No deep part completed. ${why}${errors.join('; ')}`
+}
 export async function deepResearch(question, plan, d) {
   const parts = [], errors = []
   if (scanContent(question, d.scan) || !(await d.live())) return { ok: false, text: 'Research question held back', sources: [] }
@@ -188,7 +194,7 @@ export async function deepResearch(question, plan, d) {
   }))
   let merged
   try { merged = mergeDeepSources(parts) } catch (err) { return { ok: false, text: String(err), sources: [] } }
-  if (!parts.length) return { ok: false, text: `No deep part completed. ${errors.join('; ')}`, sources: [] }
+  if (!parts.length) return { ok: false, text: noPartText(errors), sources: [] }
   let brief = ''
   try {
     const text = await helper('merge', { question, parts: merged.text, sources: merged.sources }, d)

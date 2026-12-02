@@ -180,6 +180,16 @@ describe('research workflow: real outcomes', () => {
     expect(result.sources.every((s: any) => s.read === false && s.label === 'unverified')).toBe(true)
     expect(result.text.includes('[2]')).toBe(true)
   })
+  test('deep parts held back for a secret say why, in words a person reads, without the secret (POMIAR_E10 row 23)', async () => {
+    const w = io({ spawn: async () => ({ text: `Config ${KEY} [1]\nSOURCES:\n[{"url":"https://example.org/a"}]` }) })
+    const plan = { mode: 'deep', queries: [], urls: [], parts: ['A', 'B'], window: null }
+    const report = await deepResearch('Acme', plan, w.deps)
+    expect(report.ok).toBe(false)
+    expect(report.text.startsWith('No deep part completed')).toBe(true)
+    expect(report.text.includes('2 of 2 parts held back')).toBe(true)
+    expect(report.text.includes('secret')).toBe(true)
+    expect(report.text.includes(KEY)).toBe(false)
+  })
   test('deep without the reader type spawns nothing: no agent with every tool (Aneks E.7)', async () => {
     const w = io()
     const result = await deepResearch('Acme', { parts: ['Release', 'Cost'] }, { ...w.deps, agentType: null })

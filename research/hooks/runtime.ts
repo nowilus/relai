@@ -1,5 +1,3 @@
-import { publicUrl, scanContent } from './workflow.mjs'
-
 export async function withDeadline<T>(clock: any, ms: number, work: () => Promise<T>): Promise<T> {
   let timer: any
   try {
@@ -9,16 +7,13 @@ export async function withDeadline<T>(clock: any, ms: number, work: () => Promis
   } finally { timer?.cancel() }
 }
 
-/** A research agent cannot read local credentials or run arbitrary programs. */
-export function agentToolAllowed(e: any, scan: (text: string) => unknown): boolean {
-  if (scanContent(e, scan)) return false
-  if (e.tool === 'WebSearch') return typeof e.query === 'string' && !!e.query.trim()
-  if (e.tool === 'WebFetch') return !!publicUrl(e.url)
-  return false
-}
-export function agentResult(ran: any, scan: (text: string) => unknown, valid = true): any {
-  if (valid && !scanContent(ran, scan)) return ran
-  return { result: 'relai-research: secret held back before research agent', text: 'relai-research: secret held back before research agent', isError: true }
+/**
+ * A deep reader's report reaches the mod, which scans it, and never the main chat on its own:
+ * without this the engine hands each raw report back to the main conversation (POMIAR_E10 row 23).
+ */
+export const REPORT_KEPT = 'relai-research: report kept by the mod; it reaches the chat only through the scanned research notes'
+export function isOwnReport(e: { subagentType?: string }, readerType: string | null): boolean {
+  return readerType !== null && readerType !== '' && e.subagentType === readerType
 }
 
 /** WebSearch has structured links interleaved with commentary strings in results. */

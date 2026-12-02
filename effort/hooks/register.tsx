@@ -20,6 +20,15 @@ let queue: ReturnType<typeof createLedgerQueue> | null = null
 let toldTwin = false
 
 function invalidate() { selected = null; sequence++ }
+// Footer line: the per-turn override never changes the session /effort shown by the app, so the
+// mod names it itself. A status line outlives a reload (P-040 point 6): the first call clears it.
+let footerShown: string | undefined | null = null
+function footer($: any, text: string | undefined) {
+  if (text === footerShown) return
+  footerShown = text
+  $.ui.status(text)
+}
+const footerText = (level: string, base: string) => `effort ${level} (mod${base === 'unknown' ? '' : `; base ${base}`})`
 function live(serial: number) { return enabled && serial === sequence }
 
 async function readOr($: any, path: string): Promise<string | null> {
@@ -145,9 +154,11 @@ export const register: Register = (on) => {
     if (selected && enabled) {
       selected.turnId = x.turnId
       applied = selected.level
+      footer($, footerText(selected.level, baseline))
       return yield* next({ ...e, effort: selected.level })
     }
     applied = baseline
+    footer($, undefined)
     return yield* next(e)
   })
   on('turn.complete', async ($, e, next) => {
@@ -165,7 +176,7 @@ export const register: Register = (on) => {
   on('command.run', { command: MOD }, async ($, e) => {
     const arg = String(e.args || '').trim().toLowerCase()
     if (arg === 'auto' || arg === 'ask') { auto = arg === 'auto'; await update($, autoState, () => auto) }
-    if (arg === 'on' || arg === 'off') { enabled = arg === 'on'; invalidate(); await $.store.set('settings', { on: enabled }); await update($, onState, () => enabled) }
+    if (arg === 'on' || arg === 'off') { enabled = arg === 'on'; invalidate(); if (!enabled) footer($, undefined); await $.store.set('settings', { on: enabled }); await update($, onState, () => enabled) }
     if (arg === 'pane') await $.ui.open({ id: MOD, title: 'RelAI Effort' })
     return { text: `relai-effort: ${enabled ? 'on' : 'off'}; ${auto ? 'auto' : 'ask'}; ${await read($, statusState)}` }
   })
@@ -174,6 +185,6 @@ export const register: Register = (on) => {
     const isAuto = await read($, autoState)
     const isOn = await read($, onState)
     const status = await read($, statusState)
-    return <Box key="layout" flexDirection="column" paddingX={1} rowGap={1}><Text bold>RelAI Effort</Text><Text>{status}</Text><Text>{isAuto ? 'Auto' : 'Ask before switching'}</Text><Button key="auto" label={isAuto ? 'Use cards' : 'Enable auto'} onPress={() => { auto = !isAuto; void update($, autoState, () => auto) }} /><Button key="on" label={isOn ? 'Turn off' : 'Turn on'} onPress={() => { enabled = !isOn; invalidate(); void $.store.set('settings', { on: enabled }); void update($, onState, () => enabled) }} /></Box>
+    return <Box key="layout" flexDirection="column" paddingX={1} rowGap={1}><Text bold>RelAI Effort</Text><Text>{status}</Text><Text>{isAuto ? 'Auto' : 'Ask before switching'}</Text><Button key="auto" label={isAuto ? 'Use cards' : 'Enable auto'} onPress={() => { auto = !isAuto; void update($, autoState, () => auto) }} /><Button key="on" label={isOn ? 'Turn off' : 'Turn on'} onPress={() => { enabled = !isOn; invalidate(); if (!enabled) footer($, undefined); void $.store.set('settings', { on: enabled }); void update($, onState, () => enabled) }} /></Box>
   })
 }

@@ -1,4 +1,4 @@
-# RelAI Effort — 0.1.0
+# RelAI Effort — 0.2.0
 
 Mod Claude Code. Wymaga Claude Code z modami (zmierzono na Claude Code 2.1.325).
 

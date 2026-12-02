@@ -1,12 +1,12 @@
 # STATE — RelAI
 
-Stan na: 2026-11-17 (RelAI 3.9.0 wydany; plan MODY_OSZCZEDZANIA zamknięty 2026-11-17; aktywny
-plan: brak)
+Stan na: 2026-12-02 (RelAI 3.9.1 w wydaniu — poprawki modów po pomiarach; aktywny plan: brak)
 
 ## Gdzie jesteśmy
 
-RelAI **3.9.0** wydany 2026-11-17 (plan MODY_OSZCZEDZANIA — mody oszczędzania tokenów;
-poprzednio 3.8.0 z 2026-11-10, naprawy po audycie). Plugin `relai` działa
+RelAI **3.9.1** w wydaniu 2026-12-02 (poprawki modów po pomiarach POMIAR_E10: `relai-research`
+0.1.1, `relai-effort` 0.2.0); poprzednio 3.9.0 z 2026-11-17 (plan MODY_OSZCZEDZANIA — mody
+oszczędzania tokenów). Plugin `relai` działa
 w trzech narzędziach — Claude Code, Cursorze i Codeksie — na jednym rdzeniu procesu, z szesnastoma
 komendami i piętnastoma hookami w Claude Code (piętnasty: `bash-guard`). Marketplace tego
 repozytorium niesie też dziewięć modów: `relai-panel` 0.23.0, `relai-progress` 0.8.0,
@@ -152,10 +152,14 @@ PANEL_CODEX (Codex) wstrzymany 2026-10-27 decyzją Łukasza. Opinii spoza projek
 
 ## Co dalej
 
-- **Po MODY_OSZCZEDZANIA (2026-11-17):** **świadomie otwarte** (decyzja Łukasza) — pomiar na
-  żywo dwóch wierszy macierzy POMIAR_E10: nr 23 (Research: skaner sekretów przed wynikiem agentów
-  deep) i nr 26 (Cache Keeper: migracja ustawień do `/config` na prawdziwej instalacji 0.14.0);
-  oba mechanizmy pokryte testami modów. **Świadomie odłożone:** Input Router traktuje odpowiedź
+- **Po MODY_OSZCZEDZANIA (2026-11-17):** pomiary otwartych wierszy POMIAR_E10 zrobione
+  2026-12-02: nr 26 (Cache Keeper, migracja wariantu A na instalacji 0.14.0) **ZGODNY**; nr 23
+  (Research) najpierw **NIEZGODNY** (raporty agentów deep z sekretem wracały do czatu przez
+  hand-back silnika, skaner przed agentem martwy), po poprawce `relai-research` 0.1.1
+  (`agent.report` przejmuje raporty, martwy skaner usunięty, komunikat o wstrzymanych częściach)
+  **ZGODNY** na kopii w dev-mods; wydanie 0.1.1 w toku, wymaga silnika 2.1.332 (P-078). Ten sam
+  hand-back dotyczy opisu słowami w `relai-browser` — kandydat do poprawki tym samym hookiem.
+  **Świadomie odłożone:** Input Router traktuje odpowiedź
   „gotowe” jako treść zadania (lista `isBareYes` zna tylko „tak”, LOW) — poprawka przy następnym
   wydaniu modu; nowy render filmu z zakładką „Oszczędności” (do tego czasu wyjątek
   `zakladki-poza-filmem` w `release-map.json`); linia instalacji z marketplace w README pięciu
