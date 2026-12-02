@@ -21,9 +21,14 @@ Specyfikacja: `SPEC_PULAPKI.md`.
   `isOwnReport`). `turn.complete` agenta może mieć wtedy pustą odpowiedź, więc tekst bierzesz
   z `agent.report`. Zdarzenie istnieje od silnika 2.1.332: `claude` 2.1.323 z PATH odrzuca cały
   moduł („"agent.report" is not an event”). Testy modu uruchamiasz binarką aplikacji
-  (`"$CLAUDE_CODE_EXECPATH" plugin test …`, P-024).
-- **Zasięg:** Claude Code 2.1.332 (desktop), `relai-research` 0.1.1. Ten sam wzorzec dotyczy
-  opisu słowami w `relai-browser` (`HAND_BACK_COPIES`), poprawka tam jeszcze nie zrobiona.
+  (`"$CLAUDE_CODE_EXECPATH" plugin test …`, P-024). Wynik hooka (i atrapy w teście) musi mieć
+  `{ text }` albo `{ consumed }` — inny kształt silnik pomija („returned neither { text } nor
+  { consumed }”). Hand-back w transkrypcie: wiadomość `user` z `isMeta`, treść od
+  `Another Claude session sent a message:` + nowa linia + `<agent-message …>` ze znacznikiem
+  `[Subagent hand-back]` — licz po kopercie, nie po frazie (cytaty; `count-handback.cjs`
+  w `docs/plany/POPRAWKI_MODOW/`).
+- **Zasięg:** Claude Code 2.1.332 (desktop), `relai-research` 0.1.1; `relai-browser` (opis
+  słowami) — poprawione w POPRAWKI_MODOW E1 (2026-12-02, niewydane do E5), pomiar POMIAR_E1.
 
 ### P-077 — Raport `release-check.js --json` z dziesięcioma komponentami nie mieści się w wyniku narzędzia Bash · 2026-11-17 · AKTYWNA
 

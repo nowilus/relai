@@ -7,7 +7,7 @@ import type { Register } from 'claude-code'
 import type { BrowserShrink } from '../types'
 import { consentRow, guardHelper, hasMarker, isHumanOrigin, isTwinActive, readConsent, settingsCandidates, withConsentRow } from './core/savings-gates.mjs'
 import { scanText } from './core/secret-scan.mjs'
-import { AGENT_NAME, DESCRIBE_MS, addUsage, capWords, describePrompt, describeRecord, describedResult, readMode, sourcePathOf, spawnAlias, textOf } from './describe'
+import { AGENT_NAME, DESCRIBE_MS, REPORT_KEPT, addUsage, capWords, describePrompt, describeRecord, describedResult, isDescriberReport, keptAnswer, readMode, sourcePathOf, spawnAlias, textOf } from './describe'
 import type { HelperUsage } from './describe'
 import { createQueue, ledgerFile } from './core/savings-ledger.mjs'
 import { imageTokens, isUnreadable, outFormat, picturesOf, readSettings, replacePictures, rewriteCoordinates, skipReason, statedSize } from './shrink'
@@ -195,10 +195,22 @@ export const register: Register = (on) => {
     return r
   })
 
+  // A kept report may leave this answer empty: agent.report gives the text then (keptAnswer)
   on('turn.complete', async ($, e, next) => {
     const id = (e as any).agentId
-    if (id) agentAnswers = capped(agentAnswers, id, String((e as any).answer ?? ''))
+    const kept = id ? keptAnswer(agentAnswers.get(id), String((e as any).answer ?? ''), 'complete') : undefined
+    if (kept !== undefined) agentAnswers = capped(agentAnswers, id, kept)
     return next(e)
+  })
+
+  // The describer's report: its text ends the wait in answerOf, and the parent gets nothing, so the
+  // description reaches the chat once, as the tool result (P-078). Other agents' reports go on.
+  on('agent.report', async ($, e, next) => {
+    const x: any = e
+    if (!isDescriberReport(x, DESCRIBER)) return next(e)
+    const kept = x.agentId ? keptAnswer(agentAnswers.get(x.agentId), String(x.text ?? ''), 'report') : undefined
+    if (kept !== undefined) agentAnswers = capped(agentAnswers, x.agentId, kept)
+    return { consumed: REPORT_KEPT }
   })
 
   on('prompt.submit', async ($, e, next) => {

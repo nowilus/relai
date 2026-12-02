@@ -86,19 +86,32 @@ export function describedResult(result: unknown, description: string, w: number,
 }
 
 /**
- * Copies of the description that reach the main conversation: the result in the picture's place
- * and the subagent's hand-back message (measured live 2026-11-11, E2). Until the hand-back is
- * silenced (deferred, decision of Lukasz), "after" counts both — a saving can be negative.
+ * The describer's report reaches the mod and never the main chat on its own: without agent.report
+ * the engine hands it back to the parent beside the tool result (P-078, plan POPRAWKI_MODOW E1).
  */
-export const HAND_BACK_COPIES = 2
+export const REPORT_KEPT = 'relai-browser: description kept by the mod; it reaches the chat once, as the tool result'
+export function isDescriberReport(e: { subagentType?: string }, describerType: string): boolean {
+  return describerType !== '' && e.subagentType === describerType
+}
 
 /**
- * The ledger record of a description. Before: the picture's tokens; after: the words' tokens
- * in every copy the main conversation reads (HAND_BACK_COPIES).
+ * The describer's answer to keep, or undefined for no change. The report's text wins; an empty
+ * turn.complete answer (a kept report may leave it empty) neither ends the wait nor wipes a text;
+ * an empty report ends the wait with no description, so the picture is shrunk instead.
+ */
+export function keptAnswer(prev: string | undefined, incoming: string, from: 'report' | 'complete'): string | undefined {
+  const hasText = incoming.trim() !== ''
+  if (from === 'report') return hasText ? incoming : prev === undefined ? '' : undefined
+  return hasText && prev === undefined ? incoming : undefined
+}
+
+/**
+ * The ledger record of a description. Before: the picture's tokens; after: the words' tokens in
+ * the one copy the main conversation reads, the tool result (the report is kept, REPORT_KEPT).
  * With no usage seen the helper's cost is unknown, so no saving is claimed (R6): before = after.
  */
 export function describeRecord(o: { toolUseId: string, tool: string, w: number, h: number, before: number, text: string, ms: number, usage: HelperUsage | null, model: string }): Record<string, unknown> {
-  const after = textTokens(o.text) * HAND_BACK_COPIES
+  const after = textTokens(o.text)
   const base = { tool_use_id: o.toolUseId, part: '0', tool: o.tool, action: 'describe' }
   const words = `${o.w}x${o.h} -> ${wordCount(o.text)} words`
   return o.usage

@@ -1,10 +1,10 @@
 # RelAI Browser — 0.1.0
 
-Mod Claude Code. Wymaga Claude Code z modami (zmierzono na Claude Code 2.1.325).
+Mod Claude Code. Wymaga Claude Code 2.1.332 albo nowszego: mod przejmuje raport modelu opisu zdarzeniem `agent.report`, którego starszy silnik nie zna i wtedy nie wczytuje modu wcale, także zmniejszania obrazów.
 
 ## Co robi
 
-Zmniejsza obrazy, które narzędzia przekazują Claude: zrzuty przeglądarki, odczyt obrazu przez `Read` i obrazy z konektorów MCP. Domyślnie dłuższy bok obrazu jest zmniejszany o połowę, nie poniżej 512 px. JPEG zostaje JPEG (jakość 85), inne formaty zapisywane są jako PNG. Współrzędne kliknięć na zmniejszonym zrzucie są przeliczane, więc kliknięcie trafia w ten sam element. W trybie `describe` Claude dostaje zamiast obrazu opis słowny przygotowany przez model pomocniczy.
+Zmniejsza obrazy, które narzędzia przekazują Claude: zrzuty przeglądarki, odczyt obrazu przez `Read` i obrazy z konektorów MCP. Domyślnie dłuższy bok obrazu jest zmniejszany o połowę, nie poniżej 512 px. JPEG zostaje JPEG (jakość 85), inne formaty zapisywane są jako PNG. Współrzędne kliknięć na zmniejszonym zrzucie są przeliczane, więc kliknięcie trafia w ten sam element. W trybie `describe` Claude dostaje zamiast obrazu opis słowny przygotowany przez model pomocniczy. Opis trafia do czatu raz, jako wynik narzędzia; raport modelu pomocniczego zostaje w modzie.
 
 ## Polecenia
 
@@ -32,6 +32,6 @@ Mod nie wykonuje żadnych wywołań modelu w trybie `shrink` i nie korzysta z si
 ## Znane ograniczenia
 
 - Zmniejszenie zmniejsza też szczegóły. Drobny tekst może być nieczytelny; wtedy `/relai-browser full` przepuszcza następny obraz w całości.
-- Tryb `describe` bywa droższy niż obraz. W pomiarze zrzut ważący 649 tokenów dał opis ważący 806 tokenów. Rekord zapisuje wtedy ujemny zysk.
+- Tryb `describe` bywa droższy niż obraz. W pomiarze (Claude Code 2.1.332) zrzut ważący 649 tokenów dał w czacie opis ważący 357 tokenów, ale model pomocniczy zużył na niego 8 810 tokenów wejścia i 1 368 wyjścia. Rekord zapisuje oba koszty.
 - Opis ma limit 10 s na hook `tool.call`. Gdy model opisu nie zdąży, obraz przechodzi bez zmian. Rekord nadal mówi `describe`, z ujemnym zyskiem.
 - Tryb `describe` wymaga modelu, który czyta obraz. Błąd modelu zmniejsza obraz zamiast opisu.

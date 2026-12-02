@@ -1,6 +1,6 @@
 import { describe, expect, mock, test, type TestBody } from 'claude-code/testing'
 import type { On, TurnStepResult } from 'claude-code'
-import { DEFAULT_HELPER, MAX_WORDS, addUsage, capWords, describePrompt, describeRecord, describedResult, readMode, sourcePathOf, spawnAlias, textOf, textTokens } from './describe'
+import { DEFAULT_HELPER, MAX_WORDS, REPORT_KEPT, addUsage, capWords, describePrompt, describeRecord, describedResult, isDescriberReport, keptAnswer, readMode, sourcePathOf, spawnAlias, textOf, textTokens } from './describe'
 
 // Describe mode of relai-browser (plan MODY_OSZCZEDZANIA, E2): a saved screenshot in words from a
 // hidden helper subagent; the secret scanner reads the result's text first (decision of Lukasz,
@@ -140,13 +140,66 @@ describe('describe: the secret scanner before the helper (rule 3)', () => {
   })
 })
 
+// The describer's report (plan POPRAWKI_MODOW, E1; P-078): the engine hands every subagent's
+// report back to its parent. agent.report on the describer's own type takes the text for the mod
+// and answers { consumed }, so the main chat reads the description once, as the tool result.
+const DESCRIBER_TYPE = 'relai-browser:describer'
+
+describe('describe: the describer report stays with the mod (P-078)', () => {
+  test('only the describer type is the mod\'s own report', () => {
+    expect(isDescriberReport({ subagentType: DESCRIBER_TYPE }, DESCRIBER_TYPE)).toBe(true)
+    for (const type of ['Explore', 'general-purpose', 'relai-research:reader', 'describer', '']) expect(isDescriberReport({ subagentType: type }, DESCRIBER_TYPE)).toBe(false)
+    expect(isDescriberReport({}, DESCRIBER_TYPE)).toBe(false)
+  })
+
+  test('the report text wins; an empty turn.complete answer never ends the wait nor wipes the report', () => {
+    expect(keptAnswer(undefined, ANSWER, 'report')).toBe(ANSWER)
+    expect(keptAnswer('older words', ANSWER, 'report')).toBe(ANSWER)
+    expect(keptAnswer(undefined, '', 'complete')).toBe(undefined)
+    expect(keptAnswer(ANSWER, '', 'complete')).toBe(undefined)
+    expect(keptAnswer(ANSWER, 'other words', 'complete')).toBe(undefined)
+    expect(keptAnswer(undefined, ANSWER, 'complete')).toBe(ANSWER)
+    // An empty report ends the wait with no description (the picture is shrunk), but never wipes a text
+    expect(keptAnswer(undefined, '  ', 'report')).toBe('')
+    expect(keptAnswer(ANSWER, '', 'report')).toBe(undefined)
+  })
+
+  test('the consumed reason is a fixed sentence: it carries no description', () => {
+    expect(REPORT_KEPT.startsWith('relai-browser')).toBe(true)
+    expect(REPORT_KEPT.includes(ANSWER)).toBe(false)
+    expect(REPORT_KEPT.includes('relai-browser:describer')).toBe(false)
+  })
+
+  test('a describer report: { consumed } and the parent gets nothing', async ($, on) => {
+    world(on, 'Home')
+    const parent: unknown[] = []
+    // The engine's own delivery to the parent: { text } (measured in plugin test, 2.1.332)
+    on('agent.report', ($, e) => { parent.push(e); return { text: (e as unknown as { text: string }).text } as never })
+    await $.session.start({ cwd: CWD, surface: 'desktop', isInteractive: false })
+    const r = await $.agent.report({ agentId: 'agent-d1', subagentType: DESCRIBER_TYPE, text: ANSWER } as never) as { consumed?: string }
+    expect(r.consumed).toBe(REPORT_KEPT)
+    expect(parent.length).toBe(0)
+  })
+
+  test('another agent\'s report goes on unchanged (next)', async ($, on) => {
+    world(on, 'Home')
+    const parent: unknown[] = []
+    on('agent.report', ($, e) => { parent.push(e); return { text: (e as unknown as { text: string }).text } as never })
+    await $.session.start({ cwd: CWD, surface: 'desktop', isInteractive: false })
+    const r = await $.agent.report({ agentId: 'agent-x', subagentType: 'Explore', text: 'found 3 files' } as never) as { consumed?: string, text?: string }
+    expect(r.consumed).toBe(undefined)
+    expect(r.text).toBe('found 3 files')
+    expect(parent.length).toBe(1)
+  })
+})
+
 describe('describe: the ledger record', () => {
-  test('measured with the helper usage; before = picture tokens, after = words / 4 in both copies (hand-back, live E2)', () => {
+  test('measured with the helper usage; before = picture tokens, after = words / 4 once (the tool result)', () => {
     const rec = describeRecord({ toolUseId: 't1', tool: 'mcp__Claude_Browser__computer', w: 799, h: 609, before: 649, text: ANSWER, ms: 900, usage: { model: 'claude-haiku-5-5', in: 1500, out: 120 }, model: DEFAULT_HELPER })
     expect(rec.measured).toBe(true)
     expect(rec.helper).toEqual({ model: 'claude-haiku-5-5', in: 1500, out: 120 })
     expect(rec.before).toBe(649)
-    expect(rec.after).toBe(2 * Math.ceil(ANSWER.length / 4)) // the result and the hand-back message
+    expect(rec.after).toBe(Math.ceil(ANSWER.length / 4)) // one copy: the report no longer reaches the chat
   })
 
   test('no usage seen: no saving claimed (R6)', () => {

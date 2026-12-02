@@ -92,21 +92,21 @@ Zasady do doczytania: 3, 4, 5, 13. Ryzyka etapu: R1, R2, R5, R6 (plan), C1 (dzie
 Każdy punkt, który przeszedł, odhaczasz tu (`- [ ]` → `- [x]`) zaraz po sprawdzeniu, nie na końcu
 etapu; punkt, który nie przeszedł, zostaje pusty.
 
-- [ ] Model sesji to Opus 5.5; `git status --short` przed pracą pokazuje tylko `.claude/launch.json`
+- [x] Model sesji to Opus 5.5; `git status --short` przed pracą pokazuje tylko `.claude/launch.json`
       (inaczej — zatrzymaj się, R5).
-- [ ] Bramka H1 rozstrzygnięta „tak” w `STATUS.md`.
-- [ ] Liczby wyjściowe testów jak w „Stanie wyjściowym” (inna liczba → zatrzymaj się i zapytaj).
-- [ ] Nowe testy czerwone przed kodem, zielone po; `"$CLAUDE_CODE_EXECPATH" plugin test browser`
+- [x] Bramka H1 rozstrzygnięta „tak” w `STATUS.md`.
+- [x] Liczby wyjściowe testów jak w „Stanie wyjściowym” (inna liczba → zatrzymaj się i zapytaj).
+- [x] Nowe testy czerwone przed kodem, zielone po; `"$CLAUDE_CODE_EXECPATH" plugin test browser`
       więcej niż 28, 0 porażek; dowód negatywny (zasada 3): mutacja `{ consumed }` → `next(e)`
       czerwieni test.
-- [ ] `git grep -n HAND_BACK_COPIES` → 0 trafień (kontrola pozytywna: przed zmianą ≥ 1).
-- [ ] `"$CLAUDE_CODE_EXECPATH" plugin validate browser` ✔; `research` i `effort` bez spadku liczby
+- [x] `git grep -n HAND_BACK_COPIES` → 0 trafień (kontrola pozytywna: przed zmianą ≥ 1).
+- [x] `"$CLAUDE_CODE_EXECPATH" plugin validate browser` ✔; `research` i `effort` bez spadku liczby
       testów; `node core/tools/validate-adapters.js` → „spojne”; `sync-panel-core --check` zgodne.
-- [ ] `POMIAR_E1.md`: 0 wiadomości „Subagent hand-back” po zrzucie w trybie `describe`, opis
+- [x] `POMIAR_E1.md`: 0 wiadomości „Subagent hand-back” po zrzucie w trybie `describe`, opis
       dotarł jako wynik narzędzia, rekord liczy opis raz; wiersz przywrócenia instalacji z datą.
-- [ ] Granica: `git status --short` pokazuje wyłącznie `browser/**`,
+- [x] Granica: `git status --short` pokazuje wyłącznie `browser/**`,
       `docs/plany/POPRAWKI_MODOW/**` i dokumenty rytuału.
-- [ ] Katalog roboczy `.claude/relai/work/POPRAWKI_MODOW/E1/` przejrzany
+- [x] Katalog roboczy `.claude/relai/work/POPRAWKI_MODOW/E1/` przejrzany
       (`node .claude/relai/tools/clean-work.js raport`; katalog otwartego etapu raport pomija —
       wtedy `find`/`du`), skasowany po „tak”, liczby przed i po we wpisie; artefakty spoza katalogu
       (kopia w dev-mods) wypisane z nazwy z tym, co się z nimi stało.

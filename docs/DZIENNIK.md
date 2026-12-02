@@ -1140,3 +1140,61 @@ Autor: RelAI (Opus 5.5 w Claude Code) + Lukasz
   wygenerowany `PROMPT_ETAP_1.md`, E1 `GOTOWY DO STARTU`.
 - ~~Decyzja H1 (Browser wymaga silnika 2.1.332) przed E1~~ — ROZSTRZYGNIĘTA 2026-12-02: „Tak,
   2.1.332” (Łukasz); bramka w `STATUS.md` zamknięta.
+
+### 2026-12-02 — POPRAWKI_MODOW E1: Browser bez hand-backu
+
+Autor: RelAI (Opus 5.5) + Lukasz
+
+**Zrobione:**
+
+- `browser/hooks/register.tsx`: hook `agent.report` na typie `relai-browser:describer` — tekst
+  raportu trafia do `answerOf`, odpowiedź `{ consumed: REPORT_KEPT }`, rodzic nie dostaje nic;
+  raport innego agenta idzie `next(e)`. `turn.complete` nie nadpisuje już odpowiedzi pustą.
+- `browser/hooks/describe.ts`: `HAND_BACK_COPIES` usunięte z komentarzem, rekord `describe` liczy
+  opis raz; czyste funkcje `isDescriberReport`, `keptAnswer` i stała `REPORT_KEPT`.
+- `browser/hooks/describe.test.ts`: 5 nowych testów (typ raportu, pierwszeństwo tekstu raportu,
+  powód bez treści, `{ consumed }` dla describera, `next` dla obcego), rekord „raz”.
+- `browser/README.md`: wymaganie Claude Code 2.1.332 z powodem, zdanie „opis trafia do czatu
+  raz”, liczby ograniczenia `describe` z dzisiejszego pomiaru zamiast starych (649 → 806).
+- [POMIAR_E1](plany/POPRAWKI_MODOW/POMIAR_E1.md) i licznik `count-handback.cjs` w folderze planu
+  (do pomiaru w E5).
+- **Aneks A** planu (decyzja Łukasza „Aneks: do E3”): czerwony test kontraktu Research → E3.
+
+**Zweryfikowane — jak dokładnie:**
+
+- Liczby wyjściowe (binarka aplikacji 2.1.332): `browser` 28, `research` 67 + `node --test` 7,
+  `effort` 35 — zgodne z promptem; z 7 testów `node --test` jeden czerwony już na HEAD
+  (`runtime-contract.test.mjs`: `'0.1.1' !== '0.1.0'`) → Aneks A.
+- Nowe testy czerwone z asercji przed kodem (5 z 33; zaślepki eksportów, żeby nie był to
+  `ReferenceError`, L-0313), po kodzie `plugin test browser` 33/0. Dowód negatywny: mutacja
+  `{ consumed }` → `next(e)` → 1 czerwony test, przywrócona.
+- `git grep HAND_BACK_COPIES`: przed 14 trafień (1 w kodzie), po 0 w kodzie; zostają cytaty
+  w dokumentach historycznych (dziennik, archiwum, plan, prompt E1).
+- `plugin validate browser` ✔, ostrzeżenia identyczne z HEAD (worktree, porównanie liczników);
+  jedno nowe ostrzeżenie z mojego testu (import `secret-scan.mjs` bez typów) usunięte przed
+  zamknięciem. `research` 67, `effort` 35, `input-router` 81 bez spadku;
+  `validate-adapters.js` „spojne”; `sync-panel-core --check` zgodne.
+- Pomiar na żywo (kopia w dev-mods, instalacja wyłączona `--scope local` za zgodą Łukasza,
+  znacznik kopii w odpowiedzi komendy): zrzut example.com w trybie `describe` → **0** wiadomości
+  „Subagent hand-back” (trzy liczenia), opis 214 słów jako wynik narzędzia, rekord
+  `before 649, after 357`. Licznik wąski (koperta `<agent-message>` w wiadomości `isMeta`),
+  kontrola pozytywna na transkrypcie c514d1b8 → 1; pierwsza wersja dała tam 0 (nowa linia po
+  „message:”) — poprawiona przed pomiarem.
+- Przywrócenie (L-0340): tryb `shrink`, kopia usunięta, `relai-browser@relai` włączony,
+  `settings.local.json` = kopia sprzed pomiaru (`diff` pusty).
+- Katalog roboczy `.claude/relai/work/POPRAWKI_MODOW/E1/`: przed 5 plików / 2 493 B, po 0
+  (licznik przeniesiony do folderu planu, reszta skasowana po „tak”). Artefakty spoza katalogu:
+  kopia `~/.claude/dev-mods/65b7228c-…/relai-browser` — usunięta; tymczasowy `git worktree`
+  HEAD-a — usunięty.
+
+**Świadomie odłożone:**
+
+- Drugi przebieg pomiaru ze starym kodem w tej samej sesji (zasada 4) — porównanie oparte na
+  POMIAR_E2 (2026-11-11) i sesji c514d1b8; wymagałby kolejnego przeładowania i tury człowieka.
+- Pozostałe zdania README Browsera, których E1 nie mierzył (limit 10 s, „obraz przechodzi bez
+  zmian”) — bez zmian; opis w `plugin.json` i marketplace dostaje wymaganie silnika w E3.
+
+**Do zrobienia przez człowieka:**
+
+- ~~Wyłączenie `relai-browser` na czas pomiaru i włączenie po nim~~ — ROZSTRZYGNIĘTA 2026-12-02:
+  zgoda Łukasza w czacie, przywrócenie zgodne z kopią ustawień.

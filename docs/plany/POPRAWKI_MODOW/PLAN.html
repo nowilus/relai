@@ -574,6 +574,9 @@ footer .pis{font-family:var(--pis); font-size:1.2rem; color:var(--glina); margin
   <svg class="pinezka" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="7" fill="#5f8a68"/><circle cx="9.5" cy="6.5" r="2.2" fill="rgba(255,255,255,.5)"/><path d="M12 16v6" stroke="#456338" stroke-width="2" stroke-linecap="round"/></svg>
   <div class="tyt-sek"><span class="nr">10</span><h2>Aneksy</h2><span class="szept">plan zamrożony po akceptacji</span></div>
   <p>Do akceptacji pusta. Po akceptacji plan jest zamrożony: zmiana szczegółu idzie datowanym aneksem tutaj, zmiana celu albo wariantu — nowym planem z linkiem do tego.</p>
+  <h3>Aneks A (2026-12-02) — czerwony test kontraktu Research do E3</h3>
+  <p><strong>Powód:</strong> w E1 przy liczbach wyjściowych testów wyszło, że <code>research/hooks/runtime-contract.test.mjs</code> (<code>node --test</code>) jest czerwony już na HEAD <code>7cec32b</code>: oczekuje wersji <code>0.1.0</code>, a wydano <code>relai-research</code> 0.1.1 (<span class="et et-f">FAKT</span>: 7 testów, 6 zielonych, 1 czerwony). Zakres E1 nie obejmuje <code>research/</code>.</p>
+  <p><strong>Zmiana:</strong> E3 (Porządki) dostaje dodatkowy punkt zakresu — test kontraktu Research czyta wersję z <code>research/.claude-plugin/plugin.json</code> zamiast stałej albo dostaje aktualną wartość; kryterium: <code>node --test research/hooks/*.test.mjs</code> 7 z 7 zielonych. Decyzja Łukasza 2026-12-02 („Aneks: do E3”).</p>
 </section>
 
 <footer>

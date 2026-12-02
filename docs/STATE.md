@@ -21,7 +21,7 @@ oszczędzania tu nie zainstalowano, a paczkę BenAI `token-saving-mods` odinstal
 Tryb „RelAI tylko w projektach” jest dostępny (`relai-scope.js apply`), ale nie jest włączony.
 Plan MODY_OSZCZEDZANIA zamknięty 2026-11-17 (10 etapów w siedem dni: E1–E6 Opus, E7–E9 Codex
 wg Aneksu C, E10 Claude; pomiar całego pakietu na żywo, Aneks E, jedno wydanie 3.9.0 z dziewięcioma
-modami); aktywny plan: [POPRAWKI_MODOW](plany/POPRAWKI_MODOW/STATUS.md) — zaakceptowany 2026-12-02, E1 gotowy do startu.
+modami); aktywny plan: [POPRAWKI_MODOW](plany/POPRAWKI_MODOW/STATUS.md) — E1 zrealizowany 2026-12-02, E2 gotowy do startu.
 Każdy push do `main` uruchamia testy rdzenia i adapterów (`testy.yml`).
 PANEL_CODEX (Codex) wstrzymany 2026-10-27 decyzją Łukasza. Opinii spoza projektu nadal nie ma.
 
@@ -131,30 +131,25 @@ PANEL_CODEX (Codex) wstrzymany 2026-10-27 decyzją Łukasza. Opinii spoza projek
 ## Nad czym pracujemy teraz
 
 - **Aktywny plan: [POPRAWKI_MODOW](plany/POPRAWKI_MODOW/STATUS.md)** — ZAAKCEPTOWANY
-  2026-12-02, E1 gotowy do startu ([PROMPT_ETAP_1](plany/POPRAWKI_MODOW/PROMPT_ETAP_1.md)), 5 etapów w świeżych sesjach Opus 5.5, jedno wydanie w E5: E1 Browser bez hand-backu
-  (`agent.report`; H1 rozstrzygnięta 2026-12-02 — wymaganie silnika 2.1.332 przyjęte), E2 Input Router („gotowe”) i Effort
-  (`from`, stopka w README), E3 porządki (linia instalacji, wymaganie silnika, komunikat ceny
-  w panelu, `readUrls`), E4 skrót raportu wydania (P-077), E5 pomiar i wydanie. Poza zakresem:
-  render filmu i uwagi ścisłego TypeScriptu.
+  2026-12-02, 5 etapów w świeżych sesjach Opus 5.5, jedno wydanie w E5. **E1 zrealizowany
+  2026-12-02:** `relai-browser` przejmuje raport opisu hookiem `agent.report`, rejestr liczy opis
+  raz, README wymaga silnika 2.1.332; pomiar na żywo 0 hand-back
+  ([POMIAR_E1](plany/POPRAWKI_MODOW/POMIAR_E1.md)); zmiany niewydane do E5. **E2 gotowy do startu**
+  ([PROMPT_ETAP_2](plany/POPRAWKI_MODOW/PROMPT_ETAP_2.md)): Input Router („gotowe”) i Effort
+  (`from`, stopka w README). Dalej E3 porządki (+ Aneks A: czerwony test kontraktu Research),
+  E4 skrót raportu wydania (P-077), E5 pomiar i wydanie.
 - Ostatni zamknięty: [MODY_OSZCZEDZANIA](archiwum/plany/MODY_OSZCZEDZANIA/STATUS.md)
-  (2026-11-17, wydany w 3.9.0) — pięć modów oszczędzania tokenów (`relai-input-router`,
-  `relai-browser`, `relai-model-router`, `relai-effort`, `relai-research`, własny kod, zachowanie
-  jak paczka BenAI), rdzeń `savings-gates`/`savings-ledger` i zakładka „Oszczędności”
-  w `relai-panel`; pomiar całego pakietu na żywo w
-  [POMIAR_E10](archiwum/plany/MODY_OSZCZEDZANIA/POMIAR_E10.md), poprawki z pomiaru w
+  (2026-11-17, wydany w 3.9.0) — pięć modów oszczędzania tokenów (własny kod, zachowanie jak
+  paczka BenAI), rdzeń `savings-gates`/`savings-ledger` i zakładka „Oszczędności” w `relai-panel`;
+  pomiar w [POMIAR_E10](archiwum/plany/MODY_OSZCZEDZANIA/POMIAR_E10.md), poprawki z pomiaru w
   [Aneksie E](archiwum/plany/MODY_OSZCZEDZANIA/ANEKS_E_POPRAWKI_POMIARU_E10.md). Kandydaci
   na następną pracę (`/relai-update`, G1, rotacja dokumentów) — w „Co dalej”.
 - **PANEL_CODEX — nieaktywny, WSTRZYMANY 2026-10-27** decyzją Łukasza (plan
   [PANEL_CODEX](plany/PANEL_CODEX/STATUS.md), ZAAKCEPTOWANY 2026-10-10, 8 etapów, Codex
-  `gpt-6.1-sol`). Stan zatrzymania E1: natywny widok i wiadomość do bieżącego czatu potwierdzone
-  sondą 0.0.7; pakiet `adapters/codex/panel/` 0.1.0 (13 testów) — na gałęzi `codex/panel-codex` —
-  pokazuje właściwy stan; sonda 0.0.9 z poprawką fontów czeka na pomiar. Wznowienie tylko decyzją
-  Łukasza. Pakiet i jego README leżą na gałęzi `codex/panel-codex` (`adapters/codex/panel/`), nie
-  na `main`. Warunek startu E1 po wznowieniu (decyzja Łukasza 2026-11-10): przepisać
-  `plany/PANEL_CODEX/PROMPT_ETAP_1.md` do kształtu z numerami zasad zamiast odpisu (44 569 B, odpis
-  27 503 B).
-- Wydane w 3.7.0 razem z planem: wiersz `installPath` w README i `KOMENDY.md` po przełączeniu
-  maszyny (P-059) i przyciski paska postępu `relai-progress` 0.7.1 (MINIPLAN PRZYCISKI_POSTEPU).
+  `gpt-6.1-sol`). Stan zatrzymania E1: sonda 0.0.7 potwierdziła widok i wiadomość do czatu;
+  pakiet `adapters/codex/panel/` 0.1.0 (13 testów) leży na gałęzi `codex/panel-codex`, nie na
+  `main`; sonda 0.0.9 (fonty) czeka na pomiar. Wznowienie tylko decyzją Łukasza; warunek startu
+  (2026-11-10): `plany/PANEL_CODEX/PROMPT_ETAP_1.md` przepisany na numery zasad zamiast odpisu.
 
 ## Co dalej
 
@@ -163,16 +158,13 @@ PANEL_CODEX (Codex) wstrzymany 2026-10-27 decyzją Łukasza. Opinii spoza projek
   (Research) najpierw **NIEZGODNY** (raporty agentów deep z sekretem wracały do czatu przez
   hand-back silnika, skaner przed agentem martwy), po poprawce `relai-research` 0.1.1
   (`agent.report` przejmuje raporty, martwy skaner usunięty, komunikat o wstrzymanych częściach)
-  **ZGODNY** na kopii w dev-mods; wydany w 3.9.1 (2026-12-02), wymaga silnika 2.1.332 (P-078). Ten sam
-  hand-back dotyczy opisu słowami w `relai-browser` — kandydat do poprawki tym samym hookiem.
-  **Świadomie odłożone:** Input Router traktuje odpowiedź
-  „gotowe” jako treść zadania (lista `isBareYes` zna tylko „tak”, LOW) — poprawka przy następnym
-  wydaniu modu; nowy render filmu z zakładką „Oszczędności” (do tego czasu wyjątek
-  `zakladki-poza-filmem` w `release-map.json`); linia instalacji z marketplace w README pięciu
-  nowych modów i uwagi ścisłego TypeScript z type-checkera `plugin validate` (ostrzeżenia, nie
-  błędy); trwała poprawka obciętego raportu `release-check --json` (P-077). Opisane zamiast
-  zmiany kodu: `from` w rekordzie Effort, budżet 10 s opisu Browsera, auto Research przy
-  streszczaniu `WebSearch` przez silnik (Aneks E.2–E.4, P-073).
+  **ZGODNY** na kopii w dev-mods; wydany w 3.9.1 (2026-12-02), wymaga silnika 2.1.332 (P-078).
+  Ten sam hand-back w `relai-browser` poprawiony w POPRAWKI_MODOW E1. „Gotowe” w Input Routerze,
+  `from` w Effort, linia instalacji i P-077 — w etapach E2–E4 tego planu. **Świadomie poza
+  planem:** nowy render filmu z zakładką „Oszczędności” (do tego czasu wyjątek
+  `zakladki-poza-filmem` w `release-map.json`) i uwagi ścisłego TypeScriptu z `plugin validate`
+  (ostrzeżenia, nie błędy); opisane zamiast zmiany kodu: budżet 10 s opisu Browsera, auto
+  Research przy streszczaniu `WebSearch` przez silnik (Aneks E.3–E.4, P-073).
 - **Kandydaci na plan:** dystrybucja G1 (A media poza repo 36,6 MiB / B plugin w podkatalogu
   3,8 MiB / C gałąź albo podkatalog w źródle gitowym ok. 3,8 MiB; liczby w
   [POMIARY.md](archiwum/plany/OPTYMALIZACJA_PO_AUDYCIE/POMIARY.md); osobny plan później); migracja

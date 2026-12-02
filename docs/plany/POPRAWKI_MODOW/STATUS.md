@@ -9,9 +9,9 @@ w E5.
 
 | Etap | Nazwa | Status | Prompt | Uwagi |
 |---|---|---|---|---|
-| E1 | Browser bez hand-backu | GOTOWY DO STARTU | [PROMPT_ETAP_1.md](PROMPT_ETAP_1.md) | H1 rozstrzygnięta 2026-12-02: wymaganie 2.1.332 przyjęte |
-| E2 | Input Router i Effort | OCZEKUJE | — | |
-| E3 | Porządki | OCZEKUJE | — | |
+| E1 | Browser bez hand-backu | ZREALIZOWANY 2026-12-02 | [PROMPT_ETAP_1.md](PROMPT_ETAP_1.md) | [POMIAR_E1](POMIAR_E1.md): 0 hand-back, rekord raz |
+| E2 | Input Router i Effort | GOTOWY DO STARTU | [PROMPT_ETAP_2.md](PROMPT_ETAP_2.md) | |
+| E3 | Porządki | OCZEKUJE | — | + Aneks A: test kontraktu Research |
 | E4 | Skrót raportu wydania | OCZEKUJE | — | zamyka P-077 |
 | E5 | Pomiar i wydanie | OCZEKUJE | — | jeden pomiar na żywo, `/relai-release` |
 
@@ -21,7 +21,8 @@ w E5.
   także zmniejszania zrzutów) — ROZSTRZYGNIĘTA 2026-12-02 — Łukasz: „Tak, 2.1.332”; wariant A1
   (`agent.report`), wymaganie w README i opisach modu.
 - E1 — wyłączenie zainstalowanego `relai-browser` w RelAI na czas pomiaru kopii w dev-mods
-  i włączenie po pomiarze (L-0340) — OTWARTA.
+  i włączenie po pomiarze (L-0340) — ROZSTRZYGNIĘTA 2026-12-02 — zgoda Łukasza w czacie;
+  przywrócenie zgodne z kopią ustawień (POMIAR_E1).
 - E2 — pomiar stopki `relai-effort` na żywo (zrzut człowieka albo odczyt w sesji) — OTWARTA.
 - E5 — numery wersji przy wydaniu (H2) i każdy krok zewnętrzny `/relai-release` — OTWARTA.
 
@@ -32,3 +33,6 @@ w E5.
   i uwagi ścisłego TypeScriptu. Czeka na akceptację.
 - 2026-12-02 — plan zaakceptowany przez Łukasza („Akceptuję”) bez poprawek; `PROMPT_ETAP_1.md`
   wygenerowany, E1 gotowy do startu po rozstrzygnięciu H1.
+- 2026-12-02 — E1 rozpoczęty (Opus 5.5, zgoda Łukasza na karcie startu w czacie).
+- 2026-12-02 — E1 zrealizowany: `agent.report` w Browserze, rejestr bez mnożnika, testy 33/0,
+  pomiar na żywo 0 hand-back; Aneks A (test kontraktu Research → E3); `PROMPT_ETAP_2.md`.
