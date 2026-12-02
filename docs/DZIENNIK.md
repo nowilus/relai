@@ -1198,3 +1198,57 @@ Autor: RelAI (Opus 5.5) + Lukasz
 
 - ~~Wyłączenie `relai-browser` na czas pomiaru i włączenie po nim~~ — ROZSTRZYGNIĘTA 2026-12-02:
   zgoda Łukasza w czacie, przywrócenie zgodne z kopią ustawień.
+
+### 2026-12-02 — POPRAWKI_MODOW E2: Input Router i Effort
+
+Autor: RelAI (Opus 5.5) + Lukasz
+
+**Zrobione:**
+
+- `input-router/hooks/notes.ts`: zamknięta lista `isBareYes` rozszerzona o „gotowe”, „zrobione”,
+  „done”, „ready” — dalej dopasowanie całej wiadomości, jeden znak `.`/`!` na końcu (zasada 7, R3).
+- `effort/hooks/register.tsx`: rekord rejestru dostaje `from` = poziom bazowy sesji (`baseline`
+  z wejścia `turn.step`, P-063) uchwycony przy `prompt.submit`; logika sędziego, karty i `keep`
+  zostaje na poziomie zastosowanym (inaczej pada test HIGH 3).
+- **Aneks B** (decyzja Łukasza „Aneks: poprawka w E2”): nadpisanie i stopka tylko dla poziomu
+  różnego od bazowego (`target !== baseline`).
+- Testy: 1 nowy w `input-router` (pozytywne i negatywne „gotowe”), 3 nowe w `effort` (`from`
+  bazowe po nadpisaniu, rekord bez nadpisania `from` = `to`, brak stopki przy poziomie bazowym).
+- `effort/README.md`: zdanie o `from` przeniesione z „Znanych ograniczeń” do „Rejestru
+  oszczędności” z nowym zachowaniem; nowa sekcja „Stopka”.
+- [POMIAR_E2](plany/POPRAWKI_MODOW/POMIAR_E2.md) z dwoma zrzutami Łukasza; Aneks B w `PLAN.html`.
+
+**Zweryfikowane — jak dokładnie:**
+
+- Liczby wyjściowe (binarka aplikacji 2.1.332): `input-router` 81, `effort` 35, `browser` 33,
+  `research` 67 — zgodne z promptem.
+- Nowe testy czerwone z asercji przed kodem (`Expected: true / Received: false`;
+  `[["high","low"],["low","low"]]`; stopka `effort high (mod; base high)`), po kodzie
+  `input-router` 82/0, `effort` 38/0; `browser` 33, `research` 67 bez spadku.
+- Mutacje: wyrażenie bez kotwicy `$` → 2 czerwone testy `isBareYes`; `record(…, from, …)` zamiast
+  `base` → czerwony test `from`; obie przywrócone. Dla Aneksu B czerwień przed kodem to zachowanie
+  HEAD (bez warunku).
+- `plugin validate`: `input-router` 11 ostrzeżeń, `effort` 7 — identyczne z HEAD (tymczasowy
+  `git worktree` w scratchpadzie, porównanie list, potem usunięty); `validate-adapters.js`
+  „spojne”; `sync-panel-core --check` zgodne.
+- Pomiar na żywo (zainstalowany `relai-effort` 0.2.0, kod stopki identyczny z HEAD, bez kopii
+  w dev-mods i bez przełączania instalacji): stopka `effort low (mod; base medium)` w turze
+  z nadpisaniem i po niej; zniknęła w następnej turze bez sędziego; po `keep` przy poziomie
+  bazowym pojawiła się `effort medium (mod; base medium)` — niezgodność → Aneks B.
+- Katalog roboczy `.claude/relai/work/POPRAWKI_MODOW/E2/`: przed 0 plików, po 0 (nie powstał).
+  Artefakty spoza katalogu: tymczasowy worktree HEAD-a (usunięty), wyniki `plugin validate`
+  w `$TMPDIR` (pliki tymczasowe systemu, poza repo).
+
+**Świadomie odłożone:**
+
+- Pomiar na żywo stopki po poprawce Aneksu B i zniknięcia po `/relai-effort off` — kod niewydany;
+  bramka E5.
+- Przegląd kodu przez agenta przed pomiarem (L-0330) — zmiana dwuwierszowa, przegląd własny;
+  pomiar i tak dotyczył kodu stopki niezmienionego przez E2.
+- `docs/LEKCJE.md` 69 KB przy progu rotacji 50 KB i `docs/USTAWIENIA.md` 6,4 KB przy progu 6 KB —
+  rotacja poza zakresem etapu, do „kończymy na dziś”.
+
+**Do zrobienia przez człowieka:**
+
+- Pomiar na żywo stopki Effort po poprawce Aneksu B (po `keep` przy poziomie bazowym stopki nie
+  ma) — w E5.

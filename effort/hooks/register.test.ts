@@ -179,6 +179,20 @@ describe('effort safety gates', () => {
     expect(w.steps).toEqual(['high', 'low', 'low', 'high'])
     expect(w.activity.statuses).toEqual([undefined, 'effort low (mod; base high)', undefined])
   })
+  test('no override and no footer when the chosen level equals the base effort (Aneks B)', async ($, on) => {
+    const w = world(on)
+    w.answer = { isAnswered: true, text: '{"level":"keep","why":"fine"}' }
+    await $.session.start({ cwd: CWD } as never)
+    await step($)
+    await $.prompt.submit({ text: 'Count files', origin: { kind: 'composer' } } as never)
+    await step($)
+    await $.turn.complete({ turnId: 't', answer: 'Done' } as never)
+    w.answer = { isAnswered: true, text: '{"level":"high","why":"hard"}' }
+    await $.prompt.submit({ text: 'Refactor the parser', origin: { kind: 'composer' } } as never)
+    await step($, undefined, 'next-turn')
+    expect(w.steps).toEqual(['high', 'high', 'high'])
+    expect(w.activity.statuses).toEqual([undefined])
+  })
   test('footer line clears when the mod is switched off', async ($, on) => {
     const w = world(on)
     await $.session.start({ cwd: CWD } as never)
@@ -204,6 +218,33 @@ describe('effort safety gates', () => {
     expect(record.to).toBe('low')
     expect(record.before).toBe(undefined)
     expect(record.after).toBe(undefined)
+  })
+  test('ledger from is the session base effort, also after a turn the mod overrode', async ($, on) => {
+    const w = world(on)
+    await $.session.start({ cwd: CWD } as never)
+    await step($)
+    await $.prompt.submit({ text: 'Count files', origin: { kind: 'composer' } } as never)
+    await step($)
+    await $.turn.complete({ turnId: 't', answer: 'Done' } as never)
+    w.answer = { isAnswered: true, text: '{"level":"keep","why":"continue"}' }
+    await $.prompt.submit({ text: 'Continue', origin: { kind: 'composer' } } as never)
+    await step($, undefined, 'next-turn')
+    expect(w.steps).toEqual(['high', 'low', 'low'])
+    const ledger = Object.entries(w.disk).find(([path]) => path.includes('/oszczednosci/rejestr/'))
+    const records = ledger![1].trim().split('\n').map((line) => JSON.parse(line))
+    expect(records.map((r) => [r.from, r.to])).toEqual([['high', 'low'], ['high', 'low']])
+  })
+  test('ledger record of a turn without an override has from = to = base effort', async ($, on) => {
+    const w = world(on)
+    w.answer = { isAnswered: true, text: '{"level":"keep","why":"fine"}' }
+    await $.session.start({ cwd: CWD } as never)
+    await step($)
+    await $.prompt.submit({ text: 'Count files', origin: { kind: 'composer' } } as never)
+    await step($)
+    expect(w.steps).toEqual(['high', 'high'])
+    const ledger = Object.entries(w.disk).find(([path]) => path.includes('/oszczednosci/rejestr/'))
+    const records = ledger![1].trim().split('\n').map((line) => JSON.parse(line))
+    expect(records.map((r) => [r.from, r.to])).toEqual([['high', 'high']])
   })
   test('twin, no consent, sdk, notification and slash do not send to judge', async ($, on) => {
     const w = world(on, { twin: true })

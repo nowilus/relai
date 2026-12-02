@@ -10,8 +10,8 @@ w E5.
 | Etap | Nazwa | Status | Prompt | Uwagi |
 |---|---|---|---|---|
 | E1 | Browser bez hand-backu | ZREALIZOWANY 2026-12-02 | [PROMPT_ETAP_1.md](PROMPT_ETAP_1.md) | [POMIAR_E1](POMIAR_E1.md): 0 hand-back, rekord raz |
-| E2 | Input Router i Effort | GOTOWY DO STARTU | [PROMPT_ETAP_2.md](PROMPT_ETAP_2.md) | |
-| E3 | Porządki | OCZEKUJE | — | + Aneks A: test kontraktu Research |
+| E2 | Input Router i Effort | ZREALIZOWANY 2026-12-02 | [PROMPT_ETAP_2.md](PROMPT_ETAP_2.md) | [POMIAR_E2](POMIAR_E2.md): stopka zmierzona, + Aneks B |
+| E3 | Porządki | GOTOWY DO STARTU | [PROMPT_ETAP_3.md](PROMPT_ETAP_3.md) | + Aneks A: test kontraktu Research |
 | E4 | Skrót raportu wydania | OCZEKUJE | — | zamyka P-077 |
 | E5 | Pomiar i wydanie | OCZEKUJE | — | jeden pomiar na żywo, `/relai-release` |
 
@@ -23,7 +23,11 @@ w E5.
 - E1 — wyłączenie zainstalowanego `relai-browser` w RelAI na czas pomiaru kopii w dev-mods
   i włączenie po pomiarze (L-0340) — ROZSTRZYGNIĘTA 2026-12-02 — zgoda Łukasza w czacie;
   przywrócenie zgodne z kopią ustawień (POMIAR_E1).
-- E2 — pomiar stopki `relai-effort` na żywo (zrzut człowieka albo odczyt w sesji) — OTWARTA.
+- E2 — pomiar stopki `relai-effort` na żywo (zrzut człowieka albo odczyt w sesji) — ROZSTRZYGNIĘTA
+  2026-12-02 — dwa zrzuty Łukasza w sesji E2 na zainstalowanym 0.2.0 (POMIAR_E2); niezgodność po
+  `keep` → Aneks B.
+- E5 — pomiar na żywo stopki po poprawce Aneksu B (po `keep` przy poziomie bazowym stopki nie ma)
+  — OTWARTA.
 - E5 — numery wersji przy wydaniu (H2) i każdy krok zewnętrzny `/relai-release` — OTWARTA.
 
 ## Dziennik wdrożenia
@@ -36,3 +40,7 @@ w E5.
 - 2026-12-02 — E1 rozpoczęty (Opus 5.5, zgoda Łukasza na karcie startu w czacie).
 - 2026-12-02 — E1 zrealizowany: `agent.report` w Browserze, rejestr bez mnożnika, testy 33/0,
   pomiar na żywo 0 hand-back; Aneks A (test kontraktu Research → E3); `PROMPT_ETAP_2.md`.
+- 2026-12-02 — E2 rozpoczęty (Opus 5.5, zgoda Łukasza na karcie startu w czacie).
+- 2026-12-02 — E2 zrealizowany: „gotowe”/„zrobione”/„done”/„ready” w `isBareYes`, `from` bazowe
+  w rekordzie Effort, Aneks B (stopka tylko przy realnym nadpisaniu) po pomiarze na żywo; testy
+  82/0 i 38/0; `PROMPT_ETAP_3.md`.

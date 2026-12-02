@@ -103,24 +103,26 @@ w README Effort.
 Każdy punkt Weryfikacji, który przeszedł, odhaczasz w `PROMPT_ETAP_2.md` (`- [ ]` → `- [x]`)
 zaraz po jego sprawdzeniu, nie na końcu etapu; punkt, który nie przeszedł, zostaje pusty.
 
-- [ ] Model sesji to Opus 5.5; commit E1 jest w `git log`, a `git status --short` przed pracą
+- [x] Model sesji to Opus 5.5; commit E1 jest w `git log`, a `git status --short` przed pracą
       pokazuje tylko `.claude/launch.json` (inaczej — zatrzymaj się, R5).
-- [ ] Liczby wyjściowe testów jak w „Stanie wyjściowym” (inna liczba → zatrzymaj się i zapytaj).
-- [ ] Nowe testy czerwone z asercji przed kodem, zielone po; `plugin test input-router` > 81
+- [x] Liczby wyjściowe testów jak w „Stanie wyjściowym” (inna liczba → zatrzymaj się i zapytaj).
+- [x] Nowe testy czerwone z asercji przed kodem, zielone po; `plugin test input-router` > 81
       i `plugin test effort` > 35, 0 porażek.
-- [ ] Dowód negatywny (zasada 3): „gotowe, a teraz dodaj test” → `isBareYes` fałsz; mutacja
+- [x] Dowód negatywny (zasada 3): „gotowe, a teraz dodaj test” → `isBareYes` fałsz; mutacja
       wyrażenia bez kotwicy `$` czerwieni ten test.
-- [ ] Rekord Effort po turze z nadpisaniem: `from` = poziom bazowy z `turn.step`, nie poziom
+- [x] Rekord Effort po turze z nadpisaniem: `from` = poziom bazowy z `turn.step`, nie poziom
       nadpisany (test); mutacja `from = applied` czerwieni test.
-- [ ] `plugin validate input-router` i `plugin validate effort` ✔ bez nowych ostrzeżeń względem
+- [x] `plugin validate input-router` i `plugin validate effort` ✔ bez nowych ostrzeżeń względem
       HEAD; `browser` 33 i `research` 67 bez spadku; `node core/tools/validate-adapters.js` →
       „spojne”; `node core/tools/sync-panel-core.js --check` zgodne.
-- [ ] `POMIAR_E2.md`: stopka zmierzona na żywo (tekst, moment pojawienia się i zniknięcia),
+- [x] `POMIAR_E2.md`: stopka zmierzona na żywo (tekst, moment pojawienia się i zniknięcia),
       README Effort opisuje dokładnie to, co zmierzono; wiersz przywrócenia instalacji z datą,
-      jeśli instalacja była przełączana.
-- [ ] Granica: `git status --short` pokazuje wyłącznie `input-router/**`, `effort/**`,
+      jeśli instalacja była przełączana. *(2026-12-02: pomiar wykrył stopkę po `keep` przy
+      poziomie bazowym → Aneks B; README opisuje stopkę po poprawce, jej pomiar na żywo w E5;
+      instalacji nie przełączano.)*
+- [x] Granica: `git status --short` pokazuje wyłącznie `input-router/**`, `effort/**`,
       `docs/plany/POPRAWKI_MODOW/**` i dokumenty rytuału.
-- [ ] Katalog roboczy `.claude/relai/work/POPRAWKI_MODOW/E2/` przejrzany
+- [x] Katalog roboczy `.claude/relai/work/POPRAWKI_MODOW/E2/` przejrzany
       (`node .claude/relai/tools/clean-work.js raport`; katalog otwartego etapu raport pomija —
       wtedy `find`/`du`), skasowany po „tak”, liczby przed i po we wpisie; artefakty spoza katalogu
       (kopia w dev-mods, jeśli była) wypisane z nazwy z tym, co się z nimi stało.

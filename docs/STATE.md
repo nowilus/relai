@@ -21,7 +21,7 @@ oszczędzania tu nie zainstalowano, a paczkę BenAI `token-saving-mods` odinstal
 Tryb „RelAI tylko w projektach” jest dostępny (`relai-scope.js apply`), ale nie jest włączony.
 Plan MODY_OSZCZEDZANIA zamknięty 2026-11-17 (10 etapów w siedem dni: E1–E6 Opus, E7–E9 Codex
 wg Aneksu C, E10 Claude; pomiar całego pakietu na żywo, Aneks E, jedno wydanie 3.9.0 z dziewięcioma
-modami); aktywny plan: [POPRAWKI_MODOW](plany/POPRAWKI_MODOW/STATUS.md) — E1 zrealizowany 2026-12-02, E2 gotowy do startu.
+modami); aktywny plan: [POPRAWKI_MODOW](plany/POPRAWKI_MODOW/STATUS.md) — E1 i E2 zrealizowane 2026-12-02, E3 gotowy do startu.
 Każdy push do `main` uruchamia testy rdzenia i adapterów (`testy.yml`).
 PANEL_CODEX (Codex) wstrzymany 2026-10-27 decyzją Łukasza. Opinii spoza projektu nadal nie ma.
 
@@ -134,10 +134,13 @@ PANEL_CODEX (Codex) wstrzymany 2026-10-27 decyzją Łukasza. Opinii spoza projek
   2026-12-02, 5 etapów w świeżych sesjach Opus 5.5, jedno wydanie w E5. **E1 zrealizowany
   2026-12-02:** `relai-browser` przejmuje raport opisu hookiem `agent.report`, rejestr liczy opis
   raz, README wymaga silnika 2.1.332; pomiar na żywo 0 hand-back
-  ([POMIAR_E1](plany/POPRAWKI_MODOW/POMIAR_E1.md)); zmiany niewydane do E5. **E2 gotowy do startu**
-  ([PROMPT_ETAP_2](plany/POPRAWKI_MODOW/PROMPT_ETAP_2.md)): Input Router („gotowe”) i Effort
-  (`from`, stopka w README). Dalej E3 porządki (+ Aneks A: czerwony test kontraktu Research),
-  E4 skrót raportu wydania (P-077), E5 pomiar i wydanie.
+  ([POMIAR_E1](plany/POPRAWKI_MODOW/POMIAR_E1.md)); zmiany niewydane do E5. **E2 zrealizowany
+  2026-12-02:** Input Router traktuje „gotowe”, „zrobione”, „done”, „ready” jak „tak”; Effort
+  zapisuje w rejestrze `from` = poziom bazowy; pomiar stopki na żywo
+  ([POMIAR_E2](plany/POPRAWKI_MODOW/POMIAR_E2.md)) wykrył stopkę „mod” po `keep` bez nadpisania →
+  **Aneks B**: stopka tylko przy realnym nadpisaniu (pomiar po poprawce w E5). **E3 gotowy do
+  startu** ([PROMPT_ETAP_3](plany/POPRAWKI_MODOW/PROMPT_ETAP_3.md)): porządki (+ Aneks A:
+  czerwony test kontraktu Research). Dalej E4 skrót raportu wydania (P-077), E5 pomiar i wydanie.
 - Ostatni zamknięty: [MODY_OSZCZEDZANIA](archiwum/plany/MODY_OSZCZEDZANIA/STATUS.md)
   (2026-11-17, wydany w 3.9.0) — pięć modów oszczędzania tokenów (własny kod, zachowanie jak
   paczka BenAI), rdzeń `savings-gates`/`savings-ledger` i zakładka „Oszczędności” w `relai-panel`;

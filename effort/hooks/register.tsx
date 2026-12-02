@@ -107,6 +107,8 @@ export const register: Register = (on) => {
     if (x.isMeta || !isHumanOrigin(x.origin) || !task.trim() || task.trimStart().startsWith('/')) return next(e)
     let attempted = false, helper: ReturnType<typeof usageOf> = null
     const from = applied
+    // The ledger names the session's base effort (turn.step input, P-063), not the mod's last override.
+    const base = baseline
     let target = from, detail = 'Judge or card failed'
     try {
       await load($)
@@ -136,10 +138,11 @@ export const register: Register = (on) => {
       // A new human turn may explicitly keep the last applied level. Commands never inherit it.
       target = accepted && level !== 'keep' ? level : from
       detail = why
-      if (['low', 'medium', 'high', 'xhigh', 'max'].includes(target)) selected = { level: target as Level, serial, turnId: null }
+      // Aneks B: a level equal to the base effort is no override, so no footer claims one.
+      if (['low', 'medium', 'high', 'xhigh', 'max'].includes(target) && target !== baseline) selected = { level: target as Level, serial, turnId: null }
       await update($, statusState, () => `${applied} -> ${target}: ${why}`)
     } catch (err) { detail = `Judge or card failed: ${String(err)}`; if (live(serial)) await fail($, detail) }
-    finally { if (attempted) await record($, serial, from, target, detail, helper) }
+    finally { if (attempted) await record($, serial, base, target, detail, helper) }
     return next(e)
   })
   on('turn.step', async function* ($, e, next) {

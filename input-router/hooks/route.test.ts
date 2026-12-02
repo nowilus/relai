@@ -132,6 +132,10 @@ describe('notes: pure parts', () => {
     for (const t of ['tak', 'Yes!', ' ok ', 'Kontynuuj.']) expect(isBareYes(t)).toBe(true)
     for (const t of ['tak, ale bez testów', 'yes please read the log']) expect(isBareYes(t)).toBe(false)
   })
+  test('"gotowe" and its equivalents are a bare yes; a task after them is not (R3)', () => {
+    for (const t of ['gotowe', 'Gotowe.', 'gotowe!', '  gotowe  ', 'Zrobione.', 'done', 'Ready!']) expect(isBareYes(t)).toBe(true)
+    for (const t of ['gotowe, a teraz dodaj test', 'done with X, now Y', 'gotowe?', 'zrobione dodaj test']) expect(isBareYes(t)).toBe(false)
+  })
   test('cut from the middle', () => {
     const t = cutMiddle('a'.repeat(50) + 'b'.repeat(50), 40)
     expect(t.length).toBeLessThanOrEqual(40)

@@ -831,6 +831,33 @@ w wyzwalacz, przed pracą doczytujesz pełne brzmienie zasady z sekcji „Pełne
   samym poleceniu, od pierwszego przebiegu. Gdy komenda projektu przeczy lekcji, wygrywa lekcja,
   a rozjazd idzie do „Co dalej” jako poprawka komendy.
 
+### L-0342 — Ósma powtórka L-0298: `cd <repo> &&` w pierwszych poleceniach `/relai-stage` · 2026-12-02 · AKTYWNA
+
+- **Trigger:** POPRAWKI_MODOW E2: dwa pierwsze polecenia Bash sesji zaczęły się od
+  `cd /c/Users/Lukasz/Desktop/RelAI &&`, mimo reguły w `CLAUDE.md` i ostrzeżenia `bash-guard`
+  przy drugim. Bez szkody (cwd sesji to już repo), ale to ten sam błąd co L-0298, L-0311, L-0314,
+  L-0318, L-0320, L-0325, L-0329.
+- **Zasada:** jak L-0298 — cwd sesji to korzeń repo; polecenie pisze ścieżki względne od niego
+  i nigdy nie zaczyna się od `cd`. Ostrzeżenie `bash-guard` przy `cd` = poprawka od następnego
+  polecenia i lekcja w tym etapie.
+
+### L-0343 — Test stopki pokrywał jeden werdykt; „zostaw” przy poziomie bazowym wyszedł dopiero na żywo · 2026-12-02 · AKTYWNA
+
+- **Trigger:** POPRAWKI_MODOW E2: test stopki `relai-effort` sprawdzał tylko nadpisanie innym
+  poziomem („low”). Pomiar na żywo po werdykcie `keep` przy poziomie zastosowanym równym bazowemu
+  pokazał `effort medium (mod; base medium)` — mod niczego nie zmienił, a stopka twierdziła
+  inaczej (POMIAR_E2, Aneks B).
+- **Zasada:** wskaźnik stanu (stopka, pasek, znacznik) testujesz dla każdej gałęzi werdyktu,
+  także „bez zmiany” i „zmiana na to samo”; pomiar na żywo planujesz z turą, w której wskaźnik ma
+  **nie** wystąpić, nie tylko z tą, w której ma się pojawić.
+
+### L-0344 — `python3` w Bash na Windows to alias Sklepu: polecenie wisi do limitu czasu · 2026-12-02 · AKTYWNA
+
+- **Trigger:** POPRAWKI_MODOW E2: `python3 - <<'EOF' … || echo nopython` w Bash zamiast
+  sprawdzenia „czy jest Python” zawisło na 120 s i poszło w tło; zamknięte `TaskStop`.
+- **Zasada:** na tej maszynie edycję dokumentu robisz narzędziem Edit/Write, a skrypt pomocniczy
+  piszesz w Node; `python3`/`python` z Bash nie wołasz bez sprawdzenia `command -v` z limitem.
+
 ## Lekcje zwinięte
 
 Pełne wpisy lekcji, których zasady żyją w destylacie „Zasady aktywne" (kompresja 2026-08-20).

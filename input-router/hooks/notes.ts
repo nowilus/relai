@@ -39,7 +39,7 @@ export function cutMiddle(text: string, max: number): string {
 
 /** A bare yes carries no request: the person's earlier message stays the ask (closed list, rule 7). */
 export function isBareYes(text: string): boolean {
-  return /^\s*(tak|yes|y|ok|okay|dobrze|jasne|zgoda|go|dalej|kontynuuj)\s*[.!]?\s*$/i.test(String(text || ''))
+  return /^\s*(tak|yes|y|ok|okay|dobrze|jasne|zgoda|go|dalej|kontynuuj|gotowe|zrobione|done|ready)\s*[.!]?\s*$/i.test(String(text || ''))
 }
 
 /** The helper's task for one chunk. */
