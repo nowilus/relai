@@ -136,14 +136,14 @@ zaraz po jego sprawdzeniu, nie na końcu etapu; punkt, który nie przeszedł, zo
       (`| wc -m`) poniżej 20 000 znaków; `czerwone` 0 i `kod` 0 w trybie `--wydanie` przed tagiem.
 - [x] `claude plugin validate` (binarką `$CLAUDE_CODE_EXECPATH`, P-024) rdzenia i każdego wydanego
       modu: „Validation passed”; ostrzeżenia wypisane.
-- [ ] Każdy krok ⚑ wykonany dopiero po osobnym „tak” Łukasza (cytat odpowiedzi we wpisie);
+- [x] Każdy krok ⚑ wykonany dopiero po osobnym „tak” Łukasza (cytat odpowiedzi we wpisie);
       hook `pre-push` przepuścił tagi (albo odmowa → powrót do Kroku 1, bez obejścia).
-- [ ] `gh release view v<X.Y.Z>` istnieje; `release-verify.js --sesja` kod 0 dla rdzenia i każdego
+- [x] `gh release view v<X.Y.Z>` istnieje; `release-verify.js --sesja` kod 0 dla rdzenia i każdego
       wydanego modu; wydanie z modem zamknięte odpowiedzią „ok” na pytanie o `/reload-plugins`.
-- [ ] Bez spadku po podbiciach: `node core/tools/validate-adapters.js` → „spojne”;
+- [x] Bez spadku po podbiciach: `node core/tools/validate-adapters.js` → „spojne”;
       `node --test core/process/tests/release-check.test.js` 64/64.
-- [ ] Bramki E5 w `STATUS.md`: trzy pozycje `ROZSTRZYGNIĘTA <data> — <jak>`.
-- [ ] Katalog roboczy `.claude/relai/work/POPRAWKI_MODOW/E5/` przejrzany
+- [x] Bramki E5 w `STATUS.md`: trzy pozycje `ROZSTRZYGNIĘTA <data> — <jak>`.
+- [x] Katalog roboczy `.claude/relai/work/POPRAWKI_MODOW/E5/` przejrzany
       (`node .claude/relai/tools/clean-work.js raport`; katalog otwartego etapu raport pomija —
       wtedy `find`/`du`), skasowany po „tak”, liczby przed i po we wpisie; artefakty spoza
       katalogu (kopie w `~/.claude/dev-mods/`, worktree `relai-release-check-*` w `%TEMP%`)

@@ -921,6 +921,19 @@ w wyzwalacz, przed pracą doczytujesz pełne brzmienie zasady z sekcji „Pełne
   liczysz instrumentem (ten sam filtr na tych samych danych) przed jego turą — zapowiedź jest
   częścią instrumentu.
 
+### L-0351 — Powtórka L-0306: `plugin update` bez `--scope user`, choć STATE i P-062 to opisują · 2026-12-03 · AKTYWNA
+
+- **Trigger:** POPRAWKI_MODOW E5, wydanie 3.10.0, Krok 6.8: siedem `claude plugin update <p>@relai`
+  bez `--scope`; `release-verify --sesja` dał 3/7 czerwone (`relai`, `relai-panel`,
+  `relai-input-router` — sesja ładowała wpis `user` w starej wersji). `STATE.md` („Wersja
+  i instalacja”) i P-062 mówią „na tej maszynie także `--scope user`”, ale `/relai-release`
+  Krok 6.8 tego nie niesie, a prompt etapu nie kazał czytać P-062. Kosztowało drugie pytanie ⚑
+  i drugą weryfikację.
+- **Zasada (zasada 13, „Sesje”):** przed pytaniem o `plugin update` sprawdzasz
+  `installed_plugins.json` — plugin z wpisem `scope: user` dostaje w tym samym pytaniu ⚑ także
+  `--scope user`. Trwała poprawka: Krok 6.8 komendy `/relai-release` z tym warunkiem (zmiana
+  artefaktu, poza zakresem E5 — świadomie odłożona).
+
 ## Lekcje zwinięte
 
 Pełne wpisy lekcji, których zasady żyją w destylacie „Zasady aktywne" (kompresja 2026-08-20).

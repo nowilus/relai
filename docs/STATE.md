@@ -1,6 +1,6 @@
 # STATE — RelAI
 
-Stan na: 2026-12-03 (RelAI 3.10.0 — wydanie planu POPRAWKI_MODOW, E5 w toku)
+Stan na: 2026-12-03 (RelAI 3.10.0 wydany — plan POPRAWKI_MODOW zamknięty)
 
 ## Gdzie jesteśmy
 
@@ -10,19 +10,18 @@ poprzednio 3.9.1 z 2026-12-02 (poprawki po POMIAR_E10) i 3.9.0 z 2026-11-17 (pla
 oszczędzania tokenów). Plugin `relai` działa
 w trzech narzędziach — Claude Code, Cursorze i Codeksie — na jednym rdzeniu procesu, z szesnastoma
 komendami i piętnastoma hookami w Claude Code (piętnasty: `bash-guard`). Marketplace tego
-repozytorium niesie też dziewięć modów: `relai-panel` 0.23.0, `relai-progress` 0.8.0,
+repozytorium niesie też dziewięć modów: `relai-panel` 0.24.0, `relai-progress` 0.8.0,
 `relai-cache-keeper` 0.14.0 („early access”), kokpit `relai-mods` 0.4.0 oraz pięć modów
-oszczędzania tokenów 0.1.0: `relai-input-router`, `relai-browser`, `relai-model-router`,
-`relai-effort`, `relai-research`. Wydanie robi się frazą „gotowi do wydania?”
-(`/relai-release`): raport `release-check.js`, naprawy po jednej zgodzie, publikacja krok po kroku,
-bramka `pre-push` na tagi. Na maszynie Łukasza `relai`, `relai-panel`, `relai-progress`,
-`relai-cache-keeper` i `relai-mods` są zainstalowane w wersjach z 3.9.0 i włączone na poziomie
-użytkownika (panel i cache-keeper także lokalnie w tym repo; 2026-11-17); pięciu modów
-oszczędzania tu nie zainstalowano, a paczkę BenAI `token-saving-mods` odinstalowano 2026-11-17.
+oszczędzania tokenów: `relai-input-router`, `relai-browser`, `relai-model-router` 0.1.1,
+`relai-effort` 0.2.1, `relai-research` 0.1.2. Wydanie robi się frazą „gotowi do wydania?”
+(`/relai-release`): raport `release-check.js` (Krok 1 na skrócie `--skrot`), naprawy po jednej
+zgodzie, publikacja krok po kroku, bramka `pre-push` na tagi. Na maszynie Łukasza `relai` 3.10.0
+i siedem pluginów wydania są zaktualizowane w zakresie `user` i lokalnie w tym repo
+(2026-12-03, `release-verify --sesja` 7/7 zgodne; P-062); `relai-progress`, `relai-cache-keeper`
+i `relai-mods` stoją na wersjach z 3.9.0. Paczkę BenAI `token-saving-mods` odinstalowano 2026-11-17.
 Tryb „RelAI tylko w projektach” jest dostępny (`relai-scope.js apply`), ale nie jest włączony.
-Plan MODY_OSZCZEDZANIA zamknięty 2026-11-17 (10 etapów w siedem dni: E1–E6 Opus, E7–E9 Codex
-wg Aneksu C, E10 Claude; pomiar całego pakietu na żywo, Aneks E, jedno wydanie 3.9.0 z dziewięcioma
-modami); aktywny plan: [POPRAWKI_MODOW](plany/POPRAWKI_MODOW/STATUS.md) — E1–E4 zrealizowane 2026-12-02, E6 (Aneks D) 2026-12-03, E5 do wznowienia (publikacja).
+Plan POPRAWKI_MODOW zamknięty 2026-12-03 (6 etapów w dwa dni, Opus 5.5; Aneksy A–D, E6 z Aneksu D
+przed publikacją; jedno wydanie 3.10.0 z sześcioma modami); aktywnego planu nie ma.
 Każdy push do `main` uruchamia testy rdzenia i adapterów (`testy.yml`).
 PANEL_CODEX (Codex) wstrzymany 2026-10-27 decyzją Łukasza. Opinii spoza projektu nadal nie ma.
 
@@ -131,29 +130,19 @@ PANEL_CODEX (Codex) wstrzymany 2026-10-27 decyzją Łukasza. Opinii spoza projek
 
 ## Nad czym pracujemy teraz
 
-- **Aktywny plan: [POPRAWKI_MODOW](plany/POPRAWKI_MODOW/STATUS.md)** — ZAAKCEPTOWANY
-  2026-12-02, 5 etapów w świeżych sesjach Opus 5.5, jedno wydanie w E5. **E1 zrealizowany
-  2026-12-02:** `relai-browser` przejmuje raport opisu hookiem `agent.report`, rejestr liczy opis
-  raz, README wymaga silnika 2.1.332; pomiar na żywo 0 hand-back
-  ([POMIAR_E1](plany/POPRAWKI_MODOW/POMIAR_E1.md)); zmiany niewydane do E5. **E2 zrealizowany
-  2026-12-02:** Input Router traktuje „gotowe”, „zrobione”, „done”, „ready” jak „tak”; Effort
-  zapisuje w rejestrze `from` = poziom bazowy; pomiar stopki na żywo
-  ([POMIAR_E2](plany/POPRAWKI_MODOW/POMIAR_E2.md)) wykrył stopkę „mod” po `keep` bez nadpisania →
-  **Aneks B**: stopka tylko przy realnym nadpisaniu (pomiar po poprawce w E5). **E3 zrealizowany
-  2026-12-02:** linia instalacji w README czterech modów, Browser „2.1.332” w opisach, Aneks C
-  (zdanie o `from` w opisie Effort), zakładka „Oszczędności” rozdziela „bez ceny modelu” i „bez
-  podziału cache”, `readUrls` usunięte, test kontraktu Research zielony (Aneks A). **E4 zrealizowany
-  2026-12-02:** `release-check.js --json --skrot` (pełne `bledy`, bez list plików i powodów),
-  Krok 1 i 6 `/relai-release` na skrócie; skrót v3.9.0 11 503 znaki wobec 30 184 pełnego,
-  P-077 nieaktualna. **E5 W TOKU:** pomiar 7/7, numery 3.10.0 podbite; **E6 zrealizowany 2026-12-03**
-  (Aneks D): formularze 10 komend modów w panelu, szare wpisy, „Mody” w Pomocy
-  ([POMIAR_E6](plany/POPRAWKI_MODOW/POMIAR_E6.md) 4/4); dalej wznowienie E5 — publikacja.
-- Ostatni zamknięty: [MODY_OSZCZEDZANIA](archiwum/plany/MODY_OSZCZEDZANIA/STATUS.md)
-  (2026-11-17, wydany w 3.9.0) — pięć modów oszczędzania tokenów (własny kod, zachowanie jak
-  paczka BenAI), rdzeń `savings-gates`/`savings-ledger` i zakładka „Oszczędności” w `relai-panel`;
-  pomiar w [POMIAR_E10](archiwum/plany/MODY_OSZCZEDZANIA/POMIAR_E10.md), poprawki z pomiaru w
-  [Aneksie E](archiwum/plany/MODY_OSZCZEDZANIA/ANEKS_E_POPRAWKI_POMIARU_E10.md). Kandydaci
-  na następną pracę (`/relai-update`, G1, rotacja dokumentów) — w „Co dalej”.
+- **Aktywnego planu nie ma** (2026-12-03, po zamknięciu POPRAWKI_MODOW). Kandydaci na następną
+  pracę (rotacja dokumentów, `/relai-update`, G1, ikony modów) — w „Co dalej”.
+- Ostatni zamknięty: [POPRAWKI_MODOW](archiwum/plany/POPRAWKI_MODOW/STATUS.md) (2026-12-03, wydany
+  w 3.10.0) — `relai-browser` 0.1.1 przejmuje raport opisu (`agent.report`, silnik 2.1.332),
+  `relai-input-router` 0.1.1 bierze „gotowe” jak „tak”, `relai-effort` 0.2.1 z `from` bazowym
+  i stopką tylko przy realnym nadpisaniu (Aneks B), `relai-panel` 0.24.0 z dwiema przyczynami
+  braku ceny i formularzami 10 poleceń modów (Aneks D, E6), linia instalacji w README modów,
+  `release-check.js --skrot` dla Kroku 1 `/relai-release`; pomiary
+  [POMIAR_E5](archiwum/plany/POPRAWKI_MODOW/POMIAR_E5.md) 7/7 i
+  [POMIAR_E6](archiwum/plany/POPRAWKI_MODOW/POMIAR_E6.md) 4/4.
+- Poprzednio zamknięty: [MODY_OSZCZEDZANIA](archiwum/plany/MODY_OSZCZEDZANIA/STATUS.md)
+  (2026-11-17, wydany w 3.9.0) — pięć modów oszczędzania tokenów, rdzeń
+  `savings-gates`/`savings-ledger` i zakładka „Oszczędności” w `relai-panel`.
 - **PANEL_CODEX — nieaktywny, WSTRZYMANY 2026-10-27** decyzją Łukasza (plan
   [PANEL_CODEX](plany/PANEL_CODEX/STATUS.md), ZAAKCEPTOWANY 2026-10-10, 8 etapów, Codex
   `gpt-6.1-sol`). Stan zatrzymania E1: sonda 0.0.7 potwierdziła widok i wiadomość do czatu;
@@ -163,6 +152,12 @@ PANEL_CODEX (Codex) wstrzymany 2026-10-27 decyzją Łukasza. Opinii spoza projek
 
 ## Co dalej
 
+- **Po POPRAWKI_MODOW (2026-12-03) — czeka na Łukasza:** restart aplikacji desktop, żeby sesje
+  otwarte przed `plugin update` wzięły 3.10.0 i mody (P-005); wpisy lokalne pluginów w innych
+  projektach (m.in. ExpensesManager, TargiKielce) stoją na starszych wersjach — aktualizacja
+  `plugin update` z folderu projektu, gdy do niego wrócisz (P-062). **Świadomie odłożone:** ikony
+  wierszy modów w panelu (dziś kropki, skille mają ikony RelAI) — uwaga Łukasza przy odbiorze 3.10.0,
+  bez osobnego wydania; wartość niezmierzona.
 - **Po MODY_OSZCZEDZANIA (2026-11-17):** pomiary otwartych wierszy POMIAR_E10 zrobione
   2026-12-02: nr 26 (Cache Keeper, migracja wariantu A na instalacji 0.14.0) **ZGODNY**; nr 23
   (Research) najpierw **NIEZGODNY** (raporty agentów deep z sekretem wracały do czatu przez
@@ -170,7 +165,7 @@ PANEL_CODEX (Codex) wstrzymany 2026-10-27 decyzją Łukasza. Opinii spoza projek
   (`agent.report` przejmuje raporty, martwy skaner usunięty, komunikat o wstrzymanych częściach)
   **ZGODNY** na kopii w dev-mods; wydany w 3.9.1 (2026-12-02), wymaga silnika 2.1.332 (P-078).
   Ten sam hand-back w `relai-browser` poprawiony w POPRAWKI_MODOW E1. „Gotowe” w Input Routerze,
-  `from` w Effort, linia instalacji i P-077 — w etapach E2–E4 tego planu. **Świadomie poza
+  `from` w Effort, linia instalacji i P-077 — wydane w 3.10.0 (POPRAWKI_MODOW). **Świadomie poza
   planem:** nowy render filmu z zakładką „Oszczędności” (do tego czasu wyjątek
   `zakladki-poza-filmem` w `release-map.json`) i uwagi ścisłego TypeScriptu z `plugin validate`
   (ostrzeżenia, nie błędy); opisane zamiast zmiany kodu: budżet 10 s opisu Browsera, auto
@@ -248,12 +243,12 @@ pięć zestawów `node --test` i `validate-adapters.js` przy pushu do `main` i w
 modów, które wymagają binarki Claude Code). Na maszynie Łukasza pluginy są włączone
 na poziomie użytkownika i lokalnie w projektach z markerem RelAI (stan z `relai-scope.js status`,
 2026-11-10; po pomiarze E10 włączone z powrotem 2026-11-17). Wydanie: fraza „gotowi do wydania?” →
-`/relai-release` (`.claude/commands/`, wersja 2): raport `release-check.js --json`, podział braków
+`/relai-release` (`.claude/commands/`): raport `release-check.js --json --skrot`, podział braków
 na naprawy bezpieczne (jedna zgoda) i listę dla człowieka, ponowny raport, `claude plugin validate`
 binarką aplikacji, commit, tag przez hook `pre-push` (`core/tools/release-pre-push.js`,
 instalator `install-prepush.js`, w `.git/hooks/` tego klonu), push, wydanie GitHub z notatkami EN,
 `marketplace update`, `plugin update` (na tej maszynie także `--scope user`, P-062),
-`release-verify.js --plugin <p> --wersja <n> --sesja` (3.9.0: 1737/1737, 0 rozjazdów; mod
+`release-verify.js --plugin <p> --wersja <n> --sesja` (3.9.0: 1737/1737, 3.10.0: 1760/1760, 0 rozjazdów; mod
 wyłączony w ustawieniach daje czerwień sesji mimo zgodnych plików). Raport ma kody 0 / 1 / 2; `--rev <rewizja>` liczy drzewo
 rewizji w worktree z `core.autocrlf=false` (Aneks B); `--komponent relai-<mod>` dla tagu modu;
 baza modu przy `--rev` pomija tag stojący na samej rewizji (Aneks B ZASIEG_PLUGINU).

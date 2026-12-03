@@ -1251,7 +1251,7 @@ Autor: RelAI (Opus 5.5) + Lukasz
 **Do zrobienia przez człowieka:**
 
 - Pomiar na żywo stopki Effort po poprawce Aneksu B (po `keep` przy poziomie bazowym stopki nie
-  ma) — w E5.
+  ma) — w E5. *(rozstrzygnięte 2026-12-03: dwa zrzuty Łukasza bez stopki, POMIAR_E5 wiersze 4–5)*
 
 ### 2026-12-02 — POPRAWKI_MODOW E3: Porządki
 
@@ -1325,7 +1325,7 @@ Autor: RelAI (Opus 5.5) + Lukasz
 **Do zrobienia przez człowieka:**
 
 - Pomiar na żywo zakładki „Oszczędności” z rekordem Routera bez ceny (dwie przyczyny osobno) —
-  w E5.
+  w E5. *(rozstrzygnięte 2026-12-03: zrzut Łukasza z obiema przyczynami i liczbami, POMIAR_E5 wiersz 6)*
 
 ### 2026-12-02 — POPRAWKI_MODOW E4: Skrót raportu wydania
 
@@ -1498,3 +1498,76 @@ Autor: RelAI (Opus 5.5) + Lukasz
   wynik w instrukcji dla człowieka zgadnięty, nie policzony).
 
 **Do zrobienia przez człowieka:** —
+
+### 2026-12-03 — POPRAWKI_MODOW E5: wydanie 3.10.0 i zamknięcie planu
+
+Autor: RelAI (Opus 5.5) + Lukasz
+
+**Zrobione — etap E5 (wznowienie po E6):**
+
+- `/relai-release` od Kroku 1: skrót `--json --skrot` jednym wynikiem (kod 1, 1 czerwona
+  `readme-komendy` + ostrzeżenie `podbicie` `relai-panel` 0.23.1 < 0.24.0). Czerwień fałszywa:
+  wiersz `relai-panel` w README z E6 mówił „dziesięciu komend modów”, a kontrola czyta każde
+  „N komend” jako liczbę komend RelAI. Decyzje Łukasza: „Przeredaguj README (Rekomendowane)” →
+  „formularzami szesnastu komend RelAI i dziesięciu poleceń modów”; „0.24.0 (Rekomendowane)”.
+- Naprawy: `relai-panel` 0.24.0 w `panel/.claude-plugin/plugin.json`, wpisie marketplace, README,
+  `STATE.md`, `CLAUDE.md`/`AGENTS.md`; opis modu w obu manifestach o formularzach poleceń modów;
+  wpis historii 3.10.0 z E6, generator Codeksa, fakty i strony `site/`, notatki EN z E6;
+  `AGENTS.md` zsynchronizowany z `CLAUDE.md` (rozjazd zgłoszony przez hook startu).
+- Krok 6 ⚑ po kolei, każdy po osobnym „tak”: commit `7bfab91` („Tak, commituj”); siedem tagów
+  `v3.10.0`, `relai-panel-v0.24.0`, `relai-browser-v0.1.1`, `relai-input-router-v0.1.1`,
+  `relai-model-router-v0.1.1`, `relai-effort-v0.2.1`, `relai-research-v0.1.2` („Tak, taguj”);
+  push tagów („Tak, pushuj tagi”) — `pre-push` przepuścił wszystkie (rdzeń 115,3 s, mody 5–16 s);
+  `gh release create v3.10.0` („Tak, utwórz wydanie”); `git push origin main` („Tak, pushuj
+  main”, `7cec32b..7bfab91`); `marketplace update` („Tylko marketplace update”); `plugin update`
+  siedmiu pluginów („Tak, aktualizuj”); `--scope user` dla trzech (P-062, „Tak, --scope user”).
+- Odbiór: `/reload-plugins` i panel — Łukasz: „wygląda tak, jak wyglądało to podczas naszych
+  testów (…) akceptuję tak jak jest teraz” (= „ok”).
+
+**Dowiezione vs plan:** plan (5 etapów, jedno wydanie w E5) przewidywał poprawki Browsera
+(hand-back), Input Routera („gotowe”), Effort (`from`), README modów, P-077 i drobne LOW — wszystko
+dowiezione i wydane w 3.10.0. Ponad plan: Aneks A (test kontraktu Research), Aneks B (stopka
+Effort tylko przy realnym nadpisaniu — wykryte pomiarem E2), Aneks C (zdanie o `from` w opisie
+Effort), Aneks D (etap E6 — formularze poleceń modów w panelu przed publikacją). Nic z zakresu
+nie przepadło; poza planem zgodnie z planem: render filmu z zakładką „Oszczędności” i uwagi
+ścisłego TypeScriptu z `plugin validate`.
+
+**Zweryfikowane — jak dokładnie:**
+
+- Raport Krok 1: 9 341 zn. w `--wydanie` po naprawach (pierwszy przebieg ~10,3 tys.), bez obcięcia;
+  `--wydanie` → `czerwone` 0, `kod` 0; testy rdzenia 781/781, strony 396/396, `plugin-test` 6 modów.
+- `plugin validate` binarką 2.1.332 (`$CLAUDE_CODE_EXECPATH`): rdzeń i sześć modów „✔ Validation
+  passed with warnings”. Ostrzeżenia: rdzeń — `CLAUDE.md` w korzeniu nie ładuje się jako kontekst
+  pluginu, skan plików systemowych tylko pierwszych 20 000 pozycji; mody — uwagi ścisłego
+  TypeScriptu (panel: TS2345 ×218, TS7016 ×136, TS7006 ×109 i drobne), README brane z korzenia
+  repo, reguły katalogu dla modułów hooków.
+- `gh release view v3.10.0` — opublikowane, nie szkic; workflowy na `7bfab91`: „Testy” success
+  (3 min 1 s), „Strona” success (30 s).
+- `release-verify --sesja`: pliki 7/7 zgodne z tagami (rdzeń 1760/1760, panel 66/66, 0 rozjazdów);
+  sesja najpierw 3/7 czerwona (wpis `user` na starych wersjach), po `--scope user` 7/7 zgodne,
+  kod 0.
+- `validate-adapters.js` → „spojne”; `release-check.test.js` 64/64.
+- Katalog roboczy `.claude/relai/work/POPRAWKI_MODOW/` przed: 3 pliki / 4 078 B (E5), po: 0 —
+  skasowany po „Tak, skasuj”. Poza katalogiem: kopii `relai-*` w `~/.claude/dev-mods/` 0,
+  worktree `relai-release-check-*` w `%TEMP%` 0; notatki `.claude/relai/work/WYDANIE/3.10.0/` zostają
+  (jak notatki poprzednich wydań).
+- Przegląd ryzyk: C1 (API modów) — bez zmiany poziomu, 3.10.0 wymaga silnika 2.1.332 dla
+  `relai-browser`; C8, C10 — bez zmian. Skan Trivy pominięty: repo bez zmian zależności w tym planie
+  (lockfile nietknięty; ostatni skan w MODY_OSZCZEDZANIA).
+
+**Świadomie odłożone:**
+
+- Próbna instalacja jednego modu linią z README w obcym projekcie (zakres E5 pkt 3): linia
+  zmierzona w E3 i E6, mody stoją lokalnie w ExpensesManager i TargiKielce — bez osobnej próby.
+- Ikony wierszy modów w panelu (dziś kropki) — uwaga Łukasza przy odbiorze; bez nowego wydania.
+- Krok 6.8 `/relai-release` z warunkiem `--scope user` (L-0351) — zmiana artefaktu poza E5.
+- Kontrola `readme-komendy` nadal liczy każde „N komend” w README — obejście redakcją; poprawka
+  instrumentu z testem tylko, gdy wróci.
+- Lekcja: L-0351 (powtórka L-0306 — `plugin update` bez `--scope user`).
+
+**Do zrobienia przez człowieka:**
+
+- Restart aplikacji desktop dla sesji otwartych przed `plugin update` (P-005) — świadomie otwarte,
+  przeniesione do `docs/STATE.md`, „Co dalej”.
+- Aktualizacja wpisów lokalnych pluginów w innych projektach (ExpensesManager, TargiKielce i inne)
+  — świadomie otwarte, przeniesione do `docs/STATE.md`, „Co dalej”.

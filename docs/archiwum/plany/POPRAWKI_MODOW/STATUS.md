@@ -1,6 +1,6 @@
 # STATUS — plan POPRAWKI_MODOW
 
-Plan: [PLAN.html](PLAN.html) · Utworzony: 2026-12-02 · Status planu: **ZAAKCEPTOWANY 2026-12-02** · Model
+Plan: [PLAN.html](PLAN.html) · Utworzony: 2026-12-02 · Status planu: **ZREALIZOWANY 2026-12-03** (zaakceptowany 2026-12-02) · Model
 wykonawczy etapów: **Opus 5.5 w Claude Code**, świeże sesje wg `PROMPT_ETAP_N.md` (D-85; wybór
 Łukasza 2026-12-02 zamiast Codeksa, lista modeli `claude-code` z dnia 2026-11-10) · Wydanie: jedno,
 w E5.
@@ -13,7 +13,7 @@ w E5.
 | E2 | Input Router i Effort | ZREALIZOWANY 2026-12-02 | [PROMPT_ETAP_2.md](PROMPT_ETAP_2.md) | [POMIAR_E2](POMIAR_E2.md): stopka zmierzona, + Aneks B |
 | E3 | Porządki | ZREALIZOWANY 2026-12-02 | [PROMPT_ETAP_3.md](PROMPT_ETAP_3.md) | + Aneks A (test kontraktu), + Aneks C (opis Effort) |
 | E4 | Skrót raportu wydania | ZREALIZOWANY 2026-12-02 | [PROMPT_ETAP_4.md](PROMPT_ETAP_4.md) | P-077 nieaktualna; skrót v3.9.0: 11 503 zn. (pełny 30 184) |
-| E5 | Pomiar i wydanie | W TOKU | [PROMPT_ETAP_5.md](PROMPT_ETAP_5.md) | [POMIAR_E5](POMIAR_E5.md) 7/7; numery podbite; wznowienie po E6 (publikacja) |
+| E5 | Pomiar i wydanie | ZREALIZOWANY 2026-12-03 | [PROMPT_ETAP_5.md](PROMPT_ETAP_5.md) | [POMIAR_E5](POMIAR_E5.md) 7/7; wydanie 3.10.0, `relai-panel` 0.24.0; verify 7/7 |
 | E6 | Komendy modów w panelu | ZREALIZOWANY 2026-12-03 | [PROMPT_ETAP_6.md](PROMPT_ETAP_6.md) | Aneks D; [POMIAR_E6](POMIAR_E6.md) 4/4; 10 formularzy = 10 rejestracji |
 
 ## Bramki manualne
@@ -34,9 +34,10 @@ w E5.
   modelu” i „bez podziału cache” osobno, każda z liczbą) — ROZSTRZYGNIĘTA 2026-12-03 — zrzut
   Łukasza: „Bez ceny modelu w cenniku: 1 rekord.” i „Bez podziału cache …: 18 rekordów.”, równe
   instrumentowi; rekord sztuczny za zgodą Łukasza, usunięty (POMIAR_E5, wiersz 6).
-- E5 — numery wersji przy wydaniu (H2) i każdy krok zewnętrzny `/relai-release` — OTWARTA
-  (2026-12-03: `relai` 3.10.0 i patche modów potwierdzone; `relai-panel` do ponownego potwierdzenia
-  po E6; kroki ⚑ jeszcze niewykonane).
+- E5 — numery wersji przy wydaniu (H2) i każdy krok zewnętrzny `/relai-release` — ROZSTRZYGNIĘTA
+  2026-12-03 — `relai` 3.10.0 i patche modów („Wszystkie, relai 3.10.0”), `relai-panel` 0.24.0
+  („0.24.0 (Rekomendowane)”); każdy krok ⚑ po osobnym „tak” (commit, tagi, push tagów, `gh release`,
+  push `main`, marketplace, `plugin update`, `--scope user` wg P-062); `/reload-plugins` — „ok”.
 
 ## Dziennik wdrożenia
 
@@ -77,3 +78,7 @@ w E5.
   testy rdzenia 265→271, panelu 225→234; pomiar na żywo 4/4 ZGODNY, przywrócenie zamknięte;
   E5 do wznowienia z `PROMPT_ETAP_5.md`.
 - 2026-12-03 — E5 wznowiony od Kroku 1 `/relai-release` (Opus 5.5, Łukasz: „Dokończ E5”).
+- 2026-12-03 — E5 zrealizowany: `relai-panel` 0.24.0 (H2), fałszywa czerwień `readme-komendy`
+  usunięta redakcją README; commit `7bfab91`, siedem tagów przez `pre-push`, `gh release v3.10.0`,
+  push `main`, marketplace i `plugin update` (+ `--scope user`, P-062); `release-verify` 7/7;
+  odbiór panelu „ok”. Plan ZREALIZOWANY 2026-12-03.
