@@ -881,6 +881,26 @@ w wyzwalacz, przed pracą doczytujesz pełne brzmienie zasady z sekcji „Pełne
 - **Zasada:** linie diffu wybierasz `grep -v '^---\|^+++'`, a potem `^-` / `^+`; wynik porównania
   drukuje liczności obu stron, zanim orzekniesz „identyczne” albo „różne”.
 
+### L-0347 — Dziewiąta powtórka L-0298: `cd <repo> &&` w pięciu pierwszych poleceniach `/relai-stage` · 2026-12-03 · AKTYWNA
+
+- **Trigger:** POPRAWKI_MODOW E5: karta startu i pierwsze odczyty — pięć poleceń Bash z rzędu
+  zaczynało się od `cd /c/Users/Lukasz/Desktop/RelAI &&`, mimo reguły w `CLAUDE.md`, L-0342
+  i L-0345. Wyszło dopiero przy czytaniu pełnego brzmienia zasady 5, bo `bash-guard` milczał.
+  Bez szkody (cwd sesji to repo).
+- **Zasada:** jak L-0298 i L-0342; dodatkowo: pierwsze polecenie Bash sesji `/relai-stage`
+  piszesz ze ścieżkami względnymi i sprawdzasz je na brak `cd` przed wysłaniem — guard tego nie
+  łapie, więc kontrola jest po stronie modelu od pierwszego polecenia, nie od ostrzeżenia.
+
+### L-0348 — Powtórka L-0323: pomiar Input Routera na `docs/*.md`, które mod z definicji przepuszcza · 2026-12-03 · AKTYWNA
+
+- **Trigger:** POPRAWKI_MODOW E5, wiersz 2 macierzy: instrukcja dla Łukasza kazała pytać
+  o `docs/PULAPKI.md`, a odczyt 201 linii po „gotowe” przeszedł w całości — `isVerbatimFile`
+  przepuszcza `docs/*.md` projektu RelAI, więc pomiar niczego nie mierzył. Wyszło po braku rekordu
+  w rejestrze; powtórzone na `core/tools/release-check.js` w tej samej turze.
+- **Zasada:** materiał pomiaru modu wybierasz po przeczytaniu jego bramek przepuszczających
+  (`isVerbatimFile`, progi `MIN_TOKENS`, `SMALL_RANGE_LINES`) i sprawdzasz przed turą człowieka:
+  „ten odczyt da rekord w rejestrze”. Brak rekordu po turze = najpierw instrument, nie mod.
+
 ## Lekcje zwinięte
 
 Pełne wpisy lekcji, których zasady żyją w destylacie „Zasady aktywne" (kompresja 2026-08-20).

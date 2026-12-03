@@ -1395,3 +1395,47 @@ Autor: RelAI (Opus 5.5) + Lukasz
   `docs/STATE.md` (306 linii przy progu 300) — do „kończymy na dziś”.
 
 **Do zrobienia przez człowieka:** —
+
+### 2026-12-03 — POPRAWKI_MODOW E5 (przerwany przed publikacją) i Aneks D
+
+Autor: RelAI (Opus 5.5) + Lukasz
+
+**Zrobione:**
+
+- Pomiar na żywo zmian E1–E4 w jednej macierzy — [POMIAR_E5](plany/POPRAWKI_MODOW/POMIAR_E5.md),
+  7/7 ZGODNY: Browser 0 hand-back i rekord opisu raz; Input Router „gotowe” zostawia wcześniejszą
+  prośbę, „gotowe, a teraz …” jest prośbą; Effort bez stopki przy poziomie bazowym (zmiana na
+  bazowe i `keep`), stopka „low” przy nadpisaniu; panel: „Bez ceny modelu w cenniku: 1 rekord.”
+  i „Bez podziału cache …: 18 rekordów.” równe instrumentowi; skrót `/relai-release` 10 396 znaków
+  jednym wynikiem. Kopie czterech modów w dev-mods, instalacja wyłączona lokalnie za zgodą
+  Łukasza i przywrócona (`diff` ustawień pusty), rekord sztuczny Routera dopisany i usunięty.
+- `/relai-release` Kroki 1–4: raport zielony; numery po „Wszystkie, relai 3.10.0” (H2 —
+  raport proponował minor, bo E4 to `feat`): `relai` 3.10.0, `relai-panel` 0.23.1,
+  `relai-browser`/`relai-input-router`/`relai-model-router` 0.1.1, `relai-effort` 0.2.1,
+  `relai-research` 0.1.2 — 17 zmian w manifestach skryptem, dokumenty narzędziem Edit
+  (README, `relai-update.md`, `new-project.md`, `history.md` + generator Codeksa, KOMENDY,
+  Cursor README, ARTEFAKTY v30/v18/v16, STATE, CLAUDE/AGENTS, USTAWIENIA, fikstura ewaluacji),
+  fakty i build strony; szkic notatek EN. Ponowny raport: 0 czerwonych, 0 ostrzeżeń; `--wydanie`
+  kod 0.
+- Przed walidacją i commitem Łukasz zgłosił brak komend modów w panelu → **Aneks D**
+  („Aneks do planu, wstrzymać wydanie”; wszystkie komendy modów; szary wpis z linią instalacji;
+  osobna sekcja „Mody” w pomocy; nowy etap E6 w świeżej sesji). E6 `GOTOWY DO STARTU`
+  z [PROMPT_ETAP_6](plany/POPRAWKI_MODOW/PROMPT_ETAP_6.md); E5 `W TOKU`, sekcja „Wznowienie po
+  Aneksie D” w `PROMPT_ETAP_5.md`.
+
+**Zweryfikowane — jak dokładnie:**
+
+- `count-handback.cjs`: kontrola pozytywna c514d1b8 → 1, ta sesja 0 przed zrzutem, po nim i po
+  przywróceniu. Instrument panelu `oczekiwane-oszczednosci.mjs` (rdzeń panelu na prawdziwym
+  rejestrze) przeliczony w chwili zrzutu.
+- `validate-adapters.js` → „spojne”; generator Codeksa `--verify` spójny; testy strony 396/0;
+  `release-check --json --skrot` po naprawach kod 0, 9 696 znaków; `--wydanie` kod 0, 9 710.
+- `git grep -F "3.9.1"` po naprawach: tylko zapisy historyczne (historia, ARTEFAKTY, STATE).
+
+**Świadomie odłożone:**
+
+- Publikacja (walidacja, commit, tagi, push, `gh release`, marketplace, `plugin update`) — po E6.
+- Lekcje: L-0347 (dziewiąta powtórka `cd <repo>`), L-0348 (pomiar Routera na `docs/*.md`).
+
+**Do zrobienia przez człowieka:** decyzja o lokalnym commicie stanu E5 przed startem E6 (inaczej
+E6 zastaje niezacommitowane zmiany E5 — R5).

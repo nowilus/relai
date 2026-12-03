@@ -1,6 +1,6 @@
 {
   "name": "relai",
-  "version": "3.9.1",
+  "version": "3.10.0",
   "description": "Your project remembers everything — documentation-first process framework for Claude Code, Cursor and Codex",
   "author": {
     "name": "nowilus",

@@ -1,11 +1,12 @@
 # STATE — RelAI
 
-Stan na: 2026-12-02 (RelAI 3.9.1 wydany — poprawki modów po pomiarach; aktywny plan: POPRAWKI_MODOW, zaakceptowany)
+Stan na: 2026-12-03 (RelAI 3.10.0 — wydanie planu POPRAWKI_MODOW, E5 w toku)
 
 ## Gdzie jesteśmy
 
-RelAI **3.9.1** wydany 2026-12-02 (poprawki modów po pomiarach POMIAR_E10: `relai-research`
-0.1.1, `relai-effort` 0.2.0); poprzednio 3.9.0 z 2026-11-17 (plan MODY_OSZCZEDZANIA — mody
+RelAI **3.10.0** z 2026-12-03 (plan POPRAWKI_MODOW: `relai-panel` 0.23.1, `relai-browser`,
+`relai-input-router`, `relai-model-router` 0.1.1, `relai-effort` 0.2.1, `relai-research` 0.1.2);
+poprzednio 3.9.1 z 2026-12-02 (poprawki po POMIAR_E10) i 3.9.0 z 2026-11-17 (plan MODY_OSZCZEDZANIA — mody
 oszczędzania tokenów). Plugin `relai` działa
 w trzech narzędziach — Claude Code, Cursorze i Codeksie — na jednym rdzeniu procesu, z szesnastoma
 komendami i piętnastoma hookami w Claude Code (piętnasty: `bash-guard`). Marketplace tego
@@ -236,7 +237,7 @@ PANEL_CODEX (Codex) wstrzymany 2026-10-27 decyzją Łukasza. Opinii spoza projek
 
 ### Wersja i instalacja
 
-Repo i publicznie **3.9.1** (tag `v3.9.1` na `25bf6d8`, z `relai-research-v0.1.1` i `relai-effort-v0.2.0`); marketplace w tym repozytorium (scope
+Repo **3.10.0** (tag `v3.10.0` z tagami sześciu modów: `relai-panel-v0.23.1`, `relai-browser-v0.1.1`, `relai-input-router-v0.1.1`, `relai-model-router-v0.1.1`, `relai-effort-v0.2.1`, `relai-research-v0.1.2`; poprzednio `v3.9.1` na `25bf6d8`); marketplace w tym repozytorium (scope
 `user`) niesie dziesięć pluginów: `relai` i dziewięć modów z własnymi wersjami i tagami
 (`relai-panel-v0.23.0`, `relai-progress-v0.8.0`, `relai-cache-keeper-v0.14.0`,
 `relai-mods-v0.4.0`, `relai-browser-v0.1.0`, `relai-input-router-v0.1.0`,
@@ -284,7 +285,7 @@ mają status pełny, nie „early access” (decyzja Łukasza 2026-11-17), wspó
 
 ### Wymagania i linki
 
-Claude Code, Cursor albo Codex • Node.js 14+ w `PATH` • git (opcjonalnie) • Repo: github.com/nowilus/relai • Wydanie: github.com/nowilus/relai/releases/tag/v3.9.1 • Plany
+Claude Code, Cursor albo Codex • Node.js 14+ w `PATH` • git (opcjonalnie) • Repo: github.com/nowilus/relai • Wydanie: github.com/nowilus/relai/releases/tag/v3.10.0 • Plany
 zamknięte: [docs/archiwum/plany/](archiwum/plany/) • Backupy: `C:\Users\Lukasz\Backupy\RelAI` •
 [PRZENOSNOSC.md](PRZENOSNOSC.md) • [PULAPKI.md](PULAPKI.md) • [KOMENDY.md](KOMENDY.md)
 

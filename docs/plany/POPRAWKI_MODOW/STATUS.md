@@ -13,7 +13,8 @@ w E5.
 | E2 | Input Router i Effort | ZREALIZOWANY 2026-12-02 | [PROMPT_ETAP_2.md](PROMPT_ETAP_2.md) | [POMIAR_E2](POMIAR_E2.md): stopka zmierzona, + Aneks B |
 | E3 | Porządki | ZREALIZOWANY 2026-12-02 | [PROMPT_ETAP_3.md](PROMPT_ETAP_3.md) | + Aneks A (test kontraktu), + Aneks C (opis Effort) |
 | E4 | Skrót raportu wydania | ZREALIZOWANY 2026-12-02 | [PROMPT_ETAP_4.md](PROMPT_ETAP_4.md) | P-077 nieaktualna; skrót v3.9.0: 11 503 zn. (pełny 30 184) |
-| E5 | Pomiar i wydanie | GOTOWY DO STARTU | [PROMPT_ETAP_5.md](PROMPT_ETAP_5.md) | jeden pomiar na żywo, `/relai-release` |
+| E5 | Pomiar i wydanie | W TOKU | [PROMPT_ETAP_5.md](PROMPT_ETAP_5.md) | [POMIAR_E5](POMIAR_E5.md) 7/7; numery podbite, publikacja wstrzymana do po E6 (Aneks D) |
+| E6 | Komendy modów w panelu | GOTOWY DO STARTU | [PROMPT_ETAP_6.md](PROMPT_ETAP_6.md) | Aneks D 2026-12-03; po nim wznowienie E5 |
 
 ## Bramki manualne
 
@@ -27,10 +28,15 @@ w E5.
   2026-12-02 — dwa zrzuty Łukasza w sesji E2 na zainstalowanym 0.2.0 (POMIAR_E2); niezgodność po
   `keep` → Aneks B.
 - E5 — pomiar na żywo stopki po poprawce Aneksu B (po `keep` przy poziomie bazowym stopki nie ma)
-  — OTWARTA.
+  — ROZSTRZYGNIĘTA 2026-12-03 — dwa zrzuty Łukasza bez stopki (`keep` i zmiana na bazowe), rekordy
+  `effort-14`/`effort-18` `medium → medium`, kontrola pozytywna „low” (POMIAR_E5, wiersze 4–5).
 - E5 — pomiar na żywo zakładki „Oszczędności” z rekordem Routera bez ceny (przyczyny „bez ceny
-  modelu” i „bez podziału cache” osobno, każda z liczbą) — OTWARTA.
-- E5 — numery wersji przy wydaniu (H2) i każdy krok zewnętrzny `/relai-release` — OTWARTA.
+  modelu” i „bez podziału cache” osobno, każda z liczbą) — ROZSTRZYGNIĘTA 2026-12-03 — zrzut
+  Łukasza: „Bez ceny modelu w cenniku: 1 rekord.” i „Bez podziału cache …: 18 rekordów.”, równe
+  instrumentowi; rekord sztuczny za zgodą Łukasza, usunięty (POMIAR_E5, wiersz 6).
+- E5 — numery wersji przy wydaniu (H2) i każdy krok zewnętrzny `/relai-release` — OTWARTA
+  (2026-12-03: `relai` 3.10.0 i patche modów potwierdzone; `relai-panel` do ponownego potwierdzenia
+  po E6; kroki ⚑ jeszcze niewykonane).
 
 ## Dziennik wdrożenia
 
@@ -56,3 +62,8 @@ w E5.
   zmianami, pierwszy powód + `uwagi`), błąd argumentów jako JSON przy `--json`; testy 64/0
   (61 + 3), mutacje wywracają; skrót 10 376 / 11 503 zn. (v3.9.0, pełny 30 184); Krok 1 i 6
   `/relai-release` na skrócie, ARTEFAKTY v4, P-077 → Nieaktualne; `PROMPT_ETAP_5.md`.
+- 2026-12-03 — E5 rozpoczęty (Opus 5.5, zgoda Łukasza na karcie startu w czacie: „Zaczynamy”).
+- 2026-12-03 — E5: pomiar na żywo 7/7 ZGODNY, przywrócenie zamknięte; `/relai-release` Kroki 1–4
+  (numery po „Wszystkie, relai 3.10.0”), raport `--wydanie` kod 0. Przed walidacją i commitem
+  Łukasz: komendy modów w panelu → **Aneks D** („Aneks do planu, wstrzymać wydanie”): etap E6
+  przed publikacją, `PROMPT_ETAP_6.md`; E5 W TOKU do wznowienia po E6.

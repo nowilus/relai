@@ -8,6 +8,19 @@ Plan: POPRAWKI_MODOW • Etap: **E5 z E5** • Wygenerowano: 2026-12-02 (autor: 
 > Zalecany poziom `/effort`: `medium` — kod jest gotowy; ryzykiem są kroki zewnętrzne i pomiar,
 > nie rozumowanie.
 
+## Wznowienie po Aneksie D (dopisane 2026-12-03, przed publikacją)
+
+E5 przerwany decyzją Łukasza po Kroku 6.0 `/relai-release` (warunek wejścia `--wydanie` → kod 0):
+Aneks D wstawił etap **E6 „Komendy modów w panelu”** przed publikacją. Zrobione w E5 przed
+przerwaniem: pomiar na żywo 7/7 ZGODNY (`POMIAR_E5.md`, przywrócenie zamknięte), Krok 1–4 wydania
+(numery: `relai` 3.10.0 — decyzja H2 Łukasza; `relai-panel` 0.23.1, `relai-browser`,
+`relai-input-router`, `relai-model-router` 0.1.1, `relai-effort` 0.2.1, `relai-research` 0.1.2),
+wpis historii, fakty strony, szkic `.claude/relai/work/WYDANIE/3.10.0/NOTATKI_EN.md`. Punkty
+Weryfikacji 1 i 2 odhaczone. Po E6 wznawiasz **od Kroku 1** `/relai-release` (ponowny raport):
+numer `relai-panel` z propozycji raportu (spodziewany minor 0.24.0 po E6 — H2, pytasz Łukasza),
+dopisanie E6 do wpisu historii 3.10.0 i notatek EN, potem Krok 6 od `plugin validate`; pomiar E5
+nie powtarza się — panel mierzy `POMIAR_E6.md`.
+
 ## Co przeczytać na start (w tej kolejności, nic więcej)
 
 | Plik | Po co |
@@ -112,9 +125,9 @@ zamknięcia planu.
 Każdy punkt Weryfikacji, który przeszedł, odhaczasz w `PROMPT_ETAP_5.md` (`- [ ]` → `- [x]`)
 zaraz po jego sprawdzeniu, nie na końcu etapu; punkt, który nie przeszedł, zostaje pusty.
 
-- [ ] Model sesji to Opus 5.5; commit E4 jest w `git log`, `git status --short` przed pracą pokazuje
+- [x] Model sesji to Opus 5.5; commit E4 jest w `git log`, `git status --short` przed pracą pokazuje
       tylko `.claude/launch.json` (inaczej — zatrzymaj się, R5).
-- [ ] `POMIAR_E5.md`: każdy wiersz macierzy z punktu zakresu 1 ma wynik, dowód i werdykt; wszystkie
+- [x] `POMIAR_E5.md`: każdy wiersz macierzy z punktu zakresu 1 ma wynik, dowód i werdykt; wszystkie
       ZGODNE (wiersz NIEZGODNY → zatrzymanie i pytanie przed wydaniem); tabela przywrócenia
       zamknięta — instalacja jak przed pomiarem, kopie w dev-mods usunięte.
 - [ ] Krok 1 `/relai-release` na skrócie: jeden wynik bez „characters truncated”, długość
