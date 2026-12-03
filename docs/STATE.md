@@ -92,24 +92,16 @@ PANEL_CODEX (Codex) wstrzymany 2026-10-27 decyzją Łukasza. Opinii spoza projek
   w projekcie same; sesja w worktree dostaje plik lokalny (CLI 2.1.304 i aplikacja 2.1.308,
   P-058). Maszyna Łukasza przełączona 2026-10-28 (15 projektów).
 - **Lżejszy start sesji** (plan [KONTEKST_STARTU](archiwum/plany/KONTEKST_STARTU/STATUS.md),
-  zamknięty 2026-10-28, wydanie 3.7.0, D-15 Aneks A, D-93): rytuał startu w każdej kopii to
-  `node .claude/relai/tools/start-digest.js` — sekcje STATE, ryzyka bez mitygacji, ostatni wpis,
-  aktywne ustawienia, STATUS planu i drogowskazy; „Zasady aktywne” jako indeks z wyzwalaczami
-  (3,4 KB), pełne brzmienie przy wyzwalaczu; skrót zawsze w limicie wyjścia — sekcja za duża staje
-  się drogowskazem z zakresem linii (12 projektów Łukasza 4–26,5 tys. znaków); budżet startu liczy
-  skrót (`start 55`, `zasady 5`); bramka trybu ciągłego pyta najpierw tylko o zgodę, procedurę
-  czyta agent; start bez fałszywych sygnałów (plan wstrzymany, pusta rotacja, nakładka jako
-  zagnieżdżony `CLAUDE.md`). Instrument `core/tools/start-context.js`.
+  zamknięty 2026-10-28, wydanie 3.7.0, D-15 Aneks A, D-93): rytuał startu to
+  `node .claude/relai/tools/start-digest.js` — skrót STATE, ryzyk, ostatniego wpisu, ustawień
+  i planu z drogowskazami, zawsze w limicie wyjścia; „Zasady aktywne” jako indeks z wyzwalaczami,
+  pełne brzmienie przy wyzwalaczu; budżet startu liczy skrót. Instrument `core/tools/start-context.js`.
 - **Naprawy po audycie** (plan [OPTYMALIZACJA_PO_AUDYCIE](archiwum/plany/OPTYMALIZACJA_PO_AUDYCIE/STATUS.md),
   zamknięty 2026-11-10, wydanie 3.8.0, aneksy D-14, D-40, D-85, D-88, D-93; źródło
-  [raport audytu](AUDYT_RELAI_2026-11-09.md)): skaner sekretów łapie klucze w JSON, YAML, URL,
-  w poleceniu `Bash` i złożone z edycji, pre-commit skanuje pliki przemianowane i UTF-16; awaria
-  hooka zostawia ślad, guardy przy błędzie pytają; piętnasty hook `bash-guard` ostrzega przed
-  czterema nawykami powłoki, hook Stop przypomina o commitach od ostatniego wpisu; deinstalator
-  Cursora w granicach `.cursor/`, załoga bez zmiennych gospodarza; hook startu czyta pliki raz,
-  specyfikacje kopiuje przy zmianie; progi dokumentów osiągalne rotacją; bramka trybu ciągłego
-  z trwałą odmową; prompty etapów z numerami zasad; mody mówią, że się nie narysowały, i niosą
-  tylko importowane pliki rdzenia; workflow `testy.yml` (Windows, Node 24, `autocrlf false`).
+  [raport audytu](AUDYT_RELAI_2026-11-09.md)): szerszy skaner sekretów (JSON, YAML, URL, `Bash`,
+  pliki przemianowane i UTF-16), ślad po awarii hooka, piętnasty hook `bash-guard`, hook Stop
+  o commitach bez wpisu, progi dokumentów osiągalne rotacją, prompty etapów z numerami zasad,
+  workflow `testy.yml` (Windows, Node 24, `autocrlf false`).
 - **Strona-wizytówka** https://nowilus.github.io/relai/ (plan
   [STRONA_RELAI](archiwum/plany/STRONA_RELAI/STATUS.md)): Film (`/`, `/pl/`) i Biurko 3D
   (`/biurko/`, `/pl/biurko/`, z plakatem bez WebGL), obie na telefonie, konfigurator instalacji
@@ -131,7 +123,7 @@ PANEL_CODEX (Codex) wstrzymany 2026-10-27 decyzją Łukasza. Opinii spoza projek
 ## Nad czym pracujemy teraz
 
 - **Aktywnego planu nie ma** (2026-12-03, po zamknięciu POPRAWKI_MODOW). Kandydaci na następną
-  pracę (rotacja dokumentów, `/relai-update`, G1, ikony modów) — w „Co dalej”.
+  pracę (`/relai-release` i wydania, `/relai-update`, G1, ikony modów) — w „Co dalej”.
 - Ostatni zamknięty: [POPRAWKI_MODOW](archiwum/plany/POPRAWKI_MODOW/STATUS.md) (2026-12-03, wydany
   w 3.10.0) — `relai-browser` 0.1.1 przejmuje raport opisu (`agent.report`, silnik 2.1.332),
   `relai-input-router` 0.1.1 bierze „gotowe” jak „tak”, `relai-effort` 0.2.1 z `from` bazowym
@@ -158,29 +150,18 @@ PANEL_CODEX (Codex) wstrzymany 2026-10-27 decyzją Łukasza. Opinii spoza projek
   `plugin update` z folderu projektu, gdy do niego wrócisz (P-062). **Świadomie odłożone:** ikony
   wierszy modów w panelu (dziś kropki, skille mają ikony RelAI) — uwaga Łukasza przy odbiorze 3.10.0,
   bez osobnego wydania; wartość niezmierzona.
-- **Po MODY_OSZCZEDZANIA (2026-11-17):** pomiary otwartych wierszy POMIAR_E10 zrobione
-  2026-12-02: nr 26 (Cache Keeper, migracja wariantu A na instalacji 0.14.0) **ZGODNY**; nr 23
-  (Research) najpierw **NIEZGODNY** (raporty agentów deep z sekretem wracały do czatu przez
-  hand-back silnika, skaner przed agentem martwy), po poprawce `relai-research` 0.1.1
-  (`agent.report` przejmuje raporty, martwy skaner usunięty, komunikat o wstrzymanych częściach)
-  **ZGODNY** na kopii w dev-mods; wydany w 3.9.1 (2026-12-02), wymaga silnika 2.1.332 (P-078).
-  Ten sam hand-back w `relai-browser` poprawiony w POPRAWKI_MODOW E1. „Gotowe” w Input Routerze,
-  `from` w Effort, linia instalacji i P-077 — wydane w 3.10.0 (POPRAWKI_MODOW). **Świadomie poza
-  planem:** nowy render filmu z zakładką „Oszczędności” (do tego czasu wyjątek
-  `zakladki-poza-filmem` w `release-map.json`) i uwagi ścisłego TypeScriptu z `plugin validate`
-  (ostrzeżenia, nie błędy); opisane zamiast zmiany kodu: budżet 10 s opisu Browsera, auto
-  Research przy streszczaniu `WebSearch` przez silnik (Aneks E.3–E.4, P-073).
+- **Mody oszczędzania — świadomie poza planami:** nowy render filmu z zakładką „Oszczędności”
+  (do tego czasu wyjątek `zakladki-poza-filmem` w `release-map.json`) i uwagi ścisłego
+  TypeScriptu z `plugin validate` (ostrzeżenia, nie błędy); opisane zamiast zmiany kodu: budżet
+  10 s opisu Browsera, auto Research przy streszczaniu `WebSearch` przez silnik (P-073).
 - **Kandydaci na plan:** dystrybucja G1 (A media poza repo 36,6 MiB / B plugin w podkatalogu
   3,8 MiB / C gałąź albo podkatalog w źródle gitowym ok. 3,8 MiB; liczby w
   [POMIARY.md](archiwum/plany/OPTYMALIZACJA_PO_AUDYCIE/POMIARY.md); osobny plan później); migracja
   projektów sprzed KONTEKST_STARTU przez `/relai-update` (rytuał jednym poleceniem, „Zasady
   aktywne” jako indeks); tryb ciągły optymalizatora dla Cursora i Codeksa z licznikiem kosztu
-  (2026-10-15); ustalenia spoza audytu modów (pięć `outOfScope`, wariant B „jedna listwa”) —
-  plan, odnoga albo odrzucić.
-- **`/relai-release` i wydania:** krok 1 bez filtra raportu (L-0308, L-0341, P-077) — zamknięte
-  w POPRAWKI_MODOW E4 trybem `--skrot`; kolejność
-  „tag → wydanie z zasobami → push `main`” przy zasobach na stronie (L-0280) i krok 8 bez
-  restartu przed `--sesja`; `--scope user` w kroku 8; `strona-film` nie pilnuje czasu ani rozmiaru
+  (2026-10-15).
+- **`/relai-release` i wydania:** `--scope user` w kroku 6.8 przy wpisie `user` (L-0351, P-062);
+  `strona-film` nie pilnuje czasu ani rozmiaru
   filmu w odtwarzaczu; bramka bez testów filmu (`--rev` bez `node_modules`); raport wydania bez
   nazw porażek `plugin test` (trzy ostatnie linie); `relai-panel` chwieje się pod obciążeniem
   (~5 s przy równoległych przebiegach); brak ikony pluginu; miniatura filmu w README ze starego
@@ -211,7 +192,7 @@ PANEL_CODEX (Codex) wstrzymany 2026-10-27 decyzją Łukasza. Opinii spoza projek
   od nowa, w PolyFlow 60 martwych linków i rotacja; migracja JiraManagera czeka na właściciela (R5).
 - **Drobne:** znaleziska niskiej wagi audytu 2026-11-09; katalog `adapters/claude-code/hooks/.claude/`
   z 2026-10-27 (ignorowany, 0,9 MB); skrót startu ponad celem kart (23,5 KB wobec 19,2 KB);
-  `docs/USTAWIENIA.md` ponad 6 KB; sekcja ryzyk 18,2 KB / 12 KB bez wierszy `ZAMKNIĘTE`;
+  sekcja ryzyk 18,2 KB / 12 KB bez wierszy `ZAMKNIĘTE`;
   `work-artifacts.js` (`kasuj` melduje sukces na nieistniejącej ścieżce, `zachowaj` na cudzej
   pisze marker w projekcie sesji); `PRZENOSNOSC.md` 2.3; metadane sesji `ProbaCursorE6`;
   typografia modów na Claude Code ≥ 2.1.299; zrzut paska plan po `/clear`; ewaluacje komend;

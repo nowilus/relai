@@ -1571,3 +1571,39 @@ nie przepadło; poza planem zgodnie z planem: render filmu z zakładką „Oszcz
   przeniesione do `docs/STATE.md`, „Co dalej”.
 - Aktualizacja wpisów lokalnych pluginów w innych projektach (ExpensesManager, TargiKielce i inne)
   — świadomie otwarte, przeniesione do `docs/STATE.md`, „Co dalej”.
+
+### 2026-12-03 — Rotacja dokumentów: lekcje, STATE, ustawienia
+
+Autor: RelAI (Opus 5.5) + Lukasz
+
+**Zrobione:**
+
+- Na zgodę Łukasza („Tak, rotacja”) po raporcie hooka startu (trzy dokumenty ponad progami),
+  procedurą `document-rotation.md` / `SPEC_ARCHIWUM.md`, dwie fazy z sumą.
+- **Lekcje:** L-0309 … L-0328 (20 lekcji) →
+  [LEKCJE_L-0309_L-0328.md](archiwum/lekcje/LEKCJE_L-0309_L-0328.md), suma `90363ed10d9dcdc1`
+  (faza 1: archiwum odczytane z dysku, suma równa). Zostają 23 lekcje (L-0329 … L-0351; 20
+  najnowszych nietykalnych). Waga bez „Zasad aktywnych” 38,1 → 21,1 KB (próg 50, cel < 30);
+  plik 75 615 → 58 477 B; liczba lekcji 43 → 23 (próg 40, cel < 24).
+- **STATE:** 305 → 286 linii, bez archiwum — skrócone „Co dalej” (wyniki POMIAR_E10 nr 23 i 26
+  stoją w archiwum MODY_OSZCZEDZANIA i we wpisach 2026-12-02; zamknięte pozycje `/relai-release`
+  i `outOfScope` audytu modów usunięte — rozstrzygnięte 2026-11-11 i w POPRAWKI_MODOW E4) oraz dwa
+  punkty „Co działa” (KONTEKST_STARTU, OPTYMALIZACJA_PO_AUDYCIE — szczegóły w ich archiwach).
+- **Ustawienia:** 2 wiersze „Ustawień wycofanych” (`Sposób wykonania planów` z 2026-08-07,
+  `Instalacja pluginu w trakcie budowy` z 2026-08-07) →
+  [USTAWIENIA_2026-12-03.md](archiwum/ustawienia/USTAWIENIA_2026-12-03.md), suma
+  `d5c6f51fa2fb0b0a`; plik 6 596 → 6 274 B. Rotacja zatrzymała się na wierszach nietykalnych
+  (trzy `Budżet startu sesji`, `Profil projektu`), 130 B ponad progiem 6 KB; decyzja Łukasza
+  („Skróć wiersz filmu”): żywy wiersz `Kierunek filmu` przepisany zwięźlej — decyzja bez zmian,
+  szczegóły fontów i ruchu we wzorcu klatki i w `tokeny.ts` (pełne brzmienie w historii gita,
+  commit `745a55d`); plik 6 274 → 5 931 B, poniżej progu.
+
+**Zweryfikowane — jak dokładnie:**
+
+- Skrypty rotacji z katalogu scratchpad sesji (Write, nie `node -e`): suma fragmentu w żywym pliku
+  = suma treści archiwum odczytanej z dysku, inaczej kod 3 bez zmiany żywego pliku; oba kody 0.
+- `validate-adapters.js` → „spojne”; `wc -l docs/STATE.md` → 286.
+
+**Świadomie odłożone:** —
+
+**Do zrobienia przez człowieka:** —

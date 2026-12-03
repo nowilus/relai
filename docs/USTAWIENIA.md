@@ -16,7 +16,7 @@ Rejestr wyborów użytkownika dla tego projektu. Każdy wpis: data, czego dotycz
 | 2026-08-07 | Gust designowy (konkurs E6) | Cztery kierunki z rundy 1 odrzucone **na stałe**, „Redakcja" zachowana jako baza — oczekiwania i lista zakazów: D-61a i D-61b |
 | 2026-08-08 | **Kierunek designu (wynik konkursu E6)** | Blend „Warsztat" — wzorzec w `docs/zasoby/design-konkurs/runda-3/blend.html`; skład palety i ograniczenia ruchu opisuje wpis dziennika 2026-08-08 (E6) |
 | 2026-08-07 | Fonty w plikach HTML | Osadzone w base64, zero CDN |
-| 2026-10-12 | **Kierunek filmu** (plan FILM_PREZENTACYJNY, E1) | „Warsztat z wigorem” przyjęty przez Łukasza po dwóch rundach („przyjmuję kierunek”): ciemne okno aplikacji z prawdziwymi paskami na kremowym papierze z ziarnem; Fraunces w tytule, Kalam w nadpisie i na papierowej karteczce z taśmą (ciemny atrament — czytelność), Hanken Grotesk 42/600 w napisach na papierowej pigułce; ruch: okno w przechyle 3D, paski „wycierką” od lewej, ręczne podkreślenia pytań w kolorze paska, najazd kamery z przygaszeniem reszty, pętla rysowana kreską, słowa napisów kolejno. Wzorzec: `docs/zasoby/film/kalibracja/E1-klatka.png`, tokeny `docs/zasoby/film/zrodla/src/tokeny.ts` |
+| 2026-10-12 | **Kierunek filmu** (plan FILM_PREZENTACYJNY, E1) | „Warsztat z wigorem” przyjęty przez Łukasza po dwóch rundach („przyjmuję kierunek”): ciemne okno aplikacji z prawdziwymi paskami na kremowym papierze; fonty, kolory i ruch — wzorzec `docs/zasoby/film/kalibracja/E1-klatka.png` i tokeny `docs/zasoby/film/zrodla/src/tokeny.ts` |
 | 2026-08-07 | Baza kolorystyczna propozycji E6 | Mieszanka jasnych i ciemnych, żeby wybór był świadomy |
 | 2026-08-07 | Poziom animacji | Wyraźny, ale służebny — bez animacji dekoracyjnych w pętli |
 | 2026-08-07 | Instalacja pluginu w trakcie budowy | Zainstalowany na stałe (scope `user`); po każdej zmianie obowiązuje sekwencja wydania — [PULAPKI.md](PULAPKI.md) P-005 |
@@ -42,8 +42,10 @@ Rejestr wyborów użytkownika dla tego projektu. Każdy wpis: data, czego dotycz
 | Data | Czego dotyczy | Decyzja | Zastąpione |
 |---|---|---|---|
 | 2026-09-24 | Budżet startu sesji | włączony · start 100 KB · CLAUDE 10 KB · STATE 12 KB · ryzyka 12 KB · zasady 30 KB · ustawienia 6 KB · status 10 KB | zastąpione 2026-10-28 wartościami „start 55 KB” i „zasady 5 KB”, powód: od KONTEKST_STARTU budżet liczy skrót startu (to repo 50,2 KB, projekty 19,4–60,7 KB), a „Zasady aktywne” wchodzą jako indeks (3,6 KB) — stare progi nie odzywały się nigdzie; decyzja Łukasza (E5) |
-| 2026-08-07 | Sposób wykonania planów | Zawsze prompty etapowe, świeże sesje; architekt: Fable | zastąpione 2026-10-14 wartością „architekt: Opus w bieżącej sesji”, powód: wymóg Fable był chwilowy, odwołany przez Łukasza |
 | 2026-09-24 | Budżet startu sesji | włączony · start 140 KB · CLAUDE 10 KB · STATE 12 KB · ryzyka 12 KB · zasady 30 KB · ustawienia 6 KB · status 10 KB | zastąpione 2026-09-24 wartością `start 100 KB`, powód: po podziale skilla `relai-core` na pliki doczytywane (E3 planu PROWADZENIE_END_TO_END) skill waży 28,6 KB, a warstwa startowa tego repozytorium 88,8 KB; decyzja człowieka w E3 |
 | 2026-08-20 | Budżet startu sesji | włączony · start 80 KB · CLAUDE 10 KB · STATE 12 KB · ryzyka 12 KB · zasady 30 KB · ustawienia 6 KB · status 10 KB | zastąpione 2026-09-24 wartością `start 140 KB`, powód: suma liczy odtąd skill `relai-core` (65,6 KB) i pliki rytuału — 123,7 KB na tym repozytorium; decyzja człowieka w E2 planu PROWADZENIE_END_TO_END |
-| 2026-08-07 | Instalacja pluginu w trakcie budowy | Odinstalowany do końca budowy; instalacja docelowa po ostatnim etapie | zastąpione decyzją z 2026-08-07 (plugin zainstalowany na stałe), powód: dwa etapy przeszły bez pomiaru ryzyka R2, a pomiar wymaga zainstalowanego pluginu |
 | 2026-08-07 | Profil projektu | Narzędzie/plugin (odpowiednik profilu „prompty/artefakty" — kod TS/JS + specyfikacje) | zastąpione 2026-08-21 wartością `prompty` przy `/relai-update` do 1.6.1, powód: wartość opisowa nie przechodzi kotwicy maszynowej, więc reguły profilu były w tym projekcie wyciszone od początku |
+
+> Wycofane ustawienia (2 wiersze) są w
+> [docs/archiwum/ustawienia/USTAWIENIA_2026-12-03.md](archiwum/ustawienia/USTAWIENIA_2026-12-03.md)
+> — przeniesione 2026-12-03, suma kontrolna `d5c6f51fa2fb0b0a`.
