@@ -1438,4 +1438,63 @@ Autor: RelAI (Opus 5.5) + Lukasz
 - Lekcje: L-0347 (dziewiąta powtórka `cd <repo>`), L-0348 (pomiar Routera na `docs/*.md`).
 
 **Do zrobienia przez człowieka:** decyzja o lokalnym commicie stanu E5 przed startem E6 (inaczej
-E6 zastaje niezacommitowane zmiany E5 — R5).
+E6 zastaje niezacommitowane zmiany E5 — R5). — ROZSTRZYGNIĘTE 2026-12-03: commit `c9d9fef` przed
+startem E6; E6 zastał drzewo czyste poza `.claude/launch.json`.
+
+### 2026-12-03 — POPRAWKI_MODOW E6: Komendy modów w panelu (Aneks D)
+
+Autor: RelAI (Opus 5.5) + Lukasz
+
+**Zrobione:**
+
+- `core/panel/commands.mjs` (+ kopia `panel/hooks/core/` przez `sync-panel-core.js`): `MODS`
+  (8 modów: co robi, kiedy użyć, linia instalacji), `MOD_FORMS` (10 formularzy — `relai-agents`,
+  `relai-cache-keeper` z `-keepwarm` i `-handoff`, `relai-mods`, `relai-browser`,
+  `relai-input-router`, `relai-model-router`, `relai-effort`, `relai-research`), `modOf`,
+  `checkModForms`; `formOf` widzi oba zbiory. Wybór techniczny: osobna lista z polem `mod`, opis
+  i `argumentHint` przepisane z rejestracji co do znaku; pola z parserów `command.run` modów.
+  Aliasy i `/relai-panel` bez formularzy.
+- Zakładka „Komendy”: grupa „Mody” **zwinięta domyślnie** (decyzja Łukasza 2026-12-03 — 10 otwartych
+  wierszy wydłużało zakładkę z 1213 do ok. 1853 px); mod obecny w `$.command.list()` → „Otwórz”
+  i formularz tym samym torem co RelAI; nieobecny → szary wpis z linią instalacji, bez przycisku.
+  `hasRelai` liczy tylko komendy pluginu `relai`. „Formularz” z Pomocy rozwija grupę.
+- Zakładka „Pomoc”: sekcja „Mody” (8 wierszy, komendy z „Formularz”, mod nieobecny szary z linią
+  instalacji), wyszukiwarka obejmuje mody; sekcja stoi też przy braku `docs/KOMENDY.md`.
+- Testy: `core/panel/tests/mod-forms.test.js` (6 — zgodność z rejestracjami w kodzie modów,
+  lista z marketplace, linie instalacji w README, dokładny tekst komend), `panel/hooks/mod-forms.test.ts`
+  (9), `narrow.test.ts` mierzy wiersz modu obecnego i szary we wszystkich progach szerokości,
+  budżet wysokości w `pane-v2.test.ts` 1213 → 1273 px z adnotacją.
+- Po przeglądzie kodu (subagent, 0 HIGH/MEDIUM, 2 LOW) przed pomiarem: wzorce `prog`/`progi`
+  odrzucają wartości, których nie przyjmie `applySetting`; pytanie Research nie może być słowem
+  ustawienia ani zaczynać się od „deep ”/„model ”.
+- Pomiar na żywo — [POMIAR_E6](plany/POPRAWKI_MODOW/POMIAR_E6.md), 4/4 ZGODNY. README: wiersz
+  `relai-panel` mówi o formularzach i pomocy modów (numer bez zmian).
+
+**Zweryfikowane — jak dokładnie:**
+
+- `git status --short` na starcie: tylko `?? .claude/launch.json` (+ `STATUS.md` po wpisie
+  „rozpoczęty”); `launch.json` nietknięty do końca.
+- Test zgodności: 10 rejestracji w kodzie modów = 10 formularzy (FAKT, `node`); kontrola pozytywna
+  — plik `effort/hooks/zz-plant.ts` z fikcyjną rejestracją → 2 testy czerwone, plik usunięty, 6/0,
+  `git status effort/` pusty.
+- `node --test core/panel/tests/*.test.js` 265/0 → 271/0; `plugin test panel` 225/0 → 234/0;
+  mutant układu (szary wpis w wierszu zamiast kolumny) → 1 czerwony, cofnięty.
+- `sync-panel-core --check` zgodne; `validate-adapters` „spojne”; `plugin validate panel`
+  „Validation passed with warnings” — ostrzeżeń 477 (HEAD w worktree) → 498, ta sama klasa (brak
+  deklaracji `.mjs`, niejawne `any`; ścisły TypeScript poza planem).
+- Dowody negatywne: `git diff --stat` `docs/KOMENDY.md`, `SPEC_KOMENDY.md`, `relai-update.md` pusty;
+  0 linii `"version"` w diffie manifestów.
+- Katalog roboczy `.claude/relai/work/POPRAWKI_MODOW/E6/`: 6 plików, 72 KB → skasowany po „tak”
+  (0); kopia `~/.claude/dev-mods/8f337323-…/relai-panel` usunięta po pomiarze.
+- Ryzyka C1 (API modów) i C8 (zasłanianie paska) przejrzane — bez zmiany: E6 nie dotyka paska,
+  silnik 2.1.332 bez zmian API w tym etapie.
+
+**Świadomie odłożone:**
+
+- Pytanie Research w formularzu nie może zaczynać się od słów ustawień — ograniczenie parsera
+  modu, nie panelu; kod modu zamknięty w tym etapie.
+- Ikony i nagłówki Kalam dla modów (fallback: kropka i krój powierzchni) — wygląd poza zakresem.
+- Lekcje: L-0349 (podmiana w dokumencie z backtickiem skryptem w powłoce), L-0350 (oczekiwany
+  wynik w instrukcji dla człowieka zgadnięty, nie policzony).
+
+**Do zrobienia przez człowieka:** —

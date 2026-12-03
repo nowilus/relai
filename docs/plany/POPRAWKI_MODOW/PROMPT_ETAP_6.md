@@ -121,23 +121,23 @@ pomiaru na żywo tych zmian.
 Każdy punkt Weryfikacji, który przeszedł, odhaczasz w `PROMPT_ETAP_6.md` (`- [ ]` → `- [x]`)
 zaraz po jego sprawdzeniu, nie na końcu etapu; punkt, który nie przeszedł, zostaje pusty.
 
-- [ ] Model sesji to Opus 5.5; `git status --short` przed pracą zapisany we wpisie, a pliki spoza
+- [x] Model sesji to Opus 5.5; `git status --short` przed pracą zapisany we wpisie, a pliki spoza
       tego etapu (zmiany E5, jeśli niezacommitowane) nietknięte — `git diff --stat` tych plików
       przed i po identyczny.
-- [ ] Test zgodności zielony dla **wszystkich** komend modów z listy decyzji; liczba komend
+- [x] Test zgodności zielony dla **wszystkich** komend modów z listy decyzji; liczba komend
       zarejestrowanych w kodzie modów i liczba formularzy wypisane obok siebie (FAKT); podłożona
       fikcyjna komenda → czerwień, cofnięta.
-- [ ] `node --test core/panel/tests/*.test.js` i `"$CLAUDE_CODE_EXECPATH" plugin test panel` — bez
+- [x] `node --test core/panel/tests/*.test.js` i `"$CLAUDE_CODE_EXECPATH" plugin test panel` — bez
       spadku wobec liczby wyjściowej zmierzonej na starcie etapu (liczby przed i po we wpisie).
-- [ ] `node core/tools/sync-panel-core.js --check` i `node core/tools/validate-adapters.js` →
+- [x] `node core/tools/sync-panel-core.js --check` i `node core/tools/validate-adapters.js` →
       zgodne / „spojne”; `"$CLAUDE_CODE_EXECPATH" plugin validate panel` → „Validation passed”.
-- [ ] `POMIAR_E6.md`: wiersze (a)–(d) z wynikiem, dowodem i werdyktem ZGODNY; tabela przywrócenia
+- [x] `POMIAR_E6.md`: wiersze (a)–(d) z wynikiem, dowodem i werdyktem ZGODNY; tabela przywrócenia
       zamknięta — `.claude/settings.local.json` identyczny z kopią sprzed pomiaru, kopia w dev-mods
       usunięta.
-- [ ] `docs/KOMENDY.md`, `.claude/relai/templates/SPEC_KOMENDY.md` i
+- [x] `docs/KOMENDY.md`, `.claude/relai/templates/SPEC_KOMENDY.md` i
       `adapters/claude-code/commands/relai-update.md` bez zmian w tym etapie (`git diff --stat`
       tych plików pusty względem stanu startowego — dowód negatywny).
-- [ ] Numery wersji w drzewie bez zmian wobec stanu startowego (`git diff` plików `plugin.json`
+- [x] Numery wersji w drzewie bez zmian wobec stanu startowego (`git diff` plików `plugin.json`
       i marketplace nie pokazuje linii `"version"` z tego etapu).
 - [ ] Katalog roboczy `.claude/relai/work/POPRAWKI_MODOW/E6/` przejrzany
       (`node .claude/relai/tools/clean-work.js raport`; katalog otwartego etapu raport pomija —

@@ -30,7 +30,7 @@ import { atom, read, update } from 'claude-code'
 import type { EngineInterface, Register, RenderNode } from 'claude-code'
 import { join } from './fmt'
 import type { PanelView } from '../types'
-import { formOf } from './core/commands.mjs'
+import { formOf, modOf } from './core/commands.mjs'
 import { BAR_LOOK, THEME } from './core/theme.mjs'
 import { barBelow, barRule, orderRelai } from './bar-card'
 
@@ -942,7 +942,8 @@ export const register: Register = (on) => {
       setQuery: (x) => { void update($, query, () => x) },
       sendPhrase: (text) => { void sendPhrase($, text) },
       setFill: (phrase, v) => { void update($, fills, (m) => ({ ...m, [phrase]: v })) },
-      openForm: (command) => { bump(); void unsay($).then(() => update($, selected, () => command)).then(() => update($, view, () => 'commands' as const)) },
+      // A mod form unfolds the folded "Mody" group, whatever fold was kept (E6)
+      openForm: (command) => { bump(); void unsay($).then(() => update($, selected, () => command)).then(() => (modOf(command) ? update($, unfolded, (m) => ({ ...m, 'commands:mods': true })) : undefined)).then(() => update($, view, () => 'commands' as const)) },
     })
     // On the commands tab "Teraz" stands under the header and a waiting card takes its place; on
     // the other tabs the card stands there alone (brief v2 §6.2)

@@ -2,7 +2,7 @@
 // moved out of register.tsx in Z6 (AUDYT_MODOW) without a change of behavior. No `$` here
 // (P-023 pkt 10): every read goes through a closure register.tsx made.
 
-import { FORMS, resolveName } from './core/commands.mjs'
+import { FORMS, MOD_FORMS, resolveName } from './core/commands.mjs'
 import { parseSheet } from './core/phrases.mjs'
 import { aggregate, plural, projectSummary, requestSeries, turnSeries } from './core/measure.mjs'
 import type { MeasureRecord } from './core/measure.mjs'
@@ -28,12 +28,13 @@ import type { FocusChoice, StagePick } from './data'
 export function paneData(list: readonly { name: string, description?: string }[], text: string | null): PaneData {
   const names: Record<string, string | null> = {}
   const descriptions: Record<string, string> = {}
-  for (const f of FORMS) {
+  for (const f of [...FORMS, ...MOD_FORMS]) {
     const name = resolveName(f.command, list)
     names[f.command] = name
     descriptions[f.command] = list.find((c) => c.name === name)?.description ?? ''
   }
-  return { names, descriptions, hasRelai: Object.values(names).some((n) => n !== null), sheet: parseSheet(text) }
+  // The relai plugin's commands only: a mod in the session says nothing of the plugin (E6)
+  return { names, descriptions, hasRelai: FORMS.some((f) => names[f.command] !== null), sheet: parseSheet(text) }
 }
 
 // ---------- the price list (E6, Aneks D) ----------

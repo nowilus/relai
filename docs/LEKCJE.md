@@ -306,7 +306,8 @@ w wyzwalacz, przed pracą doczytujesz pełne brzmienie zasady z sekcji „Pełne
       symulacja gubi kroki (L-0284); pole payloadu hooka, na którym stoi warunek, sprawdzasz
       w każdym scenariuszu z listy, także po `/clear` (L-0285); instrukcja pomiaru dla człowieka
       ustawia każdy warunek bramki mechanizmem, który go tworzy, sprawdzonym plikiem przed
-      pierwszym przebiegiem, bez kroków, które przepływ robi sam (L-0286); przycisk modu na
+      pierwszym przebiegiem, bez kroków, które przepływ robi sam (L-0286), a wynik, którego każe oczekiwać, liczy
+      instrumentem przed turą człowieka (L-0350); przycisk modu na
       desktopie klika człowiek (okna Claude nie da się sterować), kopia modu w dev-mods sesji pod
       inną nazwą z innym panelem, komendą i stanem, a seria kliknięć ma przerwę na odczyt pliku po
       każdym kliknięciu zmieniającym stan (L-0289); wyjście polecenia ponad ok. 30 tys. znaków
@@ -324,7 +325,7 @@ w wyzwalacz, przed pracą doczytujesz pełne brzmienie zasady z sekcji „Pełne
     (L-0041, L-0042, L-0044, L-0047, L-0092, L-0133, L-0136, L-0138, L-0139, L-0146, L-0153, L-0166,
     L-0168, L-0185, L-0189, L-0190, L-0244, L-0245, L-0253, L-0255, L-0263, L-0264, L-0273, L-0280,
     L-0281, L-0284, L-0285, L-0286, L-0288, L-0289, L-0291, L-0296, L-0300, L-0307, L-0308, L-0330,
-    L-0331)
+    L-0331, L-0350)
 14. **Najpierw zmiana w repozytorium, potem zdanie, które ją opisuje.** Weryfikację planujesz tam,
     gdzie wykonalna; po pytaniu sprzątasz sam; jednostką inwentarza jest sprawa, nie linia; wstawkę
     kotwiczysz do elementu, który przeżyje operację, i dowodzisz **obecności** nowej treści. Gdy
@@ -900,6 +901,25 @@ w wyzwalacz, przed pracą doczytujesz pełne brzmienie zasady z sekcji „Pełne
 - **Zasada:** materiał pomiaru modu wybierasz po przeczytaniu jego bramek przepuszczających
   (`isVerbatimFile`, progi `MIN_TOKENS`, `SMALL_RANGE_LINES`) i sprawdzasz przed turą człowieka:
   „ten odczyt da rekord w rejestrze”. Brak rekordu po turze = najpierw instrument, nie mod.
+
+### L-0349 — Powtórka L-0198: odhaczenie Weryfikacji w prompcie etapu skryptem `node` w powłoce · 2026-12-03 · AKTYWNA
+
+- **Trigger:** POPRAWKI_MODOW E6, rytuał: cztery punkty `- [ ]` → `- [x]` w `PROMPT_ETAP_6.md`
+  (linie z backtickami) zmienione skryptem z heredoka „dla wygody”, mimo reguły w `CLAUDE.md`.
+  Plik wyszedł nietknięty (diff: tylko siedem znaczników), ale reguła nie zna wyjątku „krótka
+  zmiana”.
+- **Zasada:** odhaczenie punktu Weryfikacji to zmiana tekstu dokumentu — zawsze narzędziem Edit,
+  po jednym punkcie, zaraz po jego sprawdzeniu (jak każe `/relai-stage`), nie hurtem na końcu.
+
+### L-0350 — Oczekiwany wynik w instrukcji dla człowieka zgadnięty, a nie policzony · 2026-12-03 · AKTYWNA
+
+- **Trigger:** POPRAWKI_MODOW E6, wiersz (d) pomiaru: instrukcja zapowiedziała, że „subagent”
+  w wyszukiwarce Pomocy zostawi „Postęp i agenci” i „Model Router”; zrzut Łukasza pokazał sam
+  Model Router — słusznie, bo „subagenci” nie zawiera „subagent”. Kod był dobry, zła była
+  zapowiedź pisana z pamięci; rozjazd kosztował drugie liczenie po turze człowieka.
+- **Zasada (zasada 13, „Sesje”):** oczekiwany wynik, który instrukcja pomiaru podaje człowiekowi,
+  liczysz instrumentem (ten sam filtr na tych samych danych) przed jego turą — zapowiedź jest
+  częścią instrumentu.
 
 ## Lekcje zwinięte
 

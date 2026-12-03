@@ -5,7 +5,7 @@
 // Split out of register.tsx in E7 without a change of behavior; no `$` here (P-023 pkt 10).
 
 import { FEATURED, GROUPS, NAMES, THEME } from './core/theme.mjs'
-import { buildCommand, formOf, isShown, valueOf } from './core/commands.mjs'
+import { MOD_FORMS, buildCommand, formOf, isShown, modOf, valueOf } from './core/commands.mjs'
 import type { Field, Form } from './core/commands.mjs'
 import type { PlanState } from './core/plan-state.mjs'
 import { copyText } from './core/decisions.mjs'
@@ -87,6 +87,9 @@ export function commandTabs(c: Ctx, parts: Parts, s: CommandsCtx) {
     )
   }
 
+  // A mod form's title in the surface's font: the Kalam names are drawn for the RelAI commands only
+  const modTitle = (c: string) => MOD_FORMS.find((f) => f.command === c)?.title ?? ''
+
   // The open form of a card: options, the exact text, then "Wyślij" only when it can go out
   const drawer = (form: Form) => {
     const current = formValues(all, form)
@@ -116,7 +119,7 @@ export function commandTabs(c: Ctx, parts: Parts, s: CommandsCtx) {
     return (
       <Box key="form" flexDirection="column" gap={isGui ? 1 : 0} paddingX={isGui ? 2 : 1} paddingY={isGui ? 1 : 0}
         borderStyle="round" borderColor={flashBorder(isCarded ? 'prepare' : 'send', THEME.accent)} backgroundColor={THEME.cardOn}>
-        {heading(`name-${c}`, THEME.accentText)}
+        {modTitle(c) ? <Text key="mod-title" bold color={THEME.accentText}>{modTitle(c)}</Text> : heading(`name-${c}`, THEME.accentText)}
         {fields.length ? fields : [<Text key="no-options" color={THEME.body}>{isCarded ? 'Ta komenda nie ma opcji — przygotuj kartę i potwierdź.' : 'Ta komenda nie ma opcji — wystarczy ją wysłać.'}</Text>]}
         {isStage ? [<Select key="f-chat" label="Czat: " value={chat} options={chats}
           onSelect={(v) => s.setChat(chats.find((o) => o.value === v)?.value ?? 'fresh')} />] : []}
@@ -231,6 +234,53 @@ export function commandTabs(c: Ctx, parts: Parts, s: CommandsCtx) {
     </Box>
   )
 
+  // POPRAWKI_MODOW E6 (Aneks D): a mod command as a row like a RelAI one. Listed by the session:
+  // "Otwórz" and its form. Not listed (the mod not installed or turned off): a grey entry — its
+  // name, one sentence and the install line — with no button and so no "Wyślij" (decision of
+  // Łukasz 2026-12-03, a conscious exception to zasada 15).
+  const modCard = (c: string) => {
+    const f = MOD_FORMS.find((x) => x.command === c)
+    const mod = modOf(c)
+    if (!f || !mod) return []
+    const name = d.names[c] ?? null
+    const isOn = c === picked
+    const isOff = name === null
+    const text = (
+      <Box key={`text-${c}`} flexDirection="column" flexGrow={1} flexShrink={1}>
+        <Box key={`head-${c}`} flexDirection="row" flexWrap="wrap" columnGap={1}>
+          <Text bold color={THEME.title} dimColor={isOff}>{f.title}</Text>
+          <Text key={`cn-${c}`} color={THEME.body} dimColor={isOff}>{'/' + c}</Text>
+          <Text color={THEME.body} dimColor={isOff}>{'· ' + (isOff ? `${mod.title}: niedostępny w tej sesji` : f.purpose)}</Text>
+        </Box>
+        {isOff ? [<Text key={`install-${c}`} color={THEME.body} dimColor>{'Instalacja: ' + mod.install}</Text>] : []}
+      </Box>
+    )
+    const rowFrame = !isGui && isOn ? { borderStyle: 'round', borderColor: THEME.accent } : {}
+    return (
+      <Box key={`card-${c}`} flexDirection="column">
+        <Box key={`row-${c}`} flexDirection="row" alignItems="center" columnGap={isGui ? 2 : 1}
+          paddingX={1} {...rowFrame} {...(isOn ? { backgroundColor: THEME.cardOn } : {})} hover={{ backgroundColor: THEME.cardOn }}>
+          {icon(c, 24)}
+          {isOff ? text : textAndAct(`main-${c}`, text, btn(`cmd-${c}`, isOn ? 'Zamknij' : 'Otwórz', 'secondary', () => pick(c)))}
+        </Box>
+        {isOn && !isOff ? [drawer(f)] : []}
+      </Box>
+    )
+  }
+  // Folded by default (Łukasz 2026-12-03, E6: the 16 commands keep their height budget); a mod
+  // form opened from Pomoc unfolds it by itself
+  const modGroup = () => {
+    const listed = MOD_FORMS.filter((f) => (d.names[f.command] ?? null) !== null).length
+    const isModPicked = MOD_FORMS.some((f) => f.command === picked)
+    return (
+      <Box key="group-mods" flexDirection="column">
+        {parts.folded('commands', 'mods', `${MOD_FORMS.length} komend modów · ${listed} w tej sesji`,
+          () => [<Box key="group-mods-card" flexDirection="column" gap={isGui ? 1 : 0}>{MOD_FORMS.map((f) => modCard(f.command))}</Box>],
+          false, 'mods-mod', isModPicked)}
+      </Box>
+    )
+  }
+
   // Two recommended (brief v2 §6.3); the third of FEATURED, the tour, goes down to the first group
   const featured = FEATURED.slice(0, 2)
   const groups = GROUPS.map((g, i) => (i === 0 ? { ...g, commands: [...g.commands, ...FEATURED.slice(2)] } : g))
@@ -239,6 +289,7 @@ export function commandTabs(c: Ctx, parts: Parts, s: CommandsCtx) {
   const commandsView = () => ruled('commands', [
     group('featured', 'featured', featured, true),
     ...groups.map((g) => group(`group-${g.id}`, `group-${g.id}`, g.commands, false)),
+    modGroup(),
   ])
 
   return { commandsView }

@@ -13,8 +13,8 @@ w E5.
 | E2 | Input Router i Effort | ZREALIZOWANY 2026-12-02 | [PROMPT_ETAP_2.md](PROMPT_ETAP_2.md) | [POMIAR_E2](POMIAR_E2.md): stopka zmierzona, + Aneks B |
 | E3 | Porządki | ZREALIZOWANY 2026-12-02 | [PROMPT_ETAP_3.md](PROMPT_ETAP_3.md) | + Aneks A (test kontraktu), + Aneks C (opis Effort) |
 | E4 | Skrót raportu wydania | ZREALIZOWANY 2026-12-02 | [PROMPT_ETAP_4.md](PROMPT_ETAP_4.md) | P-077 nieaktualna; skrót v3.9.0: 11 503 zn. (pełny 30 184) |
-| E5 | Pomiar i wydanie | W TOKU | [PROMPT_ETAP_5.md](PROMPT_ETAP_5.md) | [POMIAR_E5](POMIAR_E5.md) 7/7; numery podbite, publikacja wstrzymana do po E6 (Aneks D) |
-| E6 | Komendy modów w panelu | GOTOWY DO STARTU | [PROMPT_ETAP_6.md](PROMPT_ETAP_6.md) | Aneks D 2026-12-03; po nim wznowienie E5 |
+| E5 | Pomiar i wydanie | W TOKU | [PROMPT_ETAP_5.md](PROMPT_ETAP_5.md) | [POMIAR_E5](POMIAR_E5.md) 7/7; numery podbite; wznowienie po E6 (publikacja) |
+| E6 | Komendy modów w panelu | ZREALIZOWANY 2026-12-03 | [PROMPT_ETAP_6.md](PROMPT_ETAP_6.md) | Aneks D; [POMIAR_E6](POMIAR_E6.md) 4/4; 10 formularzy = 10 rejestracji |
 
 ## Bramki manualne
 
@@ -67,3 +67,12 @@ w E5.
   (numery po „Wszystkie, relai 3.10.0”), raport `--wydanie` kod 0. Przed walidacją i commitem
   Łukasz: komendy modów w panelu → **Aneks D** („Aneks do planu, wstrzymać wydanie”): etap E6
   przed publikacją, `PROMPT_ETAP_6.md`; E5 W TOKU do wznowienia po E6.
+- 2026-12-03 — E6 rozpoczęty (Opus 5.5, zgoda Łukasza na karcie startu w czacie: „Tak, zaczynamy”).
+- 2026-12-03 — E6 w toku: kod i testy gotowe (rdzeń 271/0, panel 234/0; grupa „Mody” zwinięta
+  decyzją Łukasza, budżet wysokości 1273 px); pomiar na żywo trwa — `relai-panel` i `relai-effort`
+  wyłączone lokalnie, kopia panelu w `~/.claude/dev-mods/8f337323-…/relai-panel`, kopia ustawień
+  w `.claude/relai/work/POPRAWKI_MODOW/E6/settings.local.przed.json` (do przywrócenia).
+- 2026-12-03 — E6 zrealizowany: `MODS`/`MOD_FORMS`/`checkModForms` (10 formularzy = 10 rejestracji),
+  grupa „Mody” w Komendach (zwinięta), szare wpisy z linią instalacji, sekcja „Mody” w Pomocy;
+  testy rdzenia 265→271, panelu 225→234; pomiar na żywo 4/4 ZGODNY, przywrócenie zamknięte;
+  E5 do wznowienia z `PROMPT_ETAP_5.md`.

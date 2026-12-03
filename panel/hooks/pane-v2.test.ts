@@ -364,7 +364,7 @@ describe('the commands tab (brief v2 §6.3–6.5, P1)', () => {
     await ui.unmount()
   })
 
-  test('the 16 commands, "Teraz" and the header fit 1213 px of a desktop', async ($, on) => {
+  test('the 16 commands, the folded mods, "Teraz" and the header fit 1273 px of a desktop', async ($, on) => {
     world(on)
     const ui = await open($)
     const tree = await ui.drawn() // the sheet's hidden copy in flow sizes it (E3, P-044)
@@ -378,7 +378,9 @@ describe('the commands tab (brief v2 §6.3–6.5, P1)', () => {
     // marginów odpowiednich spacingów […] pomiędzy tym paskiem a jakimś tytułem”): "Teraz" in four
     // rows a row of air apart and the bar's drawing with its band for the hover card — 84 px: 1185.
     // BEZPIECZENSTWO E1 added the 16th command (/relai-security): one row and its gap, 28 px: 1213.
-    expect(`${px} px`).toBe(`${Math.min(px, 1213)} px`)
+    // POPRAWKI_MODOW E6: the mods' commands in a group folded by default (Łukasz 2026-12-03,
+    // instead of 10 open rows, ~1853 px): its fold row and the rule above it, 60 px: 1273.
+    expect(`${px} px`).toBe(`${Math.min(px, 1273)} px`)
     expect(props(await ui.find({ key: 'featured' })).gap).toBeUndefined()
     for (const c of ROWS) expect(height((await ui.find({ key: `row-${c}` })) as RenderNode)).toBeLessThanOrEqual(PX.button + 2 * PX.border)
     await ui.unmount()

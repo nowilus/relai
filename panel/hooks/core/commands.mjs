@@ -1,4 +1,5 @@
-// RelAI core / panel: commands — the form of each of the 15 RelAI commands and the exact text it sends.
+// RelAI core / panel: commands — the form of each RelAI command and of each mod command (MOD_FORMS,
+// POPRAWKI_MODOW E6), and the exact text it sends.
 //
 // Each form is written from the command's YAML header (adapters/claude-code/commands/*.md,
 // `argument-hint`) and from the command table of docs/zasoby/PANEL_RELAI/WYWIAD.md. A form carries
@@ -181,13 +182,207 @@ export const FORMS = Object.freeze([
   },
 ]);
 
+// ---------- the mods' commands (POPRAWKI_MODOW E6, Aneks D) ----------
+// A mod registers its command in its hooks module ($.command.register: name, description and,
+// for the cache keeper, argumentHint). A mod form carries both verbatim, so checkModForms() holds
+// it to the registration the way checkForms() holds a RelAI form to its header. The fields follow
+// the parser of the command's own `command.run` hook, never its description alone (zasada 13).
+// Aliases (/cache, /keepwarm, /handoff, ckp-*) get no form; /relai-panel is the panel itself.
+
+/**
+ * @typedef {{ id: string, title: string, what: string, when: string, install: string }} Mod
+ * @typedef {Form & { mod: string, title: string, purpose: string, description: string }} ModForm
+ * @typedef {{ command: string, description: string, argumentHint: string }} Registration
+ */
+
+const MODEL_ID = /^[A-Za-z0-9.-]{1,64}$/;
+const NUMBER = /^\d+([.,]\d+)?$/;
+const WHOLE = /^[1-9]\d*$/;
+const RESEARCH_QUESTION = /^(?!(on|off|auto|manual|pane|stats)$)(?!(deep|model) )/;
+const RESEARCH_HINT = 'pytanie nie może być słowem on, off, auto, manual, pane, stats ani zaczynać się od „deep ” lub „model ”';
+
+/**
+ * Every mod with a command, in the order of the marketplace. `install` is the line of the mod's
+ * README ("Instalacja w projekcie"), or of the main README for a mod whose README has none.
+ * @type {readonly Mod[]}
+ */
+export const MODS = Object.freeze([
+  { id: 'relai-progress', title: 'Postęp i agenci', what: 'Pasek postępu etapu nad promptem i panel agentów sesji: rola, zadanie, kroki, koszt.', when: 'Gdy chcesz zobaczyć, co robią subagenci tej sesji.', install: 'claude plugin install relai-progress@relai' },
+  { id: 'relai-cache-keeper', title: 'Strażnik cache', what: 'Baterie cache i limitów nad promptem, progi limitów, podtrzymanie cache i przekazanie do świeżego czatu.', when: 'Gdy sesja jest długa albo zbliża się limit planu.', install: 'claude plugin install relai-cache-keeper@relai' },
+  { id: 'relai-mods', title: 'Kokpit modów', what: 'Mody, pluginy i hooki z dysku: włączanie, wyłączanie, szczegóły i przeładowanie.', when: 'Gdy chcesz włączyć albo wyłączyć mod lub plugin.', install: 'claude plugin install relai-mods@relai' },
+  { id: 'relai-browser', title: 'Browser', what: 'Zmniejsza zrzuty ekranu i obrazy, zanim Claude je przeczyta, albo zamienia je na opis słowami.', when: 'Gdy sesja dużo pracuje w przeglądarce albo na obrazach.', install: 'claude plugin install relai-browser@relai --scope local' },
+  { id: 'relai-input-router', title: 'Input Router', what: 'Duży plik albo długi wynik polecenia czyta najpierw model pomocniczy; Claude dostaje notatki i ścieżkę do pełnego tekstu.', when: 'Gdy sesja czyta duże pliki, PDF-y albo długie wyniki konektorów.', install: 'claude plugin install relai-input-router@relai --scope local' },
+  { id: 'relai-model-router', title: 'Model Router', what: 'Przed startem subagenta sędzia dobiera najtańszy model, który zrobi zadanie dobrze.', when: 'Gdy sesja uruchamia wielu subagentów albo /relai-crew.', install: 'claude plugin install relai-model-router@relai --scope local' },
+  { id: 'relai-effort', title: 'Effort', what: 'Przed turą czatu proponuje poziom rozumowania (low, medium, high) — kartą albo automatycznie.', when: 'Gdy proste i trudne pytania przeplatają się w jednej sesji.', install: 'claude plugin install relai-effort@relai --scope local' },
+  { id: 'relai-research', title: 'Research', what: 'Szybkie i dogłębne wyszukiwanie w sieci, z cytowaniem tylko przeczytanych stron.', when: 'Gdy potrzebujesz odpowiedzi ze źródłami z sieci.', install: 'claude plugin install relai-research@relai --scope local' },
+]);
+
+/** @type {readonly ModForm[]} In the order of MODS. */
+export const MOD_FORMS = Object.freeze([
+  {
+    mod: 'relai-progress', command: 'relai-agents', title: 'Agenci sesji', purpose: 'Otwórz panel agentów tej sesji',
+    description: 'RelAI Agents: subagenci sesji jako postacie ról, ich kroki, kontekst i koszt', argumentHint: '', fields: [],
+  },
+  {
+    mod: 'relai-cache-keeper', command: 'relai-cache-keeper', title: 'Cache i limity', purpose: 'Stan cache albo zmiana ustawienia',
+    description: 'Stan cache promptu i ustawienia relai-cache-keeper',
+    argumentHint: '[ttl 5|60|auto] [straznik on|off] [prog 150k] [alerty on|off] [progi 10,5] [limit-warn 90] [limit-warn-week 98] [zwrot 20]',
+    fields: [
+      { kind: 'choice', key: 'setting', label: 'ustawienie', emit: true, options: [
+        { value: '', label: 'stan — bez zmiany' },
+        { value: 'ttl', label: 'ttl — czas życia cache' },
+        { value: 'straznik', label: 'straznik — pytanie przed zimnym wysłaniem' },
+        { value: 'prog', label: 'prog — duży kontekst (tokeny)' },
+        { value: 'alerty', label: 'alerty — ostrzeżenia o wygasaniu' },
+        { value: 'progi', label: 'progi — minuty ostrzeżeń' },
+        { value: 'limit-warn', label: 'limit-warn — próg limitu 5 h' },
+        { value: 'limit-warn-week', label: 'limit-warn-week — próg limitu tygodnia' },
+        { value: 'zwrot', label: 'zwrot — wiadomości do zwrotu przekazania' },
+      ] },
+      { kind: 'choice', key: 'ttl', label: 'ttl', emit: true, when: { key: 'setting', values: ['ttl'] }, options: [
+        { value: '5', label: '5 min' }, { value: '60', label: '60 min' }, { value: 'auto', label: 'auto' },
+      ] },
+      { kind: 'choice', key: 'guard', label: 'strażnik', emit: true, when: { key: 'setting', values: ['straznik'] }, options: [
+        { value: 'on', label: 'on' }, { value: 'off', label: 'off' },
+      ] },
+      { kind: 'text', key: 'big', label: 'próg w tokenach', isRequired: true, when: { key: 'setting', values: ['prog'] }, pattern: /^[1-9]\d*k?$/i, patternHint: 'liczba tokenów, np. 150k' },
+      { kind: 'choice', key: 'alerts', label: 'alerty', emit: true, when: { key: 'setting', values: ['alerty'] }, options: [
+        { value: 'on', label: 'on' }, { value: 'off', label: 'off' },
+      ] },
+      { kind: 'text', key: 'warn', label: 'minuty', isRequired: true, when: { key: 'setting', values: ['progi'] }, pattern: /^([1-9]|[1-5]\d)(,([1-9]|[1-5]\d))*$/, patternHint: 'minuty od 1 do 59 po przecinku, np. 10,5' },
+      { kind: 'text', key: 'limit', label: 'próg w %, puste = wybór na karcie', when: { key: 'setting', values: ['limit-warn', 'limit-warn-week'] }, pattern: /^([1-9]|[1-9]\d)$/, patternHint: 'liczba całkowita od 1 do 99' },
+      { kind: 'text', key: 'payback', label: 'liczba wiadomości', isRequired: true, when: { key: 'setting', values: ['zwrot'] }, pattern: WHOLE, patternHint: 'liczba całkowita, np. 20' },
+    ],
+  },
+  {
+    mod: 'relai-cache-keeper', command: 'relai-cache-keeper-keepwarm', title: 'Podtrzymanie cache', purpose: 'Podtrzymuj cache tej sesji albo wyłącz',
+    description: 'Podtrzymuj cache tej sesji (domyślnie 4 h)', argumentHint: '[godziny|off]',
+    fields: [
+      { kind: 'choice', key: 'mode', label: 'tryb', emit: true, options: [
+        { value: '', label: 'włącz (albo wyłącz, gdy trwa)' },
+        { value: 'off', label: 'off — wyłącz' },
+      ] },
+      { kind: 'text', key: 'hours', label: 'godziny, puste = z ustawień', when: { key: 'mode', values: [''] }, pattern: /^([1-9]|1[0-2])$/, patternHint: 'od 1 do 12' },
+    ],
+  },
+  {
+    mod: 'relai-cache-keeper', command: 'relai-cache-keeper-handoff', title: 'Przekazanie', purpose: 'Przekaż pracę do świeżego czatu',
+    description: 'Przekazanie do świeżego czatu', argumentHint: '[dalej]',
+    fields: [
+      { kind: 'choice', key: 'mode', label: 'krok', emit: true, options: [
+        { value: '', label: 'przygotuj przekazanie' },
+        { value: 'dalej', label: 'dalej — wyczyść czat i kontynuuj' },
+      ] },
+    ],
+  },
+  {
+    mod: 'relai-mods', command: 'relai-mods', title: 'Kokpit modów', purpose: 'Otwórz listę modów, pluginów i hooków',
+    description: 'RelAI Mods: mody, pluginy i hooki z dysku — przełączanie, szczegóły i przeładowanie', argumentHint: '', fields: [],
+  },
+  {
+    mod: 'relai-browser', command: 'relai-browser', title: 'Browser', purpose: 'Stan, tryb i skala obrazów',
+    description: 'RelAI Browser: full lets the next picture through whole; describe or shrink; scale 0.5, min 512, pane', argumentHint: '',
+    fields: [
+      { kind: 'choice', key: 'action', label: 'akcja', emit: true, options: [
+        { value: '', label: 'stan' },
+        { value: 'full', label: 'full — następny obraz w całości' },
+        { value: 'shrink', label: 'shrink — zmniejszaj obrazy' },
+        { value: 'describe', label: 'describe — opis słowami' },
+        { value: 'scale', label: 'scale — skala zmniejszenia' },
+        { value: 'min', label: 'min — najmniejszy bok w px' },
+        { value: 'pane', label: 'pane — lista obrazów' },
+      ] },
+      { kind: 'text', key: 'model', label: 'model opisu, puste = domyślny', when: { key: 'action', values: ['describe'] }, pattern: MODEL_ID, patternHint: 'id modelu, np. claude-haiku-5-5' },
+      { kind: 'text', key: 'scale', label: 'skala', isRequired: true, when: { key: 'action', values: ['scale'] }, pattern: NUMBER, patternHint: 'liczba, np. 0.5' },
+      { kind: 'text', key: 'min', label: 'piksele', isRequired: true, when: { key: 'action', values: ['min'] }, pattern: NUMBER, patternHint: 'liczba, np. 512' },
+    ],
+  },
+  {
+    mod: 'relai-input-router', command: 'relai-input-router', title: 'Input Router', purpose: 'Statystyki, przełączniki i model pomocnika',
+    description: 'RelAI Input Router: stats; full lets the next large read through whole; off|on file, off|on connector; pane; model <id>', argumentHint: '',
+    fields: [
+      { kind: 'choice', key: 'action', label: 'akcja', emit: true, options: [
+        { value: '', label: 'stats — statystyki' },
+        { value: 'full', label: 'full — następny duży odczyt w całości' },
+        { value: 'off file', label: 'off file — pliki bez pomocnika' },
+        { value: 'on file', label: 'on file — pliki przez pomocnika' },
+        { value: 'off connector', label: 'off connector — konektory bez pomocnika' },
+        { value: 'on connector', label: 'on connector — konektory przez pomocnika' },
+        { value: 'pane', label: 'pane — karty przekazań' },
+        { value: 'model', label: 'model — model pomocnika' },
+      ] },
+      { kind: 'text', key: 'model', label: 'model pomocnika', isRequired: true, when: { key: 'action', values: ['model'] }, pattern: MODEL_ID, patternHint: 'id modelu, np. claude-haiku-5-5' },
+    ],
+  },
+  {
+    mod: 'relai-model-router', command: 'relai-model-router', title: 'Model Router', purpose: 'Statystyki, włączenie i wybór przy różnicy',
+    description: 'RelAI Model Router: stats; on|off; pane; mine|suggestion|session|ask (this session, for a model named in the call or the subagent default)', argumentHint: '',
+    fields: [
+      { kind: 'choice', key: 'action', label: 'akcja', emit: true, options: [
+        { value: '', label: 'stats — statystyki' },
+        { value: 'on', label: 'on — włącz' },
+        { value: 'off', label: 'off — wyłącz' },
+        { value: 'pane', label: 'pane — wybory sędziego' },
+        { value: 'mine', label: 'mine — zawsze mój model' },
+        { value: 'suggestion', label: 'suggestion — zawsze propozycja' },
+        { value: 'session', label: 'session — propozycja w tej sesji' },
+        { value: 'ask', label: 'ask — pytaj kartą' },
+      ] },
+    ],
+  },
+  {
+    mod: 'relai-effort', command: 'relai-effort', title: 'Effort', purpose: 'Stan, tryb karty albo auto, włączenie',
+    description: 'RelAI Effort: pane, auto, ask, on, off, stats', argumentHint: '',
+    fields: [
+      { kind: 'choice', key: 'action', label: 'akcja', emit: true, options: [
+        { value: '', label: 'stats — stan' },
+        { value: 'auto', label: 'auto — przełączaj sam' },
+        { value: 'ask', label: 'ask — pytaj kartą' },
+        { value: 'on', label: 'on — włącz' },
+        { value: 'off', label: 'off — wyłącz' },
+        { value: 'pane', label: 'pane — panel' },
+      ] },
+    ],
+  },
+  {
+    mod: 'relai-research', command: 'relai-research', title: 'Research', purpose: 'Pytanie do sieci albo ustawienie',
+    description: 'Research: [deep] question; pane, on, off, auto, manual, stats, model <id>', argumentHint: '',
+    fields: [
+      { kind: 'choice', key: 'action', label: 'akcja', emit: true, options: [
+        { value: '', label: 'pytanie szybkie (puste = stan)' },
+        { value: 'deep', label: 'deep — pytanie dogłębne' },
+        { value: 'on', label: 'on — włącz' },
+        { value: 'off', label: 'off — wyłącz' },
+        { value: 'auto', label: 'auto — notatki z WebSearch' },
+        { value: 'manual', label: 'manual — tylko na żądanie' },
+        { value: 'pane', label: 'pane — panel' },
+        { value: 'model', label: 'model — model pomocnika' },
+      ] },
+      // The mod reads a question that is a setting word, or opens with "deep "/"model ", as that setting
+      { kind: 'text', key: 'question', label: 'pytanie, puste = stan', when: { key: 'action', values: [''] }, pattern: RESEARCH_QUESTION, patternHint: RESEARCH_HINT },
+      { kind: 'text', key: 'deepQuestion', label: 'pytanie', isRequired: true, when: { key: 'action', values: ['deep'] }, pattern: RESEARCH_QUESTION, patternHint: RESEARCH_HINT },
+      { kind: 'text', key: 'model', label: 'model pomocnika', isRequired: true, when: { key: 'action', values: ['model'] }, pattern: MODEL_ID, patternHint: 'id modelu, np. claude-haiku-5-5' },
+    ],
+  },
+]);
+
+/**
+ * The mod a mod command belongs to.
+ * @param {string} command
+ * @returns {Mod | undefined}
+ */
+export function modOf(command) {
+  const form = MOD_FORMS.find((f) => f.command === command);
+  return form ? MODS.find((m) => m.id === form.mod) : undefined;
+}
+
 /**
  * The form of one command, by its name without the slash and without a plugin prefix.
  * @param {string} command
  * @returns {Form | undefined}
  */
 export function formOf(command) {
-  return FORMS.find((f) => f.command === command);
+  return FORMS.find((f) => f.command === command) ?? MOD_FORMS.find((f) => f.command === command);
 }
 
 /**
@@ -301,4 +496,30 @@ export function checkForms(headers, forms = FORMS) {
     if (!headers.some((h) => h.command === f.command)) rejected.push({ command: f.command, reason: 'formularz bez komendy' });
   }
   return { headers: headers.length, paired, rejected };
+}
+
+/**
+ * Holds the mod forms to the mods' registrations ($.command.register in each mod's hooks module):
+ * every registered command has a form written from its very description and argument hint, every
+ * form has a registration, and every form's mod is in MODS.
+ * @param {readonly Registration[]} registrations
+ * @param {readonly ModForm[]} [forms]
+ * @returns {{ registrations: number, forms: number, paired: number, rejected: { command: string, reason: string }[] }}
+ */
+export function checkModForms(registrations, forms = MOD_FORMS) {
+  /** @type {{ command: string, reason: string }[]} */
+  const rejected = [];
+  let paired = 0;
+  for (const r of registrations) {
+    const form = forms.find((f) => f.command === r.command);
+    if (!form) rejected.push({ command: r.command, reason: 'komenda bez formularza' });
+    else if (form.description !== r.description) rejected.push({ command: r.command, reason: 'opis inny niż w rejestracji komendy' });
+    else if (form.argumentHint !== r.argumentHint) rejected.push({ command: r.command, reason: 'argumentHint inny niż w rejestracji komendy' });
+    else if (!MODS.some((m) => m.id === form.mod)) rejected.push({ command: r.command, reason: 'mod formularza spoza listy MODS' });
+    else paired += 1;
+  }
+  for (const f of forms) {
+    if (!registrations.some((r) => r.command === f.command)) rejected.push({ command: f.command, reason: 'formularz bez komendy' });
+  }
+  return { registrations: registrations.length, forms: forms.length, paired, rejected };
 }

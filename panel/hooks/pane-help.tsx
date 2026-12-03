@@ -6,10 +6,22 @@
 
 import { THEME } from './core/theme.mjs'
 import { buildPhrase, searchSheet } from './core/phrases.mjs'
+import { MODS, MOD_FORMS } from './core/commands.mjs'
+import type { Mod } from './core/commands.mjs'
 import type { Phrase } from './core/phrases.mjs'
 import type { PaneData } from './data'
 import type { Ctx, Parts } from './pane-parts'
 import { plural } from './core/measure.mjs'
+
+// The mods the search keeps: every word of the query in the mod's words or its commands
+export function searchMods(query: string): readonly Mod[] {
+  const words = query.toLowerCase().split(/\s+/).filter(Boolean)
+  if (!words.length) return MODS
+  return MODS.filter((m) => {
+    const hay = [m.id, m.title, m.what, m.when, ...MOD_FORMS.filter((f) => f.mod === m.id).flatMap((f) => [f.command, f.title, f.purpose])].join(' ').toLowerCase()
+    return words.every((w) => hay.includes(w))
+  })
+}
 
 const SHEET_WORDS = 160 // the most characters of a command's words in the sheet; the rest is in docs/KOMENDY.md
 
@@ -94,13 +106,45 @@ export function helpView(c: Ctx, parts: Parts, s: HelpCtx) {
     </Box>
   )
 
-  if (d.sheet.reason) return [<Box key="sheet-reason"><Text color={THEME.body}>{d.sheet.reason}</Text></Box>]
+  // POPRAWKI_MODOW E6 (Aneks D): one row per mod — what it does, when to use it, its commands, and
+  // "Formularz" for each command the session lists; a mod the session lacks is grey with its
+  // install line and no button. The words live here, not in docs/KOMENDY.md of a project.
+  const modRow = (m: Mod) => {
+    const forms = MOD_FORMS.filter((f) => f.mod === m.id)
+    const isOff = forms.every((f) => (d.names[f.command] ?? null) === null)
+    return (
+      <Box key={`mod-${m.id}`} flexDirection="row" alignItems="flex-start" gap={isGui ? 2 : 1}
+        paddingX={1} {...frame(false)} borderColor={THEME.line}>
+        {icon(m.id, 32)}
+        <Box key={`mod-text-${m.id}`} flexDirection="column" gap={isGui ? 1 : 0} flexGrow={1} flexShrink={1}>
+          <Text bold color={THEME.title} dimColor={isOff}>{isOff ? `${m.title} · niedostępny w tej sesji` : m.title}</Text>
+          <Text color={THEME.body} dimColor={isOff}>{m.what}</Text>
+          <Text color={THEME.body} dimColor={isOff}>{'Kiedy: ' + m.when}</Text>
+          {isOff
+            ? [<Text key={`mod-install-${m.id}`} color={THEME.body} dimColor>{'Instalacja: ' + m.install}</Text>]
+            : forms.map((f) => (
+                <Box key={`mod-cmd-${f.command}`} flexDirection="row" flexWrap="wrap" alignItems="center" columnGap={1}>
+                  <Text color={THEME.body}>{`/${f.command} · ${f.purpose}`}</Text>
+                  {(d.names[f.command] ?? null) !== null ? btn(`open-${f.command}`, 'Formularz', 'secondary', () => s.openForm(f.command)) : []}
+                </Box>
+              ))}
+        </Box>
+      </Box>
+    )
+  }
+  const mods = searchMods(q)
+  const modsSection = mods.length
+    ? [section('mods-mod', 'mods-mod', 'Komendy modów — „Formularz” otwiera ją w zakładce Komendy.', [
+        <Box key="mod-rows" flexDirection="column" gap={isGui ? 1 : 0}>{mods.map(modRow)}</Box>])]
+    : []
+
+  if (d.sheet.reason) return [<Box key="sheet-reason"><Text color={THEME.body}>{d.sheet.reason}</Text></Box>, ...modsSection]
   const hit = searchSheet(d.sheet, q)
   // A phrase keeps its place in the sheet as its key, whatever the search leaves
   const indexed = hit.phrases.map((p) => [p, d.sheet.phrases.indexOf(p)] as const)
   const ready = indexed.filter(([p]) => !p.isTemplate).map(([p, i]) => readyCard(p, i))
   const toFill = indexed.filter(([p]) => p.isTemplate).map(([p, i]) => fillCard(p, i))
-  const none = hit.commands.length + hit.phrases.length === 0 ? [<Box key="sheet-none"><Text color={THEME.body}>Nic nie pasuje.</Text></Box>] : []
+  const none = hit.commands.length + hit.phrases.length + mods.length === 0 ? [<Box key="sheet-none"><Text color={THEME.body}>Nic nie pasuje.</Text></Box>] : []
   // Sections of the tab's sheet with a rule between each two (variant 3, Aneks F)
   return ruled('help', [
     <Box key="help-search" flexDirection="column">
@@ -113,6 +157,7 @@ export function helpView(c: Ctx, parts: Parts, s: HelpCtx) {
     // commands tab's; a search unfolds it by itself
     ...(hit.commands.length ? [parts.folded('help', 'sheet', `${hit.commands.length} ${plural(hit.commands.length, 'komenda', 'komendy', 'komend')} z docs/KOMENDY.md — „Formularz” otwiera ją w zakładce Komendy`,
       () => [<Box key="sheet-rows" flexDirection="column" gap={isGui ? 1 : 0}>{hit.commands.map(commandRow)}</Box>], false, 'sheet', q !== '')] : []),
+    ...modsSection,
     ...none,
   ])
 }

@@ -67,7 +67,10 @@ const FILES: Record<string, string> = {
     '{"zla',
   ].join('\n') + '\n',
 }
-const COMMANDS = FORMS.map((f) => 'relai:' + f.command)
+// POPRAWKI_MODOW E6: some mods in the session and some not, so every width measures both a mod
+// row with its form button and a grey entry with its install line (L-0331)
+const MODS_ON = ['relai-browser', 'relai-cache-keeper', 'relai-cache-keeper-keepwarm', 'relai-cache-keeper-handoff', 'relai-research']
+const COMMANDS = [...FORMS.map((f) => 'relai:' + f.command), ...MODS_ON]
 
 function world(on: On) {
   const disk: Record<string, string> = { ...FILES }
@@ -404,8 +407,11 @@ describe('one layout of the rows per pane (live 2026-10-14, 75 columns: some but
     world(on)
     for (const [width, direction] of [[31, 'column'], [STACK_BELOW - 1, 'column'], [STACK_BELOW, 'row'], [75, 'row'], [94, 'row']] as const) {
       const ui = await open($, width)
+      if (!(await ui.find({ key: 'group-mods-card' }))) await ui.press({ key: 'fold-commands:mods' }) // folded by default (E6)
       const mains = [...walk(visible(await ui.drawn()) as RenderNode)].filter((n) => n.type === 'Box' && nameOf(n).startsWith('main-'))
-      expect(mains.length).toBe(16) // 16 commands since BEZPIECZENSTWO E1 (relai-security)
+      // 16 commands since BEZPIECZENSTWO E1 (relai-security), and the mod commands the session lists
+      // (E6): a grey mod entry has no button, so no row of words and control
+      expect(mains.length).toBe(16 + MODS_ON.length)
       expect([...new Set(mains.map((n) => String(P(n).flexDirection)))]).toEqual([direction])
       expect(mains.some((n) => P(n).flexWrap === 'wrap')).toBe(false) // never decided row by row
       await ui.unmount()

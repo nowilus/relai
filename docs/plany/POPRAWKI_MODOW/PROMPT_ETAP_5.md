@@ -19,7 +19,9 @@ wpis historii, fakty strony, szkic `.claude/relai/work/WYDANIE/3.10.0/NOTATKI_EN
 Weryfikacji 1 i 2 odhaczone. Po E6 wznawiasz **od Kroku 1** `/relai-release` (ponowny raport):
 numer `relai-panel` z propozycji raportu (spodziewany minor 0.24.0 po E6 — H2, pytasz Łukasza),
 dopisanie E6 do wpisu historii 3.10.0 i notatek EN, potem Krok 6 od `plugin validate`; pomiar E5
-nie powtarza się — panel mierzy `POMIAR_E6.md`.
+nie powtarza się — panel mierzy `POMIAR_E6.md`. **Wynik E6 (2026-12-03):** zrealizowany —
+10 formularzy komend modów = 10 rejestracji, testy rdzenia 271/0, panelu 234/0, `POMIAR_E6.md` 4/4
+ZGODNY z zamkniętym przywróceniem; zmiany E6 w `relai-panel` (bez podbicia numeru — rozstrzyga raport).
 
 ## Co przeczytać na start (w tej kolejności, nic więcej)
 

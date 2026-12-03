@@ -39,7 +39,7 @@ Pierwsza wiadomość sesji to komenda (zaczyna się od `/`) → najpierw komenda
 | Plany zamknięte | 23, ostatni MODY_OSZCZEDZANIA 2026-11-17 (wydany w 3.9.0) | [archiwum planów](docs/archiwum/plany/), [docs/STATE.md](docs/STATE.md) |
 | Odnogi i wątki samodzielne | 1 otwarta: `OPIS_REPO` (od 2026-09-24); zamknięte — karty w [docs/fixy/](docs/fixy/) | [docs/STATE.md](docs/STATE.md) |
 
-Aktywny plan: [POPRAWKI_MODOW](docs/plany/POPRAWKI_MODOW/STATUS.md) — ZAAKCEPTOWANY 2026-12-02, 6 etapów (E6 z Aneksu D), Opus 5.5; E1–E4 zrealizowane 2026-12-02 (+ Aneksy B i C); E5 W TOKU (pomiar 7/7, numery 3.10.0 podbite, publikacja wstrzymana); E6 „Komendy modów w panelu” gotowy do startu, po nim wznowienie E5. Ostatni zamknięty: [MODY_OSZCZEDZANIA](docs/archiwum/plany/MODY_OSZCZEDZANIA/STATUS.md), 2026-11-17 (wydany w 3.9.0). [PANEL_CODEX](docs/plany/PANEL_CODEX/STATUS.md) **WSTRZYMANY 2026-10-27** decyzją Łukasza.
+Aktywny plan: [POPRAWKI_MODOW](docs/plany/POPRAWKI_MODOW/STATUS.md) — ZAAKCEPTOWANY 2026-12-02, 6 etapów (E6 z Aneksu D), Opus 5.5; E1–E4 zrealizowane 2026-12-02 (+ Aneksy B i C); E6 „Komendy modów w panelu” zrealizowany 2026-12-03 (POMIAR_E6 4/4); E5 W TOKU (pomiar 7/7, numery 3.10.0 podbite) — wznowienie od Kroku 1 `/relai-release`, potem publikacja. Ostatni zamknięty: [MODY_OSZCZEDZANIA](docs/archiwum/plany/MODY_OSZCZEDZANIA/STATUS.md), 2026-11-17 (wydany w 3.9.0). [PANEL_CODEX](docs/plany/PANEL_CODEX/STATUS.md) **WSTRZYMANY 2026-10-27** decyzją Łukasza.
 
 ## Reguły procesu
 
