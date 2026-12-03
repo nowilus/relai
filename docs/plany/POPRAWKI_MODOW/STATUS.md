@@ -76,3 +76,4 @@ w E5.
   grupa „Mody” w Komendach (zwinięta), szare wpisy z linią instalacji, sekcja „Mody” w Pomocy;
   testy rdzenia 265→271, panelu 225→234; pomiar na żywo 4/4 ZGODNY, przywrócenie zamknięte;
   E5 do wznowienia z `PROMPT_ETAP_5.md`.
+- 2026-12-03 — E5 wznowiony od Kroku 1 `/relai-release` (Opus 5.5, Łukasz: „Dokończ E5”).

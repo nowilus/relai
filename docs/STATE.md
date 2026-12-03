@@ -4,7 +4,7 @@ Stan na: 2026-12-03 (RelAI 3.10.0 — wydanie planu POPRAWKI_MODOW, E5 w toku)
 
 ## Gdzie jesteśmy
 
-RelAI **3.10.0** z 2026-12-03 (plan POPRAWKI_MODOW: `relai-panel` 0.23.1, `relai-browser`,
+RelAI **3.10.0** z 2026-12-03 (plan POPRAWKI_MODOW: `relai-panel` 0.24.0, `relai-browser`,
 `relai-input-router`, `relai-model-router` 0.1.1, `relai-effort` 0.2.1, `relai-research` 0.1.2);
 poprzednio 3.9.1 z 2026-12-02 (poprawki po POMIAR_E10) i 3.9.0 z 2026-11-17 (plan MODY_OSZCZEDZANIA — mody
 oszczędzania tokenów). Plugin `relai` działa
@@ -238,7 +238,7 @@ PANEL_CODEX (Codex) wstrzymany 2026-10-27 decyzją Łukasza. Opinii spoza projek
 
 ### Wersja i instalacja
 
-Repo **3.10.0** (tag `v3.10.0` z tagami sześciu modów: `relai-panel-v0.23.1`, `relai-browser-v0.1.1`, `relai-input-router-v0.1.1`, `relai-model-router-v0.1.1`, `relai-effort-v0.2.1`, `relai-research-v0.1.2`; poprzednio `v3.9.1` na `25bf6d8`); marketplace w tym repozytorium (scope
+Repo **3.10.0** (tag `v3.10.0` z tagami sześciu modów: `relai-panel-v0.24.0`, `relai-browser-v0.1.1`, `relai-input-router-v0.1.1`, `relai-model-router-v0.1.1`, `relai-effort-v0.2.1`, `relai-research-v0.1.2`; poprzednio `v3.9.1` na `25bf6d8`); marketplace w tym repozytorium (scope
 `user`) niesie dziesięć pluginów: `relai` i dziewięć modów z własnymi wersjami i tagami
 (`relai-panel-v0.23.0`, `relai-progress-v0.8.0`, `relai-cache-keeper-v0.14.0`,
 `relai-mods-v0.4.0`, `relai-browser-v0.1.0`, `relai-input-router-v0.1.0`,

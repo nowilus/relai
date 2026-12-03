@@ -35,7 +35,7 @@ Pierwsza wiadomość sesji to komenda (zaczyna się od `/`) → najpierw komenda
 
 | Co | Status | Gdzie |
 |---|---|---|
-| Plugin RelAI — wydany, trzy adaptery | DZIAŁA (3.10.0 z 2026-12-03 — plan POPRAWKI_MODOW; w marketplace dziewięć modów, każdy z własnym tagiem i wydaniem: relai-panel 0.23.1, relai-progress 0.8.0, relai-cache-keeper 0.14.0 („early access”), relai-mods 0.4.0, `relai-browser`, `relai-input-router`, `relai-model-router` 0.1.1, `relai-effort` 0.2.1, `relai-research` 0.1.2) | [docs/STATE.md](docs/STATE.md) |
+| Plugin RelAI — wydany, trzy adaptery | DZIAŁA (3.10.0 z 2026-12-03 — plan POPRAWKI_MODOW; w marketplace dziewięć modów, każdy z własnym tagiem i wydaniem: relai-panel 0.24.0, relai-progress 0.8.0, relai-cache-keeper 0.14.0 („early access”), relai-mods 0.4.0, `relai-browser`, `relai-input-router`, `relai-model-router` 0.1.1, `relai-effort` 0.2.1, `relai-research` 0.1.2) | [docs/STATE.md](docs/STATE.md) |
 | Plany zamknięte | 23, ostatni MODY_OSZCZEDZANIA 2026-11-17 (wydany w 3.9.0) | [archiwum planów](docs/archiwum/plany/), [docs/STATE.md](docs/STATE.md) |
 | Odnogi i wątki samodzielne | 1 otwarta: `OPIS_REPO` (od 2026-09-24); zamknięte — karty w [docs/fixy/](docs/fixy/) | [docs/STATE.md](docs/STATE.md) |
 

@@ -132,9 +132,9 @@ zaraz po jego sprawdzeniu, nie na końcu etapu; punkt, który nie przeszedł, zo
 - [x] `POMIAR_E5.md`: każdy wiersz macierzy z punktu zakresu 1 ma wynik, dowód i werdykt; wszystkie
       ZGODNE (wiersz NIEZGODNY → zatrzymanie i pytanie przed wydaniem); tabela przywrócenia
       zamknięta — instalacja jak przed pomiarem, kopie w dev-mods usunięte.
-- [ ] Krok 1 `/relai-release` na skrócie: jeden wynik bez „characters truncated”, długość
+- [x] Krok 1 `/relai-release` na skrócie: jeden wynik bez „characters truncated”, długość
       (`| wc -m`) poniżej 20 000 znaków; `czerwone` 0 i `kod` 0 w trybie `--wydanie` przed tagiem.
-- [ ] `claude plugin validate` (binarką `$CLAUDE_CODE_EXECPATH`, P-024) rdzenia i każdego wydanego
+- [x] `claude plugin validate` (binarką `$CLAUDE_CODE_EXECPATH`, P-024) rdzenia i każdego wydanego
       modu: „Validation passed”; ostrzeżenia wypisane.
 - [ ] Każdy krok ⚑ wykonany dopiero po osobnym „tak” Łukasza (cytat odpowiedzi we wpisie);
       hook `pre-push` przepuścił tagi (albo odmowa → powrót do Kroku 1, bez obejścia).
