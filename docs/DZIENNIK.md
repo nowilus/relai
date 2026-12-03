@@ -27,6 +27,8 @@
 | H9 | Tryb ciągły „dokumenty” nie widzi zapisu, którego nie rozpozna — `sed -i`, skrypt, podproces, `>(tee …)` — i dokument zostaje bez humanizacji (plan HUMANIZACJA, pomiar E5) | **Niski** (2026-10-14, przy zamknięciu planu) | **OTWARTE ŚWIADOMIE** | Aneks C: hook po Write/Edit i po Bash z przekierowaniem `>` / `>>` albo `tee`; w pomiarze E5 model pisał wyłącznie tymi drogami (8/8 przed poprawką, 2/2 po niej z regułą). Pominięcie kończy się ciszą, nigdy złą regułą; komenda `/relai-humanize` na pliku działa niezależnie od trybu ciągłego. |
 | T1 | Scena 3D strony tnie się na słabszym laptopie albo zintegrowanej grafice (plan STRONA_RELAI, ryzyko 1) | **Średni** (2026-10-18 po E6; wcześniej wysoki) | **OTWARTE** | E1: render na żądanie, DPR ≤ 1,5, obniżenie jakości przy medianie > 26 ms. E2 (scena CC0, AO, głębia ostrości): przy CPU ×4 mediana 11,1 ms, p95 16,7 ms, 913 wywołań rysowania na klatkę po scaleniu miasta (przed: 2206, p95 22,3 ms); obniżanie jakości zaczyna od głębi ostrości. E3 (poświata ekranu RectAreaLight, nowe książki): przy CPU ×4 przewijanie mediana 11,9 ms, p95 22,2 ms — p95 wzrosło o 5,5 ms, zapas do 26 ms już tylko 3,8 ms; przybliżanie p95 13,1 ms; najwięcej 907 wywołań rysowania na klatkę. Zmierzone tylko na RTX 4070 Ti. E4 (bez path tracingu, przygaszona lampa, lakier blatu): CPU ×4 mediana 11,3 ms, p95 17,5 ms, najwięcej 910 wywołań rysowania. Otwarte: słaba grafika w E7. E5 (Film, bez WebGL): przy CPU ×4 mediana 5,6 ms, p95 5,6 ms, najdłuższa klatka 28,7 ms, więc Filmu ryzyko nie dotyczy. Aneks D: Biurko też idzie do publikacji, dlatego poziom zostaje wysoki do pomiaru na słabej grafice w E6. E7 (Film z animacjami WAAPI i przytrzymaniem): CPU ×4 mediana 11,1 ms, p95 16,7 ms na desktopie i w emulacji telefonu — Filmu nadal nie dotyczy; poziom bez zmiany przez Biurko. E6: SwiftShader (grafika programowa) 1366 × 768 mediana 1 700 → 1 183 → 817 ms po krokach obniżania, 390 × 844 1 033 → 867 → 433 → 283 ms; wyłącznik `biurko/grafika.js` daje takiej przeglądarce plakat (werdykt Łukasza 3A), brak WebGL2 i ograniczony ruch też. RTX przy CPU ×4: p95 przewijania 20,6–25,2 ms desktop, 15,4–16,3 ms telefon. Otwarte: zintegrowana karta niezmierzona (bramka „pomiar na słabszym laptopie”); drugi bezpiecznik (plakat po wyczerpaniu kroków jakości, opcja 3B) świadomie niewdrożony. E8 (2026-10-18): Biurko opublikowane pod `/biurko/` bez zmian w scenie; plan STRONA_RELAI zamknięty, bramka „pomiar na słabszym laptopie” świadomie otwarta poza planem (`docs/STATE.md`, „Co dalej”). |
 | T2 | Biurko wygląda jak tani render albo glina z AI (plan STRONA_RELAI, ryzyko 2) | **Średni** (2026-10-18 po E6; wcześniej wysoki) | **OTWARTE** | E2: modele i tekstury CC0, deski orzechowe ze słojami, miasto za oknem, kubek i tablica od nowa; kalibracja w czterech rundach, zamknięcie za zgodą Łukasza, ale „nadal jesteśmy całkiem daleko” od obrazów 01–08 — przyczyna: brak światła odbitego w rasteryzacji (L-0220). Aneks B: E3 laptop i detale, E4 path tracing na przystankach. E4 (2026-10-16): światło odbite nie dało uzysku — przyczyną dystansu jest detal przedmiotów, tekstur i kompozycja, nie światło (L-0226); test detalu (blat `wood_table_worn`, druk na dokumentach, ciemniej) dał umiarkowany zysk. Aneks C: następny jest Film, Biurko po bramce. E5: Film rysowany kodem, hero przyjęte w trzeciej rundzie („Tak, przyjmuję”). Bramka z Aneksem D: najpierw dopieszczenie Filmu (E7), potem pełna droga Biurka (E6), publikacja obu z ankietą. Dla Biurka ryzyko zostaje wysokie. E7: Film dopieszczony i przyjęty akt po akcie („Tak, przyjmuję”), dotyczy już tylko Biurka (E6). E6: każdy przystanek, szczyt, mapa, szuflady, telefon, zasłona i plakat przyjęte przez Łukasza na kadrach przed i po; kontrola odczuć zgodna z krzywą briefu (4A). Otwarte do ankiety po publikacji (E8): czy odwiedzający odbierają Biurko jako dopracowane. E8 (2026-10-18): obie wersje opublikowane, ankieta w Tally zbiera głosy z ukrytym polem `wersja`; ryzyko zostaje otwarte do odczytu ankiety, który jest poza planem (`docs/STATE.md`). |
+| I1 | Aktualizacja istniejącej instalacji ze źródła `"./"` na `"./plugin"` nie przejdzie — stary katalog, brak hooków, plugin wyłączony (plan LEKKA_INSTALACJA, ryzyko R1) | **Wysoki** (2026-12-03, przy akceptacji planu) | **OTWARTE** | E1 mierzy przejście na marketplace próbnym `relai-pomiar` przed jakąkolwiek zmianą repo (odczyty A/B/C, kontrola negatywna „wersja z cache 3.10.0”); „nie przechodzi” zatrzymuje plan; w E5 powtórka na prawdziwej instalacji Łukasza. |
+| I2 | Narzędzia wydania po przenosinach do `plugin/` przepuszczają po cichu — plik poza mapą, diff bez typu, `pre-push` liczący stary korzeń (plan LEKKA_INSTALACJA, ryzyko R2) | **Wysoki** (2026-12-03, przy akceptacji planu) | **OTWARTE** | E3: kontrola pozytywna — plik w `plugin/` bez wiersza mapy daje czerwień; `release-check --rev` na nowym drzewie; pierwsze wydanie przez pełną bramkę `pre-push`. |
 
 > Ryzyka zamknięte PW1, PW2, PW3 (3 pozycje) są w
 > [docs/archiwum/ryzyka/RYZYKA_2026-10-26.md](archiwum/ryzyka/RYZYKA_2026-10-26.md)
@@ -1607,3 +1609,59 @@ Autor: RelAI (Opus 5.5) + Lukasz
 **Świadomie odłożone:** —
 
 **Do zrobienia przez człowieka:** —
+
+### 2026-12-03 — Plan LEKKA_INSTALACJA (G1) do akceptacji
+
+Autor: RelAI (Opus 5.5) + Lukasz
+
+**Zrobione:**
+
+- Na prośbę Łukasza („Tak, przygotuj plan”) po wyjaśnieniu G1: dwie rundy wywiadu. Decyzje:
+  „B — podkatalog (Rekomendowane)”, „Narzędzie sprzątające”, „Opus 5.5 w Claude Code
+  (Rekomendowane)”, „Żywe przepiąć, historia bez zmian (Rekomendowane)”; potem „Grupa
+  w /relai-clean + przycisk w kokpicie (Rekomendowane)”, „Niewskazywane przez żaden wpis
+  (Rekomendowane)”, „Pomiar na żywo w Codeksie (Rekomendowane)”.
+- [PLAN.html](plany/LEKKA_INSTALACJA/PLAN.html) (10 sekcji, diagram, symulator zajętości cache)
+  i [STATUS.md](plany/LEKKA_INSTALACJA/STATUS.md): 5 etapów — E1 pomiar przejścia aktualizacji
+  z `"./"` na `"./plugin"` (bramka), E2 sprzątanie cache, E3 przenosiny i narzędzia repo, E4 Codex
+  i Cursor, E5 dokumenty i wydanie; 5–8 sesji (SZACUNEK). Linia „Aktywny plan” w `CLAUDE.md`
+  i `AGENTS.md`, `STATE.md`.
+
+**Zweryfikowane — jak dokładnie:**
+
+- Fakty planu zmierzone 2026-12-03: cache 3.10.0 121 MB, sześć wersji 117–121 MB, klon
+  marketplace 207 MB (`du`); 1762 pliki śledzone; `session-context.js` liczy korzeń trzy poziomy
+  w górę od `adapters/claude-code/hooks/`; wpisy `installed_plugins.json` wskazują 3.6.0–3.10.0,
+  3.9.1 niewskazywana; 32 żywe dokumenty z `node core/…` / `node adapters/…` (`git grep`).
+- Builder szablonu: 6 reguł `@font-face`, 217 KB, zero znaczników i adresów sieciowych; podgląd
+  w przeglądarce: symulator 2178 / 784 / 10 MB zgodny ze wzorem, przeliczenie po zmianie pola,
+  notka się rozwija, 0 px przewijania w poziomie przy 375 px, konsola bez błędów.
+
+**Świadomie odłożone:** `PROMPT_ETAP_1.md` — powstaje przy akceptacji (D-34).
+
+**Do zrobienia przez człowieka:** akceptacja planu albo poprawki przed nią. *(rozstrzygnięte
+2026-12-03: Łukasz — „Akceptuję”)*
+
+### 2026-12-03 — Plan LEKKA_INSTALACJA zaakceptowany
+
+Autor: RelAI (Opus 5.5) + Lukasz
+
+**Zrobione:**
+
+- Łukasz: „Akceptuję” — bez poprawek, więc bez Aneksu A. Plan zamrożony (D-33):
+  `STATUS.md` → ZAAKCEPTOWANY 2026-12-03, E1 → GOTOWY DO STARTU.
+- [PROMPT_ETAP_1.md](plany/LEKKA_INSTALACJA/PROMPT_ETAP_1.md) wg `SPEC_PROMPT_ETAPU.md`: pomiar
+  przejścia na marketplace próbnym `relai-pomiar` w `os.tmpdir()` (commit A = drzewo `v3.10.0`,
+  commit B = układ `plugin/`, wersja sztuczna 3.10.99), odczyty A/B/C świeżą sesją `claude -p`,
+  każda zmiana w `~/.claude` jako ⚑; `/effort high`.
+- Tabela ryzyk: I1 (przejście aktualizacji) i I2 (ciche przepuszczenia narzędzi wydania) —
+  ryzyka R1 i R2 planu.
+- Nagłówek `PLAN.html` (status) i linia „Aktywny plan” w `CLAUDE.md`/`AGENTS.md`, `STATE.md`.
+
+**Zweryfikowane — jak dokładnie:** odsyłacze promptu istnieją (P-024, `SPEC_PULAPKI.md`,
+zakresy linii `session-context.js` i `PROMPT_ETAP_2.md` planu OPTYMALIZACJA_PO_AUDYCIE); kopia
+`AGENTS.md` zgodna z `CLAUDE.md` od pierwszej sekcji `##`.
+
+**Świadomie odłożone:** —
+
+**Do zrobienia przez człowieka:** start E1 w świeżej sesji (`/relai-stage LEKKA_INSTALACJA E1`).

@@ -122,8 +122,11 @@ PANEL_CODEX (Codex) wstrzymany 2026-10-27 decyzją Łukasza. Opinii spoza projek
 
 ## Nad czym pracujemy teraz
 
-- **Aktywnego planu nie ma** (2026-12-03, po zamknięciu POPRAWKI_MODOW). Kandydaci na następną
-  pracę (`/relai-release` i wydania, `/relai-update`, G1, ikony modów) — w „Co dalej”.
+- **Aktywny plan: [LEKKA_INSTALACJA](plany/LEKKA_INSTALACJA/STATUS.md)** — ZAAKCEPTOWANY
+  2026-12-03, 5 etapów, Opus 5.5, E1 gotowy do startu: dystrybucja G1 wariantem B — plugin `relai` instaluje się
+  z podkatalogu `plugin/` (ok. 4,8 MB zamiast 121 MB na wersję), narzędzie sprzątania starych
+  wersji w cache (grupa w `/relai-clean` i przycisk w kokpicie `relai-mods`); E1 to pomiar
+  przejścia aktualizacji, który może plan zatrzymać.
 - Ostatni zamknięty: [POPRAWKI_MODOW](archiwum/plany/POPRAWKI_MODOW/STATUS.md) (2026-12-03, wydany
   w 3.10.0) — `relai-browser` 0.1.1 przejmuje raport opisu (`agent.report`, silnik 2.1.332),
   `relai-input-router` 0.1.1 bierze „gotowe” jak „tak”, `relai-effort` 0.2.1 z `from` bazowym
@@ -154,9 +157,7 @@ PANEL_CODEX (Codex) wstrzymany 2026-10-27 decyzją Łukasza. Opinii spoza projek
   (do tego czasu wyjątek `zakladki-poza-filmem` w `release-map.json`) i uwagi ścisłego
   TypeScriptu z `plugin validate` (ostrzeżenia, nie błędy); opisane zamiast zmiany kodu: budżet
   10 s opisu Browsera, auto Research przy streszczaniu `WebSearch` przez silnik (P-073).
-- **Kandydaci na plan:** dystrybucja G1 (A media poza repo 36,6 MiB / B plugin w podkatalogu
-  3,8 MiB / C gałąź albo podkatalog w źródle gitowym ok. 3,8 MiB; liczby w
-  [POMIARY.md](archiwum/plany/OPTYMALIZACJA_PO_AUDYCIE/POMIARY.md); osobny plan później); migracja
+- **Kandydaci na plan:** dystrybucja G1 — w planie LEKKA_INSTALACJA (2026-12-03); migracja
   projektów sprzed KONTEKST_STARTU przez `/relai-update` (rytuał jednym poleceniem, „Zasady
   aktywne” jako indeks); tryb ciągły optymalizatora dla Cursora i Codeksa z licznikiem kosztu
   (2026-10-15).
