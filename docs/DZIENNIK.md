@@ -29,9 +29,10 @@
 | T2 | Biurko wygląda jak tani render albo glina z AI (plan STRONA_RELAI, ryzyko 2) | **Średni** (2026-10-18 po E6; wcześniej wysoki) | **OTWARTE** | E2: modele i tekstury CC0, deski orzechowe ze słojami, miasto za oknem, kubek i tablica od nowa; kalibracja w czterech rundach, zamknięcie za zgodą Łukasza, ale „nadal jesteśmy całkiem daleko” od obrazów 01–08 — przyczyna: brak światła odbitego w rasteryzacji (L-0220). Aneks B: E3 laptop i detale, E4 path tracing na przystankach. E4 (2026-10-16): światło odbite nie dało uzysku — przyczyną dystansu jest detal przedmiotów, tekstur i kompozycja, nie światło (L-0226); test detalu (blat `wood_table_worn`, druk na dokumentach, ciemniej) dał umiarkowany zysk. Aneks C: następny jest Film, Biurko po bramce. E5: Film rysowany kodem, hero przyjęte w trzeciej rundzie („Tak, przyjmuję”). Bramka z Aneksem D: najpierw dopieszczenie Filmu (E7), potem pełna droga Biurka (E6), publikacja obu z ankietą. Dla Biurka ryzyko zostaje wysokie. E7: Film dopieszczony i przyjęty akt po akcie („Tak, przyjmuję”), dotyczy już tylko Biurka (E6). E6: każdy przystanek, szczyt, mapa, szuflady, telefon, zasłona i plakat przyjęte przez Łukasza na kadrach przed i po; kontrola odczuć zgodna z krzywą briefu (4A). Otwarte do ankiety po publikacji (E8): czy odwiedzający odbierają Biurko jako dopracowane. E8 (2026-10-18): obie wersje opublikowane, ankieta w Tally zbiera głosy z ukrytym polem `wersja`; ryzyko zostaje otwarte do odczytu ankiety, który jest poza planem (`docs/STATE.md`). |
 | I1 | Aktualizacja istniejącej instalacji ze źródła `"./"` na `"./plugin"` nie przejdzie — stary katalog, brak hooków, plugin wyłączony (plan LEKKA_INSTALACJA, ryzyko R1) | **Wysoki** (2026-12-03, przy akceptacji planu) | **OTWARTE** | E1 mierzy przejście na marketplace próbnym `relai-pomiar` przed jakąkolwiek zmianą repo (odczyty A/B/C, kontrola negatywna „wersja z cache 3.10.0”); „nie przechodzi” zatrzymuje plan; w E5 powtórka na prawdziwej instalacji Łukasza. |
 | I2 | Narzędzia wydania po przenosinach do `plugin/` przepuszczają po cichu — plik poza mapą, diff bez typu, `pre-push` liczący stary korzeń (plan LEKKA_INSTALACJA, ryzyko R2) | **Wysoki** (2026-12-03, przy akceptacji planu) | **OTWARTE** | E3: kontrola pozytywna — plik w `plugin/` bez wiersza mapy daje czerwień; `release-check --rev` na nowym drzewie; pierwsze wydanie przez pełną bramkę `pre-push`. |
-| ZT1 | Zakres testów pomija test, który by padł — mapa `docs/TESTY.md` nieaktualna albo zależność, której w mapie nie widać (baza, nawigacja, klucz zapytania); regres przechodzi lokalnie (plan ZAKRES_TESTOW, ryzyko 1) | **Wysoki** (2026-12-18, przy akceptacji planu) | **OTWARTE** | Plik poza mapą liczy się jak wspólny (test w E1); pełne jednostkowe przy każdym zamknięciu etapu; subagent od progu i zawsze przy zmianie bazy; `test-scope.js check` w rytuale zamknięcia etapu; CI bez zmian uruchamia wszystko przy pushu. |
-| ZT2 | Model omija regułę zakresu: nie woła narzędzia, puszcza pełny zestaw albo nie uruchamia nic (plan ZAKRES_TESTOW, ryzyko 2) | **Wysoki** (2026-12-18, przy akceptacji planu) | **OTWARTE** | Skrót reguły w zdaniu hooka startu; hook ostrzegający (E3); pomiar w E2 z kryterium 3 na 3 na Opus 5.5 i Sonnet 5.5 — wynik niższy to poprawka brzmienia przed zamknięciem etapu. |
-| ZT3 | Poszerzona allowlista Bash członka załogi wpuszcza więcej, niż trzeba — zbyt szeroki prefiks (gołe `npx`) uruchomiłby dowolną paczkę bez człowieka (plan ZAKRES_TESTOW, ryzyko 3) | **Wysoki** (2026-12-18, przy akceptacji planu) | **OTWARTE** | Tylko prefiksy nazwanych runnerów i samego narzędzia; lista do akceptacji Łukasza przed E4; przegląd bezpieczeństwa w E4; test regresyjny zamkniętej listy. |
+| ZT1 | Zakres testów pomija test, który by padł — mapa `docs/TESTY.md` nieaktualna albo zależność, której w mapie nie widać (baza, nawigacja, klucz zapytania); regres przechodzi lokalnie (plan TESTY_I_SPOJNOSC, ryzyko 1; przeniesione z ZAKRES_TESTOW) | **Wysoki** (2026-12-18, przy akceptacji planu) | **OTWARTE** | Plik poza mapą liczy się jak wspólny (test w E1); pełne jednostkowe przy każdym zamknięciu etapu; subagent od progu i zawsze przy zmianie bazy; `test-scope.js check` w rytuale zamknięcia etapu; CI bez zmian uruchamia wszystko przy pushu. |
+| ZT2 | Model omija regułę zakresu: nie woła narzędzia, puszcza pełny zestaw albo nie uruchamia nic (plan TESTY_I_SPOJNOSC, ryzyko 2; przeniesione z ZAKRES_TESTOW) | **Wysoki** (2026-12-18, przy akceptacji planu) | **OTWARTE** | Skrót reguły w zdaniu hooka startu; reguła pierwszeństwa przed nią (E3); hook ostrzegający (E5); pomiar w E4 z kryterium 3 na 3 na Opus 5.5, Sonnet 5.5, Haiku 5.5 i Fable 5.2 — wynik niższy to poprawka brzmienia przed zamknięciem etapu. |
+| ZT3 | Poszerzona allowlista Bash członka załogi wpuszcza więcej, niż trzeba — zbyt szeroki prefiks (gołe `npx`) uruchomiłby dowolną paczkę bez człowieka (plan TESTY_I_SPOJNOSC, ryzyko 3; przeniesione z ZAKRES_TESTOW) | **Wysoki** (2026-12-18, przy akceptacji planu) | **OTWARTE** | Tylko prefiksy nazwanych runnerów i samego narzędzia; lista do akceptacji Łukasza przed E7; przegląd bezpieczeństwa w E7; test regresyjny zamkniętej listy. |
+| TS12 | Reguła pierwszeństwa RelAI nie wygrywa z regułami globalnymi w formie nakazu („MANDATORY”, „MUST BE USED”) — albo wygrywa za szeroko i sesja ignoruje regułę użytkownika, która z procesem RelAI nie koliduje (plan TESTY_I_SPOJNOSC, ryzyko 12) | **Wysoki** (2026-12-18, przy akceptacji planu) | **OTWARTE** | Zamknięta lista czterech obszarów w samej regule; pomiar w E3 w obie strony na czterech modelach (kolizja → RelAI; reguła spoza czwórki działa dalej); reguła także w `CLAUDE.md` projektu; polecenie człowieka zawsze nad nią; raport kolizji w `/relai-audit` (E11). |
 
 > Ryzyka zamknięte PW1, PW2, PW3 (3 pozycje) są w
 > [docs/archiwum/ryzyka/RYZYKA_2026-10-26.md](archiwum/ryzyka/RYZYKA_2026-10-26.md)
@@ -1747,3 +1748,121 @@ dopóki kontrola nie wskaże pliku bez typu.
 **Do zrobienia przez człowieka:** start E1 w świeżej sesji na Opus 5.5
 (`/relai-stage ZAKRES_TESTOW E1`). Decyzja, co z `.obsidian/` (wpis w `.gitignore` albo wiersz
 mapy wydania) — przed wydaniem w E6.
+
+### 2026-12-18 — Audyt promptów: konfiguracja sesji i źródła RelAI
+
+Autor: RelAI (Fable 5.2) + Lukasz
+
+**Zrobione:**
+
+- Dwa przebiegi procedury `prompt-audit` (Claude Code 2.1.349): konfiguracja ładowana w sesji
+  oraz źródła RelAI (`adapters/claude-code/`, `core/prompt/`, `crew.js`, specyfikacje, listy
+  modeli). Modele docelowe na życzenie Łukasza: Opus 5.5, Fable 5.2, Sonnet 5.5 i Haiku 5.5 naraz.
+- Raport: [AUDYT_PROMPTOW_2026-12-18.md](AUDYT_PROMPTOW_2026-12-18.md) — 17 znalezisk w źródłach
+  (S1–S17), 11 kolizji z otoczeniem (K1–K11), 8 propozycji mechanizmów (M1–M8), 20 znalezisk
+  konfiguracji sesji. Źródeł, pluginu ani plików w `~/.claude` nie zmieniono.
+
+**Zweryfikowane — jak dokładnie:** odczytem plików i wyszukiwaniem wzorców; kod projektu nie był
+uruchamiany (wymóg procedury), historia gita pominięta (`extensions.worktreeconfig` w
+`.git/config`). Fakty o repo sprawdzone wprost: nazwy w zakresach reguł nakładki kontra
+`adapters/claude-code/MODELE.md:34-37`; `doc-sync-reminder.js:25` kontra `relai-core/SKILL.md:61`;
+D-25 i D-80 w `docs/DECYZJE.md:38, 93`. Wpływu żadnej zmiany nie zmierzono.
+
+**Świadomie odłożone:** wdrożenie znalezisk. M1, M3 i M4 dotykają plików planu ZAKRES_TESTOW
+(zdanie hooka startu, `SPEC_PROMPT_ETAPU.md`) — plan jest zamrożony, więc aneks albo osobny plan.
+Bez pełnej lektury zostało 13 plików doczytywanych `relai-core`, 6 plików `relai-planning`,
+15 komend i 22 specyfikacje (sam skan wzorców); `nakladka-openai.md` i `docs/LEKCJE.md` poza audytem.
+
+**Do zrobienia przez człowieka:** decyzja, jak wdrożyć (aneks do ZAKRES_TESTOW, osobny plan po nim
+albo odnoga); decyzja o bramce modelu w prompcie etapu (S7); ponowny pomiar wyzwalaczy na bieżącej
+liście modeli (S11, przebieg płatny); porządki w `~/.claude/rules` i `~/.claude/agents` (sekcja 8
+raportu) — poza repozytorium.
+
+### 2026-12-18 — Plan scalony TESTY_I_SPOJNOSC utworzony
+
+Autor: RelAI (Fable 5.2) + Lukasz
+
+**Zrobione:**
+
+- Na prośbę Łukasza („scalić, nie aneksować”) powstał plan
+  [TESTY_I_SPOJNOSC](plany/TESTY_I_SPOJNOSC/PLAN.html) ze
+  [STATUS.md](plany/TESTY_I_SPOJNOSC/STATUS.md), status `DO AKCEPTACJI`: 12 etapów, 15–21 sesji
+  (SZACUNEK), Opus 5.5 w Claude Code, wydania 3.11.0 (po E9) i 3.12.0 (po E12), wydanie modu
+  `relai-input-router` w E2.
+- Plan przejmuje ZAKRES_TESTOW w całości. Sześć kart wariantów mechanizmu, punkty 1–10 rozwiązania
+  z diagramem i 15 przypadków brzegowych przeszły bez zmian merytorycznych (jedna poprawka numerów
+  etapów w punkcie 6). Dopisane: 5 założeń spójności, 4 warianty składu planu, punkty 11–16
+  rozwiązania, tabela właścicieli plików wspólnych, 9 ryzyk (razem 20), 10 przypadków brzegowych
+  (razem 25), 17 spraw dla człowieka.
+- Wywiad, dwie rundy: wszystkie znaleziska razem z poprawką modu; bramka modelu „stop tylko przy
+  słabszej klasie”; reguła pierwszeństwa plus raport w `/relai-audit`; dwa wydania, testy najpierw;
+  pomiar na czterech modelach po 3 przebiegi; porządki w `~/.claude` po pierwszym wydaniu, poza
+  planem; Cursor bez zmian; LEKKA_INSTALACJA po całym planie.
+- Linia „Aktywny plan” w `CLAUDE.md` i `AGENTS.md` oraz `STATE.md`: ZAKRES_TESTOW pozostaje
+  aktywny do akceptacji planu scalonego, ale jego E1 nie startuje do tej decyzji.
+
+**Zweryfikowane — jak dokładnie:** `zbuduj.js` na nowym pliku → „znacznik już podmieniony”, kod 0;
+brak niewypełnionych znaczników poza blokiem stylu; w przeglądarce 10 sekcji, 35 kart zwijanych,
+12 tabel, zero zdublowanych identyfikatorów i zero przycisków bez celu; karta rozwija się po
+kliknięciu; `scrollWidth` równy szerokości okna przy 1009 px i przy 375 px. Odwołania do numerów
+etapów w przeniesionych blokach sprawdzone wyszukiwaniem — było jedno.
+
+**Świadomie odłożone:**
+
+- Zamiana planów (status ZAKRES_TESTOW → `CZĘŚCIOWO ZREALIZOWANY`, folder do archiwum, ryzyka
+  ZT1–ZT3 w tabeli wyżej, nowy `PROMPT_ETAP_1.md`) — dopiero po akceptacji planu scalonego.
+- Szablon planu HTML obraca sekcje o 0,3°; sekcja wyższa niż ok. 6700 px wystaje wtedy poza okno
+  (tu sekcja 5, 8627 px, o 5 px). W tym pliku sekcja 5 ma wyłączony obrót atrybutem `style`;
+  poprawka w szablonie `HTML_PLAN` nie była częścią zadania.
+- S16 i S17 z audytu — poza planem (niska pewność, bez pomiaru).
+
+**Do zrobienia przez człowieka:** akceptacja planu TESTY_I_SPOJNOSC albo poprawki przed nią.
+Przy akceptacji osobno: skład pierwszego wydania (poprawki załogi i promptów etapów weszły do
+3.11.0 — przyjęcie autora planu, szersze niż odpowiedź z wywiadu). Przed E3: brzmienie reguły
+pierwszeństwa i limit sesji pomiarowych (ok. 200–250, SZACUNEK). Bez zmian czekają: `.obsidian/`
+w `.gitignore`, commit raportu audytu i tego planu.
+
+### 2026-12-18 — Plan TESTY_I_SPOJNOSC zaakceptowany, ZAKRES_TESTOW do archiwum
+
+Autor: RelAI (Fable 5.2) + Lukasz
+
+**Zrobione:**
+
+- Łukasz zaakceptował plan („Akceptuję”) bez poprawek, razem ze składem pierwszego wydania.
+  [STATUS.md](plany/TESTY_I_SPOJNOSC/STATUS.md): `ZAAKCEPTOWANY 2026-12-18`, E1 `GOTOWY DO STARTU`.
+  Plan zamrożony; w sekcji 10 Aneks A z akceptacji.
+- Aneks A: korekta tabeli plików wspólnych — lista narzędzi kopiowanych do projektu mieszka
+  w `core/process/session-signals.js`, nie w `session-context.js`, więc E1 tego hooka nie otwiera;
+  linki do starego planu przestawione na archiwum.
+- Odchylenie fundamentalne starego planu wg `amendments.md`: ZAKRES_TESTOW dostał status
+  `CZĘŚCIOWO ZREALIZOWANY 2026-12-18` i poszedł do
+  [archiwum](archiwum/plany/ZAKRES_TESTOW/STATUS.md) (`git mv`, trzy pliki). **Dowiezione z niego:
+  nic — żaden etap nie ruszył. Przepadło: nic** — warianty mechanizmu, punkty 1–10 rozwiązania,
+  15 przypadków brzegowych i zakres sześciu etapów są w nowym planie (E1, E4, E5, E6 i E7, E8, E9).
+- [PROMPT_ETAP_1.md](plany/TESTY_I_SPOJNOSC/PROMPT_ETAP_1.md) dla nowego planu: zakres E1 bez zmian
+  wobec promptu starego planu; nowe są numery etapów w granicy zakresu, trzy decyzje (zastąpienie
+  planu, tabela plików wspólnych, reguły globalne nie wyznaczają weryfikacji etapu), stan
+  wyjściowy `725c09d` i opis promptu E2 (mod `relai-input-router`).
+- Tabela ryzyk: ZT1–ZT3 przypisane do nowego planu z nowymi numerami etapów; doszło TS12 (reguła
+  pierwszeństwa nie wygrywa albo wygrywa za szeroko). Linia „Aktywny plan” w `CLAUDE.md`
+  i `AGENTS.md` oraz `STATE.md` wskazują TESTY_I_SPOJNOSC.
+
+**Zweryfikowane — jak dokładnie:** `node core/tools/validate-adapters.js` → kod 0.
+`node --test core/panel/tests/flow.test.js core/panel/tests/documents.test.js core/panel/tests/decisions.test.js`
+→ 46 z 46 (te testy czytają foldery `docs/plany` i `docs/archiwum/plany`; pełnego zestawu nie
+uruchamiałem — zmieniły się tylko dokumenty i położenie jednego folderu planu).
+`release-check.js --szybko --tylko mapa` → `mapa` zielona (1768 plików, 0 bez wiersza), `diff`
+czerwona, kod 1, wyłącznie przez cztery zastane pliki `.obsidian/`. `zbuduj.js` → kod 0.
+`git diff --stat f1aca41 HEAD -- core adapters panel mods input-router .github package.json`
+pusty, więc wartości bazowe z promptu E1 (zmierzone na `f1aca41`) są aktualne. Skrót startu
+pokazuje nowy plan jako aktywny. `STATE.md` ma 297 linii przy progu 300.
+
+**Świadomie odłożone:** poprawka szablonu `HTML_PLAN` (obrót wysokich sekcji); wiersz „Plany
+zamknięte” w tabeli „Stan prac” zostaje przy 24 — ZAKRES_TESTOW jest w archiwum jako zastąpiony,
+nie zrealizowany.
+
+**Do zrobienia przez człowieka:** start E1 w świeżej sesji na Opus 5.5
+(`/relai-stage TESTY_I_SPOJNOSC E1`). Przed E2: lista wzorców plików instrukcji dla modu
+i numer jego wydania. Przed E3: brzmienie reguły pierwszeństwa i limit sesji pomiarowych.
+Bez zmian czekają: `.obsidian/` w `.gitignore` i commit (raport audytu, nowy plan, archiwizacja
+starego, dokumenty).

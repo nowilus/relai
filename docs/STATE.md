@@ -21,8 +21,9 @@ i siedem pluginów wydania są zaktualizowane w zakresie `user` i lokalnie w tym
 i `relai-mods` stoją na wersjach z 3.9.0. Paczkę BenAI `token-saving-mods` odinstalowano 2026-11-17.
 Tryb „RelAI tylko w projektach” jest dostępny (`relai-scope.js apply`), ale nie jest włączony.
 Plan POPRAWKI_MODOW zamknięty 2026-12-03 (6 etapów w dwa dni, Opus 5.5; Aneksy A–D, E6 z Aneksu D
-przed publikacją; jedno wydanie 3.10.0 z sześcioma modami). Aktywny plan: ZAKRES_TESTOW
-(zaakceptowany 2026-12-18); LEKKA_INSTALACJA zaakceptowany i czeka za nim.
+przed publikacją; jedno wydanie 3.10.0 z sześcioma modami). Aktywny plan: TESTY_I_SPOJNOSC
+(zaakceptowany 2026-12-18, zastąpił ZAKRES_TESTOW przed jego startem); LEKKA_INSTALACJA
+zaakceptowany i czeka za nim.
 Każdy push do `main` uruchamia testy rdzenia i adapterów (`testy.yml`).
 PANEL_CODEX (Codex) wstrzymany 2026-10-27 decyzją Łukasza. Opinii spoza projektu nadal nie ma.
 
@@ -123,14 +124,16 @@ PANEL_CODEX (Codex) wstrzymany 2026-10-27 decyzją Łukasza. Opinii spoza projek
 
 ## Nad czym pracujemy teraz
 
-- **Aktywny plan: [ZAKRES_TESTOW](plany/ZAKRES_TESTOW/STATUS.md)** — ZAAKCEPTOWANY
-  2026-12-18, 6 etapów, Opus 5.5, E1 gotowy do startu: zasady testowania zakresowego dla każdego projektu z testami —
-  mapa `docs/TESTY.md`, narzędzie `test-scope.js` (zakres z mapy i `git diff`, zapis przebiegu),
-  jedno zdanie decyzji przed uruchomieniem, hook ostrzegający przy pełnej komendzie bez decyzji;
-  Claude Code i Codex, Cursor świadomie odłożony. Idzie przed LEKKA_INSTALACJA.
+- **Aktywny plan: [TESTY_I_SPOJNOSC](plany/TESTY_I_SPOJNOSC/STATUS.md)** — ZAAKCEPTOWANY
+  2026-12-18, 12 etapów, 15–21 sesji (SZACUNEK), Opus 5.5, E1 gotowy do startu. Część pierwsza:
+  zasady testowania zakresowego dla każdego projektu z testami — mapa `docs/TESTY.md`, narzędzie
+  `test-scope.js`, zdanie decyzji przed uruchomieniem, hook ostrzegający. Część druga, z
+  [audytu promptów](AUDYT_PROMPTOW_2026-12-18.md): reguła pierwszeństwa RelAI, dane modeli na
+  liście, jedna treść załogi, raport kolizji. Wydania 3.11.0 (E9) i 3.12.0 (E12); Claude Code
+  i Codex, Cursor odłożony. Zastąpił ZAKRES_TESTOW (archiwum, zero etapów).
 - **Czeka: [LEKKA_INSTALACJA](plany/LEKKA_INSTALACJA/STATUS.md)** — ZAAKCEPTOWANY
-  2026-12-03, 5 etapów, Opus 5.5; E1 rusza po wydaniu ZAKRES_TESTOW i aneksie z nowym drzewem
-  bazowym (decyzja Łukasza 2026-12-18): dystrybucja G1 wariantem B — plugin `relai` instaluje się
+  2026-12-03, 5 etapów, Opus 5.5; E1 rusza po całym planie TESTY_I_SPOJNOSC i aneksie z nowym
+  drzewem bazowym (decyzja Łukasza 2026-12-18): dystrybucja G1 wariantem B — plugin `relai` instaluje się
   z podkatalogu `plugin/` (ok. 4,8 MB zamiast 121 MB na wersję), narzędzie sprzątania starych
   wersji w cache (grupa w `/relai-clean` i przycisk w kokpicie `relai-mods`); E1 to pomiar
   przejścia aktualizacji, który może plan zatrzymać.
