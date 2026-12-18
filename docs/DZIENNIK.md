@@ -29,6 +29,9 @@
 | T2 | Biurko wygląda jak tani render albo glina z AI (plan STRONA_RELAI, ryzyko 2) | **Średni** (2026-10-18 po E6; wcześniej wysoki) | **OTWARTE** | E2: modele i tekstury CC0, deski orzechowe ze słojami, miasto za oknem, kubek i tablica od nowa; kalibracja w czterech rundach, zamknięcie za zgodą Łukasza, ale „nadal jesteśmy całkiem daleko” od obrazów 01–08 — przyczyna: brak światła odbitego w rasteryzacji (L-0220). Aneks B: E3 laptop i detale, E4 path tracing na przystankach. E4 (2026-10-16): światło odbite nie dało uzysku — przyczyną dystansu jest detal przedmiotów, tekstur i kompozycja, nie światło (L-0226); test detalu (blat `wood_table_worn`, druk na dokumentach, ciemniej) dał umiarkowany zysk. Aneks C: następny jest Film, Biurko po bramce. E5: Film rysowany kodem, hero przyjęte w trzeciej rundzie („Tak, przyjmuję”). Bramka z Aneksem D: najpierw dopieszczenie Filmu (E7), potem pełna droga Biurka (E6), publikacja obu z ankietą. Dla Biurka ryzyko zostaje wysokie. E7: Film dopieszczony i przyjęty akt po akcie („Tak, przyjmuję”), dotyczy już tylko Biurka (E6). E6: każdy przystanek, szczyt, mapa, szuflady, telefon, zasłona i plakat przyjęte przez Łukasza na kadrach przed i po; kontrola odczuć zgodna z krzywą briefu (4A). Otwarte do ankiety po publikacji (E8): czy odwiedzający odbierają Biurko jako dopracowane. E8 (2026-10-18): obie wersje opublikowane, ankieta w Tally zbiera głosy z ukrytym polem `wersja`; ryzyko zostaje otwarte do odczytu ankiety, który jest poza planem (`docs/STATE.md`). |
 | I1 | Aktualizacja istniejącej instalacji ze źródła `"./"` na `"./plugin"` nie przejdzie — stary katalog, brak hooków, plugin wyłączony (plan LEKKA_INSTALACJA, ryzyko R1) | **Wysoki** (2026-12-03, przy akceptacji planu) | **OTWARTE** | E1 mierzy przejście na marketplace próbnym `relai-pomiar` przed jakąkolwiek zmianą repo (odczyty A/B/C, kontrola negatywna „wersja z cache 3.10.0”); „nie przechodzi” zatrzymuje plan; w E5 powtórka na prawdziwej instalacji Łukasza. |
 | I2 | Narzędzia wydania po przenosinach do `plugin/` przepuszczają po cichu — plik poza mapą, diff bez typu, `pre-push` liczący stary korzeń (plan LEKKA_INSTALACJA, ryzyko R2) | **Wysoki** (2026-12-03, przy akceptacji planu) | **OTWARTE** | E3: kontrola pozytywna — plik w `plugin/` bez wiersza mapy daje czerwień; `release-check --rev` na nowym drzewie; pierwsze wydanie przez pełną bramkę `pre-push`. |
+| ZT1 | Zakres testów pomija test, który by padł — mapa `docs/TESTY.md` nieaktualna albo zależność, której w mapie nie widać (baza, nawigacja, klucz zapytania); regres przechodzi lokalnie (plan ZAKRES_TESTOW, ryzyko 1) | **Wysoki** (2026-12-18, przy akceptacji planu) | **OTWARTE** | Plik poza mapą liczy się jak wspólny (test w E1); pełne jednostkowe przy każdym zamknięciu etapu; subagent od progu i zawsze przy zmianie bazy; `test-scope.js check` w rytuale zamknięcia etapu; CI bez zmian uruchamia wszystko przy pushu. |
+| ZT2 | Model omija regułę zakresu: nie woła narzędzia, puszcza pełny zestaw albo nie uruchamia nic (plan ZAKRES_TESTOW, ryzyko 2) | **Wysoki** (2026-12-18, przy akceptacji planu) | **OTWARTE** | Skrót reguły w zdaniu hooka startu; hook ostrzegający (E3); pomiar w E2 z kryterium 3 na 3 na Opus 5.5 i Sonnet 5.5 — wynik niższy to poprawka brzmienia przed zamknięciem etapu. |
+| ZT3 | Poszerzona allowlista Bash członka załogi wpuszcza więcej, niż trzeba — zbyt szeroki prefiks (gołe `npx`) uruchomiłby dowolną paczkę bez człowieka (plan ZAKRES_TESTOW, ryzyko 3) | **Wysoki** (2026-12-18, przy akceptacji planu) | **OTWARTE** | Tylko prefiksy nazwanych runnerów i samego narzędzia; lista do akceptacji Łukasza przed E4; przegląd bezpieczeństwa w E4; test regresyjny zamkniętej listy. |
 
 > Ryzyka zamknięte PW1, PW2, PW3 (3 pozycje) są w
 > [docs/archiwum/ryzyka/RYZYKA_2026-10-26.md](archiwum/ryzyka/RYZYKA_2026-10-26.md)
@@ -76,18 +79,18 @@
 
 ## Czeka na człowieka
 - **Jeden katalog `skills/` w standardzie Agent Skills dla trzech narzędzi** — zdjąłby kopię Codeksa (~4300 linii) i generator, ale zmienia zamrożoną D-89 i kształt adapterów; plan, odnoga czy odrzucić (audyt AUDYT_SKILLI, wiersz 50 raportu) · 2026-10-11 · [wpis 2026-10-11 — research, audyt, plan](archiwum/dziennik/DZIENNIK_2026-10-11_2026-10-12.md#2026-10-11--research-nowej-sesji-audyt-skilli-i-plan-limit_checkpoint)
-  *(odroczone 2026-11-11, odroczeń: 1)*
+  *(odroczone 2026-12-18, odroczeń: 2)*
 - **AUDYT_MODOW — ustalenia poza zakresem (5 pozycji `outOfScope` raportu)** — odchudzenie kopii rdzenia per plugin (`sync-panel-core`), `headings.mjs` 254 KB w progress i cache-keeperze, % limitu per etap w rdzeniu, `userConfig` cache-keepera, przedrostek `relai-` jego komend; plus wariant B „jedna listwa” jako kandydat na plan — decyzja: plan, odnoga albo odrzucić · 2026-10-11 · [wpis 2026-10-11 — Z13, Z14 i zamknięcie odnogi](archiwum/dziennik/DZIENNIK_2026-10-11_2026-10-12.md#2026-10-11--audyt_modow-z13-i-z14-wydanie-0120-i-zamknięcie-odnogi)
   *(rozstrzygnięte 2026-11-11 — wchłonięte w plan integracji modów oszczędzających tokeny; ustalenia dotyczące modów wchodzą tam jako zakres dodatkowy)*
 - **PANEL_CODEX E1 — próba przycisków minimalnego pakietu i świeżego kontekstu** — w macierzystym czacie nadal proces 0.0.7/PID 62300; po restarcie sprawdzić sondę 0.0.9 (także fonty), nowy szkic i jego rzeczywisty projekt/kontekst. Wygląd już zaakceptowany · 2026-10-10 · [wpis — Panel i mostek](archiwum/dziennik/DZIENNIK_2026-10-09_2026-10-10.md#2026-10-10--panel_codex-e1-natywny-widok-minimalny-pakiet-i-mostek-bieżącego-czatu)
-  *(odroczone 2026-11-10, odroczeń: 1)*
+  *(odroczone 2026-12-18, odroczeń: 2)*
 
 - **Zamknięta lista rdzeni rozstrzygnięcia nie zna słownika realnego projektu** — 7 z 32 pozycji
   „Czeka na człowieka" w PolyFlow wygląda dla człowieka na zamknięte, a mechanizm liczy je jako
   otwarte (`zaliczona` ×3, `dostarczony` ×1, trzy bez rdzenia z datą). Poszerzyć listę w rdzeniu
   czy przepisać adnotacje w cudzym projekcie? · 2026-09-01 ·
   [wpis 2026-09-01 — E6: wydanie 1.7.0](archiwum/dziennik/DZIENNIK_2026-09-01_2026-09-03.md#2026-09-01--e6-wydanie-170-pomiar-po-restarcie-i-pierwsza-rotacja-z-przepięciem-linków)
-  *(odroczone 2026-11-10, odroczeń: 2)*
+  *(odroczone 2026-12-18, odroczeń: 3)*
 
 - **Weryfikacja ośmiu rozstrzygnięć wpisanych w E2 — wypisane co do jednego 2026-09-01, czekają na
   potwierdzenie albo sprzeciw** · 2026-08-20 ·
@@ -101,13 +104,14 @@
   przepisać jego treść czy zostawić zamknięte z adnotacją? · 2026-09-03 ·
   [wpis 2026-09-03 — E1 planu REKOMENDACJA_MODELU](archiwum/dziennik/DZIENNIK_2026-09-03_2026-09-06.md#2026-09-03--e1-planu-rekomendacja_modelu-pytanie-o-model-pokazuje-nazwy-nie-klasy)
   *(odroczone 2026-11-10, odroczeń: 2)*
+  *(rozstrzygnięte 2026-12-18 — R2 zostaje zamknięte; przesłanka zamknięcia była nieaktualna, bo `claude -p` zadziałał (L-0084); następcą jest otwarte ryzyko P2 dla Codeksa)*
 
 - **Czy ochrona konfiguracji ma zostać przy werdykcie `ask`** — w sesji z automatyczną akceptacją
   edycji `ask` nie zatrzymuje niczego, więc edycja sekcji niemutowalnej **cudzego** `CLAUDE.md`
   przechodzi mimo poprawnego werdyktu hooka. Podnieść do `deny` dla cudzego projektu (własny
   zostaje przy `ask`), zostawić bez zmian, czy opisać to jako świadomą granicę? · 2026-09-04 ·
   [wpis 2026-09-04 — Blokada guardraila pokazana w żywej sesji](archiwum/dziennik/DZIENNIK_2026-09-03_2026-09-06.md#2026-09-04--blokada-guardraila-pokazana-w-żywej-sesji-ochrona-konfiguracji-okazuje-się-doradcza)
-  *(odroczone 2026-11-10, odroczeń: 2)*
+  *(odroczone 2026-12-18, odroczeń: 3)*
 
 - **Ponowna instalacja pre-commita w projektach z hookiem sprzed 1.9.2** — stary układ
   (bezrozszerzeniowy `pre-commit` + `relai-secret-scan.js`) przewraca się w projekcie
@@ -116,6 +120,7 @@
   · 2026-09-04 ·
   [wpis 2026-09-04 — Cztery defekty pre-commita](archiwum/dziennik/DZIENNIK_2026-09-03_2026-09-06.md#2026-09-04--cztery-defekty-pre-commita-ze-zgłoszenia-zewnętrznego-wydanie-192)
   *(odroczone 2026-11-10, odroczeń: 2)*
+  *(rozstrzygnięte 2026-12-18 — zamknięte decyzją Łukasza przy przeglądzie spraw; instalacja zostaje czynnością człowieka w projekcie, którego dotyczy)*
 
 ## Wpisy
 
@@ -1665,3 +1670,80 @@ zakresy linii `session-context.js` i `PROMPT_ETAP_2.md` planu OPTYMALIZACJA_PO_A
 **Świadomie odłożone:** —
 
 **Do zrobienia przez człowieka:** start E1 w świeżej sesji (`/relai-stage LEKKA_INSTALACJA E1`).
+
+### 2026-12-18 — Plan ZAKRES_TESTOW utworzony, przegląd spraw przeterminowanych
+
+Autor: RelAI (Fable 5.2) + Lukasz
+
+**Zrobione:**
+
+- Przegląd spraw „Czeka na człowieka” (6 pozycji ponad 30 dni, dwie partie pytań). Odroczone
+  o 30 dni: jeden katalog `skills/` (odroczeń: 2), PANEL_CODEX E1 — próba przycisków (2), lista
+  rdzeni rozstrzygnięcia (3), werdykt `ask` ochrony konfiguracji (3). Rozstrzygnięte: ryzyko R2
+  zostaje zamknięte — przesłanka była nieaktualna, następcą jest P2; ponowna instalacja pre-commita
+  — zamknięte decyzją Łukasza, instalacja zostaje czynnością człowieka w danym projekcie.
+- Plan [ZAKRES_TESTOW](plany/ZAKRES_TESTOW/PLAN.html) z [STATUS.md](plany/ZAKRES_TESTOW/STATUS.md),
+  status DO AKCEPTACJI: pięć zasad testowania z doświadczenia ExpensesManager (E10 planu
+  SKRZYNKA_ZNALEZISK) — zakres przed uruchomieniem, mapa sekcji, bez pełnego zestawu po drobnej
+  zmianie, aktualność testów, TDD zakresowo. 6 etapów, 7–10 sesji (SZACUNEK), jedno wydanie w E6.
+- Wywiad, dwie rundy po cztery pytania. Ustalenia: mapa w osobnym `docs/TESTY.md`; reguły +
+  narzędzie `test-scope.js` + hook ostrzegający; dowód przebiegu w pliku lokalnym i w dzienniku;
+  zasady dla każdego projektu z testami (wymaga aneksu do D-25); migracja „`/relai-update` + szkic
+  mapy przy pierwszym kodzie”; adaptery Claude Code i Codex, Cursor odłożony; plan idzie przed
+  LEKKA_INSTALACJA; wykonawca Opus 5.5 w Claude Code.
+- Linia „Aktywny plan” w `CLAUDE.md` i `AGENTS.md` oraz `STATE.md`: aktywny ZAKRES_TESTOW,
+  LEKKA_INSTALACJA czeka.
+
+**Zweryfikowane — jak dokładnie:** stan wyjściowy planu odczytany z drzewa `f1aca41` (numery linii
+`session-context.js` 243–248, `debugging.md` 55–57, `crew.js` 80–92 i 120–123; 165 plików
+`*.test.*` z `git ls-files`; 20 katalogów skilli Codeksa; 15 hooków Claude Code). `zbuduj.js` →
+kod 0, 6 reguł `@font-face`, zero niewypełnionych znaczników, zero adresów sieciowych. Plik otwarty
+w przeglądarce: 10 sekcji, 21 bloków zwijanych, notka się rozwija, diagram bez tekstu poza
+kartkami, 0 px przewijania w poziomie przy 1009 px i przy 375 px. Skrót startu po zmianie linii
+wskazuje `STATUS.md` nowego planu.
+
+**Świadomie odłożone:** `PROMPT_ETAP_1.md` — powstaje przy akceptacji (D-34). Adapter Cursora
+(ryzyko 9 planu). Przełącznik „Zakres testów” w `relai-panel` (sekcja 9 planu). Symulator w planie
+— plan nie ma wyliczeń, którymi da się pokręcić. Adnotacje rozstrzygnięcia przy wpisach źródłowych
+w archiwum dziennika — zostały przy pozycjach w sekcji „Czeka na człowieka”, jak 2026-11-11.
+
+**Do zrobienia przez człowieka:** akceptacja planu ZAKRES_TESTOW albo poprawki przed nią
+*(rozstrzygnięte 2026-12-18: Łukasz — „Akceptuję”)*; dziewięć
+spraw z sekcji 9 planu ma własne terminy (pierwsza blokująca: lista prefiksów Bash załogi przed E4).
+Start E1 planu LEKKA_INSTALACJA z wpisu 2026-12-03 czeka na wydanie ZAKRES_TESTOW. Lista modeli
+`claude-code` ma 38 dni przy progu 7 — `/relai-models`.
+
+### 2026-12-18 — Plan ZAKRES_TESTOW zaakceptowany
+
+Autor: RelAI (Fable 5.2) + Lukasz
+
+**Zrobione:**
+
+- Łukasz: „Akceptuję” — bez poprawek, więc bez Aneksu A. Plan zamrożony (D-33):
+  `STATUS.md` → ZAAKCEPTOWANY 2026-12-18, E1 → GOTOWY DO STARTU.
+- [PROMPT_ETAP_1.md](plany/ZAKRES_TESTOW/PROMPT_ETAP_1.md) wg `SPEC_PROMPT_ETAPU.md`:
+  `SPEC_TESTY.md`, `core/process/test-scope.js` z testami pisanymi przed kodem, rejestracja
+  w `NARZEDZIA` i `MANIFEST.json`, `docs/TESTY.md` repo RelAI, dogfooding; 17 punktów Weryfikacji;
+  `/effort high`.
+- Tabela ryzyk: ZT1 (zakres pomija test), ZT2 (model omija regułę), ZT3 (allowlista Bash załogi)
+  — ryzyka 1, 2 i 3 planu.
+- Nagłówek `PLAN.html` (status) i linia „Aktywny plan” w `CLAUDE.md`/`AGENTS.md`, `STATE.md`.
+
+**Zweryfikowane — jak dokładnie:** komendy z Weryfikacji promptu, które istnieją dziś, uruchomione
+na drzewie `f1aca41`: trzy pliki testów startu → 33 z 33; `node --test "core/process/tests/*.test.*"`
+→ 439 z 439, 155 s; `validate-adapters.js` → kod 0; `release-check.js --szybko --tylko mapa` →
+`mapa` zielona na 1765 plikach, `diff` czerwona przez cztery nieśledzone pliki `.obsidian/`.
+Zakresy linii z promptu odczytane (`session-signals.js` 178–215, `MANIFEST.json` 115–170
+i 195–250, `rotate.js` 1–40). Skrót startu pokazuje `STATUS.md` nowego planu z E1 `GOTOWY DO
+STARTU` i wiersze ZT1–ZT3; kopia `AGENTS.md` zgodna z `CLAUDE.md` od pierwszej sekcji `##`;
+`git status -- adapters core` puste.
+
+**Świadomie odłożone:** nieśledzony katalog `.obsidian/` czerwieni kontrolę `diff` w
+`release-check` — zastany przed tą sesją, poza zakresem planu. Plan mówi o „wierszach
+`release-map.json` dla nowych plików”, a wzorce `core/process/**` i `core/templates/**` już je
+obejmują — prompt E1 każe to dowieść kontrolą zamiast dopisywać wiersze; aneks niepotrzebny,
+dopóki kontrola nie wskaże pliku bez typu.
+
+**Do zrobienia przez człowieka:** start E1 w świeżej sesji na Opus 5.5
+(`/relai-stage ZAKRES_TESTOW E1`). Decyzja, co z `.obsidian/` (wpis w `.gitignore` albo wiersz
+mapy wydania) — przed wydaniem w E6.

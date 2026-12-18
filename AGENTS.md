@@ -42,7 +42,7 @@ Pierwsza wiadomość sesji to komenda (zaczyna się od `/`) → najpierw komenda
 | Plany zamknięte | 24, ostatni POPRAWKI_MODOW 2026-12-03 (wydany w 3.10.0) | [archiwum planów](docs/archiwum/plany/), [docs/STATE.md](docs/STATE.md) |
 | Odnogi i wątki samodzielne | 1 otwarta: `OPIS_REPO` (od 2026-09-24); zamknięte — karty w [docs/fixy/](docs/fixy/) | [docs/STATE.md](docs/STATE.md) |
 
-Aktywny plan: [LEKKA_INSTALACJA](docs/plany/LEKKA_INSTALACJA/STATUS.md) — ZAAKCEPTOWANY 2026-12-03, 5 etapów, Opus 5.5: plugin z podkatalogu `plugin/` i sprzątanie starych wersji w cache; E1 (pomiar przejścia, bramka) gotowy do startu. Ostatni zamknięty: [POPRAWKI_MODOW](docs/archiwum/plany/POPRAWKI_MODOW/STATUS.md), 2026-12-03 (wydany w 3.10.0). [PANEL_CODEX](docs/plany/PANEL_CODEX/STATUS.md) **WSTRZYMANY 2026-10-27** decyzją Łukasza.
+Aktywny plan: [ZAKRES_TESTOW](docs/plany/ZAKRES_TESTOW/STATUS.md) — ZAAKCEPTOWANY 2026-12-18, 6 etapów, Opus 5.5: zasady testowania zakresowego (mapa `docs/TESTY.md`, narzędzie `test-scope.js`, hook ostrzegający) dla Claude Code i Codeksa; E1 (mapa i narzędzie zakresu) gotowy do startu. [LEKKA_INSTALACJA](docs/plany/LEKKA_INSTALACJA/STATUS.md) — ZAAKCEPTOWANY 2026-12-03, 5 etapów — czeka na wydanie ZAKRES_TESTOW (decyzja Łukasza 2026-12-18); jego E1 rusza po aneksie z nowym drzewem bazowym. Ostatni zamknięty: [POPRAWKI_MODOW](docs/archiwum/plany/POPRAWKI_MODOW/STATUS.md), 2026-12-03 (wydany w 3.10.0). [PANEL_CODEX](docs/plany/PANEL_CODEX/STATUS.md) **WSTRZYMANY 2026-10-27** decyzją Łukasza.
 
 ## Reguły procesu
 
