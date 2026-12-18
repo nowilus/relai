@@ -6,8 +6,8 @@ Plan: [PLAN.html](PLAN.html) · Utworzony: 2026-12-18 · Status planu: **ZAAKCEP
 
 | Etap | Nazwa | Status | Prompt | Uwagi |
 |---|---|---|---|---|
-| E1 | Mapa i narzędzie zakresu | GOTOWY DO STARTU | [PROMPT_ETAP_1.md](PROMPT_ETAP_1.md) | `SPEC_TESTY.md`, `test-scope.js`, `docs/TESTY.md` repo RelAI; `/effort high` |
-| E2 | Mod: pliki instrukcji w całości | OCZEKUJE | — | wyjątek w `relai-input-router` (S10), własne wydanie modu; lista wzorców — decyzja Łukasza (sekcja 9 planu) |
+| E1 | Mapa i narzędzie zakresu | ZREALIZOWANY 2026-12-18 | [PROMPT_ETAP_1.md](PROMPT_ETAP_1.md) | `SPEC_TESTY.md`, `test-scope.js`, `docs/TESTY.md` repo RelAI; `/effort high` |
+| E2 | Mod: pliki instrukcji w całości | GOTOWY DO STARTU | [PROMPT_ETAP_2.md](PROMPT_ETAP_2.md) | wyjątek w `relai-input-router` (S10), własne wydanie modu; lista wzorców — decyzja Łukasza (sekcja 9 planu) |
 | E3 | Pierwszeństwo i stanowisko pomiaru | OCZEKUJE | — | wymaga brzmienia reguły pierwszeństwa i limitu sesji pomiarowych (sekcja 9 planu); pomiar bazowy na czterech modelach; `/effort high` |
 | E4 | Reguła zakresu w Claude Code | OCZEKUJE | — | zdanie hooka, `done-check`, `debugging`, profile, aneks D-25, odwołania do D-80 (S14); pomiar 3 na 3 na czterech modelach; `/effort high` |
 | E5 | Hooki: ostrzeżenie i fałszywe alarmy | OCZEKUJE | — | piąty nawyk `bash-guard` (ostrzega, nie blokuje — D-41); poprawka `doc-sync-reminder` (S4) |
@@ -18,6 +18,11 @@ Plan: [PLAN.html](PLAN.html) · Utworzony: 2026-12-18 · Status planu: **ZAAKCEP
 | E10 | Modele: lista, effort, nakładka | OCZEKUJE | — | S1, S2, S3, S9; pole punktu startowego `effort`; zgoda na odczyt stron dostawcy (sekcja 9 planu); `/effort high` |
 | E11 | Kolizje z otoczeniem | OCZEKUJE | — | `env-collisions.js`, sekcja w `/relai-audit`, strona zgodności; lista sygnałów i zgoda na odczyt katalogu użytkownika (sekcja 9 planu) |
 | E12 | Wydanie 3.12.0 i zamknięcie | OCZEKUJE | — | test skoku 3.10.0 → 3.12.0; aneks do LEKKA_INSTALACJA; lista propozycji porządków w `~/.claude` |
+
+## Bramki manualne
+
+- **Lista wzorców plików instrukcji dla modu `relai-input-router` i numer jego wydania (plan, sekcja 9; krok ⚑ na starcie E2)** · źródło: wpis dziennika 2026-12-18 (E1) · **OTWARTA**
+- **Luka mapy `docs/TESTY.md`: czy dopisać `adapters/**` do źródeł sekcji „Strona”** · źródło: wpis dziennika 2026-12-18 (E1) · **OTWARTA**
 
 ## Dziennik wdrożenia
 
@@ -34,3 +39,4 @@ Plan: [PLAN.html](PLAN.html) · Utworzony: 2026-12-18 · Status planu: **ZAAKCEP
   ZAKRES_TESTOW przeniesiony do archiwum ze statusem CZĘŚCIOWO ZREALIZOWANY. `PROMPT_ETAP_1.md`
   wygenerowany, E1 gotowy do startu. Przed E2 i E3 czekają decyzje Łukasza z sekcji 9 planu:
   lista wzorców plików instrukcji dla modu, brzmienie reguły pierwszeństwa, limit sesji pomiarowych.
+- 2026-12-18 — E1 zrealizowany (Opus 5.5): `test-scope.js` z 29 testami, `SPEC_TESTY.md` i mapa `docs/TESTY.md` repo RelAI (21 sekcji, `check` → 0).

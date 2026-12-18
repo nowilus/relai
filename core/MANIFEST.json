@@ -137,6 +137,12 @@
       "description": "Ustawienia humanizacji: wiersz Humanizacja czytany w trzech warstwach (plik sesji, projekt, globalnie) z zamknieta lista brzmien PL i EN; CLI odczyt / zapisz / przelacz on|off oraz zapis profilu stylu z kontrola cytatow 6+ slow, sekretow i danych osobowych. Samowystarczalny, kopiowany do .claude/relai/tools/ projektu."
     },
     {
+      "id": "test-scope",
+      "file": "./process/test-scope.js",
+      "kind": "biblioteka+CLI",
+      "description": "Zakres testow z mapy docs/TESTY.md (sekcja -> zrodla -> testy) i git diff: plan (komendy per rodzaj, sekcje pominiete z powodem, pliki poza mapa, werdykt delegacji, szkic zdania decyzji), record (zapis przebiegu z odciskami sekcji), check (luki mapy), draft (szkic mapy). Testow nie uruchamia; plik stanu .claude/relai/testy/przebiegi.jsonl. Samowystarczalny, kopiowany do .claude/relai/tools/ projektu."
+    },
+    {
       "id": "humanize-continuous",
       "file": "./process/humanize-continuous.js",
       "kind": "biblioteka",
@@ -210,7 +216,8 @@
         "./process/crew.js",
         "./process/humanize-facts.js",
         "./process/humanize-mode.js",
-        "./process/humanize-continuous.js"
+        "./process/humanize-continuous.js",
+        "./process/test-scope.js"
       ]
     },
     {
@@ -227,7 +234,8 @@
         "./process/work-artifacts.js",
         "./process/crew.js",
         "./process/humanize-facts.js",
-        "./process/humanize-mode.js"
+        "./process/humanize-mode.js",
+        "./process/test-scope.js"
       ]
     },
     {
@@ -244,7 +252,8 @@
         "./process/work-artifacts.js",
         "./process/crew.js",
         "./process/humanize-facts.js",
-        "./process/humanize-mode.js"
+        "./process/humanize-mode.js",
+        "./process/test-scope.js"
       ]
     }
   ]

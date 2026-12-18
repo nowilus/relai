@@ -195,6 +195,8 @@ const NARZEDZIA = [
   // jedzie obok pod ta sama nazwa i require('./session-signals.js') dziala w obu miejscach.
   { zrodlo: 'start-digest.js', cel: 'start-digest.js' },
   { zrodlo: 'session-signals.js', cel: 'session-signals.js' },
+  // TESTY_I_SPOJNOSC E1: zakres testow z mapy docs/TESTY.md — samowystarczalny jak crew.js
+  { zrodlo: 'test-scope.js', cel: 'test-scope.js' },
 ];
 
 function provisionTools(destRoot, opcje) {

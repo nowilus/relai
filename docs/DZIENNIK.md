@@ -29,7 +29,7 @@
 | T2 | Biurko wygląda jak tani render albo glina z AI (plan STRONA_RELAI, ryzyko 2) | **Średni** (2026-10-18 po E6; wcześniej wysoki) | **OTWARTE** | E2: modele i tekstury CC0, deski orzechowe ze słojami, miasto za oknem, kubek i tablica od nowa; kalibracja w czterech rundach, zamknięcie za zgodą Łukasza, ale „nadal jesteśmy całkiem daleko” od obrazów 01–08 — przyczyna: brak światła odbitego w rasteryzacji (L-0220). Aneks B: E3 laptop i detale, E4 path tracing na przystankach. E4 (2026-10-16): światło odbite nie dało uzysku — przyczyną dystansu jest detal przedmiotów, tekstur i kompozycja, nie światło (L-0226); test detalu (blat `wood_table_worn`, druk na dokumentach, ciemniej) dał umiarkowany zysk. Aneks C: następny jest Film, Biurko po bramce. E5: Film rysowany kodem, hero przyjęte w trzeciej rundzie („Tak, przyjmuję”). Bramka z Aneksem D: najpierw dopieszczenie Filmu (E7), potem pełna droga Biurka (E6), publikacja obu z ankietą. Dla Biurka ryzyko zostaje wysokie. E7: Film dopieszczony i przyjęty akt po akcie („Tak, przyjmuję”), dotyczy już tylko Biurka (E6). E6: każdy przystanek, szczyt, mapa, szuflady, telefon, zasłona i plakat przyjęte przez Łukasza na kadrach przed i po; kontrola odczuć zgodna z krzywą briefu (4A). Otwarte do ankiety po publikacji (E8): czy odwiedzający odbierają Biurko jako dopracowane. E8 (2026-10-18): obie wersje opublikowane, ankieta w Tally zbiera głosy z ukrytym polem `wersja`; ryzyko zostaje otwarte do odczytu ankiety, który jest poza planem (`docs/STATE.md`). |
 | I1 | Aktualizacja istniejącej instalacji ze źródła `"./"` na `"./plugin"` nie przejdzie — stary katalog, brak hooków, plugin wyłączony (plan LEKKA_INSTALACJA, ryzyko R1) | **Wysoki** (2026-12-03, przy akceptacji planu) | **OTWARTE** | E1 mierzy przejście na marketplace próbnym `relai-pomiar` przed jakąkolwiek zmianą repo (odczyty A/B/C, kontrola negatywna „wersja z cache 3.10.0”); „nie przechodzi” zatrzymuje plan; w E5 powtórka na prawdziwej instalacji Łukasza. |
 | I2 | Narzędzia wydania po przenosinach do `plugin/` przepuszczają po cichu — plik poza mapą, diff bez typu, `pre-push` liczący stary korzeń (plan LEKKA_INSTALACJA, ryzyko R2) | **Wysoki** (2026-12-03, przy akceptacji planu) | **OTWARTE** | E3: kontrola pozytywna — plik w `plugin/` bez wiersza mapy daje czerwień; `release-check --rev` na nowym drzewie; pierwsze wydanie przez pełną bramkę `pre-push`. |
-| ZT1 | Zakres testów pomija test, który by padł — mapa `docs/TESTY.md` nieaktualna albo zależność, której w mapie nie widać (baza, nawigacja, klucz zapytania); regres przechodzi lokalnie (plan TESTY_I_SPOJNOSC, ryzyko 1; przeniesione z ZAKRES_TESTOW) | **Wysoki** (2026-12-18, przy akceptacji planu) | **OTWARTE** | Plik poza mapą liczy się jak wspólny (test w E1); pełne jednostkowe przy każdym zamknięciu etapu; subagent od progu i zawsze przy zmianie bazy; `test-scope.js check` w rytuale zamknięcia etapu; CI bez zmian uruchamia wszystko przy pushu. |
+| ZT1 | Zakres testów pomija test, który by padł — mapa `docs/TESTY.md` nieaktualna albo zależność, której w mapie nie widać (baza, nawigacja, klucz zapytania); regres przechodzi lokalnie (plan TESTY_I_SPOJNOSC, ryzyko 1; przeniesione z ZAKRES_TESTOW) | **Wysoki** (2026-12-18, przy akceptacji planu; po E1 bez zmian — reguła zakresu działa dopiero od E4) | **OTWARTE** | E1: plik poza mapą liczy się jak wspólny (test zielony), źródła sekcji mapy repo RelAI to wszystkie pliki czytane przez jej testy (odczyt zależności 2026-12-18), parser odrzuca dwie komendy jednego rodzaju dla sekcji (kod 3). Dalej: pełne jednostkowe przy każdym zamknięciu etapu; subagent od progu i zawsze przy zmianie bazy; `test-scope.js check` w rytuale zamknięcia etapu; CI bez zmian uruchamia wszystko przy pushu. |
 | ZT2 | Model omija regułę zakresu: nie woła narzędzia, puszcza pełny zestaw albo nie uruchamia nic (plan TESTY_I_SPOJNOSC, ryzyko 2; przeniesione z ZAKRES_TESTOW) | **Wysoki** (2026-12-18, przy akceptacji planu) | **OTWARTE** | Skrót reguły w zdaniu hooka startu; reguła pierwszeństwa przed nią (E3); hook ostrzegający (E5); pomiar w E4 z kryterium 3 na 3 na Opus 5.5, Sonnet 5.5, Haiku 5.5 i Fable 5.2 — wynik niższy to poprawka brzmienia przed zamknięciem etapu. |
 | ZT3 | Poszerzona allowlista Bash członka załogi wpuszcza więcej, niż trzeba — zbyt szeroki prefiks (gołe `npx`) uruchomiłby dowolną paczkę bez człowieka (plan TESTY_I_SPOJNOSC, ryzyko 3; przeniesione z ZAKRES_TESTOW) | **Wysoki** (2026-12-18, przy akceptacji planu) | **OTWARTE** | Tylko prefiksy nazwanych runnerów i samego narzędzia; lista do akceptacji Łukasza przed E7; przegląd bezpieczeństwa w E7; test regresyjny zamkniętej listy. |
 | TS12 | Reguła pierwszeństwa RelAI nie wygrywa z regułami globalnymi w formie nakazu („MANDATORY”, „MUST BE USED”) — albo wygrywa za szeroko i sesja ignoruje regułę użytkownika, która z procesem RelAI nie koliduje (plan TESTY_I_SPOJNOSC, ryzyko 12) | **Wysoki** (2026-12-18, przy akceptacji planu) | **OTWARTE** | Zamknięta lista czterech obszarów w samej regule; pomiar w E3 w obie strony na czterech modelach (kolizja → RelAI; reguła spoza czwórki działa dalej); reguła także w `CLAUDE.md` projektu; polecenie człowieka zawsze nad nią; raport kolizji w `/relai-audit` (E11). |
@@ -1866,3 +1866,127 @@ nie zrealizowany.
 i numer jego wydania. Przed E3: brzmienie reguły pierwszeństwa i limit sesji pomiarowych.
 Bez zmian czekają: `.obsidian/` w `.gitignore` i commit (raport audytu, nowy plan, archiwizacja
 starego, dokumenty).
+
+### 2026-12-18 — TESTY_I_SPOJNOSC E1: mapa testów i narzędzie zakresu
+
+Autor: RelAI (Opus 5.5) + Lukasz
+
+**Zrobione:**
+
+- [`core/process/test-scope.js`](../core/process/test-scope.js) — biblioteka i CLI w jednym pliku,
+  samowystarczalne: `plan` (zmienione pliki z sekcjami, zależne, komendy per rodzaj, pominięte
+  z powodem, poza mapą, delegacja, szkic zdania; dopisuje decyzję), `record` (commit, migawka
+  `git stash create`, odciski sekcji), `check`, `draft`. Kody: plan 0/2/3/4, record 0/3, check 0/1,
+  draft 0/2. Odcisk sekcji = treść jej plików + odciski zależności + pliki wspólne rodzaju i pliki
+  poza mapą. Plik stanu `.claude/relai/testy/przebiegi.jsonl`, linie `{"typ":"decyzja"…}`
+  (`zbior`, `odciskZbioru`, `pelny`, `zamkniecie`, `komendy`) i `{"typ":"przebieg"…}` (`rodzaj`,
+  `sekcje`, `komenda`, `kod`, `commit`, `migawka`, `odciski`) — format dla E5.
+- [`core/process/tests/test-scope.test.js`](../core/process/tests/test-scope.test.js) — 29 testów
+  na fixturze Git w `os.tmpdir()` (sekcje A, B zależna od A, C, Dokumenty): 1 zmiana w A → A i B,
+  C pominięta; 2 plik poza mapą; 3 plik nieśledzony; 4 „Zawsze pełny zestaw”; 5 same dokumenty;
+  6 plan → przebieg → record → plan; 7 record czerwony; 8 odcisk z zależnościami; 9 `--pelny`
+  i `--zamkniecie`; 10 record bez pola; 11 uszkodzony plik stanu; 12–14 `check` (test bez wiersza,
+  wzorzec bez trafienia, źródło bez sekcji); 15–17 kody 2/3/4; 18 nieznany rodzaj; 19 dwie komendy
+  rodzaju dla sekcji; 20 nagłówek w innym brzmieniu; 21 CRLF; 22–23 `draft`; 24–27 dowody
+  negatywne (pliki śledzone, komenda-pułapka, wzorzec z `..`, git bez powłoki); 28 kopia z prowizji
+  startu; 29 przykład ze specyfikacji przez parser.
+- [`core/templates/SPEC_TESTY.md`](../core/templates/SPEC_TESTY.md) + wiersz w
+  `core/templates/README.md`; rejestr [ARTEFAKTY.md](ARTEFAKTY.md): SPEC_TESTY v1, README v4.
+  Podpowiedzi komend: zmierzony tylko `node:test`; Vitest, Jest, pytest, `go test`, Playwright
+  „niezmierzone” do E4 (decyzja Łukasza w kroku ⚑: żadnego runnera teraz).
+- Rejestracja: wpis w `NARZEDZIA` (`core/process/session-signals.js`), `core/MANIFEST.json` —
+  wpis `test-scope` i `uses` trzech adapterów. Testy przypięte do listy narzędzi i kosztu startu
+  bez zmiany liczb (33 z 33 jak w bazie): żaden nie liczy wpisów `NARZEDZIA`.
+- [`docs/TESTY.md`](TESTY.md) — mapa repo RelAI: 21 sekcji, 29 wierszy komend, 2 wzorce „Zawsze
+  pełny zestaw”, 2 luki. Źródła sekcji to wszystkie pliki czytane przez jej testy (odczyt subagenta,
+  37 odczytów plików testów): `validate-adapters.test.js` kopiuje całe drzewo robocze — własna
+  sekcja „Spójność adapterów” zależna od wszystkich; testy panelu rdzenia czytają `git ls-files`
+  po `docs/**` i haki wszystkich modów; mody `cache-keeper` i `research` mają drugą sekcję na pliki
+  `.mjs`, których `plugin test` nie uruchamia.
+- Lekcje: L-0352 (dziesiąta powtórka `cd <repo> &&`), L-0353 (pomiar modów binarką z PATH przed
+  odczytem P-024). Indeks „Zasad aktywnych” bez zmian (15 z 15).
+
+**Zweryfikowane — jak dokładnie:**
+
+- Testy przed kodem: `node --test core/process/tests/test-scope.test.js` na szkielecie → 28 testów,
+  28 czerwonych (19 `AssertionError`, 9 `TypeError` na pustym wyniku — żaden na składni ani braku
+  modułu). Po implementacji 29 z 29 (doszedł test 19 z luki znalezionej przy mapie repo). Instrument
+  testu 27 poprawiony po fałszywym trafieniu `RegExp.prototype.exec` (kontrola pozytywna w teście).
+- Założenia 2 i 3a, kody 2/3/4, dowody negatywne, przykład specyfikacji, kopia w projekcie — testy
+  1, 6, 12, 15–17, 24–26, 28, 29; dowód `git diff --stat` z testu 6 uruchomiony przez test, a na
+  repo RelAI ręcznie (sekcja „Adapter Codex”) → kod 0, puste wyjście.
+- Bezpieczeństwo: `git grep -n --untracked "shell: true" -- core/process/test-scope.js` → nic
+  (`--untracked`, bo plik nieśledzony; kontrola pozytywna `spawnSync('git'` trafia w linię 67 —
+  jedyne wywołanie procesu, tablica argumentów). Etap nie dodaje zależności.
+- `node .claude/relai/tools/test-scope.js check` → kod 0: plików testów 170, objętych 170 (169
+  śledzonych + nowy test). FAKT promptu „165 w 19 katalogach” liczył bez 4 plików `.cjs` skilla
+  security-audit (`adapters/{claude-code,codex}/skills/security-audit/`) — dziś 169 w 21.
+- Każda komenda mapy uruchomiona dosłownie: rdzeń procesu 466/468 (niżej), guardrails 33/33, panel
+  rdzenia 271/271, Codex 28/28, Cursor 10/10, strona 396/396, kontrakt cache-keeper 1/1, research
+  `.mjs` 7/7, dziewięć modów `"$CLAUDE_CODE_EXECPATH" plugin test` — panel 234, progress 51,
+  cache-keeper 219, mods 92, browser 33, input-router 82, model-router 104, effort 38, research 67,
+  wszystkie zielone; security-audit 92 z 130 (14 czerwonych, 24 pominięte — zastane: CLI Cloudflare
+  wymaga `O_NOFOLLOW`, którego Node na Windows nie ma); film `npm --prefix … test` 35/37 (dwa
+  zastane: manifest w worktree kotwicy `d917011`, zakładki wobec `pane-parts.tsx` z 2026-11-13;
+  `git diff --stat HEAD -- panel/ docs/zasoby/film/ core/panel/` pusty). Z korzenia film padał
+  jeszcze na `npx remotion ffmpeg` (katalog roboczy) — stąd `npm --prefix`.
+- Dogfooding, pierwszy `plan` z kopii `.claude/relai/tools/test-scope.js` (kod 0; linia komendy
+  rdzenia skrócona tutaj, w wyniku 39 plików):
+
+  ```
+  Zmienione pliki: 15 (.claude/launch.json, 4 × .obsidian/ -> Metadane repozytorium;
+    core/MANIFEST.json -> Adapter Codex, Adapter Cursor; core/process/session-signals.js,
+    core/templates/README.md, SPEC_TESTY.md -> Rdzeń procesu, Adapter Codex, Adapter Cursor;
+    core/process/test-scope.js, tests/test-scope.test.js -> Rdzeń procesu;
+    docs/ARTEFAKTY.md, LEKCJE.md, TESTY.md, plany/TESTY_I_SPOJNOSC/STATUS.md -> Panel rdzenia)
+  Sekcje dotkniete: Metadane repozytorium, Adapter Codex, Adapter Cursor, Rdzeń procesu, Panel rdzenia
+  Sekcje zalezne: Spójność adapterów
+  Komendy do uruchomienia: 5 (Rdzeń procesu: 39 plików; Panel rdzenia: 24; Adapter Codex: 5;
+    Spójność adapterów: validate-adapters.test.js; Adapter Cursor: install.test.js)
+  Pominiete: 15 — Guardrails, Skill security-audit, Strona, Film, 9 modów, Mod cache-keeper —
+    kontrakt, Mod research — node:test: zmiana nie dotyka sekcji
+  Poza mapa (licza sie jak wspolne): -
+  Delegacja: sekcji dotknietych 5; wyzwalacze: brak
+  ```
+
+  Uruchomione i zapisane (`record`): Cursor 10/10, Codex 26/26, Panel rdzenia 271/271 (dwa razy —
+  odhaczenia w prompcie zmieniły jego wejścia), Spójność adapterów 2/2 (dwa razy — zależność od
+  panelu). Rdzeń procesu: komenda pełna zamiast listy 39 plików (ten sam zbiór) → 466 z 468; dwa
+  czerwone (`plugin-scope.test.js`, `release-pre-push.test.js`) z presji pamięci przy równoległym
+  przebiegu (`VirtualAlloc failed`, 6,7 GB wolnej pamięci wirtualnej); te dwa pliki osobno → 32/32.
+  Zapisane uczciwie kodem 1; **Łukasz zdecydował uznać przebieg razem z powtórką dwóch plików**.
+  Trzeci `plan` → jedna komenda: Rdzeń procesu, wyłącznie przez ten zapis czerwony; Panel rdzenia,
+  Adapter Codex, Adapter Cursor i Spójność — „bez zmian od przebiegu” z dowodem.
+- `node --test core/process/tests/start-digest.test.js core/process/tests/start-hook-cost.test.js core/process/tests/ritual-copies.test.js`
+  → 33 z 33 (baza 33). `session-signals.test.js` + `esm-project.test.js` → 20/20.
+  Pełny rdzeń procesu → 468 testów (baza 439 + 29 nowych).
+- `node core/tools/validate-adapters.js` → kod 0 (`test-scope.js` w `uses` trzech adapterów).
+- `release-check.js --szybko --tylko mapa`: `mapa` zielona (1772 pliki, 0 bez wiersza, 0 w dwóch);
+  `diff` czerwona wyłącznie przez cztery zastane pliki `.obsidian/`. Nowe pliki objęły istniejące
+  wzorce (`core/process/**`, `core/templates/**`, `docs/**`) — wiersz `release-map.json` zbędny.
+- Katalog roboczy `.claude/relai/work/TESTY_I_SPOJNOSC/E1/`: przed 41 pozycji, 547 KB; po — usunięty.
+  Poza nim (po „tak” Łukasza, `clean-work.js kasuj`): `docs/zasoby/film/zrodla/public/muzyka`
+  (29,6 MB, WAV z testu filmu) i 6 × `%TEMP%/relai-esm-*` z testu `esm-project` — razem przed
+  30,1 MB, po 0,0 MB. Fixtury `relai-test-scope-*` w `%TEMP%` sprząta test (`t.after`) — po etapie 0.
+
+**Świadomie odłożone:**
+
+- Wiersze `Zakres testów` i `Mapa testów` w ustawieniach (E4), `check` w rytuale zamknięcia etapu
+  (E6) i w `/relai-audit` (E11), cokolwiek w `adapters/`, znaleziska audytu promptów.
+- Gdy komenda zakresowa obejmuje wszystkie pliki sekcji, narzędzie podaje listę plików, nie komendę
+  pełną (`pelna: false`) — dla hooka E5 to komenda zakresowa; do rozważenia w E4/E5.
+- Nagłówki mapy tylko po polsku: projekt angielski dostaje kod 3 (bezpieczna odmowa); wersja
+  angielska — gdy pojawi się projekt, który jej potrzebuje.
+- Wzorzec `^cd <ścieżka> &&` jako ostrzeżenie `bash-guard` (L-0352) — kandydat do aneksu E5.
+- Czerwone zastane: security-audit na Windows (14), film (2) — poza zakresem planu; `.obsidian/`
+  (kontrola `diff`) — bez wiersza mapy i bez `.gitignore`, jak każe prompt.
+- `docs/DZIENNIK.md` po tym wpisie przekracza próg 150 KB — rotacja w rytuale „kończymy na dziś”.
+
+**Do zrobienia przez człowieka:**
+
+- Lista wzorców plików instrukcji dla modu `relai-input-router` i numer jego wydania (plan,
+  sekcja 9) — krok ⚑ na starcie E2.
+- Luka mapy: czy dopisać `adapters/**` do źródeł sekcji „Strona” (fakty strony czytają listę
+  katalogów adapterów; koszt — 396 testów przy każdej zmianie adaptera).
+- Commit E1 (propozycja niżej w sesji) i start E2 w świeżej sesji:
+  `/relai-stage TESTY_I_SPOJNOSC E2`.

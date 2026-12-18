@@ -45,6 +45,13 @@ Jedna specyfikacja opisuje dokument, który powstaje **przy pierwszym zdarzeniu,
 |---|---|---|
 | [SPEC_PULAPKI.md](SPEC_PULAPKI.md) | `docs/PULAPKI.md` | warunkowy — powstaje przy pierwszej pułapce razem z jedną linią odsyłacza w `CLAUDE.md`; append, najnowsze u góry; poza budżetem startu sesji |
 
+Jedna specyfikacja opisuje mapę testów — dokument warunkowy **w każdym profilu**, czytany
+maszynowo przez narzędzie `test-scope.js`, nie przez rytuał startu:
+
+| Specyfikacja | Generuje | Polityka |
+|---|---|---|
+| [SPEC_TESTY.md](SPEC_TESTY.md) | `docs/TESTY.md` | warunkowy — pierwszy plik testu albo migracja; trzy tabele o dosłownych nagłówkach; aktualizacja w tej samej zmianie co test, sekcja albo zależność (D-44); luki wypisuje `test-scope.js check` |
+
 Jedna specyfikacja opisuje procedurę, a nie dokument — jej wynik ląduje we wpisie dziennika:
 
 | Specyfikacja | Generuje | Polityka |

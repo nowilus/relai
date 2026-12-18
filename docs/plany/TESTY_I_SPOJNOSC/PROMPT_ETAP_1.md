@@ -214,49 +214,49 @@ Każdy punkt Weryfikacji, który przeszedł, odhaczasz w `PROMPT_ETAP_1.md` (`- 
 zaraz po jego sprawdzeniu, nie na końcu etapu; punkt, który nie przeszedł, zostaje pusty.
 Odhaczenie robisz narzędziem Edit (L-0198).
 
-- [ ] Testy przed kodem: pierwszy przebieg `node --test core/process/tests/test-scope.test.js`
+- [x] Testy przed kodem: pierwszy przebieg `node --test core/process/tests/test-scope.test.js`
       czerwony z asercji — liczba testów i liczba czerwonych we wpisie dziennika.
-- [ ] Ten sam przebieg po implementacji: wszystkie zielone, liczba testów we wpisie; każdy
+- [x] Ten sam przebieg po implementacji: wszystkie zielone, liczba testów we wpisie; każdy
       przypadek z punktu 1 zakresu ma swój test (lista nazw testów we wpisie).
-- [ ] **Założenie 2** (plan, sekcja 6): na fixturze zmiana w `A` daje komendy dla `A` i `B`,
+- [x] **Założenie 2** (plan, sekcja 6): na fixturze zmiana w `A` daje komendy dla `A` i `B`,
       a `C` stoi na liście pominiętych z powodem; nowy plik testu bez wiersza → `check` kończy
       kodem 1 i podaje jego nazwę.
-- [ ] **Założenie 3, część (a)** (plan, sekcja 6): `plan` → przebieg → `record` → drugi `plan` bez
+- [x] **Założenie 3, część (a)** (plan, sekcja 6): `plan` → przebieg → `record` → drugi `plan` bez
       zmiany kodu: zero komend, powód „bez zmian od przebiegu”, a wskazany w powodzie
       `git diff --stat` uruchomiony ręcznie daje puste wyjście.
-- [ ] Kody wyjścia 2, 3 i 4 pokazane osobnymi przebiegami na fixturze; komunikat przy kodzie 4
+- [x] Kody wyjścia 2, 3 i 4 pokazane osobnymi przebiegami na fixturze; komunikat przy kodzie 4
       nie zawiera sformułowania o braku zmian.
-- [ ] Dowody negatywne: po czterech podkomendach `git status --short` fixtury nie pokazuje zmian
+- [x] Dowody negatywne: po czterech podkomendach `git status --short` fixtury nie pokazuje zmian
       w plikach śledzonych; plik znacznikowy komendy-pułapki nie istnieje; zapis stanu leży
       wyłącznie w `.claude/relai/testy/`.
-- [ ] Podstawy bezpieczeństwa na zmianie etapu: `git grep -n "shell: true" -- core/process/test-scope.js`
+- [x] Podstawy bezpieczeństwa na zmianie etapu: `git grep -n "shell: true" -- core/process/test-scope.js`
       nie zwraca nic; `git` wołany tablicą argumentów (wskazane linie we wpisie); test ze
       wzorcem zawierającym `..` przechodzi. Etap nie dodaje zależności, więc skan zależności
       nie ma tu zastosowania.
-- [ ] Kopia w projekcie: po starcie sesji albo wywołaniu `provisionTools` plik
+- [x] Kopia w projekcie: po starcie sesji albo wywołaniu `provisionTools` plik
       `.claude/relai/tools/test-scope.js` istnieje i uruchomiony z katalogu fixtury (bez dostępu
       do `core/`) kończy `plan` kodem 0.
-- [ ] Przykład ze `SPEC_TESTY.md` przechodzi przez parser: test czyta blok przykładu ze
+- [x] Przykład ze `SPEC_TESTY.md` przechodzi przez parser: test czyta blok przykładu ze
       specyfikacji i `check` go przyjmuje.
-- [ ] `docs/TESTY.md` repo RelAI: `node .claude/relai/tools/test-scope.js check` → kod 0; liczba
+- [x] `docs/TESTY.md` repo RelAI: `node .claude/relai/tools/test-scope.js check` → kod 0; liczba
       plików testów objętych mapą równa liczbie z `git ls-files` w dniu etapu (przy generowaniu
       promptu: 165); każda komenda ma przebieg albo dopisek „niezmierzone” z powodem.
-- [ ] Dogfooding: wynik `plan` na drzewie tego etapu wklejony do wpisu; sekcje modów, strony
+- [x] Dogfooding: wynik `plan` na drzewie tego etapu wklejony do wpisu; sekcje modów, strony
       i filmu stoją na liście pominiętych z powodem; po `record` drugi `plan` nie proponuje
       komend.
-- [ ] `node --test core/process/tests/start-digest.test.js core/process/tests/start-hook-cost.test.js core/process/tests/ritual-copies.test.js`
+- [x] `node --test core/process/tests/start-digest.test.js core/process/tests/start-hook-cost.test.js core/process/tests/ritual-copies.test.js`
       → zero czerwonych (baza: 33 z 33); liczba zmieniona względem bazy wyjaśniona we wpisie.
-- [ ] Pełny zestaw rdzenia procesu, **raz**, przed propozycją commita:
+- [x] Pełny zestaw rdzenia procesu, **raz**, przed propozycją commita:
       `node --test "core/process/tests/*.test.*"` → zero czerwonych; liczby obok bazy z sekcji
       „Stan wyjściowy”.
-- [ ] `node core/tools/validate-adapters.js` → kod 0.
-- [ ] `node core/tools/release-check.js --szybko --tylko mapa`: kontrola `mapa` — 0 plików bez
+- [x] `node core/tools/validate-adapters.js` → kod 0.
+- [x] `node core/tools/release-check.js --szybko --tylko mapa`: kontrola `mapa` — 0 plików bez
       wiersza i 0 w dwóch lub więcej; kontrola `diff` — żadnego „nieznanego typu zmiany” poza
       czterema zastanymi plikami `.obsidian/`. Kod 1 z samego `.obsidian/` nie jest porażką tego
       punktu; nowy „nieznany typ” jest.
-- [ ] Wpis w `docs/DZIENNIK.md` dopisany na końcu sekcji „Wpisy”, z autorem w nagłówku;
+- [x] Wpis w `docs/DZIENNIK.md` dopisany na końcu sekcji „Wpisy”, z autorem w nagłówku;
       `docs/STATE.md` nadpisany.
-- [ ] Katalog roboczy `.claude/relai/work/TESTY_I_SPOJNOSC/E1/` przejrzany raportem
+- [x] Katalog roboczy `.claude/relai/work/TESTY_I_SPOJNOSC/E1/` przejrzany raportem
       (`node .claude/relai/tools/clean-work.js raport`) i skasowany po „tak”; liczby przed i po
       w sekcji „Zweryfikowane” wpisu. Artefakty poza tym katalogiem (fixtury w `os.tmpdir()`,
       ewentualne instalacje runnerów) wypisane z nazwy razem z tym, co się z nimi stało.

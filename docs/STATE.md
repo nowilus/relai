@@ -1,6 +1,6 @@
 # STATE — RelAI
 
-Stan na: 2026-12-03 (RelAI 3.10.0 wydany — plan POPRAWKI_MODOW zamknięty)
+Stan na: 2026-12-18 (RelAI 3.10.0; plan TESTY_I_SPOJNOSC — E1 zrealizowany)
 
 ## Gdzie jesteśmy
 
@@ -121,16 +121,25 @@ PANEL_CODEX (Codex) wstrzymany 2026-10-27 decyzją Łukasza. Opinii spoza projek
   wywołanie.
 - W folderze bez struktury RelAI hooki milczą; skill proponuje strukturę, a propozycję da się
   wyciszyć raz na maszynę.
+- Zakres testów (TESTY_I_SPOJNOSC E1, jeszcze bez reguły w sesji — ta od E4): narzędzie
+  `test-scope.js` liczy z mapy [docs/TESTY.md](TESTY.md) (specyfikacja `SPEC_TESTY.md`), które
+  testy uruchomić po zmianie; mapa repo RelAI ma 21 sekcji i obejmuje 170 plików testów.
 
 ## Nad czym pracujemy teraz
 
 - **Aktywny plan: [TESTY_I_SPOJNOSC](plany/TESTY_I_SPOJNOSC/STATUS.md)** — ZAAKCEPTOWANY
-  2026-12-18, 12 etapów, 15–21 sesji (SZACUNEK), Opus 5.5, E1 gotowy do startu. Część pierwsza:
-  zasady testowania zakresowego dla każdego projektu z testami — mapa `docs/TESTY.md`, narzędzie
-  `test-scope.js`, zdanie decyzji przed uruchomieniem, hook ostrzegający. Część druga, z
-  [audytu promptów](AUDYT_PROMPTOW_2026-12-18.md): reguła pierwszeństwa RelAI, dane modeli na
-  liście, jedna treść załogi, raport kolizji. Wydania 3.11.0 (E9) i 3.12.0 (E12); Claude Code
-  i Codex, Cursor odłożony. Zastąpił ZAKRES_TESTOW (archiwum, zero etapów).
+  2026-12-18, 12 etapów, Opus 5.5; **E1 zrealizowany 2026-12-18, E2 gotowy do startu** (mod
+  `relai-input-router`: pliki instrukcji w całości; zaczyna się od kroku ⚑ — lista wzorców i numer
+  wydania modu). Część pierwsza: zasady testowania zakresowego (mapa, narzędzie, zdanie decyzji,
+  hook); część druga z [audytu promptów](AUDYT_PROMPTOW_2026-12-18.md): pierwszeństwo RelAI, dane
+  modeli na liście, jedna treść załogi, raport kolizji. Wydania 3.11.0 (E9) i 3.12.0 (E12).
+- **Dla E4 i E5 z E1:** `test-scope.js plan --json` zwraca `zmienione` (`plik`, `sekcje`,
+  `zawsze`, `pozaMapa`), `dotkniete`, `zalezne`, `komendy` (`rodzaj`, `komenda`, `sekcje`, `pelna`,
+  `niezmierzone`), `pominiete` (`sekcja`, `rodzaj`, `powod`, `dowod`, `dowodArgs`), `pozaMapa`,
+  `delegacja` (`sekcjeDotkniete`, `wyzwalacze`, `wymagana`), `zdanie`. Plik stanu
+  `.claude/relai/testy/przebiegi.jsonl`: linie `decyzja` (`zbior`, `odciskZbioru`, `pelny`,
+  `zamkniecie`, `komendy`) i `przebieg` (`rodzaj`, `sekcje`, `komenda`, `kod`, `commit`, `migawka`,
+  `odciski`). „Niezmierzone” w `SPEC_TESTY.md`: Vitest, Jest, pytest, `go test`, Playwright.
 - **Czeka: [LEKKA_INSTALACJA](plany/LEKKA_INSTALACJA/STATUS.md)** — ZAAKCEPTOWANY
   2026-12-03, 5 etapów, Opus 5.5; E1 rusza po całym planie TESTY_I_SPOJNOSC i aneksie z nowym
   drzewem bazowym (decyzja Łukasza 2026-12-18): dystrybucja G1 wariantem B — plugin `relai` instaluje się
@@ -138,16 +147,8 @@ PANEL_CODEX (Codex) wstrzymany 2026-10-27 decyzją Łukasza. Opinii spoza projek
   wersji w cache (grupa w `/relai-clean` i przycisk w kokpicie `relai-mods`); E1 to pomiar
   przejścia aktualizacji, który może plan zatrzymać.
 - Ostatni zamknięty: [POPRAWKI_MODOW](archiwum/plany/POPRAWKI_MODOW/STATUS.md) (2026-12-03, wydany
-  w 3.10.0) — `relai-browser` 0.1.1 przejmuje raport opisu (`agent.report`, silnik 2.1.332),
-  `relai-input-router` 0.1.1 bierze „gotowe” jak „tak”, `relai-effort` 0.2.1 z `from` bazowym
-  i stopką tylko przy realnym nadpisaniu (Aneks B), `relai-panel` 0.24.0 z dwiema przyczynami
-  braku ceny i formularzami 10 poleceń modów (Aneks D, E6), linia instalacji w README modów,
-  `release-check.js --skrot` dla Kroku 1 `/relai-release`; pomiary
-  [POMIAR_E5](archiwum/plany/POPRAWKI_MODOW/POMIAR_E5.md) 7/7 i
-  [POMIAR_E6](archiwum/plany/POPRAWKI_MODOW/POMIAR_E6.md) 4/4.
-- Poprzednio zamknięty: [MODY_OSZCZEDZANIA](archiwum/plany/MODY_OSZCZEDZANIA/STATUS.md)
-  (2026-11-17, wydany w 3.9.0) — pięć modów oszczędzania tokenów, rdzeń
-  `savings-gates`/`savings-ledger` i zakładka „Oszczędności” w `relai-panel`.
+  w 3.10.0: poprawki sześciu modów, `release-check.js --skrot`); poprzednio
+  [MODY_OSZCZEDZANIA](archiwum/plany/MODY_OSZCZEDZANIA/STATUS.md) (2026-11-17, 3.9.0).
 - **PANEL_CODEX — nieaktywny, WSTRZYMANY 2026-10-27** decyzją Łukasza (plan
   [PANEL_CODEX](plany/PANEL_CODEX/STATUS.md), ZAAKCEPTOWANY 2026-10-10, 8 etapów, Codex
   `gpt-6.1-sol`). Stan zatrzymania E1: sonda 0.0.7 potwierdziła widok i wiadomość do czatu;

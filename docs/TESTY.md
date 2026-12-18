@@ -1,0 +1,84 @@
+# TESTY — RelAI
+
+Stan na: 2026-12-18
+
+Repozytorium ma cztery stosy testów: `node:test` dla rdzenia, adapterów, strony, filmu i skilla
+security-audit (komendy z korzenia repozytorium, Node 24), `claude plugin test` dla dziewięciu
+modów (binarką aplikacji `"$CLAUDE_CODE_EXECPATH"` — `claude` z PATH bywa starszy i nie ładuje
+części plików, P-024) oraz testy filmu wymagające `node_modules` w `docs/zasoby/film/zrodla/` i katalogu roboczego
+filmu (`npm --prefix`; z korzenia pada test ścieżki `npx remotion ffmpeg`). Mody z testami
+`node:test` obok `.ts` (`cache-keeper`, `research`) mają drugą sekcję, bo `plugin test`
+uruchamia tylko pliki `.ts`/`.tsx`.
+Źródła sekcji to **wszystkie pliki, które jej testy czytają** (także spoza własnego katalogu —
+odczyt zależności testów z 2026-12-18); dlatego jeden plik bywa w kilku sekcjach. Test, który
+kopiuje całe drzewo robocze, ma własną sekcję zależną od wszystkich pozostałych. Specyfikacja:
+`core/templates/SPEC_TESTY.md`; narzędzie: `node .claude/relai/tools/test-scope.js plan`.
+
+## Komendy
+
+| Rodzaj | Komenda pełna | Komenda zakresowa | Dotyczy |
+|---|---|---|---|
+| jednostkowe | `node --test "core/process/tests/*.test.*"` | `node --test {pliki}` | Rdzeń procesu |
+| jednostkowe | `node --test "core/guardrails/tests/*.test.js"` | `node --test {pliki}` | Guardrails |
+| jednostkowe | `node --test "core/panel/tests/*.test.*"` | `node --test {pliki}` | Panel rdzenia |
+| jednostkowe | `node --test "adapters/codex/tests/*.test.js"` | `node --test {pliki}` | Adapter Codex |
+| jednostkowe | `node --test adapters/codex/tests/validate-adapters.test.js` | `node --test {pliki}` | Spójność adapterów |
+| jednostkowe | `node --test "adapters/cursor/tests/*.test.js"` | `node --test {pliki}` | Adapter Cursor |
+| jednostkowe | `node --test "adapters/*/skills/security-audit/*.test.cjs"` — zmierzone 2026-12-18: 14 czerwonych na Windows, zastane (CLI upstreamu wymaga `O_NOFOLLOW`; RelAI używa `RELAI-validate.cjs`) | `node --test {pliki}` | Skill security-audit |
+| jednostkowe | `node --test "site/**/*.test.mjs"` | `node --test {pliki}` | Strona |
+| jednostkowe | `node --test cache-keeper/hooks/config-contract.test.mjs` | `node --test {pliki}` | Mod cache-keeper — kontrakt |
+| jednostkowe | `"$CLAUDE_CODE_EXECPATH" plugin test panel` | — | Mod panel |
+| jednostkowe | `"$CLAUDE_CODE_EXECPATH" plugin test progress` | — | Mod progress |
+| jednostkowe | `"$CLAUDE_CODE_EXECPATH" plugin test cache-keeper` | — | Mod cache-keeper |
+| jednostkowe | `"$CLAUDE_CODE_EXECPATH" plugin test mods` | — | Mod mods |
+| jednostkowe | `"$CLAUDE_CODE_EXECPATH" plugin test browser` | — | Mod browser |
+| jednostkowe | `"$CLAUDE_CODE_EXECPATH" plugin test input-router` | — | Mod input-router |
+| jednostkowe | `"$CLAUDE_CODE_EXECPATH" plugin test model-router` | — | Mod model-router |
+| jednostkowe | `"$CLAUDE_CODE_EXECPATH" plugin test effort` | — | Mod effort |
+| jednostkowe | `"$CLAUDE_CODE_EXECPATH" plugin test research` | — | Mod research |
+| jednostkowe | `node --test "research/hooks/*.test.mjs"` | `node --test {pliki}` | Mod research — node:test |
+| jednostkowe | `npm --prefix docs/zasoby/film/zrodla test` — zmierzone 2026-12-18: 35 z 37, dwa czerwone zastane (manifest liczony w worktree kotwicy `d917011`; zakładki sceny 3 wobec `pane-parts.tsx` zmienionego po kotwicy); wymaga `node_modules` filmu | — | Film |
+
+## Mapa sekcji
+
+| Sekcja | Źródła | Testy jednostkowe | Testy e2e | Skrypty pomiaru | Zależy od |
+|---|---|---|---|---|---|
+| Rdzeń procesu | `core/process/**`, `core/tools/**`, `core/templates/**`, `core/prompt/**`, `core/humanize/**`, `core/evals/**`, `core/panel/session-title.mjs`, `core/guardrails/secret-scan.js`, `adapters/claude-code/hooks/**`, `adapters/claude-code/MODELE.md`, `adapters/claude-code/skills/**`, `adapters/claude-code/commands/**`, `adapters/claude-code/agents/**`, `adapters/codex/hooks/**`, `adapters/codex/skills/**`, `adapters/cursor/hooks/**`, `adapters/cursor/rules/**`, `CLAUDE.md`, `AGENTS.md`, `.claude-plugin/marketplace.json`, `cache-keeper/hooks/limit.ts` | `core/process/tests/*.test.*` | — | — | — |
+| Guardrails | `core/guardrails/**` | `core/guardrails/tests/*.test.js` | — | — | — |
+| Panel rdzenia | `core/panel/**`, `core/process/crew.js`, `core/guardrails/secret-scan.js`, `core/tools/secret-scan-esm.js`, `core/tools/sync-panel-core.js`, `core/templates/SPEC_KOMENDY.md`, `core/templates/HTML_PLAN/szablon.html`, `adapters/claude-code/commands/**`, `adapters/claude-code/MODELE.md`, `docs/**`, `CLAUDE.md`, `AGENTS.md`, `README.md`, `.claude-plugin/marketplace.json`, `*/README.md`, `panel/hooks/**`, `progress/hooks/**`, `cache-keeper/hooks/**`, `mods/hooks/**`, `browser/hooks/**`, `input-router/hooks/**`, `model-router/hooks/**`, `effort/hooks/**`, `research/hooks/**` | `core/panel/tests/*.test.*` | — | — | — |
+| Adapter Codex | `adapters/codex/**`, `adapters/claude-code/skills/**`, `adapters/claude-code/commands/**`, `adapters/claude-code/agents/**`, `adapters/claude-code/hooks/lockfile-scan.js`, `adapters/cursor/**`, `core/process/bundled-skills.js`, `core/process/session-signals.js`, `core/guardrails/secret-scan.js`, `core/MANIFEST.json`, `core/templates/**`, `hooks/**`, `.codex-plugin/**`, `.agents/**` | `adapters/codex/tests/generate-skills.test.js`, `adapters/codex/tests/install.test.js`, `adapters/codex/tests/lockfile-hook.test.js`, `adapters/codex/tests/secret-scanner.test.js`, `adapters/codex/tests/skill-parity.test.js` | — | — | — |
+| Spójność adapterów | `core/tools/validate-adapters.js`, `core/tools/skill-metadata.js` | `adapters/codex/tests/validate-adapters.test.js` | — | — | Rdzeń procesu, Guardrails, Panel rdzenia, Adapter Codex, Adapter Cursor, Skill security-audit, Strona, Film, Mod panel, Mod progress, Mod cache-keeper, Mod cache-keeper — kontrakt, Mod mods, Mod browser, Mod input-router, Mod model-router, Mod effort, Mod research, Mod research — node:test, Metadane repozytorium |
+| Adapter Cursor | `adapters/cursor/**`, `adapters/claude-code/commands/**`, `adapters/claude-code/agents/**`, `adapters/claude-code/skills/**`, `core/MANIFEST.json`, `core/templates/**`, `core/process/bundled-skills.js`, `core/process/session-signals.js` | `adapters/cursor/tests/*.test.js` | — | — | — |
+| Skill security-audit | `adapters/claude-code/skills/security-audit/**`, `adapters/codex/skills/security-audit/**` | `adapters/*/skills/security-audit/*.test.cjs` | — | — | — |
+| Strona | `site/**`, `core/panel/*.mjs`, `adapters/claude-code/commands/**`, `.claude-plugin/**`, `*/.claude-plugin/plugin.json`, `.github/workflows/strona.yml` | `site/**/*.test.mjs` | — | — | — |
+| Film | `docs/zasoby/film/**`, `core/panel/theme.mjs`, `core/panel/commands.mjs`, `core/panel/decisions.mjs`, `panel/hooks/pane-parts.tsx`, `panel/hooks/pane-commands.tsx`, `panel/hooks/launch.ts`, `panel/hooks/register.tsx`, `cache-keeper/hooks/limit.ts`, `cache-keeper/hooks/handoff.ts`, `adapters/claude-code/skills/relai-core/limit-checkpoint.md`, `adapters/claude-code/commands/relai-backup.md`, `adapters/claude-code/commands/relai-security.md`, `docs/zasoby/branding/ikony/**`, `docs/fixy/AUDYT_MODOW/zrzuty/**` | `docs/zasoby/film/zrodla/testy/*.test.mjs` | — | — | — |
+| Mod panel | `panel/**` | `panel/**/*.test.ts*` | — | — | — |
+| Mod progress | `progress/**` | `progress/**/*.test.ts*` | — | — | — |
+| Mod cache-keeper | `cache-keeper/**` | `cache-keeper/**/*.test.ts*` | — | — | — |
+| Mod cache-keeper — kontrakt | `cache-keeper/.claude-plugin/**`, `cache-keeper/hooks/config*` | `cache-keeper/hooks/config-contract.test.mjs` | — | — | — |
+| Mod mods | `mods/**` | `mods/**/*.test.ts*` | — | — | — |
+| Mod browser | `browser/**` | `browser/**/*.test.ts*` | — | — | — |
+| Mod input-router | `input-router/**` | `input-router/**/*.test.ts*` | — | — | — |
+| Mod model-router | `model-router/**` | `model-router/**/*.test.ts*` | — | — | — |
+| Mod effort | `effort/**` | `effort/**/*.test.ts*` | — | — | — |
+| Mod research | `research/**` | `research/**/*.test.ts*` | — | — | — |
+| Mod research — node:test | `research/**`, `.claude-plugin/marketplace.json` | `research/hooks/*.test.mjs` | — | — | — |
+| Metadane repozytorium | `.claude/**`, `.obsidian/**`, `.gitignore`, `.worktreeinclude`, `.scrollcraft.json`, `LICENSE`, `.github/**` | — | — | — | — |
+
+## Zawsze pełny zestaw
+
+| Wzorzec | Rodzaj | Powód |
+|---|---|---|
+| `.github/workflows/testy.yml` | jednostkowe | konfiguracja przebiegu CI — zmienia, co i jak biegnie przy pushu |
+| `.gitattributes` | jednostkowe | końce linii plików śledzonych — testy treści liczą bajty po normalizacji (zasada 11) |
+
+## Luki
+
+- LUKA 2026-12-18 — `site/narzedzia/fakty.mjs` czyta listę katalogów `adapters/*`: nowy katalog
+  adaptera zmienia fakty strony, a mapa widzi tylko pliki. Do czasu decyzji nowy adapter przechodzi
+  przez sekcję „Spójność adapterów” (zależną od wszystkich); pytanie do człowieka: czy dopisać
+  `adapters/**` do źródeł „Strony”, choć zmiana każdego pliku adaptera uruchomi wtedy jej 396 testów?
+- LUKA 2026-12-18 — testy filmu liczą dane w `git worktree` commitu-kotwicy
+  (`docs/zasoby/film/zrodla/src/dane/kotwica.json`), więc zależą od historii, nie tylko od drzewa
+  roboczego; mapa widzi zmianę kotwicy (plik w `docs/zasoby/film/**`), nie zmianę commitu, na który
+  wskazuje.

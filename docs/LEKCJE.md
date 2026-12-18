@@ -206,14 +206,14 @@ w wyzwalacz, przed pracą doczytujesz pełne brzmienie zasady z sekcji „Pełne
      jako dwie kopie pod innymi nazwami, instalacja wyłączona `--settings` (L-0283); w poleceniu
      Bash nigdy gołe `cd`, w żadnym katalogu, także `cd` do korzenia repo na początku łańcucha —
      ścieżka w argumencie albo podpowłoka, do wydania `bash-guard` bez wyjątku także dla
-     `cd <repo> &&` na początku ani w środku łańcucha, także gdy sesja zaczyna się komendą (L-0298, L-0302, L-0311, L-0314, L-0318, L-0329); instrument tury nie liczy lokalnych komend (`/model`) jako polecenia (L-0299).
+     `cd <repo> &&` na początku ani w środku łańcucha, także gdy sesja zaczyna się komendą (L-0298, L-0302, L-0311, L-0314, L-0318, L-0329, L-0352); instrument tury nie liczy lokalnych komend (`/model`) jako polecenia (L-0299).
    (L-0032, L-0037, L-0054, L-0055, L-0056, L-0064, L-0068, L-0071, L-0073, L-0083, L-0084, L-0086,
    L-0087, L-0088, L-0090, L-0091, L-0095, L-0096, L-0097, L-0101, L-0102, L-0105, L-0106, L-0107,
    L-0110, L-0111, L-0113, L-0124, L-0125, L-0127, L-0130, L-0131, L-0135, L-0141, L-0143, L-0151,
    L-0160, L-0164, L-0169, L-0170, L-0173, L-0181, L-0211, L-0213, L-0215, L-0238, L-0239, L-0240,
    L-0242, L-0243, L-0246, L-0247, L-0248, L-0249, L-0257, L-0258, L-0259, L-0261, L-0262, L-0265,
    L-0267, L-0268, L-0270, L-0283, L-0290, L-0298, L-0299, L-0302, L-0309, L-0311, L-0312, L-0329,
-   L-0345, L-0346)
+   L-0345, L-0346, L-0352)
 6. **Próg jest liczbą, którą ktoś liczy:** kalibrujesz na realnych plikach, zapisujesz w jednostce
    mechanizmu z komendą sprawdzającą, z **jednym** wyzwalaczem. Porównujesz do wielkości, którą
    mechanizm kontroluje (część usuwalna); zatkanie sygnalizuje **różnica możliwego i wykonanego**,
@@ -325,7 +325,7 @@ w wyzwalacz, przed pracą doczytujesz pełne brzmienie zasady z sekcji „Pełne
     (L-0041, L-0042, L-0044, L-0047, L-0092, L-0133, L-0136, L-0138, L-0139, L-0146, L-0153, L-0166,
     L-0168, L-0185, L-0189, L-0190, L-0244, L-0245, L-0253, L-0255, L-0263, L-0264, L-0273, L-0280,
     L-0281, L-0284, L-0285, L-0286, L-0288, L-0289, L-0291, L-0296, L-0300, L-0307, L-0308, L-0330,
-    L-0331, L-0350)
+    L-0331, L-0350, L-0353)
 14. **Najpierw zmiana w repozytorium, potem zdanie, które ją opisuje.** Weryfikację planujesz tam,
     gdzie wykonalna; po pytaniu sprzątasz sam; jednostką inwentarza jest sprawa, nie linia; wstawkę
     kotwiczysz do elementu, który przeżyje operację, i dowodzisz **obecności** nowej treści. Gdy
@@ -707,6 +707,25 @@ w wyzwalacz, przed pracą doczytujesz pełne brzmienie zasady z sekcji „Pełne
   `installed_plugins.json` — plugin z wpisem `scope: user` dostaje w tym samym pytaniu ⚑ także
   `--scope user`. Trwała poprawka: Krok 6.8 komendy `/relai-release` z tym warunkiem (zmiana
   artefaktu, poza zakresem E5 — świadomie odłożona).
+
+### L-0352 — Dziesiąta powtórka L-0298: `cd <repo> &&` w poleceniach karty startu `/relai-stage` · 2026-12-18 · AKTYWNA
+
+- **Trigger:** TESTY_I_SPOJNOSC E1: karta startu — trzy polecenia Bash zaczynały się od
+  `cd /c/Users/Lukasz/Desktop/RelAI &&`, mimo L-0347 („pierwsze polecenie sesji sprawdzasz na brak
+  `cd`”). Wyszło przy czytaniu nagłówków `LEKCJE.md` po zgodzie. Bez szkody (cwd sesji to repo).
+- **Zasada:** jak L-0298 i L-0347. Sama lekcja nie działa od dziesięciu powtórek — trwała poprawka
+  należy do mechanizmu: `bash-guard` (piąty nawyk w E5 tego planu) dostaje także wzorzec
+  `^cd <ścieżka> &&` jako ostrzeżenie. Kandydat do aneksu E5 — świadomie odłożony we wpisie E1.
+
+### L-0353 — Pomiar modów `claude plugin test` binarką z PATH przed odczytem P-024 · 2026-12-18 · AKTYWNA
+
+- **Trigger:** TESTY_I_SPOJNOSC E1, pomiar komend do mapy `docs/TESTY.md`: `claude plugin test`
+  z PATH (2.1.334) dał dla `panel` 7 plików „did not load” (kod 9, bez raportu); binarka aplikacji
+  `"$CLAUDE_CODE_EXECPATH"` (2.1.349) — 234 z 234. P-024 opisuje to od 2026-10-10, ale nie
+  zajrzałem do `PULAPKI.md` przed pierwszym przebiegiem — drugi pomiar dziewięciu modów.
+- **Zasada (zasada 13):** komenda cudzego CLI, która trafia do dokumentu (mapa testów, prompt,
+  instrukcja), najpierw `grep` po nazwie narzędzia w `docs/PULAPKI.md`, potem pierwszy przebieg —
+  i to w brzmieniu, które wejdzie do dokumentu, nie w wygodniejszym skrócie.
 
 ## Lekcje zwinięte
 
