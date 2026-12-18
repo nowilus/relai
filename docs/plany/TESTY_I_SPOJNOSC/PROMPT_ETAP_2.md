@@ -125,9 +125,9 @@ Każdy punkt Weryfikacji, który przeszedł, odhaczasz w `PROMPT_ETAP_2.md` (`- 
 zaraz po jego sprawdzeniu, nie na końcu etapu; punkt, który nie przeszedł, zostaje pusty.
 Odhaczenie robisz narzędziem Edit (L-0198).
 
-- [ ] Krok ⚑: decyzja Łukasza (lista, numer, miejsce) zapisana we wpisie; pierwsza bramka
+- [x] Krok ⚑: decyzja Łukasza (lista, numer, miejsce) zapisana we wpisie; pierwsza bramka
       w `STATUS.md` ma status `ROZSTRZYGNIĘTA 2026-…` z treścią decyzji.
-- [ ] Zakres testów policzony przed pierwszym przebiegiem: `node .claude/relai/tools/test-scope.js plan`
+- [x] Zakres testów policzony przed pierwszym przebiegiem: `node .claude/relai/tools/test-scope.js plan`
       — wynik (komendy i pominięte) we wpisie.
 - [x] Testy przed kodem: pierwszy przebieg `"$CLAUDE_CODE_EXECPATH" plugin test input-router`
       czerwony z asercji — liczba testów i czerwonych we wpisie.
@@ -138,7 +138,7 @@ Odhaczenie robisz narzędziem Edit (L-0198).
 - [x] Dowód negatywny: istniejące asercje `route.test.ts` i `register.test.ts` mają pierwotne
       brzmienie (`git diff` tych plików pokazuje tylko dopisane linie; usunięte linie wypisane
       z powodem, jeśli są).
-- [ ] Pomiar tokenów: tabela trzech odczytów przed i po we wpisie, z jednostką i źródłem liczby;
+- [x] Pomiar tokenów: tabela trzech odczytów przed i po we wpisie, z jednostką i źródłem liczby;
       odczyt na żywo pliku instrukcji ponad próg wraca bez notatek modelu pomocniczego.
 - [x] Gdy krok ⚑ wybrał rdzeń: `node core/tools/sync-panel-core.js` (sprawdzenie) zgodne
       i `node --test "core/panel/tests/*.test.*"` → zero czerwonych; gdy mod — `git diff --stat`
@@ -147,12 +147,12 @@ Odhaczenie robisz narzędziem Edit (L-0198).
 - [x] `node core/tools/validate-adapters.js` → kod 0.
 - [x] `node core/tools/release-check.js --szybko --tylko mapa`: `mapa` — 0 bez wiersza, 0 w dwóch;
       `diff` — żadnego nowego „nieznanego typu” poza zastanymi plikami `.obsidian/`.
-- [ ] Wydanie modu: wersja w `plugin.json` = decyzja z kroku ⚑, tag `relai-input-router-v<numer>`
+- [x] Wydanie modu: wersja w `plugin.json` = decyzja z kroku ⚑, tag `relai-input-router-v<numer>`
       na zdalnym repozytorium, wersja w `installed_plugins.json` po aktualizacji (zasada 10); każdy
       krok zewnętrzny po osobnym „tak”.
-- [ ] Wpis w `docs/DZIENNIK.md` dopisany na końcu sekcji „Wpisy”, z autorem w nagłówku;
+- [x] Wpis w `docs/DZIENNIK.md` dopisany na końcu sekcji „Wpisy”, z autorem w nagłówku;
       `docs/STATE.md` nadpisany.
-- [ ] Katalog roboczy `.claude/relai/work/TESTY_I_SPOJNOSC/E2/` przejrzany raportem
+- [x] Katalog roboczy `.claude/relai/work/TESTY_I_SPOJNOSC/E2/` przejrzany raportem
       (`node .claude/relai/tools/clean-work.js raport`) i skasowany po „tak”; liczby przed i po
       w sekcji „Zweryfikowane” wpisu. Artefakty poza tym katalogiem (`%TEMP%`, katalog domowy)
       wypisane z nazwy razem z tym, co się z nimi stało.

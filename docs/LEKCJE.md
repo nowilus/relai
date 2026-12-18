@@ -102,7 +102,9 @@ w wyzwalacz, przed pracą doczytujesz pełne brzmienie zasady z sekcji „Pełne
      pozytywną zależną od zachowania modelu sprawdzasz pierwszą sesją serii w jej warunkach,
      zanim ruszą kolejne (L-0310). Narzędzie
      z limitem rozmiaru wyjścia mierzysz przed wydaniem na wszystkich projektach z markerem na
-     maszynie (odczyt, bez zapisu), fixturę piszesz z najgorszego (L-0304).
+     maszynie (odczyt, bez zapisu), fixturę piszesz z najgorszego (L-0304). Materiał testu nowej
+     listy najpierw przez listę istniejącą, a czerwień testu przed kodem z asercji, po zaślepce
+     o dzisiejszym zachowaniu, nie z ładowania modułu (L-0355).
    - **Materiał:** test na realnym pliku zmienianym przez proces sam ustawia stan wyjściowy,
      licznik do dziennika z przebiegu po ostatniej zmianie (L-0150); plik śledzony albo własna
      fixtura, nigdy z `.gitignore` (L-0156); przed pytaniem o zasięg sprawdzasz, czy plik nie jest
@@ -131,7 +133,7 @@ w wyzwalacz, przed pracą doczytujesz pełne brzmienie zasady z sekcji „Pełne
    (L-0017, L-0018, L-0040, L-0051, L-0052, L-0063, L-0069, L-0082, L-0115, L-0117, L-0123, L-0134,
    L-0144, L-0150, L-0154, L-0155, L-0156, L-0158, L-0159, L-0165, L-0175, L-0177, L-0182, L-0184,
    L-0186, L-0191, L-0195, L-0213, L-0214, L-0218, L-0222, L-0224, L-0227, L-0274, L-0275, L-0278,
-   L-0301, L-0303, L-0304, L-0310)
+   L-0301, L-0303, L-0304, L-0310, L-0355)
 5. **Instrument pomiarowy sam bywa źródłem fałszu.**
    - **Backslash:** wyrażenia regularne i ścieżki Windows tylko w pliku pisanym Write/Edit albo
      z `/`; skrypt edycji niosący `\n`, backtick lub ścieżkę — Write, heredok bez wyjątku, także
@@ -206,14 +208,14 @@ w wyzwalacz, przed pracą doczytujesz pełne brzmienie zasady z sekcji „Pełne
      jako dwie kopie pod innymi nazwami, instalacja wyłączona `--settings` (L-0283); w poleceniu
      Bash nigdy gołe `cd`, w żadnym katalogu, także `cd` do korzenia repo na początku łańcucha —
      ścieżka w argumencie albo podpowłoka, do wydania `bash-guard` bez wyjątku także dla
-     `cd <repo> &&` na początku ani w środku łańcucha, także gdy sesja zaczyna się komendą (L-0298, L-0302, L-0311, L-0314, L-0318, L-0329, L-0352); instrument tury nie liczy lokalnych komend (`/model`) jako polecenia (L-0299).
+     `cd <repo> &&` na początku ani w środku łańcucha, także gdy sesja zaczyna się komendą (L-0298, L-0302, L-0311, L-0314, L-0318, L-0329, L-0352, L-0354); instrument tury nie liczy lokalnych komend (`/model`) jako polecenia (L-0299).
    (L-0032, L-0037, L-0054, L-0055, L-0056, L-0064, L-0068, L-0071, L-0073, L-0083, L-0084, L-0086,
    L-0087, L-0088, L-0090, L-0091, L-0095, L-0096, L-0097, L-0101, L-0102, L-0105, L-0106, L-0107,
    L-0110, L-0111, L-0113, L-0124, L-0125, L-0127, L-0130, L-0131, L-0135, L-0141, L-0143, L-0151,
    L-0160, L-0164, L-0169, L-0170, L-0173, L-0181, L-0211, L-0213, L-0215, L-0238, L-0239, L-0240,
    L-0242, L-0243, L-0246, L-0247, L-0248, L-0249, L-0257, L-0258, L-0259, L-0261, L-0262, L-0265,
    L-0267, L-0268, L-0270, L-0283, L-0290, L-0298, L-0299, L-0302, L-0309, L-0311, L-0312, L-0329,
-   L-0345, L-0346, L-0352)
+   L-0345, L-0346, L-0352, L-0354)
 6. **Próg jest liczbą, którą ktoś liczy:** kalibrujesz na realnych plikach, zapisujesz w jednostce
    mechanizmu z komendą sprawdzającą, z **jednym** wyzwalaczem. Porównujesz do wielkości, którą
    mechanizm kontroluje (część usuwalna); zatkanie sygnalizuje **różnica możliwego i wykonanego**,
@@ -726,6 +728,28 @@ w wyzwalacz, przed pracą doczytujesz pełne brzmienie zasady z sekcji „Pełne
 - **Zasada (zasada 13):** komenda cudzego CLI, która trafia do dokumentu (mapa testów, prompt,
   instrukcja), najpierw `grep` po nazwie narzędzia w `docs/PULAPKI.md`, potem pierwszy przebieg —
   i to w brzmieniu, które wejdzie do dokumentu, nie w wygodniejszym skrócie.
+
+### L-0354 — Jedenasta powtórka L-0298: `cd <repo> &&` w pierwszych poleceniach `/relai-stage` · 2026-12-18 · AKTYWNA
+
+- **Trigger:** TESTY_I_SPOJNOSC E2: karta startu i start po zgodzie — cztery polecenia Bash
+  zaczynały się od `cd /c/Users/Lukasz/Desktop/RelAI &&`, dzień po L-0352 o tym samym. Wyszło przy
+  czytaniu nagłówków `LEKCJE.md`. Bez szkody (cwd sesji to repo); `bash-guard` 3.10.0 nie ostrzegł.
+- **Zasada:** jak L-0298 i L-0352. Druga powtórka w dwóch kolejnych etapach jednego planu potwierdza,
+  że lekcja tekstowa nie działa — ostrzeżenie `^cd <ścieżka> &&` w `bash-guard` to pozycja do aneksu
+  E5, nie „kandydat”.
+
+### L-0355 — Materiał testu nowej listy trafił w starą: `agents.md` łapie wzorzec `AGENTS.md` z `/i` · 2026-12-18 · AKTYWNA
+
+- **Trigger:** TESTY_I_SPOJNOSC E2, test ścieżki Windows dla nowej listy modu: plik
+  `~/.claude/rules/common/agents.md` dał powód „process or instruction file” zamiast „instruction
+  file” — wzorzec rdzenia `(?:CLAUDE|AGENTS)\.md$` z flagą `i` chroni każdy `agents.md`. Jeden
+  przebieg zielony zamiast czerwonego, dopóki nie zmieniłem nazwy pliku w materiale. Osobno: pierwszy
+  przebieg „testów przed kodem” padł na braku eksportu (plik testu się nie wczytał), więc nie był
+  czerwony z asercji — dopiero zaślepki o dzisiejszym zachowaniu dały 9 czerwonych asercji.
+- **Zasada (zasada 4, materiał):** ścieżki testowe nowej listy sprawdzasz najpierw na liście
+  istniejącej (funkcja rdzenia na każdej ścieżce materiału) i wybierasz nazwy, których stara lista
+  nie łapie. Test przed kodem dla nowego eksportu zaczyna się od zaślepki zwracającej dzisiejsze
+  zachowanie — czerwień ma przyjść z asercji, nie z ładowania modułu.
 
 ## Lekcje zwinięte
 

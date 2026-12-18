@@ -1,6 +1,6 @@
 # STATE — RelAI
 
-Stan na: 2026-12-18 (RelAI 3.10.0; plan TESTY_I_SPOJNOSC — E1 zrealizowany)
+Stan na: 2026-12-18 (RelAI 3.10.0, `relai-input-router` 0.2.0; plan TESTY_I_SPOJNOSC — E2 zrealizowany)
 
 ## Gdzie jesteśmy
 
@@ -12,8 +12,9 @@ w trzech narzędziach — Claude Code, Cursorze i Codeksie — na jednym rdzeniu
 komendami i piętnastoma hookami w Claude Code (piętnasty: `bash-guard`). Marketplace tego
 repozytorium niesie też dziewięć modów: `relai-panel` 0.24.0, `relai-progress` 0.8.0,
 `relai-cache-keeper` 0.14.0 („early access”), kokpit `relai-mods` 0.4.0 oraz pięć modów
-oszczędzania tokenów: `relai-input-router`, `relai-browser`, `relai-model-router` 0.1.1,
-`relai-effort` 0.2.1, `relai-research` 0.1.2. Wydanie robi się frazą „gotowi do wydania?”
+oszczędzania tokenów: `relai-input-router` 0.2.0 (2026-12-18, TESTY_I_SPOJNOSC E2: pliki `.md`
+komend, agentów i `.claude/rules/` wracają w całości, przełącznik „Instructions”), `relai-browser`
+i `relai-model-router` 0.1.1, `relai-effort` 0.2.1, `relai-research` 0.1.2. Wydanie robi się frazą „gotowi do wydania?”
 (`/relai-release`): raport `release-check.js` (Krok 1 na skrócie `--skrot`), naprawy po jednej
 zgodzie, publikacja krok po kroku, bramka `pre-push` na tagi. Na maszynie Łukasza `relai` 3.10.0
 i siedem pluginów wydania są zaktualizowane w zakresie `user` i lokalnie w tym repo
@@ -128,9 +129,11 @@ PANEL_CODEX (Codex) wstrzymany 2026-10-27 decyzją Łukasza. Opinii spoza projek
 ## Nad czym pracujemy teraz
 
 - **Aktywny plan: [TESTY_I_SPOJNOSC](plany/TESTY_I_SPOJNOSC/STATUS.md)** — ZAAKCEPTOWANY
-  2026-12-18, 12 etapów, Opus 5.5; **E1 zrealizowany 2026-12-18, E2 gotowy do startu** (mod
-  `relai-input-router`: pliki instrukcji w całości; zaczyna się od kroku ⚑ — lista wzorców i numer
-  wydania modu). Część pierwsza: zasady testowania zakresowego (mapa, narzędzie, zdanie decyzji,
+  2026-12-18, 12 etapów, Opus 5.5; **E1 i E2 zrealizowane 2026-12-18, E3 gotowy do startu**
+  (reguła pierwszeństwa RelAI i stanowisko pomiaru; zaczyna się od kroku ⚑ — brzmienie reguły
+  i limit sesji pomiarowych). E2 wydał `relai-input-router` 0.2.0 (tag, `main` wypchnięty razem
+  z E1, `release-verify` zgodne) — stanowisko pomiaru E3 czyta skille, komendy i agentów w całości.
+  Część pierwsza: zasady testowania zakresowego (mapa, narzędzie, zdanie decyzji,
   hook); część druga z [audytu promptów](AUDYT_PROMPTOW_2026-12-18.md): pierwszeństwo RelAI, dane
   modeli na liście, jedna treść załogi, raport kolizji. Wydania 3.11.0 (E9) i 3.12.0 (E12).
 - **Dla E4 i E5 z E1:** `test-scope.js plan --json` zwraca `zmienione` (`plik`, `sekcje`,

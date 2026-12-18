@@ -1985,8 +1985,124 @@ Autor: RelAI (Opus 5.5) + Lukasz
 **Do zrobienia przez człowieka:**
 
 - Lista wzorców plików instrukcji dla modu `relai-input-router` i numer jego wydania (plan,
-  sekcja 9) — krok ⚑ na starcie E2.
+  sekcja 9) — krok ⚑ na starcie E2. **Rozstrzygnięte 2026-12-18 w kroku ⚑ E2** (wpis E2 niżej).
 - Luka mapy: czy dopisać `adapters/**` do źródeł sekcji „Strona” (fakty strony czytają listę
   katalogów adapterów; koszt — 396 testów przy każdej zmianie adaptera).
 - Commit E1 (propozycja niżej w sesji) i start E2 w świeżej sesji:
   `/relai-stage TESTY_I_SPOJNOSC E2`.
+
+### 2026-12-18 — TESTY_I_SPOJNOSC E2: mod `relai-input-router` oddaje pliki instrukcji w całości
+
+Autor: RelAI (Opus 5.5) + Lukasz
+
+**Zrobione:**
+
+- **Krok ⚑ — decyzja Łukasza:** (a) lista: do tego, co już wraca z rdzenia
+  (`core/panel/savings-gates.mjs`), dochodzą pliki `.md` w katalogach `commands/` i `agents/`
+  w dowolnym miejscu (projekt, `~/.claude/`, pamięć podręczna pluginów) i pliki `.md` pod
+  `.claude/rules/`; pliki kodu i danych w tych katalogach (np. `src/commands/run.ts`) dalej dostają
+  notatki; (b) wydanie modu `0.2.0`; (c) lista w modzie (`input-router/hooks/route.ts`), pod
+  wyłącznikiem modu — kopie `savings-gates.mjs` w czterech innych modach nietknięte. Bramka
+  w `STATUS.md` → `ROZSTRZYGNIĘTA 2026-12-18`.
+- [`input-router/hooks/route.ts`](../input-router/hooks/route.ts) — `isInstructionFile` (dwa
+  wyrażenia kotwiczone na segmentach ścieżki, `\` → `/`, flaga `i`); `fileGuard` i `bashRoute`
+  dostają parametr `isInstructionOn` (domyślnie `true`), nowy powód „instruction file” stoi po
+  strażnikach sekretu, obrazu i nazwy 8.3 — ich powody bez zmian. Bez górnego progu rozmiaru.
+- [`input-router/hooks/notes.ts`](../input-router/hooks/notes.ts) — klucz `INSTRUCTIONS_KEY`
+  w `$.store` osobno od `Settings` (stary test `readSettings(...)toEqual` zostaje nietknięty),
+  `isInstructionsOn`, polecenie `off|on instructions`.
+- [`input-router/hooks/register.tsx`](../input-router/hooks/register.tsx) — stan przełącznika
+  wczytany na starcie sesji, przekazany do czterech wywołań `fileGuard`/`bashRoute` (także ścieżki
+  rzeczywiste dowiązań), przycisk `sw-instr` w panelu („● Instructions whole” / „Instructions as
+  notes”), stan w statystykach polecenia.
+- README modu (opis, polecenie), opis w `plugin.json` i w `.claude-plugin/marketplace.json`
+  (walidator wymaga równości), wersja 0.2.0 w obu i w wierszu tabeli `README.md`,
+  `site/dane/fakty.json` przez `site/narzedzia/fakty.mjs`.
+- **Wydanie modu** komendą `/relai-release`, każdy krok zewnętrzny po osobnym „tak”: commity
+  `c923d63` (`feat(input-router)…`) i `6b6b6e2` (`chore(release): relai-input-router 0.2.0`), tag
+  `relai-input-router-v0.2.0` (hook `pre-push` przepuścił, 7,3 s), `git push origin main`
+  (`7bfab91..6b6b6e2` — z commitami E1; ruszyło `strona.yml`), `plugin marketplace update relai`,
+  `plugin update relai-input-router@relai` w zakresie user i lokalnie w repo. Strony wydania na
+  GitHubie nie ma — poprzednie wydanie modu też jej nie miało.
+- Lekcje: L-0354 (jedenasta powtórka `cd <repo> &&`), L-0355 (materiał testu nowej listy trafił
+  w starą; czerwień testu przed kodem z asercji po zaślepce). Dopisane do list zasad 4 i 5; indeks
+  „Zasad aktywnych” bez zmian (15 z 15).
+
+**Zweryfikowane — jak dokładnie:**
+
+- Zakres przed pierwszym przebiegiem — `node .claude/relai/tools/test-scope.js plan`: 2 komendy
+  (Panel rdzenia — przez `STATUS.md`; Spójność adapterów — zależna), 18 sekcji pominiętych, w tym
+  „Mod input-router” (żaden jego plik jeszcze nie zmieniony). Po zmianach: 6 komend — Rdzeń procesu
+  468/468, Panel rdzenia 271/271, Spójność adapterów 2/2, Strona 396/396, Mod input-router 93/93,
+  Mod research `.mjs` 7/7 (zasięg z `marketplace.json`).
+- Testy przed kodem, `"$CLAUDE_CODE_EXECPATH" plugin test input-router`: przebieg 1 — 63 testy,
+  6 czerwonych, ale `route.test.ts` się nie wczytał (brak eksportów); przebieg 2 z zaślepkami
+  (`isInstructionFile` → `false`, `isInstructionsOn` → `true`) — 93 testy, 9 czerwonych, wszystkie
+  z asercji; 82 stare zielone; 2 nowe zielone już na zaślepkach (zamknięta lista, wyłącznik).
+- Po implementacji: 92/93 — czerwony test ścieżki Windows przez materiał (L-0355, plik
+  `agents.md`); po zmianie nazwy w materiale **93 z 93** (baza 82 + 11). Nowe testy — `route.test.ts`
+  (6): lista trafia (8 ścieżek), lista zamknięta (7 ścieżek kodu i danych), ścieżka Windows,
+  wyłącznik (nowa lista wraca, `CLAUDE.md`, `SKILL.md`, `.env` z dawnymi powodami), `bashRoute`
+  z `cat`, słowa polecenia i wartość w magazynie; `register.test.ts` (5): komenda, reguły i agent
+  ponad próg — 0 wywołań, treść dosłownie, plik danych — 1 wywołanie i notatki (**obie gałęzie
+  w jednym przebiegu**); plik z listy ponad `BIG_FILE_BYTES` (4 MB) — całość, 0 wywołań,
+  bez `powershell.exe`; `off instructions` → notatki, `CLAUDE.md` dalej całość, `on` → całość;
+  `cat` pliku komendy; przycisk `sw-instr` i statystyki.
+- Dowód negatywny: `git diff -U0` plików testów — `route.test.ts` +58/−0, `register.test.ts`
+  +68/−0. `git diff --stat -- browser effort model-router research` pusty.
+- Przegląd kodu przed pomiarem na żywo (L-0330), subagent: 0 krytycznych, 3 ryzyka, 2 pytania —
+  bez zmiany kodu, bo każde odpowiada temu, jak rdzeń działa dziś: `cat` pliku z listy razem
+  z innym plikiem przechodzi w całości (zasada „fail closed” rdzenia, `cat CLAUDE.md big.log`
+  tak samo); domyślny parametr `isInstructionOn = true` (wszystkie wywołania przekazują go jawnie);
+  przełącznik czytany na starcie sesji (jak `file`); pliki z listy omijają skaner sekretów (idą do
+  Claude, nie do pomocnika — jak lista rdzenia); przy `off file` przełącznik nie ma znaczenia.
+- Pomiar tokenów (jednostka: tokeny ≈ znaki/4, SZACUNEK modu; „przed” — rejestr wydanego 0.1.1
+  z tej sesji, `~/.claude/relai/oszczednosci/rejestr/`; „po” — funkcje modu: `route.ts` z HEAD
+  i nowy w jednym przebiegu skryptu na realnych plikach):
+
+  | Odczyt | Przed (0.1.1, na żywo) | Po (0.2.0) |
+  |---|---|---|
+  | komenda `adapters/claude-code/commands/relai-stage.md` | notatki 2825 z 3610; Haiku wej. 8329 / wyj. 7165; 28,8 s | całość 3610, bez Haiku |
+  | agent `~/.claude/agents/planner.md` | notatki 974 z 2066; Haiku 3767 / 2029; 9,3 s | całość 2066, bez Haiku |
+  | dane `core/tools/release-map.json` | notatki 2102 z 4198; Haiku 9279 / 6384; 22,8 s | notatki (bez zmian) |
+
+  Koszt w kontekście Claude: +785 i +1092 tokenów na odczyt pliku instrukcji, w zamian zero
+  wywołań pomocnika i pełna treść. Na żywo po `/reload-plugins`: `planner.md` w całości (221 linii,
+  bez nagłówka `[RelAI input-router]`); kontrola pozytywna — `release-map.json` dalej jako notatki.
+- `node .claude/relai/tools/test-scope.js check` → kod 0 (170 z 170). `node
+  core/tools/validate-adapters.js` → kod 0 (po zrównaniu opisu w `marketplace.json`).
+  `release-check.js --szybko --tylko mapa`: `mapa` 1777 plików, 0 bez wiersza, 0 w dwóch; `diff`
+  czerwona wyłącznie przez cztery zastane `.obsidian/`.
+- Panel rdzenia padł raz (269/271, `mod-forms.test`): zmieniłem opis polecenia modu, a formularz
+  kokpitu w `core/panel/commands.mjs` niesie stary. Rdzenia nie ruszałem — cofnąłem opis polecenia
+  w `register.tsx`; po tym 271/271.
+- Wydanie: `release-check --skrot` po podbiciu — `relai-input-router` „podbity”, czerwień tylko
+  `.obsidian/`; `plugin validate input-router` „passed with warnings” (znana uwaga o module
+  hooków); `release-verify.js --plugin relai-input-router --wersja 0.2.0 --sesja` → ZGODNE (22 z 22
+  plików, sesja ładuje z katalogu `0.2.0`); `installed_plugins.json`: user 0.2.0, lokalnie RelAI
+  0.2.0. Łukasz po `/reload-plugins`: panel „ok”.
+- Katalog roboczy `.claude/relai/work/TESTY_I_SPOJNOSC/E2/` (raport `clean-work.js`): przed 4,1 MB,
+  21 plików; po — skasowany po „tak” (z pustym folderem planu), raport go nie wymienia. Poza
+  katalogiem etap nie zostawił artefaktów; notatki i kopie w `~/.claude/relai/oszczednosci/` to
+  zwykły magazyn modu.
+- Przegląd tabeli ryzyk: bez nowego wiersza; ryzyko 17 planu (wyjątek za szeroki albo za wąski)
+  ma mitygację z pomiaru i wyłącznik.
+
+**Świadomie odłożone:**
+
+- Opcja `instructions` w formularzu polecenia kokpitu (`core/panel/commands.mjs`) i opis polecenia
+  modu z `off|on instructions` — zmiana rdzenia panelu, do wydania rdzenia (E9).
+- `doc-sync-reminder` (S4, E5) — w tej sesji dwa razy zgłosił nieśledzone `.obsidian/` jako „kod”.
+- Kopie `savings-gates.mjs` w pozostałych modach, cokolwiek w `adapters/` i w pluginie `relai`,
+  znaleziska audytu poza S10.
+- Ostrzeżenie `^cd <ścieżka> &&` w `bash-guard` (L-0352, L-0354) — do aneksu E5.
+- Instalacje lokalne `relai-input-router` 0.1.0 w ExpensesManager i TargiKielce — `plugin update`
+  z folderu projektu przy powrocie do niego (P-062).
+- `docs/DZIENNIK.md` nadal ponad progiem 150 KB — rotacja w rytuale „kończymy na dziś”.
+
+**Do zrobienia przez człowieka:**
+
+- Restart aplikacji desktop dla sesji otwartych przed `plugin update`, które nie dostały
+  `/reload-plugins` (P-005).
+- Decyzje sekcji 9 planu przed E3: brzmienie reguły pierwszeństwa i limit sesji pomiarowych —
+  krok ⚑ na starcie E3.
