@@ -28,6 +28,12 @@ export function readSettings(stored: unknown): Settings {
   return { file: o.file !== false, connector: o.connector !== false, model }
 }
 
+/** Store key of the `instructions` switch (plan TESTY_I_SPOJNOSC, E2), apart from Settings. */
+export const INSTRUCTIONS_KEY = 'instructions'
+
+/** The stored `instructions` switch: on unless stored as exactly false. */
+export function isInstructionsOn(stored: unknown): boolean { return stored !== false }
+
 /** A text cut from the middle to `max` characters. */
 export function cutMiddle(text: string, max: number): string {
   const t = String(text || '')
@@ -144,6 +150,7 @@ export type Command =
   | { kind: 'full' }
   | { kind: 'file', on: boolean }
   | { kind: 'connector', on: boolean }
+  | { kind: 'instructions', on: boolean }
   | { kind: 'pane' }
   | { kind: 'model', model: string }
   | { kind: 'bad', text: string }
@@ -154,7 +161,8 @@ export function parseCommand(args: string): Command {
   if (w[0] === 'full' && w.length === 1) return { kind: 'full' }
   if ((w[0] === 'on' || w[0] === 'off') && w[1] === 'file' && w.length === 2) return { kind: 'file', on: w[0] === 'on' }
   if ((w[0] === 'on' || w[0] === 'off') && w[1] === 'connector' && w.length === 2) return { kind: 'connector', on: w[0] === 'on' }
+  if ((w[0] === 'on' || w[0] === 'off') && w[1] === 'instructions' && w.length === 2) return { kind: 'instructions', on: w[0] === 'on' }
   if (w[0] === 'pane' && w.length === 1) return { kind: 'pane' }
   if (w[0] === 'model' && w.length === 2 && /^[a-z0-9.\-]{1,64}$/.test(w[1])) return { kind: 'model', model: w[1] }
-  return { kind: 'bad', text: 'relai-input-router: use stats, full, off file|connector, on file|connector, pane or model <id>.' }
+  return { kind: 'bad', text: 'relai-input-router: use stats, full, off file|connector|instructions, on file|connector|instructions, pane or model <id>.' }
 }

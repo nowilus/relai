@@ -1,6 +1,8 @@
 import { describe, expect, test } from 'claude-code/testing'
 import { CHUNK_CHARS, LINE_CHARS, MIN_TOKENS, TOTAL_CHARS, bashRoute, chunksOf, fileGuard, lineCount, normPath, pagesSpan, pdfinfoPages, pdftextPages, pdftotextArgv, readRoute, segmentsOf, tokensOf } from './route'
 import { cacheKey, copyName, cutMiddle, expiredCopies, findCopy, isBareYes, notesRecord, parseCommand, readSettings } from './notes'
+import { isInstructionFile } from './route'
+import { isInstructionsOn } from './notes'
 
 // The pure parts of relai-input-router (plan MODY_OSZCZEDZANIA, E3; spec, section 1).
 
@@ -173,5 +175,61 @@ describe('notes: pure parts', () => {
     expect(parseCommand('model x;rm').kind).toBe('bad')
     expect(readSettings(undefined)).toEqual({ file: true, connector: true, model: 'claude-haiku-5-5' })
     expect(readSettings({ file: false, connector: false, model: 'bad id!' })).toEqual({ file: false, connector: false, model: 'claude-haiku-5-5' })
+  })
+})
+
+// Instruction files whole (plan TESTY_I_SPOJNOSC, E2, S10; list decided by Łukasz 2026-12-18):
+// Markdown in commands/ and agents/ anywhere, Markdown under .claude/rules/, behind its own switch.
+describe('route: instruction files (E2)', () => {
+  const HOME_CLAUDE = 'C:/Users/T/.claude'
+  const instruction = [
+    'C:/proj/.claude/commands/deploy.md',
+    'C:/proj/adapters/claude-code/commands/relai-stage.md',
+    `${HOME_CLAUDE}/commands/review.md`,
+    `${HOME_CLAUDE}/agents/planner.md`,
+    `${HOME_CLAUDE}/plugins/cache/mkt/relai/3.10.0/commands/relai-stage.md`,
+    `${HOME_CLAUDE}/plugins/cache/mkt/relai/3.10.0/agents/sub/relai-coder.MD`,
+    `${HOME_CLAUDE}/rules/common/testing.md`,
+    'C:/proj/.claude/rules/typescript/hooks.md',
+  ]
+  test('Markdown in commands/, agents/ and .claude/rules/ passes as an instruction file', () => {
+    for (const p of instruction) expect(fileGuard(p, null)).toBe('instruction file')
+    for (const p of instruction) expect(isInstructionFile(p)).toBe(true)
+  })
+
+  test('code and data next to them keep their notes: the list is closed', () => {
+    for (const p of ['C:/proj/src/commands/run.ts', 'C:/proj/agents/config.json', 'C:/proj/docs-site/commands.md', 'C:/proj/rules/style.md', 'C:/proj/core/tools/release-map.json', 'C:/proj/commands/notes.txt', 'C:/proj/mycommands/a.md']) {
+      expect(isInstructionFile(p)).toBe(false)
+      expect(fileGuard(p, ROOT)).toBe(null)
+    }
+  })
+
+  test('a Windows path with backslashes decides like its plain form', () => {
+    expect(fileGuard(normPath('C:\\Users\\T\\.claude\\rules\\common\\security.md', 'C:\\proj'), null)).toBe('instruction file')
+    expect(fileGuard(normPath('.claude\\commands\\x.md', 'C:\\proj'), null)).toBe('instruction file')
+  })
+
+  test('switch off: the new list goes back to the old way; the core list stays guarded', () => {
+    for (const p of instruction) expect(fileGuard(p, null, false)).toBe(null)
+    expect(fileGuard('C:/x/CLAUDE.md', null, false)).toBe('process or instruction file')
+    expect(fileGuard('C:/x/skills/a/SKILL.md', null, false)).toBe('process or instruction file')
+    expect(fileGuard('C:/x/.env', null, false)).toBe('secret file')
+  })
+
+  test('Bash: cat of a large command file passes; with the switch off it gets notes', () => {
+    const big = { tokens: MIN_TOKENS * 3, isError: false }
+    expect(bashRoute('cat .claude/commands/deploy.md', big, ROOT, null)).toEqual({ kind: 'pass', why: 'instruction file' })
+    expect(bashRoute('cat .claude/commands/deploy.md', big, ROOT, null, false)).toEqual({ kind: 'notes', why: 'large output' })
+    expect(bashRoute('cat src/commands/run.ts', big, ROOT, null)).toEqual({ kind: 'notes', why: 'large output' })
+  })
+
+  test('the instructions switch: command words and the stored value', () => {
+    expect(parseCommand('off instructions')).toEqual({ kind: 'instructions', on: false })
+    expect(parseCommand('on instructions')).toEqual({ kind: 'instructions', on: true })
+    expect(parseCommand('off instructions now').kind).toBe('bad')
+    expect(isInstructionsOn(undefined)).toBe(true)
+    expect(isInstructionsOn(true)).toBe(true)
+    expect(isInstructionsOn(false)).toBe(false)
+    expect(isInstructionsOn('false')).toBe(true)
   })
 })

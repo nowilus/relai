@@ -129,23 +129,23 @@ Odhaczenie robisz narzędziem Edit (L-0198).
       w `STATUS.md` ma status `ROZSTRZYGNIĘTA 2026-…` z treścią decyzji.
 - [ ] Zakres testów policzony przed pierwszym przebiegiem: `node .claude/relai/tools/test-scope.js plan`
       — wynik (komendy i pominięte) we wpisie.
-- [ ] Testy przed kodem: pierwszy przebieg `"$CLAUDE_CODE_EXECPATH" plugin test input-router`
+- [x] Testy przed kodem: pierwszy przebieg `"$CLAUDE_CODE_EXECPATH" plugin test input-router`
       czerwony z asercji — liczba testów i czerwonych we wpisie.
-- [ ] Po implementacji ten sam przebieg zielony; liczba testów obok bazy 82; lista nowych testów we
+- [x] Po implementacji ten sam przebieg zielony; liczba testów obok bazy 82; lista nowych testów we
       wpisie.
-- [ ] Obie gałęzie w jednym przebiegu (plan, wiersz 9 tabeli weryfikacji): plik skilla albo komendy
+- [x] Obie gałęzie w jednym przebiegu (plan, wiersz 9 tabeli weryfikacji): plik skilla albo komendy
       ponad próg → pełna treść; plik danych ponad próg → notatki; wyłącznik „wyłączony” → dawna droga.
-- [ ] Dowód negatywny: istniejące asercje `route.test.ts` i `register.test.ts` mają pierwotne
+- [x] Dowód negatywny: istniejące asercje `route.test.ts` i `register.test.ts` mają pierwotne
       brzmienie (`git diff` tych plików pokazuje tylko dopisane linie; usunięte linie wypisane
       z powodem, jeśli są).
 - [ ] Pomiar tokenów: tabela trzech odczytów przed i po we wpisie, z jednostką i źródłem liczby;
       odczyt na żywo pliku instrukcji ponad próg wraca bez notatek modelu pomocniczego.
-- [ ] Gdy krok ⚑ wybrał rdzeń: `node core/tools/sync-panel-core.js` (sprawdzenie) zgodne
+- [x] Gdy krok ⚑ wybrał rdzeń: `node core/tools/sync-panel-core.js` (sprawdzenie) zgodne
       i `node --test "core/panel/tests/*.test.*"` → zero czerwonych; gdy mod — `git diff --stat`
       pozostałych czterech modów pusty.
-- [ ] `node .claude/relai/tools/test-scope.js check` → kod 0.
-- [ ] `node core/tools/validate-adapters.js` → kod 0.
-- [ ] `node core/tools/release-check.js --szybko --tylko mapa`: `mapa` — 0 bez wiersza, 0 w dwóch;
+- [x] `node .claude/relai/tools/test-scope.js check` → kod 0.
+- [x] `node core/tools/validate-adapters.js` → kod 0.
+- [x] `node core/tools/release-check.js --szybko --tylko mapa`: `mapa` — 0 bez wiersza, 0 w dwóch;
       `diff` — żadnego nowego „nieznanego typu” poza zastanymi plikami `.obsidian/`.
 - [ ] Wydanie modu: wersja w `plugin.json` = decyzja z kroku ⚑, tag `relai-input-router-v<numer>`
       na zdalnym repozytorium, wersja w `installed_plugins.json` po aktualizacji (zasada 10); każdy

@@ -7,7 +7,7 @@ Plan: [PLAN.html](PLAN.html) · Utworzony: 2026-12-18 · Status planu: **ZAAKCEP
 | Etap | Nazwa | Status | Prompt | Uwagi |
 |---|---|---|---|---|
 | E1 | Mapa i narzędzie zakresu | ZREALIZOWANY 2026-12-18 | [PROMPT_ETAP_1.md](PROMPT_ETAP_1.md) | `SPEC_TESTY.md`, `test-scope.js`, `docs/TESTY.md` repo RelAI; `/effort high` |
-| E2 | Mod: pliki instrukcji w całości | GOTOWY DO STARTU | [PROMPT_ETAP_2.md](PROMPT_ETAP_2.md) | wyjątek w `relai-input-router` (S10), własne wydanie modu; lista wzorców — decyzja Łukasza (sekcja 9 planu) |
+| E2 | Mod: pliki instrukcji w całości | W TOKU | [PROMPT_ETAP_2.md](PROMPT_ETAP_2.md) | wyjątek w `relai-input-router` (S10), własne wydanie modu; lista wzorców — decyzja Łukasza (sekcja 9 planu) |
 | E3 | Pierwszeństwo i stanowisko pomiaru | OCZEKUJE | — | wymaga brzmienia reguły pierwszeństwa i limitu sesji pomiarowych (sekcja 9 planu); pomiar bazowy na czterech modelach; `/effort high` |
 | E4 | Reguła zakresu w Claude Code | OCZEKUJE | — | zdanie hooka, `done-check`, `debugging`, profile, aneks D-25, odwołania do D-80 (S14); pomiar 3 na 3 na czterech modelach; `/effort high` |
 | E5 | Hooki: ostrzeżenie i fałszywe alarmy | OCZEKUJE | — | piąty nawyk `bash-guard` (ostrzega, nie blokuje — D-41); poprawka `doc-sync-reminder` (S4) |
@@ -21,7 +21,7 @@ Plan: [PLAN.html](PLAN.html) · Utworzony: 2026-12-18 · Status planu: **ZAAKCEP
 
 ## Bramki manualne
 
-- **Lista wzorców plików instrukcji dla modu `relai-input-router` i numer jego wydania (plan, sekcja 9; krok ⚑ na starcie E2)** · źródło: wpis dziennika 2026-12-18 (E1) · **OTWARTA**
+- **Lista wzorców plików instrukcji dla modu `relai-input-router` i numer jego wydania (plan, sekcja 9; krok ⚑ na starcie E2)** · źródło: wpis dziennika 2026-12-18 (E1) · **ROZSTRZYGNIĘTA 2026-12-18** — decyzja Łukasza w kroku ⚑ E2: do tego, co już wraca z rdzenia, dochodzą pliki `.md` w katalogach `commands/` i `agents/` (w dowolnym miejscu: projekt, `~/.claude/`, pamięć podręczna pluginów) oraz pliki `.md` pod `.claude/rules/`; pliki kodu w takich katalogach dalej dostają notatki; lista mieszka w modzie (`input-router/hooks/route.ts`), pod wyłącznikiem modu; wydanie modu `0.2.0`
 - **Luka mapy `docs/TESTY.md`: czy dopisać `adapters/**` do źródeł sekcji „Strona”** · źródło: wpis dziennika 2026-12-18 (E1) · **OTWARTA**
 
 ## Dziennik wdrożenia
@@ -40,3 +40,4 @@ Plan: [PLAN.html](PLAN.html) · Utworzony: 2026-12-18 · Status planu: **ZAAKCEP
   wygenerowany, E1 gotowy do startu. Przed E2 i E3 czekają decyzje Łukasza z sekcji 9 planu:
   lista wzorców plików instrukcji dla modu, brzmienie reguły pierwszeństwa, limit sesji pomiarowych.
 - 2026-12-18 — E1 zrealizowany (Opus 5.5): `test-scope.js` z 29 testami, `SPEC_TESTY.md` i mapa `docs/TESTY.md` repo RelAI (21 sekcji, `check` → 0).
+- 2026-12-18 — E2 rozpoczęty

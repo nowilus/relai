@@ -15,7 +15,7 @@ import type { Chunk, Route } from './route'
 import { asBlocks, connectorChunks, connectorRoute, localResult, textOfBlocks } from './connectors'
 import { SHOWN_LINES, WIDE_COLUMNS, cardsOf, headOf, listsOf, notesOfFile, summaryOf } from './pane'
 import type { Lists } from './pane'
-import { COPIES_DIR, addUsage, cacheKey, copyName, findCopy, hash, helperRequest, isBareYes, notesPrompt, notesRecord, notesResult, parseCommand, piecesContext, readSettings } from './notes'
+import { COPIES_DIR, addUsage, cacheKey, copyName, findCopy, hash, helperRequest, isBareYes, notesPrompt, notesRecord, notesResult, parseCommand, piecesContext, readSettings, INSTRUCTIONS_KEY, isInstructionsOn } from './notes'
 import type { HelperUsage } from './notes'
 import { CONSENT_NO_LABEL, CONSENT_QUESTION, CONSENT_YES_LABEL, decide } from './gate'
 import type { Gate } from './gate'
@@ -34,6 +34,8 @@ let session = 'unknown'
 let isWindows = false
 let gate: Gate = { isTwinActive: false, projectRoot: null, consent: null, hasHuman: false, isFileOn: true }
 let isFullNext = false
+// The `instructions` switch (plan TESTY_I_SPOJNOSC, E2): the mod's own instruction list reaches Claude whole
+let isInstructionOn = true
 let toldIdle = ''
 let lastAsk = ''
 let lastFailure = ''
@@ -76,6 +78,7 @@ async function loadGate($: any): Promise<void> {
   const switches = claudeDir ? await readOr($, `${claudeDir}/mods/switches.json`) : null
   const s = readSettings(await $.store.get(STORE_KEY))
   gate = { ...gate, projectRoot, consent, isTwinActive: isTwinActive(MOD, settings, switches), isFileOn: s.file }
+  isInstructionOn = isInstructionsOn(await $.store.get(INSTRUCTIONS_KEY))
   prices = listsOf(projectRoot ? await readOr($, `${projectRoot}/.claude/relai/panel/cennik.json`) : null)
   pluginNames = enabledNames(settings)
 }
@@ -270,12 +273,12 @@ async function routePdf($: any, e: any, ran: any, path: string, stat: any): Prom
 async function routeRead($: any, e: any, ran: any): Promise<any> {
   if (!e.file_path || !gate.isFileOn) return ran
   const path = normPath(e.file_path, cwd)
-  if (fileGuard(path, gate.projectRoot)) return ran
+  if (fileGuard(path, gate.projectRoot, isInstructionOn)) return ran
   let stat: any = null
   try { stat = await $.fs.stat(path, { resolve: true }) } catch { stat = null }
   if (!stat || stat.kind !== 'file') return ran
   // A link to a guarded file is guarded too (review E3, MEDIUM): the real path decides as well
-  if (stat.realPath && fileGuard(normPath(stat.realPath, cwd), gate.projectRoot)) return ran
+  if (stat.realPath && fileGuard(normPath(stat.realPath, cwd), gate.projectRoot, isInstructionOn)) return ran
   if (isPdf(path)) return routePdf($, e, ran, path, stat)
   // UTF-8 bytes are never fewer than characters: a file this small is under MIN_TOKENS
   if (stat.size < MIN_TOKENS * 4) return ran
@@ -306,13 +309,13 @@ async function routeBash($: any, e: any, ran: any): Promise<any> {
   const r = ran?.result
   if (!command || !r || typeof r !== 'object' || typeof r.stdout !== 'string' || !gate.isFileOn) return ran
   const isError = Boolean(ran.isError || r.interrupted || String(r.stderr ?? '').trim())
-  const route = bashRoute(command, { tokens: textTokens(r.stdout), isError, isPersisted: Boolean(r.persistedOutputPath) }, cwd, gate.projectRoot)
+  const route = bashRoute(command, { tokens: textTokens(r.stdout), isError, isPersisted: Boolean(r.persistedOutputPath) }, cwd, gate.projectRoot, isInstructionOn)
   if (route.kind === 'pass') return ran
   // A link named on the command line to a guarded file is guarded too (review E3, MEDIUM)
   for (const a of fileArgsOf(command)) {
     let real = ''
     try { real = String((await $.fs.stat(normPath(a, cwd), { resolve: true }))?.realPath ?? '') } catch { real = '' }
-    if (real && fileGuard(normPath(real, cwd), gate.projectRoot)) return ran
+    if (real && fileGuard(normPath(real, cwd), gate.projectRoot, isInstructionOn)) return ran
   }
   if (isFullNext) { isFullNext = false; await remember($, { tool: 'Bash', path: command.slice(0, 120), before: 0, after: 0, outcome: 'full', model: '' }); return ran }
   if (!(await mayHandOff($))) return ran
@@ -365,7 +368,13 @@ async function toggleShown($: any, at: string, what: 'notes' | 'full'): Promise<
   await update($, shown, (s) => (s.at === at && s.what === what ? { at: '', what: '' } : { at, what }))
 }
 
-async function setSwitch($: any, key: 'file' | 'connector', on: boolean): Promise<string> {
+async function setSwitch($: any, key: 'file' | 'connector' | 'instructions', on: boolean): Promise<string> {
+  if (key === 'instructions') {
+    await $.store.set(INSTRUCTIONS_KEY, on)
+    isInstructionOn = on
+    $.ui.invalidate('ui.render')
+    return on ? 'relai-input-router: instruction files (commands, agents, rules) reach Claude whole.' : 'relai-input-router: instruction files (commands, agents, rules) go the way of other files; large ones get notes.'
+  }
   const s = readSettings(await $.store.get(STORE_KEY))
   await $.store.set(STORE_KEY, { ...s, [key]: on })
   if (key === 'file') gate = { ...gate, isFileOn: on }
@@ -403,7 +412,7 @@ export const register: Register = (on) => {
     const s = readSettings(await $.store.get(STORE_KEY))
     if (c.kind === 'bad') return { text: c.text }
     if (c.kind === 'full') { isFullNext = true; return { text: 'relai-input-router: the next large read goes through whole.' } }
-    if (c.kind === 'file' || c.kind === 'connector') return { text: await setSwitch($, c.kind, c.on) }
+    if (c.kind === 'file' || c.kind === 'connector' || c.kind === 'instructions') return { text: await setSwitch($, c.kind, c.on) }
     if (c.kind === 'pane') { await $.ui.open({ id: PANE, title: 'RelAI Input Router' }); return { text: 'relai-input-router: hand-off pane opened.' } }
     if (c.kind === 'model') {
       const next = readSettings({ ...s, model: c.model })
@@ -415,7 +424,7 @@ export const register: Register = (on) => {
     const state = d.kind === 'idle' ? d.why : d.kind === 'ask' ? 'asks at the next large read' : 'on'
     const done = list.filter((x) => ['notes', 'memory', 'trim', 'cut'].includes(x.outcome))
     const saved = done.reduce((n, x) => n + (x.before - x.after), 0)
-    return { text: `relai-input-router: ${state}; files ${s.file ? 'on' : 'off'}, connectors ${s.connector ? 'on' : 'off'}; helper ${s.model}; ${done.length} hand-offs this chat (${list.filter((x) => x.outcome === 'memory').length} from memory, ${list.filter((x) => x.outcome === 'trim' || x.outcome === 'cut').length} trimmed here), ~${saved} tokens kept out of the chat; ${list.filter((x) => x.outcome === 'failed').length} failed, ${list.filter((x) => x.outcome === 'secret').length} held back by the secret scanner.${lastFailure ? ` Last failure: ${lastFailure}` : ''}` }
+    return { text: `relai-input-router: ${state}; files ${s.file ? 'on' : 'off'}, connectors ${s.connector ? 'on' : 'off'}, instructions ${isInstructionOn ? 'whole' : 'as notes'}; helper ${s.model}; ${done.length} hand-offs this chat (${list.filter((x) => x.outcome === 'memory').length} from memory, ${list.filter((x) => x.outcome === 'trim' || x.outcome === 'cut').length} trimmed here), ~${saved} tokens kept out of the chat; ${list.filter((x) => x.outcome === 'failed').length} failed, ${list.filter((x) => x.outcome === 'secret').length} held back by the secret scanner.${lastFailure ? ` Last failure: ${lastFailure}` : ''}` }
   })
 
   on('tool.call', { tool: ['Read', 'Bash'] }, async ($, e, next) => {
@@ -462,6 +471,7 @@ export const register: Register = (on) => {
         {btn('sw-full', isFullNext ? '● Next read whole' : 'Next read whole', () => { isFullNext = !isFullNext; $.ui.invalidate('ui.render') })}
         {btn('sw-file', s.file ? '● Files on' : 'Files off', () => { void setSwitch($, 'file', !s.file) })}
         {btn('sw-conn', s.connector ? '● Connectors on' : 'Connectors off', () => { void setSwitch($, 'connector', !s.connector) })}
+        {btn('sw-instr', isInstructionOn ? '● Instructions whole' : 'Instructions as notes', () => { void setSwitch($, 'instructions', !isInstructionOn) })}
       </Box>
     )
     return (

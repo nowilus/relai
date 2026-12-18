@@ -451,3 +451,71 @@ describe('input-router: the hand-off pane', () => {
     await ui.unmount()
   })
 })
+
+// Plan TESTY_I_SPOJNOSC, E2 (S10): both ways in one run — an instruction file over the threshold
+// reaches Claude whole, a data file over it gets notes; the switch off sends the new list back.
+describe('input-router: instruction files whole (E2)', () => {
+  const COMMAND = `${CWD}/.claude/commands/deploy.md`
+  const RULES = `${HOME}/.claude/rules/common/testing.md`
+  const AGENT = `${HOME}/.claude/plugins/cache/mkt/relai/3.10.0/agents/relai-coder.md`
+  const DATA = `${CWD}/core/tools/release-map.json`
+
+  test('command, rules and agent files over the threshold: 0 calls, whole; a data file: 1 call, notes', async ($, on) => {
+    const files = { [COMMAND]: big('cmd'), [RULES]: big('rule'), [AGENT]: big('agent'), [DATA]: big('data') }
+    const w = world(on, files)
+    await start($)
+    for (const p of [COMMAND, RULES, AGENT]) expect(contentOf(await readOf($, p))).toBe(files[p])
+    expect(w.calls.length).toBe(0)
+    const data = contentOf(await readOf($, DATA))
+    expect(w.calls.length).toBe(1)
+    expect(data).toContain(`[RelAI input-router] Notes on ${DATA}`)
+  })
+
+  test('an instruction file over BIG_FILE_BYTES: still whole, no notes, no head and tail', async ($, on) => {
+    const huge = 'x'.repeat(4_000_000)
+    const w = world(on, { [COMMAND]: huge })
+    await start($)
+    expect(contentOf(await readOf($, COMMAND))).toBe(huge)
+    expect(w.calls.length).toBe(0)
+    expect(w.runs.filter((r) => r[0] === 'powershell.exe').length).toBe(0)
+  })
+
+  test('off instructions: the new list gets notes again, CLAUDE.md stays whole; on: whole again', async ($, on) => {
+    const w = world(on, { [COMMAND]: big('cmd'), [`${CWD}/CLAUDE.md`]: big('claude') })
+    await start($)
+    const off = await $.command.run({ command: 'relai-input-router', args: 'off instructions', origin: { kind: 'composer' } } as never) as unknown as { text: string }
+    expect(off.text).toContain('instruction files')
+    expect(contentOf(await readOf($, COMMAND))).toContain('[RelAI input-router] Notes on')
+    expect(w.calls.length).toBe(1)
+    expect(contentOf(await readOf($, `${CWD}/CLAUDE.md`))).toBe(big('claude'))
+    expect(w.calls.length).toBe(1)
+    await $.command.run({ command: 'relai-input-router', args: 'on instructions', origin: { kind: 'composer' } } as never)
+    expect(contentOf(await readOf($, COMMAND))).toBe(big('cmd'))
+    expect(w.calls.length).toBe(1)
+  })
+
+  test('Bash cat of a command file: whole; off instructions: notes', async ($, on) => {
+    const w = world(on, { [COMMAND]: big('cmd') })
+    await start($)
+    const whole = await $.tool.call({ tool: 'Bash', command: 'cat .claude/commands/deploy.md', tool_use_id: 'i1' } as never) as unknown as Out
+    expect(contentOf(whole)).toBe(big('cmd'))
+    expect(w.calls.length).toBe(0)
+    await $.command.run({ command: 'relai-input-router', args: 'off instructions', origin: { kind: 'composer' } } as never)
+    await $.tool.call({ tool: 'Bash', command: 'cat .claude/commands/deploy.md', tool_use_id: 'i2' } as never)
+    expect(w.calls.length).toBe(1)
+  })
+
+  test('the pane button flips the instructions switch; stats say where it stands', async ($, on) => {
+    world(on, {})
+    on('ui.open', () => ({ value: { isPlaced: true } }) as never)
+    on('ui.invalidate', () => ({ value: undefined }) as never)
+    await start($)
+    const stats = async () => (await $.command.run({ command: 'relai-input-router', args: '', origin: { kind: 'composer' } } as never) as unknown as { text: string }).text
+    expect(await stats()).toContain('instructions whole')
+    const ui = await $.ui.mount({ ...PANE, surface: 'desktop', viewport: { columns: 160, rows: 40 } } as never)
+    expect((await ui.find({ type: 'Button', text: /^● Instructions whole$/ }))).toBeTruthy()
+    await ui.press({ key: 'sw-instr' })
+    await ui.unmount()
+    expect(await stats()).toContain('instructions as notes')
+  })
+})

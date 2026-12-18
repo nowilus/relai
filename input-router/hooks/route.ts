@@ -52,18 +52,35 @@ const IMAGE_FILE_RE = /\.(?:png|jpe?g|gif|webp|bmp)$/i
 export type Pass = { kind: 'pass', why: string }
 export type Route = Pass | { kind: 'notes', why: string }
 
-/** Why a file must reach Claude whole by its name alone, or null. */
-export function fileGuard(path: string, relaiRoot: string | null): string | null {
+/** Why a file must reach Claude whole by its name alone, or null. `isInstructionOn`: the mod's `instructions` switch. */
+export function fileGuard(path: string, relaiRoot: string | null, isInstructionOn = true): string | null {
   if (isVerbatimFile(path, relaiRoot)) return 'process or instruction file'
   if (SECRET_FILE_RE.some((re) => re.test(path))) return 'secret file'
   // Read of an image returns pixels, not text: notes of its bytes help no one (E10, Aneks E.1)
   if (IMAGE_FILE_RE.test(path)) return 'image file'
   // An 8.3 short name (PROMPT~1.MD) may be any file, a guarded one too: it passes (review E3, LOW)
   if (/~\d/.test(path.split('/').pop() ?? '')) return 'short file name'
+  if (isInstructionOn && isInstructionFile(path)) return 'instruction file'
   return null
 }
 
-export type ReadInput = { offset?: number | null, limit?: number | null, pages?: string | null }
+// Instruction files past the core list (plan TESTY_I_SPOJNOSC, E2, S10; list decided by Łukasz
+// 2026-12-18): Markdown in a commands/ or agents/ folder anywhere (project, ~/.claude, plugin
+// cache) and Markdown under .claude/rules/. Closed list, anchored on path segments (rule 7); code
+// and data in those folders keep their notes. No size limit: such a file reaches Claude as it
+// would without the mod (plan, section 8).
+const INSTRUCTION_FILE_RE = [
+  /(?:^|\/)(?:commands|agents)\/(?:[^/]+\/)*[^/]+\.md$/i,
+  /(?:^|\/)\.claude\/rules\/(?:[^/]+\/)*[^/]+\.md$/i,
+]
+
+/** True for a file on the mod's own instruction list (behind the `instructions` switch). */
+export function isInstructionFile(path: string): boolean {
+  const p = String(path || '').replace(/\\/g, '/')
+  return INSTRUCTION_FILE_RE.some((re) => re.test(p))
+}
+
+export type ReadInput ={ offset?: number | null, limit?: number | null, pages?: string | null }
 export const isRanged = (r: ReadInput): boolean => r.offset != null || r.limit != null
 
 /**
@@ -121,7 +138,7 @@ export function segmentsOf(command: string): Segment[] {
  * A Bash call after it ran. Notes only when every program is a reader or helper with at least one
  * reader, the call did not fail, no argument names a guarded file and the output is large.
  */
-export function bashRoute(command: string, out: { tokens: number, isError: boolean, isPersisted?: boolean }, cwd: string, relaiRoot: string | null): Route {
+export function bashRoute(command: string, out: { tokens: number, isError: boolean, isPersisted?: boolean }, cwd: string, relaiRoot: string | null, isInstructionOn = true): Route {
   // Measured live 2026-11-11 (E3): an output the engine saved to a file (persistedOutputPath, over
   // ~30k characters) reaches Claude as a 2 KB preview and the path; notes would save nothing and
   // see only the cut stdout, so it passes
@@ -138,7 +155,7 @@ export function bashRoute(command: string, out: { tokens: number, isError: boole
     for (const a of s.args) {
       if (!isPlainArg(a)) return { kind: 'pass', why: 'argument the shell may change' }
       if (a.startsWith('-')) continue
-      const guard = fileGuard(normPath(a, cwd), relaiRoot)
+      const guard = fileGuard(normPath(a, cwd), relaiRoot, isInstructionOn)
       if (guard) return { kind: 'pass', why: guard }
     }
   }
