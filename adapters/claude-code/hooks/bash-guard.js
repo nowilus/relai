@@ -1,8 +1,10 @@
 #!/usr/bin/env node
 'use strict';
-// RelAI hook: bash-guard — PreToolUse (Bash), OSTRZEGA (D-41). Cztery nawyki powloki, ktore
+// RelAI hook: bash-guard — PreToolUse (Bash), OSTRZEGA (D-41). Piec nawykow powloki, ktore
 // wracaly w lekcjach mimo reguly w CLAUDE.md (audyt 2026-11-09, E3): gole cd, sed -i na pliku .md,
-// backslash w heredoku albo w node -e / python -c, /tmp/ w poleceniu z node. Ostrzezenie trafia
+// backslash w heredoku albo w node -e / python -c, /tmp/ w poleceniu z node; od TESTY_I_SPOJNOSC
+// E5 piaty — komenda pelnego zestawu testow (albo e2e/pomiaru) bez decyzji zakresu; werdykt liczy
+// rdzen core/process/test-guard.js, wylacznik: "Zakres testow | wylaczony". Ostrzezenie trafia
 // do modelu przed wykonaniem polecenia i go nie zatrzymuje (zasada 12). Sekret w poleceniu
 // blokuje secret-scanner (D-41: blokuja wylacznie secret-scanner i config-protection).
 // Konwencja hook-guard: poza projektem RelAI i w trybie goscia wyjscie kodem 0 bez efektu.
@@ -54,6 +56,18 @@ const NAWYKI = [
       'Uzyj katalogu scratchpad sesji albo os.tmpdir() (L-0265, L-0309).' },
 ];
 
+// Piaty nawyk: blad rdzenia nie gasi czterech pozostalych — jedna linia sladu i brak tego zdania.
+function piatyNawyk(cmd, cwd) {
+  try {
+    const guard = require(path.resolve(__dirname, '..', '..', '..', 'core', 'process', 'test-guard.js'));
+    const v = guard.werdykt(cmd, cwd);
+    return v && v.ostrzez ? String(v.tekst).replace(/[^\x20-\x7e]/g, '?') : null;
+  } catch (e) {
+    slad(e);
+    return null;
+  }
+}
+
 function main(input) {
   if (String(input.tool_name || '') !== 'Bash') return process.exit(0);
   const ti = input.tool_input || {};
@@ -63,6 +77,8 @@ function main(input) {
   if (!core.relaiMarkerFile(cwd, MARKERY_GOSCIA)) return process.exit(0);
 
   const w = NAWYKI.filter((n) => n.test(cmd)).map((n) => n.tekst);
+  const zakres = piatyNawyk(cmd, cwd);
+  if (zakres) w.push(zakres);
   if (!w.length) return process.exit(0);
   console.log(JSON.stringify({
     hookSpecificOutput: {

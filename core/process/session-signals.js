@@ -26,6 +26,12 @@ const path = require('path');
 const { spawnSync } = require('child_process');
 const crypto = require('crypto');
 
+// Metadane narzedzi — JEDNA lista (TESTY_I_SPOJNOSC E5, plan sekcja 5 punkt 15): ta sama stoi
+// w Kroku 0 skilla relai-core (test spojnosci w doc-sync-reminder.test.js). Katalog z "/" na koncu
+// obejmuje wszystko pod nim; plik bez "/" — tylko ten plik w korzeniu projektu.
+const METADANE_NARZEDZI = Object.freeze(['.git/', '.claude/', '.vscode/', '.idea/', '.obsidian/', '.gitignore', '.gitattributes', 'LICENSE']);
+const jestMetadanymiNarzedzi = (rel) => METADANE_NARZEDZI.some((m) => (m.endsWith('/') ? rel.startsWith(m) || rel + '/' === m : rel === m));
+
 // Domyslne markery trybu goscia: kazdy adapter dodaje swoj katalog konfiguracyjny.
 const DOMYSLNE_MARKERY_GOSCIA = ['.claude/relai.json', '.cursor/relai.json'];
 
@@ -1933,6 +1939,8 @@ function artefaktyRoboczeReport(miara, opcje) {
 }
 
 module.exports = {
+  METADANE_NARZEDZI,
+  jestMetadanymiNarzedzi,
   isGuest,
   relaiMarkerFile,
   projektDlaPliku, // rozpoznanie od sciezki pliku (guardraile, 1.8.1)

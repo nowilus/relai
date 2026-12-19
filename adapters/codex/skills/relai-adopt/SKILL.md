@@ -25,7 +25,7 @@ z rytuału startu, nie wykonujesz „przy okazji".
    obsługuje `/relai-update`) i koniec.
 2. **Marker gościa** — `.claude/relai.json` z `"mode":"guest"` → wywołanie tej komendy jest jawną
    prośbą użytkownika, więc marker przestaje obowiązywać: usuń go i kontynuuj.
-3. **Folder pusty** (poza `.git/`, `.claude/`, `.vscode/`, `.idea/`, `.gitignore`,
+3. **Folder pusty** (poza `.git/`, `.claude/`, `.vscode/`, `.idea/`, `.obsidian/`, `.gitignore`,
    `.gitattributes`, `LICENSE`) → nie ma czego adoptować; wskaż zwykłą inicjalizację RelAI
    (skill `relai-core`) i zakończ.
 4. Cokolwiek innego → folder z zawartością, właściwy przypadek tej komendy.

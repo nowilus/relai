@@ -60,7 +60,7 @@ Sprawdź po kolei i po cichu — użytkownik widzi wynik, a samo sprawdzanie prz
 2. **Marker struktury RelAI** — plik `docs/USTAWIENIA.md` (albo odpowiednik w języku projektu,
    np. `docs/SETTINGS.md`) zawierający tekst `Wersja RelAI` / `RelAI version` → **PROJEKT RELAI**.
 3. W pozostałych przypadkach: folder, w którym poza metadanymi narzędzi (`.git/`, `.claude/`,
-   `.vscode/`, `.idea/`, `.gitignore`, `.gitattributes`, `LICENSE`) nie ma nic → **PUSTY**;
+   `.vscode/`, `.idea/`, `.obsidian/`, `.gitignore`, `.gitattributes`, `LICENSE`) nie ma nic → **PUSTY**;
    cokolwiek innego (kod, dokumenty, `package.json`, `README.md`) → **Z ZAWARTOŚCIĄ**.
 4. **Wyciszenie globalne** — wiersz `Propozycja RelAI poza projektem` = `nie proponuj`
    w `~/.claude/relai/USTAWIENIA.md` (linia hooka `[RelAI]`). Dotyczy wyłącznie

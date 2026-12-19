@@ -156,6 +156,121 @@ test('bash-guard: malformed stdin leaves one trace line and exit 0; a BOM is acc
   assert.match(JSON.parse(z.stdout).hookSpecificOutput.additionalContext, /golego cd/);
 });
 
+// --- TESTY_I_SPOJNOSC E5: piaty nawyk - komenda pelnego zestawu bez decyzji zakresu --------
+
+const PELNA = 'node --test "test/*.test.js"';
+const ZAKRESOWA = 'node --test test/a.test.js';
+const MAPA_E5 = [
+  '# TESTY', '', '## Komendy', '',
+  '| Rodzaj | Komenda pełna | Komenda zakresowa | Dotyczy |', '|---|---|---|---|',
+  '| jednostkowe | `' + PELNA + '` | `node --test {pliki}` | * |', '',
+  '## Mapa sekcji', '',
+  '| Sekcja | Źródła | Testy jednostkowe | Testy e2e | Skrypty pomiaru | Zależy od |', '|---|---|---|---|---|---|',
+  '| A | `src/**` | `test/*.test.js` | — | — | — |',
+  '| Dokumenty | `docs/**` | — | — | — | — |', '',
+  '## Zawsze pełny zestaw', '',
+  '| Wzorzec | Rodzaj | Powód |', '|---|---|---|',
+  '| `package.json` | jednostkowe | manifest |', '',
+].join('\n');
+
+function gitE5(root, args) {
+  const r = spawnSync('git', args, { cwd: root, encoding: 'utf8' });
+  assert.equal(r.status, 0, 'git ' + args.join(' ') + ': ' + r.stderr);
+}
+
+function fiksturaE5(t, wiersze) {
+  const f = fikstura(t);
+  fs.appendFileSync(path.join(f.root, 'docs', 'USTAWIENIA.md'), '\n| Data | Czego dotyczy | Decyzja |\n|---|---|---|\n' + (wiersze || ''));
+  fs.writeFileSync(path.join(f.root, 'docs', 'TESTY.md'), MAPA_E5);
+  fs.mkdirSync(path.join(f.root, 'src'));
+  fs.mkdirSync(path.join(f.root, 'test'));
+  fs.writeFileSync(path.join(f.root, 'src', 'a.js'), 'module.exports = 1;\n');
+  fs.writeFileSync(path.join(f.root, 'test', 'a.test.js'), '// test\n');
+  gitE5(f.root, ['init', '-q']);
+  gitE5(f.root, ['-c', 'user.email=t@example.invalid', '-c', 'user.name=T', 'add', '-A']);
+  gitE5(f.root, ['-c', 'user.email=t@example.invalid', '-c', 'user.name=T', '-c', 'core.autocrlf=false', 'commit', '-q', '-m', 'start']);
+  fs.appendFileSync(path.join(f.root, 'src', 'a.js'), '// zmiana\n');
+  return f;
+}
+
+function surowe(f, polecenie) {
+  return uruchom(f, JSON.stringify({ hook_event_name: 'PreToolUse', cwd: f.root, tool_name: 'Bash', tool_input: { command: polecenie } }));
+}
+
+function bezBlokady(r, etykieta) {
+  assert.equal(r.status, 0, etykieta + ': kod 0');
+  assert.ok(!r.stdout.includes('"decision"'), etykieta + ': bez "decision"');
+  assert.ok(!r.stdout.includes('"permissionDecision"'), etykieta + ': bez "permissionDecision"');
+  if (r.stdout.trim()) assert.match(r.stdout.trim(), /^[\x20-\x7e]+$/, etykieta + ': ASCII');
+}
+
+const PIATY = /komenda pelnego zestawu testow/i;
+
+test('bash-guard E5 (plan row 3c): same full command warns without a decision, is silent after plan --pelny; scoped command silent in both states', (t) => {
+  const f = fiksturaE5(t);
+  const przed = surowe(f, PELNA);
+  bezBlokady(przed, 'pelna bez decyzji');
+  assert.ok(przed.stdout.trim(), 'pelna bez decyzji daje wyjscie');
+  const tekst = JSON.parse(przed.stdout).hookSpecificOutput.additionalContext;
+  assert.match(tekst, /^\[RelAI bash-guard - OSTRZEZENIE, polecenie nie zatrzymane\] /);
+  assert.match(tekst, PIATY);
+  assert.match(tekst, /node \.claude\/relai\/tools\/test-scope\.js plan --pelny "<powod>"/);
+  const zakresowaPrzed = surowe(f, ZAKRESOWA);
+  bezBlokady(zakresowaPrzed, 'zakresowa bez decyzji');
+  assert.equal(zakresowaPrzed.stdout, '', 'zakresowa bez decyzji: cisza');
+
+  const p = spawnSync(process.execPath, [path.join(ROOT, 'core', 'process', 'test-scope.js'), 'plan', '--repo', f.root, '--pelny', 'prosba'], { encoding: 'utf8' });
+  assert.equal(p.status, 0, 'plan --pelny: ' + p.stderr);
+
+  const po = surowe(f, PELNA);
+  bezBlokady(po, 'pelna po decyzji');
+  assert.equal(po.stdout, '', 'pelna po plan --pelny: cisza');
+  const zakresowaPo = surowe(f, ZAKRESOWA);
+  bezBlokady(zakresowaPo, 'zakresowa po decyzji');
+  assert.equal(zakresowaPo.stdout, '', 'zakresowa po decyzji: cisza');
+});
+
+test('bash-guard E5: the fifth habit joins the other habits in one block, never blocks, and is silent for a guest, with the switch off and for unrecognized commands', (t) => {
+  const f = fiksturaE5(t);
+  const razem = surowe(f, 'cd x && ' + PELNA);
+  bezBlokady(razem, 'gole cd + pelna');
+  const tekst = JSON.parse(razem.stdout).hookSpecificOutput.additionalContext;
+  assert.match(tekst, /golego cd/);
+  assert.match(tekst, PIATY);
+  assert.equal((tekst.match(/\[RelAI bash-guard/g) || []).length, 1, 'jeden blok');
+
+  const nierozpoznane = surowe(f, 'ls -la src');
+  bezBlokady(nierozpoznane, 'nierozpoznane');
+  assert.equal(nierozpoznane.stdout, '', 'nierozpoznane: cisza');
+
+  const gosc = fiksturaE5(t);
+  fs.mkdirSync(path.join(gosc.root, '.claude'), { recursive: true });
+  fs.writeFileSync(path.join(gosc.root, '.claude', 'relai.json'), '{"mode":"guest"}');
+  const g = surowe(gosc, PELNA);
+  bezBlokady(g, 'gosc');
+  assert.equal(g.stdout, '', 'gosc: cisza');
+
+  const wyl = fiksturaE5(t, '| 2026-12-19 | Zakres testów | wyłączony |\n');
+  const w = surowe(wyl, PELNA);
+  bezBlokady(w, 'wylaczony');
+  assert.equal(w.stdout, '', 'wylaczony: cisza');
+});
+
+test('bash-guard E5: a damaged state file and a damaged map end with exit 0 and no exception trace on stdout', (t) => {
+  const f = fiksturaE5(t);
+  fs.mkdirSync(path.join(f.root, '.claude', 'relai', 'testy'), { recursive: true });
+  fs.writeFileSync(path.join(f.root, '.claude', 'relai', 'testy', 'przebiegi.jsonl'), '{nie json\n[1,\n');
+  const r = surowe(f, PELNA);
+  bezBlokady(r, 'uszkodzony stan');
+  assert.match(JSON.parse(r.stdout).hookSpecificOutput.additionalContext, PIATY, 'uszkodzony stan = brak decyzji');
+
+  const m = fiksturaE5(t);
+  fs.writeFileSync(path.join(m.root, 'docs', 'TESTY.md'), '## Komendy\n\n| Zly | Naglowek |\n|---|---|\n| a | b |\n');
+  const rm = surowe(m, PELNA);
+  bezBlokady(rm, 'mapa nieczytelna');
+  assert.equal(rm.stdout, '', 'mapa nieczytelna: cisza');
+});
+
 test('hooks.json: the PreToolUse Bash group runs secret-scanner, then bash-guard', () => {
   const pre = JSON.parse(fs.readFileSync(path.join(HOOKS, 'hooks.json'), 'utf8')).hooks.PreToolUse;
   const grupa = pre.find((g) => new RegExp(g.matcher).test('Bash'));

@@ -129,6 +129,60 @@ test('doc-sync-reminder: code commits since the last journal entry without a jou
   assert.match(przypomnienie(roboczy), /W drzewie roboczym/);
 });
 
+// TESTY_I_SPOJNOSC E5 (S4, plan wiersz 9): metadane narzedzi i dokumenty nie sa "kodem".
+test('doc-sync-reminder E5: untracked .obsidian/ with a changed docs/plany/X/PLAN.html is silent; a changed source file without an entry reminds', (t) => {
+  const f = fikstura(t);
+  commit(f, ['docs/plany/X/PLAN.html', 'src/a.js'], '2026-10-02T09:00:00');
+  zapisz(f, '.obsidian/workspace.json', '{}\n');
+  fs.appendFileSync(path.join(f.root, 'docs', 'plany', 'X', 'PLAN.html'), '<p>zmiana</p>\n');
+  assert.equal(przypomnienie(f), '', '.obsidian/ + PLAN.html');
+
+  // Kontrola pozytywna na tym samym drzewie: dochodzi zmieniony plik zrodla.
+  fs.appendFileSync(path.join(f.root, 'src', 'a.js'), '// zmiana\n');
+  const tekst = przypomnienie(f);
+  assert.match(tekst, /W drzewie roboczym sa zmiany w kodzie \(src\/a\.js\)/);
+  assert.ok(!tekst.includes('.obsidian'), 'metadane nie trafiaja do listy plikow');
+  assert.ok(!tekst.includes('PLAN.html'), 'dokument nie trafia do listy plikow');
+});
+
+test('doc-sync-reminder E5: each tool metadata entry alone is silent, a code file at the root reminds', (t) => {
+  const { METADANE_NARZEDZI } = require(path.join(ROOT, 'core', 'process', 'session-signals.js'));
+  for (const m of METADANE_NARZEDZI) {
+    const f = fikstura(t);
+    zapisz(f, m.endsWith('/') ? m + 'plik.txt' : m, 'x\n');
+    assert.equal(przypomnienie(f), '', 'sam ' + m);
+  }
+  const kod = fikstura(t);
+  zapisz(kod, 'index.js', 'x\n');
+  assert.match(przypomnienie(kod), /W drzewie roboczym/, 'kontrola pozytywna: plik kodu w korzeniu');
+});
+
+// Jedna lista metadanych (plan, sekcja 5 punkt 15): stala w rdzeniu = lista z Kroku 0 skilla
+// relai-core. Zmiana jednej strony bez drugiej -> ten test czerwony.
+function listaKroku0(tekstSkilla) {
+  const linie = tekstSkilla.replace(/\r\n/g, '\n').split('\n');
+  const start = linie.findIndex((l) => /^## Krok 0\b/.test(l));
+  const blok = linie.slice(start, start + 20).join('\n');
+  const m = /poza metadanymi narzędzi \(([^)]*)\)/.exec(blok);
+  return m ? [...m[1].matchAll(/`([^`]+)`/g)].map((x) => x[1]) : [];
+}
+
+test('one tool metadata list: METADANE_NARZEDZI equals the Krok 0 list of the relai-core skill and contains .obsidian/', () => {
+  const { METADANE_NARZEDZI } = require(path.join(ROOT, 'core', 'process', 'session-signals.js'));
+  const skill = fs.readFileSync(path.join(ROOT, 'adapters', 'claude-code', 'skills', 'relai-core', 'SKILL.md'), 'utf8');
+  const zSkilla = listaKroku0(skill);
+  assert.ok(zSkilla.length >= 7, 'kontrola pozytywna parsera: ' + zSkilla.length);
+  assert.deepEqual([...METADANE_NARZEDZI].sort(), [...zSkilla].sort());
+  assert.ok(METADANE_NARZEDZI.includes('.obsidian/'), '.obsidian/ na liscie');
+
+  // Aneks B planu: ta sama lista w Kroku 3 komendy relai-adopt ("Folder pusty").
+  const adopt = fs.readFileSync(path.join(ROOT, 'adapters', 'claude-code', 'commands', 'relai-adopt.md'), 'utf8').replace(/\r\n/g, '\n');
+  const m = /\*\*Folder pusty\*\* \(poza ([^)]*)\)/.exec(adopt);
+  assert.ok(m, 'Krok 3 relai-adopt: "Folder pusty (poza ...)"');
+  const zAdopt = [...m[1].matchAll(/`([^`]+)`/g)].map((x) => x[1]);
+  assert.deepEqual([...zAdopt].sort(), [...METADANE_NARZEDZI].sort(), 'relai-adopt = METADANE_NARZEDZI');
+});
+
 test('doc-sync-reminder: a commit on the day of the newest entry counts, in a descending journal the newest date wins', (t) => {
   const f = fikstura(t);
   commit(f, ['src/a.js'], '2026-11-01T08:00:00');

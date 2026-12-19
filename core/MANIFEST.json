@@ -143,6 +143,12 @@
       "description": "Zakres testow z mapy docs/TESTY.md (sekcja -> zrodla -> testy) i git diff: plan (komendy per rodzaj, sekcje pominiete z powodem, pliki poza mapa, werdykt delegacji, szkic zdania decyzji), record (zapis przebiegu z odciskami sekcji), check (luki mapy), draft (szkic mapy). Testow nie uruchamia; plik stanu .claude/relai/testy/przebiegi.jsonl. Samowystarczalny, kopiowany do .claude/relai/tools/ projektu."
     },
     {
+      "id": "test-guard",
+      "file": "./process/test-guard.js",
+      "kind": "biblioteka",
+      "description": "Werdykt piatego nawyku bash-guard: komenda pelnego zestawu testow (albo e2e/pomiaru) dopasowana doslownie do tabeli Komendy mapy (bez mapy — lista domyslna done-check.md) i sprawdzenie decyzji zakresu dla biezacego zbioru zmian w pliku stanu test-scope.js (ten sam odcisk, eksport). Tylko odczyt; ostrzega, nie blokuje; wylacznik Zakres testow = wylaczony."
+    },
+    {
       "id": "humanize-continuous",
       "file": "./process/humanize-continuous.js",
       "kind": "biblioteka",
@@ -217,7 +223,8 @@
         "./process/humanize-facts.js",
         "./process/humanize-mode.js",
         "./process/humanize-continuous.js",
-        "./process/test-scope.js"
+        "./process/test-scope.js",
+        "./process/test-guard.js"
       ]
     },
     {

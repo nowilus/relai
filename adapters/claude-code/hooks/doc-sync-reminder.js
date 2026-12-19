@@ -16,13 +16,16 @@ const path = require('path');
 const { spawnSync } = require('child_process');
 
 let ostatniWpis = () => null;
+let jestMetadanymiNarzedzi = () => false;
 try {
-  ({ ostatniWpis } = require(path.resolve(__dirname, '..', '..', '..', 'core', 'process', 'session-signals.js')));
+  ({ ostatniWpis, jestMetadanymiNarzedzi } = require(path.resolve(__dirname, '..', '..', '..', 'core', 'process', 'session-signals.js')));
 } catch (e) {
   slad(e); // bez rdzenia zostaje sama siatka drzewa roboczego
 }
 const LIMIT_COMMITOW = 200;
-const jestKodem = (f) => !/\.md$/i.test(f) && !f.startsWith('.claude/');
+// TESTY_I_SPOJNOSC E5 (S4): "kodem" nie sa dokumenty (.md, wszystko pod docs/ — takze PLAN.html)
+// ani metadane narzedzi (jedna lista METADANE_NARZEDZI z rdzenia; .obsidian/ dawal falszywy alarm).
+const jestKodem = (f) => !/\.md$/i.test(f) && !f.startsWith('.claude/') && !f.startsWith('docs/') && !jestMetadanymiNarzedzi(f);
 const jestDokumentemStanu = (f) => /(^|\/)docs\/(STATE|DZIENNIK|JOURNAL)\.md$/i.test(f);
 
 // K-E3 (D-44 po commicie): data najnowszego wpisu dziennika -> jedno wywolanie git log od tej daty.

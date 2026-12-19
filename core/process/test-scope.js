@@ -52,6 +52,9 @@ const ROZSZERZENIA_KODU = new Set(['js', 'mjs', 'cjs', 'jsx', 'ts', 'mts', 'cts'
   'rs', 'java', 'kt', 'kts', 'rb', 'php', 'cs', 'swift', 'vue', 'svelte']);
 const ZNACZNIKI = /\{pliki\}|\{zrodla\}/;
 const MAX_BUFOR = 64 * 1024 * 1024;
+// Zawieszony git (blokada indeksu) nie moze zawiesic hooka PreToolUse (przeglad kodu E5); po limicie
+// r.error = ETIMEDOUT -> BladGit, ktory hook czyta jako "brak decyzji", a plan jako kod 4.
+const LIMIT_GITA_MS = 30000;
 
 class BladMapy extends Error { constructor(linia, tresc) { super('linia ' + linia + ': ' + tresc); this.linia = linia; } }
 class BladGit extends Error {}
@@ -65,7 +68,7 @@ const posortowane = (xs) => [...xs].sort();
 
 function git(korzen, args, opcje) {
   const r = spawnSync('git', ['-c', 'core.quotepath=false'].concat(args), {
-    cwd: korzen, encoding: 'utf8', maxBuffer: MAX_BUFOR,
+    cwd: korzen, encoding: 'utf8', maxBuffer: MAX_BUFOR, timeout: LIMIT_GITA_MS,
     env: Object.assign({}, process.env, { GIT_OPTIONAL_LOCKS: '0' }),
   });
   if (r.error) throw new BladGit('git nie uruchomil sie (' + r.error.code + ')');
@@ -270,10 +273,10 @@ function klasyfikuj(mapa, rel) {
   return { plik: rel, sekcje, zawsze, pozaMapa: !sekcje.length && !zawsze.length };
 }
 
-function kontekst(korzen, mapa) {
-  const pliki = wszechswiat(korzen);
+// Odcisk tresci pliku (CRLF = LF, plik usuniety = 'brak'); ta sama funkcja dla plan i test-guard.
+function hasher(korzen) {
   const hashe = new Map();
-  const hashPliku = (rel) => {
+  return (rel) => {
     if (!hashe.has(rel)) {
       let h = 'brak';
       try { h = skrot(lf(fs.readFileSync(path.join(korzen, rel), 'latin1'))); } catch (_) { /* usuniety */ }
@@ -281,7 +284,11 @@ function kontekst(korzen, mapa) {
     }
     return hashe.get(rel);
   };
-  return { korzen, mapa, pliki, hashPliku, odciski: new Map(), wspolne: new Map() };
+}
+
+function kontekst(korzen, mapa) {
+  const pliki = wszechswiat(korzen);
+  return { korzen, mapa, pliki, hashPliku: hasher(korzen), odciski: new Map(), wspolne: new Map() };
 }
 
 const sekcja = (ctx, nazwa) => ctx.mapa.sekcje.find((s) => s.nazwa === nazwa);
@@ -336,6 +343,54 @@ function domkniecieZaleznosci(ctx, nazwa, wynik) {
   w.add(nazwa);
   for (const z of sekcja(ctx, nazwa).zalezy) domkniecieZaleznosci(ctx, z, w);
   return w;
+}
+
+// --- ustawienia: wiersze "Zakres testow" i "Mapa testow" (SPEC_USTAWIENIA.md, od 3.11.0) ---------
+// Nazwa = cala komorka "Czego dotyczy"; wartosc czytana od poczatku komorki "Decyzja", zamkniete
+// listy brzmien (zasada 7); ostatni pasujacy wiersz wygrywa. Brak pliku, wiersza albo wartosc spoza
+// listy = domyslne: wlaczony, delegacja od 2 sekcji, mapa z MAPA_DOMYSLNA.
+
+const PLIKI_USTAWIEN = ['docs/USTAWIENIA.md', 'docs/SETTINGS.md'];
+const NAZWA_ZAKRESU = /^(?:zakres test[oó]w|test scope)$/i;
+const NAZWA_MAPY = /^(?:mapa test[oó]w|test map)$/i;
+const ZAKRES_WYLACZONY = /^(?:wy[lł][aą]czon[ya]|off)(?=$|[\s·])/i;
+const DELEGACJA_OD = /(?:^|·)\s*(?:delegacja|delegation)\s*:\s*(?:od|from)\s+(\d+)\s+(?:sekcj|section)/i;
+const DELEGACJA_ZAWSZE = /(?:^|·)\s*(?:delegacja|delegation)\s*:\s*(?:zawsze|always)\b/i;
+const DELEGACJA_NIGDY = /(?:^|·)\s*(?:delegacja|delegation)\s*:\s*(?:nigdy|never)\b/i;
+const MAPA_BRAK = /^(?:brak|none)$/i;
+const PROG_DOMYSLNY = 2;
+
+function czytajUstawieniaZakresu(korzen) {
+  const wynik = { wylaczony: false, delegacja: { tryb: 'od', prog: PROG_DOMYSLNY }, mapa: null };
+  let tekst = null;
+  for (const rel of PLIKI_USTAWIEN) {
+    try { tekst = fs.readFileSync(path.join(korzen, rel), 'utf8'); break; } catch (_) { /* nastepny */ }
+  }
+  if (tekst === null) return wynik;
+  let zakres = null;
+  for (const linia of lf(tekst).split('\n')) {
+    if (!linia.trim().startsWith('|')) continue;
+    const k = komorki(linia);
+    if (k.length < 3) continue;
+    if (NAZWA_ZAKRESU.test(k[1])) zakres = k[2];
+    else if (NAZWA_MAPY.test(k[1])) wynik.mapa = bezBacktickow(k[2]) || null;
+  }
+  if (zakres === null) return wynik;
+  if (ZAKRES_WYLACZONY.test(zakres)) wynik.wylaczony = true;
+  const od = DELEGACJA_OD.exec(zakres);
+  if (od && Number(od[1]) >= 1) wynik.delegacja = { tryb: 'od', prog: Number(od[1]) };
+  else if (DELEGACJA_ZAWSZE.test(zakres)) wynik.delegacja = { tryb: 'zawsze', prog: null };
+  else if (DELEGACJA_NIGDY.test(zakres)) wynik.delegacja = { tryb: 'nigdy', prog: null };
+  return wynik;
+}
+
+// Mapa z wiersza "Mapa testow" (sciezka wzgledna .md w repozytorium), inaczej MAPA_DOMYSLNA;
+// "brak" -> null (czlowiek odmowil mapy).
+function plikMapyZUstawien(ustawienia) {
+  const m = ustawienia.mapa;
+  if (m && MAPA_BRAK.test(m)) return null;
+  if (m && /\.md$/i.test(m) && !m.split('/').includes('..') && !path.isAbsolute(m) && !m.includes('\\')) return m;
+  return MAPA_DOMYSLNA;
 }
 
 // --- plik stanu -------------------------------------------------------------------------------
@@ -435,13 +490,26 @@ function komendyRodzaju(ctx, rodzaj, uruchom, pelny, zmienionePliki) {
 
 const BAZA_DANYCH = /(^|\/)(migrations?|supabase)\/|\.sql$|(^|\/)schema\.prisma$/i;
 
-function delegacja(klasy, dotkniete, komendy) {
+// Werdykt delegacji oceny wpływu (Aneks B planu TESTY_I_SPOJNOSC): wiersz "Zakres testow" daje
+// prog; "nigdy" wygrywa z wyzwalaczami (zostaja w linii jako informacja), "zawsze" — subagent.
+function werdyktDelegacji(liczba, wyzwalacze, ustawienia) {
+  const d = ustawienia.delegacja;
+  if (ustawienia.wylaczony) return { werdykt: 'sesja', powod: 'zakres testow wylaczony w ustawieniach' };
+  if (d.tryb === 'nigdy') return { werdykt: 'sesja', powod: 'delegacja: nigdy' };
+  if (d.tryb === 'zawsze') return { werdykt: 'subagent', powod: 'delegacja: zawsze' };
+  if (liczba >= d.prog) return { werdykt: 'subagent', powod: 'prog od ' + d.prog + ' sekcji, dotknietych ' + liczba };
+  if (wyzwalacze.length) return { werdykt: 'subagent', powod: 'wyzwalacz: ' + wyzwalacze[0] };
+  return { werdykt: 'sesja', powod: 'ponizej progu od ' + d.prog + ' sekcji (dotknietych ' + liczba + '), bez wyzwalaczy' };
+}
+
+function delegacja(klasy, dotkniete, komendy, ustawienia) {
   const wyzwalacze = [];
   const wspolne = klasy.filter((k) => k.zawsze.length || k.pozaMapa).map((k) => k.plik);
   if (wspolne.length) wyzwalacze.push('plik wspolny: ' + wspolne.slice(0, 5).join(', ') + (wspolne.length > 5 ? ' (+' + (wspolne.length - 5) + ')' : ''));
   if (klasy.some((k) => BAZA_DANYCH.test(k.plik))) wyzwalacze.push('zmiana bazy danych');
   if (komendy.some((k) => k.rodzaj !== 'jednostkowe')) wyzwalacze.push('przebieg e2e albo pomiaru do uruchomienia');
-  return { sekcjeDotkniete: dotkniete.size, wyzwalacze, wymagana: wyzwalacze.length > 0 };
+  const w = werdyktDelegacji(dotkniete.size, wyzwalacze, ustawienia);
+  return { sekcjeDotkniete: dotkniete.size, wyzwalacze, wymagana: w.werdykt === 'subagent', werdykt: w.werdykt, powod: w.powod };
 }
 
 function zdanieDecyzji(w) {
@@ -487,7 +555,7 @@ function policzPlan(korzen, mapa, opcje) {
   const wynik = {
     baza: opcje.baza, zmienione: klasy, dotkniete: [...dotkniete], zalezne: zal, komendy, pominiete,
     pozaMapa: klasy.filter((k) => k.pozaMapa).map((k) => k.plik), wspolneRodzaje: [...wspolneRodzaje],
-    delegacja: delegacja(klasy, dotkniete, komendy), decyzja,
+    delegacja: delegacja(klasy, dotkniete, komendy, czytajUstawieniaZakresu(korzen)), decyzja,
   };
   wynik.zdanie = zdanieDecyzji(wynik);
   return { wynik, ctx };
@@ -495,6 +563,12 @@ function policzPlan(korzen, mapa, opcje) {
 
 function odciskZbioru(ctx, zbior) {
   return skrot(zbior.map((f) => f + ':' + ctx.hashPliku(f)).join('\n'));
+}
+
+// Odcisk biezacego zbioru zmienionych plikow wobec bazy — ta sama droga co linia "decyzja" w plan
+// (zmienione + odciskZbioru); czyta go test-guard (E5), zeby nie liczyc wlasnej kopii.
+function odciskZbioruBiezacego(korzen, baza) {
+  return odciskZbioru({ hashPliku: hasher(korzen) }, zmienione(korzen, baza));
 }
 
 function plan(korzen, mapa, opcje) {
@@ -595,7 +669,8 @@ function tekstPlanu(w) {
   l.push('Pominiete: ' + w.pominiete.length);
   for (const p of w.pominiete) l.push('  ' + p.sekcja + (p.rodzaj ? ' [' + p.rodzaj + ']' : '') + ': ' + p.powod + (p.dowod ? '   # dowod: ' + p.dowod : ''));
   l.push('Poza mapa (licza sie jak wspolne): ' + (w.pozaMapa.join(', ') || '-'));
-  l.push('Delegacja: sekcji dotknietych ' + w.delegacja.sekcjeDotkniete + '; wyzwalacze: ' + (w.delegacja.wyzwalacze.join('; ') || 'brak'));
+  l.push('Delegacja: sekcji dotknietych ' + w.delegacja.sekcjeDotkniete + '; wyzwalacze: ' + (w.delegacja.wyzwalacze.join('; ') || 'brak')
+    + '; werdykt: ' + w.delegacja.werdykt + ' (' + w.delegacja.powod + ')');
   l.push('Szkic zdania: ' + w.zdanie);
   return l.join('\n') + '\n';
 }
@@ -701,6 +776,10 @@ function main(argv) {
   }
 }
 
-module.exports = { KODY, RODZAJE, NAGLOWKI, globToRegex, parseMap, BladMapy, check, draft, main };
+module.exports = {
+  KODY, RODZAJE, NAGLOWKI, MAPA_DOMYSLNA, globToRegex, parseMap, BladMapy, BladGit, check, draft, main,
+  // E5: dla core/process/test-guard.js — ten sam stan, ten sam odcisk, te same ustawienia.
+  korzenRepo, czytajStan, odciskZbioruBiezacego, czytajUstawieniaZakresu, plikMapyZUstawien,
+};
 
 if (require.main === module) process.exitCode = main(process.argv.slice(2));

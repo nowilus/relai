@@ -458,3 +458,58 @@ test('the example map from SPEC_TESTY.md passes check', (t) => {
   const r = uruchom(dir, ['check']);
   assert.equal(r.kod, 0, r.out + r.err);
 });
+
+// --- TESTY_I_SPOJNOSC E5, Aneks B: werdykt progu delegacji z wiersza "Zakres testow" -------------
+
+function zUstawieniami(t, wartosc) {
+  const { dir } = fixtura(t);
+  zapisz(dir, 'docs/USTAWIENIA.md', '# USTAWIENIA\n\n| Data | Czego dotyczy | Decyzja |\n|---|---|---|\n'
+    + (wartosc === null ? '' : '| 2026-12-19 | Zakres testów | ' + wartosc + ' |\n'));
+  git(dir, ['add', '-A']);
+  git(dir, ['commit', '-q', '-m', 'ustawienia']);
+  return dir;
+}
+
+function delegacja(dir, pliki) {
+  for (const p of pliki) zmien(dir, p);
+  const r = plan(dir);
+  assert.equal(r.kod, 0, r.err);
+  return { d: r.json.delegacja, tekst: uruchom(dir, ['plan']).out };
+}
+
+test('Aneks B: plan gives the delegation verdict for every value of the Zakres testow row', (t) => {
+  // Brak wiersza = od 2 sekcji: jedna sekcja -> sesja, dwie -> subagent.
+  const jedna = delegacja(zUstawieniami(t, null), ['src/a/a.js']);
+  assert.equal(jedna.d.wymagana, false, 'brak wiersza, 1 sekcja');
+  assert.equal(jedna.d.werdykt, 'sesja');
+  const dwie = delegacja(zUstawieniami(t, null), ['src/a/a.js', 'src/c/c.js']);
+  assert.equal(dwie.d.wymagana, true, 'brak wiersza, 2 sekcje');
+  assert.equal(dwie.d.werdykt, 'subagent');
+  assert.match(dwie.d.powod, /od 2 sekcji/);
+  assert.match(dwie.tekst, /^Delegacja: sekcji dotknietych 2; wyzwalacze: brak; werdykt: subagent \(/m);
+
+  const prog3 = delegacja(zUstawieniami(t, 'włączony · delegacja: od 3 sekcji'), ['src/a/a.js', 'src/c/c.js']);
+  assert.equal(prog3.d.werdykt, 'sesja', 'od 3 sekcji, 2 dotkniete');
+  assert.match(prog3.d.powod, /od 3 sekcji/);
+
+  const zawsze = delegacja(zUstawieniami(t, 'włączony · delegacja: zawsze'), ['src/a/a.js']);
+  assert.equal(zawsze.d.werdykt, 'subagent', 'zawsze');
+
+  const nigdy = delegacja(zUstawieniami(t, 'wlaczony · delegacja: nigdy'), ['package.json']);
+  assert.ok(nigdy.d.wyzwalacze.length > 0, 'kontrola: plik wspolny jest wyzwalaczem');
+  assert.equal(nigdy.d.werdykt, 'sesja', 'nigdy wygrywa z wyzwalaczem');
+  assert.equal(nigdy.d.wymagana, false);
+
+  const wyzwalacz = delegacja(zUstawieniami(t, null), ['package.json']);
+  assert.equal(wyzwalacz.d.werdykt, 'subagent', 'wyzwalacz bez progu');
+
+  const obca = delegacja(zUstawieniami(t, 'coś innego'), ['src/a/a.js', 'src/c/c.js']);
+  assert.equal(obca.d.werdykt, 'subagent', 'wartosc spoza listy = od 2 sekcji');
+
+  const en = delegacja(zUstawieniami(t, 'on · delegation: from 3 sections'), ['src/a/a.js', 'src/c/c.js']);
+  assert.equal(en.d.werdykt, 'sesja', 'brzmienie angielskie');
+
+  const wyl = delegacja(zUstawieniami(t, 'wyłączony'), ['src/a/a.js', 'src/c/c.js']);
+  assert.equal(wyl.d.werdykt, 'sesja', 'wylaczony');
+  assert.match(wyl.d.powod, /wylaczony/);
+});
