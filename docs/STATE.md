@@ -1,6 +1,6 @@
 # STATE — RelAI
 
-Stan na: 2026-12-18 (RelAI 3.10.0, `relai-input-router` 0.2.0; plan TESTY_I_SPOJNOSC — E2 zrealizowany)
+Stan na: 2026-12-19 (RelAI 3.10.0, `relai-input-router` 0.2.0; plan TESTY_I_SPOJNOSC — E3 zrealizowany)
 
 ## Gdzie jesteśmy
 
@@ -124,15 +124,21 @@ PANEL_CODEX (Codex) wstrzymany 2026-10-27 decyzją Łukasza. Opinii spoza projek
   wyciszyć raz na maszynę.
 - Zakres testów (TESTY_I_SPOJNOSC E1, jeszcze bez reguły w sesji — ta od E4): narzędzie
   `test-scope.js` liczy z mapy [docs/TESTY.md](TESTY.md) (specyfikacja `SPEC_TESTY.md`), które
-  testy uruchomić po zmianie; mapa repo RelAI ma 21 sekcji i obejmuje 170 plików testów.
+  testy uruchomić po zmianie; mapa repo RelAI ma 22 sekcje i obejmuje 175 plików testów.
+- Reguła pierwszeństwa RelAI (TESTY_I_SPOJNOSC E3, D-94, jeszcze niewydana): hook startu mówi
+  sesji, że planowanie, testy, przegląd zmian i definicje ukończenia prowadzi RelAI, a reguły spoza
+  tych czterech spraw działają dalej. Stanowisko pomiaru zachowania `core/tools/eval-behavior.js`
+  (fixtura `core/evals/fixtures/zakres/`) mierzy to na sesjach `claude -p` czterech modeli —
+  wyniki E3 w [POMIAR_E3.md](plany/TESTY_I_SPOJNOSC/POMIAR_E3.md).
 
 ## Nad czym pracujemy teraz
 
 - **Aktywny plan: [TESTY_I_SPOJNOSC](plany/TESTY_I_SPOJNOSC/STATUS.md)** — ZAAKCEPTOWANY
-  2026-12-18, 12 etapów, Opus 5.5; **E1 i E2 zrealizowane 2026-12-18, E3 gotowy do startu**
-  (reguła pierwszeństwa RelAI i stanowisko pomiaru; zaczyna się od kroku ⚑ — brzmienie reguły
-  i limit sesji pomiarowych). E2 wydał `relai-input-router` 0.2.0 (tag, `main` wypchnięty razem
-  z E1, `release-verify` zgodne) — stanowisko pomiaru E3 czyta skille, komendy i agentów w całości.
+  2026-12-18, 12 etapów, Opus 5.5; **E1 i E2 zrealizowane 2026-12-18, E3 2026-12-19, E4 gotowy
+  do startu** (reguła zakresu testów w Claude Code; zaczyna się od kroku ⚑ — aneks do D-25
+  i model subagenta oceny wpływu). E3: reguła pierwszeństwa w hooku startu (D-94) i stanowisko
+  pomiaru; Sonnet 5.5 i Haiku 5.5 3 na 3, kontrola odwrotna 4 na 4 w obu seriach. Limit sesji
+  pomiarowych z kroku ⚑ E3 obowiązuje też w E4, E6 i E7 (20 tur dla scenariuszy `plan` i `sekret`).
   Część pierwsza: zasady testowania zakresowego (mapa, narzędzie, zdanie decyzji,
   hook); część druga z [audytu promptów](AUDYT_PROMPTOW_2026-12-18.md): pierwszeństwo RelAI, dane
   modeli na liście, jedna treść załogi, raport kolizji. Wydania 3.11.0 (E9) i 3.12.0 (E12).

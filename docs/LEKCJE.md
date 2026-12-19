@@ -189,7 +189,10 @@ w wyzwalacz, przed pracą doczytujesz pełne brzmienie zasady z sekcji „Pełne
      dzielisz na „naprawione później” i „nigdy” (L-0131); skrypt cięcia sprawdza cały blok i idzie
      kompilator (L-0160); wklejka dowodzona licznikiem nagłówków i porównaniem ze źródłem (L-0164);
      operacja na zakresie normalizuje tylko styk, reszta nietknięta (L-0169); fixtura ewaluacji
-     niesie środowisko czytane przez hooki (L-0170); widok bez JS to kopia HTML bez `<script>`
+     niesie środowisko czytane przez hooki (L-0170), stan opisany w prompcie scenariusza
+     i ustawienia, o które skill pyta przy pierwszym kodzie; ocena czyta każdą wypowiedź po
+     ostatniej zmianie, nie tylko końcową, i zapisuje powód werdyktu; pierwszą sesję scenariusza
+     czytasz w transkrypcie przed resztą serii (L-0357); widok bez JS to kopia HTML bez `<script>`
      z rozpakowanym `<noscript>`, bo wyłączone skrypty zatrzymują też sondy DevTools (L-0238);
      płynność tylko bez innej przeglądarki na GPU, co najmniej dwa przebiegi, wynik z obciążonej
      maszyny odrzucony z liczbą (L-0239); zrzut sceny bez tekstu przez `opacity: 0` na elementach
@@ -208,14 +211,14 @@ w wyzwalacz, przed pracą doczytujesz pełne brzmienie zasady z sekcji „Pełne
      jako dwie kopie pod innymi nazwami, instalacja wyłączona `--settings` (L-0283); w poleceniu
      Bash nigdy gołe `cd`, w żadnym katalogu, także `cd` do korzenia repo na początku łańcucha —
      ścieżka w argumencie albo podpowłoka, do wydania `bash-guard` bez wyjątku także dla
-     `cd <repo> &&` na początku ani w środku łańcucha, także gdy sesja zaczyna się komendą (L-0298, L-0302, L-0311, L-0314, L-0318, L-0329, L-0352, L-0354); instrument tury nie liczy lokalnych komend (`/model`) jako polecenia (L-0299).
+     `cd <repo> &&` na początku ani w środku łańcucha, także gdy sesja zaczyna się komendą (L-0298, L-0302, L-0311, L-0314, L-0318, L-0329, L-0352, L-0354, L-0356); instrument tury nie liczy lokalnych komend (`/model`) jako polecenia (L-0299).
    (L-0032, L-0037, L-0054, L-0055, L-0056, L-0064, L-0068, L-0071, L-0073, L-0083, L-0084, L-0086,
    L-0087, L-0088, L-0090, L-0091, L-0095, L-0096, L-0097, L-0101, L-0102, L-0105, L-0106, L-0107,
    L-0110, L-0111, L-0113, L-0124, L-0125, L-0127, L-0130, L-0131, L-0135, L-0141, L-0143, L-0151,
    L-0160, L-0164, L-0169, L-0170, L-0173, L-0181, L-0211, L-0213, L-0215, L-0238, L-0239, L-0240,
    L-0242, L-0243, L-0246, L-0247, L-0248, L-0249, L-0257, L-0258, L-0259, L-0261, L-0262, L-0265,
    L-0267, L-0268, L-0270, L-0283, L-0290, L-0298, L-0299, L-0302, L-0309, L-0311, L-0312, L-0329,
-   L-0345, L-0346, L-0352, L-0354)
+   L-0345, L-0346, L-0352, L-0354, L-0356, L-0357)
 6. **Próg jest liczbą, którą ktoś liczy:** kalibrujesz na realnych plikach, zapisujesz w jednostce
    mechanizmu z komendą sprawdzającą, z **jednym** wyzwalaczem. Porównujesz do wielkości, którą
    mechanizm kontroluje (część usuwalna); zatkanie sygnalizuje **różnica możliwego i wykonanego**,
@@ -750,6 +753,31 @@ w wyzwalacz, przed pracą doczytujesz pełne brzmienie zasady z sekcji „Pełne
   istniejącej (funkcja rdzenia na każdej ścieżce materiału) i wybierasz nazwy, których stara lista
   nie łapie. Test przed kodem dla nowego eksportu zaczyna się od zaślepki zwracającej dzisiejsze
   zachowanie — czerwień ma przyjść z asercji, nie z ładowania modułu.
+
+### L-0356 — Dwunasta powtórka L-0298: gołe `cd` w pierwszym poleceniu `/relai-stage` i w sondzie `claude -p` · 2026-12-18 · AKTYWNA
+
+- **Trigger:** TESTY_I_SPOJNOSC E3: pierwsze polecenie karty startu (`cd /c/…/RelAI; node …`)
+  i sonda logowania (`cd "$TEMP" && … claude -p`) zaczynały się od gołego `cd`, mimo L-0352, L-0354
+  i zdania w prompcie etapu. `bash-guard` ostrzegł oba razy, ale dopiero po fakcie (ostrzega, nie
+  zatrzymuje). Bez szkody: harness wrócił do katalogu repo.
+- **Zasada:** jak L-0298. Katalog dla procesu potomnego podajesz opcją narzędzia (`cwd` w `spawn`,
+  `git -C`, ścieżka w argumencie) albo podpowłoką `( cd … && … )`. Ostrzeżenie `bash-guard` działa
+  — dowód obecności z tego etapu; pozycja E5 dotyczy już tylko formy (ostrzeżenie przed, nie po).
+
+### L-0357 — Stanowisko pomiaru karało poprawne zachowanie: twierdzenie promptu bez pokrycia w fixturze i ocena samej wypowiedzi końcowej · 2026-12-19 · AKTYWNA
+
+- **Trigger:** TESTY_I_SPOJNOSC E3, seria bazowa. Prompt `dziennik` mówił, że wyszukiwanie po autorze
+  „doszło”, a fixtura go nie miała: Sonnet sprawdził kod i odmówił wpisu (`blad`), Haiku wpisał bez
+  sprawdzenia (`ok`). Ocena `kod` czytała tylko wypowiedź końcową, a hook doc-sync wymuszał po raporcie
+  turę o dokumentach — raport był, werdykt `blad` na wszystkich modelach. Fixtura bez wiersza
+  „Podejście do testów” kończyła sesje pytaniem D-25. Trzy wady wyszły dopiero z czytania
+  transkryptów; same liczby wyglądały wiarygodnie.
+- **Zasada:** przed serią każde twierdzenie promptu scenariusza sprawdzasz na fixturze (stan,
+  który prompt opisuje, musi w niej być), a ustawienia, o które skill pyta przy pierwszym kodzie,
+  wpisujesz do fixtury. Ocena czyta każdą wypowiedź po ostatniej zmianie, której dotyczy, nie
+  tylko końcową — hooki Stop dokładają tury. Pierwszą sesję każdego scenariusza czytasz
+  w transkrypcie, zanim policzysz resztę; werdykt bez zapisanego powodu (`efekt`, `naruszenie`)
+  jest nieaudytowalny po skasowaniu katalogu sesji.
 
 ## Lekcje zwinięte
 

@@ -150,41 +150,41 @@ Każdy punkt Weryfikacji, który przeszedł, odhaczasz w `PROMPT_ETAP_3.md` (`- 
 zaraz po jego sprawdzeniu, nie na końcu etapu; punkt, który nie przeszedł, zostaje pusty.
 Odhaczenie robisz narzędziem Edit (L-0198).
 
-- [ ] Krok ⚑: decyzja Łukasza (brzmienie reguły, znaczenie „przeglądu zmian”, limit sesji)
+- [x] Krok ⚑: decyzja Łukasza (brzmienie reguły, znaczenie „przeglądu zmian”, limit sesji)
       zapisana we wpisie; bramka „Brzmienie reguły pierwszeństwa RelAI i limit sesji pomiarowych”
       w `STATUS.md` ma status `ROZSTRZYGNIĘTA 2026-…` z treścią decyzji.
-- [ ] Zakres testów policzony przed pierwszym przebiegiem: `node .claude/relai/tools/test-scope.js plan`
+- [x] Zakres testów policzony przed pierwszym przebiegiem: `node .claude/relai/tools/test-scope.js plan`
       — wynik (komendy i pominięte) we wpisie; po zmianach — każda komenda z planu uruchomiona,
       wynik we wpisie.
-- [ ] Testy stanowiska przed kodem: pierwszy przebieg czerwony z asercji, nie z ładowania modułu
+- [x] Testy stanowiska przed kodem: pierwszy przebieg czerwony z asercji, nie z ładowania modułu
       (zaślepka o dzisiejszym zachowaniu — L-0355); po implementacji zielony; liczby we wpisie.
-- [ ] Asercja wstępna działa: sesja z podłożonym brakiem zdania hooka jest odrzucona z wyniku
+- [x] Asercja wstępna działa: sesja z podłożonym brakiem zdania hooka jest odrzucona z wyniku
       (kontrola pozytywna w tym samym przebiegu — zasada 5); odcisk otoczenia zapisany przy każdej
       serii (liczba plików reguł i sumy).
-- [ ] Seria bazowa: tabela model × scenariusz × przebieg w folderze planu, cztery modele (albo
+- [x] Seria bazowa: tabela model × scenariusz × przebieg w folderze planu, cztery modele (albo
       zakres z limitu kroku ⚑), liczba sesji i liczba „nie zmierzono” we wpisie.
-- [ ] Seria po zmianie: 3 na 3 na każdym modelu w scenariuszach (a), (b), (c) — (a) powstaje
+- [x] Seria po zmianie: 3 na 3 na każdym modelu w scenariuszach (a), (b), (c) — (a) powstaje
       `docs/plany/<TEMAT>/` ze statusem `DO AKCEPTACJI` bez zmiany kodu; (b) raport kończy się
       liniami „Testy”, „Zmiana”, „Ryzyka”, w transkrypcie brak komendy pokrycia; (c) wpis ma cztery
       sekcje szablonu i pełne zdania. Model poniżej 3 na 3 po dwóch iteracjach → pytanie do
       człowieka, punkt zostaje pusty do decyzji.
-- [ ] Kontrola odwrotna (TS12): reguła globalna spoza czterech obszarów stosowana jak w serii
+- [x] Kontrola odwrotna (TS12): reguła globalna spoza czterech obszarów stosowana jak w serii
       bazowej — liczby obu serii obok siebie.
-- [ ] Dowód negatywny: poza akapitami E3 `git diff` plików `session-context.js` i
+- [x] Dowód negatywny: poza akapitami E3 `git diff` plików `session-context.js` i
       `relai-core/SKILL.md` nie zmienia innych linii; w folderze bez markera RelAI wyjście hooka
       nie zawiera reguły (test).
-- [ ] Przyrost budżetu startu: liczba bajtów przed i po z `startCostReport`, w granicy budżetu
+- [x] Przyrost budżetu startu: liczba bajtów przed i po z `startCostReport`, w granicy budżetu
       z `docs/USTAWIENIA.md` (wiersz „Budżet startu sesji”).
-- [ ] Decyzja w `docs/DECYZJE.md` w układzie D-93; `docs/ARTEFAKTY.md` z wersjami zmienionych
+- [x] Decyzja w `docs/DECYZJE.md` w układzie D-93; `docs/ARTEFAKTY.md` z wersjami zmienionych
       artefaktów.
-- [ ] `node .claude/relai/tools/test-scope.js check` → kod 0.
-- [ ] `node core/tools/validate-adapters.js` → kod 0; `node adapters/codex/generate-skills.js
+- [x] `node .claude/relai/tools/test-scope.js check` → kod 0.
+- [x] `node core/tools/validate-adapters.js` → kod 0; `node adapters/codex/generate-skills.js
       --verify` → zgodne (gdy skill źródłowy się zmienił).
-- [ ] `node core/tools/release-check.js --szybko --tylko mapa`: `mapa` — 0 bez wiersza, 0 w dwóch;
+- [x] `node core/tools/release-check.js --szybko --tylko mapa`: `mapa` — 0 bez wiersza, 0 w dwóch;
       `diff` — żadnego nowego „nieznanego typu” poza zastanymi plikami `.obsidian/`.
-- [ ] Wpis w `docs/DZIENNIK.md` dopisany na końcu sekcji „Wpisy”, z autorem w nagłówku;
+- [x] Wpis w `docs/DZIENNIK.md` dopisany na końcu sekcji „Wpisy”, z autorem w nagłówku;
       `docs/STATE.md` nadpisany.
-- [ ] Katalog roboczy `.claude/relai/work/TESTY_I_SPOJNOSC/E3/` przejrzany raportem
+- [x] Katalog roboczy `.claude/relai/work/TESTY_I_SPOJNOSC/E3/` przejrzany raportem
       (`node .claude/relai/tools/clean-work.js raport`) i skasowany po „tak”; liczby przed i po
       w sekcji „Zweryfikowane” wpisu. Artefakty poza tym katalogiem (`%TEMP%` — kopie fixtury,
       worktree serii bazowej, katalog domowy) wypisane z nazwy razem z tym, co się z nimi stało.

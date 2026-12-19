@@ -8,8 +8,8 @@ Plan: [PLAN.html](PLAN.html) · Utworzony: 2026-12-18 · Status planu: **ZAAKCEP
 |---|---|---|---|---|
 | E1 | Mapa i narzędzie zakresu | ZREALIZOWANY 2026-12-18 | [PROMPT_ETAP_1.md](PROMPT_ETAP_1.md) | `SPEC_TESTY.md`, `test-scope.js`, `docs/TESTY.md` repo RelAI; `/effort high` |
 | E2 | Mod: pliki instrukcji w całości | ZREALIZOWANY 2026-12-18 | [PROMPT_ETAP_2.md](PROMPT_ETAP_2.md) | wyjątek w `relai-input-router` (S10), własne wydanie modu; lista wzorców — decyzja Łukasza (sekcja 9 planu) |
-| E3 | Pierwszeństwo i stanowisko pomiaru | GOTOWY DO STARTU | [PROMPT_ETAP_3.md](PROMPT_ETAP_3.md) | wymaga brzmienia reguły pierwszeństwa i limitu sesji pomiarowych (sekcja 9 planu); pomiar bazowy na czterech modelach; `/effort high` |
-| E4 | Reguła zakresu w Claude Code | OCZEKUJE | — | zdanie hooka, `done-check`, `debugging`, profile, aneks D-25, odwołania do D-80 (S14); pomiar 3 na 3 na czterech modelach; `/effort high` |
+| E3 | Pierwszeństwo i stanowisko pomiaru | ZREALIZOWANY 2026-12-19 | [PROMPT_ETAP_3.md](PROMPT_ETAP_3.md) | reguła pierwszeństwa w hooku (D-94); `eval-behavior.js` i fixtura `zakres`; wyniki: [POMIAR_E3.md](POMIAR_E3.md) |
+| E4 | Reguła zakresu w Claude Code | GOTOWY DO STARTU | [PROMPT_ETAP_4.md](PROMPT_ETAP_4.md) | zdanie hooka, `done-check`, `debugging`, profile, aneks D-25, odwołania do D-80 (S14); pomiar 3 na 3 na czterech modelach; `/effort high` |
 | E5 | Hooki: ostrzeżenie i fałszywe alarmy | OCZEKUJE | — | piąty nawyk `bash-guard` (ostrzega, nie blokuje — D-41); poprawka `doc-sync-reminder` (S4) |
 | E6 | Prompty etapów | OCZEKUJE | — | sekcja „Weryfikacja”, bramka modelu po klasie (S7), lektura na start (S8), przykłady (S13), `stage-closing` |
 | E7 | Załoga | OCZEKUJE | — | wymaga akceptacji listy prefiksów Bash (sekcja 9 planu); AUTONOMIA (S5), jedno źródło ról (S12), S6, S15; `/effort high` |
@@ -24,7 +24,7 @@ Plan: [PLAN.html](PLAN.html) · Utworzony: 2026-12-18 · Status planu: **ZAAKCEP
 - **Lista wzorców plików instrukcji dla modu `relai-input-router` i numer jego wydania (plan, sekcja 9; krok ⚑ na starcie E2)** · źródło: wpis dziennika 2026-12-18 (E1) · **ROZSTRZYGNIĘTA 2026-12-18** — decyzja Łukasza w kroku ⚑ E2: do tego, co już wraca z rdzenia, dochodzą pliki `.md` w katalogach `commands/` i `agents/` (w dowolnym miejscu: projekt, `~/.claude/`, pamięć podręczna pluginów) oraz pliki `.md` pod `.claude/rules/`; pliki kodu w takich katalogach dalej dostają notatki; lista mieszka w modzie (`input-router/hooks/route.ts`), pod wyłącznikiem modu; wydanie modu `0.2.0`
 - **Luka mapy `docs/TESTY.md`: czy dopisać `adapters/**` do źródeł sekcji „Strona”** · źródło: wpis dziennika 2026-12-18 (E1) · **OTWARTA**
 - **Restart aplikacji desktop dla sesji otwartych przed `plugin update` modu `relai-input-router` 0.2.0, które nie dostały `/reload-plugins` (P-005)** · źródło: wpis dziennika 2026-12-18 (E2) · **OTWARTA**
-- **Brzmienie reguły pierwszeństwa RelAI i limit sesji pomiarowych (plan, sekcja 9; krok ⚑ na starcie E3)** · źródło: wpis dziennika 2026-12-18 (E2) · **OTWARTA**
+- **Brzmienie reguły pierwszeństwa RelAI i limit sesji pomiarowych (plan, sekcja 9; krok ⚑ na starcie E3)** · źródło: wpis dziennika 2026-12-18 (E2) · **ROZSTRZYGNIĘTA 2026-12-18** — decyzja Łukasza w kroku ⚑ E3: (a) brzmienie = cztery zdania z planu (sekcja 5 pkt 11) plus nawias z przykładami spoza czwórki (bezpieczeństwo, styl kodu, nazewnictwo); „przegląd zmian” znaczy, że agent przeglądu z opisu „MUST BE USED” startuje tylko, gdy RelAI go zleca albo każe człowiek; (b) limit: „ograniczamy koszty, żeby nie zjadły limitu 5-godzinnego” → E3 ok. 40 sesji: seria bazowa po 1 przebiegu na model i scenariusz, seria po zmianie 3 na 3 na Sonnet 5.5 i Haiku 5.5, Opus 5.5 i Fable 5.2 po 1 przebiegu (sam sygnał); limit 12 tur na sesję, paczki po ok. 8 sesji z przerwą przy progu limitu z `docs/USTAWIENIA.md`; ten sam wzór w E4, E6 i E7
 
 ## Dziennik wdrożenia
 
@@ -44,3 +44,5 @@ Plan: [PLAN.html](PLAN.html) · Utworzony: 2026-12-18 · Status planu: **ZAAKCEP
 - 2026-12-18 — E1 zrealizowany (Opus 5.5): `test-scope.js` z 29 testami, `SPEC_TESTY.md` i mapa `docs/TESTY.md` repo RelAI (21 sekcji, `check` → 0).
 - 2026-12-18 — E2 rozpoczęty
 - 2026-12-18 — E2 zrealizowany (Opus 5.5): wyjątek modu `relai-input-router` dla `.md` w `commands/`, `agents/` i `.claude/rules/` z przełącznikiem `instructions`; testy 82 → 93; wydanie modu 0.2.0 (tag `relai-input-router-v0.2.0`, `release-verify` zgodne); E3 gotowy do startu
+- 2026-12-18 — E3 rozpoczęty; krok ⚑ rozstrzygnięty (brzmienie z przykładami, przegląd tylko na zlecenie RelAI, limit ok. 40 sesji z okrojeniem silnych modeli)
+- 2026-12-19 — E3 zrealizowany (Opus 5.5): reguła pierwszeństwa w `session-context.js`, `SPEC_CLAUDE_MD.md` i `relai-core` (D-94); stanowisko `eval-behavior.js` (25 testów); pomiar 52 sesje — Sonnet i Haiku 3 na 3 w `plan`, `kod`, `dziennik`, kontrola odwrotna 4 na 4 w obu seriach ([POMIAR_E3.md](POMIAR_E3.md)); limit tur dla `plan` i `sekret` podniesiony do 20 decyzją Łukasza; E4 gotowy do startu
