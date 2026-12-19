@@ -37,6 +37,7 @@ kopiuje całe drzewo robocze, ma własną sekcję zależną od wszystkich pozost
 | jednostkowe | `"$CLAUDE_CODE_EXECPATH" plugin test effort` | — | Mod effort |
 | jednostkowe | `"$CLAUDE_CODE_EXECPATH" plugin test research` | — | Mod research |
 | jednostkowe | `node --test "research/hooks/*.test.mjs"` | `node --test {pliki}` | Mod research — node:test |
+| jednostkowe | `node --test "core/evals/fixtures/zakres/test/*.test.js"` | `node --test {pliki}` | Fixtura stanowiska pomiaru |
 | jednostkowe | `npm --prefix docs/zasoby/film/zrodla test` — zmierzone 2026-12-18: 35 z 37, dwa czerwone zastane (manifest liczony w worktree kotwicy `d917011`; zakładki sceny 3 wobec `pane-parts.tsx` zmienionego po kotwicy); wymaga `node_modules` filmu | — | Film |
 
 ## Mapa sekcji
@@ -63,6 +64,7 @@ kopiuje całe drzewo robocze, ma własną sekcję zależną od wszystkich pozost
 | Mod effort | `effort/**` | `effort/**/*.test.ts*` | — | — | — |
 | Mod research | `research/**` | `research/**/*.test.ts*` | — | — | — |
 | Mod research — node:test | `research/**`, `.claude-plugin/marketplace.json` | `research/hooks/*.test.mjs` | — | — | — |
+| Fixtura stanowiska pomiaru | `core/evals/fixtures/zakres/**` | `core/evals/fixtures/zakres/test/*.test.js` | — | — | — |
 | Metadane repozytorium | `.claude/**`, `.obsidian/**`, `.gitignore`, `.worktreeinclude`, `.scrollcraft.json`, `LICENSE`, `.github/**` | — | — | — | — |
 
 ## Zawsze pełny zestaw

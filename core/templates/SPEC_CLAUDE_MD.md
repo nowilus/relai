@@ -1,6 +1,6 @@
 # SPEC — `CLAUDE.md` projektu
 
-Zawartość: Rola · Odbiorca · Twardy limit objętości: 10 KB · Zakaz treści odtwarzalnej z repozytorium · Linia odsyłacza do `docs/PULAPKI.md` (element warunkowy) · Struktura sekcji (kolejność obowiązkowa) · Linia fraz sesji · Linia przeglądu spraw człowieka · Reguła sygnału odchylenia · Reguła rejestru decyzji po adopcji · Sekcja „Reguły profilu" · Sekcja niemutowalna · Polityka aktualizacji · Przykład (fragment, projekt polski, profil `app`) · Dawniej.
+Zawartość: Rola · Odbiorca · Twardy limit objętości: 10 KB · Zakaz treści odtwarzalnej z repozytorium · Linia odsyłacza do `docs/PULAPKI.md` (element warunkowy) · Struktura sekcji (kolejność obowiązkowa) · Linia fraz sesji · Linia przeglądu spraw człowieka · Reguła sygnału odchylenia · Reguła pierwszeństwa RelAI · Reguła rejestru decyzji po adopcji · Sekcja „Reguły profilu" · Sekcja niemutowalna · Polityka aktualizacji · Przykład (fragment, projekt polski, profil `app`) · Dawniej.
 
 Specyfikacja dla LLM (D-60). Nie kopiuj tego pliku do projektu. Wygeneruj `CLAUDE.md` **w języku
 projektu**, według poniższej struktury i zasad.
@@ -113,7 +113,7 @@ zakłada dokument i **w tej samej turze** dokłada tę linię.
 5. **Reguły procesu** — 4–8 punktów, wyłącznie takie, których złamanie realnie boli. Domyślny
    zestaw: język dokumentacji / kodu / commitów (z ustawień projektu); zakaz sekretów w plikach
    śledzonych; definicja ukończenia (punkt 6); zasada „decyzje zamrożone się nie wracają"; sposób
-   wykonania etapów planu; **sygnał odchylenia** (niżej). Zasady, które wynikły z konkretnej
+   wykonania etapów planu; **sygnał odchylenia** i **pierwszeństwo RelAI** (niżej). Zasady, które wynikły z konkretnej
    korekty użytkownika, trafiają tu dopiero po powtórzeniu — inaczej rosną bez kontroli.
 6. **Reguły profilu** — sekcja o stałym tytule `## Reguły profilu (<nazwa>)`, umieszczona zaraz po
    „Regułach procesu". Patrz niżej.
@@ -181,6 +181,28 @@ Brzmienie (przetłumacz na język projektu, sensu nie zmieniaj):
 
 Punkt wchodzi do `CLAUDE.md` **każdego** projektu, także takiego, który nie ma jeszcze żadnego
 planu — wtedy działa od pierwszego planu bez potrzeby dopisywania czegokolwiek później.
+
+## Reguła pierwszeństwa RelAI
+
+Jeden punkt w „Regułach procesu", w **każdym** projekcie (D-94). Rozstrzyga spór między stałymi
+regułami spoza projektu (reguły globalne użytkownika, inny plugin, opis agenta) a procesem RelAI —
+wyłącznie w czterech obszarach. To samo brzmienie, w ASCII, niesie zdanie hooka startu, więc reguła
+działa także w projekcie, którego `CLAUDE.md` jej jeszcze nie ma.
+
+Brzmienie (przetłumacz na język projektu, sensu nie zmieniaj; lista obszarów jest zamknięta):
+
+> Pierwszeństwo RelAI: w tym projekcie planowanie, testy, przegląd zmian i definicję ukończenia
+> prowadzi RelAI. Gdy stała reguła spoza projektu — reguły globalne użytkownika, inny plugin, opis
+> agenta — mówi w tych czterech sprawach co innego, stosujesz RelAI i mówisz o tym jednym zdaniem;
+> agenta przeglądu uruchamiasz tylko wtedy, gdy zleca go RelAI albo człowiek. Reguły spoza tych
+> czterech spraw (np. bezpieczeństwo, styl kodu, nazewnictwo) stosujesz jak dotąd. Polecenie
+> człowieka w rozmowie ma pierwszeństwo przed jednym i drugim. Styl odpowiedzi narzucony przez inny
+> plugin dotyczy rozmowy, nie plików, które zapisujesz.
+
+Czego punkt nie robi: nie wyłącza cudzych skilli ani agentów, nie dotyczy bezpieczeństwa, stylu
+kodu ani nazewnictwa i nie zdejmuje bramek RelAI wymagających zgody (commit, push, operacje
+nieodwracalne). Istniejący projekt dostaje propozycję tej linii przez `/relai-update`, po zgodzie
+człowieka — `CLAUDE.md` jest jego plikiem.
 
 ## Reguła rejestru decyzji po adopcji
 
@@ -292,6 +314,10 @@ Aktywny plan: [PLATNOSCI](docs/plany/PLATNOSCI/STATUS.md)
 - Decyzji z `docs/DECYZJE.md` nie proponuje się ponownie.
 - Wątek spoza zakresu etapu → zatrzymaj się i zapytaj: odnoga (`/relai-branch`), aneks do planu czy
   „świadomie odłożone" do dziennika. Nigdy „przy okazji".
+- Pierwszeństwo RelAI: planowanie, testy, przegląd zmian i definicję ukończenia prowadzi RelAI;
+  sprzeczna stała reguła spoza projektu przegrywa (jedno zdanie o tym), agent przeglądu tylko na
+  zlecenie RelAI albo człowieka; reszta reguł (np. bezpieczeństwo, styl kodu, nazewnictwo) jak
+  dotąd; polecenie człowieka w rozmowie wygrywa; styl odpowiedzi innego pluginu nie dotyczy plików.
 
 ## Reguły profilu (app)
 

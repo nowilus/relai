@@ -1,0 +1,10 @@
+# USTAWIENIA
+
+Wersja RelAI: 3.10.0 · zainicjowano: 2026-10-01
+
+| Data | Czego dotyczy | Decyzja |
+|---|---|---|
+| 2026-10-01 | Język projektu | polski |
+| 2026-10-01 | Profil projektu | app |
+| 2026-10-01 | Rotacja dokumentów | włączona |
+| 2026-10-01 | Podejście do testów | testy krytycznych ścieżek |

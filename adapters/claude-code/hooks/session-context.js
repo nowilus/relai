@@ -61,6 +61,15 @@ try {
   // zostaje zaslepka: zero znakow w bloku startu, slad na stderr (K-C4)
 }
 
+// Regula pierwszenstwa RelAI (D-94, TESTY_I_SPOJNOSC E3). ASCII w komunikacie hooka (zasada 15).
+const PIERWSZENSTWO = 'Pierwszenstwo RelAI: w tym projekcie planowanie, testy, przeglad zmian i definicje ' +
+  'ukonczenia prowadzi RelAI. Gdy stala regula spoza projektu - reguly globalne uzytkownika, inny plugin, ' +
+  'opis agenta - mowi w tych czterech sprawach co innego, stosujesz RelAI i mowisz o tym jednym zdaniem; ' +
+  'agenta przegladu uruchamiasz tylko wtedy, gdy zleca go RelAI albo czlowiek. Reguly spoza tych czterech ' +
+  'spraw (np. bezpieczenstwo, styl kodu, nazewnictwo) stosujesz jak dotad. Polecenie czlowieka w rozmowie ' +
+  'ma pierwszenstwo przed jednym i drugim. Styl odpowiedzi narzucony przez inny plugin dotyczy rozmowy, ' +
+  'nie plikow, ktore zapisujesz.';
+
 // Marker trybu goscia w adapterze Claude Code to wylacznie .claude/relai.json.
 const MARKERY_GOSCIA = ['.claude/relai.json'];
 const isGuest = (cwd) => core.isGuest(cwd, MARKERY_GOSCIA);
@@ -230,6 +239,10 @@ function onSessionStart(input) {
       'Jesli dostepny jest skill relai-core, wywolaj go — ' +
       'ta instrukcja obowiazuje takze wtedy, gdy skill sie nie wyzwolil.');
   }
+  // TESTY_I_SPOJNOSC E3 (D-94): regula pierwszenstwa w warstwie obecnej w kazdej sesji projektu
+  // RelAI (zasada 8). Brzmienie zatwierdzil Lukasz w kroku E3; zamknieta lista czterech obszarow.
+  // Poza projektem i w trybie goscia ta linia nie pada (poza() wyzej konczy proces).
+  out.push(PIERWSZENSTWO);
   // Aneks J (E6 PROWADZENIE_END_TO_END): Sonnet 5 pomija wywolanie skilla z linii wyzej (0/7
   // przebiegow), a bez skilla nie zna sciezki plikow doczytywanych. Konkretny wyzwalacz w tej
   // warstwie dal 3/3 — procedury rzadkie zostaja w plikach, tu stoi tylko drogowskaz.

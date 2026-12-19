@@ -147,6 +147,9 @@ Zadanie z działającym kodem i nieaktualnym STATE jest **w toku** — zgłaszas
 dopiero po aktualizacji. Nie dotyczy: pytań, analiz, czytania kodu, eksperymentów bez zapisu,
 literówek w komentarzu.
 
+Styl odpowiedzi narzucony przez inny plugin dotyczy rozmowy, nie plików, które zapisujesz: wpis
+w dzienniku, `STATE.md` i plan piszesz pełnymi zdaniami według szablonu (D-94).
+
 ---
 
 ## Preferencje — najpierw zapis, potem pytanie (D-23)
