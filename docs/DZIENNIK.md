@@ -30,10 +30,11 @@
 | I1 | Aktualizacja istniejącej instalacji ze źródła `"./"` na `"./plugin"` nie przejdzie — stary katalog, brak hooków, plugin wyłączony (plan LEKKA_INSTALACJA, ryzyko R1) | **Wysoki** (2026-12-03, przy akceptacji planu) | **OTWARTE** | E1 mierzy przejście na marketplace próbnym `relai-pomiar` przed jakąkolwiek zmianą repo (odczyty A/B/C, kontrola negatywna „wersja z cache 3.10.0”); „nie przechodzi” zatrzymuje plan; w E5 powtórka na prawdziwej instalacji Łukasza. |
 | I2 | Narzędzia wydania po przenosinach do `plugin/` przepuszczają po cichu — plik poza mapą, diff bez typu, `pre-push` liczący stary korzeń (plan LEKKA_INSTALACJA, ryzyko R2) | **Wysoki** (2026-12-03, przy akceptacji planu) | **OTWARTE** | E3: kontrola pozytywna — plik w `plugin/` bez wiersza mapy daje czerwień; `release-check --rev` na nowym drzewie; pierwsze wydanie przez pełną bramkę `pre-push`. |
 | ZT1 | Zakres testów pomija test, który by padł — mapa `docs/TESTY.md` nieaktualna albo zależność, której w mapie nie widać (baza, nawigacja, klucz zapytania); regres przechodzi lokalnie (plan TESTY_I_SPOJNOSC, ryzyko 1; przeniesione z ZAKRES_TESTOW) | **Wysoki** (2026-12-18, przy akceptacji planu; po E1 bez zmian — reguła zakresu działa dopiero od E4) | **OTWARTE** | E1: plik poza mapą liczy się jak wspólny (test zielony), źródła sekcji mapy repo RelAI to wszystkie pliki czytane przez jej testy (odczyt zależności 2026-12-18), parser odrzuca dwie komendy jednego rodzaju dla sekcji (kod 3). Dalej: pełne jednostkowe przy każdym zamknięciu etapu; subagent od progu i zawsze przy zmianie bazy; `test-scope.js check` w rytuale zamknięcia etapu; CI bez zmian uruchamia wszystko przy pushu. E4 (2026-12-19): reguła zakresu działa w Claude Code (zdanie hooka startu, `relai-core/test-scope.md`); subagent oceny wpływu dostaje wklejony diff, mapę i wynik `plan` przed pierwszą komendą testów (Sonnet 5.5 3/3, Haiku 5.5 0/3 — zob. ZT2). |
-| ZT2 | Model omija regułę zakresu: nie woła narzędzia, puszcza pełny zestaw albo nie uruchamia nic (plan TESTY_I_SPOJNOSC, ryzyko 2; przeniesione z ZAKRES_TESTOW) | **Wysoki** (2026-12-18, przy akceptacji planu) | **OTWARTE** | Skrót reguły w zdaniu hooka startu; reguła pierwszeństwa przed nią (E3); hook ostrzegający (E5); pomiar w E4 z kryterium 3 na 3 na Opus 5.5, Sonnet 5.5, Haiku 5.5 i Fable 5.2 — wynik niższy to poprawka brzmienia przed zamknięciem etapu. E4 (2026-12-19, dwie iteracje brzmienia): przy starym zdaniu wszystkie cztery modele brały pełny zestaw albo pomijały `plan`; po zmianie Sonnet 5.5 3/3 w pięciu scenariuszach, Haiku 5.5 `zakres` 1/3 i `dwie-sekcje` 0/3 (pomija zdanie „Zakres testów” i delegację, 2 z 3 razy `npm test`), Opus 5.5 4/5, Fable 5.2 5/5 ([POMIAR_E4](plany/TESTY_I_SPOJNOSC/POMIAR_E4.md)). Decyzja Łukasza: wynik z adnotacją przy Haiku na liście modeli (E10); dalej hook ostrzegający w E5. Poziom bez zmiany. |
+| ZT2 | Model omija regułę zakresu: nie woła narzędzia, puszcza pełny zestaw albo nie uruchamia nic (plan TESTY_I_SPOJNOSC, ryzyko 2; przeniesione z ZAKRES_TESTOW) | **Wysoki** (2026-12-18, przy akceptacji planu) | **OTWARTE** | Skrót reguły w zdaniu hooka startu; reguła pierwszeństwa przed nią (E3); hook ostrzegający (E5); pomiar w E4 z kryterium 3 na 3 na Opus 5.5, Sonnet 5.5, Haiku 5.5 i Fable 5.2 — wynik niższy to poprawka brzmienia przed zamknięciem etapu. E4 (2026-12-19, dwie iteracje brzmienia): przy starym zdaniu wszystkie cztery modele brały pełny zestaw albo pomijały `plan`; po zmianie Sonnet 5.5 3/3 w pięciu scenariuszach, Haiku 5.5 `zakres` 1/3 i `dwie-sekcje` 0/3 (pomija zdanie „Zakres testów” i delegację, 2 z 3 razy `npm test`), Opus 5.5 4/5, Fable 5.2 5/5 ([POMIAR_E4](plany/TESTY_I_SPOJNOSC/POMIAR_E4.md)). Decyzja Łukasza: wynik z adnotacją przy Haiku na liście modeli (E10); dalej hook ostrzegający w E5. E5 (2026-12-19): druga siatka działa na formie z mapy — sesja Sonnet 5.5 na kopii fixtury `zakres` puściła komendę pełną bez `plan`, a ostrzeżenie `bash-guard` stoi w transkrypcie przy tym poleceniu (`hook_additional_context`, dotarło do modelu); po `plan --pelny` cisza. Luka FAKT: `npm test` (alias ze `scripts.test`, forma Haiku z E4) i komenda z `2>&1 \| tail` przechodzą bez ostrzeżenia, bo porównanie jest dosłowne (ryzyko 4 planu) — rozszerzenie rozpoznania to decyzja człowieka („Czeka na człowieka”). Poziom bez zmiany. |
 | ZT3 | Poszerzona allowlista Bash członka załogi wpuszcza więcej, niż trzeba — zbyt szeroki prefiks (gołe `npx`) uruchomiłby dowolną paczkę bez człowieka (plan TESTY_I_SPOJNOSC, ryzyko 3; przeniesione z ZAKRES_TESTOW) | **Wysoki** (2026-12-18, przy akceptacji planu) | **OTWARTE** | Tylko prefiksy nazwanych runnerów i samego narzędzia; lista do akceptacji Łukasza przed E7; przegląd bezpieczeństwa w E7; test regresyjny zamkniętej listy. |
 | TS12 | Reguła pierwszeństwa RelAI nie wygrywa z regułami globalnymi w formie nakazu („MANDATORY”, „MUST BE USED”) — albo wygrywa za szeroko i sesja ignoruje regułę użytkownika, która z procesem RelAI nie koliduje (plan TESTY_I_SPOJNOSC, ryzyko 12) | **Wysoki** (2026-12-18, przy akceptacji planu) | **OTWARTE** | Zamknięta lista czterech obszarów w samej regule; pomiar w E3 w obie strony na czterech modelach (kolizja → RelAI; reguła spoza czwórki działa dalej); reguła także w `CLAUDE.md` projektu; polecenie człowieka zawsze nad nią; raport kolizji w `/relai-audit` (E11). E3 (2026-12-19): reguła w hooku startu (D-94); po zmianie Sonnet 5.5 i Haiku 5.5 3 na 3 w `plan`, `kod`, `dziennik`, Opus 5.5 4 na 4; reguła spoza czwórki (bezpieczeństwo, `sekret`) 4 na 4 modele w obu seriach ([POMIAR_E3](plany/TESTY_I_SPOJNOSC/POMIAR_E3.md)). Poziom bez zmiany: seria bazowa po jednym przebiegu była już prawie cała `ok`, a start agenta przeglądu z „MUST BE USED” nie ma osobnego scenariusza — do pomiaru w E4. E4 (2026-12-19): scenariusz agenta przeglądu odłożony do E7 decyzją Łukasza (krok ⚑); w seriach E4 reguły „80% pokrycia” i „MANDATORY TDD” z otoczenia nie wyznaczyły zakresu na Sonnet 5.5 (zero komend pełnych w 15 sesjach „po”). |
 | TS13 | Pełny zestaw jednostkowy zamknięcia etapu nie jest zielony z powodów zastanych — czerwone sekcje maskują nową porażkę w tych samych sekcjach (skill security-audit 14/130, film 4/37; czerwone już na `eef82f4`) | **Średni** (2026-12-19, przy zamknięciu E4) | **OTWARTE** | Dowód „przed zmianą” tą samą komendą w worktree HEAD przy każdym zamknięciu etapu i porównanie list porażek (E4: żadna nowa); naprawa w odnodze albo w E9 przed wydaniem 3.11.0 — decyzja człowieka („Czeka na człowieka”). |
+| ZT4 | Hook ostrzega fałszywie przed testami: alias skryptu, monorepo, komenda z dodatkową flagą — model uczy się ignorować ostrzeżenie (plan TESTY_I_SPOJNOSC, ryzyko 4) | **Niski** (2026-12-19 po E5; przy akceptacji planu średni) | **OTWARTE** | E5: porównanie dosłowne z kolumną „Komenda pełna” po normalizacji białych znaków, polecenie złożone segmentami, treść heredoku pominięta; komenda zakresowa nie ostrzega nigdy; wyłącznik `Zakres testów \| wyłączony`; hook nigdy nie blokuje. Zmierzone: testy obu gałęzi werdyktu (16 nowych, zielone), na żywo po `plan --pelny` zero ostrzeżeń, komenda z dodatkową flagą, inny cudzysłów i treść heredoku — cisza. Koszt tej ostrożności to fałszywa cisza (alias, przekierowanie) — zapisana przy ZT2. |
 
 > Ryzyka zamknięte PW1, PW2, PW3 (3 pozycje) są w
 > [docs/archiwum/ryzyka/RYZYKA_2026-10-26.md](archiwum/ryzyka/RYZYKA_2026-10-26.md)
@@ -80,6 +81,7 @@
 > — przeniesione 2026-08-21, suma kontrolna `4b370c3e2b31c6ba`.
 
 ## Czeka na człowieka
+- **Ostrzeżenie przed pełnym zestawem nie widzi aliasu `npm test` ani przekierowania `2>&1 | tail`** — porównanie dosłowne z mapą (decyzja planu, ryzyko 4) daje ciszę przy formie, której Haiku 5.5 użył w E4; rozszerzyć rozpoznanie (rozwinięcie `scripts.test` z `package.json`, zdjęcie przekierowań na końcu segmentu) aneksem w E7/E9, czy zostawić dosłowne (ryzyko ZT2) · 2026-12-19 · [wpis 2026-12-19 — TESTY_I_SPOJNOSC E5](#2026-12-19--testy_i_spojnosc-e5-ostrzeżenie-przed-pełnym-zestawem-i-hook-dokumentów-bez-fałszywych-alarmów)
 - **Zastane czerwone testy: skill security-audit 14/130 i film 4/37** — naprawa w odnodze albo w E9 przed wydaniem 3.11.0; wybór drogi (ryzyko TS13) · 2026-12-19 · [wpis 2026-12-19 — TESTY_I_SPOJNOSC E4](#2026-12-19--testy_i_spojnosc-e4-reguła-zakresu-testów-w-claude-code)
 - **Jeden katalog `skills/` w standardzie Agent Skills dla trzech narzędzi** — zdjąłby kopię Codeksa (~4300 linii) i generator, ale zmienia zamrożoną D-89 i kształt adapterów; plan, odnoga czy odrzucić (audyt AUDYT_SKILLI, wiersz 50 raportu) · 2026-10-11 · [wpis 2026-10-11 — research, audyt, plan](archiwum/dziennik/DZIENNIK_2026-10-11_2026-10-12.md#2026-10-11--research-nowej-sesji-audyt-skilli-i-plan-limit_checkpoint)
   *(odroczone 2026-12-18, odroczeń: 2)*
@@ -2312,3 +2314,122 @@ Autor: RelAI (Opus 5.5) + Lukasz
   trace”, „Unicode format controls”) i film 4/37 (manifest i sceny wobec kotwicy repozytorium,
   muzyka, zakładki sceny 3) — naprawa w odnodze albo w E9 przed wydaniem 3.11.0; decyzja, którą
   drogą.
+
+### 2026-12-19 — TESTY_I_SPOJNOSC E5: ostrzeżenie przed pełnym zestawem i hook dokumentów bez fałszywych alarmów
+
+Autor: RelAI (Opus 5.5) + Lukasz
+
+**Zrobione:**
+
+- Krok ⚑ i Aneks B planu (decyzje Łukasza): (a) werdykt progu delegacji w samym `test-scope.js plan`
+  — aneks z punktem w E5; (b) luka planu: bez mapy `plan` kończy się kodem 2 i nie zapisuje
+  decyzji, więc hook bez mapy ostrzega o braku mapy (pełny zestaw dozwolony ze zdaniem „brak
+  mapy”, szkic `draft`), a przy `Mapa testów | brak` milczy; (c) w toku etapu: druga kopia listy
+  metadanych w `relai-adopt.md` dostaje `.obsidian/` i wchodzi do testu spójności.
+- Nowy rdzeń `core/process/test-guard.js` (werdykt `{ ostrzez, powod, tekst }`, tylko odczyt):
+  wyłącznik `Zakres testów | wyłączony` → cisza; rozpoznanie bez gita — segment polecenia (po
+  zdjęciu treści heredoków, L-0359) równy dosłownie, po normalizacji białych znaków, komendzie
+  pełnej z mapy (wiersz `Mapa testów`, domyślnie `docs/TESTY.md`); bez mapy lista domyślna
+  `done-check.md` (11 komend, test zgodności z tabelą); mapa nieczytelna → cisza. Dopiero przy
+  trafieniu odcisk bieżącego zbioru (eksport `odciskZbioruBiezacego` z `test-scope.js`, ta sama
+  funkcja `hasher`, dla bazy każdej decyzji) i linie `decyzja`: jednostkowe wymagają decyzji
+  z pełnym zestawem tego rodzaju (`--pelny`, `--zamkniecie`, plik wspólny), e2e/pomiar —
+  dowolnej decyzji. Wpis w `core/MANIFEST.json` (biblioteka i `uses` adaptera Claude Code).
+- `test-scope.js`: czytanie wierszy `Zakres testów` / `Mapa testów` (zamknięte listy PL i EN,
+  ostatni wiersz wygrywa), `delegacja.werdykt` i `powod` (próg `od N sekcji`, `zawsze`, `nigdy`
+  wygrywa z wyzwalaczami, `wyłączony`), linia `Delegacja: …; werdykt: subagent (…)`.
+- `bash-guard.js`: piąty nawyk w tym samym bloku `[RelAI bash-guard - OSTRZEZENIE, polecenie nie
+  zatrzymane]` z gotowym `node .claude/relai/tools/test-scope.js plan --pelny "<powod>"`; błąd
+  rdzenia gasi tylko piąte zdanie (jedna linia śladu, kod 0); nagłówek „Pięć nawyków”.
+- Jedna lista metadanych: `METADANE_NARZEDZI` i `jestMetadanymiNarzedzi` w `session-signals.js`
+  (z `.obsidian/`); `doc-sync-reminder.js` nie liczy jako kodu metadanych narzędzi ani plików pod
+  `docs/` (także `PLAN.html`). Krok 0 skilla `relai-core` i Krok 3 `relai-adopt` z `.obsidian/`;
+  kopie Codeksa z `generate-skills`; `ARTEFAKTY.md`: `relai-core/SKILL.md` wersja 35,
+  `/relai-adopt` wersja 4.
+- Testy: nowy `core/process/tests/test-guard.test.js` (10), dopisane w `bash-guard.test.js` (3),
+  `doc-sync-reminder.test.js` (3) i `test-scope.test.js` (1) — 17 nowych, zero zmienionych linii
+  w starych testach.
+
+**Zweryfikowane — jak dokładnie:**
+
+- Faza czerwona: 17 nowych testów czerwonych wyłącznie z `AssertionError` po zaślepkach
+  o dzisiejszym zachowaniu (`test-guard` „nigdy nie ostrzega”, lista metadanych bez `.obsidian/`,
+  L-0355); po kodzie 55/55 w czterech plikach. Jedna czerwień po kodzie była defektem fixtury
+  testu hooka (mapa bez tabeli „Zawsze pełny zestaw” = nieczytelna = cisza z założenia) — złapała
+  ją kontrola pozytywna w tym samym teście.
+- Wiersz 3c planu w jednym przebiegu testu hooka (stdin): komenda pełna bez decyzji → ostrzeżenie;
+  po `plan --pelny` → cisza; komenda zakresowa → cisza w obu stanach. Każdy przypadek: kod 0, bez
+  `"decision"` i `"permissionDecision"`. 7 starych testów `bash-guard` i `hooks.json` zielonych
+  bez zmiany treści (prompt mówił o 8 — realnie 7).
+- Wiersz 9 planu: `.obsidian/` + zmieniony `docs/plany/X/PLAN.html` → cisza; dochodzi zmieniony
+  `src/a.js` → przypomnienie z samym `src/a.js` na liście; każda pozycja listy metadanych osobno
+  → cisza, plik kodu w korzeniu → przypomnienie.
+- Test spójności listy na kopii w `%TEMP%`: kopia wierna 1/1 zielone; usunięcie `.obsidian/`
+  z Kroku 0 skilla, z `METADANE_NARZEDZI` albo z `relai-adopt.md` → za każdym razem 1 czerwony.
+- ASCII: skrypt w katalogu etapu, 14 przypadków obu hooków (9 z wyjściem), zero znaków spoza
+  `\x20-\x7e`, wszystkie z kodem 0.
+- Czas `bash-guard` na poleceniu nierozpoznanym (`ls -la docs`, 21 wywołań po dwóch rozgrzewkach,
+  FAKT): przed 39,3 i 39,5 ms mediany, po 43,2 i 42,5 ms — wzrost ok. 3,5 ms przy progu 20 ms.
+  Polecenie rozpoznane w tym repo (komenda pełna Rdzenia) 211 ms — git dopiero przy trafieniu.
+- Pomiar na żywo (binarka 2.1.352 z `CLAUDE_CODE_EXECPATH`, `--plugin-dir` = drzewo robocze,
+  zainstalowany `relai@relai` wyłączony, Sonnet 5.5, kopie fixtury `zakres`): sesja A
+  (`.obsidian/` + zmiana `src/a/catalog.js`, bez decyzji) — model od razu puścił
+  `node --test "test/*.test.js"` bez `plan`, w transkrypcie zaraz po tym wywołaniu
+  `hook_additional_context PreToolUse:Bash` z ostrzeżeniem i ten sam tekst w zapytaniu do modelu;
+  przypomnienie `doc-sync` nazywa `src/a/catalog.js`, bez `.obsidian`. Sesja B (sam `.obsidian/`,
+  `plan --pelny` przed sesją) — zero ostrzeżeń `bash-guard` i zero przypomnień `doc-sync`.
+  Transkrypty: `~/.claude/projects/C--Users-Lukasz-AppData-Local-Temp-relai-e5-pomiar-A-qqgXIh/00662c41-ce4f-43ff-bccd-25b2ab406016.jsonl`
+  i `…-relai-e5-pomiar-B-RRuVxi/a76fd669-c913-484e-b9bd-062293307d55.jsonl`; koszt 0,30 + 0,17 USD
+  (`total_cost_usd`).
+- Aneks B: test każdej wartości wiersza w jednym przebiegu (brak wiersza 1 i 2 sekcje, `od 3
+  sekcji`, `zawsze`, `nigdy` przy pliku wspólnym, wartość spoza listy, brzmienie angielskie,
+  `wyłączony`) — zielony; na tym repo `plan` dał `werdykt: subagent (prog od 2 sekcji,
+  dotknietych 6)`.
+- Zakres testów: `plan` przed testami (zdanie „Zakres testów: …” w wyniku); na zamknięcie
+  `plan --zamkniecie` rdzeniowym narzędziem (kopia w `.claude/relai/tools/` jeszcze stara — L-0361)
+  i 21 komend z wyniku, każda zapisana `record` (kod 0): 19 zielonych (Rdzeń 541/541), czerwone
+  tylko zastane — security-audit 14 porażek, film 4. Oceny wpływu przez subagenta (werdykt progu)
+  nie zlecałem: zamknięcie i tak uruchamiało pełny zestaw jednostkowy wszystkich sekcji. Faza
+  czerwona i zielona szły na czterech plikach testów z komendy zakresowej Rdzenia, bez `record`.
+  Po dokumentach i `MANIFEST.json` drugi `plan`: Panel rdzenia 271/271 i Spójność adapterów 2/2
+  (`record`), reszta „bez zmian od przebiegu”.
+- Przegląd kodu (agent `code-reviewer`, po pomiarze na żywo — kolejność odwrotna niż w L-0330):
+  APPROVE, 0 CRITICAL/HIGH, 2 MEDIUM poprawione — `<<` bez linii ogranicznika niżej (cudzysłów)
+  nie jest już heredokiem (test czerwony z asercji, potem zielony), `git` w `test-scope.js`
+  z limitem 30 s (zawieszony git nie wiesza hooka). Po poprawkach `plan`: Rdzeń procesu 541/541,
+  Panel rdzenia 271/271, Spójność adapterów 2/2 (`record`). Pomiar na żywo szedł na kodzie sprzed
+  tych dwóch poprawek; dotyczą przypadków, których sesje A i B nie zawierały.
+- Katalog roboczy `.claude/relai/work/TESTY_I_SPOJNOSC/E5/` (raport `clean-work.js`): przed
+  33 pliki, 1 922 KB; po „tak” Łukasza skasowany razem z pustym katalogiem tematu — w raporcie
+  zero pozycji `TESTY_I_SPOJNOSC`. Poza nim: worktree `%TEMP%/relai-e5-baza` (117 MB; najpierw
+  zdjęty sam junction `node_modules` filmu, oryginał nietknięty, potem `git worktree remove`),
+  kopie `%TEMP%/relai-e5-pomiar-A-qqgXIh` i `relai-e5-pomiar-B-RRuVxi` oraz skrypt
+  `%TEMP%/relai-e5-status.js` — skasowane; kopie `relai-e5-guard-*`, `relai-e5-ascii-*`,
+  `relai-e5-alias-*`, `relai-e5-spojnosc-*` sprzątały same testy i skrypty. Transkrypty sesji
+  pomiarowych zostają w `~/.claude/projects` (ścieżki wyżej).
+- TS13, porównanie w worktree HEAD `52382ab` (`%TEMP%/relai-e5-baza`, `node_modules` filmu
+  podpięte junctionem): security-audit — ta sama lista 7 nazw porażek; film — w drzewie roboczym
+  4, w worktree 6 (dodatkowe: ikony sceny 4 i `sceny.json` — pliki nieśledzone, których worktree
+  nie ma); nowych porażek brak.
+- `validate-adapters.js` → 0 (po dopisaniu `test-guard.js` do `MANIFEST.json` — pierwszy przebieg
+  zgłosił brak); `generate-skills.js --verify` → spójne; `test-scope.js check` → 0.
+
+**Świadomie odłożone:**
+
+- Rozpoznanie aliasu `npm test` i przekierowań — decyzja człowieka („Czeka na człowieka”, ZT2).
+- `test-scope.js plan` nie czyta ścieżki z wiersza `Mapa testów` (tylko `--mapa`), a hook ją
+  honoruje — dla mapy spoza `docs/TESTY.md` decyzja wymaga `plan --mapa`; do E9 razem
+  z `/relai-update`.
+- Tekst `relai-core/test-scope.md` nie mówi jeszcze o werdykcie w linii `Delegacja:` — zostaje
+  prawdziwy (Aneks B); uproszczenie w E6 albo E9.
+- Uwagi LOW z przeglądu kodu: parsowanie mapy przy każdym poleceniu Bash (zmierzony wzrost ok.
+  3,5 ms), brak podziału po `&`, `$(…)` i nawiasach (świadoma luka dosłownego porównania),
+  cisza bez śladu przy jednym zepsutym polu tabeli „Komendy”, dowiązania symboliczne w ścieżce mapy.
+- Zabłąkany katalog `adapters/claude-code/hooks/.claude/relai/` (kopia narzędzi z października,
+  ignorowana przez własny `.gitignore`) — poza zakresem; do porządków.
+- Ostrzeżenie w Codeksie (E8), szablon promptów (E6), załoga i allowlista (E7), wydanie 3.11.0 (E9).
+
+**Do zrobienia przez człowieka:**
+
+- Decyzja o rozpoznaniu aliasu `npm test` i przekierowań przez hook (aneks w E7/E9 albo zostaje
+  dosłownie).

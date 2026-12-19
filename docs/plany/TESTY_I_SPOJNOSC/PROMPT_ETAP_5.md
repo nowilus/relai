@@ -168,33 +168,37 @@ dziennika **z nazwy**, a jego nazwę zaczynasz od slugu projektu (`relai-e5-…`
 Każdy punkt Weryfikacji, który przeszedł, odhaczasz w `PROMPT_ETAP_5.md` (`- [ ]` → `- [x]`)
 zaraz po jego sprawdzeniu, nie na końcu etapu; punkt, który nie przeszedł, zostaje pusty.
 
-- [ ] Krok ⚑ rozstrzygnięty i wpisany do `STATUS.md` przed pierwszym zapisem kodu.
-- [ ] Testy z punktów 3 i 5 zakresu napisane przed kodem i czerwone z powodu asercji
+- [x] Krok ⚑ rozstrzygnięty i wpisany do `STATUS.md` przed pierwszym zapisem kodu.
+- [x] Aneks B (2026-12-19, dopisane w kroku ⚑): `test-scope.js plan` podaje werdykt progu
+      delegacji — test każdej wartości wiersza `Zakres testów` (`od N sekcji` poniżej i od progu,
+      `zawsze`, `nigdy` z wyzwalaczem, brak wiersza) w jednym przebiegu; hook bez mapy ostrzega
+      o braku mapy przy komendzie z listy domyślnej, przy `Mapa testów | brak` milczy.
+- [x] Testy z punktów 3 i 5 zakresu napisane przed kodem i czerwone z powodu asercji
       (AssertionError, nie TypeError ani „nie znaleziono modułu” — L-0355), potem zielone.
-- [ ] Wiersz 3c tabeli weryfikacji planu w jednym przebiegu testu hooka: ta sama komenda pełna
+- [x] Wiersz 3c tabeli weryfikacji planu w jednym przebiegu testu hooka: ta sama komenda pełna
       bez decyzji → ostrzeżenie; po `plan --pelny` → cisza; komenda zakresowa jednostkowa →
       cisza w obu stanach.
-- [ ] Wiersz 9 tabeli weryfikacji planu: `.obsidian/` + `docs/plany/X/PLAN.html` → cisza; plik
+- [x] Wiersz 9 tabeli weryfikacji planu: `.obsidian/` + `docs/plany/X/PLAN.html` → cisza; plik
       źródła bez wpisu → przypomnienie.
-- [ ] **Dowód negatywny nieblokowania** (zasada 3): każdy przypadek testu hooka kończy się kodem
+- [x] **Dowód negatywny nieblokowania** (zasada 3): każdy przypadek testu hooka kończy się kodem
       0, a wyjście nie zawiera `"decision"` ani `"permissionDecision"`; cztery dotychczasowe
       nawyki dają to samo wyjście co przed zmianą (8 starych testów zielonych bez zmiany treści).
-- [ ] Test spójności listy metadanych: zielony, a po próbnej zmianie jednej strony (w kopii,
+- [x] Test spójności listy metadanych: zielony, a po próbnej zmianie jednej strony (w kopii,
       nie w repo) czerwony — wynik obu przebiegów do wpisu.
-- [ ] Komunikaty obu hooków ASCII: skrypt (Write) sprawdza brak znaków spoza `\x20-\x7e` w
+- [x] Komunikaty obu hooków ASCII: skrypt (Write) sprawdza brak znaków spoza `\x20-\x7e` w
       wyjściu każdego przypadku testu.
-- [ ] Pomiar na żywo z punktu 6: ostrzeżenie w transkrypcie przy komendzie pełnej bez decyzji,
+- [x] Pomiar na żywo z punktu 6: ostrzeżenie w transkrypcie przy komendzie pełnej bez decyzji,
       brak ostrzeżenia po decyzji; ścieżki transkryptów i koszt sesji do wpisu (FAKT).
-- [ ] Czas `bash-guard` na poleceniu nierozpoznanym: przed i po zmianie (mediana z co najmniej
+- [x] Czas `bash-guard` na poleceniu nierozpoznanym: przed i po zmianie (mediana z co najmniej
       10 wywołań, FAKT); wzrost ponad 20 ms (SZACUNEK progu) → zatrzymaj się i zapytaj.
-- [ ] `node .claude/relai/tools/test-scope.js plan` przed testami, zdanie „Zakres testów: …”,
+- [x] `node .claude/relai/tools/test-scope.js plan` przed testami, zdanie „Zakres testów: …”,
       komendy z wyniku z kodem 0 i każda zapisana `record`; na zamknięcie `plan --zamkniecie`
       i pełny zestaw: zielone wszystko poza dwiema sekcjami zastanymi TS13 (security-audit,
       film), a ich liczby czerwonych nie rosną wobec E4 (14/130, 4/37).
-- [ ] `node core/tools/validate-adapters.js` → 0; `node adapters/codex/generate-skills.js --verify` → spójne; `test-scope.js check` → 0.
-- [ ] Wpis w `docs/DZIENNIK.md` dopisany na końcu sekcji „Wpisy”, z autorem w nagłówku;
+- [x] `node core/tools/validate-adapters.js` → 0; `node adapters/codex/generate-skills.js --verify` → spójne; `test-scope.js check` → 0.
+- [x] Wpis w `docs/DZIENNIK.md` dopisany na końcu sekcji „Wpisy”, z autorem w nagłówku;
       `docs/STATE.md` nadpisany.
-- [ ] Katalog roboczy `.claude/relai/work/TESTY_I_SPOJNOSC/E5/` przejrzany raportem
+- [x] Katalog roboczy `.claude/relai/work/TESTY_I_SPOJNOSC/E5/` przejrzany raportem
       (`node .claude/relai/tools/clean-work.js raport`) i skasowany po „tak"; liczby przed i po
       w sekcji „Zweryfikowane" wpisu. Artefakty poza tym katalogiem (kopie fixtury i transkrypty
       w `%TEMP%`, ewentualny worktree `relai-e5-…`) wypisane z nazwy razem z tym, co się z nimi

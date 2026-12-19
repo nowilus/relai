@@ -133,7 +133,7 @@ w wyzwalacz, przed pracą doczytujesz pełne brzmienie zasady z sekcji „Pełne
    (L-0017, L-0018, L-0040, L-0051, L-0052, L-0063, L-0069, L-0082, L-0115, L-0117, L-0123, L-0134,
    L-0144, L-0150, L-0154, L-0155, L-0156, L-0158, L-0159, L-0165, L-0175, L-0177, L-0182, L-0184,
    L-0186, L-0191, L-0195, L-0213, L-0214, L-0218, L-0222, L-0224, L-0227, L-0274, L-0275, L-0278,
-   L-0301, L-0303, L-0304, L-0310, L-0355)
+   L-0301, L-0303, L-0304, L-0310, L-0355, L-0361)
 5. **Instrument pomiarowy sam bywa źródłem fałszu.**
    - **Backslash:** wyrażenia regularne i ścieżki Windows tylko w pliku pisanym Write/Edit albo
      z `/`; skrypt edycji niosący `\n`, backtick lub ścieżkę — Write, heredok bez wyjątku, także
@@ -219,7 +219,7 @@ w wyzwalacz, przed pracą doczytujesz pełne brzmienie zasady z sekcji „Pełne
    L-0160, L-0164, L-0169, L-0170, L-0173, L-0181, L-0211, L-0213, L-0215, L-0238, L-0239, L-0240,
    L-0242, L-0243, L-0246, L-0247, L-0248, L-0249, L-0257, L-0258, L-0259, L-0261, L-0262, L-0265,
    L-0267, L-0268, L-0270, L-0283, L-0290, L-0298, L-0299, L-0302, L-0309, L-0311, L-0312, L-0329,
-   L-0345, L-0346, L-0352, L-0354, L-0356, L-0357, L-0358, L-0359)
+   L-0345, L-0346, L-0352, L-0354, L-0356, L-0357, L-0358, L-0359, L-0360, L-0361)
 6. **Próg jest liczbą, którą ktoś liczy:** kalibrujesz na realnych plikach, zapisujesz w jednostce
    mechanizmu z komendą sprawdzającą, z **jednym** wyzwalaczem. Porównujesz do wielkości, którą
    mechanizm kontroluje (część usuwalna); zatkanie sygnalizuje **różnica możliwego i wykonanego**,
@@ -808,6 +808,32 @@ w wyzwalacz, przed pracą doczytujesz pełne brzmienie zasady z sekcji „Pełne
   (wyjście runnera z potokiem, heredok w poleceniu, wypowiedź bez pytajnika), nie z ręki; kryterium
   „pyta” to zamknięta lista oddania decyzji, nie sam znak. Poprawka instrumentu po pierwszej sesji
   — test czerwony z asercji, potem przeliczenie werdyktów z zapisanych transkryptów, bez nowych sesji.
+
+### L-0360 — Trzy powtórki L-0116 w jednej sesji E5: heredok i `node -p` z `\n` mimo ostrzeżenia `bash-guard` · 2026-12-19 · AKTYWNA
+
+- **Trigger:** TESTY_I_SPOJNOSC E5. Zmiana `STATUS.md` skryptem w heredoku, dopisanie testu
+  progu do `test-scope.test.js` przez `cat >>` z heredokiem (napisy `\n` i wyrażenia regularne)
+  i odczyt wyniku `plan --json` przez `node -p` z `'\n'`. `bash-guard` ostrzegał za każdym razem
+  — po fakcie, bo ostrzeżenie dociera razem z wykonaniem. Bajty przetrwały (heredok w cudzysłowie),
+  szkody nie było; reguła mówi jednak „bez wyjątku, także jednolinijkowa podmiana”.
+- **Zasada (zasada 5, backslash):** jak L-0116 — każdy tekst z `\n`, wyrażeniem regularnym albo
+  ścieżką Windows: plik roboczy przez Write w katalogu etapu, uruchamiany z pliku; dopisanie testu
+  — wyłącznie Edit. Ostrzeżenie hooka nie jest siatką przed szkodą, tylko śladem po niej: kolejna
+  powtórka po pierwszym ostrzeżeniu w sesji to sygnał, że nawyk wygrywa z regułą, więc przy
+  następnym poleceniu z ucieczką najpierw Write, nawet do jednorazowego odczytu.
+
+### L-0361 — Narzędzie zmieniane w etapie: kopia w `.claude/relai/tools/` pokazuje stare zachowanie, a licznik z logu łapie nazwę testu · 2026-12-19 · AKTYWNA
+
+- **Trigger:** TESTY_I_SPOJNOSC E5. `node .claude/relai/tools/test-scope.js plan` po zmianie
+  `core/process/test-scope.js` (Aneks B) wypisał linię `Delegacja:` bez werdyktu — kopię narzędzia
+  odświeża hook startu sesji, nie zapis w rdzeniu. Osobno: skrypt raportu brał pierwsze
+  dopasowanie „ℹ fail N” z logu sekcji i pokazał „fail 1” przy 541/541 — pierwsze trafienie było
+  nazwą testu `eval-behavior` cytującą wyjście reportera.
+- **Zasada (zasada 4, materiał; zasada 5, parsowanie):** w etapie, który zmienia narzędzie
+  kopiowane do projektu, zachowanie nowe sprawdzasz rdzeniem (`core/process/…`) albo po
+  odświeżeniu kopii — kopia sprzed sesji mierzy wersję wydaną. Licznik z logu runnera bierzesz
+  z **ostatniego** podsumowania (`ℹ tests/pass/fail` na końcu), a rozbieżność kodu wyjścia
+  z licznikiem to najpierw instrument.
 
 ## Lekcje zwinięte
 

@@ -23,8 +23,9 @@ i `relai-mods` stoją na wersjach z 3.9.0. Paczkę BenAI `token-saving-mods` odi
 Tryb „RelAI tylko w projektach” jest dostępny (`relai-scope.js apply`), ale nie jest włączony.
 Plan POPRAWKI_MODOW zamknięty 2026-12-03 (6 etapów w dwa dni, Opus 5.5; Aneksy A–D, E6 z Aneksu D
 przed publikacją; jedno wydanie 3.10.0 z sześcioma modami). Aktywny plan: TESTY_I_SPOJNOSC
-(zaakceptowany 2026-12-18, zastąpił ZAKRES_TESTOW przed jego startem; E1–E4 zrealizowane, od E4
-reguła zakresu testów działa w Claude Code); LEKKA_INSTALACJA zaakceptowany i czeka za nim.
+(zaakceptowany 2026-12-18, zastąpił ZAKRES_TESTOW przed jego startem; E1–E5 zrealizowane, od E4
+reguła zakresu testów działa w Claude Code, od E5 hook ostrzega przed pełnym zestawem bez decyzji
+zakresu); LEKKA_INSTALACJA zaakceptowany i czeka za nim.
 Każdy push do `main` uruchamia testy rdzenia i adapterów (`testy.yml`).
 PANEL_CODEX (Codex) wstrzymany 2026-10-27 decyzją Łukasza. Opinii spoza projektu nadal nie ma.
 
@@ -41,6 +42,11 @@ PANEL_CODEX (Codex) wstrzymany 2026-10-27 decyzją Łukasza. Opinii spoza projek
   `relai-core/test-scope.md`, skrót w zdaniu hooka startu; reguły „80% pokrycia” z otoczenia nie
   wyznaczają zakresu (D-94, aneks do D-25). Zmierzone: Sonnet 5.5 3 na 3 w pięciu scenariuszach,
   Haiku 5.5 zawodny w zdaniu decyzji i delegacji ([POMIAR_E4](plany/TESTY_I_SPOJNOSC/POMIAR_E4.md)).
+  Od E5 druga siatka: `bash-guard` ostrzega (nie blokuje), gdy komenda pełna z mapy rusza bez
+  decyzji `plan` dopuszczającej pełny zestaw, a e2e/pomiar bez żadnej decyzji; porównanie dosłowne
+  (alias `npm test` nie jest rozpoznawany — decyzja czeka), wyłącznik `Zakres testów | wyłączony`;
+  `plan` podaje werdykt progu delegacji (`subagent`/`sesja`). Hook dokumentów nie liczy metadanych
+  narzędzi (jedna lista z `.obsidian/`) ani plików pod `docs/` jako kodu.
 - Plany powstają jako osobny dokument z wariantami i ryzykami (dla odbiorcy nietechnicznego jako
   HTML bez internetu); boczny wątek dostaje własną kartę bez ruszania zamrożonego planu.
 - Szesnaście komend: etap, odnoga, kopia zapasowa, przegląd, lista zmian, przekazanie, wycieczka,
@@ -142,13 +148,16 @@ PANEL_CODEX (Codex) wstrzymany 2026-10-27 decyzją Łukasza. Opinii spoza projek
 ## Nad czym pracujemy teraz
 
 - **Aktywny plan: [TESTY_I_SPOJNOSC](plany/TESTY_I_SPOJNOSC/STATUS.md)** — ZAAKCEPTOWANY
-  2026-12-18, 12 etapów, Opus 5.5; **E1 i E2 zrealizowane 2026-12-18, E3 i E4 2026-12-19, E5
-  gotowy do startu** (hooki: piąty nawyk `bash-guard` — ostrzeżenie przed komendą pełną — i poprawka
-  `doc-sync-reminder`, S4). E4: reguła zakresu testów działa w Claude Code — od tej chwili repo
-  RelAI samo pracuje na zakresie; Sonnet 5.5 3 na 3 w pięciu scenariuszach, Haiku 5.5 poniżej
-  w `zakres` i `dwie-sekcje` (adnotacja przy modelu na liście w E10, decyzja Łukasza). Otwarte
-  bramki: adnotacja Haiku (E10), zastane czerwone testy security-audit i filmu (odnoga albo E9),
-  luka mapy `adapters/**` w sekcji „Strona”, restart aplikacji (P-005). Limit sesji pomiarowych:
+  2026-12-18, 12 etapów, Opus 5.5; **E1 i E2 zrealizowane 2026-12-18, E3–E5 2026-12-19, E6
+  gotowy do startu** (prompty etapów: sekcja „Weryfikacja”, bramka modelu po klasie S7, lektura na
+  start S8, przykłady S13, `stage-closing`). E5: piąty nawyk `bash-guard` (`core/process/test-guard.js`)
+  i `doc-sync-reminder` bez fałszywych alarmów — na żywo ostrzeżenie przy komendzie pełnej bez
+  decyzji, cisza po `plan --pelny` i przy samym `.obsidian/`; Aneks B (werdykt progu w `plan`,
+  ostrzeżenie bez mapy, lista w `relai-adopt`). E4: reguła zakresu testów działa w Claude Code;
+  Sonnet 5.5 3 na 3 w pięciu scenariuszach, Haiku 5.5 poniżej w `zakres` i `dwie-sekcje`
+  (adnotacja przy modelu na liście w E10, decyzja Łukasza). Otwarte bramki: adnotacja Haiku (E10),
+  zastane czerwone testy security-audit i filmu (odnoga albo E9), luka mapy `adapters/**` w sekcji
+  „Strona”, restart aplikacji (P-005), alias `npm test` w hooku (E7/E9 albo bez zmian). Limit sesji pomiarowych:
   wzór z E3 (E4 — 75 sesji razem z sondami brzmienia, decyzja „pełny wzór”).
   Część pierwsza: zasady testowania zakresowego (mapa, narzędzie, zdanie decyzji,
   hook); część druga z [audytu promptów](AUDYT_PROMPTOW_2026-12-18.md): pierwszeństwo RelAI, dane

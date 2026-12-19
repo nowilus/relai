@@ -1275,7 +1275,7 @@ footer .pis{font-family:var(--pis); font-size:1.2rem; color:var(--glina); margin
 
 <section id="s10">
   <svg class="pinezka" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="7" fill="#5f8a68"/><circle cx="9.5" cy="6.5" r="2.2" fill="rgba(255,255,255,.5)"/><path d="M12 16v6" stroke="#456338" stroke-width="2" stroke-linecap="round"/></svg>
-  <div class="tyt-sek"><span class="nr">10</span><h2>Aneksy</h2><span class="szept">Aneks A z akceptacji</span></div>
+  <div class="tyt-sek"><span class="nr">10</span><h2>Aneksy</h2><span class="szept">Aneks A z akceptacji · Aneks B z E5</span></div>
   <p>Po akceptacji sekcje 1–9 są zamrożone. Zmiany wyłącznie tutaj, jako datowane aneksy. Odchylenie fundamentalne (zmiana celu albo wybranego wariantu) → status CZĘŚCIOWO ZREALIZOWANY i nowy plan z linkiem do tego dokumentu.</p>
   <p>Ten plan sam jest takim nowym planem wobec <a href="../../archiwum/plany/ZAKRES_TESTOW/PLAN.html">ZAKRES_TESTOW</a> (zaakceptowany 2026-12-18, zastąpiony przed startem E1, w archiwum).</p>
   <h3>Aneks A — 2026-12-18, przy akceptacji</h3>
@@ -1284,6 +1284,13 @@ footer .pis{font-family:var(--pis); font-size:1.2rem; color:var(--glina); margin
     <li><b>Korekta tabeli „Pliki wspólne” i akapitu „Punkty styku”:</b> lista narzędzi kopiowanych do projektu mieszka w <code>core/process/session-signals.js</code> (lista <code>NARZEDZIA</code>), nie w <code>session-context.js</code>. E1 dopisuje narzędzie do tej listy i nie otwiera <code>session-context.js</code>; ten plik zmieniają tylko E3, E4 i E9. Błąd wyszedł przy generowaniu promptu E1 z odczytu repozytorium.</li>
     <li><b>Linki:</b> odsyłacze do planu ZAKRES_TESTOW w sekcjach 1 i 10 przestawione na archiwum w chwili przeniesienia folderu; status w nagłówku zmieniony na ZAAKCEPTOWANY. Innych zmian w sekcjach 1–9 nie było.</li>
   </ul>
+  <h3>Aneks B — 2026-12-19, krok ⚑ etapu E5</h3>
+  <ul>
+    <li><b>Werdykt progu delegacji w narzędziu (decyzja Łukasza: aneks z punktem w E5):</b> <code>test-scope.js plan</code> czyta wiersz <code>Zakres testów</code> z <code>docs/USTAWIENIA.md</code> (brzmienia z <code>SPEC_USTAWIENIA.md</code>; brak wiersza albo wartość spoza listy = <code>od 2 sekcji</code>) i linia <code>Delegacja:</code> podaje werdykt — <code>subagent</code> albo <code>sesja</code> — z powodem: liczba sekcji dotkniętych wobec progu <code>od N sekcji</code>, <code>zawsze</code>, <code>nigdy</code> albo wyzwalacz. Pole <code>delegacja.wymagana</code> w <code>--json</code> uwzględnia próg; <code>nigdy</code> wygrywa z wyzwalaczami (subagent nigdy, wyzwalacze zostają w linii jako informacja). Dotąd próg liczyła sesja, a linia „wyzwalacze: brak” raz opóźniła subagenta w pomiarze E4. Weryfikacja: test każdej wartości wiersza i braku wiersza, w jednym przebiegu. Tekst <code>relai-core/test-scope.md</code> zostaje bez zmian — jest dalej prawdziwy.</li>
+    <li><b>Ostrzeżenie bez mapy (luka planu z odczytu kodu na starcie E5):</b> <code>plan</code> bez mapy kończy się kodem 2 i nie zapisuje decyzji, więc warunek „brak decyzji” z sekcji 5 punkt 5 byłby spełniony zawsze. Decyzja Łukasza: komenda z listy domyślnej <code>done-check.md</code> w projekcie bez mapy daje ostrzeżenie o braku mapy (pełny zestaw dozwolony ze zdaniem „brak mapy”, szkic mapy przez <code>draft</code>); przy wierszu <code>Mapa testów | brak</code> hook milczy. Narzędzie z E1 w trybie bez mapy bez zmian.</li>
+    <li><b>Druga kopia listy metadanych (odchylenie w toku E5, decyzja Łukasza: aneks):</b> ta sama lista stoi w Kroku 3 komendy <code>relai-adopt.md</code> („Folder pusty”). Dostaje <code>.obsidian/</code> i wchodzi do testu spójności obok Kroku 0 skilla <code>relai-core</code>; kopie Codeksa z generatora, wersja w <code>ARTEFAKTY.md</code>.</li>
+  </ul>
+  <p class="szept">RelAI (Opus 5.5) + Lukasz · 2026-12-19</p>
 </section>
 
 <footer>
