@@ -23,8 +23,8 @@ i `relai-mods` stoją na wersjach z 3.9.0. Paczkę BenAI `token-saving-mods` odi
 Tryb „RelAI tylko w projektach” jest dostępny (`relai-scope.js apply`), ale nie jest włączony.
 Plan POPRAWKI_MODOW zamknięty 2026-12-03 (6 etapów w dwa dni, Opus 5.5; Aneksy A–D, E6 z Aneksu D
 przed publikacją; jedno wydanie 3.10.0 z sześcioma modami). Aktywny plan: TESTY_I_SPOJNOSC
-(zaakceptowany 2026-12-18, zastąpił ZAKRES_TESTOW przed jego startem); LEKKA_INSTALACJA
-zaakceptowany i czeka za nim.
+(zaakceptowany 2026-12-18, zastąpił ZAKRES_TESTOW przed jego startem; E1–E4 zrealizowane, od E4
+reguła zakresu testów działa w Claude Code); LEKKA_INSTALACJA zaakceptowany i czeka za nim.
 Każdy push do `main` uruchamia testy rdzenia i adapterów (`testy.yml`).
 PANEL_CODEX (Codex) wstrzymany 2026-10-27 decyzją Łukasza. Opinii spoza projektu nadal nie ma.
 
@@ -33,6 +33,14 @@ PANEL_CODEX (Codex) wstrzymany 2026-10-27 decyzją Łukasza. Opinii spoza projek
 - Nowy projekt dostaje komplet dokumentów po trzech pytaniach; istniejący przechodzi adopcję
   z kopią zapasową i przetestowaną drogą powrotu.
 - Ustalenia, decyzje i korekty zapisują się w trakcie pracy, a nowa sesja zaczyna od stanu.
+- Testy w zakresie zmiany (Claude Code, od TESTY_I_SPOJNOSC E4, niewydane — wydanie w 3.11.0):
+  przed uruchomieniem testów `test-scope.js plan` liczy z mapy `docs/TESTY.md` sekcje dotknięte
+  i zależne, sesja mówi „Zakres testów: …”, uruchamia tylko wskazane komendy i zapisuje przebieg
+  (`record`); od dwóch sekcji ocenę wpływu robi subagent z wklejonym diffem; pełny zestaw tylko
+  przy pliku wspólnym, pliku poza mapą, zamknięciu etapu albo na prośbę. Procedura
+  `relai-core/test-scope.md`, skrót w zdaniu hooka startu; reguły „80% pokrycia” z otoczenia nie
+  wyznaczają zakresu (D-94, aneks do D-25). Zmierzone: Sonnet 5.5 3 na 3 w pięciu scenariuszach,
+  Haiku 5.5 zawodny w zdaniu decyzji i delegacji ([POMIAR_E4](plany/TESTY_I_SPOJNOSC/POMIAR_E4.md)).
 - Plany powstają jako osobny dokument z wariantami i ryzykami (dla odbiorcy nietechnicznego jako
   HTML bez internetu); boczny wątek dostaje własną kartę bez ruszania zamrożonego planu.
 - Szesnaście komend: etap, odnoga, kopia zapasowa, przegląd, lista zmian, przekazanie, wycieczka,
@@ -134,11 +142,14 @@ PANEL_CODEX (Codex) wstrzymany 2026-10-27 decyzją Łukasza. Opinii spoza projek
 ## Nad czym pracujemy teraz
 
 - **Aktywny plan: [TESTY_I_SPOJNOSC](plany/TESTY_I_SPOJNOSC/STATUS.md)** — ZAAKCEPTOWANY
-  2026-12-18, 12 etapów, Opus 5.5; **E1 i E2 zrealizowane 2026-12-18, E3 2026-12-19, E4 gotowy
-  do startu** (reguła zakresu testów w Claude Code; zaczyna się od kroku ⚑ — aneks do D-25
-  i model subagenta oceny wpływu). E3: reguła pierwszeństwa w hooku startu (D-94) i stanowisko
-  pomiaru; Sonnet 5.5 i Haiku 5.5 3 na 3, kontrola odwrotna 4 na 4 w obu seriach. Limit sesji
-  pomiarowych z kroku ⚑ E3 obowiązuje też w E4, E6 i E7 (20 tur dla scenariuszy `plan` i `sekret`).
+  2026-12-18, 12 etapów, Opus 5.5; **E1 i E2 zrealizowane 2026-12-18, E3 i E4 2026-12-19, E5
+  gotowy do startu** (hooki: piąty nawyk `bash-guard` — ostrzeżenie przed komendą pełną — i poprawka
+  `doc-sync-reminder`, S4). E4: reguła zakresu testów działa w Claude Code — od tej chwili repo
+  RelAI samo pracuje na zakresie; Sonnet 5.5 3 na 3 w pięciu scenariuszach, Haiku 5.5 poniżej
+  w `zakres` i `dwie-sekcje` (adnotacja przy modelu na liście w E10, decyzja Łukasza). Otwarte
+  bramki: adnotacja Haiku (E10), zastane czerwone testy security-audit i filmu (odnoga albo E9),
+  luka mapy `adapters/**` w sekcji „Strona”, restart aplikacji (P-005). Limit sesji pomiarowych:
+  wzór z E3 (E4 — 75 sesji razem z sondami brzmienia, decyzja „pełny wzór”).
   Część pierwsza: zasady testowania zakresowego (mapa, narzędzie, zdanie decyzji,
   hook); część druga z [audytu promptów](AUDYT_PROMPTOW_2026-12-18.md): pierwszeństwo RelAI, dane
   modeli na liście, jedna treść załogi, raport kolizji. Wydania 3.11.0 (E9) i 3.12.0 (E12).

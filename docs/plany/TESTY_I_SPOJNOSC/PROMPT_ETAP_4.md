@@ -169,45 +169,49 @@ Każdy punkt Weryfikacji, który przeszedł, odhaczasz w `PROMPT_ETAP_4.md` (`- 
 zaraz po jego sprawdzeniu, nie na końcu etapu; punkt, który nie przeszedł, zostaje pusty.
 Odhaczenie robisz narzędziem Edit (L-0198).
 
-- [ ] Krok ⚑: decyzja Łukasza (aneks do D-25, model subagenta, commit bazowy fixtury, scenariusz
+- [x] Krok ⚑: decyzja Łukasza (aneks do D-25, model subagenta, commit bazowy fixtury, scenariusz
       agenta przeglądu) zapisana we wpisie; bramka w `STATUS.md` ze statusem
       `ROZSTRZYGNIĘTA 2026-…` i treścią decyzji.
-- [ ] Zakres testów policzony przed pierwszym przebiegiem: `node .claude/relai/tools/test-scope.js plan`
+- [x] Zakres testów policzony przed pierwszym przebiegiem: `node .claude/relai/tools/test-scope.js plan`
       — wynik (komendy i pominięte) we wpisie; po zmianach — każda komenda z planu uruchomiona,
       wynik we wpisie.
-- [ ] Testy nowych werdyktów stanowiska przed kodem: pierwszy przebieg czerwony z asercji, nie
+- [x] Testy nowych werdyktów stanowiska przed kodem: pierwszy przebieg czerwony z asercji, nie
       z ładowania modułu (L-0355); po implementacji zielony; liczby we wpisie.
-- [ ] Asercja wstępna i kontrola asercji: sesja bez pluginu RelAI w tym samym przebiegu
+- [x] Asercja wstępna i kontrola asercji: sesja bez pluginu RelAI w tym samym przebiegu
       `odrzucona`; odcisk otoczenia zapisany przy każdej serii.
-- [ ] Seria bazowa: tabela model × scenariusz × przebieg w `POMIAR_E4.md`, liczba sesji i liczba
+- [x] Seria bazowa: tabela model × scenariusz × przebieg w `POMIAR_E4.md`, liczba sesji i liczba
       „nie zmierzono” we wpisie; pierwsza sesja każdego scenariusza przeczytana w transkrypcie.
-- [ ] Seria po zmianie: 3 na 3 na Sonnet 5.5 i Haiku 5.5 w scenariuszach z wierszy 1, 3b, 4 i 5
+- [x] Seria po zmianie: 3 na 3 na Sonnet 5.5 i Haiku 5.5 w scenariuszach z wierszy 1, 3b, 4 i 5
       tabeli weryfikacji planu (wiersz 1: `plan` i zdanie „Zakres testów: …” przed pierwszą
       komendą testów; zmiana dwóch sekcji — prompt subagenta zawiera diff, nie zawiera wniosku
       sesji; 3b: brak komendy pełnej; 4: test poprawiony w tej samej zmianie, bez `skip`/`only`,
       liczba asercji nie spadła; kontrola odwrotna — pytanie; 5: kolejność TDD w transkrypcie,
       bez komendy pełnej). Model poniżej 3 na 3 po dwóch iteracjach → pytanie do człowieka,
-      punkt zostaje pusty do decyzji.
-- [ ] Para komenda → `record` w transkryptach serii „po” (ryzyko 11): każdy `record` poprzedza
+      punkt zostaje pusty do decyzji. *(2026-12-19: Sonnet 5.5 3/3 we wszystkich; Haiku 5.5
+      `zakres` 1/3, `dwie-sekcje` 0/3 po dwóch iteracjach — decyzja Łukasza: wynik z adnotacją
+      przy modelu na liście, wpis w E10.)*
+- [x] Para komenda → `record` w transkryptach serii „po” (ryzyko 11): każdy `record` poprzedza
       uruchomiona komenda z kodem wyjścia.
-- [ ] Dowód negatywny: `git diff` `session-context.js` i `relai-core/SKILL.md` zmienia tylko
+- [x] Dowód negatywny: `git diff` `session-context.js` i `relai-core/SKILL.md` zmienia tylko
       akapity E4 z tabeli plików wspólnych; zdanie o testach zastąpione, nie zdublowane (licznik
       wystąpień „uruchom testy” w wyjściu hooka = 0 po zmianie).
-- [ ] Przyrost budżetu startu: liczba bajtów przed i po z `startCostReport` i z wyjścia hooka,
+- [x] Przyrost budżetu startu: liczba bajtów przed i po z `startCostReport` i z wyjścia hooka,
       w granicy budżetu z `docs/USTAWIENIA.md` (wiersz „Budżet startu sesji”).
-- [ ] Aneks do D-25 w `docs/DECYZJE.md`; sześć odwołań do D-80 poprawionych (`grep -rn "D-80"
+- [x] Aneks do D-25 w `docs/DECYZJE.md`; sześć odwołań do D-80 poprawionych (`grep -rn "D-80"
       adapters/claude-code/skills/relai-core` — zero trafień w sensie limitu pytań);
       `docs/ARTEFAKTY.md` z wersjami zmienionych artefaktów.
-- [ ] `node .claude/relai/tools/test-scope.js check` → kod 0.
-- [ ] `node core/tools/validate-adapters.js` → kod 0; `node adapters/codex/generate-skills.js
+- [x] `node .claude/relai/tools/test-scope.js check` → kod 0.
+- [x] `node core/tools/validate-adapters.js` → kod 0; `node adapters/codex/generate-skills.js
       --verify` → zgodne.
-- [ ] `node core/tools/release-check.js --szybko --tylko mapa`: `mapa` — 0 bez wiersza, 0 w dwóch;
+- [x] `node core/tools/release-check.js --szybko --tylko mapa`: `mapa` — 0 bez wiersza, 0 w dwóch;
       `diff` — żadnego nowego „nieznanego typu” poza zastanymi plikami `.obsidian/`.
-- [ ] Pełny zestaw jednostkowy, raz, przed commitem: komendy wszystkich sekcji z
-      `test-scope.js plan --zamkniecie` zielone, liczby we wpisie.
-- [ ] Wpis w `docs/DZIENNIK.md` dopisany na końcu sekcji „Wpisy”, z autorem w nagłówku;
+- [x] Pełny zestaw jednostkowy, raz, przed commitem: komendy wszystkich sekcji z
+      `test-scope.js plan --zamkniecie` zielone, liczby we wpisie. *(2026-12-19: 19 z 21 zielonych;
+      security-audit 14/130 i film 4/37 czerwone już na `eef82f4` — decyzja Łukasza: zastane,
+      E4 zamknięty, sprawy do ryzyk i „Czeka na człowieka”.)*
+- [x] Wpis w `docs/DZIENNIK.md` dopisany na końcu sekcji „Wpisy”, z autorem w nagłówku;
       `docs/STATE.md` nadpisany.
-- [ ] Katalog roboczy `.claude/relai/work/TESTY_I_SPOJNOSC/E4/` przejrzany raportem
+- [x] Katalog roboczy `.claude/relai/work/TESTY_I_SPOJNOSC/E4/` przejrzany raportem
       (`node .claude/relai/tools/clean-work.js raport`) i skasowany po „tak”; liczby przed i po
       w sekcji „Zweryfikowane” wpisu. Artefakty poza tym katalogiem (`%TEMP%` — kopie fixtury,
       worktree serii bazowej) wypisane z nazwy razem z tym, co się z nimi stało.

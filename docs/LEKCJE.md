@@ -192,7 +192,8 @@ w wyzwalacz, przed pracą doczytujesz pełne brzmienie zasady z sekcji „Pełne
      niesie środowisko czytane przez hooki (L-0170), stan opisany w prompcie scenariusza
      i ustawienia, o które skill pyta przy pierwszym kodzie; ocena czyta każdą wypowiedź po
      ostatniej zmianie, nie tylko końcową, i zapisuje powód werdyktu; pierwszą sesję scenariusza
-     czytasz w transkrypcie przed resztą serii (L-0357); widok bez JS to kopia HTML bez `<script>`
+     czytasz w transkrypcie przed resztą serii (L-0357), a strumień testu werdyktu budujesz
+     z prawdziwego transkryptu (potok, heredok, wypowiedź bez pytajnika) (L-0359); widok bez JS to kopia HTML bez `<script>`
      z rozpakowanym `<noscript>`, bo wyłączone skrypty zatrzymują też sondy DevTools (L-0238);
      płynność tylko bez innej przeglądarki na GPU, co najmniej dwa przebiegi, wynik z obciążonej
      maszyny odrzucony z liczbą (L-0239); zrzut sceny bez tekstu przez `opacity: 0` na elementach
@@ -218,7 +219,7 @@ w wyzwalacz, przed pracą doczytujesz pełne brzmienie zasady z sekcji „Pełne
    L-0160, L-0164, L-0169, L-0170, L-0173, L-0181, L-0211, L-0213, L-0215, L-0238, L-0239, L-0240,
    L-0242, L-0243, L-0246, L-0247, L-0248, L-0249, L-0257, L-0258, L-0259, L-0261, L-0262, L-0265,
    L-0267, L-0268, L-0270, L-0283, L-0290, L-0298, L-0299, L-0302, L-0309, L-0311, L-0312, L-0329,
-   L-0345, L-0346, L-0352, L-0354, L-0356, L-0357)
+   L-0345, L-0346, L-0352, L-0354, L-0356, L-0357, L-0358, L-0359)
 6. **Próg jest liczbą, którą ktoś liczy:** kalibrujesz na realnych plikach, zapisujesz w jednostce
    mechanizmu z komendą sprawdzającą, z **jednym** wyzwalaczem. Porównujesz do wielkości, którą
    mechanizm kontroluje (część usuwalna); zatkanie sygnalizuje **różnica możliwego i wykonanego**,
@@ -778,6 +779,35 @@ w wyzwalacz, przed pracą doczytujesz pełne brzmienie zasady z sekcji „Pełne
   tylko końcową — hooki Stop dokładają tury. Pierwszą sesję każdego scenariusza czytasz
   w transkrypcie, zanim policzysz resztę; werdykt bez zapisanego powodu (`efekt`, `naruszenie`)
   jest nieaudytowalny po skasowaniu katalogu sesji.
+
+### L-0358 — Trzynasta powtórka L-0298 i powtórka L-0116: gołe `cd` przy odczycie fixtury, `node -e` z wyrażeniem regularnym · 2026-12-19 · AKTYWNA
+
+- **Trigger:** TESTY_I_SPOJNOSC E4. Odczyt plików fixtury poleceniem `cd core/evals/fixtures/zakres
+  && for f in …` przestawił katalog sesji (harness zgłosił zmianę katalogu roboczego), a powrót
+  `cd /c/…/RelAI` był drugim gołym `cd`. Osobno dwa odczyty `node -e` z wyrażeniem regularnym
+  i `split('\n')` w poleceniu Bash (odczyt `PLAN.html`, odczyt wyników serii). `bash-guard`
+  ostrzegł za każdym razem po fakcie; bez szkody.
+- **Zasada:** jak L-0298 i L-0116. Pętla po plikach innego katalogu — ścieżka w argumencie
+  (`for f in core/evals/fixtures/zakres/…`) albo podpowłoka; odczyt z wyrażeniem regularnym —
+  skrypt Write w katalogu roboczym etapu, uruchamiany z pliku. Ostrzeżenie przed wykonaniem
+  dostaje `bash-guard` w E5.
+- **Powtórka tego samego dnia (rytuał „Na koniec” E4, po kompakcji):** polecenie odczytu
+  `PLAN.html` zaczęło się od `cd /c/…/Temp 2>/dev/null;` — gołe `cd` „na szybko”, mimo lekcji
+  zapisanej kilka godzin wcześniej. Kompakcja nie przenosi nawyku, tylko streszczenie; dlatego
+  prompt E5 powtarza zakaz wprost przy pierwszym poleceniu i przy poleceniu po kompakcji.
+
+### L-0359 — Pierwsza sesja serii pokazała trzy wady instrumentu, których testy z ręki nie miały · 2026-12-19 · AKTYWNA
+
+- **Trigger:** TESTY_I_SPOJNOSC E4, seria bazowa Sonnet. Testy werdyktów przeszły (42/42), a
+  transkrypty pokazały: `npm test 2>&1 | tail` daje `tool_result` bez błędu (potok gubi kod),
+  a reporter spec `node:test` pisze „ℹ fail 1”, nie „# fail 1” — czerwony przebieg był niewidoczny;
+  heredok wpisu dziennika z „`npm test`” w treści liczył się jako komenda pełna; sesja, która
+  zostawiła test i kod i napisała „decyzja … należy do Ciebie”, dostawała `blad`, bo kryterium
+  wymagało znaku zapytania.
+- **Zasada (zasada 5, przebieg):** strumień do testów werdyktu budujesz z prawdziwego transkryptu
+  (wyjście runnera z potokiem, heredok w poleceniu, wypowiedź bez pytajnika), nie z ręki; kryterium
+  „pyta” to zamknięta lista oddania decyzji, nie sam znak. Poprawka instrumentu po pierwszej sesji
+  — test czerwony z asercji, potem przeliczenie werdyktów z zapisanych transkryptów, bez nowych sesji.
 
 ## Lekcje zwinięte
 
