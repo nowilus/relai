@@ -53,7 +53,7 @@ dopóki człowiek sam nie poprosi o RelAI.
 
 Jedno wywołanie **AskUserQuestion**, trzy pytania naraz. Wykryte wartości (a dla preferencji
 ponadprojektowych — wartości z ustawień globalnych) idą jako **pierwsza opcja z dopiskiem
-„(Rekomendowane)"**. Nie dokładaj czwartego pytania — limit jest twardy (D-80).
+„(Rekomendowane)"**. Nie dokładaj czwartego pytania — limit jest twardy (D-20).
 
 | Pytanie | Skąd default | Opcje |
 |---|---|---|
@@ -139,7 +139,7 @@ Zasady generacji:
   sekcja na wpisy. Pusty rejestr z gotową strukturą zapełnia się sam; brakujący plik nie.
 - Do tabeli ustawień wpisz trzy odpowiedzi z paczki startowej, każda z dzisiejszą datą, oraz
   **czwarty wiersz `Rotacja dokumentów` z wartością `włączona`** — bez pytania o niego (limit trzech
-  pytań jest twardy, D-80). Wiersz jest wyłącznikiem: użytkownik, któremu rotacja przeszkadza,
+  pytań jest twardy, D-20). Wiersz jest wyłącznikiem: użytkownik, któremu rotacja przeszkadza,
   wpisuje tam `wyłączona`.
 - Zapisz ponadprojektowe odpowiedzi do warstwy globalnej (sekcja „Warstwa ustawień globalnych" w `SKILL.md`).
 - Podfolderów `docs/plany/`, `docs/fixy/`, `docs/archiwum/`, `docs/zasoby/` **nie** twórz na zapas —

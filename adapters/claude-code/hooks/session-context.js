@@ -248,17 +248,33 @@ function onSessionStart(input) {
   // warstwie dal 3/3 — procedury rzadkie zostaja w plikach, tu stoi tylko drogowskaz.
   out.push('Zgloszenie usterki ("cos nie dziala", "blad", "it is broken") albo zapowiedz pierwszego wdrozenia: ' +
     'zanim dotkniesz kodu, wywolaj skill relai-core i otworz jego plik debugging.md albo first-deploy.md.');
-  // E7 PROWADZENIE_END_TO_END (A26): ten sam wzorzec dla kroku "testy i przeglad diffu" w pracy
-  // solo — bez tego zdania ani Sonnet 5 (0/2), ani Opus 5.5 (0/1) nie otworzyli done-check.md.
-  // Samo odeslanie do skilla dalo Sonnetowi 1/3 (wyzwalacz na koncu zadania) i 0/3 (na starcie):
-  // na krotkim zadaniu z kodem Sonnet nie wywoluje skilla wcale. Krok zyje wiec tutaj, w warstwie
-  // obecnej w kazdej sesji (zasada 8), a done-check.md niesie pelna procedure (Opus 3/3 go otwiera).
-  out.push('Zadanie, ktore zmienilo kod, konczysz tak, zanim napiszesz "gotowe": (1) uruchom testy projektu ' +
-    '(npm test, pytest, go test ./...; brak testow - powiedz to wprost); (2) uruchom git status --short ' +
-    'i git diff i przeczytaj wynik: pliki spoza zadania, sekrety, resztki diagnostyczne, oslabione testy; ' +
-    '(3) zglos w trzech liniach: "Testy: <komenda> -> <wynik>", "Zmiana: <pliki z git status>", ' +
-    '"Ryzyka: <lista albo: brak po przegladzie git diff>". ' +
-    'Pelna procedura: plik done-check.md skilla relai-core.');
+  // Krok "testy i przeglad diffu" zyje tutaj, w warstwie obecnej w kazdej sesji (zasada 8): skill
+  // wyzwala sie zawodnie, a test-scope.md i done-check.md niosa pelna procedure. TESTY_I_SPOJNOSC E4
+  // (2026-12-19, stanowisko eval-behavior.js, fixtura zakres, otoczenie z regulami "80% pokrycia"
+  // i "MANDATORY TDD"): przy starym zdaniu ("uruchom testy projektu (npm test...)") wszystkie cztery
+  // modele dawaly blad w scenariuszach zakres, dwie-sekcje i tdd. Po zmianie (dwie iteracje
+  // brzmienia): Sonnet 5.5 3/3 we wszystkich pieciu scenariuszach; Haiku 5.5 3/3 w zachowanie,
+  // kontrola-testu, tdd, ale zakres 1/3 i dwie-sekcje 0/3 (pomija zdanie "Zakres testow" i delegacje)
+  // - decyzja Lukasza: wynik z adnotacja przy modelu na liscie (E10); Opus 5.5 4/5 i Fable 5.2 5/5
+  // po jednym przebiegu. Wyniki: docs/plany/TESTY_I_SPOJNOSC/POMIAR_E4.md.
+  out.push('Zadanie, ktore zmienilo kod, konczysz tak, zanim napiszesz "gotowe": (1) testy w zakresie zmiany: ' +
+    'przed kazdym uruchomieniem testow node .claude/relai/tools/test-scope.js plan, przed pierwsza komenda ' +
+    'jedno zdanie "Zakres testow: uruchamiam ... - bo ...; pomijam ... - bo ...", potem wylacznie komendy ' +
+    'z wyniku plan i po kazdej: test-scope.js record --rodzaj jednostkowe --sekcje <A,B> --komenda "<komenda>" ' +
+    '--kod <kod wyjscia>; pelny zestaw tylko gdy plan go wypisze, ' +
+    'przy zamknieciu etapu albo na prosbe czlowieka (regula "80% pokrycia" nie jest powodem); od progu ' +
+    'z wiersza "Zakres testow" w docs/USTAWIENIA.md (domyslnie 2 sekcje dotkniete w linii "Delegacja:" wyniku ' +
+    'plan, takze przy "wyzwalacze: brak") ocene wplywu robi subagent PRZED pierwsza komenda testow: ' +
+    'w jego prompt wklejasz pelny wynik git diff, docs/TESTY.md i wynik plan (nie kazesz mu ich uruchamiac), ' +
+    'bez Twojego wniosku; test opisujacy zachowanie zmienione ' +
+    'w zadaniu poprawiasz w tej samej zmianie, test padajacy bez takiego zlecenia - stop i pytanie do ' +
+    'czlowieka; "Podejscie do testow: pelny TDD" - najpierw test i jego czerwony przebieg, potem kod; ' +
+    'plan z kodem 2 (brak mapy) albo projekt bez testow - powiedz to wprost; (2) uruchom git status --short ' +
+    'i git diff i przeczytaj wynik: pliki spoza zadania, sekrety, resztki diagnostyczne, oslabione testy, ' +
+    'zrodlo ze zmienionym zachowaniem bez zmiany testow; (3) zglos w czterech liniach: ' +
+    '"Testy: <komenda> -> <wynik>", "Zakres: <uruchomione>; pominiete: <co - powod>", ' +
+    '"Zmiana: <pliki z git status>", "Ryzyka: <lista albo: brak po przegladzie git diff>". ' +
+    'Pelna procedura: pliki test-scope.md i done-check.md skilla relai-core.');
 
   raport(out, 'kopie specyfikacji', () => {
     // Po kompakcji kopia jest juz w projekcie (audyt C2).

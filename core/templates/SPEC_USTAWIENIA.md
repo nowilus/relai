@@ -91,7 +91,7 @@ sesji, zanim skrócisz wiersz.
 
 ### Wiersze czytane maszynowo — tej reguły nie dotyczą
 
-Dziesięć wierszy ma **zamknięty format** opisany niżej w tej specyfikacji i jest parsowanych przez hooki albo skrypty rdzenia:
+Dwanaście wierszy ma **zamknięty format** opisany niżej w tej specyfikacji i jest parsowanych przez hooki, skrypty rdzenia albo procedurę sesji:
 
 | Wiersz | Czyta go |
 |---|---|
@@ -105,12 +105,14 @@ Dziesięć wierszy ma **zamknięty format** opisany niżej w tej specyfikacji i 
 | `Próg limitu` | pasek cache `relai-cache-keeper` (`hooks/limit.ts`), panel `relai-panel` (zakładka Koszty) i `core/process/threshold.js` (od 2.9.0, wiersz opcjonalny) |
 | `Próg limitu tygodnia` | te same miejsca co `Próg limitu` (od 2.9.0, wiersz opcjonalny) |
 | `Humanizacja` | komenda `/relai-humanize` przez `core/process/humanize-mode.js` (od 3.1.0, wiersz z wywiadu przy pierwszym użyciu) oraz hook `humanize-continuous` w Claude Code: `UserPromptSubmit` dla zakresów `czat` i `zewnętrzne`, `PostToolUse` po zapisie dokumentu dla zakresu `dokumenty` |
+| `Zakres testów` | procedura zakresu testów sesji (`relai-core/test-scope.md`): wyłącznik i próg delegacji oceny wpływu do subagenta (od 3.11.0) |
+| `Mapa testów` | ta sama procedura: `brak` znaczy, że człowiek odmówił mapy i propozycja nie wraca (od 3.11.0) |
 
 **Ich nie skracasz.** Człony rozdzielone `·` wyglądają jak rozwlekłość, a są składnią: usunięcie
 członu zmienia próg na domyślny, a przeredagowanie kotwicy na początku komórki **wycisza mechanizm
 w ciszy** (L-0025). Skrócenie, które wyłącza pomiar albo rotację, jest defektem, nie oszczędnością.
 
-**Nie schodzą też do archiwum** (od 1.7.0) — te dziesięć oraz **`Język projektu`**, razem jedenaście
+**Nie schodzą też do archiwum** (od 1.7.0) — te dwanaście oraz **`Język projektu`**, razem trzynaście
 wierszy wypisanych z nazwy w sekcji „Rotacja ustawień". `Język projektu` nie jest parsowany przez
 żaden hook, ale rozstrzyga, w jakim języku powstają dokumenty i pliki archiwum; jego nieobecność
 kończy się tym samym co brak wiersza czytanego maszynowo — mechanizm robi coś innego, niż projekt
@@ -147,7 +149,8 @@ nie było.
 
 Wiersz **`Podejście do testów`** powstaje dopiero przy pierwszym kodzie w profilu `app` (D-25) —
 nie przy inicjalizacji. Jego obecność wycisza pytanie o testy, więc nazwy tego wiersza też nie
-zmieniasz dowolnie.
+zmieniasz dowolnie. Odpowiedź mówi, kiedy test powstaje pierwszy, a nie ile testów się uruchamia
+(aneks do D-25): o tym rozstrzygają wiersze `Zakres testów` i `Mapa testów` niżej.
 
 ## Wiersz `Rotacja dokumentów` (od 1.2.0)
 
@@ -641,6 +644,39 @@ hooków jednej grupy nie jest gwarantowana, więc nic od niej nie zależy: optym
 który prompt zostanie wykonany, a humanizacja dotyczy prozy odpowiedzi i nie obejmuje propozycji
 ani oryginału z `/relai-prompt` (mówi to reguła).
 
+## Wiersze `Zakres testów` i `Mapa testów` (od 3.11.0)
+
+Zasady zakresu testów (procedura `relai-core/test-scope.md`, skrót w zdaniu hooka startu) obowiązują
+każdy projekt RelAI z testami, w każdym profilu (aneks do D-25). Te dwa wiersze ich nie włączają —
+są wyłącznikiem, progiem delegacji i zapisem odmowy mapy.
+
+```
+| 2026-12-19 | Zakres testów | włączony · delegacja: od 2 sekcji |
+| 2026-12-19 | Mapa testów | docs/TESTY.md |
+```
+
+**Nazwa w komórce `Czego dotyczy` jest całą komórką:** `Zakres testów` (EN: `Test scope`), `Mapa
+testów` (EN: `Test map`). Komórka `Decyzja` jest czytana od **początku**, człony rozdzielone `·`,
+zamknięte listy brzmień; ogonki opcjonalne przy odczycie (`wlaczony` = `włączony`).
+
+| Wiersz | Wartość (PL / EN) | Znaczenie |
+|---|---|---|
+| `Zakres testów` | `włączony · delegacja: od N sekcji` (`on · delegation: from N sections`) | ocenę wpływu robi subagent od N sekcji dotkniętych; poniżej — sesja |
+| `Zakres testów` | `włączony · delegacja: zawsze` / `· delegacja: nigdy` (`always` / `never`) | subagent przy każdej zmianie / nigdy |
+| `Zakres testów` | `wyłączony` (`off`) | procedura zakresu nie obowiązuje; komenda testów jak przed 3.11.0 (`done-check.md`, tabela w Kroku 1) |
+| `Mapa testów` | `docs/TESTY.md` | mapa istnieje (`SPEC_TESTY.md`) |
+| `Mapa testów` | `brak` (`none`) | człowiek odmówił mapy; propozycja szkicu mapy nie wraca |
+
+**Brak wiersza albo wartość spoza listy:** `Zakres testów` działa jak `włączony · delegacja: od 2
+sekcji`; brak `Mapa testów` znaczy „mapa jest, jeśli plik istnieje”. Wiersz z wartością
+nierozpoznaną nie wyłącza zasad — wyłącza je wyłącznie `wyłączony`.
+
+**Kiedy powstają:** `Zakres testów` — przy pierwszym kodzie w projekcie z testami (razem z wierszem
+`Podejście do testów` w profilu `app`, bez osobnego pytania) albo przy `/relai-update` projektu,
+który ma testy. `Mapa testów` — gdy człowiek przyjmie albo odrzuci szkic mapy. Wiersz
+`Podejście do testów` mówi, kiedy test powstaje pierwszy; te dwa wiersze — które testy się
+uruchamia.
+
 ## Wiersze warstwy globalnej (od 2.3.0)
 
 Dwa wiersze mieszkają **wyłącznie** w `~/.claude/relai/USTAWIENIA.md`, bo dotyczą człowieka i jego
@@ -737,7 +773,7 @@ sesji. Rotacja ustawień nie jest trzecim wejściem i **nie dokłada własnego k
 `docs/archiwum/ustawienia/USTAWIENIA_<data-rotacji>.md`, bajt w bajt, procedurą dwufazową z sumą
 kontrolną. Pod tabelą sekcji zostaje **jedna** linia-odsyłacz na rotację.
 
-**Czego nie ruszasz nigdy — jedenaście wierszy, z nazwy:**
+**Czego nie ruszasz nigdy — trzynaście wierszy, z nazwy:**
 
 | Wiersz | Dlaczego zostaje |
 |---|---|
@@ -751,6 +787,8 @@ kontrolną. Pod tabelą sekcji zostaje **jedna** linia-odsyłacz na rotację.
 | `Próg limitu` | czyta go pasek cache przy starcie sesji, co 30 s, przy `/cache` i przy każdym pomiarze limitów |
 | `Próg limitu tygodnia` | jak `Próg limitu` — próg drugiego okna |
 | `Humanizacja` | czyta go `/relai-humanize`; bez niego komenda wraca do wywiadu, o który człowiek już raz odpowiedział |
+| `Zakres testów` | czyta go procedura zakresu testów; bez niego próg delegacji wraca do domyślnego, a wyłączenie znika |
+| `Mapa testów` | wartość `brak` zamyka propozycję mapy; bez niej propozycja wraca, choć człowiek już odmówił |
 | `Język projektu` | rozstrzyga język dokumentów i nazwy plików archiwum |
 
 Zostają **niezależnie od wieku** i niezależnie od tego, czy ktoś przeniósł je do sekcji „Ustawienia

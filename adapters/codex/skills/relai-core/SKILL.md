@@ -42,6 +42,7 @@ w całości przed pierwszym krokiem procedury:
 | `waiting-migration.md` | dziennik nie ma sekcji „Czeka na człowieka" — proponujesz ją jednym zdaniem; plik otwierasz po zgodzie albo na prośbę, rotacja idzie w osobnej turze |
 | `debugging.md` | coś nie działa: „nie działa", „błąd", „sypie się", „it's broken", „doesn't work", test albo komenda pada bez jasnej przyczyny |
 | `done-check.md` | zaczynasz zadanie, które zmieni kod — kroki (testy projektu, przegląd diffu) wykonujesz **przed** zgłoszeniem „gotowe" |
+| `test-scope.md` | zaraz uruchomisz testy w zadaniu, które zmieniło kod (także w pętli TDD i w kroku 4 `debugging.md`) — zakres z `test-scope.js plan`, zdanie „Zakres testów: …”, potem tylko wskazane komendy |
 | `limit-checkpoint.md` | prompt zaczyna się od „zapisz pracę" / „save my work" — z karty limitu albo wpisany ręcznie |
 | `first-deploy.md` | **przed** pierwszym wdrożeniem środowiska: „wdrażamy", „deploy", pierwsza konfiguracja wdrożeniowa |
 | `history.md` | pytanie dotyczy tego, co zmieniło się w konkretnej wersji pluginu |
@@ -248,7 +249,7 @@ wpisana ręcznie — pytasz o commit raz.
 - Kasujesz i nadpisujesz wyłącznie to, co RelAI utworzył w tej sesji.
 - Wiersz `Propozycja RelAI poza projektem` = `nie proponuj` → żadnej propozycji inicjalizacji ani
   adopcji, także „przy okazji" innego tematu.
-- Pytania startowe: najwyżej trzy, w jednym wywołaniu (D-80).
+- Pytania startowe: najwyżej trzy, w jednym wywołaniu (D-20).
 - Lekcje i aktualizacje STATE/DZIENNIKA zapisujesz bez pytania; reguły w `CLAUDE.md` i zamrożenie
   decyzji — dopiero po zgodzie człowieka.
 - Sekrety wyłącznie w `.env` objętym `.gitignore`, nigdy w plikach śledzonych (D-42).

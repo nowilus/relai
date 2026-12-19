@@ -20,7 +20,7 @@ nakazem.
 - **Utworzenie:** plik globalny powstaje przy **pierwszej inicjalizacji projektu RelAI na tej
   maszynie**, zaraz po paczce trzech pytań. Trafiają do niego wyłącznie odpowiedzi
   ponadprojektowe (w paczce startowej: język). Nie zadajesz z tego powodu czwartego pytania —
-  limit trzech jest twardy (D-80).
+  limit trzech jest twardy (D-20).
 - **Poinformowanie:** w podsumowaniu inicjalizacji jedno zdanie, że preferencja została zapamiętana
   globalnie i odziedziczą ją kolejne projekty, a zmienić ją można w każdej chwili.
 - **Dziedziczenie:** przy inicjalizacji kolejnego projektu wartości globalne stają się **pierwszą

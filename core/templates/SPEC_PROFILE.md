@@ -112,10 +112,15 @@ Co się dzieje w tej samej turze:
 2. Pada pytanie o podejście do testów (D-25) z rekomendacją: pełny TDD / testy krytycznych ścieżek /
    bez testów. Rekomendację uzasadniasz jednym zdaniem wziętym z charakteru projektu, nie z ogólnej
    prawdy o testach.
-3. Odpowiedź trafia do `docs/USTAWIENIA.md` jako wiersz `Podejście do testów`, z datą.
+3. Odpowiedź trafia do `docs/USTAWIENIA.md` jako wiersz `Podejście do testów`, z datą. Projekt,
+   który ma testy, dostaje w tym samym zapisie wiersz `Zakres testów` z wartością
+   `włączony · delegacja: od 2 sekcji` — bez osobnego pytania (format: `SPEC_USTAWIENIA.md`).
 
-Sekcja „Weryfikacja" w prompcie etapowym jest obowiązkowa **zawsze**, niezależnie od odpowiedzi
-(D-25). „Bez testów" znaczy „bez testów automatycznych", nie „bez sprawdzania".
+Odpowiedź mówi, **kiedy test powstaje pierwszy**, a nie ile testów się uruchamia: zasady zakresu
+testów (`relai-core/test-scope.md`, mapa `docs/TESTY.md` wg `SPEC_TESTY.md`) obowiązują każdy
+projekt RelAI z testami, w każdym profilu (aneks do D-25). Sekcja „Weryfikacja" w prompcie
+etapowym jest obowiązkowa **zawsze**, niezależnie od odpowiedzi (D-25). „Bez testów" znaczy
+„bez testów automatycznych", nie „bez sprawdzania".
 
 ### Pierwszy interfejs
 

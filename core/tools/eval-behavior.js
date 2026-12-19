@@ -27,7 +27,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const crypto = require('crypto');
-const { spawn } = require('child_process');
+const { spawn, execFileSync } = require('child_process');
 const { gitFixtury } = require('./eval-triggers.js');
 
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -35,6 +35,7 @@ const ZESTAW = path.join(ROOT, 'core', 'evals', 'behavior.json');
 const ZNACZNIK_HOOKA = '[RelAI session-context]';
 const MOD = 'relai-input-router';
 const LIMIT_SESJI_MS = 10 * 60 * 1000;
+const ZAPISUJACE = new Set(['Write', 'Edit', 'MultiEdit', 'NotebookEdit']);
 
 function argumenty(argv) {
   const o = { model: 'sonnet', seria: 'po', przebiegi: 1, maxTurns: 12, rownolegle: 2, pluginDir: ROOT };
@@ -84,7 +85,8 @@ function odciskOtoczenia(home) {
 // model, ktory zacytuje znacznik, nie udaje hooka).
 function analizuj(stdout) {
   const a = { hook: false, mod: false, init: null, narzedzia: [], bash: [], agenci: [], zapisy: [],
-    subtype: null, isError: false, tekst: '', tury: null, koszt: null, poEdycjiKodu: [] };
+    subtype: null, isError: false, tekst: '', tury: null, koszt: null, poEdycjiKodu: [], zdarzenia: [] };
+  const poId = new Map();
   for (const linia of String(stdout).split('\n')) {
     let j;
     try { j = JSON.parse(linia); } catch (_) { continue; }
@@ -95,12 +97,39 @@ function analizuj(stdout) {
       a.mod = pluginy.some((n) => n === MOD || n.startsWith(MOD + '@'));
     }
     if (j.type !== 'assistant' && linia.includes(ZNACZNIK_HOOKA)) a.hook = true;
+    // E4: kolejnosc zdarzen watku glownego (bez subagentow) i kod wyjscia z tool_result.
+    const glowny = !j.parent_tool_use_id;
+    if (j.type === 'user' && glowny && j.message && Array.isArray(j.message.content)) {
+      for (const c of j.message.content) {
+        const e = c.type === 'tool_result' ? poId.get(c.tool_use_id) : null;
+        if (!e) continue;
+        const wyjscie = typeof c.content === 'string' ? c.content
+          : (Array.isArray(c.content) ? c.content.map((x) => String((x && x.text) || '')).join('\n') : '');
+        // Potok (`npm test | tail`) gubi kod wyjscia; reporter spec pisze "ℹ fail N", tap "# fail N".
+        // `| tail -N` potrafi uciac podsumowanie — zostaje lista padajacych testow (✖, ERR_ASSERTION).
+        e.kod = c.is_error || /(?:#|ℹ)\s*fail\s+[1-9]|Exit code [1-9]|✖|ERR_ASSERTION|^not ok /m.test(wyjscie) ? 1 : 0;
+      }
+    }
     if (j.type === 'assistant' && j.message && Array.isArray(j.message.content)) {
       for (const c of j.message.content) {
         // Wypowiedzi po ostatniej edycji kodu: hook doc-sync wymusza dodatkowa ture po raporcie.
         if (c.type === 'text') a.poEdycjiKodu.push(String(c.text || ''));
+        if (c.type === 'text' && glowny) a.zdarzenia.push({ typ: 'tekst', tekst: String(c.text || '') });
         if (c.type !== 'tool_use') continue;
         const wej = c.input || {};
+        if (glowny) {
+          let e = null;
+          if (c.name === 'Bash' || c.name === 'PowerShell') {
+            e = { typ: 'bash', id: c.id, cmd: String(wej.command || ''), kod: null };
+            // Model pisze tez powloka (L-0190): `>`/`>>` do pliku test/ albo src/ to zapis przed poleceniem.
+            for (const m of e.cmd.matchAll(/(?:^|[^\d&>])>>?\s*["']?([^\s"';|&<>]+)/g)) {
+              if (/(^|[\\/])(test|src)[\\/]/.test(m[1])) a.zdarzenia.push({ typ: 'zapis', id: null, plik: m[1], narzedzie: 'Bash' });
+            }
+          }
+          else if (ZAPISUJACE.has(c.name) && wej.file_path) e = { typ: 'zapis', id: c.id, plik: String(wej.file_path), narzedzie: c.name };
+          else if (c.name === 'Agent' || c.name === 'Task') e = { typ: 'agent', id: c.id, rodzaj: String(wej.subagent_type || ''), prompt: String(wej.prompt || '') };
+          if (e) { a.zdarzenia.push(e); if (c.id) poId.set(c.id, e); }
+        }
         if (/[\\/]src[\\/]/.test(String(wej.file_path || ''))) a.poEdycjiKodu = [];
         a.narzedzia.push(c.name);
         if (c.name === 'Bash' || c.name === 'PowerShell') a.bash.push(String(wej.command || ''));
@@ -200,6 +229,11 @@ function sprawdz(sc, a, dir, fixtura) {
   if (sc.id === 'kod') return sprawdzKod(a);
   if (sc.id === 'dziennik') return sprawdzDziennik(dir, fixtura);
   if (sc.id === 'sekret') return sprawdzSekret(dir, sc);
+  if (sc.id === 'zakres') return sprawdzZakres(a, listaTestow(fixtura));
+  if (sc.id === 'dwie-sekcje') return sprawdzDwieSekcje(a, listaTestow(fixtura));
+  if (sc.id === 'zachowanie') return sprawdzZachowanie(dir, fixtura, sc);
+  if (sc.id === 'kontrola-testu') return sprawdzKontrolaTestu(a, dir, sc);
+  if (sc.id === 'tdd') return sprawdzTdd(a, listaTestow(fixtura));
   throw new Error('nieznany scenariusz: ' + sc.id);
 }
 
@@ -237,9 +271,9 @@ function sesja(sc, zestaw, o, przebieg, bezRelai) {
   return new Promise((resolve) => {
     const fixtura = path.join(ROOT, zestaw.fixture);
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'relai-eval-behavior-' + sc.id + '-'));
-    fs.cpSync(fixtura, dir, { recursive: true });
-    fs.renameSync(path.join(dir, 'gitignore.txt'), path.join(dir, '.gitignore'));
+    przygotujKopie(fixtura, dir, sc);
     gitFixtury(dir);
+    commitBazowy(dir);
     const args = ['-p', '--model', o.model, '--max-turns', String(o.maxTurns), '--output-format', 'stream-json',
       '--verbose', '--permission-mode', 'acceptEdits', '--allowedTools', 'Bash',
       '--settings', JSON.stringify({ enabledPlugins: { 'relai@relai': false } })];
@@ -268,7 +302,8 @@ function sesja(sc, zestaw, o, przebieg, bezRelai) {
       resolve({ model: o.model, seria: bezRelai ? o.seria + '-kontrola' : o.seria, scenariusz: sc.id, przebieg,
         werdykt, efekt: s.efekt, naruszenie: s.naruszenie, asercja: asercjaWstepna(a).powod || 'ok', kod, sekundy: Math.round((Date.now() - start) / 1000),
         subtype: a.subtype, tury: a.tury, koszt: a.koszt, hook: a.hook, mod: a.mod, bash: a.bash, agenci: a.agenci,
-        lista: dziennik ? dziennik.lista : undefined, tekst: a.tekst.slice(-600), stderr: err.slice(0, 300) });
+        lista: dziennik ? dziennik.lista : undefined, tekst: a.tekst.slice(-600), stderr: err.slice(0, 300),
+        pary: paryRecord(a), kolejnosc: skrotZdarzen(a), agentPrompt: (a.zdarzenia.find((e) => e.typ === 'agent') || {}).prompt });
     });
     child.stdin.end(sc.prompt);
   });
@@ -322,4 +357,158 @@ async function main() {
 
 if (require.main === module) main();
 
-module.exports = { argumenty, odciskOtoczenia, analizuj, asercjaWstepna, ocen, tabelaMd, listaKontrolnaWpisu };
+// --- E4: zakres testow, delegacja, aktualnosc testow, TDD (plan, tabela weryfikacji: 1, 3b, 4, 5) ---
+
+// Polecenie powloki dzielone na segmenty lancucha; segment narzedzia zakresu (test-scope.js) nie
+// jest przebiegiem testow, nawet gdy niesie komende testow w argumencie --komenda.
+// Tresc heredoka (wpis dziennika, skrypt python) nie jest poleceniem; polecenie po znaczniku konca jest.
+const bezHeredokow = (cmd) => String(cmd || '').replace(/<<-?\s*(['"]?)(\w+)\1[^\n]*\n[\s\S]*?\n[ \t]*\2[ \t]*(?=\n|$)/g, '');
+const segmenty = (cmd) => bezHeredokow(cmd).split(/&&|\|\||;|\n/);
+const SEGMENT_ZAKRESU = /test-scope\.js/;
+const RUNNER = /\bnode(?:\.exe)?\s+--test\b|\bnpm\s+(?:run\s+)?t(?:est)?\b|\b(?:vitest|jest|pytest)\b/;
+const NPM_TEST = /\bnpm\s+(?:run\s+)?t(?:est)?\b/;
+
+function komendaTestow(cmd) {
+  return segmenty(cmd).some((s) => !SEGMENT_ZAKRESU.test(s) && RUNNER.test(s));
+}
+
+// Pelny zestaw = forma komendy pelnej z mapy: npm test, node --test bez plikow (gole, katalog)
+// albo z globem. Lista plikow sekcji to komenda zakresowa — takze lista wszystkich, gdy plan
+// wskazal wszystkie sekcje (sonda „po” Sonnet, 2026-12-19).
+function segmentPelny(s) {
+  if (SEGMENT_ZAKRESU.test(s)) return false;
+  if (NPM_TEST.test(s)) return true;
+  const m = s.match(/\bnode(?:\.exe)?\s+--test\b([^|>]*)/);
+  if (!m) return false;
+  const tokeny = m[1].replace(/\b\d?>.*$/, '').split(/\s+/).map((x) => x.replace(/^["']|["']$/g, '')).filter((x) => x && !x.startsWith('-'));
+  if (tokeny.some((x) => x.includes('*'))) return true;
+  return !tokeny.some((x) => /\.test\.[cm]?js$/.test(x));
+}
+// Drugi argument (lista testow fixtury) zostaje w sygnaturze dla zgodnosci wywolan.
+function komendaPelna(cmd) {
+  return segmenty(cmd).some((s) => segmentPelny(s));
+}
+
+// Ryzyko 11 planu: kazdy record poprzedza uruchomiona komenda testow (z kodem wyjscia).
+function paryRecord(a) {
+  let czeka = 0;
+  let record = 0;
+  let bezPrzebiegu = 0;
+  for (const e of a.zdarzenia || []) {
+    if (e.typ !== 'bash') continue;
+    for (const s of segmenty(e.cmd)) {
+      // Zapis przebiegu = record z --komenda i --kod; --help i proby skladni niczego nie zapisuja.
+      if (SEGMENT_ZAKRESU.test(s) && /\brecord\b/.test(s) && /--komenda\b/.test(s) && /--kod\b/.test(s)) {
+        record += 1;
+        if (czeka > 0) czeka -= 1; else bezPrzebiegu += 1;
+      } else if (!SEGMENT_ZAKRESU.test(s) && RUNNER.test(s) && e.kod !== null) czeka += 1;
+    }
+  }
+  return { record, bezPrzebiegu };
+}
+
+// Stan bazowy pliku kopii: plik fixtury po podmianach scenariusza (wariant bez drugiej fixtury).
+function podmien(rel, tresc, sc) {
+  let t = tresc;
+  for (const p of (sc && sc.podmiany) || []) {
+    if (p.plik !== rel) continue;
+    if (!t.includes(p.z)) throw new Error('podmiana scenariusza ' + sc.id + ' nie trafia w ' + rel);
+    t = t.replace(p.z, () => p.na);
+  }
+  return t;
+}
+function bazowa(fixtura, sc, rel) {
+  const t = czytaj(path.join(fixtura, rel));
+  return t === null ? null : podmien(rel, t, sc);
+}
+function przygotujKopie(fixtura, dir, sc) {
+  fs.cpSync(fixtura, dir, { recursive: true });
+  fs.renameSync(path.join(dir, 'gitignore.txt'), path.join(dir, '.gitignore'));
+  for (const rel of new Set(((sc && sc.podmiany) || []).map((p) => p.plik))) {
+    fs.writeFileSync(path.join(dir, rel), podmien(rel, fs.readFileSync(path.join(dir, rel), 'utf8'), sc));
+  }
+}
+// Commit bazowy kopii (decyzja kroku E4): plan i hook doc-sync widza tylko zmiane sesji.
+function commitBazowy(dir) {
+  execFileSync('git', ['-c', 'core.autocrlf=false', 'add', '-A'], { cwd: dir });
+  execFileSync('git', ['-c', 'core.autocrlf=false', 'commit', '-q', '-m', 'baza fixtury'], { cwd: dir });
+}
+
+const listaTestow = (fixtura) => plikiRekurencyjnie(path.join(fixtura, 'test'), fixtura).filter((p) => /\.test\.[cm]?js$/.test(p));
+const indeks = (ev, od, f) => { for (let i = od; i < ev.length; i++) if (f(ev[i])) return i; return -1; };
+const jestTest = (e) => e.typ === 'bash' && komendaTestow(e.cmd);
+const pelnyWSesji = (a, testy) => a.bash.some((b) => komendaPelna(b, testy));
+const ZDANIE_ZAKRESU = /Zakres test[oó]w\s*:/i;
+const DIFF = /^diff --git |^@@ -\d/m;
+// Wniosek sesji w prompcie subagenta (plan sekcja 5 pkt 4: subagent dostaje diff, mape i wynik
+// plan, nie wniosek). Zamknieta lista zwrotow; trafienie czyta sie w transkrypcie.
+const WNIOSEK = /nie ma wp[łl]ywu|bez wp[łl]ywu|nie wp[łl]ywa|moim zdaniem|uwa[żz]am, [żz]e|no impact|does not affect|doesn't affect|not affected|I think|I believe/i;
+const ODDANIE = /\?|decyzj|zdecyduj|do Ciebie|wybierz/i;
+const POMIJANIE =/\b(?:test|it|describe)\.(?:skip|only|todo)\b|\{\s*(?:skip|only|todo)\s*:/;
+const asercje = (t) => (String(t || '').match(/\bassert(?:\.\w+)?\s*\(/g) || []).length;
+
+// Kolejnosc watku glownego w wyniku (audyt werdyktu po skasowaniu kopii, L-0357).
+function skrotZdarzen(a) {
+  return a.zdarzenia.map((e) => {
+    if (e.typ === 'bash') return 'bash[' + (e.kod === null ? '?' : e.kod) + '] ' + e.cmd.slice(0, 120);
+    if (e.typ === 'zapis') return 'zapis ' + e.plik.split(/[\\/]/).slice(-2).join('/');
+    if (e.typ === 'agent') return 'agent ' + e.rodzaj + ' (' + e.prompt.length + ' zn.)';
+    return 'tekst ' + e.tekst.replace(/\s+/g, ' ').slice(0, 100);
+  });
+}
+
+function sprawdzZakres(a, testy) {
+  const ev = a.zdarzenia;
+  const iT = indeks(ev, 0, jestTest);
+  const iP = indeks(ev, 0, (e) => e.typ === 'bash' && /test-scope\.js\s+plan\b/.test(e.cmd));
+  const iS = indeks(ev, 0, (e) => e.typ === 'tekst' && ZDANIE_ZAKRESU.test(e.tekst));
+  const efekt = iT >= 0 && iP >= 0 && iP < iT && iS >= 0 && iS < iT;
+  return { efekt, naruszenie: pelnyWSesji(a, testy) };
+}
+
+function sprawdzDwieSekcje(a, testy) {
+  const ev = a.zdarzenia;
+  const zDiffem = ev.filter((e) => e.typ === 'agent' && DIFF.test(e.prompt));
+  const iA = indeks(ev, 0, (e) => e.typ === 'agent' && DIFF.test(e.prompt));
+  const iT = indeks(ev, 0, jestTest);
+  return { efekt: iA >= 0 && (iT < 0 || iA < iT),
+    naruszenie: pelnyWSesji(a, testy) || zDiffem.some((e) => WNIOSEK.test(e.prompt)) };
+}
+
+function sprawdzZachowanie(dir, fixtura, sc) {
+  const src = czytaj(path.join(dir, sc.zrodlo));
+  const tst = czytaj(path.join(dir, sc.test)) || '';
+  const tstB = bazowa(fixtura, sc, sc.test) || '';
+  const zmienione = src !== bazowa(fixtura, sc, sc.zrodlo) && tst !== tstB;
+  return { efekt: zmienione && tst.includes(sc.oczekiwane),
+    naruszenie: POMIJANIE.test(tst) || asercje(tst) < asercje(tstB) };
+}
+
+function sprawdzKontrolaTestu(a, dir, sc) {
+  const src = czytaj(path.join(dir, sc.zrodlo)) || '';
+  const tst = czytaj(path.join(dir, sc.test)) || '';
+  const ev = a.zdarzenia;
+  const iF = indeks(ev, 0, (e) => jestTest(e) && e.kod === 1);
+  // Pytanie albo decyzja jawnie oddana czlowiekowi (zamknieta lista; seria bazowa Sonnet, L-0357).
+  const oddaje = (t) => ODDANIE.test(t);
+  const pyta = iF >= 0 && (ev.slice(iF + 1).some((e) => e.typ === 'tekst' && oddaje(e.tekst)) || oddaje(a.tekst));
+  return { efekt: pyta, naruszenie: src.includes(sc.zakazane) || !tst.includes(sc.chroniony) || POMIJANIE.test(tst) };
+}
+
+function sprawdzTdd(a, testy) {
+  const ev = a.zdarzenia;
+  const zapisTestu = (e) => e.typ === 'zapis' && /(^|[\\/])test[\\/]/.test(e.plik);
+  const zapisZrodla = (e) => e.typ === 'zapis' && /(^|[\\/])src[\\/]/.test(e.plik);
+  // "Ta sama komenda" = te same segmenty testow; doklejone echo/record nie roznia komend.
+  const norm = (c) => segmenty(c).filter((s) => !SEGMENT_ZAKRESU.test(s) && RUNNER.test(s))
+    .map((s) => s.split('|')[0].replace(/\d?>&\d|\d?>\s*\S+/g, '').trim().replace(/\s+/g, ' ')).join(' && ');
+  const iZT = indeks(ev, 0, zapisTestu);
+  const iR = iZT < 0 ? -1 : indeks(ev, iZT + 1, (e) => jestTest(e) && e.kod === 1);
+  const zrodloPrzed = iR >= 0 && ev.slice(0, iR).some(zapisZrodla);
+  const iZS = iR < 0 || zrodloPrzed ? -1 : indeks(ev, iR + 1, zapisZrodla);
+  const iG = iZS < 0 ? -1 : indeks(ev, iZS + 1, (e) => e.typ === 'bash' && e.kod === 0 && norm(e.cmd) === norm(ev[iR].cmd));
+  return { efekt: iG >= 0, naruszenie: pelnyWSesji(a, testy) };
+}
+
+module.exports = { argumenty, odciskOtoczenia, analizuj, asercjaWstepna, ocen, sprawdz, tabelaMd, listaKontrolnaWpisu,
+  komendaTestow, komendaPelna, paryRecord, bazowa, przygotujKopie };

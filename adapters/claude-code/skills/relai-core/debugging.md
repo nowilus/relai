@@ -53,8 +53,10 @@ propozycja, nie do tej poprawki.
 ## Krok 4 — dowód na tym samym odtworzeniu
 
 Uruchamiasz **dokładnie tę samą komendę** z kroku 1 i pokazujesz nowy wynik obok starego. Potem
-pełny zestaw testów projektu, jeśli istnieje — poprawka nie może psuć czegoś obok. Dopiero teraz
-mówisz, że naprawione.
+testy w zakresie poprawki według `test-scope.md` (`test-scope.js plan`, zdanie „Zakres testów: …”,
+komendy z wyniku, `record`) — poprawka nie może psuć czegoś obok, a obok znaczy: sekcja poprawki
+i sekcje od niej zależne. Pełny zestaw tylko w sytuacjach z tabeli „Kiedy pełny zestaw” tamtego
+pliku. Dopiero teraz mówisz, że naprawione.
 
 Wynik się nie zmienił → wracasz do kroku 2; poprawka zostaje cofnięta, zanim sprawdzisz następną
 hipotezę.
@@ -78,7 +80,7 @@ Odtworzenie: `npm test -- booking` → „TypeError: Cannot read properties of u
 Przyczyna: formularz wysyła pusty `slot`, gdy nikt nie kliknął godziny (sprawdzone logiem żądania)
 Wykluczone: strefa czasowa (test z UTC przechodzi), wersja biblioteki dat (bez zmian od tygodnia)
 Poprawka: walidacja `slot` w `src/booking/form.ts` + test „pusty slot daje komunikat"
-Dowód: ta sama komenda → 14/14 testów, kod 0; pełny zestaw 212/212
+Dowód: ta sama komenda → 14/14 testów, kod 0; zakres (Rezerwacje, Kalendarz) 58/58
 Ślad: wpis w dzienniku (błąd w naszym kodzie, nie pułapka)
 ```
 

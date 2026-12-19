@@ -34,15 +34,19 @@ pierwsza konfiguracja wdrożeniowa przed wdrożeniem) otwiera `first-deploy.md` 
 ### Jedno pytanie towarzyszące — jak brzmi
 
 Profil dokłada najwyżej **jedno** pytanie na zdarzenie i tylko w profilu `app`. Nigdy w tej samej
-turze co inicjalizacja: **limit trzech pytań startowych jest twardy** (D-20, D-80).
+turze co inicjalizacja: **limit trzech pytań startowych jest twardy** (D-20).
 
 Zanim zapytasz, sprawdź `docs/USTAWIENIA.md`, potem warstwę globalną (L-0006). Odpowiedź już tam
 jest → nie pytasz, tylko mówisz pół zdaniem, co przyjąłeś i skąd.
 
-- **Testy (przy pierwszym kodzie, D-25):** trzy opcje — pełny TDD / testy krytycznych ścieżek /
-  bez testów. Rekomendację (pierwsza opcja, dopisek „(Rekomendowane)") uzasadniasz jednym zdaniem
-  wziętym z charakteru tego projektu, nie z ogólnej prawdy o testach. Odpowiedź → wiersz
-  `Podejście do testów` w `USTAWIENIA.md`, z datą. Sekcja „Weryfikacja" w prompcie etapowym jest
+- **Testy (przy pierwszym kodzie, D-25 z aneksem):** trzy opcje — pełny TDD / testy krytycznych
+  ścieżek / bez testów. Rekomendację (pierwsza opcja, dopisek „(Rekomendowane)") uzasadniasz jednym
+  zdaniem wziętym z charakteru tego projektu, nie z ogólnej prawdy o testach. Odpowiedź → wiersz
+  `Podejście do testów` w `USTAWIENIA.md`, z datą. Odpowiedź mówi, **kiedy test powstaje
+  pierwszy**, a nie ile testów się uruchamia: zasady zakresu (`test-scope.md`) obowiązują każdy
+  projekt z testami, w każdym profilu, bez osobnego pytania. Projekt, który ma testy, dostaje przy
+  tej samej okazji wiersz `Zakres testów` z wartością `włączony · delegacja: od 2 sekcji`
+  (zamknięta lista wartości: `test-scope.md`). Sekcja „Weryfikacja" w prompcie etapowym jest
   obowiązkowa **zawsze**, niezależnie od odpowiedzi.
 - **Kierunek wizualny (przy pierwszym UI, D-51):** pytasz o **cechy pozytywne** — nastrój,
   skojarzenie, co użytkownik ma poczuć. Lista zakazów jest filtrem końcowym, nie briefem (L-0019).
