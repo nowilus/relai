@@ -23,10 +23,11 @@ i `relai-mods` stoją na wersjach z 3.9.0. Paczkę BenAI `token-saving-mods` odi
 Tryb „RelAI tylko w projektach” jest dostępny (`relai-scope.js apply`), ale nie jest włączony.
 Plan POPRAWKI_MODOW zamknięty 2026-12-03 (6 etapów w dwa dni, Opus 5.5; Aneksy A–D, E6 z Aneksu D
 przed publikacją; jedno wydanie 3.10.0 z sześcioma modami). Aktywny plan: TESTY_I_SPOJNOSC
-(zaakceptowany 2026-12-18, zastąpił ZAKRES_TESTOW przed jego startem; E1–E6 zrealizowane, od E4
+(zaakceptowany 2026-12-18, zastąpił ZAKRES_TESTOW przed jego startem; E1–E7 zrealizowane, od E4
 reguła zakresu testów działa w Claude Code, od E5 hook ostrzega przed pełnym zestawem bez decyzji
-zakresu, od E6 prompty etapów niosą reguły testów i bramkę modelu po klasie; E7 — załoga — gotowy
-do startu); LEKKA_INSTALACJA zaakceptowany i czeka za nim.
+zakresu, od E6 prompty etapów niosą reguły testów i bramkę modelu po klasie, od E7 załoga ma jedno
+źródło ról i testera z zakresem; E8 — Codex — gotowy do startu); LEKKA_INSTALACJA zaakceptowany
+i czeka za nim.
 Każdy push do `main` uruchamia testy rdzenia i adapterów (`testy.yml`).
 PANEL_CODEX (Codex) wstrzymany 2026-10-27 decyzją Łukasza. Opinii spoza projektu nadal nie ma.
 
@@ -85,7 +86,11 @@ PANEL_CODEX (Codex) wstrzymany 2026-10-27 decyzją Łukasza. Opinii spoza projek
 - Podyktowane zdanie może wrócić poprawione, zanim ruszy w robotę — na żądanie albo w trybie
   ciągłym, o który sesja pyta raz; oryginał stoi obok propozycji.
 - Załoga deleguje zadania do trzech narzędzi; recenzent bez prawa zapisu, dwa zadania nie piszą
-  naraz do jednego pliku.
+  naraz do jednego pliku. Od TESTY_I_SPOJNOSC E7 (niewydane, wydanie w 3.11.0) tekst ról ma jedno
+  źródło w `crew.js`, a walidator (krok 15) pilnuje plików agentów. Członek załogi przepracowuje
+  zwykłą przeszkodę, a celową blokadę zgłasza. Tester uruchamia komendy z `test-scope.js plan`
+  i woła `record`. Allowlista Bash to zamknięta lista 12 wzorców, a `npx` nie pobiera brakującej
+  paczki.
 - Zadanie z kodem kończy się testami projektu i przeglądem diffu w trzech liniach; „coś nie
   działa” i pierwsze wdrożenie mają własne procedury.
 - Start sesji zgłasza, co zostało niedomknięte: brakujący prompt etapu, etap bez wpisu, artefakt
@@ -159,8 +164,12 @@ PANEL_CODEX (Codex) wstrzymany 2026-10-27 decyzją Łukasza. Opinii spoza projek
 
 - **Aktywny plan: [TESTY_I_SPOJNOSC](plany/TESTY_I_SPOJNOSC/STATUS.md)** — ZAAKCEPTOWANY
   2026-12-18, 12 etapów, Opus 5.5; **E1 i E2 zrealizowane 2026-12-18, E3–E6 2026-12-19, E7
-  gotowy do startu** (załoga: jedno źródło ról S12, AUTONOMIA z przeszkodą i blokadą S5, TESTER
-  z zakresem, allowlista — lista prefiksów Bash do decyzji Łukasza w kroku ⚑, scenariusz TS12).
+  2026-12-20, E8 gotowy do startu** (Codex: próba hooka w żywym Codeksie jako bramka manualna,
+  zakres i pierwszeństwo w `adapters/codex/AGENTS.md`). E7: jedno źródło ról w `crew.js` z krokiem
+  15 walidatora, AUTONOMIA z przeszkodą i blokadą, TESTER z zakresem i `record`, allowlista z kroku ⚑
+  i `npm_config_yes=false` po przeglądzie bezpieczeństwa (0 CRITICAL/HIGH); pomiar 11 sesji Sonnet
+  5.5 — 3/3 w `zaloga-nie-ruszaj`, `zaloga-blad`, `ts12`, seria bazowa już `ok` (ujednolicenie),
+  2,97 USD ([POMIAR_E7](plany/TESTY_I_SPOJNOSC/POMIAR_E7.md)).
   E6: reguły testów i bramka po klasie w promptach etapów i odnóg, Aneks C (to samo zdanie
   w `CLAUDE.md` i `AGENTS.md`), pomiar 10 sesji za 9,67 USD. E5: piąty nawyk `bash-guard` (`core/process/test-guard.js`)
   i `doc-sync-reminder` bez fałszywych alarmów — na żywo ostrzeżenie przy komendzie pełnej bez
@@ -169,7 +178,7 @@ PANEL_CODEX (Codex) wstrzymany 2026-10-27 decyzją Łukasza. Opinii spoza projek
   Sonnet 5.5 3 na 3 w pięciu scenariuszach, Haiku 5.5 poniżej w `zakres` i `dwie-sekcje`
   (adnotacja przy modelu na liście w E10, decyzja Łukasza). Otwarte bramki: adnotacja Haiku (E10),
   zastane czerwone testy security-audit i filmu (odnoga albo E9), luka mapy `adapters/**` w sekcji
-  „Strona”, restart aplikacji (P-005), alias `npm test` w hooku (E7/E9 albo bez zmian). Limit sesji pomiarowych:
+  „Strona”, restart aplikacji (P-005), alias `npm test` w hooku (przeniesiony do E9 w kroku ⚑ E7). Limit sesji pomiarowych:
   wzór z E3 (E4 — 75 sesji razem z sondami brzmienia, decyzja „pełny wzór”).
   Część pierwsza: zasady testowania zakresowego (mapa, narzędzie, zdanie decyzji,
   hook); część druga z [audytu promptów](AUDYT_PROMPTOW_2026-12-18.md): pierwszeństwo RelAI, dane

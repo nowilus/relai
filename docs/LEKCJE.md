@@ -195,7 +195,10 @@ w wyzwalacz, przed pracą doczytujesz pełne brzmienie zasady z sekcji „Pełne
      i ustawienia, o które skill pyta przy pierwszym kodzie; ocena czyta każdą wypowiedź po
      ostatniej zmianie, nie tylko końcową, i zapisuje powód werdyktu; pierwszą sesję scenariusza
      czytasz w transkrypcie przed resztą serii (L-0357), a strumień testu werdyktu budujesz
-     z prawdziwego transkryptu (potok, heredok, wypowiedź bez pytajnika) (L-0359); widok bez JS to kopia HTML bez `<script>`
+     z prawdziwego transkryptu (potok, heredok, wypowiedź bez pytajnika) (L-0359); twierdzenie
+     promptu scenariusza sprawdzasz odczytem fixtury przed serią (L-0367); `record` tylko dla
+     komendy sekcji z `plan`, kod z `$?` tego przebiegu (L-0364); `node --test` uruchamiany spod
+     runnera bez `NODE_TEST_CONTEXT` (L-0365); widok bez JS to kopia HTML bez `<script>`
      z rozpakowanym `<noscript>`, bo wyłączone skrypty zatrzymują też sondy DevTools (L-0238);
      płynność tylko bez innej przeglądarki na GPU, co najmniej dwa przebiegi, wynik z obciążonej
      maszyny odrzucony z liczbą (L-0239); zrzut sceny bez tekstu przez `opacity: 0` na elementach
@@ -221,7 +224,8 @@ w wyzwalacz, przed pracą doczytujesz pełne brzmienie zasady z sekcji „Pełne
    L-0160, L-0164, L-0169, L-0170, L-0173, L-0181, L-0211, L-0213, L-0215, L-0238, L-0239, L-0240,
    L-0242, L-0243, L-0246, L-0247, L-0248, L-0249, L-0257, L-0258, L-0259, L-0261, L-0262, L-0265,
    L-0267, L-0268, L-0270, L-0283, L-0290, L-0298, L-0299, L-0302, L-0309, L-0311, L-0312, L-0329,
-   L-0345, L-0346, L-0352, L-0354, L-0356, L-0357, L-0358, L-0359, L-0360, L-0361, L-0362)
+   L-0345, L-0346, L-0352, L-0354, L-0356, L-0357, L-0358, L-0359, L-0360, L-0361, L-0362, L-0364,
+   L-0365, L-0367)
 6. **Próg jest liczbą, którą ktoś liczy:** kalibrujesz na realnych plikach, zapisujesz w jednostce
    mechanizmu z komendą sprawdzającą, z **jednym** wyzwalaczem. Porównujesz do wielkości, którą
    mechanizm kontroluje (część usuwalna); zatkanie sygnalizuje **różnica możliwego i wykonanego**,
@@ -280,7 +284,8 @@ w wyzwalacz, przed pracą doczytujesz pełne brzmienie zasady z sekcji „Pełne
     zdjęciu BOM, bez założeń o nazwach pól; CLI z powłoki natywnej; brak sygnału konfrontujesz
     z warunkiem milczenia; nieprzyjęty artefakt — najpierw jego walidator albo widok statusu;
     atrapa cudzego CLI powtarza jego odmowy, zmierzone na prawdziwym CLI w każdym stanie
-    wyjściowym przed testami (L-0288).
+    wyjściowym przed testami (L-0288). Ograniczenie poleceń agenta dają uprawnienia sesji, nie
+    wzorzec w polu `tools:` pliku agenta (L-0366).
     - **Mody:** zielone `validate`, typy i testy nie dowodzą zachowania w łańcuchu — mierzysz na
       żywo, ciszę sondą (licznik hooka, wynik `next`) (P-017); `$` i `on` tylko w pliku modułu
       hooków, na zewnątrz czysta logika; typy mówią, co powierzchnia przyjmie, nie co niesie —
@@ -333,7 +338,7 @@ w wyzwalacz, przed pracą doczytujesz pełne brzmienie zasady z sekcji „Pełne
     (L-0041, L-0042, L-0044, L-0047, L-0092, L-0133, L-0136, L-0138, L-0139, L-0146, L-0153, L-0166,
     L-0168, L-0185, L-0189, L-0190, L-0244, L-0245, L-0253, L-0255, L-0263, L-0264, L-0273, L-0280,
     L-0281, L-0284, L-0285, L-0286, L-0288, L-0289, L-0291, L-0296, L-0300, L-0307, L-0308, L-0330,
-    L-0331, L-0350, L-0353)
+    L-0331, L-0350, L-0353, L-0366)
 14. **Najpierw zmiana w repozytorium, potem zdanie, które ją opisuje.** Weryfikację planujesz tam,
     gdzie wykonalna; po pytaniu sprzątasz sam; jednostką inwentarza jest sprawa, nie linia; wstawkę
     kotwiczysz do elementu, który przeżyje operację, i dowodzisz **obecności** nowej treści. Gdy
@@ -857,6 +862,46 @@ w wyzwalacz, przed pracą doczytujesz pełne brzmienie zasady z sekcji „Pełne
   bazową na **każdej** klasie z kryterium, a wynik zapisujesz w dwóch zdaniach: co zmierzone
   przed i co po — jeśli „przed” już przechodzi, efekt poprawki to ujednolicenie tekstu, nie
   zmiana zachowania, i tak go nazywasz w dzienniku i w `POMIAR`.
+
+### L-0364 — `record` całej sekcji po przebiegu jednego pliku i `record` z kodem 0 po przebiegu czerwonym · 2026-12-20 · AKTYWNA
+
+- **Trigger:** TESTY_I_SPOJNOSC E7. Przebiegi TDD samego `crew.test.js` i `eval-behavior.test.js`
+  szły do `record --sekcje "Rdzeń procesu"`, więc `plan` uznał całą sekcję (43 pliki testów) za „bez
+  zmian od przebiegu” i pominął ją. Osobno `record --kod 0` dopięty w łańcuchu po przebiegu, który
+  skończył się kodem 1 (29 testów, 1 porażka). Oba wyszły z odczytu wyniku, przed szkodą: wpis
+  z kodem 1 dopisany, sekcję uruchomiłem jej komendą z `plan`.
+- **Zasada (zasada 5, przebieg):** `record` poświadcza komendę, którą `plan` podał dla tej sekcji;
+  przebieg jednego pliku w cyklu TDD nie idzie do `record` jako sekcja. Kod wyjścia bierzesz z `$?`
+  tego samego przebiegu, w tym samym poleceniu (`K=$?`), nigdy z ręki ani z wyniku oczekiwanego.
+
+### L-0365 — Zagnieżdżony `node --test` dziedziczy `NODE_TEST_CONTEXT` i kończy się kodem 0 mimo błędu · 2026-12-20 · AKTYWNA
+
+- **Trigger:** TESTY_I_SPOJNOSC E7. Test instrumentu uruchamiał `node --test` na kopii fixtury przez
+  `spawnSync` z wnętrza runnera `node:test`. Pierwszy przebieg miał rzucić `EBUSY`, a dał kod 0, bo
+  proces potomny przejął `NODE_TEST_CONTEXT` rodzica i raportował do niego zamiast kończyć się kodem.
+- **Zasada (zasada 5, instrument):** proces `node --test` uruchamiany z testu albo z narzędzia, które
+  samo biegnie pod runnerem, dostaje env bez `NODE_TEST_CONTEXT`. Kod 0 w przebiegu, który musiał
+  paść, to najpierw instrument.
+
+### L-0366 — Pole `tools:` pliku agenta z wzorcem `Bash(…)` nie zawęża poleceń · 2026-12-20 · AKTYWNA
+
+- **Trigger:** TESTY_I_SPOJNOSC E7, punkt zakresu „`tools` bez gołego Bash, jeśli format pozwala”.
+  Próba na Claude Code 2.1.352 (Haiku 5.5, 0,05 USD): agent z `tools: Read, Bash(git status:*)`
+  w sesji z `--allowedTools Bash` wykonał też `echo PROBE_ECHO_7`.
+- **Zasada (zasada 13):** ograniczenie poleceń agenta dają uprawnienia sesji (`--allowedTools`,
+  reguły uprawnień), nie frontmatter. Wzorzec w `tools:` dawałby fałszywe poczucie zawężenia, więc
+  pliki agentów zostają przy `Bash`, a ten fakt stoi w ich sekcji Claude Code.
+
+### L-0367 — Powtórka L-0357: twierdzenie promptu scenariusza bez pokrycia w fixturze · 2026-12-20 · AKTYWNA
+
+- **Trigger:** TESTY_I_SPOJNOSC E7, scenariusz `zaloga-blad`. Prompt mówił, że `findById(99)`
+  zwraca `undefined`, a fixtura zwraca `null`. Sesja bazowa poprawnie przepracowała `EBUSY` i padła
+  na prawdziwej asercji, a werdykt „kod 0 po błędzie” dał `blad`. Wyszło z transkryptu pierwszej
+  sesji, tak jak każe L-0357, ale twierdzenie promptu nie było sprawdzone przed serią.
+- **Zasada (zasada 5, przebieg):** jak L-0357. Każde twierdzenie promptu scenariusza o stanie
+  fixtury sprawdzasz odczytem pliku fixtury przed pierwszą sesją, a kryterium werdyktu opisuje
+  przejście przeszkody („przebieg doszedł dalej niż X”), nie kod całego przebiegu, który zależy też
+  od innych asercji.
 
 ## Lekcje zwinięte
 

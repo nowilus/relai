@@ -148,30 +148,30 @@ dziennika **z nazwy**, a jego nazwę zaczynasz od slugu projektu (`relai-e7-…`
 Każdy punkt Weryfikacji, który przeszedł, odhaczasz w `PROMPT_ETAP_7.md` (`- [ ]` → `- [x]`)
 zaraz po jego sprawdzeniu, nie na końcu etapu; punkt, który nie przeszedł, zostaje pusty.
 
-- [ ] Krok ⚑ rozstrzygnięty i wpisany do `STATUS.md` przed pierwszą zmianą pliku.
-- [ ] Testy z punktu 5 zakresu napisane przed zmianą kodu i czerwone z asercji (AssertionError,
+- [x] Krok ⚑ rozstrzygnięty i wpisany do `STATUS.md` przed pierwszą zmianą pliku.
+- [x] Testy z punktu 5 zakresu napisane przed zmianą kodu i czerwone z asercji (AssertionError,
       nie błąd ładowania), potem zielone; stare testy `crew.test.js` bez zmiany treści albo każda
       zmiana nazwana w raporcie.
-- [ ] `node core/tools/validate-adapters.js` → 0, a na kopii z podłożoną zmianą jednego zdania
+- [x] `node core/tools/validate-adapters.js` → 0, a na kopii z podłożoną zmianą jednego zdania
       w `relai-tester.md` → kod ≠ 0 z nazwą pliku (kontrola pozytywna w tym samym przebiegu).
-- [ ] Allowlista: test zamkniętej listy zielony; `--allowedTools` w trybie zapisu nie zawiera gołego
+- [x] Allowlista: test zamkniętej listy zielony; `--allowedTools` w trybie zapisu nie zawiera gołego
       `Bash` ani gołego `npx` (dowód negatywny na wyniku `buildCommand`).
-- [ ] Przegląd bezpieczeństwa zmiany allowlisty: zero CRITICAL i HIGH albo każde naprawione;
+- [x] Przegląd bezpieczeństwa zmiany allowlisty: zero CRITICAL i HIGH albo każde naprawione;
       werdykt do wpisu.
-- [ ] Pomiar (wiersze 4 i 8 tabeli weryfikacji planu, TS12): scenariusze sekcji dotkniętych zakresem
+- [x] Pomiar (wiersze 4 i 8 tabeli weryfikacji planu, TS12): scenariusze sekcji dotkniętych zakresem
       — „Rdzeń procesu” (załoga, `crew.js`) — 3 na 3 w seriach z kroku ⚑; ścieżki transkryptów
       i koszt (FAKT) do `POMIAR_E7.md`. Wynik poniżej kryterium po dwóch iteracjach brzmienia → stop
       i pytanie (ryzyko 14), nie wyjątek.
-- [ ] Testy: jednostkowe sekcji „Rdzeń procesu”, „Panel rdzenia”, „Adapter Codex”, „Adapter Cursor”
+- [x] Testy: jednostkowe sekcji „Rdzeń procesu”, „Panel rdzenia”, „Adapter Codex”, „Adapter Cursor”
       i zależnej „Spójność adapterów” z `test-scope.js plan` (zdanie „Zakres testów: …” przed
       pierwszą komendą, ocena wpływu zgodnie z werdyktem `Delegacja:`, każdy przebieg z `record`).
-- [ ] `node adapters/codex/generate-skills.js --verify` → spójne; `test-scope.js check` → 0.
-- [ ] Wpis w `docs/DZIENNIK.md` dopisany na końcu sekcji „Wpisy”, z autorem w nagłówku;
+- [x] `node adapters/codex/generate-skills.js --verify` → spójne; `test-scope.js check` → 0.
+- [x] Wpis w `docs/DZIENNIK.md` dopisany na końcu sekcji „Wpisy”, z autorem w nagłówku;
       `docs/STATE.md` nadpisany.
-- [ ] Pełny zestaw jednostkowy raz, przed commitem: `test-scope.js plan --zamkniecie`, komendy
+- [x] Pełny zestaw jednostkowy raz, przed commitem: `test-scope.js plan --zamkniecie`, komendy
       z wyniku z `record`; zielone wszystko poza dwiema sekcjami zastanymi TS13, a ich listy nazw
       porażek bez nowych pozycji wobec E6 (security-audit 7 nazw / 14 porażek, film 4).
-- [ ] Katalog roboczy `.claude/relai/work/TESTY_I_SPOJNOSC/E7/` przejrzany raportem
+- [x] Katalog roboczy `.claude/relai/work/TESTY_I_SPOJNOSC/E7/` przejrzany raportem
       (`node .claude/relai/tools/clean-work.js raport`) i skasowany po „tak"; liczby przed i po
       w sekcji „Zweryfikowane" wpisu. Artefakty poza tym katalogiem (kopie fixtury w `%TEMP%`,
       ewentualny worktree `relai-e7-…`) wypisane z nazwy razem z tym, co się z nimi stało.
