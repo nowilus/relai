@@ -6,7 +6,8 @@
 // Kolejnosc (koszt na poleceniu nierozpoznanym = odczyt dwoch plikow, bez gita):
 //   1. ustawienia: "Zakres testow | wylaczony" -> cisza;
 //   2. rozpoznanie: segment polecenia (po zdjeciu tresci heredokow) rowny DOSLOWNIE, po normalizacji
-//      bialych znakow, komendzie pelnej z tabeli "Komendy" mapy; bez mapy — komendzie z listy
+//      bialych znakow i zdjeciu przekierowan z konca (E9), komendzie pelnej z tabeli "Komendy" mapy
+//      (alias "npm test" bez argumentow — takze przez tresc scripts.test, E9); bez mapy — komendzie z listy
 //      domyslnej done-check.md (przy "Mapa testow | brak" cisza); mapa nieczytelna -> cisza;
 //   3. dopiero przy trafieniu: odcisk biezacego zbioru (eksport test-scope.js, nie kopia) i linie
 //      "decyzja" pliku stanu. Jednostkowe: decyzja musi niesc pelny zestaw tego rodzaju (--pelny,
@@ -49,7 +50,26 @@ function bezHeredokow(cmd) {
   return wynik.join('\n');
 }
 
-const segmenty = (cmd) => bezHeredokow(cmd).split(SEGMENT).map(normalizuj).filter(Boolean);
+// E9 (krok ⚑ a): przekierowania na KONCU segmentu ("2>&1", "> plik", "2>/dev/null", "&> plik") nie
+// zmieniaja tego, co biegnie; flaga przed nimi dalej rozni komende (porownanie zostaje doslowne).
+const PRZEKIEROWANIE_NA_KONCU = /\s+(?:\d*>>?|&>>?)\s*(?:&\d+|[^\s&|;<>]+)$/;
+function bezPrzekierowan(seg) {
+  let s = seg;
+  for (let poprzedni = null; poprzedni !== s;) { poprzedni = s; s = s.replace(PRZEKIEROWANIE_NA_KONCU, ''); }
+  return s;
+}
+
+const segmenty = (cmd) => bezHeredokow(cmd).split(SEGMENT).map(normalizuj).map(bezPrzekierowan).filter(Boolean);
+
+// E9 (krok ⚑ a): alias skryptu testow bez argumentow -> tresc scripts.test z package.json korzenia.
+const ALIASY_TESTU = ['npm test', 'npm run test', 'pnpm test', 'yarn test'];
+function skryptTestu(korzen) {
+  try {
+    const pkg = JSON.parse(fs.readFileSync(path.join(korzen, 'package.json'), 'utf8'));
+    const s = pkg && pkg.scripts && pkg.scripts.test;
+    return typeof s === 'string' && s.trim() ? normalizuj(s) : null;
+  } catch (_) { return null; } // brak albo nieczytelny package.json = bez rozwiniecia
+}
 
 // Komendy pelne z mapy: [{ tekst, rodzaj }]; null = mapy nie ma; wyjatek = mapa nieczytelna.
 function komendyMapy(korzen, plikMapy) {
@@ -70,6 +90,14 @@ function rozpoznaj(cmd, korzen, ustawienia) {
     for (const s of segs) {
       const k = komendy.find((x) => x.tekst === s);
       if (k) return { komenda: s, rodzaj: k.rodzaj, bezMapy: false };
+    }
+    const alias = segs.find((s) => ALIASY_TESTU.includes(s));
+    const skrypt = alias ? skryptTestu(korzen) : null;
+    if (skrypt) {
+      for (const s of [skrypt].concat(segmenty(skrypt))) {
+        const k = komendy.find((x) => x.tekst === s);
+        if (k) return { komenda: alias, rodzaj: k.rodzaj, bezMapy: false };
+      }
     }
     return null;
   }

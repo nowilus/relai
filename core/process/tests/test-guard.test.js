@@ -201,6 +201,40 @@ test('a map named in Mapa testow is used instead of docs/TESTY.md', (t) => {
   assert.equal(ostrzega(dir, 'npm test'), false, 'lista domyslna nie dziala, gdy mapa jest');
 });
 
+// TESTY_I_SPOJNOSC E9, krok ⚑ (a): przekierowania na koncu segmentu i alias "npm test" -> scripts.test.
+test('redirections at the end of a segment are stripped before the comparison; an extra flag still is not', (t) => {
+  const dir = fixtura(t);
+  zmien(dir, 'src/a/a.js');
+  assert.equal(ostrzega(dir, PELNA + ' 2>&1'), true, '2>&1');
+  assert.equal(ostrzega(dir, PELNA + ' 2>&1 | tail -20'), true, '2>&1 | tail');
+  assert.equal(ostrzega(dir, PELNA + ' > wynik.txt 2>&1'), true, '> plik 2>&1');
+  assert.equal(ostrzega(dir, PELNA + ' 2>/dev/null'), true, '2>/dev/null');
+  assert.equal(ostrzega(dir, PELNA + ' --watch 2>&1'), false, 'dodatkowa flaga przed przekierowaniem');
+  plan(dir, ['--pelny', 'prosba czlowieka']);
+  assert.equal(ostrzega(dir, PELNA + ' 2>&1 | tail -20'), false, 'po plan --pelny');
+
+  const bez = fixtura(t, { mapa: false });
+  assert.equal(ostrzega(bez, 'npm test 2>&1 | tail -5'), true, 'bez mapy: npm test z przekierowaniem');
+});
+
+test('npm test expands to scripts.test from package.json and is compared with the map', (t) => {
+  const dir = fixtura(t);
+  zapisz(dir, 'package.json', JSON.stringify({ name: 'fixtura', scripts: { test: PELNA } }) + '\n');
+  const w = werdykt('npm test', dir);
+  assert.equal(w.ostrzez, true, 'npm test = komenda pelna z mapy');
+  assert.match(w.tekst, /npm test/);
+  assert.equal(ostrzega(dir, 'npm run test 2>&1 | tail -30'), true, 'npm run test z przekierowaniem');
+  assert.equal(ostrzega(dir, 'npm test -- --watch'), false, 'alias z argumentami nie jest rozwijany');
+  plan(dir, ['--pelny', 'prosba czlowieka']);
+  assert.equal(ostrzega(dir, 'npm test'), false, 'po plan --pelny');
+
+  const inny = fixtura(t);
+  zapisz(inny, 'package.json', JSON.stringify({ name: 'fixtura', scripts: { test: 'eslint .' } }) + '\n');
+  zmien(inny, 'src/a/a.js');
+  assert.equal(ostrzega(inny, 'npm test'), false, 'scripts.test spoza mapy');
+  assert.equal(ostrzega(inny, PELNA), true, 'kontrola pozytywna na tym samym stanie');
+});
+
 test('the default command list equals the table in done-check.md (Krok 1)', () => {
   const linie = fs.readFileSync(DONE_CHECK, 'utf8').split(/\r?\n/);
   const start = linie.findIndex((l) => /^\|\s*Skąd\s*\|\s*Komenda\s*\|/.test(l));

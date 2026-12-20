@@ -15,6 +15,7 @@ import { existsSync } from 'node:fs';
 import { FEATURED, GROUPS, NAMES } from '../../../../../core/panel/theme.mjs';
 import { FORMS } from '../../../../../core/panel/commands.mjs';
 import { REPO, repoReader } from '../skrypty/dane.mjs';
+import { readAnchor } from '../skrypty/kotwica.mjs';
 import { sceny, atCommit, START } from '../skrypty/sceny.mjs';
 import { stageCard } from '../../../../../core/panel/decisions.mjs';
 import sc from '../src/dane/sceny.json' with { type: 'json' };
@@ -22,6 +23,9 @@ import sc from '../src/dane/sceny.json' with { type: 'json' };
 const SC = sc;
 
 const PANE_PARTS = join(REPO, 'panel/hooks/pane-parts.tsx');
+// The film shows the panel of its anchor (TESTY_I_SPOJNOSC E9): the tabs are read from the anchor's
+// pane-parts.tsx, like the other data of the film; a tab added later does not change the film.
+const PANE_PARTS_AT_ANCHOR = () => atCommit(readAnchor(), 'panel/hooks/pane-parts.tsx');
 const PANE_COMMANDS = join(REPO, 'panel/hooks/pane-commands.tsx');
 
 /** The tab labels of a pane-parts.tsx text, in order; an error when the line is not there. */
@@ -37,13 +41,13 @@ export function tabsOf(text) {
 const checkTabs = (text, tabs = PL.panel.zakladki) => assert.deepEqual([...tabs], tabsOf(text));
 
 test('the tabs of scene 3 are TABS of pane-parts.tsx, names and order', (t) => {
-  const text = readFileSync(PANE_PARTS, 'utf8');
+  const text = PANE_PARTS_AT_ANCHOR();
   checkTabs(text);
   t.diagnostic(`tabs: ${tabsOf(text).join(' · ')}`);
 });
 
 test('positive control: a copy of pane-parts.tsx with another order fails the check', () => {
-  const text = readFileSync(PANE_PARTS, 'utf8');
+  const text = PANE_PARTS_AT_ANCHOR();
   const line = text.split('\n').find((l) => l.startsWith('export const TABS = ['));
   assert.ok(line, 'the copy is made from the real line');
   // the copy swaps the first two pairs: the same names, another order

@@ -129,7 +129,16 @@ Sekcja o zachowaniach automatycznych nie rośnie. Działa:
   `docs/PULAPKI.md`, gdy przyczyną jest nieoczywiste zachowanie narzędzia,
 - **„gotowe" z wynikiem testów (nowe w 2.7.0):** zadanie, które zmieniło kod, kończy się
   uruchomieniem komendy testów projektu (brak testów — zdanie wprost) i przeglądem własnego diffu;
-  zgłoszenie ma trzy linie: testy z wynikiem, zmienione pliki, ryzyka,
+  zgłoszenie ma trzy linie: testy z wynikiem, zmienione pliki, ryzyka; od 3.11.0 cztery — z linią
+  zakresu (co uruchomione, co pominięte i dlaczego),
+- **zakres testów (nowe w 3.11.0):** przed uruchomieniem testów `test-scope.js plan` liczy z mapy
+  `docs/TESTY.md` sekcje dotknięte zmianą, a sesja mówi jednym zdaniem „Zakres testów: uruchamiam …
+  — bo …; pomijam … — bo …”; pełny zestaw tylko przy pliku wspólnym, pliku spoza mapy, zamknięciu
+  etapu albo na prośbę człowieka; od progu z wiersza `Zakres testów` (domyślnie 2 sekcje) ocenę
+  wpływu robi subagent; projekt z testami bez mapy dostaje raz pytanie o szkic mapy, a „nie”
+  zapisuje wiersz `Mapa testów | brak` i pytanie nie wraca; komenda pełnego zestawu bez decyzji
+  zakresu — także `npm test` i z przekierowaniem `2>&1 | tail` — dostaje ostrzeżenie hooka (nie
+  blokadę; w Codeksie hook `test-guard`),
 - **siatka rytuału (nowe w 2.7.0), do sekcji „Czego RelAI pilnuje bez proszenia":** na starcie
   sesji jedno zdanie, gdy etap ma status zrealizowany bez wpisu w dzienniku z tą datą albo bez
   promptu następnego etapu, gdy artefakt z `docs/ARTEFAKTY.md` zmienił się bez podbicia wersji,

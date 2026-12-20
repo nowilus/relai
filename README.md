@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <em>Wersja 3.10.0 &nbsp;·&nbsp; licencja MIT &nbsp;·&nbsp; Claude Code, Cursor albo Codex, plus Node.js 14+ &nbsp;·&nbsp; zero zależności npm</em>
+  <em>Wersja 3.11.0 &nbsp;·&nbsp; licencja MIT &nbsp;·&nbsp; Claude Code, Cursor albo Codex, plus Node.js 14+ &nbsp;·&nbsp; zero zależności npm</em>
 </p>
 
 **RelAI zamienia rozmowę z agentem w prowadzony projekt.** Ustalenia, decyzje, stan prac i historia
@@ -236,9 +236,9 @@ pamięci modelu — reguła w kontekście, bez blokady.
 | Hook Claude Code | Co robi | Cursor | Codex |
 |---|---|---|---|
 | `secret-scanner` | blokuje zapis klucza do pliku śledzonego przez gita i polecenie powłoki z kluczem | hook | hook |
-| `bash-guard` | ostrzega przed poleceniem powłoki, które łamie regułę projektu: gołe `cd`, `sed -i` na dokumencie, backslash w `node -e` albo heredoku, `/tmp/` z Node | brak | brak |
+| `bash-guard` | ostrzega przed poleceniem powłoki, które łamie regułę projektu: gołe `cd`, `sed -i` na dokumencie, backslash w `node -e` albo heredoku, `/tmp/` z Node, pełny zestaw testów bez decyzji zakresu (od 3.11.0) | brak | hook `test-guard` (tylko testy; po aktualizacji raz zaufać w przeglądzie hooków) |
 | `config-protection` | zmiana reguł projektu lub ustawień wraca jako pytanie; konfiguracja produkcyjna wymaga kopii stanu | reguła | tylko pamięć modelu |
-| `session-context` | na starcie: data, rytuał startu, wersja, sygnały wymagające reakcji | hook | hook |
+| `session-context` | na starcie: data, rytuał startu, wersja, sygnały wymagające reakcji, zakres testów i jednorazowe pytanie o mapę testów (od 3.11.0) | hook | hook |
 | `doc-sync-reminder` | zmiana kodu bez wpisu do dziennika kończy się przypomnieniem | reguła | przypomnienie na końcu sesji |
 | `journal-signature` | pilnuje formatu podpisu wpisu dziennika | tylko pamięć modelu | tylko pamięć modelu |
 | `profile-rules` | pierwszy plik kodu, ekran czy wdrożenie tworzy właściwy dokument | reguła | tylko pamięć modelu |

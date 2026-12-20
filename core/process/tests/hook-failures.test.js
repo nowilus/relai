@@ -117,7 +117,9 @@ test('session-context: one failing report keeps the block, the ritual line and t
     for (const id of sesje) fs.rmSync(path.join(os.tmpdir(), 'znaczniki-relai', 'ustawienia-podane-' + id), { force: true });
   });
   const sygnaly = path.join(ROOT, 'core', 'process', 'session-signals.js');
-  const wspolne = { 'prompt-mode.js': reeksport('prompt-mode.js'), 'resume.js': reeksport('resume.js') };
+  // E9: hook startu laduje tez test-scope.js (pytanie o mape testow) — atrapa niesie kazdy modul hooka.
+  const wspolne = { 'prompt-mode.js': reeksport('prompt-mode.js'), 'resume.js': reeksport('resume.js'),
+    'test-scope.js': reeksport('test-scope.js') };
 
   const zepsuta = atrapa(b, 'session-context', {
     ...wspolne,

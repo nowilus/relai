@@ -120,6 +120,32 @@ function raport(out, nazwa, fn) {
   }
 }
 
+// E9: zdanie pytania o mape testow albo [] (patrz wywolanie w onSessionStart). Git niedostepny
+// albo folder poza repozytorium = cisza, nie awaria siatki.
+function pytanieOMape(korzenProjektu) {
+  const ts = require(path.join(PLUGIN_ROOT, 'core', 'process', 'test-scope.js'));
+  let repo;
+  let szkic;
+  try {
+    repo = ts.korzenRepo(korzenProjektu);
+    const ust = ts.czytajUstawieniaZakresu(repo);
+    if (ust.wylaczony || ust.mapa || fs.existsSync(path.join(repo, ts.MAPA_DOMYSLNA))) return [];
+    szkic = ts.draft(repo);
+  } catch (e) {
+    if (e instanceof ts.BladGit) return [];
+    throw e;
+  }
+  if (!szkic) return [];
+  return ['Mapa testow: projekt ma testy (plikow testow: ' + szkic.plikowTestow + '), a nie ma mapy ' +
+    ts.MAPA_DOMYSLNA + ' ani wiersza "Mapa testow" w docs/USTAWIENIA.md. Przy pierwszym zadaniu, ktore zmienia ' +
+    'kod, zanim uruchomisz testy, zadaj czlowiekowi jedno pytanie (raz na projekt): "Zbudowac szkic mapy testow?". ' +
+    'Tak -> node .claude/relai/tools/test-scope.js draft, uzupelnij zrodla i zaleznosci sekcji, kazda komende ' +
+    'sprawdz jednym przebiegiem, pokaz szkic do akceptacji; po akceptacji zapisz ' + ts.MAPA_DOMYSLNA +
+    ' wg SPEC_TESTY.md i w docs/USTAWIENIA.md wiersz "| <data> | Mapa testow | ' + ts.MAPA_DOMYSLNA + ' |". ' +
+    'Nie -> dopisz w docs/USTAWIENIA.md wiersz "| <data> | Mapa testow | brak |" i nie pytasz wiecej. ' +
+    'Do tego czasu tryb bez mapy: test-scope.js plan konczy sie kodem 2, mowisz "brak mapy - uruchamiam pelny zestaw".'];
+}
+
 function onSessionStart(input) {
   const cwd = input.cwd || process.cwd();
   // Jeden odczyt kazdego dokumentu na proces hooka (audyt C3).
@@ -275,6 +301,10 @@ function onSessionStart(input) {
     '"Testy: <komenda> -> <wynik>", "Zakres: <uruchomione>; pominiete: <co - powod>", ' +
     '"Zmiana: <pliki z git status>", "Ryzyka: <lista albo: brak po przegladzie git diff>". ' +
     'Pelna procedura: pliki test-scope.md i done-check.md skilla relai-core.');
+  // TESTY_I_SPOJNOSC E9 (plan, sekcja 5 punkt 10): jednorazowe pytanie o mape testow. Pada w projekcie
+  // z testami bez mapy i bez wiersza "Mapa testow"; odpowiedz czlowieka zapisuje wiersz, wiec kolejna
+  // sesja milczy. Bez gita, bez testow, z mapa, z wierszem albo z zakresem wylaczonym = zero znakow.
+  raport(out, 'mapa testow', () => pytanieOMape(path.dirname(path.dirname(markerFile))));
 
   raport(out, 'kopie specyfikacji', () => {
     // Po kompakcji kopia jest juz w projekcie (audyt C2).

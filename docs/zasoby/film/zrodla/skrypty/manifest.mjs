@@ -95,8 +95,8 @@ export function manifest({ readText, listDirs, listFiles, coreTests }) {
 const PASKI_REPO_PATH = 'docs/zasoby/film/zrodla/src/dane/paski.json';
 if (resolve(REPO, PASKI_REPO_PATH) !== resolve(PASKI)) throw new Error('paski.json is not where the manifest reads it');
 
-/** Runs the core suite and returns the number of passed tests; any failure stops the script. */
-export function runCoreTests(root = REPO) {
+/** Runs the core suite once: its exit status and the summary counts (tests, pass, fail). */
+function coreSuite(root) {
   const files = CORE_TEST_GLOBS.flatMap((dir) =>
     readdirSync(join(root, dir)).filter((f) => f.endsWith('.test.js')).map((f) => `${dir}/${f}`));
   // run from inside `node --test` (the test of facts), the child would report to the parent's
@@ -105,10 +105,26 @@ export function runCoreTests(root = REPO) {
   const run = spawnSync(process.execPath, ['--test', '--test-reporter=spec', ...files], { cwd: root, env, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
   const out = `${run.stdout}\n${run.stderr}`;
   const num = (/** @type {string} */ name) => Number(new RegExp(`^ℹ ${name} (\\d+)`, 'm').exec(out)?.[1] ?? NaN);
-  const pass = num('pass');
-  const fail = num('fail');
-  if (run.status !== 0 || fail !== 0 || !Number.isInteger(pass) || pass === 0) throw new Error(`core tests: exit ${run.status}, pass ${pass}, fail ${fail}`);
+  return { status: run.status, tests: num('tests'), pass: num('pass'), fail: num('fail') };
+}
+
+/** Runs the core suite and returns the number of passed tests; any failure stops the script. */
+export function runCoreTests(root = REPO) {
+  const { status, pass, fail } = coreSuite(root);
+  if (status !== 0 || fail !== 0 || !Number.isInteger(pass) || pass === 0) throw new Error(`core tests: exit ${status}, pass ${pass}, fail ${fail}`);
   return pass;
+}
+
+/**
+ * The number of tests of the core suite, passed or not (TESTY_I_SPOJNOSC E9). The regression test
+ * of the anchor uses it: three tests of the anchor's suite count the live Trivy database (fixed after
+ * the anchor in 8e21868), so passing them again depends on the day, not on the repository. The fact
+ * itself was written by runCoreTests, with zero failures, when the anchor was set.
+ */
+export function countCoreTests(root = REPO) {
+  const { tests } = coreSuite(root);
+  if (!Number.isInteger(tests) || tests === 0) throw new Error(`core tests: no test count (${tests})`);
+  return tests;
 }
 
 /** The folders (or the files) of a folder in the working tree, relative to the repository root. */

@@ -20,7 +20,7 @@ import { readAnchor, worktreeAt, KOTWICA } from '../skrypty/kotwica.mjs';
 import { PL, EN } from '../src/teksty.ts';
 import { wstaw, tekstFaktu, znaczniki } from '../src/fakty.ts';
 import { SCENY, dlugosc, odcinki } from '../src/scenariusz.ts';
-import { manifest, fromRepo, dirLister, OUT as MANIFEST } from '../skrypty/manifest.mjs';
+import { manifest, fromRepo, dirLister, countCoreTests, OUT as MANIFEST } from '../skrypty/manifest.mjs';
 import { repoReader, OUT as PASKI } from '../skrypty/dane.mjs';
 import { fromRepo as panelFromRepo, OUT as PANEL } from '../skrypty/panel.mjs';
 import { fromRepo as scenyFromRepo, OUT as SCENY_DATA } from '../skrypty/sceny.mjs';
@@ -193,8 +193,10 @@ test('the data carries its anchor: a full hash git knows; a missing, short or un
   }
 });
 
+// The core-suite fact is held by the number of tests at the anchor, not by passing them again:
+// three of the anchor's tests count the live Trivy database (countCoreTests, TESTY_I_SPOJNOSC E9).
 test('manifest.json equals the manifest computed again from the repository at the anchor (runs the core suite)', () => {
-  assert.deepEqual(fromRepo(TREE.root), F);
+  assert.deepEqual(fromRepo(TREE.root, () => countCoreTests(TREE.root)), F);
 });
 
 test('positive control: a changed copy of a source gives a changed fact', () => {

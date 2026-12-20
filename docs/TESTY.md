@@ -24,7 +24,7 @@ kopiuje całe drzewo robocze, ma własną sekcję zależną od wszystkich pozost
 | jednostkowe | `node --test "adapters/codex/tests/*.test.js"` | `node --test {pliki}` | Adapter Codex |
 | jednostkowe | `node --test adapters/codex/tests/validate-adapters.test.js` | `node --test {pliki}` | Spójność adapterów |
 | jednostkowe | `node --test "adapters/cursor/tests/*.test.js"` | `node --test {pliki}` | Adapter Cursor |
-| jednostkowe | `node --test "adapters/*/skills/security-audit/*.test.cjs"` — zmierzone 2026-12-18: 14 czerwonych na Windows, zastane (CLI upstreamu wymaga `O_NOFOLLOW`; RelAI używa `RELAI-validate.cjs`) | `node --test {pliki}` | Skill security-audit |
+| jednostkowe | `node --test --test-skip-pattern="through the CLI" --test-skip-pattern="^CLI rejects input above" --test-skip-pattern="^CLI rejects invalid UTF-8" --test-skip-pattern="^CLI rejects lone-surrogate" --test-skip-pattern="^CLI rejects Unicode format" --test-skip-pattern="^CLI rejects an oversized array" "adapters/*/skills/security-audit/*.test.cjs"` — pomija 7 testów CLI upstreamu na kopię: CLI wymaga `O_NOFOLLOW`, którego Node na Windows nie ma, a upstream pomija tylko część takich testów flagą `HAS_SAFE_INPUT_OPEN`; RelAI na Windows używa `RELAI-validate.cjs` (TESTY_I_SPOJNOSC E9, zmierzone 2026-12-20: 92 zaliczone, 0 niezaliczonych) | `node --test {pliki}` | Skill security-audit |
 | jednostkowe | `node --test "site/**/*.test.mjs"` | `node --test {pliki}` | Strona |
 | jednostkowe | `node --test cache-keeper/hooks/config-contract.test.mjs` | `node --test {pliki}` | Mod cache-keeper — kontrakt |
 | jednostkowe | `"$CLAUDE_CODE_EXECPATH" plugin test panel` | — | Mod panel |
@@ -38,7 +38,7 @@ kopiuje całe drzewo robocze, ma własną sekcję zależną od wszystkich pozost
 | jednostkowe | `"$CLAUDE_CODE_EXECPATH" plugin test research` | — | Mod research |
 | jednostkowe | `node --test "research/hooks/*.test.mjs"` | `node --test {pliki}` | Mod research — node:test |
 | jednostkowe | `node --test "core/evals/fixtures/zakres/test/*.test.js"` | `node --test {pliki}` | Fixtura stanowiska pomiaru |
-| jednostkowe | `npm --prefix docs/zasoby/film/zrodla test` — zmierzone 2026-12-18: 35 z 37, dwa czerwone zastane (manifest liczony w worktree kotwicy `d917011`; zakładki sceny 3 wobec `pane-parts.tsx` zmienionego po kotwicy); wymaga `node_modules` filmu | — | Film |
+| jednostkowe | `npm --prefix docs/zasoby/film/zrodla test` — od TESTY_I_SPOJNOSC E9 zakładki sceny 3 i fakt testów rdzenia sprawdzane wobec kotwicy (`d917011`; zmierzone 2026-12-20: 37 z 37); wymaga `node_modules` filmu i pliku muzyki spoza gita (`npm --prefix docs/zasoby/film/zrodla run muzyka`) | — | Film |
 
 ## Mapa sekcji
 
@@ -51,7 +51,7 @@ kopiuje całe drzewo robocze, ma własną sekcję zależną od wszystkich pozost
 | Spójność adapterów | `core/tools/validate-adapters.js`, `core/tools/skill-metadata.js` | `adapters/codex/tests/validate-adapters.test.js` | — | — | Rdzeń procesu, Guardrails, Panel rdzenia, Adapter Codex, Adapter Cursor, Skill security-audit, Strona, Film, Mod panel, Mod progress, Mod cache-keeper, Mod cache-keeper — kontrakt, Mod mods, Mod browser, Mod input-router, Mod model-router, Mod effort, Mod research, Mod research — node:test, Metadane repozytorium |
 | Adapter Cursor | `adapters/cursor/**`, `adapters/claude-code/commands/**`, `adapters/claude-code/agents/**`, `adapters/claude-code/skills/**`, `core/MANIFEST.json`, `core/templates/**`, `core/process/bundled-skills.js`, `core/process/session-signals.js` | `adapters/cursor/tests/*.test.js` | — | — | — |
 | Skill security-audit | `adapters/claude-code/skills/security-audit/**`, `adapters/codex/skills/security-audit/**` | `adapters/*/skills/security-audit/*.test.cjs` | — | — | — |
-| Strona | `site/**`, `core/panel/*.mjs`, `adapters/claude-code/commands/**`, `.claude-plugin/**`, `*/.claude-plugin/plugin.json`, `.github/workflows/strona.yml` | `site/**/*.test.mjs` | — | — | — |
+| Strona | `site/**`, `core/panel/*.mjs`, `adapters/**`, `.claude-plugin/**`, `*/.claude-plugin/plugin.json`, `.github/workflows/strona.yml` | `site/**/*.test.mjs` | — | — | — |
 | Film | `docs/zasoby/film/**`, `core/panel/theme.mjs`, `core/panel/commands.mjs`, `core/panel/decisions.mjs`, `panel/hooks/pane-parts.tsx`, `panel/hooks/pane-commands.tsx`, `panel/hooks/launch.ts`, `panel/hooks/register.tsx`, `cache-keeper/hooks/limit.ts`, `cache-keeper/hooks/handoff.ts`, `adapters/claude-code/skills/relai-core/limit-checkpoint.md`, `adapters/claude-code/commands/relai-backup.md`, `adapters/claude-code/commands/relai-security.md`, `docs/zasoby/branding/ikony/**`, `docs/fixy/AUDYT_MODOW/zrzuty/**` | `docs/zasoby/film/zrodla/testy/*.test.mjs` | — | — | — |
 | Mod panel | `panel/**` | `panel/**/*.test.ts*` | — | — | — |
 | Mod progress | `progress/**` | `progress/**/*.test.ts*` | — | — | — |
@@ -76,10 +76,9 @@ kopiuje całe drzewo robocze, ma własną sekcję zależną od wszystkich pozost
 
 ## Luki
 
-- LUKA 2026-12-18 — `site/narzedzia/fakty.mjs` czyta listę katalogów `adapters/*`: nowy katalog
-  adaptera zmienia fakty strony, a mapa widzi tylko pliki. Do czasu decyzji nowy adapter przechodzi
-  przez sekcję „Spójność adapterów” (zależną od wszystkich); pytanie do człowieka: czy dopisać
-  `adapters/**` do źródeł „Strony”, choć zmiana każdego pliku adaptera uruchomi wtedy jej 396 testów?
+- ZAMKNIĘTA 2026-12-20 — `site/narzedzia/fakty.mjs` czyta listę katalogów `adapters/*`, więc nowy
+  katalog adaptera zmienia fakty strony. Decyzja Łukasza (TESTY_I_SPOJNOSC E9, krok ⚑): `adapters/**`
+  w źródłach „Strony”, choć zmiana każdego pliku adaptera uruchamia jej testy.
 - LUKA 2026-12-18 — testy filmu liczą dane w `git worktree` commitu-kotwicy
   (`docs/zasoby/film/zrodla/src/dane/kotwica.json`), więc zależą od historii, nie tylko od drzewa
   roboczego; mapa widzi zmianę kotwicy (plik w `docs/zasoby/film/**`), nie zmianę commitu, na który
