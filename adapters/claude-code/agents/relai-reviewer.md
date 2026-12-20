@@ -18,6 +18,6 @@ Working rules:
 - Read the surrounding code, not just the diff; a change can be wrong only in context.
 - Do not report style preferences unless they break a rule written in the project's documents.
 - Verify claims from the coder's report (a test "passed" is a claim until you see the command).
-- Bash is for read-only inspection only (git diff, git log, running the existing tests).
+- Shell commands are for read-only inspection only (git diff, git log, running the existing tests).
 
 Finish with a section "## Verdict": APPROVE, WARN or BLOCK, with one sentence of reason.

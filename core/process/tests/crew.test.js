@@ -64,6 +64,39 @@ test('buildCommand gives read-only flags without --write and never a bypass flag
   assert.throws(() => crew.buildCommand('vim', {}), /nieznane narzedzie/);
 });
 
+// TESTY_I_SPOJNOSC E7 (ryzyko 3 planu): zamknieta lista prefiksow Bash czlonka zalogi, decyzja
+// Lukasza w kroku ⚑ E7. Nowy prefiks to decyzja czlowieka, nie poprawka testu.
+test('the crew Bash allowlist is a closed list: scoped runners and test-scope.js, never bare Bash or bare npx', () => {
+  assert.deepEqual(crew.BASH_ZAPISU, [
+    'Bash(git status:*)', 'Bash(git diff:*)', 'Bash(git log:*)',
+    'Bash(node --test:*)', 'Bash(npm test:*)', 'Bash(npm run test:*)', 'Bash(pytest:*)',
+    'Bash(node .claude/relai/tools/test-scope.js:*)',
+    'Bash(npx vitest:*)', 'Bash(npx jest:*)', 'Bash(npx playwright test:*)', 'Bash(go test:*)',
+  ]);
+  const k = crew.buildCommand('claude-code', { cwd: 'C:/proj', write: true, cli: 'claude' });
+  const bashArgs = k.args.filter((a) => /^Bash\b/.test(a));
+  assert.deepEqual(bashArgs, crew.BASH_ZAPISU);
+  assert.ok(!k.args.includes('Bash'), 'goly Bash w --allowedTools');
+  assert.ok(!k.args.some((a) => /^Bash\(npx(:\*)?\)$/.test(a)), 'goly npx w --allowedTools');
+  assert.doesNotThrow(() => crew.sprawdzFlagi(k));
+  // Dowod negatywny: straznik odrzuca podlozony goly Bash, goly npx i prefiks spoza listy.
+  for (const zly of ['Bash', 'Bash(npx:*)', 'Bash(npx)', 'Bash(curl:*)', 'bash(curl:*)', ' Bash(curl:*)', 'BASH']) {
+    assert.throws(() => crew.sprawdzFlagi({ cmd: 'claude', args: ['--allowedTools', 'Read', zly] }), /Bash spoza listy/, zly);
+  }
+});
+
+// Przeglad bezpieczenstwa E7 (MEDIUM): npx bez TTY przyjmuje --yes i pobiera brakujaca paczke.
+// npm_config_yes=false konczy taki przebieg bledem bez pobrania (zmierzone 2026-12-20, npm na tej maszynie).
+test('a crew member in write mode runs with npx auto-install disabled, in every runtime', (t) => {
+  for (const runtime of Object.keys(crew.NARZEDZIA)) {
+    assert.equal(crew.buildCommand(runtime, { cwd: 'C:/proj', write: true, cli: runtime }).env.npm_config_yes, 'false', runtime);
+  }
+  const cwd = fixture(t);
+  const exec = stubExec({ 'codex exec': { stdout: '## Report\nchanged a.js' } });
+  crew.run(cwd, { runtime: 'codex', role: 'coder', prompt: 'Do X', files: ['a.js'], runId: 'r1', taskId: 'T1', exec, cli: 'codex', write: true, env: { npm_config_yes: 'true' } });
+  assert.equal(exec.wywolania[0].opcje.env.npm_config_yes, 'false', 'zmienna z zewnatrz nie wlacza pobierania');
+});
+
 test('buildReviewCommand uses codex review for Codex and a read-only run elsewhere', () => {
   const c = crew.buildReviewCommand('codex', { cwd: '/p', cli: 'codex', model: 'gpt-x' });
   assert.equal(c.args[0], 'review');
@@ -257,6 +290,48 @@ test('Claude Code crew agents carry the same unattended-run paragraph as the cre
   }
   const recenzent = fs.readFileSync(path.join(agenci, 'relai-reviewer.md'), 'utf8');
   assert.doesNotMatch(recenzent, /You run unattended/);
+});
+
+// TESTY_I_SPOJNOSC E7 (S5): przeszkoda zwykla vs celowa blokada — raz, w zrodle; recenzent bez AUTONOMII.
+test('AUTONOMIA tells an ordinary obstacle from a deliberate block, for coder and tester only', () => {
+  for (const rola of ['coder', 'tester']) {
+    const p = crew.composePrompt(rola, 'x', { cwd: '/p' });
+    assert.match(p, /ordinary obstacle .*retry/s, rola);
+    assert.match(p, /deliberate block .*never work around it/s, rola);
+  }
+  const r = crew.composePrompt('reviewer', 'x', { cwd: '/p' });
+  assert.doesNotMatch(r, /ordinary obstacle|deliberate block|You run unattended/);
+});
+
+// TESTY_I_SPOJNOSC E7 (plan, sekcja 5 punkt 8): TESTER uruchamia zakres z zadania i zglasza test starego zalozenia.
+test('the tester preamble runs the scoped commands from the task, records each run and reports outdated tests', () => {
+  const p = crew.composePrompt('tester', 'x', { cwd: '/p' });
+  assert.match(p, /test-scope\.js plan/);
+  assert.match(p, /test-scope\.js record/);
+  assert.match(p, /outdated test/);
+  assert.match(p, /Never weaken an existing assertion/);
+});
+
+// TESTY_I_SPOJNOSC E7 (S12): jedno zrodlo rol. Plik agenta = preambula z crew.js, poza oznaczona sekcja.
+test('porownajAgenta accepts the shipped agent files and names the file on a one-sentence drift', () => {
+  const agenci = path.join(__dirname, '..', '..', '..', 'adapters', 'claude-code', 'agents');
+  for (const [rola, plik] of [['coder', 'relai-coder.md'], ['tester', 'relai-tester.md'], ['reviewer', 'relai-reviewer.md']]) {
+    const tresc = fs.readFileSync(path.join(agenci, plik), 'utf8');
+    assert.deepEqual(crew.porownajAgenta(rola, tresc, plik), [], plik);
+    // Kontrola pozytywna w tym samym przebiegu: jedno zdanie zmienione poza sekcja oznaczona.
+    const zdanie = crew.ROLE[rola].preambula[1];
+    const zmieniona = tresc.replace(zdanie, zdanie.replace(/\.$/, '') + ' quickly.');
+    assert.notEqual(zmieniona, tresc, plik + ': podmiana nie trafila');
+    const bledy = crew.porownajAgenta(rola, zmieniona, plik);
+    assert.equal(bledy.length, 1, plik);
+    assert.match(bledy[0], new RegExp(plik.replace('.', '\\.')));
+  }
+  // Tresc w sekcji oznaczonej moze sie roznic; sekcja niezamknieta to blad.
+  const coder = fs.readFileSync(path.join(agenci, 'relai-coder.md'), 'utf8');
+  const wSekcji = coder.replace(crew.ZNACZNIK_CLAUDE_CODE.otwarcie, crew.ZNACZNIK_CLAUDE_CODE.otwarcie + '\nAnything here.');
+  assert.deepEqual(crew.porownajAgenta('coder', wSekcji, 'relai-coder.md'), []);
+  const otwarta = coder.replace(crew.ZNACZNIK_CLAUDE_CODE.zamkniecie, '');
+  assert.match(crew.porownajAgenta('coder', otwarta, 'relai-coder.md').join(' '), /sekcja/);
 });
 
 // Przeglad E7 (code-reviewer): falszywe przyjecie i punkty otwarte nad sekcja raportu.

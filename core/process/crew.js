@@ -47,8 +47,9 @@ const NARZEDZIA = {
 // zakonczona samym tekstem konczy zadanie. Zrodlo: [A-O55] "Unattended agentic runs" (odczyt
 // 2026-09-24) — lista zadan, nazwane rodzaje niechcianych zatrzyman, nazwane zatrzymania chciane;
 // dostawca zaleca go WYLACZNIE dla agentow bez czlowieka w petli, stad nie ma go recenzent
-// ani zaden prompt rdzenia (E7 PROWADZENIE_END_TO_END, O06 + O07). Ta sama tresc stoi
-// w adapters/claude-code/agents/relai-coder.md i relai-tester.md.
+// ani zaden prompt rdzenia (E7 PROWADZENIE_END_TO_END, O06 + O07). Dwa ostatnie zdania
+// (TESTY_I_SPOJNOSC E7, S5): zwykla przeszkoda jest do przepracowania, celowa blokada — do
+// zgloszenia; bez rozroznienia model albo staje na pierwszym bledzie, albo obchodzi blokade.
 const AUTONOMIA = [
   'Keep the parts of the task as a checklist in your report: "- [x]" done, "- [ ]" open. An open item',
   'carries the reason it is blocked, written as "(blocked: ...)".',
@@ -57,11 +58,17 @@ const AUTONOMIA = [
   'with a list of decisions that block nothing, or because a milestone feels like a good place to report.',
   'Stop only when every item is done and proven, or when an item cannot move without a human - then name',
   'the blocker. Actions that are risky or destructive still need confirmation, not a guess.',
+  'An ordinary obstacle - a command that fails, an empty result, a busy file - is yours to work through:',
+  'retry, fix the request or use another tool.',
+  'A deliberate block - a file marked as not to be touched, a permission denial, a process gate - is',
+  'reported as the blocker; never work around it.',
 ];
 
-// Role subagentow — zamknieta lista. Ta sama tresc stoi w plikach agentow adapterow
-// (adapters/claude-code/agents/, adapters/cursor/agents/); tutaj jest zrodlem dla zadan
-// delegowanych do INNEGO narzedzia, ktore tych plikow nie widzi.
+// Role subagentow — zamknieta lista i JEDNO ZRODLO tekstu ról (TESTY_I_SPOJNOSC E7, S12).
+// Pliki agentow Claude Code (adapters/claude-code/agents/relai-*.md) niosa te same linie;
+// instalator Cursora kopiuje je do .cursor/agents/ ze zmienionym frontmatterem. Tresc dotyczaca
+// tylko Claude Code stoi w pliku agenta w sekcji ZNACZNIK_CLAUDE_CODE. Zgodnosc pilnuje
+// porownajAgenta() — krok 15 core/tools/validate-adapters.js.
 const ROLE = {
   coder: {
     etykieta: 'coder',
@@ -72,6 +79,13 @@ const ROLE = {
       'if the task cannot be done without touching another file, stop and report it instead of doing it.',
       'Keep code and identifiers in English. Never write a secret into a tracked file.',
       'Do not edit docs/STATE.md, docs/DZIENNIK.md or any file under docs/ — the orchestrator owns them.',
+      'Working rules:',
+      '- Read the files in scope before changing them; change the minimum that satisfies the task.',
+      '- Do not refactor, rename or "improve" code outside the task, even when it looks tempting.',
+      '- Run the verification the task names (test command, build, lint). If none is named, run the',
+      '  narrowest check that proves the change works and say which one.',
+      '- If the task is ambiguous, pick the reading a careful colleague would pick, state the assumption',
+      '  in the report, and continue — do not stop to ask.',
     ].concat(AUTONOMIA, [
       'Finish with a section "## Report" listing: the checklist, files changed, how you verified the change',
       '(exact commands and results), and anything you deliberately left out.',
@@ -86,6 +100,19 @@ const ROLE = {
       'Touch only test files and the files listed in the task. Never weaken an existing assertion',
       'to make a test pass — report the failure instead.',
       'Do not edit anything under docs/ — the orchestrator owns documentation.',
+      'Working rules:',
+      '- Run the test commands the task names: the orchestrator took them from `test-scope.js plan`.',
+      '  Do not replace them with the full suite. If the task names none, run only the test files you',
+      '  touched and say which command you used.',
+      '- After each run, when the project has docs/TESTY.md, record it with the sections and kind from',
+      '  the task: `node .claude/relai/tools/test-scope.js record --rodzaj <kind> --sekcje <A,B>',
+      '  --komenda "<command>" --kod <exit code>`. Record only a run that really happened.',
+      '- A test that fails because it describes behaviour the task deliberately changes is an outdated test:',
+      '  report its name, the old assumption and the new one; do not weaken, skip or delete it.',
+      '- Use the project\'s existing test runner and conventions; do not add a framework.',
+      '- Test behaviour, not implementation details: the assertion should fail if the feature breaks.',
+      '- A failing test that reveals a real defect is a valid result — say so plainly, do not paper over it.',
+      '- Keep each test independent of the others and of the order they run in.',
     ].concat(AUTONOMIA, [
       'Finish with a section "## Report": the checklist, tests added, command run, pass/fail counts, gaps left.',
     ]),
@@ -101,6 +128,11 @@ const ROLE = {
       'decides which ones to act on, and a finding left out cannot be weighed at all.',
       'Check explicitly: secrets in tracked files, behaviour changes outside the task scope,',
       'missing or weakened tests, and anything that contradicts docs/DECYZJE.md.',
+      'Working rules:',
+      '- Read the surrounding code, not just the diff; a change can be wrong only in context.',
+      '- Do not report style preferences unless they break a rule written in the project\'s documents.',
+      '- Verify claims from the coder\'s report (a test "passed" is a claim until you see the command).',
+      '- Shell commands are for read-only inspection only (git diff, git log, running the existing tests).',
       'Finish with a section "## Verdict": APPROVE, WARN or BLOCK, with one sentence of reason.',
     ],
   },
@@ -116,10 +148,18 @@ const FLAGI_ZAKAZANE = [
 ];
 
 // Claude Code w trybie zapisu: Bash wylacznie z tych wzorcow (odczyt gita i uruchomienie testow),
-// nigdy goly "Bash" — czlonek zalogi biegnie bez czlowieka, wiec nikt nie zatwierdzi polecenia.
+// nigdy goly "Bash" ani goly "npx" — czlonek zalogi biegnie bez czlowieka, wiec nikt nie zatwierdzi
+// polecenia. ZAMKNIETA LISTA (ryzyko 3 planu TESTY_I_SPOJNOSC): piec ostatnich wzorcow to komendy
+// zakresowe i samo narzedzie zakresu — decyzja Lukasza w kroku ⚑ E7 (2026-12-20); nowy prefiks to
+// decyzja czlowieka. sprawdzFlagi() odrzuca kazdy wzorzec Bash spoza listy.
+// To NIE jest piaskownica: czlonek moze edytowac pliki, a kazdy runner z listy (takze stary
+// npm test) uruchamia kod projektu. Lista chroni przed poleceniem przypadkowym, nie przed
+// agentem przejetym przez wstrzykniecie (przeglad bezpieczenstwa E7, MEDIUM, ryzyko ZT3).
 const BASH_ZAPISU = [
   'Bash(git status:*)', 'Bash(git diff:*)', 'Bash(git log:*)',
   'Bash(node --test:*)', 'Bash(npm test:*)', 'Bash(npm run test:*)', 'Bash(pytest:*)',
+  'Bash(node .claude/relai/tools/test-scope.js:*)',
+  'Bash(npx vitest:*)', 'Bash(npx jest:*)', 'Bash(npx playwright test:*)', 'Bash(go test:*)',
 ];
 
 // Wartosci, ktore trafiaja do wiersza polecen (na Windows przez cmd.exe): biala lista znakow.
@@ -381,6 +421,12 @@ function planReport(plan, zadania) {
 // Sklada wywolanie bez uruchamiania: testowalne i widoczne dla czlowieka przed startem.
 // Tryb zapisu jest JAWNY (write=true); brak flagi = tryb tylko-do-odczytu narzedzia.
 
+// Zmienne procesu czlonka zalogi w trybie zapisu (przeglad bezpieczenstwa E7, MEDIUM): npx bez TTY
+// przyjmuje --yes i pobiera brakujaca paczke z rejestru; npm_config_yes=false konczy taki przebieg
+// bledem "npx canceled due to missing packages" (zmierzone 2026-12-20). Runner zainstalowany
+// w projekcie dziala bez zmian. Wartosc wygrywa ze zmiennymi wolajacego (run scala ja na koncu).
+function envZapisu(write) { return write ? { npm_config_yes: 'false' } : {}; }
+
 function buildCommand(narzedzie, o) {
   const opcje = o || {};
   const write = Boolean(opcje.write);
@@ -393,7 +439,7 @@ function buildCommand(narzedzie, o) {
     if (opcje.model) args.push('--model', opcje.model);
     if (write) args.push('--permission-mode', 'acceptEdits', '--allowedTools', 'Read', 'Glob', 'Grep', 'Edit', 'Write', 'MultiEdit', 'NotebookEdit', ...BASH_ZAPISU);
     else args.push('--permission-mode', 'plan');
-    return { cmd: cli, args, stdin: opcje.prompt || '', cwd };
+    return { cmd: cli, args, stdin: opcje.prompt || '', cwd, env: envZapisu(write) };
   }
   if (narzedzie === 'codex') {
     const args = ['exec', '--skip-git-repo-check', '--color', 'never', '-C', cwd];
@@ -402,7 +448,7 @@ function buildCommand(narzedzie, o) {
     else args.push('-s', 'read-only', '--ephemeral');
     if (opcje.lastMessageFile) args.push('-o', opcje.lastMessageFile);
     args.push('-');
-    return { cmd: cli, args, stdin: opcje.prompt || '', cwd };
+    return { cmd: cli, args, stdin: opcje.prompt || '', cwd, env: envZapisu(write) };
   }
   if (narzedzie === 'cursor') {
     const args = ['-p', '--output-format', 'text', '--trust', '--workspace', cwd];
@@ -412,7 +458,7 @@ function buildCommand(narzedzie, o) {
     if (!write) args.push('--mode', 'ask');
     // Prompt idzie stdin-em, jak w pozostalych narzedziach (zmierzone 2026-09-06: agent -p
     // czyta stdin; ten sam prompt wieloliniowy jako argument bywa czytany fragmentami).
-    return { cmd: cli, args, stdin: opcje.prompt || '', cwd };
+    return { cmd: cli, args, stdin: opcje.prompt || '', cwd, env: envZapisu(write) };
   }
   throw new Error('nieznane narzedzie: ' + narzedzie);
 }
@@ -446,10 +492,43 @@ function zakazana(arg) {
 function sprawdzFlagi(komenda) {
   const zle = komenda.args.filter(zakazana);
   if (zle.length) throw new Error('zakazana flaga w komendzie: ' + zle.join(' '));
+  // Argument z nazwa narzedzia Bash (goly albo z wzorcem) tylko z zamknietej listy BASH_ZAPISU.
+  // Wielkosc liter i spacja na poczatku nie omijaja straznika (przeglad bezpieczenstwa E7, LOW).
+  const bash = komenda.args.filter((a) => /^\s*bash\b/i.test(String(a)) && !BASH_ZAPISU.includes(a));
+  if (bash.length) throw new Error('Bash spoza listy w komendzie: ' + bash.join(' '));
   return komenda;
 }
 
 // --- prompt roli -------------------------------------------------------------
+
+// Jedno zrodlo rol (TESTY_I_SPOJNOSC E7, S12): tresc pliku agenta po frontmatterze, bez linii
+// pustych i bez sekcji ZNACZNIK_CLAUDE_CODE, ma byc linia w linie preambula roli. Zwraca liste
+// bledow (pusta = zgodne); pierwsza rozbieznosc wystarczy, zeby wskazac plik. Komunikaty ASCII.
+const ZNACZNIK_CLAUDE_CODE = { otwarcie: '<!-- relai: claude-code only -->', zamkniecie: '<!-- /relai: claude-code only -->' };
+
+function porownajAgenta(rola, tresc, plik) {
+  const r = ROLE[rola];
+  if (!r) return [plik + ': nieznana rola ' + rola];
+  let tekst = String(tresc).replace(/\r\n/g, '\n').replace(/^---\n[\s\S]*?\n---\n/, '');
+  const { otwarcie, zamkniecie } = ZNACZNIK_CLAUDE_CODE;
+  for (;;) {
+    const a = tekst.indexOf(otwarcie);
+    const z = tekst.indexOf(zamkniecie);
+    if (a === -1 && z === -1) break;
+    if (a === -1 || z === -1 || z < a) return [plik + ': sekcja Claude Code bez pary znacznikow otwarcia i zamkniecia'];
+    tekst = tekst.slice(0, a) + tekst.slice(z + zamkniecie.length);
+  }
+  const linie = tekst.split('\n').map((l) => l.trimEnd()).filter((l) => l.trim() !== '');
+  const wzor = r.preambula.map((l) => l.trimEnd());
+  const n = Math.max(linie.length, wzor.length);
+  for (let i = 0; i < n; i++) {
+    if (linie[i] !== wzor[i]) {
+      return [plik + ': tekst roli ' + rola + ' rozjechany z ROLE.' + rola + '.preambula w core/process/crew.js od linii ' + (i + 1)
+        + ' roli (plik ' + linie.length + ' linii, zrodlo ' + wzor.length + ')'];
+    }
+  }
+  return [];
+}
 
 function composePrompt(rola, trescZadania, o) {
   const opcje = o || {};
@@ -557,7 +636,7 @@ function run(cwd, o) {
   const start = teraz();
   zapiszStatus(cwd, runId, { id: taskId, runtime: narzedzie, role: rola, model: opcje.model || '', write, status: 'running', startedAt: start, command: [komenda.cmd].concat(komenda.args) });
 
-  const w = exec(komenda.cmd, komenda.args, { cwd, stdin: komenda.stdin, timeoutS: opcje.timeoutS, env: opcje.env, bezZmiennych: zmienneInnychGospodarzy(narzedzie) });
+  const w = exec(komenda.cmd, komenda.args, { cwd, stdin: komenda.stdin, timeoutS: opcje.timeoutS, env: Object.assign({}, opcje.env, komenda.env), bezZmiennych: zmienneInnychGospodarzy(narzedzie) });
   const outPlik = path.join(katalog, taskId + '.out.txt');
   const errPlik = path.join(katalog, taskId + '.err.txt');
   fs.writeFileSync(outPlik, w.stdout, 'utf8');
@@ -590,7 +669,7 @@ function review(cwd, o) {
   const komenda = sprawdzFlagi(buildReviewCommand(narzedzie, { cwd, model: opcje.model, base: opcje.base, prompt, promptFile: promptPlik, env: opcje.env, cli: opcje.cli }));
   const start = teraz();
   zapiszStatus(cwd, runId, { id: taskId, runtime: narzedzie, role: 'reviewer', model: opcje.model || '', write: false, status: 'running', startedAt: start, command: [komenda.cmd].concat(komenda.args) });
-  const w = exec(komenda.cmd, komenda.args, { cwd, stdin: komenda.stdin, timeoutS: opcje.timeoutS, env: opcje.env, bezZmiennych: zmienneInnychGospodarzy(narzedzie) });
+  const w = exec(komenda.cmd, komenda.args, { cwd, stdin: komenda.stdin, timeoutS: opcje.timeoutS, env: Object.assign({}, opcje.env, komenda.env), bezZmiennych: zmienneInnychGospodarzy(narzedzie) });
   const outPlik = path.join(katalog, taskId + '.out.txt');
   fs.writeFileSync(outPlik, w.stdout, 'utf8');
   fs.writeFileSync(path.join(katalog, taskId + '.err.txt'), w.stderr + (w.error ? '\n[spawn] ' + w.error : ''), 'utf8');
@@ -755,7 +834,8 @@ module.exports = {
   NARZEDZIA, ROLE, FLAGI_ZAKAZANE, KATALOG_WORK,
   gospodarz, detect, detectReport, setupReport,
   planWaves, planReport,
-  buildCommand, buildReviewCommand, sprawdzFlagi, composePrompt,
+  buildCommand, buildReviewCommand, sprawdzFlagi, composePrompt, BASH_ZAPISU,
+  porownajAgenta, ZNACZNIK_CLAUDE_CODE,
   ocenMeldunek, kontynuacja, KONTYNUACJE_MAX, AUTONOMIA,
   run, review, status, statusReport, sciezkaCli, main,
   wykonaj, zmienneInnychGospodarzy,

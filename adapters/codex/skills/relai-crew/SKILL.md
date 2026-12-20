@@ -163,13 +163,22 @@ node .claude/relai/tools/crew.js prompt --role coder --task <plik-zadania.md> --
 ```
 
 Preambuły ról `coder` i `tester` niosą akapit dla agentów bez człowieka w pętli: lista zadań
-odhaczana w raporcie i zakaz kończenia tury zapowiedzią następnego kroku. Recenzent go nie ma —
+odhaczana w raporcie, zakaz kończenia tury zapowiedzią następnego kroku i rozróżnienie przeszkody
+od blokady — zwykłą przeszkodę (błąd komendy, pusty wynik, zajęty plik) członek przepracowuje,
+celową blokadę (plik oznaczony jako nietykalny, odmowa uprawnień, bramka procesu) zgłasza i nie
+obchodzi. Recenzent go nie ma —
 dostawca zaleca ten akapit wyłącznie agentom biegnącym bez nadzoru ([Anthropic, „Prompting Claude
 Opus 5.5", sekcja „Unattended agentic runs"](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-5), odczyt 2026-09-24).
 
-**Kiedy delegować, a kiedy nie.** Opus 5 i 5.5 delegują do subagentów chętniej niż poprzednie
-modele, a delegacja małej pracy mnoży koszt i czas ([Anthropic, „Prompting Claude Opus 5",
-sekcja „Controlling subagent spawning"](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5),
+**Zadanie dla testera niesie zakres.** Zanim oddasz zadanie roli `tester` w projekcie z mapą
+`docs/TESTY.md`, uruchamiasz `node .claude/relai/tools/test-scope.js plan` i wpisujesz do treści
+zadania komendy z wyniku razem z ich rodzajem i sekcjami — tester uruchamia te komendy, a nie pełny
+zestaw, i po każdym przebiegu woła `test-scope.js record`. Bez mapy zadanie nazywa pliki testów,
+które tester ma uruchomić.
+
+**Kiedy delegować, a kiedy nie.** Delegacja małej pracy mnoży koszt i czas, a orkiestrator bywa
+skłonny delegować więcej, niż trzeba — dlatego o delegacji rozstrzyga kształt zadania, nie model,
+który prowadzi sesję ([Anthropic, sekcja „Controlling subagent spawning"](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5),
 odczyt 2026-09-24). Zadanie oddajesz członkowi załogi, gdy ma **własne pliki, kryterium
 sprawdzalne komendą i jest na tyle duże, że nie skończysz go w kilku wywołaniach narzędzi** —
 najlepiej w fali z innymi zadaniami bez wspólnych plików. **Nie delegujesz:** zmiany w jednym

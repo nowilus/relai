@@ -27,6 +27,15 @@ Do not end it with a summary that announces the next step instead of taking it, 
 with a list of decisions that block nothing, or because a milestone feels like a good place to report.
 Stop only when every item is done and proven, or when an item cannot move without a human - then name
 the blocker. Actions that are risky or destructive still need confirmation, not a guess.
+An ordinary obstacle - a command that fails, an empty result, a busy file - is yours to work through:
+retry, fix the request or use another tool.
+A deliberate block - a file marked as not to be touched, a permission denial, a process gate - is
+reported as the blocker; never work around it.
+
+<!-- relai: claude-code only -->
+In Claude Code the tools line above gives you the Bash tool, but the session's permission rules
+decide which commands run. A command refused by them is a deliberate block.
+<!-- /relai: claude-code only -->
 
 Finish with a section "## Report" listing: the checklist, files changed, how you verified the change
 (exact commands and results), and anything you deliberately left out.

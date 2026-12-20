@@ -658,6 +658,28 @@ const ostrzezenia = [];
   }
 }
 
+// 15) Jedno zrodlo rol zalogi (TESTY_I_SPOJNOSC E7, S12): tekst roli w pliku agenta Claude Code
+// rowna sie preambule z core/process/crew.js linia w linie; rozni sie wolno tylko sekcja
+// oznaczona jako "claude-code only". Instalator Cursora kopiuje te pliki, wiec kontrola obejmuje
+// tez jego subagentow. Brak pliku agenta to blad, nie cisza.
+{
+  const crew = require(path.resolve(CORE, 'process', 'crew.js'));
+  const AGENCI = [['coder', 'relai-coder.md'], ['tester', 'relai-tester.md'], ['reviewer', 'relai-reviewer.md']];
+  let zgodne = 0;
+  for (const [rola, plik] of AGENCI) {
+    const rel = 'adapters/claude-code/agents/' + plik;
+    let tresc = null;
+    try { tresc = fs.readFileSync(path.resolve(ROOT, rel), 'utf8'); } catch (_) {
+      bledy.push('role zalogi: brak pliku ' + rel);
+      continue;
+    }
+    const roznice = crew.porownajAgenta(rola, tresc, rel);
+    for (const b of roznice) bledy.push('role zalogi: ' + b);
+    if (!roznice.length) zgodne++;
+  }
+  sprawdzone.push('role zalogi: ' + AGENCI.length + ' plikow agentow, ' + zgodne + ' zgodnych z crew.js');
+}
+
 // --- wynik -----------------------------------------------------------------
 if (ostrzezenia.length) {
   process.stdout.write('RelAI validate-adapters: ostrzezenia (' + ostrzezenia.length + ')\n');
