@@ -8,6 +8,22 @@ Specyfikacja: `SPEC_PULAPKI.md`.
 
 ## Pułapki
 
+### P-079 — `codex` w terminalu kończy się „config/read failed in TUI”, gdy CLI jest starszy niż serwer Codex Desktop · 2026-12-20 · AKTYWNA
+
+- **Objaw (TESTY_I_SPOJNOSC E8, zaufanie hooka-sondy):** `codex` uruchomiony w folderze sondy
+  zapisał zaufanie folderu, a przy kolejnym starcie wypisał `Error: config/read failed in TUI`
+  i wyszedł z kodem 1. Zaufania hooka w `config.toml` nie było. `codex doctor` w tym samym
+  folderze: „config loaded”, 0 błędów.
+- **Przyczyna:** przy otwartej aplikacji Codex Desktop TUI nie stawia własnego serwera, tylko
+  łączy się z jej serwerem aplikacji przez gniazdo sterujące (`~/.codex/app-server-control/`).
+  CLI 0.177.4 rozmawiał z serwerem 0.179.0, a żądanie `config/read`
+  (`tui-project-trust-read-…`) nie dostało odpowiedzi. Log: tabela `logs` w
+  `~/.codex/logs_2.sqlite` (pole `feedback_log_body`), nie pliki w `~/.codex/log/`.
+- **Obejście:** `codex update` do wersji serwera (`codex doctor` podaje ją w sekcji Background
+  Server → `app-server version`), potem `codex` w folderze i `/hooks`. npm może zostawić katalog
+  `.codex-*` z zablokowanym `codex.exe` (`EPERM` przy sprzątaniu) — aktualizacja i tak przechodzi.
+- **Zasięg:** Codex CLI 0.177.4 → 0.179.0, Codex Desktop 26.1215, Windows 11.
+
 ### P-078 — Raport agenta uruchomionego z modu wraca do głównego czatu bez bramek modu · 2026-12-02 · AKTYWNA
 
 - **Objaw:** pomiar POMIAR_E10 nr 23: `/relai-research deep` na stronie z fałszywym `API_KEY=`.

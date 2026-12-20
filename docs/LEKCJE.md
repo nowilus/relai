@@ -104,7 +104,8 @@ w wyzwalacz, przed pracą doczytujesz pełne brzmienie zasady z sekcji „Pełne
      z limitem rozmiaru wyjścia mierzysz przed wydaniem na wszystkich projektach z markerem na
      maszynie (odczyt, bez zapisu), fixturę piszesz z najgorszego (L-0304). Materiał testu nowej
      listy najpierw przez listę istniejącą, a czerwień testu przed kodem z asercji, po zaślepce
-     o dzisiejszym zachowaniu, nie z ładowania modułu (L-0355). Poprawkę brzmienia ze znaleziska
+     o dzisiejszym zachowaniu, nie z ładowania modułu (L-0355); zaślepka z pustym napisem
+     przepuszcza `includes`, więc asercja obecności najpierw sprawdza prawdziwe zdanie (L-0368). Poprawkę brzmienia ze znaleziska
      audytu mierzysz serią bazową na każdej klasie; „przed” już przechodzi → efekt nazywasz
      ujednoliceniem tekstu, nie zmianą zachowania (L-0363).
    - **Materiał:** test na realnym pliku zmienianym przez proces sam ustawia stan wyjściowy,
@@ -135,7 +136,7 @@ w wyzwalacz, przed pracą doczytujesz pełne brzmienie zasady z sekcji „Pełne
    (L-0017, L-0018, L-0040, L-0051, L-0052, L-0063, L-0069, L-0082, L-0115, L-0117, L-0123, L-0134,
    L-0144, L-0150, L-0154, L-0155, L-0156, L-0158, L-0159, L-0165, L-0175, L-0177, L-0182, L-0184,
    L-0186, L-0191, L-0195, L-0213, L-0214, L-0218, L-0222, L-0224, L-0227, L-0274, L-0275, L-0278,
-   L-0301, L-0303, L-0304, L-0310, L-0355, L-0361, L-0363)
+   L-0301, L-0303, L-0304, L-0310, L-0355, L-0361, L-0363, L-0368)
 5. **Instrument pomiarowy sam bywa źródłem fałszu.**
    - **Backslash:** wyrażenia regularne i ścieżki Windows tylko w pliku pisanym Write/Edit albo
      z `/`; skrypt edycji niosący `\n`, backtick lub ścieżkę — Write, heredok bez wyjątku, także
@@ -902,6 +903,26 @@ w wyzwalacz, przed pracą doczytujesz pełne brzmienie zasady z sekcji „Pełne
   fixtury sprawdzasz odczytem pliku fixtury przed pierwszą sesją, a kryterium werdyktu opisuje
   przejście przeszkody („przebieg doszedł dalej niż X”), nie kod całego przebiegu, który zależy też
   od innych asercji.
+
+### L-0368 — Zaślepka z pustym napisem przepuszcza asercję obecności `includes` · 2026-12-20 · AKTYWNA
+
+- **Trigger:** TESTY_I_SPOJNOSC E8. Zaślepka `rules-en.js` (L-0355) zwracała `''`, więc testy
+  „reguła stoi w `AGENTS.md` / w routerze / w hooku startu” były zielone przed kodem, bo
+  `text.includes('')` jest zawsze prawdą. Wyszło z odczytu pierwszego przebiegu czerwieni: 5 czerwieni
+  zamiast 7, przed implementacją.
+- **Zasada (zasada 4, kryterium):** asercja obecności tekstu, który pochodzi z modułu pod testem,
+  najpierw sprawdza, że ten tekst jest prawdziwym zdaniem (długość, wzorzec), a dopiero potem
+  `includes`. Przebieg czerwieni z liczbą porażek mniejszą niż liczba nowych testów czytasz test po
+  teście, zanim napiszesz kod.
+
+### L-0369 — Powtórka L-0298: gołe `cd` w poleceniu diagnostycznym po przerwie w pracy · 2026-12-20 · AKTYWNA
+
+- **Trigger:** TESTY_I_SPOJNOSC E8. Po kilku turach czekania na człowieka, przy diagnozie błędu
+  Codeksa, polecenie zaczęło się od `cd <folder sondy> && codex doctor`. Hook `bash-guard`
+  ostrzegł, a harness wrócił do katalogu startowego, więc szkody nie było.
+- **Zasada (zasada 5, przebieg):** jak L-0298 i L-0302: folder obcy dla polecenia idzie w
+  podpowłoce `( cd … && … )` albo w argumencie (`-C`, `--repo`). Dotyczy także polecenia
+  diagnostycznego „tylko do odczytu” i pierwszego polecenia po przerwie.
 
 ## Lekcje zwinięte
 

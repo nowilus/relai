@@ -23,10 +23,11 @@ i `relai-mods` stoją na wersjach z 3.9.0. Paczkę BenAI `token-saving-mods` odi
 Tryb „RelAI tylko w projektach” jest dostępny (`relai-scope.js apply`), ale nie jest włączony.
 Plan POPRAWKI_MODOW zamknięty 2026-12-03 (6 etapów w dwa dni, Opus 5.5; Aneksy A–D, E6 z Aneksu D
 przed publikacją; jedno wydanie 3.10.0 z sześcioma modami). Aktywny plan: TESTY_I_SPOJNOSC
-(zaakceptowany 2026-12-18, zastąpił ZAKRES_TESTOW przed jego startem; E1–E7 zrealizowane, od E4
+(zaakceptowany 2026-12-18, zastąpił ZAKRES_TESTOW przed jego startem; E1–E8 zrealizowane, od E4
 reguła zakresu testów działa w Claude Code, od E5 hook ostrzega przed pełnym zestawem bez decyzji
 zakresu, od E6 prompty etapów niosą reguły testów i bramkę modelu po klasie, od E7 załoga ma jedno
-źródło ról i testera z zakresem; E8 — Codex — gotowy do startu); LEKKA_INSTALACJA zaakceptowany
+źródło ról i testera z zakresem, od E8 Codex ma regułę zakresu i pierwszeństwa w warstwie stałej
+i hook ostrzegający; E9 — migracja i wydanie 3.11.0 — gotowy do startu); LEKKA_INSTALACJA zaakceptowany
 i czeka za nim.
 Każdy push do `main` uruchamia testy rdzenia i adapterów (`testy.yml`).
 PANEL_CODEX (Codex) wstrzymany 2026-10-27 decyzją Łukasza. Opinii spoza projektu nadal nie ma.
@@ -164,8 +165,14 @@ PANEL_CODEX (Codex) wstrzymany 2026-10-27 decyzją Łukasza. Opinii spoza projek
 
 - **Aktywny plan: [TESTY_I_SPOJNOSC](plany/TESTY_I_SPOJNOSC/STATUS.md)** — ZAAKCEPTOWANY
   2026-12-18, 12 etapów, Opus 5.5; **E1 i E2 zrealizowane 2026-12-18, E3–E6 2026-12-19, E7
-  2026-12-20, E8 gotowy do startu** (Codex: próba hooka w żywym Codeksie jako bramka manualna,
-  zakres i pierwszeństwo w `adapters/codex/AGENTS.md`). E7: jedno źródło ról w `crew.js` z krokiem
+  i E8 2026-12-20, E9 gotowy do startu** (migracja `/relai-update`, pytanie o mapę, dokumenty,
+  pilot w ExpensesManager jako bramka manualna, wydanie 3.11.0). E8: reguła zakresu testów
+  i pierwszeństwo RelAI po angielsku z jednego źródła `core/process/rules-en.js` w trzech miejscach
+  Codeksa (hook `SessionStart`, router z `install.js`, `adapters/codex/AGENTS.md` — tego ostatniego
+  dotąd nie czytał żaden kod); próba na Codeksie 0.179.0: `additionalContext` z `PreToolUse` dociera
+  do modelu jako wiadomość `developer`, więc powstał hook `test-guard` Codeksa (grupa 1 `PreToolUse`);
+  `test-scope.js plan` w sandboxie daje kod 4 ([PROBA_E8](plany/TESTY_I_SPOJNOSC/PROBA_E8.md)).
+  E7: jedno źródło ról w `crew.js` z krokiem
   15 walidatora, AUTONOMIA z przeszkodą i blokadą, TESTER z zakresem i `record`, allowlista z kroku ⚑
   i `npm_config_yes=false` po przeglądzie bezpieczeństwa (0 CRITICAL/HIGH); pomiar 11 sesji Sonnet
   5.5 — 3/3 w `zaloga-nie-ruszaj`, `zaloga-blad`, `ts12`, seria bazowa już `ok` (ujednolicenie),
@@ -306,8 +313,9 @@ i `openai`, walidator, narzędzia wydań (`core/tools/release-*.js`, `release-ma
 panelu `core/panel/*.mjs`. **Adapter Claude Code**: dwa skille z plikami doczytywanymi,
 `trivy-scan` i kopia `security-audit` Cloudflare, 16 komend, 4 agenci, 15 hooków, lista modeli
 z 2026-11-10. **Adapter Cursor**: trzy reguły `.mdc`, dwa hooki, instalator, cztery skille.
-**Adapter Codex**: manifest, 16 skilli komend i 4 dołączone, router `AGENTS.md`, cztery hooki
-(z `lockfile-scan`); pakiet panelu `adapters/codex/panel/` w budowie wstrzymanej (PANEL_CODEX E1, od 2026-10-27).
+**Adapter Codex**: manifest, 16 skilli komend i 4 dołączone, router `AGENTS.md` (od E8 z regułą
+zakresu testów i pierwszeństwem RelAI z `core/process/rules-en.js`), pięć hooków (z `lockfile-scan`
+i od E8 `test-guard` — ostrzeżenie przed pełnym zestawem bez decyzji zakresu, niewydane); pakiet panelu `adapters/codex/panel/` w budowie wstrzymanej (PANEL_CODEX E1, od 2026-10-27).
 
 ### Pluginy panelu (Claude Code Mods, „early access”, zmierzone na 2.1.295)
 

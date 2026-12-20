@@ -128,28 +128,28 @@ dziennika **z nazwy**, a jego nazwę zaczynasz od slugu projektu (`relai-e8-…`
 Każdy punkt Weryfikacji, który przeszedł, odhaczasz w `PROMPT_ETAP_8.md` (`- [ ]` → `- [x]`)
 zaraz po jego sprawdzeniu, nie na końcu etapu; punkt, który nie przeszedł, zostaje pusty.
 
-- [ ] Krok ⚑ rozstrzygnięty i wpisany do `STATUS.md` przed pierwszą zmianą pliku.
-- [ ] Testy z punktu 4 zakresu napisane przed zmianą i czerwone z asercji (AssertionError, nie błąd
+- [x] Krok ⚑ rozstrzygnięty i wpisany do `STATUS.md` przed pierwszą zmianą pliku.
+- [x] Testy z punktu 4 zakresu napisane przed zmianą i czerwone z asercji (AssertionError, nie błąd
       ładowania), potem zielone; stare testy adaptera bez zmiany treści albo każda zmiana nazwana.
-- [ ] `AGENTS.md` wygenerowany przez `install.js` na kopii projektu w `%TEMP%` (`relai-e8-…`)
+- [x] `AGENTS.md` wygenerowany przez `install.js` na kopii projektu w `%TEMP%` (`relai-e8-…`)
       zawiera zdanie zakresu i regułę pierwszeństwa (kontrola pozytywna na wyniku instalatora, nie
       na pliku źródłowym).
-- [ ] Próba na żywym Codeksie wykonana i zapisana w `PROBA_E8.md`: wersja Codeksa (FAKT), werdykt
+- [x] Próba na żywym Codeksie wykonana i zapisana w `PROBA_E8.md`: wersja Codeksa (FAKT), werdykt
       „dociera / nie dociera” z dowodem z transkryptu, kod `test-scope.js plan` w sandboxie.
-- [ ] Wynik próby zrealizowany: hook z testami obu gałęzi **albo** różnica w `adapters/codex/README.md`
+- [x] Wynik próby zrealizowany: hook z testami obu gałęzi **albo** różnica w `adapters/codex/README.md`
       i zaktualizowany wiersz P2 w tabeli ryzyk.
-- [ ] Testy: jednostkowe sekcji „Adapter Codex” i zależnej „Spójność adapterów” z `test-scope.js plan`
+- [x] Testy: jednostkowe sekcji „Adapter Codex” i zależnej „Spójność adapterów” z `test-scope.js plan`
       (zdanie „Zakres testów: …” przed pierwszą komendą, ocena wpływu zgodnie z werdyktem
       `Delegacja:`, każdy przebieg z `record` — tylko komenda sekcji, kod z `$?`).
-- [ ] `node core/tools/validate-adapters.js` → 0; `node adapters/codex/generate-skills.js --verify`
+- [x] `node core/tools/validate-adapters.js` → 0; `node adapters/codex/generate-skills.js --verify`
       → spójne; `test-scope.js check` → 0.
-- [ ] Wpis w `docs/DZIENNIK.md` dopisany na końcu sekcji „Wpisy”, z autorem w nagłówku;
+- [x] Wpis w `docs/DZIENNIK.md` dopisany na końcu sekcji „Wpisy”, z autorem w nagłówku;
       `docs/STATE.md` nadpisany.
-- [ ] Pełny zestaw jednostkowy raz, przed commitem: `test-scope.js plan --zamkniecie`, komendy
+- [x] Pełny zestaw jednostkowy raz, przed commitem: `test-scope.js plan --zamkniecie`, komendy
       z wyniku z `record`; zielone wszystko poza dwiema sekcjami zastanymi TS13, a ich listy nazw
       porażek bez nowych pozycji wobec E7 (security-audit 7 nazw / 14 porażek, Film 4) — „przed”
       tą samą komendą na worktree HEAD w tym samym przebiegu.
-- [ ] Katalog roboczy `.claude/relai/work/TESTY_I_SPOJNOSC/E8/` przejrzany raportem
+- [x] Katalog roboczy `.claude/relai/work/TESTY_I_SPOJNOSC/E8/` przejrzany raportem
       (`node .claude/relai/tools/clean-work.js raport`) i skasowany po „tak"; liczby przed i po
       w sekcji „Zweryfikowane" wpisu. Artefakty poza tym katalogiem (kopie projektu w `%TEMP%`,
       sesje Codeksa, worktree `relai-e8-…`) wypisane z nazwy razem z tym, co się z nimi stało.

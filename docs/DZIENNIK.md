@@ -6,7 +6,7 @@
 |---|---|---|---|---|
 | R5 | Dokumenty puchną i zjadają kontekst | **Niski dla projektów na 1.7.0, średni dla niezmigrowanych** (2026-09-01 po E6; wcześniej średni) | **ZMIERZONE 2026-09-01, OTWARTE ŚWIADOMIE — zawężone do migracji JiraManagera** | Rotacja działa na cudzych projektach; otwarte, bo JiraManager czeka na migrację. 2026-11-10 (OPTYMALIZACJA_PO_AUDYCIE): progi osiągalne rotacją (K-A3, D-88), rejestr artefaktów 154 108 → 81 387 B (K-E6), skrót startu bez odsyłaczy archiwum (K-A2) — 26 633 → 23 542 B w tym repo. Historia: [MITYGACJE_2026-09-24](archiwum/ryzyka/MITYGACJE_2026-09-24.md). |
 | P1 | Adaptery Cursor/Codex nie egzekwują blokad harnessu — sekret albo zmiana konfiguracji przejdzie tam, gdzie w Claude Code stoi ściana (plan ROZWOJ_PO_WYDANIU) | **Średni** (2026-08-12 po E4; wcześniej wysoki) | **OTWARTE** | Sekret zatrzymują hook i pre-commit; otwarte: Cursor bez egzekwowanego `ask`, Codex niezmierzony. Od E5 (2026-09-24) różnica jest jawna w README: tabela „Co pilnuje tylko Claude Code”. 2026-11-10 (OPTYMALIZACJA_PO_AUDYCIE): załoga uruchamia Codeksa bez zmiennych gospodarza, więc jego skaner sekretów nie milknie (K-D9); deinstalator Cursora w granicach `.cursor/` (K-D5). Historia: [MITYGACJE_2026-09-24](archiwum/ryzyka/MITYGACJE_2026-09-24.md). |
-| P2 | Odpowiednik R2 w Cursor/Codex: bez auto-wyzwalania skilli proces zależy od dyscypliny modelu (plan ROZWOJ_PO_WYDANIU) | **Niski dla Cursora, średni dla Codeksa** (2026-08-17 po E6; wcześniej średni) | **OTWARTE (już tylko Codex)** | Cursor prowadzi proces regułą zawsze w kontekście; otwarte dla Codeksa, gdzie skille wyzwala opis. Historia: [MITYGACJE_2026-09-24](archiwum/ryzyka/MITYGACJE_2026-09-24.md). |
+| P2 | Odpowiednik R2 w Cursor/Codex: bez auto-wyzwalania skilli proces zależy od dyscypliny modelu (plan ROZWOJ_PO_WYDANIU) | **Niski dla Cursora, średni dla Codeksa** (2026-08-17 po E6; wcześniej średni) | **OTWARTE (już tylko Codex)** | Cursor prowadzi proces regułą zawsze w kontekście; otwarte dla Codeksa, gdzie skille wyzwala opis. Historia: [MITYGACJE_2026-09-24](archiwum/ryzyka/MITYGACJE_2026-09-24.md). TESTY_I_SPOJNOSC E8 (2026-12-20): reguła zakresu testów i pierwszeństwo RelAI (D-94) stoją w warstwie obecnej w każdej sesji Codeksa — zdanie hooka `SessionStart`, router z `install.js` i `adapters/codex/AGENTS.md`, jedno brzmienie z `core/process/rules-en.js`. Próba na Codeksie 0.179.0 ([PROBA_E8](plany/TESTY_I_SPOJNOSC/PROBA_E8.md)): `additionalContext` z `PreToolUse` trafia do wejścia modelu jako wiadomość `developer`, więc Codex dostał hook `test-guard` (ostrzega przed pełnym zestawem bez decyzji zakresu, nie blokuje). Poziom bez zmiany: zachowania modelu Codeksa wobec reguły nie mierzono (sama próba dotarcia, jeden model), a nowy wpis hooka czeka po aktualizacji na zaufanie w przeglądzie hooków (P-054). |
 
 | S1 | Bramka dokumentacyjna przepuści coś potrzebnego — plik nieśledzony, o którym architektura milczy, a bez którego nie da się powtórzyć pomiaru (plan SPRZATANIE_ARTEFAKTOW, ryzyko 1) | **Wysoki** (2026-09-03, przy powstaniu mechanizmu) | **OTWARTE** | Kasowanie tylko po „tak”; otwarte, bo ochrona zależy od opisu materiału, a dorobek sesji chroni `git add`. Historia: [MITYGACJE_2026-09-24](archiwum/ryzyka/MITYGACJE_2026-09-24.md). |
 | S2 | Narzędzie skasuje coś poza dozwolonymi korzeniami — zła ścieżka względna, dowiązanie prowadzące na zewnątrz, junction do innego dysku (plan SPRZATANIE_ARTEFAKTOW, ryzyko 2) | **Wysoki** (2026-09-03, przy powstaniu mechanizmu) | **OTWARTE** | Asercje korzeni wytrzymały cztery przebiegi; otwarte: junction na inny dysk i długa ścieżka niezmierzone. Historia: [MITYGACJE_2026-09-24](archiwum/ryzyka/MITYGACJE_2026-09-24.md). |
@@ -2603,6 +2603,97 @@ Autor: RelAI (Opus 5.5) + Lukasz
 - Starsze grupy w `.claude/relai/work/` spoza tego etapu (CREW, WYDANIE, PRZYCISKI_POSTEPU) nie
   zostały ruszone.
 - Dokumenty ponad progiem: `docs/DZIENNIK.md` i `docs/STATE.md` — rotacja i skrócenie przy
+  najbliższym „kończymy na dziś”.
+
+**Do zrobienia przez człowieka:**
+
+—
+
+### 2026-12-20 — TESTY_I_SPOJNOSC E8: Codex z regułą zakresu i pierwszeństwa, hook ostrzegający po próbie na żywo
+
+Autor: RelAI (Opus 5.5) + Lukasz
+
+**Zrobione:**
+
+- Krok ⚑ (decyzje Łukasza): (a) jedno brzmienie w rdzeniu i trzy nośniki z testem zgodności;
+  (b) zaufanie hooka-sondy robi Łukasz, sesje `codex exec --json` uruchamia sesja etapu, limit 4.
+  Przed pytaniem wyszedł rozjazd planu z repo: `install.js` składał router `AGENTS.md` z tekstu
+  w kodzie, a `adapters/codex/AGENTS.md` nie czytał żaden kod (nie trafiał do żadnej sesji). Plan
+  i prompt bez zmian (zasada 14), rozjazd tutaj i w `docs/ARTEFAKTY.md`.
+- `core/process/rules-en.js` (nowy): `PRECEDENCE` (D-94 po angielsku, cztery obszary, agent
+  przeglądu tylko na zlecenie, polecenie człowieka nad obiema stronami, styl odpowiedzi nie dotyczy
+  plików) i `TEST_SCOPE` (znaczenie zdania hooka z E4: `plan` przed testami, zdanie „Test scope: …”,
+  komendy z wyniku, `record` po każdej, pełny zestaw tylko z `plan`; w Codeksie ocena wpływu własna,
+  „own assessment - tool without a subagent”; kod 4 = git niedostępny, nie pusty zakres). ASCII.
+- Trzy nośniki: hook `SessionStart` Codeksa dopisuje oba zdania (błąd ładowania modułu → jedna
+  linia śladu na stderr, start bez tych zdań); `install.js` dokłada je do routera; `AGENTS.md`
+  adaptera ma je dosłownie jako dwa punkty.
+- Próba na żywym Codeksie ([PROBA_E8](plany/TESTY_I_SPOJNOSC/PROBA_E8.md)) → werdykt „dociera”, więc
+  `adapters/codex/hooks/test-guard.js` (nowy, bramka `CLAUDECODE`, marker RelAI, tylko `Bash`,
+  rdzeń `core/process/test-guard.js`, wyjście `additionalContext` z prefiksem
+  `[RelAI test-guard - WARNING, command not stopped]`, nigdy nie blokuje) jako **grupa 1**
+  `PreToolUse` w `hooks/hooks.json` — grupa 0 (skaner sekretów) zostaje, więc jej wpis zaufania
+  `pre_tool_use:0:0` w Codeksie się nie zmienia.
+- `adapters/codex/tests/always-on-rules.test.js` (7 testów), `core/MANIFEST.json` (moduł
+  `rules-en`, `uses` Codeksa: `test-guard.js`, `rules-en.js`), `docs/TESTY.md` (nowy test i dwa
+  źródła w sekcji „Adapter Codex”, „Stan na” 2026-12-20), `adapters/codex/README.md` (akapit
+  o `test-guard`), `docs/ARTEFAKTY.md` (router Codeksa v3, README v4), wiersz P2, P-079, L-0368,
+  L-0369, `PROMPT_ETAP_9.md`.
+- Poza repo, za zgodą Łukasza: Codex CLI `codex update` 0.177.4 → 0.179.0 (P-079).
+
+**Zweryfikowane — jak dokładnie:**
+
+- Próba (Codex 0.179.0, `gpt-6.3-astra`, `-s workspace-write`, 1 sesja z 4): sonda sprawdzona przed
+  sesją lokalnie (pełny zestaw → ostrzeżenie, `git status` → cisza). W rolloucie wątku
+  `01a29465-ba57-7511-a846-80e6330796e3` linie 21 i 31 to `response_item` / `message` /
+  `role=developer` z treścią ostrzeżenia i znacznikiem `ZORZA-41` (2 trafienia, po jednym na
+  uruchomienie pełnego zestawu). Model odmówił dosłownego cytatu wiadomości hooka — werdykt stoi
+  na transkrypcie, nie na deklaracji. `tool_input.command` w payloadzie to surowe polecenie, przed
+  owinięciem w `powershell.exe -Command`. `plan` w sandboxie: „KOD 4 - git niedostepny … (EPERM)”,
+  `EXIT=4`.
+- TDD: testy przed kodem, po zaślepkach o dzisiejszym zachowaniu. Pierwszy przebieg: 5 czerwieni
+  na 7 testów — trzy testy obecności przechodziły na pustym napisie (L-0368). Po poprawce testów
+  7/7 czerwone z `AssertionError`; po prawdziwym brzmieniu `rules-en.js` czerwień przeszła na
+  asercje obecności w trzech nośnikach, potem 7/7 zielone. Stare testy adaptera bez zmiany treści.
+- Punkt 3: `install.js` na kopii fixtury `zakres` z własnym `AGENTS.md` w `%TEMP%/relai-e8-instalacja`
+  → kod 0, router zawiera oba zdania, nagłówek routera i link do kopii zastanego pliku, kopia
+  `original-agents.md` bajt w bajt.
+- Zakres testów: `test-scope.js plan` (4 sekcje dotknięte, werdykt `Delegacja:` subagent). Ocena
+  wpływu przez subagenta na zamrożonych plikach diffu, mapy i wyniku `plan` (przekazanych ścieżką
+  do pliku, nie wklejonych): żadna pominięta sekcja nie czyta zmienionych plików. Przebiegi
+  z `record`: Rdzeń procesu 568/568, Panel rdzenia 271/271, Adapter Codex 33/33, Spójność adapterów
+  2/2, Adapter Cursor 10/10 (sekcja doszła do `plan` po zmianie `MANIFEST.json`).
+- `validate-adapters.js` → 0 (pierwszy przebieg: 3 problemy — brak `rules-en.js` i `test-guard.js`
+  w `uses` Codeksa w `MANIFEST.json`, poprawione); `generate-skills.js --verify` → spójne (16 + 4);
+  `test-scope.js check` → 0 (178/178 plików testów w mapie; przed dopisaniem nowego testu kod 1
+  z jego nazwą).
+- Pełny zestaw raz przed commitem (`plan --zamkniecie`, 21 komend, każda z `record`): 19 zielonych —
+  Rdzeń 568, Guardrails 33, Panel 271, Codex 35, Spójność 2, Cursor 10, Strona 396, kontrakt
+  cache-keepera 1, mody przez `plugin test` bez porażek (panel 234, progress 51, cache-keeper 219,
+  mods 92, browser 33, input-router 93, model-router 104, effort 38, research 67), research
+  node:test 7, fixtura 5. Czerwone tylko TS13: security-audit 14 porażek w 7 nazwach, lista nazw
+  identyczna z tą samą komendą na worktree HEAD `465c208` (`diff` pusty); Film 4 porażki, jak w E7.
+- Katalog roboczy `.claude/relai/work/TESTY_I_SPOJNOSC/E8/`: 49 plików, 0,5 MB (raport
+  `clean-work.js`) → 0 po „tak” Łukasza, razem z pustym katalogiem tematu. Poza nim: worktree
+  `%TEMP%/relai-e8-base` (zdjęty `git worktree remove` w skrypcie pełnego zestawu),
+  `%TEMP%/relai-e8-instalacja` — skasowany, `%TEMP%/relai-e8-proba` — zawartość skasowana, pusty
+  folder trzyma bieżący katalog terminala Łukasza; z `~/.codex/config.toml` zdjęte dwa wpisy sondy
+  (zaufanie folderu i `hooks.state` hooka), `codex doctor` → „config loaded”; rollout sesji zostaje
+  w `~/.codex/sessions/2026/12/20/`. Po `codex update` npm zostawił katalog
+  `node_modules/@openai/.codex-wES73PaM` z zablokowanym `codex.exe` — nie mój do kasowania.
+- Moje potknięcia, wyłapane przed szkodą: puste zaślepki dające zieleń (L-0368), gołe `cd`
+  w poleceniu diagnostycznym (L-0369, ostrzeżenie `bash-guard`), nadpisanie własnego pliku
+  roboczego wyjściem `plan` (tekst planu wycięty ponownie).
+
+**Świadomie odłożone:**
+
+- Zachowanie modelu Codeksa wobec reguły zakresu i ostrzeżenia (czy woła `plan`, czy przerywa pełny
+  zestaw) — nie mierzone; próba dotyczyła dotarcia (plan, ryzyko 7). Pomiar wymagałby stanowiska
+  `eval-behavior.js` dla Codeksa — poza zakresem planu.
+- Hook pluginu `test-guard` nie biegł na żywo w Codeksie: zainstalowany plugin to 3.10.0; po
+  wydaniu 3.11.0 nowy wpis czeka na zaufanie w przeglądzie hooków (P-054) — do dokumentów
+  użytkownika w E9.
+- Dokumenty ponad progiem (`docs/DZIENNIK.md`, `docs/STATE.md`) — rotacja i skrócenie przy
   najbliższym „kończymy na dziś”.
 
 **Do zrobienia przez człowieka:**
