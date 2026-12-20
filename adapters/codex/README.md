@@ -44,6 +44,17 @@ Zmierzone 2026-10-24 na Codeksie 0.155.1: zdarzenie przychodzi po `Bash` i po `a
 edycji pliku blokady przez `apply_patch` hook jeszcze nie rozpoznaje — tę drogę pokrywają
 `/relai-security` i rytuały. Codex uruchamia hook dopiero po jego zaufaniu w przeglądzie hooków.
 
+Druga grupa `PreToolUse` (po `Bash`) uruchamia hook `test-guard` (`adapters/codex/hooks/test-guard.js`,
+z bramką `CLAUDECODE`): przy komendzie pełnego zestawu testów z mapy `docs/TESTY.md` bez decyzji
+zakresu (`test-scope.js plan`) dopisuje ostrzeżenie do kontekstu modelu i nigdy nie blokuje
+polecenia — ten sam rdzeń (`core/process/test-guard.js`) co piąty nawyk `bash-guard` w Claude Code.
+Zmierzone 2026-12-20 na Codeksie 0.179.0: `additionalContext` z `PreToolUse` trafia do wejścia
+modelu jako wiadomość `developer` (`docs/plany/TESTY_I_SPOJNOSC/PROBA_E8.md`). Po aktualizacji
+pluginu nowy wpis czeka na zaufanie w przeglądzie hooków. `test-scope.js plan` w sandboxie
+Codeksa kończy się kodem 4 (git niedostępny), nie „brak zmian”. Regułę zakresu testów i regułę
+pierwszeństwa RelAI (D-94) niesie zdanie hooka `SessionStart`, router z `install.js` i `AGENTS.md`
+adaptera — jedno brzmienie z `core/process/rules-en.js`.
+
 ## Weryfikacja
 
 ```text

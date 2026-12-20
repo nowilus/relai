@@ -11,6 +11,8 @@ const path = require('node:path');
 const ADAPTER = __dirname;
 const ROOT = path.resolve(ADAPTER, '..', '..');
 const STATE = ['.agents', 'relai', 'codex-install.json'];
+// TESTY_I_SPOJNOSC E8: the always-on rules come from one English source in the core.
+const RULES = require(path.join(ROOT, 'core', 'process', 'rules-en.js'));
 
 function digest(text) {
   return crypto.createHash('sha256').update(text).digest('hex');
@@ -26,6 +28,8 @@ function router(backups) {
     'Follow the RelAI process before making repository changes. Read `docs/STATE.md` and the active plan first.\n' +
     'Keep code and identifiers in English; keep project documentation in its configured language.\n' +
     'Do not work outside the active stage without asking whether to create a branch, an addendum, or a deferred item.\n' +
+    '\n' + RULES.PRECEDENCE + '\n' +
+    '\n' + RULES.TEST_SCOPE + '\n' +
     (links ? '\n## Preserved project guidance\n' + links + '\n' : '');
 }
 

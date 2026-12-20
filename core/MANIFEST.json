@@ -149,6 +149,12 @@
       "description": "Werdykt piatego nawyku bash-guard: komenda pelnego zestawu testow (albo e2e/pomiaru) dopasowana doslownie do tabeli Komendy mapy (bez mapy — lista domyslna done-check.md) i sprawdzenie decyzji zakresu dla biezacego zbioru zmian w pliku stanu test-scope.js (ten sam odcisk, eksport). Tylko odczyt; ostrzega, nie blokuje; wylacznik Zakres testow = wylaczony."
     },
     {
+      "id": "rules-en",
+      "file": "./process/rules-en.js",
+      "kind": "biblioteka",
+      "description": "Reguly stale po angielsku dla warstwy czytanej przez model w Codeksie: pierwszenstwo RelAI (D-94) i regula zakresu testow (E4) — jedno brzmienie dla hooka SessionStart Codeksa, routera z install.js i adapters/codex/AGENTS.md (test zgodnosci). ASCII."
+    },
+    {
       "id": "humanize-continuous",
       "file": "./process/humanize-continuous.js",
       "kind": "biblioteka",
@@ -260,7 +266,9 @@
         "./process/crew.js",
         "./process/humanize-facts.js",
         "./process/humanize-mode.js",
-        "./process/test-scope.js"
+        "./process/test-scope.js",
+        "./process/test-guard.js",
+        "./process/rules-en.js"
       ]
     }
   ]

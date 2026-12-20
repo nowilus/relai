@@ -39,6 +39,15 @@ function main(input) {
     'This is a RelAI project. Before substantive work, run ' + core.POLECENIE_SKROTU + ' and read its output (the start digest); AGENTS.md is already in context.',
     'Use the project instruction router for process rules; skills add procedures but do not replace always-on guidance.',
   ];
+  // TESTY_I_SPOJNOSC E8: precedence (D-94) and the test-scope rule in the layer present in every
+  // Codex session (principle 8), from the same core source as the router and adapters/codex/AGENTS.md.
+  try {
+    const rules = require(path.join(ROOT, 'core', 'process', 'rules-en.js'));
+    lines.push(rules.PRECEDENCE, rules.TEST_SCOPE);
+  } catch (e) {
+    // Start context goes on without these two lines; one trace line on stderr, never on stdout.
+    process.stderr.write('[RelAI session-context] rules-en: ' + (e && e.message ? e.message : String(e)) + '\n');
+  }
   if (copied) lines.push('RelAI templates were provisioned in .claude/relai/templates (' + copied + ' files).');
   // Model list (2.6.0): the same core function as in the Cursor adapter — copied only when the
   // project has none, so a refresh made by /relai-models survives the next start. Without it the
