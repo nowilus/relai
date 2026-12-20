@@ -7,7 +7,7 @@
     "cursor"
   ],
   "wersje": {
-    "relai": "3.10.0",
+    "relai": "3.11.0",
     "relai-panel": "0.24.0",
     "relai-progress": "0.8.0",
     "relai-cache-keeper": "0.14.0",

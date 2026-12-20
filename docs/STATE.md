@@ -4,7 +4,8 @@ Stan na: 2026-12-19 (RelAI 3.10.0, `relai-input-router` 0.2.0; plan TESTY_I_SPOJ
 
 ## Gdzie jesteśmy
 
-RelAI **3.10.0** z 2026-12-03 (plan POPRAWKI_MODOW: `relai-panel` 0.24.0, `relai-browser`,
+RelAI **3.11.0** z 2026-12-20 (plan TESTY_I_SPOJNOSC E1–E9: testy zakresowe i pierwszeństwo RelAI);
+poprzednio 3.10.0 z 2026-12-03 (plan POPRAWKI_MODOW: `relai-panel` 0.24.0, `relai-browser`,
 `relai-input-router`, `relai-model-router` 0.1.1, `relai-effort` 0.2.1, `relai-research` 0.1.2);
 poprzednio 3.9.1 z 2026-12-02 (poprawki po POMIAR_E10) i 3.9.0 z 2026-11-17 (plan MODY_OSZCZEDZANIA — mody
 oszczędzania tokenów). Plugin `relai` działa
