@@ -104,7 +104,9 @@ w wyzwalacz, przed pracą doczytujesz pełne brzmienie zasady z sekcji „Pełne
      z limitem rozmiaru wyjścia mierzysz przed wydaniem na wszystkich projektach z markerem na
      maszynie (odczyt, bez zapisu), fixturę piszesz z najgorszego (L-0304). Materiał testu nowej
      listy najpierw przez listę istniejącą, a czerwień testu przed kodem z asercji, po zaślepce
-     o dzisiejszym zachowaniu, nie z ładowania modułu (L-0355).
+     o dzisiejszym zachowaniu, nie z ładowania modułu (L-0355). Poprawkę brzmienia ze znaleziska
+     audytu mierzysz serią bazową na każdej klasie; „przed” już przechodzi → efekt nazywasz
+     ujednoliceniem tekstu, nie zmianą zachowania (L-0363).
    - **Materiał:** test na realnym pliku zmienianym przez proces sam ustawia stan wyjściowy,
      licznik do dziennika z przebiegu po ostatniej zmianie (L-0150); plik śledzony albo własna
      fixtura, nigdy z `.gitignore` (L-0156); przed pytaniem o zasięg sprawdzasz, czy plik nie jest
@@ -133,7 +135,7 @@ w wyzwalacz, przed pracą doczytujesz pełne brzmienie zasady z sekcji „Pełne
    (L-0017, L-0018, L-0040, L-0051, L-0052, L-0063, L-0069, L-0082, L-0115, L-0117, L-0123, L-0134,
    L-0144, L-0150, L-0154, L-0155, L-0156, L-0158, L-0159, L-0165, L-0175, L-0177, L-0182, L-0184,
    L-0186, L-0191, L-0195, L-0213, L-0214, L-0218, L-0222, L-0224, L-0227, L-0274, L-0275, L-0278,
-   L-0301, L-0303, L-0304, L-0310, L-0355, L-0361)
+   L-0301, L-0303, L-0304, L-0310, L-0355, L-0361, L-0363)
 5. **Instrument pomiarowy sam bywa źródłem fałszu.**
    - **Backslash:** wyrażenia regularne i ścieżki Windows tylko w pliku pisanym Write/Edit albo
      z `/`; skrypt edycji niosący `\n`, backtick lub ścieżkę — Write, heredok bez wyjątku, także
@@ -219,7 +221,7 @@ w wyzwalacz, przed pracą doczytujesz pełne brzmienie zasady z sekcji „Pełne
    L-0160, L-0164, L-0169, L-0170, L-0173, L-0181, L-0211, L-0213, L-0215, L-0238, L-0239, L-0240,
    L-0242, L-0243, L-0246, L-0247, L-0248, L-0249, L-0257, L-0258, L-0259, L-0261, L-0262, L-0265,
    L-0267, L-0268, L-0270, L-0283, L-0290, L-0298, L-0299, L-0302, L-0309, L-0311, L-0312, L-0329,
-   L-0345, L-0346, L-0352, L-0354, L-0356, L-0357, L-0358, L-0359, L-0360, L-0361)
+   L-0345, L-0346, L-0352, L-0354, L-0356, L-0357, L-0358, L-0359, L-0360, L-0361, L-0362)
 6. **Próg jest liczbą, którą ktoś liczy:** kalibrujesz na realnych plikach, zapisujesz w jednostce
    mechanizmu z komendą sprawdzającą, z **jednym** wyzwalaczem. Porównujesz do wielkości, którą
    mechanizm kontroluje (część usuwalna); zatkanie sygnalizuje **różnica możliwego i wykonanego**,
@@ -834,6 +836,27 @@ w wyzwalacz, przed pracą doczytujesz pełne brzmienie zasady z sekcji „Pełne
   odświeżeniu kopii — kopia sprzed sesji mierzy wersję wydaną. Licznik z logu runnera bierzesz
   z **ostatniego** podsumowania (`ℹ tests/pass/fail` na końcu), a rozbieżność kodu wyjścia
   z licznikiem to najpierw instrument.
+
+### L-0362 — Powtórka L-0116 i L-0360: `node -e` z `join('\n')` przy odczycie wyniku pomiaru · 2026-12-19 · AKTYWNA
+
+- **Trigger:** TESTY_I_SPOJNOSC E6. Odczyt pliku wyników `eval-behavior` (kolejność zdarzeń
+  sesji Fable 5.2) poleceniem `node -e "…join('\n')…"` w Bash, dzień po L-0360 i mimo zdania
+  w prompcie etapu „także jednorazowy odczyt”. `bash-guard` ostrzegł po fakcie; bajty
+  przetrwały, szkody nie było. Kolejne odczyty szły już skryptem `teksty.js` z pliku.
+- **Zasada (zasada 5, backslash):** jak L-0116 i L-0360. Odczyt wyniku pomiaru jest tym miejscem,
+  w którym nawyk wraca najszybciej (pośpiech między sesjami serii), więc skrypt odczytu piszesz
+  narzędziem Write **przed** pierwszą sesją serii, razem ze skryptem kosztu.
+
+### L-0363 — Seria bazowa pokazała, że znalezisko audytu nie odtwarza się na modelu, którego dotyczyło · 2026-12-19 · AKTYWNA
+
+- **Trigger:** TESTY_I_SPOJNOSC E6. Znalezisko S7 mówiło, że bramka „inny model → zatrzymaj się”
+  zatrzymuje model tej samej klasy. W serii bazowej Fable 5.2 na starym brzmieniu sam porównał
+  klasy z listy i wykonał etap (1/1, `ok` po nowym kryterium). Bez serii bazowej wynik 3/3 po
+  zmianie wyglądałby na efekt poprawki brzmienia, a był zachowaniem modelu sprzed niej.
+- **Zasada (zasada 4, kryterium):** poprawkę brzmienia opisaną znaleziskiem audytu mierzysz serią
+  bazową na **każdej** klasie z kryterium, a wynik zapisujesz w dwóch zdaniach: co zmierzone
+  przed i co po — jeśli „przed” już przechodzi, efekt poprawki to ujednolicenie tekstu, nie
+  zmiana zachowania, i tak go nazywasz w dzienniku i w `POMIAR`.
 
 ## Lekcje zwinięte
 

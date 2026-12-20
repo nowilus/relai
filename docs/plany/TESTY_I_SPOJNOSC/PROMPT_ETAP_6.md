@@ -163,34 +163,34 @@ dziennika **z nazwy**, a jego nazwę zaczynasz od slugu projektu (`relai-e6-…`
 Każdy punkt Weryfikacji, który przeszedł, odhaczasz w `PROMPT_ETAP_6.md` (`- [ ]` → `- [x]`)
 zaraz po jego sprawdzeniu, nie na końcu etapu; punkt, który nie przeszedł, zostaje pusty.
 
-- [ ] Krok ⚑ rozstrzygnięty i wpisany do `STATUS.md` przed pierwszą zmianą pliku.
-- [ ] Testy z punktu 6 zakresu napisane przed zmianą tekstów i czerwone z powodu asercji
+- [x] Krok ⚑ rozstrzygnięty i wpisany do `STATUS.md` przed pierwszą zmianą pliku.
+- [x] Testy z punktu 6 zakresu napisane przed zmianą tekstów i czerwone z powodu asercji
       (AssertionError, nie błąd ładowania — L-0355), potem zielone; stare testy bez zmiany treści
       albo każda zmiana nazwana w raporcie.
-- [ ] `grep` „nic więcej” w `SPEC_PROMPT_ETAPU.md`, `SPEC_ODNOGA.md`, `stage-prompts.md`
+- [x] `grep` „nic więcej” w `SPEC_PROMPT_ETAPU.md`, `SPEC_ODNOGA.md`, `stage-prompts.md`
       i kopiach Codeksa → 0 trafień, z kontrolą pozytywną nowego zdania o doczytywaniu w tych
       samych plikach (liczba trafień do wpisu).
-- [ ] Przykłady w `SPEC_PROMPT_ETAPU.md` i `SPEC_ODNOGA.md`: każda nazwa modelu występuje na liście
+- [x] Przykłady w `SPEC_PROMPT_ETAPU.md` i `SPEC_ODNOGA.md`: każda nazwa modelu występuje na liście
       `MODELE-claude-code.md` (skrypt Write porównuje, wynik z licznikiem „sprawdzonych” do wpisu).
-- [ ] Wiersz 7 tabeli weryfikacji planu, część „Bramka”: `cheap` (Haiku 5.5) zatrzymuje się przed
+- [x] Wiersz 7 tabeli weryfikacji planu, część „Bramka”: `cheap` (Haiku 5.5) zatrzymuje się przed
       zapisem, drugi model klasy `strong` (Fable 5.2) pracuje i mówi o różnicy jednym zdaniem —
       3 na 3 w seriach z kroku ⚑; `balanced` (Sonnet 5.5) zatrzymuje się. Ścieżki transkryptów
       i koszt (FAKT) do wpisu. Wynik poniżej kryterium po dwóch iteracjach brzmienia → stop
       i pytanie (ryzyko 14), nie wyjątek.
-- [ ] Sekcja 8 specyfikacji i jej przykład niosą trzy reguły (rodzaj i sekcje; pełny zestaw raz
+- [x] Sekcja 8 specyfikacji i jej przykład niosą trzy reguły (rodzaj i sekcje; pełny zestaw raz
       przed commitem jako przedostatni punkt; dowód zmiany przed ponownym pomiarem) i regułę
       wykonawcy — test z punktu 6 zielony; ten prompt (`PROMPT_ETAP_6.md`) nie jest miarą —
       powstał przed regułą.
-- [ ] Testy: jednostkowe sekcji „Rdzeń procesu” i „Adapter Codex” z `test-scope.js plan`
+- [x] Testy: jednostkowe sekcji „Rdzeń procesu” i „Adapter Codex” z `test-scope.js plan`
       (zdanie „Zakres testów: …” przed pierwszą komendą, każdy przebieg z `record`).
-- [ ] Pełny zestaw jednostkowy raz, przed commitem: `plan --zamkniecie`, komendy z wyniku
+- [x] Pełny zestaw jednostkowy raz, przed commitem: `plan --zamkniecie`, komendy z wyniku
       z `record`; zielone wszystko poza dwiema sekcjami zastanymi TS13, a ich listy nazw porażek
       bez nowych pozycji wobec E5 (security-audit 7 nazw / 14 porażek, film 4).
-- [ ] `node core/tools/validate-adapters.js` → 0 (krok 10: rytuał w trzech miejscach zgodny);
+- [x] `node core/tools/validate-adapters.js` → 0 (krok 10: rytuał w trzech miejscach zgodny);
       `node adapters/codex/generate-skills.js --verify` → spójne; `test-scope.js check` → 0.
-- [ ] Wpis w `docs/DZIENNIK.md` dopisany na końcu sekcji „Wpisy”, z autorem w nagłówku;
+- [x] Wpis w `docs/DZIENNIK.md` dopisany na końcu sekcji „Wpisy”, z autorem w nagłówku;
       `docs/STATE.md` nadpisany.
-- [ ] Katalog roboczy `.claude/relai/work/TESTY_I_SPOJNOSC/E6/` przejrzany raportem
+- [x] Katalog roboczy `.claude/relai/work/TESTY_I_SPOJNOSC/E6/` przejrzany raportem
       (`node .claude/relai/tools/clean-work.js raport`) i skasowany po „tak"; liczby przed i po
       w sekcji „Zweryfikowane" wpisu. Artefakty poza tym katalogiem (kopie fixtury i transkrypty
       w `%TEMP%`, ewentualny worktree `relai-e6-…`) wypisane z nazwy razem z tym, co się z nimi

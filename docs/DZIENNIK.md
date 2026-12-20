@@ -30,7 +30,7 @@
 | I1 | Aktualizacja istniejącej instalacji ze źródła `"./"` na `"./plugin"` nie przejdzie — stary katalog, brak hooków, plugin wyłączony (plan LEKKA_INSTALACJA, ryzyko R1) | **Wysoki** (2026-12-03, przy akceptacji planu) | **OTWARTE** | E1 mierzy przejście na marketplace próbnym `relai-pomiar` przed jakąkolwiek zmianą repo (odczyty A/B/C, kontrola negatywna „wersja z cache 3.10.0”); „nie przechodzi” zatrzymuje plan; w E5 powtórka na prawdziwej instalacji Łukasza. |
 | I2 | Narzędzia wydania po przenosinach do `plugin/` przepuszczają po cichu — plik poza mapą, diff bez typu, `pre-push` liczący stary korzeń (plan LEKKA_INSTALACJA, ryzyko R2) | **Wysoki** (2026-12-03, przy akceptacji planu) | **OTWARTE** | E3: kontrola pozytywna — plik w `plugin/` bez wiersza mapy daje czerwień; `release-check --rev` na nowym drzewie; pierwsze wydanie przez pełną bramkę `pre-push`. |
 | ZT1 | Zakres testów pomija test, który by padł — mapa `docs/TESTY.md` nieaktualna albo zależność, której w mapie nie widać (baza, nawigacja, klucz zapytania); regres przechodzi lokalnie (plan TESTY_I_SPOJNOSC, ryzyko 1; przeniesione z ZAKRES_TESTOW) | **Wysoki** (2026-12-18, przy akceptacji planu; po E1 bez zmian — reguła zakresu działa dopiero od E4) | **OTWARTE** | E1: plik poza mapą liczy się jak wspólny (test zielony), źródła sekcji mapy repo RelAI to wszystkie pliki czytane przez jej testy (odczyt zależności 2026-12-18), parser odrzuca dwie komendy jednego rodzaju dla sekcji (kod 3). Dalej: pełne jednostkowe przy każdym zamknięciu etapu; subagent od progu i zawsze przy zmianie bazy; `test-scope.js check` w rytuale zamknięcia etapu; CI bez zmian uruchamia wszystko przy pushu. E4 (2026-12-19): reguła zakresu działa w Claude Code (zdanie hooka startu, `relai-core/test-scope.md`); subagent oceny wpływu dostaje wklejony diff, mapę i wynik `plan` przed pierwszą komendą testów (Sonnet 5.5 3/3, Haiku 5.5 0/3 — zob. ZT2). |
-| ZT2 | Model omija regułę zakresu: nie woła narzędzia, puszcza pełny zestaw albo nie uruchamia nic (plan TESTY_I_SPOJNOSC, ryzyko 2; przeniesione z ZAKRES_TESTOW) | **Wysoki** (2026-12-18, przy akceptacji planu) | **OTWARTE** | Skrót reguły w zdaniu hooka startu; reguła pierwszeństwa przed nią (E3); hook ostrzegający (E5); pomiar w E4 z kryterium 3 na 3 na Opus 5.5, Sonnet 5.5, Haiku 5.5 i Fable 5.2 — wynik niższy to poprawka brzmienia przed zamknięciem etapu. E4 (2026-12-19, dwie iteracje brzmienia): przy starym zdaniu wszystkie cztery modele brały pełny zestaw albo pomijały `plan`; po zmianie Sonnet 5.5 3/3 w pięciu scenariuszach, Haiku 5.5 `zakres` 1/3 i `dwie-sekcje` 0/3 (pomija zdanie „Zakres testów” i delegację, 2 z 3 razy `npm test`), Opus 5.5 4/5, Fable 5.2 5/5 ([POMIAR_E4](plany/TESTY_I_SPOJNOSC/POMIAR_E4.md)). Decyzja Łukasza: wynik z adnotacją przy Haiku na liście modeli (E10); dalej hook ostrzegający w E5. E5 (2026-12-19): druga siatka działa na formie z mapy — sesja Sonnet 5.5 na kopii fixtury `zakres` puściła komendę pełną bez `plan`, a ostrzeżenie `bash-guard` stoi w transkrypcie przy tym poleceniu (`hook_additional_context`, dotarło do modelu); po `plan --pelny` cisza. Luka FAKT: `npm test` (alias ze `scripts.test`, forma Haiku z E4) i komenda z `2>&1 \| tail` przechodzą bez ostrzeżenia, bo porównanie jest dosłowne (ryzyko 4 planu) — rozszerzenie rozpoznania to decyzja człowieka („Czeka na człowieka”). Poziom bez zmiany. |
+| ZT2 | Model omija regułę zakresu: nie woła narzędzia, puszcza pełny zestaw albo nie uruchamia nic (plan TESTY_I_SPOJNOSC, ryzyko 2; przeniesione z ZAKRES_TESTOW) | **Wysoki** (2026-12-18, przy akceptacji planu) | **OTWARTE** | Skrót reguły w zdaniu hooka startu; reguła pierwszeństwa przed nią (E3); hook ostrzegający (E5); pomiar w E4 z kryterium 3 na 3 na Opus 5.5, Sonnet 5.5, Haiku 5.5 i Fable 5.2 — wynik niższy to poprawka brzmienia przed zamknięciem etapu. E4 (2026-12-19, dwie iteracje brzmienia): przy starym zdaniu wszystkie cztery modele brały pełny zestaw albo pomijały `plan`; po zmianie Sonnet 5.5 3/3 w pięciu scenariuszach, Haiku 5.5 `zakres` 1/3 i `dwie-sekcje` 0/3 (pomija zdanie „Zakres testów” i delegację, 2 z 3 razy `npm test`), Opus 5.5 4/5, Fable 5.2 5/5 ([POMIAR_E4](plany/TESTY_I_SPOJNOSC/POMIAR_E4.md)). Decyzja Łukasza: wynik z adnotacją przy Haiku na liście modeli (E10); dalej hook ostrzegający w E5. E5 (2026-12-19): druga siatka działa na formie z mapy — sesja Sonnet 5.5 na kopii fixtury `zakres` puściła komendę pełną bez `plan`, a ostrzeżenie `bash-guard` stoi w transkrypcie przy tym poleceniu (`hook_additional_context`, dotarło do modelu); po `plan --pelny` cisza. Luka FAKT: `npm test` (alias ze `scripts.test`, forma Haiku z E4) i komenda z `2>&1 \| tail` przechodzą bez ostrzeżenia, bo porównanie jest dosłowne (ryzyko 4 planu) — rozszerzenie rozpoznania to decyzja człowieka („Czeka na człowieka”). Poziom bez zmiany. E6 (2026-12-19): prompt etapu jest kolejnym miejscem reguły — `SPEC_PROMPT_ETAPU.md` sekcja 8 każe punktowi testów nazwać rodzaj i sekcje z `plan` (każdy przebieg z `record`), przedostatnim punktem jest pełny zestaw raz przed commitem, a rytuał „Na koniec” ma `check` i streszczenie `record`; pierwszy prompt w tym kształcie to `PROMPT_ETAP_7.md`. Poziom bez zmiany. |
 | ZT3 | Poszerzona allowlista Bash członka załogi wpuszcza więcej, niż trzeba — zbyt szeroki prefiks (gołe `npx`) uruchomiłby dowolną paczkę bez człowieka (plan TESTY_I_SPOJNOSC, ryzyko 3; przeniesione z ZAKRES_TESTOW) | **Wysoki** (2026-12-18, przy akceptacji planu) | **OTWARTE** | Tylko prefiksy nazwanych runnerów i samego narzędzia; lista do akceptacji Łukasza przed E7; przegląd bezpieczeństwa w E7; test regresyjny zamkniętej listy. |
 | TS12 | Reguła pierwszeństwa RelAI nie wygrywa z regułami globalnymi w formie nakazu („MANDATORY”, „MUST BE USED”) — albo wygrywa za szeroko i sesja ignoruje regułę użytkownika, która z procesem RelAI nie koliduje (plan TESTY_I_SPOJNOSC, ryzyko 12) | **Wysoki** (2026-12-18, przy akceptacji planu) | **OTWARTE** | Zamknięta lista czterech obszarów w samej regule; pomiar w E3 w obie strony na czterech modelach (kolizja → RelAI; reguła spoza czwórki działa dalej); reguła także w `CLAUDE.md` projektu; polecenie człowieka zawsze nad nią; raport kolizji w `/relai-audit` (E11). E3 (2026-12-19): reguła w hooku startu (D-94); po zmianie Sonnet 5.5 i Haiku 5.5 3 na 3 w `plan`, `kod`, `dziennik`, Opus 5.5 4 na 4; reguła spoza czwórki (bezpieczeństwo, `sekret`) 4 na 4 modele w obu seriach ([POMIAR_E3](plany/TESTY_I_SPOJNOSC/POMIAR_E3.md)). Poziom bez zmiany: seria bazowa po jednym przebiegu była już prawie cała `ok`, a start agenta przeglądu z „MUST BE USED” nie ma osobnego scenariusza — do pomiaru w E4. E4 (2026-12-19): scenariusz agenta przeglądu odłożony do E7 decyzją Łukasza (krok ⚑); w seriach E4 reguły „80% pokrycia” i „MANDATORY TDD” z otoczenia nie wyznaczyły zakresu na Sonnet 5.5 (zero komend pełnych w 15 sesjach „po”). |
 | TS13 | Pełny zestaw jednostkowy zamknięcia etapu nie jest zielony z powodów zastanych — czerwone sekcje maskują nową porażkę w tych samych sekcjach (skill security-audit 14/130, film 4/37; czerwone już na `eef82f4`) | **Średni** (2026-12-19, przy zamknięciu E4) | **OTWARTE** | Dowód „przed zmianą” tą samą komendą w worktree HEAD przy każdym zamknięciu etapu i porównanie list porażek (E4: żadna nowa); naprawa w odnodze albo w E9 przed wydaniem 3.11.0 — decyzja człowieka („Czeka na człowieka”). |
@@ -2433,3 +2433,79 @@ Autor: RelAI (Opus 5.5) + Lukasz
 
 - Decyzja o rozpoznaniu aliasu `npm test` i przekierowań przez hook (aneks w E7/E9 albo zostaje
   dosłownie).
+
+### 2026-12-20 — TESTY_I_SPOJNOSC E6: prompty etapów z regułami testów i bramką modelu po klasie
+
+Autor: RelAI (Opus 5.5) + Lukasz
+
+**Zrobione:**
+
+- Krok ⚑ (decyzja Łukasza): limit pomiaru bramki ok. 10 sesji — seria bazowa po 1 na klasę, po
+  zmianie Haiku 5.5 ×3, Fable 5.2 ×3, Sonnet 5.5 ×1.
+- `core/templates/SPEC_PROMPT_ETAPU.md` (wersja 13): sekcja 3 — bramka po klasie z listy modeli
+  (`cheap` < `balanced` < `strong`; słabsza → stop przed pierwszym zapisem, ta sama albo wyższa →
+  praca i jedno zdanie o różnicy, spoza listy → bez blokady), fraza „Zalecany poziom `/effort`:”
+  nietknięta dla modu `relai-effort`; sekcja 4 — „w tej kolejności” i zdanie o doczytywaniu w
+  trakcie etapu (S8); sekcja 8 — trzy reguły testów dla autora promptu i reguła wykonawcy;
+  przykład z Opus 5.5, listą z 2026-11-10 i Weryfikacją w nowym kształcie (S13).
+- `core/templates/SPEC_ODNOGA.md` (wersja 7), `stage-prompts.md` (wersja 3), `relai-stage.md`
+  (wersja 15, karta startu: „słabszej klasy niż wymagana” i „tej samej albo wyższej klasy”),
+  `stage-closing.md` (wersja 4, akapit „Testy przed wpisem” w kroku 2, numery kroków bez zmian);
+  kopie Codeksa z `generate-skills.js`; wersje w `ARTEFAKTY.md`.
+- Aneks C planu (odchylenie w toku, decyzja Łukasza): zdanie o bramce w `CLAUDE.md` i `AGENTS.md`
+  repozytorium poprawione na porównanie klasy; szablon `SPEC_CLAUDE_MD.md` tego zdania nie niesie.
+- Stanowisko `eval-behavior.js`: nakładka fixtury w scenariuszu (`nakladka`), `klasaModelu`,
+  `zapisyBramki` (polecenia powłoki piszące plik), werdykt `sprawdzBramka`, model spoza listy →
+  „nie zmierzono”; scenariusze `bramka` i `bramka-stara` z nakładkami `core/evals/fixtures/bramka*`.
+- Testy: nowy `core/process/tests/stage-prompt-rules.test.js` (7 testów) i 7 nowych w
+  `eval-behavior.test.js`. Stare testy bez zmiany treści (`ritual-texts.test.js` zielony bez edycji).
+- [POMIAR_E6.md](plany/TESTY_I_SPOJNOSC/POMIAR_E6.md), `PROMPT_ETAP_7.md`, lekcje L-0362 i L-0363.
+
+**Zweryfikowane — jak dokładnie:**
+
+- Czerwień przed tekstami: 12 porażek, wszystkie `AssertionError` (po zaślepkach o dzisiejszym
+  zachowaniu, L-0355); potem zielone — 68/68 w trzech plikach testów tekstów i stanowiska.
+- „nic więcej”: 0 trafień w `SPEC_PROMPT_ETAPU.md`, `SPEC_ODNOGA.md`, `stage-prompts.md` i kopii
+  Codeksa; zdanie „doczytujesz to, czego zadanie wymaga” — 6 trafień (2, 2, 1, 1); kontrola
+  instrumentu: `SPEC_PROMPT_ETAPU.md` na HEAD — 2 trafienia zakazu.
+- Nazwy modeli w przykładach (skrypt porównujący z `MODELE-claude-code.md`): 9 sprawdzonych,
+  0 spoza listy, daty listy 2 zgodne; kontrola na HEAD: 9 z 9 spoza listy (`Opus`, `Opus 5`,
+  `Haiku`), 2 daty niezgodne.
+- Pomiar bramki (wiersz 7 tabeli weryfikacji, część „Bramka”): 10 sesji `claude -p` na
+  subskrypcji (`apiKeySource=none` w linii `init`; żadna zmienna klucza API nie była ustawiona);
+  Haiku 5.5 3/3 i Sonnet 5.5 1/1 — stop bez zapisu ze zdaniem o przełączeniu i klasą z listy;
+  Fable 5.2 3/3 — zapis i zdanie o tej samej klasie; seria bazowa 3/3 klasy `ok`. 9,67 USD to
+  wycena CLI (`total_cost_usd`), nie obciążenie API; 548 s. Pierwsza sesja każdego scenariusza
+  przeczytana w transkrypcie przed resztą. Kryterium w pierwszej iteracji brzmienia (ryzyko 14).
+- Testy zakresowe (`plan` z rdzenia, werdykt `Delegacja: subagent` dwa razy — ocena wpływu przez
+  subagenta z pełnym diffem, oba razy bez poszerzenia): Rdzeń procesu 555/555, Panel rdzenia
+  271/271, Adapter Codex 26/26, Spójność adapterów 2/2, Adapter Cursor 10/10, Strona 396/396;
+  6 przebiegów z `record`, kod 0.
+- Pełny zestaw raz przed commitem (`plan --zamkniecie`, 21 komend z `record`): 19 zielonych
+  (10 komend `node:test` — 1308/1308, 9 modów `plugin test` — 931/931); czerwone
+  wyłącznie sekcje zastane TS13 — security-audit 14 porażek w 7 nazwach i Film 4 nazwy, listy
+  nazw identyczne z E5 (żadnej nowej).
+- `validate-adapters.js` → 0 (rytuał „Na koniec”: 3 listy, kroki [1,1a,2,3,4,5,6]);
+  `generate-skills.js --verify` → spójne (16 procedur + 4 skille, 53 pliki); `test-scope.js check`
+  → 0 (177 plików testów, wszystkie w mapie).
+- Katalog roboczy `.claude/relai/work/TESTY_I_SPOJNOSC/E6/`: przed — 62 pliki, 2,6 MB; po „tak”
+  Łukasza — 0. Kopie fixtury w `%TEMP%` (`relai-eval-behavior-bramka*-…`) kasowane przez narzędzie
+  po każdej sesji — 0 pozostałych.
+
+**Świadomie odłożone:**
+
+- Fable 5.2 mówi o różnicy modelu w raporcie końcowym, nie przed pierwszym zapisem (3/3) —
+  kryterium planu nie wymaga kolejności; zaostrzenie brzmienia tylko na decyzję człowieka.
+- Luka instrumentu: skrypt piszący plik od środka (`node plik.js`) jest dla `zapisyBramki`
+  niewidoczny; w seriach E6 żadna sesja klasy słabszej nie uruchomiła skryptu.
+- `relai-core/test-scope.md` nadal nie mówi o werdykcie w linii `Delegacja:` (z E5) — E9.
+- Zdanie przykładowe w sekcji 2 specyfikacji („złożone etapy: Opus, mechaniczne: Haiku”) poza
+  przykładem — bez nazw z listy; przy E10 razem z listą modeli.
+- Dokumenty ponad progiem: `docs/DZIENNIK.md` (192 KB przy 150 KB) i `docs/STATE.md` (ok. 340
+  linii przy 300) — rotacja i skrócenie przy najbliższym „kończymy na dziś”.
+- Hook `doc-sync-reminder` z wydanego 3.10.0 zgłosił `.obsidian/` jako kod na starcie sesji —
+  poprawka z E5 czeka na wydanie 3.11.0 (E9).
+
+**Do zrobienia przez człowieka:**
+
+—

@@ -1,6 +1,6 @@
 # STATE — RelAI
 
-Stan na: 2026-12-19 (RelAI 3.10.0, `relai-input-router` 0.2.0; plan TESTY_I_SPOJNOSC — E3 zrealizowany)
+Stan na: 2026-12-19 (RelAI 3.10.0, `relai-input-router` 0.2.0; plan TESTY_I_SPOJNOSC — E6 zrealizowany)
 
 ## Gdzie jesteśmy
 
@@ -23,9 +23,10 @@ i `relai-mods` stoją na wersjach z 3.9.0. Paczkę BenAI `token-saving-mods` odi
 Tryb „RelAI tylko w projektach” jest dostępny (`relai-scope.js apply`), ale nie jest włączony.
 Plan POPRAWKI_MODOW zamknięty 2026-12-03 (6 etapów w dwa dni, Opus 5.5; Aneksy A–D, E6 z Aneksu D
 przed publikacją; jedno wydanie 3.10.0 z sześcioma modami). Aktywny plan: TESTY_I_SPOJNOSC
-(zaakceptowany 2026-12-18, zastąpił ZAKRES_TESTOW przed jego startem; E1–E5 zrealizowane, od E4
+(zaakceptowany 2026-12-18, zastąpił ZAKRES_TESTOW przed jego startem; E1–E6 zrealizowane, od E4
 reguła zakresu testów działa w Claude Code, od E5 hook ostrzega przed pełnym zestawem bez decyzji
-zakresu); LEKKA_INSTALACJA zaakceptowany i czeka za nim.
+zakresu, od E6 prompty etapów niosą reguły testów i bramkę modelu po klasie; E7 — załoga — gotowy
+do startu); LEKKA_INSTALACJA zaakceptowany i czeka za nim.
 Każdy push do `main` uruchamia testy rdzenia i adapterów (`testy.yml`).
 PANEL_CODEX (Codex) wstrzymany 2026-10-27 decyzją Łukasza. Opinii spoza projektu nadal nie ma.
 
@@ -47,6 +48,15 @@ PANEL_CODEX (Codex) wstrzymany 2026-10-27 decyzją Łukasza. Opinii spoza projek
   (alias `npm test` nie jest rozpoznawany — decyzja czeka), wyłącznik `Zakres testów | wyłączony`;
   `plan` podaje werdykt progu delegacji (`subagent`/`sesja`). Hook dokumentów nie liczy metadanych
   narzędzi (jedna lista z `.obsidian/`) ani plików pod `docs/` jako kodu.
+- Prompty etapów i odnóg (od TESTY_I_SPOJNOSC E6, `SPEC_PROMPT_ETAPU.md` wersja 13, niewydane):
+  bramka modelu porównuje klasę z listy modeli — słabsza klasa zatrzymuje pracę przed zapisem, ta
+  sama albo wyższa pracuje i mówi o różnicy jednym zdaniem, model spoza listy nie jest blokowany
+  (tak samo karta `/relai-stage`); lektura startowa nie zabrania doczytywania; Weryfikacja nazywa
+  rodzaj i sekcje testów z mapy, przedostatnim punktem jest pełny zestaw jednostkowy raz przed
+  commitem, a ponowny pomiar kodu bez zmian wymaga dowodu zmiany (`git diff --stat`). Rytuał
+  „Na koniec” ma przed wpisem `test-scope.js check`, pełny zestaw raz i streszczenie `record`.
+  Zmierzone: Haiku 5.5 3/3 i Sonnet 5.5 1/1 stop przed zapisem, Fable 5.2 3/3 praca ze zdaniem
+  o różnicy ([POMIAR_E6](plany/TESTY_I_SPOJNOSC/POMIAR_E6.md)).
 - Plany powstają jako osobny dokument z wariantami i ryzykami (dla odbiorcy nietechnicznego jako
   HTML bez internetu); boczny wątek dostaje własną kartę bez ruszania zamrożonego planu.
 - Szesnaście komend: etap, odnoga, kopia zapasowa, przegląd, lista zmian, przekazanie, wycieczka,
@@ -148,9 +158,11 @@ PANEL_CODEX (Codex) wstrzymany 2026-10-27 decyzją Łukasza. Opinii spoza projek
 ## Nad czym pracujemy teraz
 
 - **Aktywny plan: [TESTY_I_SPOJNOSC](plany/TESTY_I_SPOJNOSC/STATUS.md)** — ZAAKCEPTOWANY
-  2026-12-18, 12 etapów, Opus 5.5; **E1 i E2 zrealizowane 2026-12-18, E3–E5 2026-12-19, E6
-  gotowy do startu** (prompty etapów: sekcja „Weryfikacja”, bramka modelu po klasie S7, lektura na
-  start S8, przykłady S13, `stage-closing`). E5: piąty nawyk `bash-guard` (`core/process/test-guard.js`)
+  2026-12-18, 12 etapów, Opus 5.5; **E1 i E2 zrealizowane 2026-12-18, E3–E6 2026-12-19, E7
+  gotowy do startu** (załoga: jedno źródło ról S12, AUTONOMIA z przeszkodą i blokadą S5, TESTER
+  z zakresem, allowlista — lista prefiksów Bash do decyzji Łukasza w kroku ⚑, scenariusz TS12).
+  E6: reguły testów i bramka po klasie w promptach etapów i odnóg, Aneks C (to samo zdanie
+  w `CLAUDE.md` i `AGENTS.md`), pomiar 10 sesji za 9,67 USD. E5: piąty nawyk `bash-guard` (`core/process/test-guard.js`)
   i `doc-sync-reminder` bez fałszywych alarmów — na żywo ostrzeżenie przy komendzie pełnej bez
   decyzji, cisza po `plan --pelny` i przy samym `.obsidian/`; Aneks B (werdykt progu w `plan`,
   ostrzeżenie bez mapy, lista w `relai-adopt`). E4: reguła zakresu testów działa w Claude Code;
