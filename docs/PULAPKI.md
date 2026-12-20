@@ -8,6 +8,20 @@ Specyfikacja: `SPEC_PULAPKI.md`.
 
 ## Pułapki
 
+### P-080 — Sesja `claude -p` nie zapisze `docs/USTAWIENIA.md` ani `CLAUDE.md`: pytanie `config-protection` nie ma odbiorcy · 2026-12-20 · AKTYWNA
+
+- **Objaw:** pomiar `/relai-update` w `claude -p --permission-mode acceptEdits` na kopii fixtury
+  (TESTY_I_SPOJNOSC E9) kończy się „aktualizacja wykonana częściowo”: zapisy `docs/USTAWIENIA.md`
+  wracają zablokowane, marker zostaje na starej wersji. Sesja poprawnie tego nie obchodzi.
+- **Przyczyna:** hook `config-protection` zwraca werdykt `ask`; w sesji nieinteraktywnej nikt go nie
+  zatwierdza, więc działa jak odmowa — także przy `acceptEdits` (zdanie przewodnika „w trybie
+  automatycznej akceptacji przechodzi” dotyczy sesji interaktywnej).
+- **Obejście:** zachowanie, które zapisuje ustawienia albo `CLAUDE.md` (migracja, odpowiedź „nie”
+  na pytanie o mapę), mierzysz sesjami interaktywnymi człowieka na kopii w `%TEMP%`, z niewydanym
+  drzewem przez `--plugin-dir` i zainstalowanym `relai` wyłączonym plikiem `--settings`; transkrypty
+  czytasz z `~/.claude/projects/<slug kopii>/`. Sesje `-p` wystarczą do dowodu samego rozpoznania
+  (lista zmian, kryterium `draft` kod 0 / kod 2).
+
 ### P-079 — `codex` w terminalu kończy się „config/read failed in TUI”, gdy CLI jest starszy niż serwer Codex Desktop · 2026-12-20 · AKTYWNA
 
 - **Objaw (TESTY_I_SPOJNOSC E8, zaufanie hooka-sondy):** `codex` uruchomiony w folderze sondy

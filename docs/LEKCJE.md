@@ -924,6 +924,42 @@ w wyzwalacz, przed pracą doczytujesz pełne brzmienie zasady z sekcji „Pełne
   podpowłoce `( cd … && … )` albo w argumencie (`-C`, `--repo`). Dotyczy także polecenia
   diagnostycznego „tylko do odczytu” i pierwszego polecenia po przerwie.
 
+### L-0370 — Czternasta powtórka L-0298: `cd <repo> &&` w trzech pierwszych poleceniach `/relai-stage` · 2026-12-20 · AKTYWNA
+
+- **Trigger:** TESTY_I_SPOJNOSC E9. Karta startu i pierwsze polecenia po zgodzie zaczynały się od
+  `cd /c/Users/Lukasz/Desktop/RelAI &&`, choć katalog roboczy sesji już jest repozytorium. Wyszło
+  przy odczycie L-0369 z lektury startowej; szkody nie było.
+- **Zasada (zasada 5, przebieg):** jak L-0298: w repozytorium sesji polecenie idzie bez `cd`
+  (ścieżki względne); folder obcy w podpowłoce `( cd … && … )` albo w argumencie. Pierwsze polecenie
+  komendy `/relai-stage` sprawdzasz pod tym kątem, zanim je wyślesz.
+
+### L-0371 — Powtórka L-0198: `sed -i` na linii daty `docs/TESTY.md` w łańcuchu z `test-scope.js check` · 2026-12-20 · AKTYWNA
+
+- **Trigger:** TESTY_I_SPOJNOSC E9. Po dwóch edycjach mapy narzędziem Edit linię „Stan na:” podbiłem
+  `sed -i` w tym samym poleceniu co `check`, „przy okazji”. Hook `bash-guard` ostrzegł; data już
+  była dzisiejsza, więc plik się nie zmienił.
+- **Zasada (zasada 11, przebieg):** jak L-0198 i L-0207: dokument `.md` zmieniasz wyłącznie Edit/Write,
+  także jedną linię bez backticku i także w łańcuchu z poleceniem kontrolnym.
+
+### L-0372 — Piętnasta powtórka L-0298 w tej samej sesji co L-0370: `cd <podkatalog>;` przed `git -C` · 2026-12-20 · AKTYWNA
+
+- **Trigger:** TESTY_I_SPOJNOSC E9, diagnoza testów filmu. Polecenie zaczęło się od
+  `cd docs/zasoby/film/zrodla 2>/dev/null;`, a dalej szły ścieżki względne od korzenia i `git -C`.
+  Katalog sesji przesunął się do podkatalogu, wszystkie odczyty padły „No such file”; przywrócony
+  jednym `cd` do korzenia. Szkody w plikach nie było. Lekcja L-0370 była dopisana godzinę wcześniej.
+- **Zasada (zasada 5, przebieg):** jak L-0298: w poleceniu nie ma `cd` na początku — nawet gdy dalsza
+  część i tak używa `-C` albo ścieżek względnych. Polecenie diagnostyczne składane w pośpiechu
+  sprawdzasz pierwszym słowem przed wysłaniem.
+
+### L-0373 — Powtórka L-0207: linia dziennika wdrożenia z backtickami dopisana `printf >>` do `STATUS.md` · 2026-12-20 · AKTYWNA
+
+- **Trigger:** TESTY_I_SPOJNOSC E9, rytuał „Na koniec”. Linię zamknięcia etapu z backtickami
+  (`npm test`, `test-guard.js`) dopisałem do `STATUS.md` poleceniem `printf '%s\n' '…' >>`, tak jak
+  wcześniej linię startu etapu (bez backticków). Treść weszła poprawnie, bo była w apostrofach;
+  wyszło przy odczycie powiadomienia o zmianie pliku, przed commitem.
+- **Zasada (zasada 11, przebieg):** dopisanie linii do dokumentu `.md` to też zmiana dokumentu —
+  wyłącznie Edit/Write (kotwica: ostatnia linia pliku), także w rytuale i także bez backticku.
+
 ## Lekcje zwinięte
 
 Pełne wpisy lekcji, których zasady żyją w destylacie „Zasady aktywne" (kompresja 2026-08-20).

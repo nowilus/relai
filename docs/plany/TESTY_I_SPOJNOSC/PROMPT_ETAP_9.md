@@ -129,31 +129,31 @@ wpisu dziennika **z nazwy**, a jego nazwę zaczynasz od slugu projektu (`relai-e
 Każdy punkt Weryfikacji, który przeszedł, odhaczasz w `PROMPT_ETAP_9.md` (`- [ ]` → `- [x]`)
 zaraz po jego sprawdzeniu, nie na końcu etapu; punkt, który nie przeszedł, zostaje pusty.
 
-- [ ] Krok ⚑ rozstrzygnięty i wpisany do `STATUS.md` przed pierwszą zmianą pliku.
-- [ ] Testy nowego zachowania napisane przed kodem i czerwone z asercji (AssertionError, nie błąd
+- [x] Krok ⚑ rozstrzygnięty i wpisany do `STATUS.md` przed pierwszą zmianą pliku.
+- [x] Testy nowego zachowania napisane przed kodem i czerwone z asercji (AssertionError, nie błąd
       ładowania; asercja obecności sprawdza najpierw prawdziwe zdanie — L-0368), potem zielone.
-- [ ] Kopia fixtury w stanie 3.10.0 w `%TEMP%` (`relai-e9-…`): `/relai-update` dopisuje wiersz
+- [x] Kopia fixtury w stanie 3.10.0 w `%TEMP%` (`relai-e9-…`): `/relai-update` dopisuje wiersz
       `Zakres testów`; pierwsze zadanie z kodem zadaje jedno pytanie o mapę; po „nie” jest wiersz
       `Mapa testów | brak`, a druga sesja nie pyta (dowód z dwóch transkryptów, plan tabela
       weryfikacji wiersz „Migracje”).
-- [ ] Projekt bez testów po `/relai-update` nie ma wiersza `Zakres testów` (dowód negatywny na
+- [x] Projekt bez testów po `/relai-update` nie ma wiersza `Zakres testów` (dowód negatywny na
       kopii fixtury bez katalogu testów).
-- [ ] Pilot w ExpensesManager wykonany przez człowieka i zapisany: wersja pluginu, wiersze ustawień
+- [x] Pilot w ExpensesManager wykonany przez człowieka i zapisany: wersja pluginu, wiersze ustawień
       po aktualizacji, los własnego wiersza, szkic mapy przyjęty albo odrzucony.
-- [ ] Testy: jednostkowe sekcji dotkniętych zmianą z `test-scope.js plan` (zdanie „Zakres testów: …”
+- [x] Testy: jednostkowe sekcji dotkniętych zmianą z `test-scope.js plan` (zdanie „Zakres testów: …”
       przed pierwszą komendą, ocena wpływu zgodnie z werdyktem `Delegacja:`, każdy przebieg z
       `record` — tylko komenda sekcji, kod z `$?`).
-- [ ] `node core/tools/validate-adapters.js` → 0; `node adapters/codex/generate-skills.js --verify`
+- [x] `node core/tools/validate-adapters.js` → 0; `node adapters/codex/generate-skills.js --verify`
       → spójne; `test-scope.js check` → 0; raport `release-check.js` bez błędów przed publikacją.
-- [ ] Wydanie opublikowane krok po kroku po osobnych „tak”; dotarcie potwierdzone plikiem
+- [x] Wydanie opublikowane krok po kroku po osobnych „tak”; dotarcie potwierdzone plikiem
       instalacji (`release-verify.js --sesja`, zasada 10), nie komunikatem CLI.
-- [ ] Wpis w `docs/DZIENNIK.md` dopisany na końcu sekcji „Wpisy”, z autorem w nagłówku;
+- [x] Wpis w `docs/DZIENNIK.md` dopisany na końcu sekcji „Wpisy”, z autorem w nagłówku;
       `docs/STATE.md` nadpisany.
-- [ ] Pełny zestaw jednostkowy raz, przed commitem: `test-scope.js plan --zamkniecie`, komendy
+- [x] Pełny zestaw jednostkowy raz, przed commitem: `test-scope.js plan --zamkniecie`, komendy
       z wyniku z `record`; zielone wszystko poza sekcjami zastanymi TS13, jeśli krok ⚑ nie
       przesądził ich naprawy — wtedy listy nazw porażek bez nowych pozycji wobec E8, „przed” tą samą
       komendą na worktree HEAD w tym samym przebiegu.
-- [ ] Katalog roboczy `.claude/relai/work/TESTY_I_SPOJNOSC/E9/` przejrzany raportem
+- [x] Katalog roboczy `.claude/relai/work/TESTY_I_SPOJNOSC/E9/` przejrzany raportem
       (`node .claude/relai/tools/clean-work.js raport`) i skasowany po „tak"; liczby przed i po
       w sekcji „Zweryfikowane" wpisu. Artefakty poza tym katalogiem (kopie fixtury w `%TEMP%`,
       worktree `relai-e9-…`) wypisane z nazwy razem z tym, co się z nimi stało.

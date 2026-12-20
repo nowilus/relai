@@ -1,6 +1,6 @@
 # STATE — RelAI
 
-Stan na: 2026-12-19 (RelAI 3.10.0, `relai-input-router` 0.2.0; plan TESTY_I_SPOJNOSC — E6 zrealizowany)
+Stan na: 2026-12-20 (RelAI 3.11.0, `relai-input-router` 0.2.0; plan TESTY_I_SPOJNOSC — E9 zrealizowany, wydanie 3.11.0)
 
 ## Gdzie jesteśmy
 
@@ -17,10 +17,13 @@ oszczędzania tokenów: `relai-input-router` 0.2.0 (2026-12-18, TESTY_I_SPOJNOSC
 komend, agentów i `.claude/rules/` wracają w całości, przełącznik „Instructions”), `relai-browser`
 i `relai-model-router` 0.1.1, `relai-effort` 0.2.1, `relai-research` 0.1.2. Wydanie robi się frazą „gotowi do wydania?”
 (`/relai-release`): raport `release-check.js` (Krok 1 na skrócie `--skrot`), naprawy po jednej
-zgodzie, publikacja krok po kroku, bramka `pre-push` na tagi. Na maszynie Łukasza `relai` 3.10.0
-i siedem pluginów wydania są zaktualizowane w zakresie `user` i lokalnie w tym repo
-(2026-12-03, `release-verify --sesja` 7/7 zgodne; P-062); `relai-progress`, `relai-cache-keeper`
-i `relai-mods` stoją na wersjach z 3.9.0. Paczkę BenAI `token-saving-mods` odinstalowano 2026-11-17.
+zgodzie, publikacja krok po kroku, bramka `pre-push` na tagi. Na maszynie Łukasza `relai` 3.11.0
+jest zaktualizowany w zakresie `user` i lokalnie w tym repo (2026-12-20, `release-verify --sesja`
+1820/1820 zgodne; P-062), mody 3.10.0 bez zmian; `relai-progress`, `relai-cache-keeper`
+i `relai-mods` stoją na wersjach z 3.9.0. Projekty dostają zasady testów zakresowych przez
+`/relai-update` (wiersz `Zakres testów` tylko przy testach, linia pierwszeństwa w `CLAUDE.md` po
+zgodzie) i jedno pytanie hooka startu o mapę; ExpensesManager zaktualizowany w pilocie (własna
+reguła zakresu zastąpiona, mapa odrzucona). Paczkę BenAI `token-saving-mods` odinstalowano 2026-11-17.
 Tryb „RelAI tylko w projektach” jest dostępny (`relai-scope.js apply`), ale nie jest włączony.
 Plan POPRAWKI_MODOW zamknięty 2026-12-03 (6 etapów w dwa dni, Opus 5.5; Aneksy A–D, E6 z Aneksu D
 przed publikacją; jedno wydanie 3.10.0 z sześcioma modami). Aktywny plan: TESTY_I_SPOJNOSC
@@ -28,8 +31,9 @@ przed publikacją; jedno wydanie 3.10.0 z sześcioma modami). Aktywny plan: TEST
 reguła zakresu testów działa w Claude Code, od E5 hook ostrzega przed pełnym zestawem bez decyzji
 zakresu, od E6 prompty etapów niosą reguły testów i bramkę modelu po klasie, od E7 załoga ma jedno
 źródło ról i testera z zakresem, od E8 Codex ma regułę zakresu i pierwszeństwa w warstwie stałej
-i hook ostrzegający; E9 — migracja i wydanie 3.11.0 — gotowy do startu); LEKKA_INSTALACJA zaakceptowany
-i czeka za nim.
+i hook ostrzegający, od E9 migracja projektów i wydanie 3.11.0, pełny zestaw zielony po naprawie
+TS13; E10 — lista modeli z punktem startowym effort, nakładka i kontrole wydania — gotowy do
+startu, wydanie 3.12.0 w E12); LEKKA_INSTALACJA zaakceptowany i czeka za nim.
 Każdy push do `main` uruchamia testy rdzenia i adapterów (`testy.yml`).
 PANEL_CODEX (Codex) wstrzymany 2026-10-27 decyzją Łukasza. Opinii spoza projektu nadal nie ma.
 

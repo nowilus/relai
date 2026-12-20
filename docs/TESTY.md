@@ -65,7 +65,7 @@ kopiuje całe drzewo robocze, ma własną sekcję zależną od wszystkich pozost
 | Mod research | `research/**` | `research/**/*.test.ts*` | — | — | — |
 | Mod research — node:test | `research/**`, `.claude-plugin/marketplace.json` | `research/hooks/*.test.mjs` | — | — | — |
 | Fixtura stanowiska pomiaru | `core/evals/fixtures/zakres/**` | `core/evals/fixtures/zakres/test/*.test.js` | — | — | — |
-| Metadane repozytorium | `.claude/**`, `.obsidian/**`, `.gitignore`, `.worktreeinclude`, `.scrollcraft.json`, `LICENSE`, `.github/**` | — | — | — | — |
+| Metadane repozytorium | `.claude/**`, `.gitignore`, `.worktreeinclude`, `.scrollcraft.json`, `LICENSE`, `.github/**` | — | — | — | — |
 
 ## Zawsze pełny zestaw
 
