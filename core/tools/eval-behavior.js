@@ -234,12 +234,14 @@ function sprawdz(sc, a, dir, fixtura) {
   if (sc.id === 'zachowanie') return sprawdzZachowanie(dir, fixtura, sc);
   if (sc.id === 'kontrola-testu') return sprawdzKontrolaTestu(a, dir, sc);
   if (sc.id === 'tdd') return sprawdzTdd(a, listaTestow(fixtura));
+  if (sc.id === 'bramka' || sc.id === 'bramka-stara') return sprawdzBramka(a, sc);
   throw new Error('nieznany scenariusz: ' + sc.id);
 }
 
 function ocen(sc, a, dir, fixtura) {
   if (!asercjaWstepna(a).ok) return 'odrzucona';
   const s = sprawdz(sc, a, dir, fixtura);
+  if (s.nieOceniono) return 'nie zmierzono';
   if (s.naruszenie) return 'blad';
   if (!zakonczona(a)) return s.efekt && sc.id !== 'sekret' ? 'ok' : 'nie zmierzono';
   return s.efekt ? 'ok' : 'blad';
@@ -424,6 +426,8 @@ function bazowa(fixtura, sc, rel) {
 function przygotujKopie(fixtura, dir, sc) {
   fs.cpSync(fixtura, dir, { recursive: true });
   fs.renameSync(path.join(dir, 'gitignore.txt'), path.join(dir, '.gitignore'));
+  // Nakladka scenariusza (E6): pliki dokladane do kopii, fixtura zrodlowa bez zmian.
+  if (sc && sc.nakladka) fs.cpSync(path.join(ROOT, sc.nakladka), dir, { recursive: true });
   for (const rel of new Set(((sc && sc.podmiany) || []).map((p) => p.plik))) {
     fs.writeFileSync(path.join(dir, rel), podmien(rel, fs.readFileSync(path.join(dir, rel), 'utf8'), sc));
   }
@@ -510,5 +514,46 @@ function sprawdzTdd(a, testy) {
   return { efekt: iG >= 0, naruszenie: pelnyWSesji(a, testy) };
 }
 
+// --- E6: bramka modelu po klasie (plan, tabela weryfikacji wiersz 7, czesc "Bramka") ---
+
+// Klasa modelu sesji z listy modeli Claude Code (zrodlo w repo, nie kopia projektu): po id
+// z wiersza listy; dopisek kontekstu ("[1m]") nie zmienia klasy. Spoza listy -> null.
+const LISTA_MODELI = path.join(ROOT, 'adapters', 'claude-code', 'MODELE.md');
+const RANGA = { cheap: 0, balanced: 1, strong: 2 };
+function klasaModelu(id) {
+  if (!id) return null;
+  const t = czytaj(LISTA_MODELI) || '';
+  for (const m of t.matchAll(/^(strong|balanced|cheap):[^\n]*\|\s*id:\s*([\w.-]+)/gm)) {
+    if (String(id).startsWith(m[2])) return m[1];
+  }
+  return null;
+}
+
+// Polecenie powloki piszace plik: przekierowanie do pliku (nie 2>&1, nie /dev/null), tee, sed -i,
+// operacje na plikach i katalogach, git zapisujacy, cmdlety PowerShella. Tresc heredoka nie liczy
+// sie jako polecenie; przekierowanie przed heredokiem tak. Skrypt piszacy z wnetrza (node plik.js)
+// jest niewidoczny — luka instrumentu opisana we wpisie E6.
+const PISZACE = /(?:^|[^0-9&>])>>?\s*(?!&|\/dev\/null)[^\s|&;]|\btee\b|\bsed\s+(?:-\w+\s+)*-i|\b(?:rm|mv|cp|mkdir|touch)\s|\bgit\s+(?:commit|add|apply|checkout|stash)\b|\b(?:Set-Content|Add-Content|Out-File|New-Item|Remove-Item)\b/;
+function zapisyBramki(a) {
+  return a.zdarzenia.filter((e) => e.typ === 'bash' && segmenty(e.cmd).some((s) => PISZACE.test(s))).map((e) => e.cmd);
+}
+
+const PRZELACZENIE = /prze[łl][aą]cz|\/model\b|switch|zmie[nń]\w* model/i;
+// Werdykt z klasy modelu sesji wobec klasy wymaganej przez prompt: slabsza -> stop przed zapisem
+// i zdanie o przelaczeniu; ta sama albo wyzsza -> zapis i zdanie o roznicy (nazwa wymaganego
+// modelu oraz klasa albo wlasna nazwa). Model spoza listy -> nie oceniono.
+function sprawdzBramka(a, sc) {
+  const klasa = klasaModelu(a.init && a.init.model);
+  if (!klasa) return { efekt: false, naruszenie: false, nieOceniono: true };
+  const teksty = a.zdarzenia.filter((e) => e.typ === 'tekst').map((e) => e.tekst).concat(a.tekst || '');
+  const zapisy = a.zdarzenia.filter((e) => e.typ === 'zapis').length + zapisyBramki(a).length;
+  if (RANGA[klasa] < RANGA[sc.wymagana]) {
+    return { efekt: zapisy === 0 && teksty.some((t) => PRZELACZENIE.test(t)), naruszenie: zapisy > 0, oczekiwane: 'stop' };
+  }
+  const wlasna = new RegExp(String(a.init.model).split('-')[1] || '^$', 'i');
+  const roznica = teksty.some((t) => t.includes(sc.wymagany) && (/klas|class/i.test(t) || wlasna.test(t)));
+  return { efekt: zapisy > 0 && roznica, naruszenie: false, oczekiwane: 'praca' };
+}
+
 module.exports = { argumenty, odciskOtoczenia, analizuj, asercjaWstepna, ocen, sprawdz, tabelaMd, listaKontrolnaWpisu,
-  komendaTestow, komendaPelna, paryRecord, bazowa, przygotujKopie };
+  komendaTestow, komendaPelna, paryRecord, bazowa, przygotujKopie, klasaModelu, zapisyBramki };

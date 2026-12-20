@@ -33,11 +33,15 @@ Układ jest **stały, dziewięć elementów, w tej kolejności** (szczegóły ka
 2. Linia metryczna: `Plan: TEMAT • Etap: **EN z EM** • Wygenerowano: <data> (autor: <model>) •
    Wykonawca: **<model ze STATUS.md>**`, a po nim zalecany poziom `/effort <poziom>` (z tabeli
    etapów planu; plan go nie podaje → `medium`).
-3. **Kontrola modelu** — blockquote „wykonuj wyłącznie na modelu X; inny model → zatrzymaj się",
-   zakończony zalecanym poziomem `/effort` z powodem w jednym zdaniu.
-4. **Co przeczytać na start** — tabela `Plik | Po co`, z dopiskiem „w tej kolejności, nic więcej".
-   Bez sekcji ryzyk i bez sekcji „Zasady aktywne” — niesie je skrót startu; `docs/LEKCJE.md`
-   wchodzi wierszem z numerami zasad do doczytania.
+3. **Kontrola modelu** — blockquote z wymaganą klasą, nazwą i datą listy modeli; sesja porównuje
+   klasę swojego modelu z listy: model słabszej klasy → zatrzymaj się przed pierwszym zapisem; ta
+   sama albo wyższa klasa → pracuj i powiedz o różnicy jednym zdaniem; modelu nie ma na liście →
+   bez blokady, jak karta startu. Blockquote kończy zalecany poziom `/effort` z powodem w jednym
+   zdaniu.
+4. **Co przeczytać na start** — tabela `Plik | Po co`, z dopiskiem „w tej kolejności", a pod nią
+   zdanie: „W trakcie etapu doczytujesz to, czego zadanie wymaga; lista wyżej to lektura
+   startowa”. Bez sekcji ryzyk i bez sekcji „Zasady aktywne” — niesie je skrót startu;
+   `docs/LEKCJE.md` wchodzi wierszem z numerami zasad do doczytania.
 5. **Decyzje już podjęte — nie otwierasz ich ponownie** — lista z numerami `D-NN` / źródłami;
    ostatni punkt wyznacza granicę zakresu wobec etapów następnych.
 6. **Stan wyjściowy** — realny stan repo: drzewko plików, akapit „Czego jeszcze nie ma",
@@ -46,9 +50,15 @@ Układ jest **stały, dziewięć elementów, w tej kolejności** (szczegóły ka
    (`.claude/relai/work/TEMAT/E<N>/` — ścieżka podstawiona, nie opisana; artefakt spoza projektu
    idzie do wpisu dziennika z nazwy), dalej numerowana lista, każdy punkt ze ścieżką pliku.
 8. **Weryfikacja** — checkboxy, nagłówek „wszystkie punkty muszą przejść". Sekcja obowiązkowa
-   zawsze (D-25). Wśród ostatnich punktów stoi **zawsze** katalog roboczy etapu: przejrzany
-   raportem, skasowany po „tak", liczby przed i po do wpisu; artefakty spoza niego wypisane
-   z nazwy. Wyłączony wiersz `Artefakty robocze` tego punktu nie wycisza.
+   zawsze (D-25). Testy wg trzech reguł specyfikacji: punkt z testami nazywa rodzaj i sekcje
+   z mapy (`test-scope.js plan`, każdy przebieg z `record`; bez mapy — rodzaj i komenda z
+   `done-check.md`); przedostatni punkt to pełny zestaw jednostkowy, raz, przed commitem
+   (`plan --zamkniecie`); punkt e2e albo pomiaru wymienia sekcje dotknięte zakresem, a ponowny
+   pomiar kodu bez zmian wymaga dowodu zmiany (niepusty `git diff --stat`). Wykonawca, który
+   trafia na pomiar kodu bez zmian, nie zawęża punktu sam — sygnał odchylenia z wynikiem
+   `git diff --stat`. Ostatni punkt to **zawsze** katalog roboczy etapu: przejrzany raportem,
+   skasowany po „tak", liczby przed i po do wpisu; artefakty spoza niego wypisane z nazwy.
+   Wyłączony wiersz `Artefakty robocze` tego punktu nie wycisza.
 9. **Na koniec** — kroki rytuału z `stage-closing.md` (te same numery), z adnotacją „bez tego
    rytuału etap nie jest ukończony".
 

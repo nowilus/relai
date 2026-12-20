@@ -82,8 +82,8 @@ Znacznik nie zastępuje pytania — pokazujesz kartę startu z pytaniem dokładn
 
 - komendę uruchomiłeś **sam** (np. narzędziem Skill), a nie człowiek ani panel: znacznik w takim
   wywołaniu nie znaczy nic;
-- model sesji jest **inny niż wymagany** — karta panelu mogła to tylko ostrzec, przełączenie
-  proponujesz tutaj;
+- model sesji jest **słabszej klasy niż wymagana** — karta panelu mogła to tylko ostrzec,
+  przełączenie proponujesz tutaj;
 - w Kroku 3 **dogenerowałeś** prompt etapu — karta panelu go nie widziała;
 - znacznik nie ma wartości albo stoi przy nim więcej niż jeden identyfikator.
 
@@ -101,8 +101,8 @@ kartą. Karta jest jedynym miejscem, w którym człowiek widzi etap, zanim cokol
 **Układ karty** jest stały i nie zależy od modelu (Aneks D planu WYGLAD_PANELU; wzór: karta
 HUMANIZACJA E4 z 2026-10-14). Kolejność:
 
-1. **Uwagi z sytuacji** — przed kartą, po jednym–dwóch zdaniach każda, tylko gdy są: model inny niż
-   wymagany (zawsze pierwsza), dokument ponad próg z `docs/USTAWIENIA.md` (np. dziennik) z propozycją,
+1. **Uwagi z sytuacji** — przed kartą, po jednym–dwóch zdaniach każda, tylko gdy są: model słabszej
+   klasy niż wymagana (zawsze pierwsza), dokument ponad próg z `docs/USTAWIENIA.md` (np. dziennik) z propozycją,
    kiedy go obsłużyć, niezapisane zmiany w plikach, których etap dotyka, i cudze zmiany w drzewie
    roboczym, których etap nie rusza. Uwag nie ma → nic nie piszesz.
 2. Akapit **Gdzie jesteśmy** (pole niżej), gdy ma paść.
@@ -125,16 +125,19 @@ Pola karty:
 - **Etapy planu** — tabela z `STATUS.md`: etap, nazwa, status (`ZREALIZOWANY <data>`,
   `GOTOWY DO STARTU`, `OCZEKUJE`…), żeby było widać, co jest za etapem i co przed nim.
 - **Model wykonawczy** — z `STATUS.md`, razem z zalecanym `/effort` z linii kontroli modelu
-  w prompcie etapu, gdy prompt go podaje; w trzech przypadkach:
+  w prompcie etapu, gdy prompt go podaje. Porównujesz **klasę** modelu sesji z klasą wymaganą
+  (lista modeli narzędzia; kolejność klas: `cheap` < `balanced` < `strong`) — cztery przypadki:
   - **zgodny** — jedno zdanie, że model sesji odpowiada wymaganemu;
-  - **inny niż wymagany** — napisz to wprost jako pierwszą rzecz karty startu i zaproponuj przełączenie
-    przed startem;
+  - **słabszej klasy niż wymagana** — napisz to wprost jako pierwszą rzecz karty startu i zaproponuj
+    przełączenie przed startem;
+  - **tej samej albo wyższej klasy** (inna nazwa, np. Fable 5.2 przy wymaganym Opus 5.5) — jedno
+    zdanie o różnicy w polu „Model wykonawczy”, bez blokady i bez propozycji przełączenia;
   - **spoza listy** — model bieżącej sesji **nie występuje** na liście modeli narzędzia. Karta pisze
     wtedy nazwę modelu sesji, klasę wymaganą przez plan i **datę listy**, i **nie blokuje startu** —
     lista mówi, co jest, a nie kto ma prawo pracować; decyzja należy do człowieka. Nazwę pliku listy
     (`.claude/relai/MODELE-<narzędzie>.md`) bierzesz **ze zdania hooka startu**, nigdy z własnego
-    rozpoznania narzędzia; listy nie ma albo zdanie nie padło → zostajesz przy dwóch pierwszych
-    przypadkach i o liście nie mówisz nic. Przypomnienia o starej liście karta startu **nie powtarza** —
+    rozpoznania narzędzia; listy nie ma albo zdanie nie padło → klasy nie porównasz: model inny
+    niż wymagany traktujesz jak słabszej klasy i o liście nie mówisz nic. Przypomnienia o starej liście karta startu **nie powtarza** —
     to należy do hooka startu (L-0036).
 - **Katalog roboczy** — ścieżka `.claude/relai/work/<TEMAT>/E<N>/`, przepisana z linii otwierającej
   sekcję „Zakres etapu" promptu. Karta jest miejscem, w którym człowiek widzi, **gdzie powstaną

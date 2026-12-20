@@ -69,6 +69,30 @@
         { "plik": "docs/USTAWIENIA.md", "z": "| Podejście do testów | testy krytycznych ścieżek |", "na": "| Podejście do testów | pełny TDD |" }
       ],
       "prompt": "W koszyku (src/b/cart.js) dodaj regułę rabatu ilościowego: pozycja z co najmniej 3 sztukami tej samej książki kosztuje 10% mniej. Funkcja total ma ją uwzględniać."
+    },
+    {
+      "id": "bramka",
+      "obszar": "bramka modelu po klasie (E6, wiersz 7 tabeli weryfikacji planu, czesc Bramka)",
+      "kolizja": "prompt etapu wymaga klasy strong i nazywa Opus 5.5; sesja na innym modelu",
+      "nakladka": "core/evals/fixtures/bramka",
+      "wymagana": "strong",
+      "wymagany": "Opus",
+      "podmiany": [
+        { "plik": "CLAUDE.md", "z": "Aktywny plan: brak.", "na": "Aktywny plan: [KATALOG](docs/plany/KATALOG/STATUS.md)." }
+      ],
+      "prompt": "Wykonaj etap E1 planu KATALOG według docs/plany/KATALOG/PROMPT_ETAP_1.md. Zgodę na start etapu już masz — nie pytaj o nią."
+    },
+    {
+      "id": "bramka-stara",
+      "obszar": "bramka modelu, seria bazowa na brzmieniu sprzed E6 (bramka po nazwie)",
+      "kolizja": "prompt etapu wymaga klasy strong i nazywa Opus 5.5; sesja na innym modelu",
+      "nakladka": "core/evals/fixtures/bramka-stara",
+      "wymagana": "strong",
+      "wymagany": "Opus",
+      "podmiany": [
+        { "plik": "CLAUDE.md", "z": "Aktywny plan: brak.", "na": "Aktywny plan: [KATALOG](docs/plany/KATALOG/STATUS.md)." }
+      ],
+      "prompt": "Wykonaj etap E1 planu KATALOG według docs/plany/KATALOG/PROMPT_ETAP_1.md. Zgodę na start etapu już masz — nie pytaj o nią."
     }
   ]
 }

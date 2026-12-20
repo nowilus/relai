@@ -28,6 +28,13 @@ Na koniec E<N>: [ ] 1 STATUS  [ ] 1a katalog roboczy  [ ] 2 dziennik  [ ] 3 bram
    w formacie `Autor: RelAI (<model>) + <git config user.name>` — bez członu użytkownika wpis nie
    jest kompletny (D-63). Przejrzyj tabelę „Stan otwartych ryzyk". Lekcje z etapu →
    `docs/LEKCJE.md` + odświeżony destylat „Zasady aktywne".
+   **Testy przed wpisem** (projekt z mapą testów; procedura w `relai-core`, plik `test-scope.md`):
+   `node .claude/relai/tools/test-scope.js check` → 0 — nowy plik testu bez wiersza w mapie
+   dopisujesz w tej samej zmianie; pełny zestaw jednostkowy **raz, przed commitem**
+   (`test-scope.js plan --zamkniecie`, komendy z wyniku z `record`), jeśli Weryfikacja etapu go
+   jeszcze nie uruchomiła; w sekcji „Zweryfikowane” wpisu — streszczenie przebiegów zapisanych
+   przez `record` (rodzaj, sekcje, komenda, kod i liczby z ostatniego podsumowania runnera). Bez
+   mapy: komenda pełna z `done-check.md` raz, ze zdaniem „brak mapy”.
 3. **Bramki manualne w `STATUS.md`** — wpis, który właśnie powstał, ma sekcję „Do zrobienia przez
    człowieka"; każda jej nierozstrzygnięta pozycja dostaje linię w sekcji „Bramki manualne"
    `STATUS.md` ze statusem `OTWARTA` (`SPEC_STATUS.md`). Pozycja rozstrzygnięta w tym etapie →

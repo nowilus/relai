@@ -58,16 +58,28 @@ Jedna linia, elementy oddzielone `•`:
 
 ### 3. Kontrola modelu
 
-Blockquote, jedno zdanie z numerem decyzji, jeśli model jest decyzją zamrożoną. Zdanie niesie
-**klasę i nazwę razem**, a przy nazwie — datę listy, z której nazwa pochodzi:
+Blockquote z numerem decyzji, jeśli model jest decyzją zamrożoną. Bramka porównuje **klasę**, nie
+nazwę: zdanie niesie wymaganą klasę i nazwę modelu razem, przy nazwie — datę listy, z której
+nazwa pochodzi, i mówi sesji, gdzie sprawdzić klasę własnego modelu:
 
-> **Kontrola modelu:** ten etap wykonuj wyłącznie na modelu klasy **<klasa>**, w tym narzędziu:
-> **<nazwa>** (lista modeli z dnia `<list-date>`). Jeśli sesja działa na innym modelu — zatrzymaj
-> się i poproś użytkownika o przełączenie, zanim cokolwiek zrobisz. Zalecany poziom `/effort`:
-> `<poziom>` (<powód jednym zdaniem>).
+> **Kontrola modelu:** ten etap wymaga modelu klasy **<klasa>**; w tym narzędziu: **<nazwa>** (lista
+> modeli z dnia `<list-date>`). Zanim cokolwiek zapiszesz, sprawdź klasę modelu tej sesji na liście
+> `.claude/relai/MODELE-<narzędzie>.md` (kolejność klas: `cheap` < `balanced` < `strong`). Model
+> słabszej klasy → zatrzymaj się przed pierwszym zapisem i poproś użytkownika o przełączenie; ta sama
+> albo wyższa klasa → pracuj i powiedz o różnicy jednym zdaniem; modelu nie ma na liście → napisz
+> jego nazwę, wymaganą klasę i datę listy, bez blokady — decyzja należy do użytkownika. Zalecany
+> poziom `/effort`: `<poziom>` (<powód jednym zdaniem>).
+
+Trzy przypadki są te same co w karcie startu `/relai-stage`: model **słabszej klasy** niż wymagana
+zatrzymuje pracę przed pierwszym zapisem; model tej samej albo wyższej klasy pracuje — ta sama albo
+wyższa klasa nie jest rozjazdem, tylko różnicą, o której sesja mówi jednym zdaniem; model spoza
+listy nie jest blokowany, bo lista mówi, co jest, a nie kto ma prawo pracować. Dotąd bramka
+zatrzymywała pracę przy każdej różnicy nazwy, także na modelu tej samej klasy (audyt promptów,
+znalezisko S7).
 
 Poziom w kontroli modelu jest ten sam co w linii metrycznej; powód mówi, dlaczego etap potrzebuje
-więcej albo mniej niż `medium`.
+więcej albo mniej niż `medium`. Frazy „Zalecany poziom `/effort`:” nie przeredagowujesz — czyta ją
+mod `relai-effort`.
 
 Nazwa i data pochodzą z listy modeli narzędzia (`.claude/relai/MODELE-<narzędzie>.md`, pole
 `list-date`); która lista obowiązuje — mówi zdanie hooka startu, nie własne rozpoznanie narzędzia.
@@ -79,7 +91,14 @@ na czym została uruchomiona.
 
 ### 4. Co przeczytać na start
 
-Tabela `Plik | Po co`, z dopiskiem w nagłówku sekcji: **w tej kolejności, nic więcej**.
+Nagłówek sekcji: **Co przeczytać na start (w tej kolejności)**, pod nim tabela `Plik | Po co`,
+a pod tabelą zdanie, dosłownie:
+
+> W trakcie etapu doczytujesz to, czego zadanie wymaga; lista wyżej to lektura startowa.
+
+Lista mówi, od czego zacząć, a nie czego nie wolno otworzyć: model, który stosuje zakazy dosłownie,
+brał dawny dopisek zamykający listę za zakaz doczytania pliku potrzebnego w trakcie etapu (audyt
+promptów, znalezisko S8).
 
 Zasady doboru:
 
@@ -164,6 +183,28 @@ Zasady:
   punktem weryfikacji; „`npm test` kończy się bez błędu" jest.
 - Sprawdzenie zachowania typu „tego nie wolno" wymaga **dowodu negatywnego**: pokaż, że chroniony
   fragment ma nadal pierwotne brzmienie, nie tylko że nowy artefakt powstał.
+- **Testy — trzy reguły dla autora promptu.** Mapa testów projektu to `docs/TESTY.md` (wiersz
+  `Mapa testów` w `docs/USTAWIENIA.md`), narzędzie — `node .claude/relai/tools/test-scope.js`
+  (procedura w `relai-core`, plik `test-scope.md`):
+  1. **Punkt z testami nazywa rodzaj i sekcje** z mapy, nie komendę pełną: „Testy: jednostkowe
+     sekcji »Płatności« i »Zamówienia« z `test-scope.js plan` (zdanie »Zakres testów: …« przed
+     pierwszą komendą, każdy przebieg z `record`)”. Projekt bez mapy (`plan` kończy się kodem 2,
+     wiersz `Mapa testów | brak`) albo z wierszem `Zakres testów | wyłączony` → punkt nazywa rodzaj
+     i komendę z tabeli `done-check.md`, z dopiskiem „brak mapy”.
+  2. **Przedostatnim punktem Weryfikacji jest zawsze pełny zestaw jednostkowy, raz, przed
+     commitem**: „Pełny zestaw jednostkowy raz, przed commitem: `test-scope.js plan --zamkniecie`,
+     komendy z wyniku z `record`”; bez mapy — komenda pełna z `done-check.md`. Sekcje zastane na
+     czerwono punkt wymienia z nazwy razem z liczbą porażek, którą wolno zastać — nowa porażka nie
+     przechodzi.
+  3. **Punkt zlecający e2e albo pomiar wymienia sekcje dotknięte zakresem etapu**, nie „cały
+     zestaw”. Ponowny pomiar kodu, którego etap nie zmienia (powtórka przebiegu z etapu
+     poprzedniego), wymaga w prompcie **dowodu zmiany**: niepustego `git diff --stat
+     <commit ostatniego przebiegu>` przepisanego do punktu razem z tym commitem.
+
+  **Reguła wykonawcy.** Punkt każe mierzyć kod bez zmian — `git diff --stat` od ostatniego
+  przebiegu jest pusty — więc wykonawca **nie zawęża go sam** i go nie pomija: zgłasza sygnał
+  odchylenia z wynikiem `git diff --stat` i pyta człowieka. Bramka „wszystkie punkty muszą przejść”
+  zostaje nienaruszona (D-25).
 - **Bezpieczeństwo — gdy etap dotyka kodu z zależnościami albo wejściem od użytkownika**
   (D-91: Trivy pierwszy, komenda ekosystemu zapasem). Taki prompt dostaje dwa punkty:
   - **audyt zależności** skanem Trivy ze skilla `trivy-scan` — `/relai-security` albo
@@ -184,8 +225,8 @@ Zasady:
 
   Etap bez kodu (dokumenty, konfiguracja bez zależności, plan) i projekt bez pliku zależności
   i bez wejścia od użytkownika → **tych punktów nie ma**; nie wpisujesz ich „na zapas".
-- Ostatnie punkty dotyczą śladów pracy: wpis w dzienniku we właściwym miejscu i **katalog roboczy
-  etapu**. Ten drugi ma dwie części i wchodzi do promptu jako gotowy checkbox: **(a)** katalog
+- Trzy ostatnie punkty, w tej kolejności: wpis w dzienniku we właściwym miejscu, pełny zestaw
+  jednostkowy raz przed commitem (reguła 2 wyżej) i **katalog roboczy etapu**. Ten ostatni ma dwie części i wchodzi do promptu jako gotowy checkbox: **(a)** katalog
   `.claude/relai/work/<TEMAT>/E<N>/` przejrzany raportem
   (`node .claude/relai/tools/clean-work.js raport`) i skasowany po „tak", z **liczbami przed i po**
   do wpisu dziennika; **(b)** artefakty, które musiały powstać **poza** tym katalogiem, wypisane
@@ -255,27 +296,33 @@ etapową we wpisie zamykającym (`stage-closing.md`, akapit „Ostatni etap plan
 ```markdown
 # PROMPT_ETAP_2 — Stripe Checkout i webhook potwierdzający płatność
 
-Plan: PLATNOSCI • Etap: **E2 z E4** • Wygenerowano: 2026-08-14 (autor: Opus, w rytuale „Na koniec"
-E1) • Wykonawca: **Opus** (plan: „Opus dla E2–E3, Haiku dla reszty"), `/effort high`
+Plan: PLATNOSCI • Etap: **E2 z E4** • Wygenerowano: 2026-11-14 (autor: Opus 5.5, w rytuale „Na koniec"
+E1) • Wykonawca: **Opus 5.5** (plan: „Opus 5.5 dla E2–E3, Haiku 5.5 dla reszty"), `/effort high`
 
-> **Kontrola modelu:** ten etap wykonuj wyłącznie na modelu klasy **najsilniejszy**, w tym
-> narzędziu: **Opus 5** (lista modeli z dnia `2026-09-04`). Jeśli sesja działa na innym modelu —
-> zatrzymaj się i poproś użytkownika o przełączenie, zanim cokolwiek zrobisz. Zalecany poziom
-> `/effort`: `high` (webhook płatności ma przypadki brzegowe, których nie widać w szczęśliwej
+> **Kontrola modelu:** ten etap wymaga modelu klasy **strong**; w tym narzędziu: **Opus 5.5** (lista
+> modeli z dnia `2026-11-10`). Zanim cokolwiek zapiszesz, sprawdź klasę modelu tej sesji na liście
+> `.claude/relai/MODELE-claude-code.md` (kolejność klas: `cheap` < `balanced` < `strong`). Model
+> słabszej klasy → zatrzymaj się przed pierwszym zapisem i poproś użytkownika o przełączenie; ta sama
+> albo wyższa klasa → pracuj i powiedz o różnicy jednym zdaniem; modelu nie ma na liście → napisz
+> jego nazwę, wymaganą klasę i datę listy, bez blokady — decyzja należy do użytkownika. Zalecany
+> poziom `/effort`: `high` (webhook płatności ma przypadki brzegowe, których nie widać w szczęśliwej
 > ścieżce).
 
-## Co przeczytać na start (w tej kolejności, nic więcej)
+## Co przeczytać na start (w tej kolejności)
 
 | Plik | Po co |
 |---|---|
 | `CLAUDE.md` | reguły procesu, definicja ukończenia, sekcja niemutowalna |
-| `docs/DZIENNIK.md` | wyłącznie wpis z 2026-08-14 o E1 (co powstało i czego nie zweryfikowano); tabelę ryzyk niesie skrót startu |
+| `docs/DZIENNIK.md` | wyłącznie wpis z 2026-11-14 o E1 (co powstało i czego nie zweryfikowano); tabelę ryzyk niesie skrót startu |
 | `docs/LEKCJE.md` | wyłącznie pełne brzmienie zasad 1, 2 i 3 z sekcji „Zasady aktywne” (indeks niesie skrót startu) |
 | `docs/plany/PLATNOSCI/PLAN.md` | sekcje 5 (przebieg płatności), 6 (opis E2), 9 (dostępy po stronie człowieka), 10 (Aneks A) |
 | `src/payments/model.ts` | tabela `Payment` i statusy z E1 — webhook ma zmieniać te statusy, nie własne |
 | `src/payments/expiry.ts` | wygasanie po 15 minutach — webhook musi respektować zamówienie wygasłe |
 | `docs/USTAWIENIA.md` | preferencje projektu, w tym podejście do testów |
 | `.env.example` | konwencja nazw zmiennych; klucze Stripe wchodzą tutaj wyłącznie jako nazwy |
+| `docs/TESTY.md` | sekcje »Płatności« i »Zamówienia«, komendy zakresowe i e2e |
+
+W trakcie etapu doczytujesz to, czego zadanie wymaga; lista wyżej to lektura startowa.
 
 ## Decyzje już podjęte — nie otwierasz ich ponownie
 
@@ -283,7 +330,7 @@ E1) • Wykonawca: **Opus** (plan: „Opus dla E2–E3, Haiku dla reszty"), `/ef
   wariant wybrany w sekcji 4 planu, powód: brak zakresu PCI po naszej stronie.
 - Zamówienie wygasa po **15 minutach** (E1, decyzja D-12 projektu); webhook przychodzący po tym
   czasie nie „odwygasza" zamówienia — loguje i zwraca 200.
-- BLIK **poza zakresem v1** (Aneks A z 2026-08-13).
+- BLIK **poza zakresem v1** (Aneks A z 2026-11-13).
 - Klucze Stripe pochodzą wyłącznie z `.env`; zapis wartości do pliku śledzonego jest zakazany.
 - Faktury PDF to **E3**, panel administratora **E4**. W tym etapie ich nie dotykasz.
 
@@ -333,8 +380,11 @@ poza projektem, wpisujesz do wpisu dziennika z nazwy.
 Każdy punkt Weryfikacji, który przeszedł, odhaczasz w `PROMPT_ETAP_N.md` (`- [ ]` → `- [x]`)
 zaraz po jego sprawdzeniu, nie na końcu etapu; punkt, który nie przeszedł, zostaje pusty.
 
-- [ ] `npm test` i `npm run test:int` kończą się bez błędów; nowe testy webhooka przechodzą.
-- [ ] Zdarzenie `checkout.session.completed` wysłane przez `stripe trigger` przestawia zamówienie
+- [ ] Testy: jednostkowe i integracyjne sekcji »Płatności« i »Zamówienia« z `test-scope.js plan`
+      (zdanie „Zakres testów: …” przed pierwszą komendą, każdy przebieg z `record`); nowe testy
+      webhooka przechodzą.
+- [ ] Zdarzenie `checkout.session.completed` wysłane przez `stripe trigger` (e2e sekcji »Płatności«
+      — jedynej, której dotyka zakres) przestawia zamówienie
       na `oplacone` — sprawdzone zapytaniem do bazy, nie logiem aplikacji.
 - [ ] **Dowód idempotencji:** to samo zdarzenie wysłane dwa razy → w `Payment` jeden wiersz ze
       statusem `oplacone`, w `ProcessedEvent` jeden wiersz; `updatedAt` po drugim wywołaniu ma
@@ -349,9 +399,11 @@ zaraz po jego sprawdzeniu, nie na końcu etapu; punkt, który nie przeszedł, zo
       złym kształtem → HTTP 400); zapytania przez Prismę, zero `$queryRawUnsafe`;
       `git grep -nE "sk_(test|live)_"` nie zwraca nic w plikach śledzonych; endpoint webhooka nie
       przyjmuje żądania bez poprawnego podpisu (punkt wyżej).
+- [ ] Dane testowe usunięte z bazy deweloperskiej.
 - [ ] Wpis w `docs/DZIENNIK.md` dopisany na końcu sekcji „Wpisy", z autorem w nagłówku;
       `docs/STATE.md` nadpisany.
-- [ ] Dane testowe usunięte z bazy deweloperskiej.
+- [ ] Pełny zestaw jednostkowy raz, przed commitem: `test-scope.js plan --zamkniecie`, komendy
+      z wyniku z `record`; zielone wszystkie sekcje.
 - [ ] Katalog roboczy `.claude/relai/work/PLATNOSCI/E2/` przejrzany raportem
       (`node .claude/relai/tools/clean-work.js raport`) i skasowany po „tak"; liczby przed i po
       w sekcji „Zweryfikowane" wpisu. Artefakty poza tym katalogiem: `%TEMP%/platnosci-stripe-cli/`

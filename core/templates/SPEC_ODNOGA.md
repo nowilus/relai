@@ -109,8 +109,11 @@ tknąć.
 
 ### 3. Kontrola modelu
 
-Blockquote, jedno zdanie: wykonuj wyłącznie na modelu klasy X, w tym narzędziu — nazwa (i data
-listy, z której nazwa pochodzi); inny model → zatrzymaj się i poproś o przełączenie. Nazwę i datę
+Blockquote: wątek wymaga modelu klasy X, w tym narzędziu — nazwa (i data listy, z której nazwa
+pochodzi); sesja sprawdza klasę swojego modelu na liście: model słabszej klasy → zatrzymaj się
+przed pierwszym zapisem i poproś o przełączenie; ta sama albo wyższa klasa → pracuj i powiedz
+o różnicy jednym zdaniem; modelu nie ma na liście → nazwa, wymagana klasa i data listy, bez
+blokady. Nazwę i datę
 bierzesz z listy modeli narzędzia (`.claude/relai/MODELE-<narzędzie>.md`, pole `list-date`); która
 lista obowiązuje, mówi zdanie hooka startu. Listy nie ma → zdanie zostaje przy samej klasie, bez
 zmyślonej nazwy. Zdanie kończy zalecany poziom `/effort` z powodem w jednym zdaniu. Postać zdania jest ta sama co w `SPEC_PROMPT_ETAPU.md`, sekcja 3 — odnoga i etap
@@ -119,7 +122,9 @@ wszystkiego.
 
 ### 4. Co przeczytać na start
 
-Tabela `Plik | Po co`, nagłówek z dopiskiem **w tej kolejności, nic więcej**. Typowo 3–6 pozycji —
+Tabela `Plik | Po co`, nagłówek z dopiskiem **w tej kolejności**, pod tabelą zdanie: „W trakcie
+wątku doczytujesz to, czego zadanie wymaga; lista wyżej to lektura startowa” (ta sama zasada co
+w `SPEC_PROMPT_ETAPU.md`, sekcja 4). Typowo 3–6 pozycji —
 mniej niż w prompcie etapowym, bo zakres jest węższy. Zawsze obecne: `CLAUDE.md`, karta odnogi
 (`ODNOGA.md`), pliki, które wątek będzie zmieniał. `PLAN.md` / `PLAN.html` planu-rodzica **tylko
 wtedy**, gdy odnoga naprawdę potrzebuje kontekstu planu — zwykle nie potrzebuje.
@@ -209,7 +214,7 @@ Punktu „wygeneruj następny prompt" tu **nie ma** — odnogi nie tworzą łań
 # ODNOGA — ponowione zdarzenia Stripe w logu aplikacji
 
 Plan: [PLATNOSCI](../../STATUS.md) · Etap-źródło: E2 — Stripe Checkout + webhook · Utworzona:
-2026-08-15 · Status: **OTWARTA** · Wykonawca: Opus
+2026-11-15 · Status: **OTWARTA** · Wykonawca: Opus 5.5
 
 ## Cel
 
@@ -255,15 +260,18 @@ jest błąd etapu — to brakująca obserwowalność, spoza zakresu E2.
 ```markdown
 # PROMPT_ODNOGA — ponowione zdarzenia Stripe w logu aplikacji
 
-Odnoga: PONOWIONE_ZDARZENIA • Plan-rodzic: PLATNOSCI, etap E2 • Wygenerowano: 2026-08-15
-(autor: Opus) • Wykonawca: **Opus**, `/effort medium`
+Odnoga: PONOWIONE_ZDARZENIA • Plan-rodzic: PLATNOSCI, etap E2 • Wygenerowano: 2026-11-15
+(autor: Opus 5.5) • Wykonawca: **Opus 5.5**, `/effort medium`
 
-> **Kontrola modelu:** ten wątek wykonuj wyłącznie na modelu klasy **najsilniejszy**, w tym
-> narzędziu: **Opus 5** (lista modeli z dnia `2026-09-04`). Jeśli sesja działa na innym modelu —
-> zatrzymaj się i poproś użytkownika o przełączenie, zanim cokolwiek zrobisz. Zalecany poziom
-> `/effort`: `medium` (wątek wąski: jeden plik i jeden przypadek brzegowy).
+> **Kontrola modelu:** ten wątek wymaga modelu klasy **strong**; w tym narzędziu: **Opus 5.5** (lista
+> modeli z dnia `2026-11-10`). Zanim cokolwiek zapiszesz, sprawdź klasę modelu tej sesji na liście
+> `.claude/relai/MODELE-claude-code.md` (kolejność klas: `cheap` < `balanced` < `strong`). Model
+> słabszej klasy → zatrzymaj się przed pierwszym zapisem i poproś użytkownika o przełączenie; ta sama
+> albo wyższa klasa → pracuj i powiedz o różnicy jednym zdaniem; modelu nie ma na liście → napisz
+> jego nazwę, wymaganą klasę i datę listy, bez blokady — decyzja należy do użytkownika. Zalecany
+> poziom `/effort`: `medium` (wątek wąski: jeden plik i jeden przypadek brzegowy).
 
-## Co przeczytać na start (w tej kolejności, nic więcej)
+## Co przeczytać na start (w tej kolejności)
 
 | Plik | Po co |
 |---|---|
@@ -271,6 +279,8 @@ Odnoga: PONOWIONE_ZDARZENIA • Plan-rodzic: PLATNOSCI, etap E2 • Wygenerowano
 | `docs/plany/PLATNOSCI/odnogi/PONOWIONE_ZDARZENIA/ODNOGA.md` | cel, zakres i weryfikacja — karta jest źródłem, ten prompt tylko ją wykonuje |
 | `src/app/api/payments/webhook/route.ts` | gałąź „już przetworzone" — tu wchodzi log |
 | `src/payments/int/webhook.test.ts` | konwencja testów integracyjnych z E2 |
+
+W trakcie wątku doczytujesz to, czego zadanie wymaga; lista wyżej to lektura startowa.
 
 ## Decyzje już podjęte — nie otwierasz ich ponownie
 
@@ -303,8 +313,8 @@ tymczasowe powstaje tam; artefakt spoza projektu wpisujesz do wpisu dziennika z 
 
 ## Na koniec (rytuał obowiązkowy — bez niego odnoga nie jest zamknięta)
 
-1. `ODNOGA.md`: status → `ZAMKNIĘTA 2026-08-15`, sekcja „Wynik" wypełniona.
-2. `docs/plany/PLATNOSCI/STATUS.md`: linia tej odnogi w sekcji „Odnogi" → `ZAMKNIĘTA 2026-08-15`.
+1. `ODNOGA.md`: status → `ZAMKNIĘTA 2026-11-15`, sekcja „Wynik" wypełniona.
+2. `docs/plany/PLATNOSCI/STATUS.md`: linia tej odnogi w sekcji „Odnogi" → `ZAMKNIĘTA 2026-11-15`.
    Tabeli etapów i dziennika wdrożenia nie ruszasz.
 2a. Katalog roboczy `.claude/relai/work/PLATNOSCI/PONOWIONE_ZDARZENIA/` — raport, „tak", kasowanie;
    liczby przed i po do wpisu z punktu 3.

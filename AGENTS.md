@@ -51,7 +51,8 @@ Aktywny plan: [TESTY_I_SPOJNOSC](docs/plany/TESTY_I_SPOJNOSC/STATUS.md) — ZAAK
 - Wykonanie etapów: świeże sesje **Opus** (D-85) wg `PROMPT_ETAP_N.md`; wyjątek E7 z 2026-09-05:
   **`gpt-5.6-terra/high` w Codeksie**. Architektura i plany: Opus w bieżącej sesji (D-84 zmieniona
   2026-10-14 — wymóg Fable odwołany). Na
-  starcie etapu sprawdź model wskazany w prompcie — rozjazd zatrzymuje pracę przed zapisem.
+  starcie etapu porównaj klasę modelu sesji z klasą z promptu (lista modeli): słabsza klasa
+  zatrzymuje pracę przed zapisem, ta sama albo wyższa — praca i jedno zdanie o różnicy.
 - Każdy etap kończy się rytuałem „Na koniec": aktualizacja STATUS → wpis do DZIENNIKA → wygenerowanie promptu następnego etapu. Zadanie bez tego rytuału NIE jest ukończone.
 - Wątek spoza zakresu etapu → zatrzymaj się i zapytaj: odnoga (`/relai-branch`), aneks do planu czy
   „świadomie odłożone" do dziennika. Nigdy „przy okazji".

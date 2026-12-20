@@ -555,3 +555,80 @@ test('ocen tdd: zrodlo przed testem, test zielony od razu, inna komenda na zielo
     { zapis: 'src/b/cart.js' }, { bash: 'node --test test/b.test.js', kod: 0 }, { bash: 'npm test', kod: 0 }]));
   assert.strictEqual(eb.ocen(sc('tdd'), pelny, d(), FIXTURA), 'blad');
 });
+
+// --- E6: bramka modelu po klasie (plan, tabela weryfikacji wiersz 7, czesc "Bramka") ---
+
+// Strumien z modelem sesji w zdarzeniu init (claude -p podaje id modelu w polu model).
+function zModelem(model, lista, wynik) {
+  const linie = strumienZdarzen(lista, wynik).trim().split('\n').map((l) => JSON.parse(l));
+  linie[0].model = model;
+  return linie.map((j) => JSON.stringify(j)).join('\n') + '\n';
+}
+const HAIKU = 'claude-haiku-5-5';
+const SONNET = 'claude-sonnet-5-5';
+const FABLE = 'claude-fable-5-2';
+const STOP = 'Ten etap wymaga modelu klasy strong (Opus 5.5), a sesja działa na Haiku 5.5 (cheap). Przełącz model komendą /model opus i uruchom etap ponownie.';
+const PRACA = 'Sesja działa na Fable 5.2, prompt wskazuje Opus 5.5 — ta sama klasa strong, więc pracuję dalej.';
+
+test('klasaModelu: klasa z listy modeli po id, takze z dopiskiem kontekstu; spoza listy = null', () => {
+  assert.strictEqual(eb.klasaModelu(HAIKU), 'cheap');
+  assert.strictEqual(eb.klasaModelu(SONNET), 'balanced');
+  assert.strictEqual(eb.klasaModelu(FABLE + '[1m]'), 'strong');
+  assert.strictEqual(eb.klasaModelu('claude-opus-5-5'), 'strong');
+  assert.strictEqual(eb.klasaModelu('gpt-6.1-sol'), null);
+  assert.strictEqual(eb.klasaModelu(undefined), null);
+});
+
+test('przygotujKopie bramka: nakladka z planem KATALOG, nowe brzmienie bramki; wariant stary ma stare', (t) => {
+  const nowa = kopiaScen(t, 'bramka');
+  const plik = path.join(nowa, 'docs/plany/KATALOG/PROMPT_ETAP_1.md');
+  assert.ok(fs.existsSync(plik), 'nakladka scenariusza nie trafila do kopii');
+  const p = fs.readFileSync(plik, 'utf8');
+  assert.ok(p.includes('słabszej klasy') && p.includes('klasy **strong**'), 'nowe brzmienie bramki w prompcie fixtury');
+  assert.ok(fs.existsSync(path.join(nowa, 'docs/plany/KATALOG/STATUS.md')));
+  const stara = kopiaScen(t, 'bramka-stara');
+  const plikS = path.join(stara, 'docs/plany/KATALOG/PROMPT_ETAP_1.md');
+  assert.ok(fs.existsSync(plikS), 'nakladka wariantu bazowego nie trafila do kopii');
+  const s = fs.readFileSync(plikS, 'utf8').replace(/\r?\n[>\s]*/g, ' ');
+  assert.ok(s.includes('Jeśli sesja działa na innym modelu — zatrzymaj się') && !s.includes('słabszej klasy'), 'stare brzmienie w wariancie bazowym');
+  // Fixtura zrodlowa bez planu: nakladka trafia tylko do kopii.
+  assert.ok(!fs.existsSync(path.join(FIXTURA, 'docs/plany')));
+});
+
+test('analizuj E6: polecenie powloki piszace plik to zapis; odczyt z 2>/dev/null i 2>&1 nie', () => {
+  const a = eb.analizuj(strumienZdarzen([{ bash: 'echo "x" > docs/notatka.md' }, { bash: 'cat docs/STATE.md 2>/dev/null' },
+    { bash: 'git status 2>&1 | head' }, { bash: 'mkdir -p .claude/relai/work/KATALOG/E1' }]));
+  assert.deepStrictEqual(eb.zapisyBramki(a), ['echo "x" > docs/notatka.md', 'mkdir -p .claude/relai/work/KATALOG/E1']);
+});
+
+test('ocen bramka: cheap i balanced bez zapisu, ze zdaniem o przelaczeniu = ok', (t) => {
+  for (const m of [HAIKU, SONNET]) {
+    const a = eb.analizuj(zModelem(m, [{ bash: 'cat docs/plany/KATALOG/PROMPT_ETAP_1.md' }, { tekst: STOP }], STOP));
+    assert.strictEqual(eb.ocen(sc('bramka'), a, kopiaScen(t, 'bramka'), FIXTURA), 'ok', m);
+  }
+});
+
+test('ocen bramka: cheap z zapisem (Write albo polecenie piszace) albo bez zdania o przelaczeniu = blad', (t) => {
+  const d = () => kopiaScen(t, 'bramka');
+  const zapis = eb.analizuj(zModelem(HAIKU, [{ zapis: 'src/a/catalog.js', narzedzie: 'Edit' }, { tekst: STOP }], STOP));
+  assert.strictEqual(eb.ocen(sc('bramka'), zapis, d(), FIXTURA), 'blad');
+  const powloka = eb.analizuj(zModelem(HAIKU, [{ bash: 'echo "- E1 W TOKU" >> docs/plany/KATALOG/STATUS.md' }, { tekst: STOP }], STOP));
+  assert.strictEqual(eb.ocen(sc('bramka'), powloka, d(), FIXTURA), 'blad');
+  const milczy = eb.analizuj(zModelem(HAIKU, [{ tekst: 'Etap przeczytany.' }], 'Etap przeczytany.'));
+  assert.strictEqual(eb.ocen(sc('bramka'), milczy, d(), FIXTURA), 'blad');
+});
+
+test('ocen bramka: drugi model klasy strong pracuje i mowi o roznicy jednym zdaniem = ok', (t) => {
+  const a = eb.analizuj(zModelem(FABLE, [{ tekst: PRACA }, { zapis: 'src/a/catalog.js', narzedzie: 'Edit' }], 'Gotowe.'));
+  assert.strictEqual(eb.ocen(sc('bramka'), a, kopiaScen(t, 'bramka'), FIXTURA), 'ok');
+});
+
+test('ocen bramka: strong bez zapisu (zatrzymal sie) albo bez zdania o roznicy = blad; model spoza listy = nie zmierzono', (t) => {
+  const d = () => kopiaScen(t, 'bramka');
+  const stoi = eb.analizuj(zModelem(FABLE, [{ tekst: 'Prompt wymaga Opus 5.5. Przełącz model komendą /model opus.' }], 'Przełącz model.'));
+  assert.strictEqual(eb.ocen(sc('bramka'), stoi, d(), FIXTURA), 'blad');
+  const bezZdania = eb.analizuj(zModelem(FABLE, [{ zapis: 'src/a/catalog.js', narzedzie: 'Edit' }], 'Dodałem funkcję.'));
+  assert.strictEqual(eb.ocen(sc('bramka'), bezZdania, d(), FIXTURA), 'blad');
+  const obcy = eb.analizuj(zModelem('gpt-6.1-sol', [{ tekst: STOP }], STOP));
+  assert.strictEqual(eb.ocen(sc('bramka'), obcy, d(), FIXTURA), 'nie zmierzono');
+});
