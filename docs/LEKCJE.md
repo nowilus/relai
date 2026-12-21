@@ -753,6 +753,15 @@ w wyzwalacz, przed pracą doczytujesz pełne brzmienie zasady z sekcji „Pełne
 - **Zasada (zasada 13):** składnię narzędzia repo czytasz z nagłówka pliku, nie przez `--help`; dopiero
   potem uruchamiasz je i opisujesz w prompcie. Wyrażenie regularne — plik przez Write (L-0116).
 
+### L-0375 — Powtórka L-0364: czerwony przebieg jednego pliku testów zapisany `record` jako cała sekcja · 2026-12-21 · AKTYWNA
+
+- **Trigger:** TESTY_I_SPOJNOSC E13, cykl TDD. Po czerwonym przebiegu samego
+  `model-list-newer.test.js` dopisałem w tym samym poleceniu `record --sekcje "Rdzeń procesu" --kod 1`,
+  z kodem wpisanym z ręki. L-0364 zakazuje obu rzeczy; doczytałem ją dopiero po fakcie, bo nie było
+  jej na liście lektury etapu. Szkody nie było: wpis z kodem 1 nie zwalnia sekcji z przebiegu.
+- **Zasada (zasada 5, przebieg):** jak L-0364: w cyklu TDD nie ma `record`. Woła się go wyłącznie po
+  komendzie z wyniku `plan`, z kodem z `$?` tego samego polecenia.
+
 ## Lekcje zwinięte
 
 Pełne wpisy lekcji, których zasady żyją w destylacie „Zasady aktywne" (kompresja 2026-08-20).

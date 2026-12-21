@@ -1,24 +1,25 @@
 # STATE — RelAI
 
-Stan na: 2026-12-21 (RelAI 3.11.0, `relai-input-router` 0.2.0; plan TESTY_I_SPOJNOSC — E1–E9 zrealizowane, Aneks D zaakceptowany, E13 gotowy do startu)
+Stan na: 2026-12-21 (w repo RelAI 3.11.1, wydany 3.11.0; plan TESTY_I_SPOJNOSC — E1–E9 zrealizowane, E13 w toku: czeka na wydanie)
 
 ## Gdzie jesteśmy
 
-RelAI **3.11.0** z 2026-12-20 (plan TESTY_I_SPOJNOSC E1–E9: testy zakresowe i pierwszeństwo RelAI);
-poprzednio 3.10.0 z 2026-12-03 (plan POPRAWKI_MODOW) i 3.9.x z 2026-11-17 (plan MODY_OSZCZEDZANIA).
+RelAI **3.11.1** jest przygotowany w repo i **niewydany** (E13: modele 5.6 na liście i w cenniku, różnica
+listy dla istniejących projektów). Wydany jest 3.11.0 z 2026-12-20 (E1–E9: testy zakresowe
+i pierwszeństwo RelAI), przed nim 3.10.0 z 2026-12-03 (plan POPRAWKI_MODOW).
 Plugin `relai` działa w trzech narzędziach — Claude Code, Cursorze i Codeksie — na jednym rdzeniu
 procesu, z szesnastoma komendami i piętnastoma hookami w Claude Code. Marketplace tego repozytorium
-niesie też dziewięć modów: `relai-panel` 0.24.0, `relai-progress` 0.8.0, `relai-cache-keeper` 0.14.0
-(„early access”), kokpit `relai-mods` 0.4.0 oraz pięć modów oszczędzania tokenów:
-`relai-input-router` 0.2.0, `relai-browser` i `relai-model-router` 0.1.1, `relai-effort` 0.2.1,
-`relai-research` 0.1.2. Wydanie robi się frazą „gotowi do wydania?” (`/relai-release`).
+niesie też dziewięć modów (w nawiasie numer w repo, niewydany — nowe ceny): `relai-panel` 0.24.0 (0.24.1),
+`relai-progress` 0.8.0 (0.8.1), `relai-cache-keeper` 0.14.0 (0.14.1), kokpit `relai-mods` 0.4.0 oraz pięć modów
+oszczędzania: `relai-input-router` 0.2.0 (0.2.1), `relai-model-router` 0.1.1 (0.1.2), `relai-browser` 0.1.1,
+`relai-effort` 0.2.1, `relai-research` 0.1.2. Wydanie: fraza „gotowi do wydania?” (`/relai-release`).
 Na maszynie Łukasza `relai` 3.11.0 stoi w zakresie `user` i lokalnie w tym repo (P-062), a Claude Code
 w PATH to 2.1.354 (od tej wersji aliasy `opus` i `sonnet` uruchamiają modele 5.6). Tryb „RelAI tylko
 w projektach” jest dostępny (`relai-scope.js apply`), ale nie jest włączony.
 
 Aktywny plan: TESTY_I_SPOJNOSC. Od 2026-12-21 obowiązuje jego Aneks D — pełna obsługa Opus 5.6
 (główny model pracy) i Sonnet 5.6 (subagenci, D-95), kolejność E13 → E10 → E14 → E11 → E12. E13
-z wydaniem 3.11.1 jest gotowy do startu, wydanie 3.12.0 w E12. Wyzwalanie skilli na modelach 5.6:
+jest w toku (zostało wydanie 3.11.1 za zgodą Łukasza), wydanie 3.12.0 w E12. Wyzwalanie skilli na modelach 5.6:
 14 na 14 na Opusie i Sonnecie ([pomiar](archiwum/pomiary/EVAL_TRIGGERS_2026-12-21.md)).
 LEKKA_INSTALACJA zaakceptowana i czeka za nim; PANEL_CODEX wstrzymany 2026-10-27 decyzją Łukasza.
 Każdy push do `main` uruchamia testy rdzenia i adapterów (`testy.yml`). Opinii spoza projektu nadal
@@ -87,9 +88,10 @@ nie ma.
   czekające na człowieka mają jeden adres i wracają jako pytanie, gdy czekają zbyt długo.
 - Klucz API nie wejdzie do repozytorium (pre-commit w każdym narzędziu, także w projektach ESM);
   pliki robocze sprząta się raportem w grupach, jednym „tak” na grupę.
-- Pytanie o model pokazuje nazwy z listy narzędzia (Claude Code: w pluginie lista z 2026-11-10
-  z modelami 5.5, w tym repo z 2026-12-21 z 5.6); prompt z `/relai-prompt` jest skrojony pod model,
-  który go wykona — reguł dla 5.6 jeszcze nie ma (E10).
+- Pytanie o model pokazuje nazwy z listy narzędzia (Claude Code: lista z 2026-12-21 z Opus 5.6
+  i Sonnet 5.6; w wydanym 3.11.0 jeszcze 5.5). Nowszą listę pluginu hook startu kładzie obok kopii
+  projektu, a różnicę pokazują `/relai-update` i `/relai-models` (od 3.11.1). Prompt z `/relai-prompt`
+  jest skrojony pod model, który go wykona — reguł dla 5.6 jeszcze nie ma (E10).
 - **Panel w Claude Code** (plany [PANEL_CLAUDE](archiwum/plany/PANEL_CLAUDE/STATUS.md),
   [WYGLAD_PANELU](archiwum/plany/WYGLAD_PANELU/STATUS.md),
   [LIMIT_CHECKPOINT](archiwum/plany/LIMIT_CHECKPOINT/STATUS.md)): nad promptem trzy paski — cache
@@ -141,12 +143,11 @@ nie ma.
 ## Nad czym pracujemy teraz
 
 - **Aktywny plan: [TESTY_I_SPOJNOSC](plany/TESTY_I_SPOJNOSC/STATUS.md)** — ZAAKCEPTOWANY
-  2026-12-18, 14 etapów po Aneksie D (2026-12-21), od E13 Opus 5.6; **E1–E9 zrealizowane, E13 gotowy
-  do startu** (modele i ceny 5.6 w pluginie, różnica listy w `/relai-update`, wydanie 3.11.1), dalej
-  E10 (effort na liście, reguły nakładki dla 5.6, adnotacja Haiku), E14 (pomiar zachowań na 5.6
-  i subagenci według D-95), E11 (raport kolizji z otoczeniem), E12 (wydanie 3.12.0). Luki, które ten
-  aneks zamyka: hook kopiuje listę modeli tylko do projektu, który jej nie ma; wbudowany cennik zna
-  tylko Opus 5.5; reguły nakładki z nazwą modelu nie obejmują 5.6. Codex ma regułę zakresu
+  2026-12-18, 14 etapów po Aneksie D (2026-12-21), od E13 Opus 5.6; **E1–E9 zrealizowane, E13
+  w toku** — kod, testy i podbicie do 3.11.1 gotowe w drzewie roboczym, czeka potwierdzenie kroku ⚑
+  i wydanie; dalej E10 (effort na liście, reguły nakładki dla 5.6, adnotacja Haiku), E14 (pomiar
+  zachowań na 5.6 i subagenci według D-95), E11 (raport kolizji z otoczeniem), E12 (wydanie 3.12.0).
+  Luka, która zostaje: reguły nakładki z nazwą modelu nie obejmują 5.6. Codex ma regułę zakresu
   i pierwszeństwa z `core/process/rules-en.js` w trzech miejscach oraz hook `test-guard`;
   `test-scope.js plan` w jego sandboxie daje kod 4
   ([PROBA_E8](plany/TESTY_I_SPOJNOSC/PROBA_E8.md)). Źródło części o spójności:
@@ -236,7 +237,7 @@ nie ma.
 
 ### Wersja i instalacja
 
-Repo **3.11.0** (tag `v3.11.0`, poprzednio `v3.10.0`); marketplace w tym repozytorium (scope `user`)
+Repo **3.11.1** (bez tagu; ostatni tag `v3.11.0`); marketplace w tym repozytorium (scope `user`)
 niesie dziesięć pluginów: `relai` i dziewięć modów, każdy z własną wersją, tagiem i wydaniem GitHub
 (wersje: „Gdzie jesteśmy”). CI: `.github/workflows/testy.yml` — zestawy `node --test`
 i `validate-adapters.js` przy pushu do `main` i w PR (bez testów modów, które wymagają binarki Claude
@@ -261,7 +262,7 @@ sesji, artefakty robocze, załoga, tryb ciągły, baza reguł optymalizatora z n
 i `openai`, walidator, narzędzia wydań (`core/tools/release-*.js`, `release-map.json`), rdzeń
 panelu `core/panel/*.mjs`. **Adapter Claude Code**: dwa skille z plikami doczytywanymi,
 `trivy-scan` i kopia `security-audit` Cloudflare, 16 komend, 4 agenci, 15 hooków, lista modeli
-z 2026-11-10. **Adapter Cursor**: trzy reguły `.mdc`, dwa hooki, instalator, cztery skille.
+z 2026-12-21. **Adapter Cursor**: trzy reguły `.mdc`, dwa hooki, instalator, cztery skille.
 **Adapter Codex**: manifest, 16 skilli komend i 4 dołączone, router `AGENTS.md`, pięć hooków
 (z `lockfile-scan` i `test-guard`); pakiet panelu `adapters/codex/panel/` w budowie wstrzymanej.
 

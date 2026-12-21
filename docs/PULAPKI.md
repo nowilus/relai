@@ -8,6 +8,18 @@ Specyfikacja: `SPEC_PULAPKI.md`.
 
 ## Pułapki
 
+### P-081 — Commit `feat(…)` przy wydaniu poprawkowym podnosi propozycję numeru do minor i czerwieni `podbicie` · 2026-12-21 · AKTYWNA
+
+- **Objaw:** wydanie zaplanowane jako 3.11.1 (TESTY_I_SPOJNOSC E13). Dopóki praca stoi bez commita,
+  `release-check.js` proponuje patch i jest zielony; commit `feat(models): …`, jaki zwykle kończy etap,
+  zmieniłby propozycję na 3.12.0, a numery modów, których kopie dotyka, na kolejny minor.
+- **Przyczyna:** `core/tools/release-version.js` liczy poziom z typów commitów od bazy: `feat` albo
+  znacznik łamiącej zmiany → minor, reszta → patch; `podbicie` wymaga numeru co najmniej równego
+  propozycji. Odczyt kodu i raportu przed commitem, czerwieni na żywo nie wywołano.
+- **Obejście:** numer z planu jest poprawkowy → praca idzie commitem `fix(…)`; praca naprawdę jest
+  nową funkcją → zmienia się numer, nie typ commita. Podbicie numerów osobno, `chore(release)` (L-0305).
+- **Zasięg:** `/relai-release` i hook `pre-push` tego repo.
+
 ### P-080 — Sesja `claude -p` nie zapisze `docs/USTAWIENIA.md` ani `CLAUDE.md`: pytanie `config-protection` nie ma odbiorcy · 2026-12-20 · AKTYWNA
 
 - **Objaw:** pomiar `/relai-update` w `claude -p --permission-mode acceptEdits` na kopii fixtury

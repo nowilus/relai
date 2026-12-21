@@ -114,26 +114,26 @@ dziennika z nazwy, a nazwę zaczynasz od `relai-e13-…`.
 Punkt, który przeszedł, odhaczasz od razu po sprawdzeniu; punkt, który nie przeszedł, zostaje pusty.
 
 - [ ] Krok ⚑ rozstrzygnięty i wpisany do `STATUS.md` przed pierwszą zmianą pliku.
-- [ ] Testy nowego zachowania napisane przed kodem i czerwone z asercji, potem zielone.
-- [ ] Lista, trzy gałęzie w jednym teście: lista projektu starsza → różnica dostępna dla komendy;
+- [x] Testy nowego zachowania napisane przed kodem i czerwone z asercji, potem zielone.
+- [x] Lista, trzy gałęzie w jednym teście: lista projektu starsza → różnica dostępna dla komendy;
       ta sama data → cisza; lista projektu nowsza → cisza. Kopia projektu po starcie hooka bajt w bajt
       taka sama we wszystkich trzech.
 - [ ] Próba na żywo na kopii fixtury z listą z 2026-11-10: `/relai-update` pokazuje 5.5 → 5.6; „nie”
       nie zmienia pliku, „tak” zapisuje. Zapis ustawień w `claude -p` nie działa (P-080), więc sesję
       interaktywną prowadzi człowiek albo próba obejmuje samą listę.
-- [ ] Ceny: test obu modeli 5.6 (wejście, wyjście, odczyt cache, zapis 5 min i 1 h) i kontrola, że
+- [x] Ceny: test obu modeli 5.6 (wejście, wyjście, odczyt cache, zapis 5 min i 1 h) i kontrola, że
       nieznany model dalej nie ma ceny; `sync-panel-core.js --check` → 0.
-- [ ] `grep` po „Opus 5.5”, „Sonnet 5”, „Fable 5.1” w README, specyfikacjach i komendach: każde
+- [x] `grep` po „Opus 5.5”, „Sonnet 5”, „Fable 5.1” w README, specyfikacjach i komendach: każde
       trafienie zmienione albo rozstrzygnięte we wpisie dziennika. Nakładka zostaje dla E10.
-- [ ] Testy: jednostkowe sekcji dotkniętych zmianą z `test-scope.js plan` (zdanie „Zakres testów: …”
+- [x] Testy: jednostkowe sekcji dotkniętych zmianą z `test-scope.js plan` (zdanie „Zakres testów: …”
       przed pierwszą komendą, ocena wpływu zgodnie z werdyktem `Delegacja:` na modelu sesji, każdy
       przebieg z `record`).
-- [ ] `node core/tools/validate-adapters.js` → 0; `node adapters/codex/generate-skills.js --verify`
+- [x] `node core/tools/validate-adapters.js` → 0; `node adapters/codex/generate-skills.js --verify`
       → spójne; `test-scope.js check` → 0.
 - [ ] Wydanie: `release-verify --plugin relai --wersja 3.11.1 --sesja` zgodne; to samo dla każdego
       wydanego moda.
-- [ ] Wpis w `docs/DZIENNIK.md` na końcu sekcji „Wpisy”, z autorem; `docs/STATE.md` zaktualizowany.
-- [ ] Pełny zestaw jednostkowy raz, przed commitem: `test-scope.js plan --zamkniecie`, komendy
+- [x] Wpis w `docs/DZIENNIK.md` na końcu sekcji „Wpisy”, z autorem; `docs/STATE.md` zaktualizowany.
+- [x] Pełny zestaw jednostkowy raz, przed commitem: `test-scope.js plan --zamkniecie`, komendy
       z wyniku z `record`; wszystko zielone.
 - [ ] Katalog roboczy `.claude/relai/work/TESTY_I_SPOJNOSC/E13/` przejrzany raportem
       (`node .claude/relai/tools/clean-work.js raport`) i skasowany po „tak”; liczby przed i po

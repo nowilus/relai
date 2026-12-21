@@ -12,9 +12,9 @@
 | S2 | Narzędzie skasuje coś poza dozwolonymi korzeniami — zła ścieżka względna, dowiązanie prowadzące na zewnątrz, junction do innego dysku (plan SPRZATANIE_ARTEFAKTOW, ryzyko 2) | **Wysoki** (2026-09-03, przy powstaniu mechanizmu) | **OTWARTE** | Asercje korzeni wytrzymały cztery przebiegi; otwarte: junction na inny dysk i długa ścieżka niezmierzone. Historia: [MITYGACJE_2026-09-24](archiwum/ryzyka/MITYGACJE_2026-09-24.md). |
 
 | M1 | Skill wspólny dla dwóch narzędzi pokaże listę tego drugiego — sesja w Cursorze zobaczy modele Anthropic (plan REKOMENDACJA_MODELU, ryzyko 1) | **Wysoki** (2026-09-03, przy powstaniu mechanizmu) | **OTWARTE** | Listę wybiera nazwa pliku z hooka; otwarte: niezmierzone w aplikacji Cursora z adapterem. Historia: [MITYGACJE_2026-09-24](archiwum/ryzyka/MITYGACJE_2026-09-24.md). |
-| M2 | Kopia listy w projekcie zostaje nadpisana przy starcie sesji i zjada odświeżenie zrobione komendą (plan REKOMENDACJA_MODELU, ryzyko 2) | **Wysoki** (2026-09-03, przy powstaniu mechanizmu) | **OTWARTE** | Kopia listy przeżywa start i `/relai-models`; otwarte: zakaz dla `/relai-update` niezmierzony. Historia: [MITYGACJE_2026-09-24](archiwum/ryzyka/MITYGACJE_2026-09-24.md). |
+| M2 | Kopia listy w projekcie zostaje nadpisana przy starcie sesji i zjada odświeżenie zrobione komendą (plan REKOMENDACJA_MODELU, ryzyko 2) | **Wysoki** (2026-09-03, przy powstaniu mechanizmu) | **OTWARTE** | Kopia listy przeżywa start i `/relai-models`; od 3.11.1 nowsza lista pluginu leży obok kopii, a „nie” w `/relai-update` zmierzone 2026-12-21 (suma pliku bez zmian); otwarte: zapis po „tak” w sesji interaktywnej. Historia: [MITYGACJE_2026-09-24](archiwum/ryzyka/MITYGACJE_2026-09-24.md). |
 | M3 | Strona dokumentacji zmienia układ i odczyt z sieci zwraca śmieci albo nic (plan REKOMENDACJA_MODELU, ryzyko 3) | **Średni** (2026-09-04, przy wejściu sieci do mechanizmu) | **OTWARTE** | Niepowodzenie zostawia starą listę z datą; otwarte: odpowiedź 200 ze zmienionym układem niezmierzona. Historia: [MITYGACJE_2026-09-24](archiwum/ryzyka/MITYGACJE_2026-09-24.md). |
-| M5 | Nazwy modeli zmieniają się szybciej niż wydania RelAI (plan REKOMENDACJA_MODELU, ryzyko 6) | **Średni** (2026-09-04) | **OTWARTE** | Lista ma próg wieku 7 dni; otwarte trwale, bo świeża lista nie wie o zmianie nazw u dostawcy. Historia: [MITYGACJE_2026-09-24](archiwum/ryzyka/MITYGACJE_2026-09-24.md). |
+| M5 | Nazwy modeli zmieniają się szybciej niż wydania RelAI (plan REKOMENDACJA_MODELU, ryzyko 6) | **Średni** (2026-09-04) | **OTWARTE** | Lista ma próg wieku 7 dni; od 3.11.1 istniejący projekt dostaje różnicę wobec nowszej listy pluginu; otwarte trwale, bo świeża lista nie wie o zmianie nazw u dostawcy. Historia: [MITYGACJE_2026-09-24](archiwum/ryzyka/MITYGACJE_2026-09-24.md). |
 | M6 | Załoga stoi na flagach CLI trzech dostawców (`claude -p --permission-mode`, `codex exec -s`, `agent -p --mode`), które zmieniają się szybciej niż wydania RelAI (wątek ORKIESTRACJA) | **Średni** (2026-09-06) | **OTWARTE** | Flagi w `buildCommand`, porażka zawsze w raporcie; otwarte: Codex i Cursor jako gospodarz niezmierzone. Historia: [MITYGACJE_2026-09-24](archiwum/ryzyka/MITYGACJE_2026-09-24.md). |
 
 | O4 | Tryb ciągły kosztuje turę przy każdym zdaniu — praca zwalnia i drożeje (plan OPTYMALIZATOR_PROMPTOW, ryzyko O4) | **Niski** (2026-11-10 po OPTYMALIZACJA_PO_AUDYCIE — K-B1 trwała odmowa, K-B2 przyjęcie propozycji bez bramki, K-B4 sesja zaczęta komendą; wcześniej średni) | **OTWARTE** | Wyłącznik w `USTAWIENIA.md`, filtr pomija komendy; od E9 OPTYMALIZACJA_PO_AUDYCIE (2026-11-10) trwała odmowa „nie i nie pytaj więcej” i przyjęcie propozycji bez bramki; otwarte: rozrzut kosztu większy niż mierzona różnica. Historia: [MITYGACJE_2026-09-24](archiwum/ryzyka/MITYGACJE_2026-09-24.md). |
@@ -1203,3 +1203,81 @@ Autor: RelAI (Opus 5.6) + Lukasz
   i w kodzie narzędzi.
 
 **Do zrobienia przez człowieka:** —
+
+### 2026-12-21 — TESTY_I_SPOJNOSC E13: modele 5.6 na liście i w cenniku, różnica listy dla istniejących projektów, wydanie 3.11.1 przygotowane
+
+Autor: RelAI (Opus 5.6) + Lukasz
+
+**Zrobione:**
+
+- Krok ⚑: Łukasz odszedł od klawiatury („pracuj sam, nie podejmę decyzji”), więc sesja przyjęła roboczo
+  propozycje z promptu: numer 3.11.1, wydanie tylko tych modów, których podbicia żąda `release-check.js`,
+  nowsza lista obok kopii projektu. Do potwierdzenia — bramka w `STATUS.md`. Etap zostaje `W TOKU`.
+- Lista w pluginie (`adapters/claude-code/MODELE.md`): Opus 5.6 i Sonnet 5.6 w miejsce 5.5, `list-date`
+  2026-12-21, uwaga o aliasach od Claude Code 2.1.354.
+- Różnica listy: `provisionModelList` kładzie nowszą listę pluginu obok kopii jako
+  `.claude/relai/Z-PLUGINU-MODELE-<narzędzie>.md`; ta sama, nowsza albo nieczytelna data → cisza
+  i sprzątnięty plik obok. `/relai-update` i `/relai-models` pokazują różnicę i zapisują po „tak”.
+  Hooki adapterów bez zmian, więc start sesji nie dostał nowego zdania; mechanizm działa w trzech narzędziach.
+- Cennik (`core/panel/pricing.mjs` i pięć kopii): Opus 5.6 — 4 / 20 USD, Sonnet 5.6 — 2 / 10 USD;
+  `claude-opus-5-5` zostaje dla starych rekordów. Testy w modach czytają datę z `PRICING.date`.
+- Nazwy 5.6 w `README.md`, trzech specyfikacjach, `relai-prompt.md`, `relai-stage.md` i fixturze `bramka`.
+- Podbicia: RelAI 3.11.1, `relai-panel` 0.24.1, `relai-progress` 0.8.1, `relai-cache-keeper` 0.14.1,
+  `relai-input-router` 0.2.1, `relai-model-router` 0.1.2; wpis w `history.md`, fakty i budowa strony,
+  `docs/ARTEFAKTY.md` (11 artefaktów), szkice notatek wydania w `.claude/relai/work/WYDANIE/3.11.1/`.
+- `PROMPT_ETAP_10.md` przepisany po Aneksie D; P-081, L-0375.
+
+**Zweryfikowane — jak dokładnie:**
+
+- TDD: `model-list-newer.test.js` czerwony 8 z 9 z `AssertionError` (dziewiąty, „lista w mocy to kopia
+  projektu”, był zielony od początku i pilnuje starego zachowania), test cen czerwony 1 z 18; po kodzie
+  zielone. Trzy gałęzie dat stoją w jednym teście, z kopią projektu porównaną bajt w bajt.
+- Ceny odczytane 2026-12-21 z `platform.claude.com/docs/en/about-claude/pricing.md`: wejście, zapis 5 min,
+  zapis 1 h, odczyt cache, wyjście — Opus 5.6: 4 / 5 / 8 / 0,20 / 20, Sonnet 5.6: 2 / 2,50 / 4 / 0,10 / 10 USD.
+  Test liczy wszystkie pięć i sprawdza, że nieznany model nie ma ceny.
+- Próba na żywo na kopii fixtury z listą 2026-11-10 (`claude -p`, Opus 5.6, Claude Code 2.1.354, niewydane
+  drzewo przez `--plugin-dir`, 3 sesje, 2,94 USD według wyceny CLI): `/relai-update` pokazał różnicę
+  5.5 → 5.6 linia po linii; „nie” zostawiło plik z tą samą sumą (`2b24d814…`). Po „tak” sesja próbowała
+  zapisać treść równą liście pluginu, ale harness odmówił zapisu w `.claude/` (L-0281) i plik się nie
+  zmienił. **Zapisu po „tak” na żywo nie potwierdzono.**
+- Zakres testów: `plan` 14 sekcji dotkniętych, werdykt `Delegacja:` subagent; ocena wpływu przewidziała
+  sześć czerwonych testów (cztery w `savings-view.test.js`, dwa w `eval-behavior.test.js`), wszystkie
+  opisywały zmienione zachowanie i zostały poprawione w tej samej zmianie. 14 komend z `record`, kod 0:
+  Rdzeń 588, Panel 272, Codex 33, Spójność 2, Cursor 10, Strona 396, mody: panel 234, progress 51,
+  cache-keeper 220 i kontrakt 1, input-router 93, model-router 104, research node:test 7, fixtura 5.
+- Pełny zestaw zamknięcia raz (`plan --zamkniecie`, 21 komend z `record`): wszystkie kod 0 — Rdzeń 588,
+  Guardrails 33, Panel 272, Codex 35, Spójność 2, Cursor 10, security-audit 92 (16 pominiętych), Strona 396,
+  kontrakt cache-keepera 1, mody (`plugin test`): panel 234, progress 51, cache-keeper 220, mods 92, browser 33,
+  input-router 93, model-router 104, effort 38, research 67; research node:test 7, fixtura 5, Film 37.
+- `validate-adapters.js` → 0, `generate-skills.js --verify` → spójne, `sync-panel-core.js --check` → 0,
+  `test-scope.js check` → 0; `plugin validate` rdzenia i pięciu modów → passed with warnings;
+  `release-check.js --szybko` → 0 czerwonych na 22 kontrole, propozycje numerów równe podbiciom (przed
+  zmianami jedna czerwona, `modele`). Raportu w trybie `--wydanie` nie uruchamiano — należy do wydania.
+- Nazwy po `grep`: zostają zapisy przeszłości i dane testów — `history.md`, komentarze z wynikami pomiarów
+  w `session-context.js`, `bramka-stara`, podpisy w fixturach dzienników, tytuł źródła w `relai-crew.md`.
+  Nakładka należy do E10.
+- Katalog roboczy `.claude/relai/work/TESTY_I_SPOJNOSC/E13/`: 54 pliki, 1,3 MB; kasowanie czeka na „tak”.
+  Poza nim `%TEMP%/relai-e13-lista` (kopia fixtury z gitem, 1,2 MB) — też zostaje do „tak”.
+- Potknięcia: `record` po czerwonym przebiegu jednego pliku (L-0375); diff dla subagenta podany ścieżką
+  (141 KB), nie wklejony; `generate-skills.js` raz przerwał `UNKNOWN: unknown error, open` na zablokowanym
+  pliku, ponowienie przeszło.
+
+**Świadomie odłożone:**
+
+- Do E10: reguły C7 i C8 nakładki mają zakres „Opus 5.5”, więc po 3.11.1 `/relai-prompt` pisze dla
+  Opus 5.6 z samych reguł rodziny. Różnicę listy wyzwala wyłącznie data — pole effort bez nowego
+  `list-date` nie dotarłoby do projektów (zapisane w `PROMPT_ETAP_10.md`).
+- Panel pokazuje datę zapisanego `cennik.json` także wtedy, gdy cennik wbudowany jest nowszy; Sonnet 5.5
+  dalej nie ma ceny wbudowanej. Poza zakresem etapu.
+- `uzupelnijRodzine` uzupełnia pole `family` tylko dla ID, które są na liście pluginu, więc lista sprzed
+  2.6.0 z modelami 5.5 go nie dostanie; naprawia to przyjęcie nowej listy.
+- `esm-project.test.js` zostawia katalogi `relai-esm-*` w `%TEMP%` (60 od 2026-12-18) — zauważone przy
+  przeglądzie artefaktów, bez zmian.
+- Commit pracy ma typ `fix(models)`, nie `feat` z promptu etapu: `feat` podniósłby propozycję do 3.12.0 (P-081).
+
+**Do zrobienia przez człowieka:**
+
+- Potwierdzić krok ⚑ E13 (numer 3.11.1, pięć modów, plik obok kopii).
+- Zgoda na commity i wydanie 3.11.1 z pięcioma modami (`/relai-release`), potem restart aplikacji (P-005).
+- Interaktywna próba „tak”: `/relai-update` w projekcie ze starą listą, zapis listy po zgodzie.
+- „Tak” na skasowanie katalogu roboczego E13 i `%TEMP%/relai-e13-lista`.
