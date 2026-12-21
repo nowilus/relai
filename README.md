@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <em>Wersja 3.11.0 &nbsp;·&nbsp; licencja MIT &nbsp;·&nbsp; Claude Code, Cursor albo Codex, plus Node.js 14+ &nbsp;·&nbsp; zero zależności npm</em>
+  <em>Wersja 3.11.1 &nbsp;·&nbsp; licencja MIT &nbsp;·&nbsp; Claude Code, Cursor albo Codex, plus Node.js 14+ &nbsp;·&nbsp; zero zależności npm</em>
 </p>
 
 **RelAI zamienia rozmowę z agentem w prowadzony projekt.** Ustalenia, decyzje, stan prac i historia
@@ -146,13 +146,13 @@ zmienić bez zapowiedzi i wtedy mod przestanie się ładować. Zmierzone na wers
 
 | Plugin | Co pokazuje |
 |---|---|
-| `relai-panel` (0.24.0) | nad promptem: aktywny plan, etap i status, a wiersz „Tak / Nie” tylko, gdy karta decyzji czeka; `/relai-panel` otwiera panel z sekcją „Teraz” (stan punktów widać po kształcie znaczników, cały punkt w dymku po najechaniu), formularzami szesnastu komend RelAI i dziesięciu poleceń modów (zwinięta grupa „Mody”; mod nieobecny w sesji to szary wpis z linią instalacji, bez wysyłania, a sekcja „Mody” w zakładce Pomoc mówi, co który mod robi i kiedy go użyć), mapą planów i etapów, dokumentami projektu ze zmianami od commita, kosztami sesji i zakładką „Oszczędności” (zysk modów oszczędzania, koszt ich pomocników i wycena Model Routera). Na desktopie start etapu z karty otwiera nową sesję aplikacji z komendą w polu — jeden Enter, a rozmowa, w której kliknąłeś, zostaje |
-| `relai-progress` (0.8.0) | nad promptem: lista kroków etapu w toku albo przebiegu `/relai-crew` — cienkie segmenty ze zrobionymi od lewej, jedna linia z punktem w toku i „Rozwiń”, chip agentów; `/relai-agents` — subagenci sesji z kosztem |
-| `relai-cache-keeper` (0.14.0) | nad promptem: cztery baterie w równej siatce — czas cache promptu, limit 5 h, czas do jego resetu, limit tygodniowy — pełne słowa w dymku aplikacji, i wiersz kontekstu „użyte / okno modelu · %” z kreską progu auto-compactu (z `CLAUDE_AUTOCOMPACT_PCT_OVERRIDE`) i barwą liczoną do progu; koszt sesji; podpowiada, kiedy nowa sesja się zwróci (`/cache` pokazuje rachunek). Limit planu: progi 5 h (90 %) i tygodnia (98 %) z podpisem pod baterią, karta „pracuję dalej / zapisz pracę” po turze ponad progiem, a po resecie „Wznów pracę” — czysty czat od pliku wznowienia. Progi zmieniasz w panelu, zakładka Koszty |
+| `relai-panel` (0.24.1) | nad promptem: aktywny plan, etap i status, a wiersz „Tak / Nie” tylko, gdy karta decyzji czeka; `/relai-panel` otwiera panel z sekcją „Teraz” (stan punktów widać po kształcie znaczników, cały punkt w dymku po najechaniu), formularzami szesnastu komend RelAI i dziesięciu poleceń modów (zwinięta grupa „Mody”; mod nieobecny w sesji to szary wpis z linią instalacji, bez wysyłania, a sekcja „Mody” w zakładce Pomoc mówi, co który mod robi i kiedy go użyć), mapą planów i etapów, dokumentami projektu ze zmianami od commita, kosztami sesji i zakładką „Oszczędności” (zysk modów oszczędzania, koszt ich pomocników i wycena Model Routera). Na desktopie start etapu z karty otwiera nową sesję aplikacji z komendą w polu — jeden Enter, a rozmowa, w której kliknąłeś, zostaje |
+| `relai-progress` (0.8.1) | nad promptem: lista kroków etapu w toku albo przebiegu `/relai-crew` — cienkie segmenty ze zrobionymi od lewej, jedna linia z punktem w toku i „Rozwiń”, chip agentów; `/relai-agents` — subagenci sesji z kosztem |
+| `relai-cache-keeper` (0.14.1) | nad promptem: cztery baterie w równej siatce — czas cache promptu, limit 5 h, czas do jego resetu, limit tygodniowy — pełne słowa w dymku aplikacji, i wiersz kontekstu „użyte / okno modelu · %” z kreską progu auto-compactu (z `CLAUDE_AUTOCOMPACT_PCT_OVERRIDE`) i barwą liczoną do progu; koszt sesji; podpowiada, kiedy nowa sesja się zwróci (`/cache` pokazuje rachunek). Limit planu: progi 5 h (90 %) i tygodnia (98 %) z podpisem pod baterią, karta „pracuję dalej / zapisz pracę” po turze ponad progiem, a po resecie „Wznów pracę” — czysty czat od pliku wznowienia. Progi zmieniasz w panelu, zakładka Koszty |
 | `relai-mods` (0.4.0) | `/relai-mods` otwiera kokpit modów, pluginów i hooków z `settings.json` tej maszyny, czytany z dysku: przełącznik włącza albo wyłącza plugin przez `claude plugin` z PATH, a Przeładuj w terminalu przeładowuje od razu, na desktopie prosi o wpisanie `/reload-plugins`. Hooki, pluginy z polityki i sam kokpit mają kłódkę. Wiersz „RelAI w tym projekcie” nad listą włącza albo wyłącza RelAI i trzy dodatki w folderze sesji (`claude plugin … --scope local`, po karcie „Tak / Nie”) i dopisuje `.claude/settings.local.json` do `.worktreeinclude` — to jedyny plik, który kokpit zapisuje sam |
-| `relai-input-router` (0.2.0) | duży plik, PDF albo wynik konektora najpierw czyta tańszy model pomocniczy; Claude dostaje notatki z numerami linii i ścieżkę do pełnego tekstu. Pliki procesu RelAI, instrukcje, sekrety, obrazy i błędy idą zawsze w całości |
+| `relai-input-router` (0.2.1) | duży plik, PDF albo wynik konektora najpierw czyta tańszy model pomocniczy; Claude dostaje notatki z numerami linii i ścieżkę do pełnego tekstu. Pliki procesu RelAI, instrukcje, sekrety, obrazy i błędy idą zawsze w całości |
 | `relai-browser` (0.1.1) | zrzuty i obrazy z narzędzi są zmniejszane, zanim Claude je przeczyta; współrzędne kliknięć przeliczone |
-| `relai-model-router` (0.1.1) | przed startem subagenta sędzia (Haiku) wybiera najtańszy model, który zadanie udźwignie; model wskazany przez kogoś zmienia się tylko po karcie, a `/relai-crew` dostaje jedną kartę dla całej załogi |
+| `relai-model-router` (0.1.2) | przed startem subagenta sędzia (Haiku) wybiera najtańszy model, który zadanie udźwignie; model wskazany przez kogoś zmienia się tylko po karcie, a `/relai-crew` dostaje jedną kartę dla całej załogi |
 | `relai-effort` (0.2.1) | przed turą głównego czatu podpowiada poziom `/effort`; karta albo tryb automatyczny |
 | `relai-research` (0.1.2) | `/relai-research` bada pytanie w sieci: tryb quick czyta strony sam i cytuje tylko przeczytane, deep rozdziela pytanie na części dla agentów z samymi narzędziami web |
 
@@ -222,7 +222,7 @@ claude plugin install relai-research@relai
 ## Zanim zaczniesz: jakość zależy od modelu
 
 RelAI to w większości instrukcje dla modelu. Kryterium odbioru są modele klasy **`strong`**
-i **`balanced`** z listy narzędzia (dziś w Claude Code: Opus 5.5, Fable 5.1, Sonnet 5). Na słabszych
+i **`balanced`** z listy narzędzia (dziś w Claude Code: Opus 5.6, Fable 5.2, Sonnet 5.6). Na słabszych
 modelach pamięć projektu zostaje w plikach, a sygnały startu niesie hook, ale procedury bywają
 niepełne — rytuał skrócony, skill niewyzwolony. Adopcję istniejącego projektu i etapy planu
 prowadź na modelu `strong`.
