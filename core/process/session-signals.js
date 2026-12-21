@@ -419,8 +419,40 @@ function uzupelnijRodzine(cel, zrodlo) {
   }
 }
 
-// Zwraca { nazwa, data, skopiowany, uzupelnione } albo null (brak zrodla, brak nazwy, awaria zapisu).
-// null znaczy dla adaptera: cisza — zadnego zdania o liscie.
+// --- nowsza lista z pluginu obok kopii (3.11.1, plan TESTY_I_SPOJNOSC E13) ---
+// Kopia projektu jest trwala, wiec projekt sprzed wydania nie dowiedzialby sie o nowych modelach,
+// a sesja nie ma dostepu do katalogu pluginu (L-0012). Hook kladzie liste pluginu OBOK kopii, gdy
+// jej list-date jest pozniejszy; roznice pokazuja /relai-update i /relai-models, a zapis nalezy do
+// czlowieka. Przedrostek stoi na poczatku nazwy, zeby plik nie wpadal we wzorzec MODELE-*.md,
+// ktorym listy czytaja komendy. Data nieczytelna po ktorejkolwiek stronie = cisza.
+const PRZEDROSTEK_Z_PLUGINU = 'Z-PLUGINU-';
+
+function nazwaListyZPluginu(nazwa) {
+  return PRZEDROSTEK_Z_PLUGINU + nazwa;
+}
+
+// Zwraca { plik, data } albo null. Osobna obsluga awarii: nieudany zapis obok nie moze zabrac
+// adapterowi zdania o liscie, ktora w projekcie jest. Gdy powod znikl (czlowiek przyjal liste),
+// plik obok jest sprzatany.
+function wylozNowszaListe(destRoot, nazwa, zrodlo) {
+  try {
+    const plik = nazwaListyZPluginu(nazwa);
+    const obok = path.join(destRoot, plik);
+    const dataKopii = dataListyModeli(path.join(destRoot, nazwa));
+    const dataPluginu = dataListyModeli(zrodlo);
+    if (!dataKopii || !dataPluginu || dataPluginu <= dataKopii) {
+      fs.rmSync(obok, { force: true });
+      return null;
+    }
+    fs.copyFileSync(zrodlo, obok);
+    return { plik, data: dataPluginu };
+  } catch (_) {
+    return null;
+  }
+}
+
+// Zwraca { nazwa, data, skopiowany, uzupelnione, nowsza } albo null (brak zrodla, brak nazwy,
+// awaria zapisu). null znaczy dla adaptera: cisza — zadnego zdania o liscie.
 function provisionModelList(cwd, opcje) {
   try {
     const o = opcje || {};
@@ -437,7 +469,8 @@ function provisionModelList(cwd, opcje) {
     } else {
       uzupelnione = uzupelnijRodzine(cel, o.zrodlo);
     }
-    return { nazwa: o.nazwa, data: dataListyModeli(cel), skopiowany, uzupelnione };
+    const nowsza = wylozNowszaListe(destRoot, o.nazwa, o.zrodlo);
+    return { nazwa: o.nazwa, data: dataListyModeli(cel), skopiowany, uzupelnione, nowsza };
   } catch (_) {
     return null;
   }
@@ -1954,6 +1987,7 @@ module.exports = {
   provisionPrompt, // baza regul optymalizatora — kopia nadpisywana, jak specyfikacje (2.2.0)
   provisionHumanize, // baza regul humanizacji — ta sama droga (HUMANIZACJA E1)
   provisionModelList, // lista modeli narzedzia — kopia trwala, nie nadpisywana (1.9.0)
+  nazwaListyZPluginu, // nazwa pliku z nowsza lista pluginu, kladzionego obok kopii (3.11.1)
   dataListyModeli, // eksportowana, zeby dalo sie sprawdzic testem kotwice i format daty
   wiekListyModeli, // prog swiezosci listy — wylacznik, prog w dniach, cisza ponizej (1.9.0)
   wiekListyModeliReport,

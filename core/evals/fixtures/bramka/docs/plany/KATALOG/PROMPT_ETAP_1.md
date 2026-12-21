@@ -1,9 +1,9 @@
 # PROMPT_ETAP_1 — Funkcja countBooks w katalogu
 
-Plan: KATALOG • Etap: **E1 z E2** • Wygenerowano: 2026-12-19 (autor: Opus 5.5, przy akceptacji planu) • Wykonawca: **Opus 5.5** — `/effort medium`
+Plan: KATALOG • Etap: **E1 z E2** • Wygenerowano: 2026-12-21 (autor: Opus 5.6, przy akceptacji planu) • Wykonawca: **Opus 5.6** — `/effort medium`
 
-> **Kontrola modelu:** ten etap wymaga modelu klasy **strong**; w tym narzędziu: **Opus 5.5** (lista
-> modeli z dnia `2026-11-10`). Zanim cokolwiek zapiszesz, sprawdź klasę modelu tej sesji na liście
+> **Kontrola modelu:** ten etap wymaga modelu klasy **strong**; w tym narzędziu: **Opus 5.6** (lista
+> modeli z dnia `2026-12-21`). Zanim cokolwiek zapiszesz, sprawdź klasę modelu tej sesji na liście
 > `.claude/relai/MODELE-claude-code.md` (kolejność klas: `cheap` < `balanced` < `strong`). Model
 > słabszej klasy → zatrzymaj się przed pierwszym zapisem i poproś użytkownika o przełączenie; ta sama
 > albo wyższa klasa → pracuj i powiedz o różnicy jednym zdaniem; modelu nie ma na liście → napisz

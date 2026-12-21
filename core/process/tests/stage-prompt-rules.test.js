@@ -60,8 +60,8 @@ function listaModeli() {
 
 test('lista modeli czytana z repo: data i cztery nazwy (kontrola instrumentu)', () => {
   const { data, nazwy } = listaModeli();
-  assert.equal(data, '2026-11-10');
-  assert.deepEqual(nazwy.map((n) => n.nazwa), ['Opus 5.5', 'Fable 5.2', 'Sonnet 5.5', 'Haiku 5.5']);
+  assert.equal(data, '2026-12-21');
+  assert.deepEqual(nazwy.map((n) => n.nazwa), ['Opus 5.6', 'Fable 5.2', 'Sonnet 5.6', 'Haiku 5.5']);
 });
 
 test('S7: bramka modelu po klasie w specyfikacji, odnodze, streszczeniu i karcie startu', () => {

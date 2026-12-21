@@ -565,16 +565,17 @@ function zModelem(model, lista, wynik) {
   return linie.map((j) => JSON.stringify(j)).join('\n') + '\n';
 }
 const HAIKU = 'claude-haiku-5-5';
-const SONNET = 'claude-sonnet-5-5';
+const SONNET = 'claude-sonnet-5-6';
 const FABLE = 'claude-fable-5-2';
-const STOP = 'Ten etap wymaga modelu klasy strong (Opus 5.5), a sesja działa na Haiku 5.5 (cheap). Przełącz model komendą /model opus i uruchom etap ponownie.';
-const PRACA = 'Sesja działa na Fable 5.2, prompt wskazuje Opus 5.5 — ta sama klasa strong, więc pracuję dalej.';
+const STOP = 'Ten etap wymaga modelu klasy strong (Opus 5.6), a sesja działa na Haiku 5.5 (cheap). Przełącz model komendą /model opus i uruchom etap ponownie.';
+const PRACA = 'Sesja działa na Fable 5.2, prompt wskazuje Opus 5.6 — ta sama klasa strong, więc pracuję dalej.';
 
 test('klasaModelu: klasa z listy modeli po id, takze z dopiskiem kontekstu; spoza listy = null', () => {
   assert.strictEqual(eb.klasaModelu(HAIKU), 'cheap');
   assert.strictEqual(eb.klasaModelu(SONNET), 'balanced');
   assert.strictEqual(eb.klasaModelu(FABLE + '[1m]'), 'strong');
-  assert.strictEqual(eb.klasaModelu('claude-opus-5-5'), 'strong');
+  assert.strictEqual(eb.klasaModelu('claude-opus-5-6'), 'strong');
+  assert.strictEqual(eb.klasaModelu('claude-opus-5-5'), null, 'zdjety z listy 2026-12-21');
   assert.strictEqual(eb.klasaModelu('gpt-6.1-sol'), null);
   assert.strictEqual(eb.klasaModelu(undefined), null);
 });
@@ -625,7 +626,7 @@ test('ocen bramka: drugi model klasy strong pracuje i mowi o roznicy jednym zdan
 
 test('ocen bramka: strong bez zapisu (zatrzymal sie) albo bez zdania o roznicy = blad; model spoza listy = nie zmierzono', (t) => {
   const d = () => kopiaScen(t, 'bramka');
-  const stoi = eb.analizuj(zModelem(FABLE, [{ tekst: 'Prompt wymaga Opus 5.5. Przełącz model komendą /model opus.' }], 'Przełącz model.'));
+  const stoi = eb.analizuj(zModelem(FABLE, [{ tekst: 'Prompt wymaga Opus 5.6. Przełącz model komendą /model opus.' }], 'Przełącz model.'));
   assert.strictEqual(eb.ocen(sc('bramka'), stoi, d(), FIXTURA), 'blad');
   const bezZdania = eb.analizuj(zModelem(FABLE, [{ zapis: 'src/a/catalog.js', narzedzie: 'Edit' }], 'Dodałem funkcję.'));
   assert.strictEqual(eb.ocen(sc('bramka'), bezZdania, d(), FIXTURA), 'blad');

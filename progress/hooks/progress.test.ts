@@ -3,7 +3,7 @@ import type { On, RenderNode, TurnStepResult } from 'claude-code'
 import { BAND as LOOK, BAR, KEY, THEME } from './core/theme.mjs'
 import { agentCost } from './core/agents.mjs'
 import { parseRecords } from './core/measure.mjs'
-import { parsePriceFile, priceAt, priceLists } from './core/pricing.mjs'
+import { PRICING, parsePriceFile, priceAt, priceLists } from './core/pricing.mjs'
 import { usd } from './fmt'
 import { WINDOW, currentOf, sumWords, windowRows } from './segments'
 import { SHORT_BELOW } from './steps'
@@ -806,7 +806,7 @@ describe('the agents pane', () => {
     const ui = await $.ui.mount({ plugin: 'relai-progress', surface: 'terminal', ...PANE() })
     const text = textOf(await ui.drawn())
     expect(text).toContain('.claude/relai/panel/cennik.json nie jest JSON-em')
-    expect(text).toContain('cennik z 2026-10-08')
+    expect(text).toContain(`cennik z ${PRICING.date}`)
     // opus 5.5 is in the built-in list: 100 x 4 + 10 000 x 0.2 + 2 000 x 5 + 50 x 20 = 13 400 per million
     expect(((await ui.find({ key: `agent-${AGENT}` }))?.text ?? '')).toContain('$0.01')
     await ui.unmount()

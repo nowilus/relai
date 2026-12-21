@@ -42,11 +42,17 @@ Kopia w projekcie jest **trwała**: hook startu kopiuje listę tylko wtedy, gdy 
 aktualizacja pluginu **nie nadpisuje** odświeżenia zrobionego tą komendą. Dlatego przy nowszej
 liście w pluginie decyzja należy do człowieka.
 
-- Katalog pluginu jest w zasięgu sesji (uruchomiona z `--add-dir` na ten katalog) → porównaj
-  `list-date` obu plików. **Różne daty** → pokaż **obie** i zapytaj, którą zostawić: kopię projektu
-  czy listę z pluginu. Bez odpowiedzi nie zmieniasz niczego.
-- Katalogu pluginu w zasięgu nie ma → powiedz jednym zdaniem, że porównania nie da się zrobić
-  w tej sesji, i pracuj **wyłącznie** na kopii projektu. Nie zgadujesz, co niesie plugin.
+Nowszą listę pluginu hook startu kładzie obok kopii, w pliku
+`.claude/relai/Z-PLUGINU-MODELE-<narzędzie>.md` (od 3.11.1). Katalogu pluginu nie szukasz — sesja
+nie ma tam dostępu (L-0012).
+
+- **Plik jest** → pokaż **obie** daty i różnicę w układzie z Kroku 7, i zapytaj, którą listę
+  zostawić: kopię projektu czy listę z pluginu. „Z pluginu” → cała treść pliku trafia bez zmian do
+  `MODELE-<narzędzie>.md` i ta lista jest podstawą dalszych kroków. „Kopia projektu” → plik
+  zostaje bajt w bajt i pracujesz na nim. Bez odpowiedzi nie zmieniasz niczego. Pliku obok nie
+  kasujesz — hook sprząta go sam, gdy powód zniknie.
+- **Pliku nie ma** → kopia projektu jest z tej samej daty albo nowsza niż lista pluginu (albo
+  jednej z dat nie da się odczytać). Nic o tym nie mówisz i pracujesz na kopii projektu.
 
 ## Krok 3 — zgoda na ruch sieciowy
 

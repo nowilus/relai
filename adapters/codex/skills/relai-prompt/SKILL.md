@@ -74,11 +74,11 @@ własne `model sesji` (praca bez delegacji). Człon `· nie pytaj` znaczy „wyb
 **bez** niego jest wyłącznie podpowiedzią — także wiersz zapisany, zanim człon istniał.
 
 ```
-| 2026-09-24 | Model optymalizatora | Sonnet 5 · lista claude-code z dnia 2026-09-24 · nie pytaj |
+| 2026-12-22 | Model optymalizatora | Sonnet 5.6 · lista claude-code z dnia 2026-12-21 · nie pytaj |
 ```
 
 **Flaga.** `--model` i jedna wartość: nazwa jednowyrazowa, alias albo `id` z listy (`opus`,
-`sonnet`, `claude-opus-5-5`) albo `sesja` (= `model sesji`). Reszta argumentu po wartości (i po
+`sonnet`, `claude-opus-5-6`) albo `sesja` (= `model sesji`). Reszta argumentu po wartości (i po
 fladze `--dla` z Kroku 1b, jeśli stoi obok) jest tekstem do przerobienia; sama flaga bez tekstu to argument pusty (Krok 0). Flaga nie pyta i niczego
 nie zapisuje.
 

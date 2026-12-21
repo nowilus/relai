@@ -17,15 +17,18 @@ const ROOT = path.resolve(__dirname, '..', '..', '..');
 const HOOK = path.join(ROOT, 'adapters', 'claude-code', 'hooks', 'session-context.js');
 const UPDATE = ['adapters/claude-code/commands/relai-update.md', 'adapters/codex/skills/relai-update/SKILL.md'];
 const ZNAK = 'Mapa testow:';
+// Stan docelowy to wersja pluginu, wiec test czyta ja z manifestu: podbicie numeru go nie zmienia (E13).
+const CEL = JSON.parse(fs.readFileSync(path.join(ROOT, '.claude-plugin', 'plugin.json'), 'utf8')).version;
 
 // --- (1) tekst /relai-update ---------------------------------------------------------------
 
 for (const rel of UPDATE) {
-  test('relai-update targets 3.11.0 and adds the test scope row only in a project with tests: ' + rel, () => {
+  test('relai-update targets the plugin version and adds the test scope row only in a project with tests: ' + rel, () => {
     const t = fs.readFileSync(path.join(ROOT, rel), 'utf8');
-    assert.match(t, /Stan docelowy 3\.11\.0/);
-    assert.match(t, /`Wersja RelAI: 3\.11\.0`/);
-    assert.match(t, /chore: update RelAI project to 3\.11\.0/);
+    assert.ok(t.includes('**Ta komenda pochodzi z RelAI ' + CEL + '**'), 'naglowek komendy');
+    assert.ok(t.includes('Stan docelowy ' + CEL + ' '), 'naglowek tabeli');
+    assert.ok(t.includes('`Wersja RelAI: ' + CEL + '`'), 'marker');
+    assert.ok(t.includes('chore: update RelAI project to ' + CEL + '`'), 'commit');
     assert.doesNotMatch(t, /Stan docelowy 3\.10\.0/);
     const wiersz = t.split('\n').find((l) => l.startsWith('| `docs/USTAWIENIA.md` | wiersz `Zakres testów`'));
     assert.ok(wiersz, 'wiersz inwentaryzacji Zakres testow');

@@ -32,6 +32,31 @@ test('the four categories at their own rates; the cache write by the loop that m
   assert.equal(usd({ cacheWrite: one, kind: 'compact' }), '5.000000', 'compaction: 5-minute cache too (sonda E3)');
 });
 
+// Ceny ze strony cennika dostawcy, odczyt 2026-12-21 (TESTY_I_SPOJNOSC E13, luka M3)
+test('Opus 5.6 and Sonnet 5.6 are priced as the vendor page says; an unknown model still has no price', () => {
+  const one = 1_000_000;
+  const page = {
+    'claude-opus-5-6': { input: '4.000000', output: '20.000000', read: '0.200000', write5m: '5.000000', write1h: '8.000000' },
+    'claude-sonnet-5-6': { input: '2.000000', output: '10.000000', read: '0.100000', write5m: '2.500000', write1h: '4.000000' },
+  };
+  assert.equal(p.PRICING.date, '2026-12-21');
+  for (const [model, want] of Object.entries(page)) {
+    const usd = (over) => p.priceRecord(rec({ model, ...over })).usd?.toFixed(6);
+    assert.deepEqual({
+      input: usd({ input: one }),
+      output: usd({ output: one }),
+      read: usd({ cacheRead: one }),
+      write5m: usd({ cacheWrite: one, agent: 'a1' }),
+      write1h: usd({ cacheWrite: one }),
+    }, want, model);
+  }
+  for (const model of ['claude-opus-5-7', 'claude-sonnet-5-5', 'claude-haiku-5-5']) {
+    const x = p.priceRecord(rec({ model, output: one }));
+    assert.equal(x.usd, null, model);
+    assert.equal(x.missing, 'brak ceny dla ' + model);
+  }
+});
+
 test('the model is matched without a context-window suffix', () => {
   assert.equal(p.priceRecord(rec({ model: 'claude-opus-5-5[1m]', output: 1_000_000 })).usd.toFixed(6), '20.000000');
   assert.equal(p.modelPrice('claude-opus-5-5', p.PRICING).input, 4);

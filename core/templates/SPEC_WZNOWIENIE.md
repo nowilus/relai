@@ -107,7 +107,7 @@ stoi ścieżka łatki z tym fragmentem, a w „Co dalej” krok, który do niego
 ```markdown
 # WZNOWIENIE — Sklep
 
-Zapisano: 2026-10-11 14:05 · HEAD: 3f9c2a1 · Narzędzie: Claude Code, Opus 5.5
+Zapisano: 2026-10-11 14:05 · HEAD: 3f9c2a1 · Narzędzie: Claude Code, Opus 5.6
 
 ## Co było robione
 

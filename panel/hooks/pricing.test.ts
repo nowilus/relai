@@ -1,6 +1,6 @@
 import { describe, expect, mock, test, type TestBody } from 'claude-code/testing'
 import type { On, RenderNode, TurnStepResult } from 'claude-code'
-import { PRICE_FILE, PRICING_PAGE } from './core/pricing.mjs'
+import { PRICE_FILE, PRICING, PRICING_PAGE } from './core/pricing.mjs'
 
 // The price list and the documents of the RelAI panel (plan PANEL_CLAUDE, E6, Aneks D): the
 // reminder of a model without a price, the card that reads the pricing page only after "Tak" and
@@ -12,6 +12,11 @@ type Engine = Parameters<TestBody>[0]
 
 const CWD = 'C:/proj'
 const NOW = new Date(2026, 9, 9, 12, 0).getTime()
+// Local noon, so many days after the built-in list's date: its age is what these tests are about
+const daysAfterList = (days: number): number => {
+  const [y = 0, m = 1, d = 1] = PRICING.date.split('-').map(Number)
+  return new Date(y, m - 1, d + days, 12, 0).getTime()
+}
 const DIR = `${CWD}/.claude/relai/pomiary`
 const FILE = `${DIR}/2026-10-09-session-1.jsonl`
 const PRICES = `${CWD}/${PRICE_FILE}`
@@ -131,7 +136,7 @@ describe('the price list in the RelAI panel', () => {
     const ui = await open($, 'costs')
     const box = textOf(await ui.find({ key: 'cost-pricing' }))
     expect(box).toContain('claude-sonnet-5-5 — 4 rekordy bez ceny')
-    expect(box).toContain('Cennik z 2026-10-08')
+    expect(box).toContain(`Cennik z ${PRICING.date}`)
     await ui.press({ key: 'pr-update' })
     const card = textOf(await ui.find({ key: 'confirm-card' }))
     expect(card).toContain('Zaktualizować cennik?')
@@ -205,15 +210,15 @@ describe('the price list in the RelAI panel', () => {
   test('a changed page: the card ends in words and nothing is written', failing({ status: 200, text: '<html><table><tr><th>Name</th><th>Price</th></tr></table></html>' }, 'na stronie nie ma tabeli cen modeli'))
 
   test('an old list is called old past the threshold in USTAWIENIA; younger, nothing is said', async ($, on) => {
-    world(on, BASE, { status: 200, text: PAGE }, new Date(2026, 10, 20, 12, 0).getTime())
+    world(on, BASE, { status: 200, text: PAGE }, daysAfterList(43))
     const old = await open($, 'costs')
-    expect(textOf(await old.find({ key: 'cost-pricing' }))).toContain('cennik z 2026-10-08 ma 43 dni (próg 30)')
+    expect(textOf(await old.find({ key: 'cost-pricing' }))).toContain(`cennik z ${PRICING.date} ma 43 dni (próg 30)`)
     await old.unmount()
   })
 
   test('the threshold row of USTAWIENIA is read: 60 days keeps a 43-day list quiet', async ($, on) => {
     const settings = '# USTAWIENIA\n\nWersja RelAI: 2.7.1\n\n| Data | Czego dotyczy | Decyzja |\n|---|---|---|\n| 2026-10-09 | Cennik panelu | ostrzeżenie po 60 dni |\n'
-    world(on, { ...BASE, [`${CWD}/docs/USTAWIENIA.md`]: settings }, { status: 200, text: PAGE }, new Date(2026, 10, 20, 12, 0).getTime())
+    world(on, { ...BASE, [`${CWD}/docs/USTAWIENIA.md`]: settings }, { status: 200, text: PAGE }, daysAfterList(43))
     const ui = await open($, 'costs')
     expect(textOf(await ui.find({ key: 'cost-pricing' }))).not.toContain('ma 43 dni')
     await ui.unmount()

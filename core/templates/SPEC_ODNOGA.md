@@ -214,7 +214,7 @@ Punktu „wygeneruj następny prompt" tu **nie ma** — odnogi nie tworzą łań
 # ODNOGA — ponowione zdarzenia Stripe w logu aplikacji
 
 Plan: [PLATNOSCI](../../STATUS.md) · Etap-źródło: E2 — Stripe Checkout + webhook · Utworzona:
-2026-11-15 · Status: **OTWARTA** · Wykonawca: Opus 5.5
+2026-12-23 · Status: **OTWARTA** · Wykonawca: Opus 5.6
 
 ## Cel
 
@@ -260,11 +260,11 @@ jest błąd etapu — to brakująca obserwowalność, spoza zakresu E2.
 ```markdown
 # PROMPT_ODNOGA — ponowione zdarzenia Stripe w logu aplikacji
 
-Odnoga: PONOWIONE_ZDARZENIA • Plan-rodzic: PLATNOSCI, etap E2 • Wygenerowano: 2026-11-15
-(autor: Opus 5.5) • Wykonawca: **Opus 5.5**, `/effort medium`
+Odnoga: PONOWIONE_ZDARZENIA • Plan-rodzic: PLATNOSCI, etap E2 • Wygenerowano: 2026-12-23
+(autor: Opus 5.6) • Wykonawca: **Opus 5.6**, `/effort medium`
 
-> **Kontrola modelu:** ten wątek wymaga modelu klasy **strong**; w tym narzędziu: **Opus 5.5** (lista
-> modeli z dnia `2026-11-10`). Zanim cokolwiek zapiszesz, sprawdź klasę modelu tej sesji na liście
+> **Kontrola modelu:** ten wątek wymaga modelu klasy **strong**; w tym narzędziu: **Opus 5.6** (lista
+> modeli z dnia `2026-12-21`). Zanim cokolwiek zapiszesz, sprawdź klasę modelu tej sesji na liście
 > `.claude/relai/MODELE-claude-code.md` (kolejność klas: `cheap` < `balanced` < `strong`). Model
 > słabszej klasy → zatrzymaj się przed pierwszym zapisem i poproś użytkownika o przełączenie; ta sama
 > albo wyższa klasa → pracuj i powiedz o różnicy jednym zdaniem; modelu nie ma na liście → napisz
@@ -313,8 +313,8 @@ tymczasowe powstaje tam; artefakt spoza projektu wpisujesz do wpisu dziennika z 
 
 ## Na koniec (rytuał obowiązkowy — bez niego odnoga nie jest zamknięta)
 
-1. `ODNOGA.md`: status → `ZAMKNIĘTA 2026-11-15`, sekcja „Wynik" wypełniona.
-2. `docs/plany/PLATNOSCI/STATUS.md`: linia tej odnogi w sekcji „Odnogi" → `ZAMKNIĘTA 2026-11-15`.
+1. `ODNOGA.md`: status → `ZAMKNIĘTA 2026-12-23`, sekcja „Wynik" wypełniona.
+2. `docs/plany/PLATNOSCI/STATUS.md`: linia tej odnogi w sekcji „Odnogi" → `ZAMKNIĘTA 2026-12-23`.
    Tabeli etapów i dziennika wdrożenia nie ruszasz.
 2a. Katalog roboczy `.claude/relai/work/PLATNOSCI/PONOWIONE_ZDARZENIA/` — raport, „tak", kasowanie;
    liczby przed i po do wpisu z punktu 3.

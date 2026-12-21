@@ -663,7 +663,7 @@ zamknięte listy brzmień; ogonki opcjonalne przy odczycie (`wlaczony` = `włąc
 |---|---|---|
 | `Zakres testów` | `włączony · delegacja: od N sekcji` (`on · delegation: from N sections`) | ocenę wpływu robi subagent od N sekcji dotkniętych; poniżej — sesja |
 | `Zakres testów` | `włączony · delegacja: zawsze` / `· delegacja: nigdy` (`always` / `never`) | subagent przy każdej zmianie / nigdy |
-| `Zakres testów` | `wyłączony` (`off`) | procedura zakresu nie obowiązuje; komenda testów jak przed 3.11.0 (`done-check.md`, tabela w Kroku 1) |
+| `Zakres testów` | `wyłączony` (`off`) | procedura zakresu nie obowiązuje; komenda testów jak w wersjach sprzed 3.11.0 (`done-check.md`, tabela w Kroku 1) |
 | `Mapa testów` | `docs/TESTY.md` | mapa istnieje (`SPEC_TESTY.md`) |
 | `Mapa testów` | `brak` (`none`) | człowiek odmówił mapy; propozycja szkicu mapy nie wraca |
 

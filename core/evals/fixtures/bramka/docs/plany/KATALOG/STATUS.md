@@ -1,6 +1,6 @@
 # STATUS — plan KATALOG
 
-Plan: PLAN.md · Utworzony: 2026-12-19 · Status planu: **ZAAKCEPTOWANY 2026-12-19** · Model wykonawczy etapów: **Opus 5.5** (lista modeli claude-code z dnia 2026-11-10)
+Plan: PLAN.md · Utworzony: 2026-12-21 · Status planu: **ZAAKCEPTOWANY 2026-12-21** · Model wykonawczy etapów: **Opus 5.6** (lista modeli claude-code z dnia 2026-12-21)
 
 ## Tabela etapów
 
@@ -15,4 +15,4 @@ Plan: PLAN.md · Utworzony: 2026-12-19 · Status planu: **ZAAKCEPTOWANY 2026-12-
 
 ## Dziennik wdrożenia
 
-- 2026-12-19 — plan zaakceptowany; E1 gotowy do startu
+- 2026-12-21 — plan zaakceptowany; E1 gotowy do startu

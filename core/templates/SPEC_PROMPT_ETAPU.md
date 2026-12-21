@@ -296,11 +296,11 @@ etapową we wpisie zamykającym (`stage-closing.md`, akapit „Ostatni etap plan
 ```markdown
 # PROMPT_ETAP_2 — Stripe Checkout i webhook potwierdzający płatność
 
-Plan: PLATNOSCI • Etap: **E2 z E4** • Wygenerowano: 2026-11-14 (autor: Opus 5.5, w rytuale „Na koniec"
-E1) • Wykonawca: **Opus 5.5** (plan: „Opus 5.5 dla E2–E3, Haiku 5.5 dla reszty"), `/effort high`
+Plan: PLATNOSCI • Etap: **E2 z E4** • Wygenerowano: 2026-12-22 (autor: Opus 5.6, w rytuale „Na koniec"
+E1) • Wykonawca: **Opus 5.6** (plan: „Opus 5.6 dla E2–E3, Haiku 5.5 dla reszty"), `/effort high`
 
-> **Kontrola modelu:** ten etap wymaga modelu klasy **strong**; w tym narzędziu: **Opus 5.5** (lista
-> modeli z dnia `2026-11-10`). Zanim cokolwiek zapiszesz, sprawdź klasę modelu tej sesji na liście
+> **Kontrola modelu:** ten etap wymaga modelu klasy **strong**; w tym narzędziu: **Opus 5.6** (lista
+> modeli z dnia `2026-12-21`). Zanim cokolwiek zapiszesz, sprawdź klasę modelu tej sesji na liście
 > `.claude/relai/MODELE-claude-code.md` (kolejność klas: `cheap` < `balanced` < `strong`). Model
 > słabszej klasy → zatrzymaj się przed pierwszym zapisem i poproś użytkownika o przełączenie; ta sama
 > albo wyższa klasa → pracuj i powiedz o różnicy jednym zdaniem; modelu nie ma na liście → napisz
@@ -313,7 +313,7 @@ E1) • Wykonawca: **Opus 5.5** (plan: „Opus 5.5 dla E2–E3, Haiku 5.5 dla re
 | Plik | Po co |
 |---|---|
 | `CLAUDE.md` | reguły procesu, definicja ukończenia, sekcja niemutowalna |
-| `docs/DZIENNIK.md` | wyłącznie wpis z 2026-11-14 o E1 (co powstało i czego nie zweryfikowano); tabelę ryzyk niesie skrót startu |
+| `docs/DZIENNIK.md` | wyłącznie wpis z 2026-12-22 o E1 (co powstało i czego nie zweryfikowano); tabelę ryzyk niesie skrót startu |
 | `docs/LEKCJE.md` | wyłącznie pełne brzmienie zasad 1, 2 i 3 z sekcji „Zasady aktywne” (indeks niesie skrót startu) |
 | `docs/plany/PLATNOSCI/PLAN.md` | sekcje 5 (przebieg płatności), 6 (opis E2), 9 (dostępy po stronie człowieka), 10 (Aneks A) |
 | `src/payments/model.ts` | tabela `Payment` i statusy z E1 — webhook ma zmieniać te statusy, nie własne |
@@ -330,7 +330,7 @@ W trakcie etapu doczytujesz to, czego zadanie wymaga; lista wyżej to lektura st
   wariant wybrany w sekcji 4 planu, powód: brak zakresu PCI po naszej stronie.
 - Zamówienie wygasa po **15 minutach** (E1, decyzja D-12 projektu); webhook przychodzący po tym
   czasie nie „odwygasza" zamówienia — loguje i zwraca 200.
-- BLIK **poza zakresem v1** (Aneks A z 2026-11-13).
+- BLIK **poza zakresem v1** (Aneks A z 2026-12-21).
 - Klucze Stripe pochodzą wyłącznie z `.env`; zapis wartości do pliku śledzonego jest zakazany.
 - Faktury PDF to **E3**, panel administratora **E4**. W tym etapie ich nie dotykasz.
 

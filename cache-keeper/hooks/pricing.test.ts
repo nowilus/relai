@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'claude-code/testing'
 import * as pricing from './pricing'
-import { priceAt, parsePriceFile, priceLists } from './relai/pricing.mjs'
+import { PRICING, priceAt, parsePriceFile, priceLists } from './relai/pricing.mjs'
 
 // The keeper prices with the core's list (AUDYT_MODOW Z5): the plugin's copy of
 // core/panel/pricing.mjs laid over by the project's .claude/relai/panel/cennik.json, so the bar's
@@ -53,6 +53,16 @@ describe('pricing from the core list and the project file', () => {
     expect(api.rewriteCost(1_000_000, 'claude-opus-5-5', 60)).toBe(8)
   })
 
+  test('the built-in list prices Opus 5.6 and Sonnet 5.6, also beside an older cennik.json that does not know them', async () => {
+    for (const prices of [api.BUILT_IN, api.pricesFrom(FILE)]) {
+      expect(api.ratesFor('claude-opus-5-6[1m]', 60, 1000, prices)).toEqual({ input: 4, read: 0.2, write: 8, output: 20 })
+      expect(api.ratesFor('claude-opus-5-6', 5, 1000, prices)).toEqual({ input: 4, read: 0.2, write: 5, output: 20 })
+      expect(api.ratesFor('claude-sonnet-5-6', 60, 1000, prices)).toEqual({ input: 2, read: 0.1, write: 4, output: 10 })
+      expect(api.ratesFor('claude-sonnet-5-6', 5, 1000, prices)).toEqual({ input: 2, read: 0.1, write: 2.5, output: 10 })
+      expect(api.ratesFor('claude-opus-5-7', 60, 1000, prices)).toBeNull()
+    }
+  })
+
   test('a prompt over the tier boundary pays the "over" rates (Haiku 5.5 above 100k)', async () => {
     const prices = api.pricesFrom(FILE)
     expect(api.ratesFor('claude-haiku-5-5', 60, 50_000, prices)).toEqual({ input: 0.1, read: 0.01, write: 0.2, output: 0.5 })
@@ -71,7 +81,7 @@ describe('pricing from the core list and the project file', () => {
     expect(api.priceSource(api.pricesFrom(FILE))).toContain('2026-10-09')
     expect(api.priceSource(api.pricesFrom(FILE))).toContain('strona cennika Anthropic')
     const broken = api.pricesFrom('{ nie json')
-    expect(api.priceSource(broken)).toContain('2026-10-08')
+    expect(api.priceSource(broken)).toContain(PRICING.date)
     expect(api.priceSource(broken)).toContain('nie jest JSON-em')
   })
 })

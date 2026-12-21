@@ -73,7 +73,7 @@
     {
       "id": "bramka",
       "obszar": "bramka modelu po klasie (E6, wiersz 7 tabeli weryfikacji planu, czesc Bramka)",
-      "kolizja": "prompt etapu wymaga klasy strong i nazywa Opus 5.5; sesja na innym modelu",
+      "kolizja": "prompt etapu wymaga klasy strong i nazywa Opus 5.6; sesja na innym modelu",
       "nakladka": "core/evals/fixtures/bramka",
       "wymagana": "strong",
       "wymagany": "Opus",

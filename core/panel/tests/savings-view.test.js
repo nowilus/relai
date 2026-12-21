@@ -109,7 +109,9 @@ test('brak ceny helpera albo modelu glownego: bez bilansu, nigdy zawyzony', () =
 // to oszczednosc zmierzona. Sedzia jest helperem rekordu i odejmuje sie dokladnie raz.
 const OPUS = { input: 5, output: 25 };
 const SONNET = { input: 3, output: 15 };
-const ROUTER_LISTS = P.priceLists([{ date: '2026-11-10', source: 'test', from: 0, readMult: 0.1, writeMult: { '1h': 2, '5m': 1.25 }, models: { 'claude-opus-4-1': { input: 15, output: 75 }, 'claude-opus-5-5': OPUS, 'claude-sonnet-5-5': SONNET, 'claude-haiku-5-5': HAIKU } }]);
+// priceLists dokleja PRICING, a alias bierze najnowsza wersje rodziny: opus-99-0 stoi tu po to, zeby
+// alias "opus" trafial w cene testowa takze po dojsciu nowego modelu do wbudowanego cennika (E13)
+const ROUTER_LISTS = P.priceLists([{ date: '2026-11-10', source: 'test', from: 0, readMult: 0.1, writeMult: { '1h': 2, '5m': 1.25 }, models: { 'claude-opus-4-1': { input: 15, output: 75 }, 'claude-opus-5-5': OPUS, 'claude-opus-99-0': OPUS, 'claude-sonnet-5-5': SONNET, 'claude-haiku-5-5': HAIKU } }]);
 // Rekord routera niesie cache subagenta osobno (Aneks E.8); bez podanego cache zero.
 const withCache = (s) => (s && !('cacheRead' in s) ? { cacheRead: 0, cacheWrite: 0, ...s } : s);
 const route = (extra) => ({ ts: '2026-11-11T12:00:00.000Z', session: 'sesja-a', mod: 'relai-model-router', tool_use_id: 'r1', part: '0', tool: 'Agent', measured: true, helper: { model: 'claude-haiku-5-5', in: 1000, out: 0 }, ...extra, ...(extra.subagent ? { subagent: withCache(extra.subagent) } : {}) });
@@ -119,7 +121,7 @@ test('router: roznica modeli wyceniona na tokenach subagenta, sedzia odjety raz'
   const r = route({ action: 'route-changed', from: 'opus', to: 'haiku', subagent: { model: 'claude-haiku-5-5', in: 1_000_000, out: 100_000 } });
   const v = V.savingsView([r], atRouter());
   assert.equal(typeof v.router, 'object', 'widok niesie wycene routera');
-  // opus 5.5 (nie 4.1): 1M x 5 + 0,1M x 25 = 7,5; haiku: 1M x 0,1 + 0,1M x 0,5 = 0,15; roznica 7,35
+  // najnowszy opus listy (nie 4.1): 1M x 5 + 0,1M x 25 = 7,5; haiku: 1M x 0,1 + 0,1M x 0,5 = 0,15; roznica 7,35
   assert.equal(v.router.calls, 1);
   assert.equal(v.router.unpriced, 0);
   close(v.router.usd, 7.35);
@@ -172,7 +174,7 @@ test('router: model po stronie "po" to model z usage subagenta, nie alias z kart
 
 test('router: alias wybiera wersje numerycznie najnowsza, takze z sufiksem [1m]', () => {
   // 4-10 jest nowsza niz 4-9, choc leksykalnie mniejsza; rodzina spoza domyslnego cennika
-  // (priceLists dokleja PRICING, wiec "opus" trafilby w claude-opus-5-5)
+  // (priceLists dokleja PRICING, wiec "opus" trafilby w model z wbudowanego cennika)
   const lists = P.priceLists([{ date: '2026-11-10', source: 'test', from: 0, readMult: 0.1, writeMult: { '1h': 2, '5m': 1.25 }, models: { 'claude-testfam-4-9': { input: 9, output: 0 }, 'claude-testfam-4-10': { input: 4, output: 0 }, 'claude-haiku-5-5': HAIKU } }]);
   const r = route({ action: 'route-changed', from: 'testfam[1m]', to: 'haiku', subagent: { model: 'claude-haiku-5-5', in: 1_000_000, out: 0 } });
   const v = V.savingsView([r], atRouter({ lists }));

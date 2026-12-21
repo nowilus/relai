@@ -28,12 +28,12 @@ Parsing rules for whoever reads this file:
   treats the list as undated and stays silent about its age.
 
 ```
-list-date: 2026-11-10
+list-date: 2026-12-21
 tool: claude-code
 
-strong: Opus 5.5 | alias: opus | id: claude-opus-5-5 | family: claude | source: code.claude.com/docs/en/model-config, read 2026-10-08
+strong: Opus 5.6 | alias: opus | id: claude-opus-5-6 | family: claude | source: code.claude.com/docs/en/model-config, read 2026-12-21; id from a Claude Code 2.1.354 session, the page does not print it
 strong: Fable 5.2 | alias: fable | id: claude-fable-5-2 | family: claude | source: code.claude.com/docs/en/model-config + support.claude.com/en/articles/11940350-claude-code-model-configuration, read 2026-11-10 (date of reading; the support page says "Updated today" without a date)
-balanced: Sonnet 5.5 | alias: sonnet | id: claude-sonnet-5-5 | family: claude | source: code.claude.com/docs/en/model-config + support.claude.com/en/articles/11940350-claude-code-model-configuration, read 2026-10-08
+balanced: Sonnet 5.6 | alias: sonnet | id: claude-sonnet-5-6 | family: claude | source: code.claude.com/docs/en/model-config, read 2026-12-21; id from a Claude Code 2.1.354 session, the page does not print it
 cheap: Haiku 5.5 | alias: haiku | id: claude-haiku-5-5 | family: claude | source: code.claude.com/docs/en/model-config + support.claude.com/en/articles/11940350-claude-code-model-configuration, read 2026-10-08
 ```
 
@@ -48,3 +48,5 @@ cheap: Haiku 5.5 | alias: haiku | id: claude-haiku-5-5 | family: claude | source
 - The alias resolves to the newest model of its family, so an alias outlives a version bump while
   the `id` does not. The source page for aliases carries no date of its own - `list-date` is the
   date the page was read.
+- The aliases `opus` and `sonnet` lead to the 5.6 models from Claude Code 2.1.354 on; in 2.1.353
+  `opus` still started `claude-opus-5-5`.

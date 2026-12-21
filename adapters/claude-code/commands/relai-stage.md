@@ -129,7 +129,7 @@ Pola karty:
   - **zgodny** — jedno zdanie, że model sesji odpowiada wymaganemu;
   - **słabszej klasy niż wymagana** — napisz to wprost jako pierwszą rzecz karty startu i zaproponuj
     przełączenie przed startem;
-  - **tej samej albo wyższej klasy** (inna nazwa, np. Fable 5.2 przy wymaganym Opus 5.5) — jedno
+  - **tej samej albo wyższej klasy** (inna nazwa, np. Fable 5.2 przy wymaganym Opus 5.6) — jedno
     zdanie o różnicy w polu „Model wykonawczy”, bez blokady i bez propozycji przełączenia;
   - **spoza listy** — model bieżącej sesji **nie występuje** na liście modeli narzędzia. Karta pisze
     wtedy nazwę modelu sesji, klasę wymaganą przez plan i **datę listy**, i **nie blokuje startu** —

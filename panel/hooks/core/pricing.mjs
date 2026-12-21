@@ -46,12 +46,15 @@ import { count, daysBetween, makeCard, withSecond } from './decisions.mjs';
 
 /** @type {Readonly<PriceList>} */
 export const PRICING = Object.freeze({
-  date: '2026-10-08',
-  source: 'cennik API Anthropic, odczyt 2026-10-08 (plan PANEL_CLAUDE, sekcja 5)',
+  date: '2026-12-21',
+  source: 'cennik API Anthropic, odczyt 2026-12-21 (plan TESTY_I_SPOJNOSC, Aneks D)',
   // A cache read costs this share of the input price; a cache write this multiple of it
   readMult: 0.05,
   writeMult: Object.freeze({ '1h': 2, '5m': 1.25 }),
   models: Object.freeze({
+    'claude-opus-5-6': Object.freeze({ input: 4, output: 20 }),
+    'claude-sonnet-5-6': Object.freeze({ input: 2, output: 10 }),
+    // Kept after 5.6 took its place on the model list: the records it answered still need a price
     'claude-opus-5-5': Object.freeze({ input: 4, output: 20 }),
   }),
 });
