@@ -1275,7 +1275,7 @@ footer .pis{font-family:var(--pis); font-size:1.2rem; color:var(--glina); margin
 
 <section id="s10">
   <svg class="pinezka" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="7" fill="#5f8a68"/><circle cx="9.5" cy="6.5" r="2.2" fill="rgba(255,255,255,.5)"/><path d="M12 16v6" stroke="#456338" stroke-width="2" stroke-linecap="round"/></svg>
-  <div class="tyt-sek"><span class="nr">10</span><h2>Aneksy</h2><span class="szept">Aneks A z akceptacji · Aneks B z E5 · Aneks C z E6</span></div>
+  <div class="tyt-sek"><span class="nr">10</span><h2>Aneksy</h2><span class="szept">Aneks A z akceptacji · Aneks B z E5 · Aneks C z E6 · Aneks D: modele 5.6</span></div>
   <p>Po akceptacji sekcje 1–9 są zamrożone. Zmiany wyłącznie tutaj, jako datowane aneksy. Odchylenie fundamentalne (zmiana celu albo wybranego wariantu) → status CZĘŚCIOWO ZREALIZOWANY i nowy plan z linkiem do tego dokumentu.</p>
   <p>Ten plan sam jest takim nowym planem wobec <a href="../../archiwum/plany/ZAKRES_TESTOW/PLAN.html">ZAKRES_TESTOW</a> (zaakceptowany 2026-12-18, zastąpiony przed startem E1, w archiwum).</p>
   <h3>Aneks A — 2026-12-18, przy akceptacji</h3>
@@ -1297,6 +1297,138 @@ footer .pis{font-family:var(--pis); font-size:1.2rem; color:var(--glina); margin
     <li><b>Bramka modelu w regułach procesu repozytorium (decyzja Łukasza: aneks z poprawką w E6):</b> <code>CLAUDE.md</code> i <code>AGENTS.md</code> tego repozytorium mówiły „Na starcie etapu sprawdź model wskazany w prompcie — rozjazd zatrzymuje pracę przed zapisem” — to bramka po nazwie, sprzeczna z bramką po klasie z sekcji 5 punkt 13. E6 poprawia to zdanie w obu plikach na porównanie klasy z listy modeli (słabsza klasa → stop przed zapisem; ta sama albo wyższa → praca i jedno zdanie o różnicy). Szablon <code>SPEC_CLAUDE_MD.md</code> tego zdania nie niesie, więc projekty użytkowników zmiany nie wymagają.</li>
   </ul>
   <p class="szept">RelAI (Opus 5.5) + Lukasz · 2026-12-19</p>
+
+  <h3 id="aneks-d">Aneks D — 2026-12-21, pełna obsługa Opus 5.6 i Sonnet 5.6</h3>
+  <p><b>Status:</b> zaakceptowany przez Łukasza 2026-12-21 („Akceptuję”), bez poprawek.</p>
+  <p><b>Powód.</b> 2026-12-21 na listę modeli weszły Opus 5.6 i Sonnet 5.6. Decyzja Łukasza: Opus 5.6 jest głównym modelem pracy w RelAI (ok. 90% użycia), Sonnet 5.6 — modelem subagentów. Cel planu i wybrane warianty zostają, więc to aneks, nie nowy plan. Aneks dokłada dwa etapy (E13, E14), rozszerza E10–E12 i dodaje wydanie 3.11.1.</p>
+
+  <h4>1. Co dziś nie działa na 5.6 <span class="et et-f">FAKT</span> odczyt repo na <code>161ebc6</code></h4>
+  <div class="przewin">
+    <table>
+      <thead><tr><th style="width:3rem">#</th><th>Luka</th><th>Skutek</th><th style="width:5rem">Etap</th></tr></thead>
+      <tbody>
+        <tr><td class="id">M1</td><td>Lista w pluginie (<code>adapters/claude-code/MODELE.md</code>) podaje Opus 5.5 i Sonnet 5.5.</td><td>Nowe projekty dostają starą listę.</td><td>E13</td></tr>
+        <tr><td class="id">M2</td><td>Hook startu kopiuje listę tylko wtedy, gdy jej nie ma, a <code>/relai-update</code> nie porównuje list.</td><td>Istniejące projekty zostają na 5.5 także po wydaniu.</td><td>E13</td></tr>
+        <tr><td class="id">M3</td><td>Wbudowany cennik (<code>core/panel/pricing.mjs</code> i pięć kopii w modach) zna tylko <code>claude-opus-5-5</code>.</td><td>Bez odświeżenia cennika panel i cache-keeper nie wyceniają głównego modelu.</td><td>E13</td></tr>
+        <tr><td class="id">M4</td><td>Reguły C7 i C8 nakładki mają zakres „Opus 5.5”, C10 — „Sonnet 5”.</td><td>Żadna reguła z nazwą nie obejmuje modeli 5.6; <code>/relai-prompt</code> pisze dla nich prompty z samych reguł rodziny.</td><td>E10</td></tr>
+        <tr><td class="id">M5</td><td>Pliki agentów załogi nie mają pól <code>model</code> i <code>effort</code>.</td><td>Subagent na innym modelu niż sesja nie dziedziczy jej poziomu effort (dokumentacja Claude Code), więc rusza na domyślnym.</td><td>E14</td></tr>
+        <tr><td class="id">M6</td><td>Zachowania z E3–E7 zmierzono na 5.5. Na 5.6 zmierzone jest tylko wyzwalanie skilli: <a href="../../archiwum/pomiary/EVAL_TRIGGERS_2026-12-21.md">14 na 14 na obu modelach</a>.</td><td>Nie wiadomo, czy zakres testów, pierwszeństwo i załoga działają na głównym modelu.</td><td>E14</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h4>2. Oficjalne zasady i co z nich bierzemy</h4>
+  <p>Dostawca pisze dwie rzeczy, które ustawiają cały aneks: istniejące prompty uruchamia się najpierw bez zmian, a poprawkę dodaje tylko tam, gdzie widać opisane zachowanie; wzorce ze strony Opusa 5.6 są dla aplikacji wołających API, a do samego Claude Code nie trzeba ich dokładać. Dlatego teksty hooków i skilli zmieniamy <b>wyłącznie po pomiarze</b> (E14), a reguły pisania promptów trafiają do nakładki, której używa <code>/relai-prompt</code> (E10).</p>
+  <div class="przewin">
+    <table>
+      <thead><tr><th style="width:7rem">Model</th><th>Zasada dostawcy</th><th>Decyzja w RelAI</th><th style="width:5rem">Etap</th></tr></thead>
+      <tbody>
+        <tr><td class="id">oba</td><td>Zaczynaj od effort <code>medium</code>; ten sam poziom nie znaczy tyle samo co na 5.5.</td><td>Pole effort na liście: <code>medium</code> dla obu. Wartości zmierzonych na 5.5 nie przenosimy jako dowodu.</td><td>E10</td></tr>
+        <tr><td class="id">oba</td><td>Model potrafi zacząć od narzędzi, zanim powie, co zrobi. Pomaga prośba o plan w 1–2 zdaniach i krótką wiadomość przy nowej części pracy, zmianie planu albo wolnej komendzie.</td><td>Reguła nakładki dla obu nazw. Zakaz meldunków z C10 dotyczy Sonneta 5 i na 5.6 nie przechodzi.</td><td>E10</td></tr>
+        <tr><td class="id">oba</td><td>Prośba o wypisanie toku rozumowania w odpowiedzi może skończyć się odmową.</td><td><code>REGULY.md</code> już ją usuwa. E10 sprawdza, czy komendy, agenci i szablony nie proszą o to same.</td><td>E10</td></tr>
+        <tr><td class="id">Opus 5.6</td><td>Prompty z 5.5 zostają.</td><td>C7 i C8 obejmują też Opus 5.6.</td><td>E10</td></tr>
+        <tr><td class="id">Opus 5.6</td><td>Pisze zwięźlej; przy pracy, która ma być pełnym zapisem, bywa zbyt skrótowy. Dopisek o pełnym zapisie wydłuża wynik o 25–35%.</td><td>Reguła nakładki tylko dla dokumentów typu audyt, przekazanie i przegląd prawny. Nie domyślnie.</td><td>E10</td></tr>
+        <tr><td class="id">Opus 5.6</td><td>Przekracza lekko limity słów; przy ścisłym limicie celuj w ok. 70%.</td><td>Reguła nakładki, tylko gdy oryginał podaje twardy limit.</td><td>E10</td></tr>
+        <tr><td class="id">Opus 5.6</td><td>Prace wizualne robi proste, dopóki nie poprosisz o więcej.</td><td>Reguła nakładki obok C5: prośba o dopracowanie i konkretne wzorce.</td><td>E10</td></tr>
+        <tr><td class="id">Opus 5.6</td><td>Szacunki czasu zakładają, że pracę robi model.</td><td>Reguła nakładki: gdy pracę wykonują ludzie, prompt mówi to wprost.</td><td>E10</td></tr>
+        <tr><td class="id">Opus 5.6</td><td>Stare reguły stylu, które każą opuszczać gramatykę, pogarszają czytelność.</td><td>Nowy sygnał w raporcie kolizji: plugin albo reguła globalna narzucająca styl skrótowy. Raport informuje, niczego nie wyłącza.</td><td>E11</td></tr>
+        <tr><td class="id">Opus 5.6</td><td>Bywa zbyt ostrożny: traktuje ostrzeżenie innego agenta jak regułę i zostawia pracę.</td><td>Punkt obserwacji w pomiarze (hooki ostrzegające, załoga). Gotowego tekstu dostawcy nie wklejamy z góry — w jego testach osłabiał też posłuszeństwo wobec części instrukcji.</td><td>E14</td></tr>
+        <tr><td class="id">Opus 5.6</td><td>Potrafi długo uruchamiać testy i buildy oraz czytać więcej, niż trzeba.</td><td>Pomiar czasu, tur i kosztu w scenariuszach zakresu testów. Tekst o wąskich odczytach dostawca odradza przy kodzie, więc go nie używamy.</td><td>E14</td></tr>
+        <tr><td class="id">Sonnet 5.6</td><td>W raporcie końcowym pomija ważne szczegóły; pomaga prośba o każdą zmianę oraz o to, co padło, co założył i czego nie sprawdził.</td><td>Jedno zdanie w sekcji raportu ról CODER i TESTER w <code>crew.js</code>, jeśli pomiar pokaże brak.</td><td>E14</td></tr>
+        <tr><td class="id">Sonnet 5.6</td><td>Czasem robi zmiany, o które nikt nie prosił, albo pyta za często.</td><td>Role załogi już tego zakazują i każą przyjąć rozsądne założenie. Zostają bez zmian; sprawdza to pomiar. Dla promptów użytkownika — reguła nakładki.</td><td>E10, E14</td></tr>
+        <tr><td class="id">Sonnet 5.6</td><td>Przy badaniach w sieci robi dużo wyszukiwań. Listy stosuje prawie wyłącznie na prośbę.</td><td>Dwie krótkie reguły nakładki: limit wyszukiwań w zadaniu badawczym i format wyniku podany wprost.</td><td>E10</td></tr>
+        <tr><td class="id">oba</td><td>Limity <code>max_tokens</code>, cache 1 h, kompakcja, nagłówki beta, odmowy klasyfikatorów.</td><td>Nie dotyczy: obsługuje to Claude Code, nie RelAI.</td><td>—</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Źródła, odczyt 2026-12-21 <span class="et et-f">FAKT</span>: <a href="https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-6">Prompting Claude Opus 5.6</a>, <a href="https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-6">Prompting Claude Sonnet 5.6</a>, <a href="https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices">Prompting best practices</a>, <a href="https://platform.claude.com/docs/en/build-with-claude/effort">Effort</a>, <a href="https://code.claude.com/docs/en/model-config">Model configuration (Claude Code)</a>.</p>
+
+  <h4>3. Przydział modeli (decyzja Łukasza 2026-12-21)</h4>
+  <div class="przewin">
+    <table>
+      <thead><tr><th>Rola</th><th>Model</th><th>Co się zmienia</th></tr></thead>
+      <tbody>
+        <tr><td>Sesja główna, plany, etapy, orkiestrator załogi</td><td>Opus 5.6</td><td>Etapy od E13 wykonuje Opus 5.6 (D-85 mówi „Opus”, więc bez zmiany decyzji).</td></tr>
+        <tr><td>Recenzent załogi</td><td>Opus 5.6</td><td>Inny model niż koder. Gdy jest drugie narzędzie, zostaje przegląd krzyżowy.</td></tr>
+        <tr><td>Koder i tester załogi, optymalizator promptów</td><td>Sonnet 5.6, effort <code>medium</code></td><td>Domyślna rekomendacja. Wywiad <code>/relai-crew</code> i wiersz <code>Model optymalizatora</code> dalej mają pierwszeństwo.</td></tr>
+        <tr><td>Ocena wpływu testów</td><td>Sonnet 5.6, effort <code>medium</code></td><td>Zastępuje punkt (b) kroku ⚑ E4 („model sesji”). Warunek: scenariusz <code>dwie-sekcje</code> przechodzi 3 na 3; inaczej wraca model sesji.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>W tekstach stoi klasa z listy (<code>strong</code>, <code>balanced</code>) albo alias, nigdy numer wersji — następny model nie wymaga wtedy zmian w komendach. Codex nie ma tych subagentów i zostaje bez zmian. Przydział dostaje wpis w <code>docs/DECYZJE.md</code> przy akceptacji aneksu.</p>
+
+  <h4>4. Etapy po zmianie — kolejność E13 → E10 → E14 → E11 → E12</h4>
+  <p>Numery E10–E12 zostają, bo odwołują się do nich dokumenty; nowe etapy dostają kolejne wolne numery. O kolejności decyduje układ wierszy w <code>STATUS.md</code>.</p>
+  <div class="przewin">
+    <table>
+      <thead><tr><th style="width:3.5rem">Etap</th><th>Zakres</th><th style="width:7rem">Czas</th><th>Kiedy gotowe</th></tr></thead>
+      <tbody>
+        <tr>
+          <td class="id">E13 nowy</td>
+          <td><b>Szybka obsługa 5.6 i wydanie 3.11.1.</b> Lista w pluginie z 5.6 i uwagą, że aliasy prowadzą do 5.6 od Claude Code 2.1.354; ceny Opus 5.6 (4 / 20 USD) i Sonnet 5.6 (2 / 10 USD) w <code>pricing.mjs</code> i kopiach; <code>/relai-update</code> pokazuje różnicę listy projektu i listy z pluginu i zapisuje po „tak”; nazwy 5.5 w przykładach, README i fixturze <code>bramka</code>. Bez pola effort i bez reguł nakładki. <code>/effort medium</code>.</td>
+          <td>1 sesja <span class="et et-s">SZAC.</span></td>
+          <td>Nowy projekt ma listę 5.6, stary dostaje pytanie, panel wycenia sesję Opusa 5.6. <b>Wydanie 3.11.1</b> i wydania modów ze zmienioną kopią cennika.</td>
+        </tr>
+        <tr>
+          <td class="id">E10 szerszy</td>
+          <td>Zakres z sekcji 6 bez zmian, z trzema korektami: wartości effort dotyczą Opus 5.6 i Sonnet 5.6; nakładka dostaje reguły z tabeli w punkcie 2; kontrola „nazwa nakładki ↔ lista” obejmuje nowe nazwy. Reguły dla Opus 5 i Sonnet 5, których nie ma na żadnej liście, znikają z nakładki i zostają w historii gita. <code>/effort high</code>.</td>
+          <td>2 sesje <span class="et et-s">SZAC.</span></td>
+          <td>Prompt przerobiony dla Opus 5.6 i dla Sonnet 5.6 niesie reguły ze swoją nazwą; pozostałe kryteria E10 jak w planie.</td>
+        </tr>
+        <tr>
+          <td class="id">E14 nowy</td>
+          <td><b>Zachowanie na 5.6 i subagenci.</b> Seria bazowa na niezmienionych tekstach: 13 scenariuszy <code>eval-behavior.js</code> (bez <code>bramka-stara</code>), po 1 przebiegu na model; scenariusz, który padł, dostaje 3 przebiegi. Potem przydział modeli z punktu 3 (<code>relai-crew.md</code>, <code>test-scope.md</code>, pliki agentów, <code>crew.js</code>) i poprawki tekstów wyłącznie tam, gdzie pomiar pokazał problem. <code>/effort high</code>.</td>
+          <td>1–2 sesje <span class="et et-s">SZAC.</span></td>
+          <td><code>POMIAR_E14.md</code> z wynikiem dla obu modeli; każda zmiana tekstu ma obok scenariusz przed i po.</td>
+        </tr>
+        <tr>
+          <td class="id">E11 +1</td>
+          <td>Zakres bez zmian, plus sygnał „styl skrótowy” na liście kolizji (lista i tak idzie do kroku ⚑).</td>
+          <td>bez zmian</td>
+          <td>Fixtura z regułą stylu skrótowego: raport podaje plik i linię.</td>
+        </tr>
+        <tr>
+          <td class="id">E12 +1</td>
+          <td>Wydanie 3.12.0 bez zmian; test skoku obejmuje też 3.11.1 → 3.12.0.</td>
+          <td>bez zmian</td>
+          <td>Jak w planie.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Koszt aneksu: 2–3 sesje robocze więcej <span class="et et-s">SZACUNEK</span>. Pomiar E14: 26–45 sesji, ok. 13–23 USD według wyceny CLI <span class="et et-s">SZACUNEK</span> — ze średniej E4 (75 sesji, 37,59 USD <span class="et et-f">FAKT</span>), na subskrypcji, w paczkach po ok. 8 sesji z przerwą przy progu limitu.</p>
+
+  <h4>5. Weryfikacja aneksu</h4>
+  <ul>
+    <li><b>Lista:</b> kopia projektu z listą z 2026-11-10 → <code>/relai-update</code> pokazuje różnicę; „nie” zostawia plik bajt w bajt, „tak” zapisuje 5.6. Lista odświeżona przez człowieka później niż w pluginie nie jest proponowana do cofnięcia.</li>
+    <li><b>Ceny:</b> test, że oba modele 5.6 mają cenę zapisu i odczytu cache zgodną ze stroną dostawcy, a nieznany model dalej nie ma ceny; kopie w modach zgodne z rdzeniem.</li>
+    <li><b>Wersja modelu:</b> każda sesja pomiaru idzie na pełnym ID, a wynik zapisuje model ze zdarzenia <code>init</code>. W Claude Code 2.1.353 alias <code>opus</code> dawał jeszcze 5.5 <span class="et et-f">FAKT</span>.</li>
+    <li><b>Effort subagenta:</b> próba na żywo, że pola <code>model</code> i <code>effort</code> w pliku agenta działają, a model podany w wywołaniu <code>Agent</code> dalej wygrywa.</li>
+    <li><b>Kryterium:</b> Opus 5.6 i Sonnet 5.6 są kryterium odbioru (D-90); Haiku 5.5 i Fable 5.2 nie są mierzone ponownie.</li>
+  </ul>
+
+  <h4>6. Ryzyka i przypadki brzegowe</h4>
+  <div class="przewin">
+    <table>
+      <thead><tr><th>Ryzyko albo przypadek</th><th style="width:6rem">Poziom</th><th>Rozstrzygnięcie</th></tr></thead>
+      <tbody>
+        <tr><td>Przepisujemy działające prompty, bo wyszedł nowy model, i psujemy to, co zmierzone.</td><td><span class="naklejka n-s">średni</span></td><td>Seria bazowa przed zmianą; bez błędu w pomiarze nie ma zmiany tekstu hooka, skilla ani roli.</td></tr>
+        <tr><td>Sonnet 5.6 gorzej ocenia wpływ zmiany niż model sesji i testy pominą sekcję.</td><td><span class="naklejka n-s">średni</span></td><td>Warunek 3 na 3 z punktu 3; wynik subagenta może zakres tylko poszerzyć (reguła z E4 zostaje).</td></tr>
+        <tr><td>Jeden przebieg na scenariusz przepuści zachowanie, które pada co trzeci raz.</td><td><span class="naklejka n-s">średni</span></td><td>Świadomy wybór kosztu (Łukasz, 2026-12-21). Raport nazywa wynik „1 z 1”, nie „działa zawsze”; <code>dwie-sekcje</code> i <code>zakres</code> na modelu docelowym idą od razu po 3.</td></tr>
+        <tr><td>Kopie cennika w pięciu modach pociągną pięć osobnych wydań.</td><td>niski</td><td>Listę wydań podaje <code>release-check.js</code>; mod, którego kopia zmieniła się bez wpływu na działanie, może poczekać do 3.12.0 — decyzja w kroku ⚑ E13.</td></tr>
+        <tr><td>Użytkownik ma Claude Code starszy niż 2.1.354.</td><td>niski</td><td>Alias daje mu 5.5; lista mówi o tym w uwadze. Bramka etapu porównuje klasę, więc niczego nie blokuje.</td></tr>
+        <tr><td>Człowiek pracuje dalej na Opus 5.5, którego nie ma już na liście.</td><td>niski</td><td>Zachowanie z planu bez zmian: sesja nazywa model i pracuje bez blokady.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h4>7. Do rozstrzygnięcia w krokach ⚑</h4>
+  <ul>
+    <li><b>E13:</b> numer 3.11.1 i lista modów do wydania.</li>
+    <li><b>E10:</b> punkt startowy effort dla Fable 5.2. Plan mówi <code>high</code> i taki jest domyślny poziom w API, ale Claude Code domyślnie uruchamia Fable 5.2 na <code>medium</code>. Rekomendacja: zostawić <code>high</code>, bo strona dostawcy zaleca go do długiej pracy agentowej.</li>
+    <li><b>E14:</b> tylko gdy ocena wpływu na Sonnecie 5.6 nie przejdzie 3 na 3 — powrót do modelu sesji albo jedna iteracja brzmienia.</li>
+  </ul>
+  <p class="szept">RelAI (Opus 5.6) + Lukasz · 2026-12-21</p>
 </section>
 
 <footer>

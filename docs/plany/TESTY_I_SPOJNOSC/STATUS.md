@@ -1,6 +1,6 @@
 # STATUS — plan TESTY_I_SPOJNOSC
 
-Plan: [PLAN.html](PLAN.html) · Utworzony: 2026-12-18 · Status planu: **ZAAKCEPTOWANY 2026-12-18** · Model wykonawczy etapów: **Opus 5.5 w Claude Code**, świeże sesje wg `PROMPT_ETAP_N.md` (D-85; wybór Łukasza 2026-12-18 przeniesiony z planu ZAKRES_TESTOW, lista modeli `claude-code` z dnia 2026-11-10) · Wydania: 3.11.0 w E9, 3.12.0 w E12; mod `relai-input-router` w E2 · Zastępuje: [ZAKRES_TESTOW](../../archiwum/plany/ZAKRES_TESTOW/STATUS.md) (w archiwum, zero wykonanych etapów).
+Plan: [PLAN.html](PLAN.html) · Utworzony: 2026-12-18 · Status planu: **ZAAKCEPTOWANY 2026-12-18** · Model wykonawczy etapów: **Opus 5.6 w Claude Code**, świeże sesje wg `PROMPT_ETAP_N.md` (D-85; E1–E9 wykonał Opus 5.5, od E13 Opus 5.6 — Aneks D, lista modeli `claude-code` z dnia 2026-12-21) · Kolejność po E9: **E13 → E10 → E14 → E11 → E12** ([Aneks D](PLAN.html#aneks-d)) · Wydania: 3.11.0 w E9, 3.11.1 w E13, 3.12.0 w E12; mod `relai-input-router` w E2 · Zastępuje: [ZAKRES_TESTOW](../../archiwum/plany/ZAKRES_TESTOW/STATUS.md) (w archiwum, zero wykonanych etapów).
 
 ## Tabela etapów
 
@@ -15,9 +15,11 @@ Plan: [PLAN.html](PLAN.html) · Utworzony: 2026-12-18 · Status planu: **ZAAKCEP
 | E7 | Załoga | ZREALIZOWANY 2026-12-20 | [PROMPT_ETAP_7.md](PROMPT_ETAP_7.md) | jedno źródło ról z krokiem 15 walidatora (S12), AUTONOMIA z przeszkodą i blokadą (S5), TESTER z zakresem, allowlista z kroku ⚑, `npm_config_yes=false`, S6, S15; wyniki: [POMIAR_E7.md](POMIAR_E7.md) |
 | E8 | Codex | ZREALIZOWANY 2026-12-20 | [PROMPT_ETAP_8.md](PROMPT_ETAP_8.md) | reguły z `core/process/rules-en.js` w hooku startu, routerze `install.js` i `AGENTS.md`; hook `test-guard` po próbie „dociera”; wyniki: [PROBA_E8.md](PROBA_E8.md) |
 | E9 | Migracja, dokumenty, wydanie 3.11.0 | ZREALIZOWANY 2026-12-20 | [PROMPT_ETAP_9.md](PROMPT_ETAP_9.md) | pilot w ExpensesManager (bramka manualna); wydanie 3.11.0 (tag `v3.11.0`) |
-| E10 | Modele: lista, effort, nakładka | GOTOWY DO STARTU | [PROMPT_ETAP_10.md](PROMPT_ETAP_10.md) | S1, S2, S3, S9; pole punktu startowego `effort`; zgoda na odczyt stron dostawcy (sekcja 9 planu); `/effort high` |
-| E11 | Kolizje z otoczeniem | OCZEKUJE | — | `env-collisions.js`, sekcja w `/relai-audit`, strona zgodności; lista sygnałów i zgoda na odczyt katalogu użytkownika (sekcja 9 planu) |
-| E12 | Wydanie 3.12.0 i zamknięcie | OCZEKUJE | — | test skoku 3.10.0 → 3.12.0; aneks do LEKKA_INSTALACJA; lista propozycji porządków w `~/.claude` |
+| E13 | Modele 5.6: lista, ceny, wydanie 3.11.1 | GOTOWY DO STARTU | [PROMPT_ETAP_13.md](PROMPT_ETAP_13.md) | Aneks D (M1–M3); różnica listy w `/relai-update`; `/effort medium` |
+| E10 | Modele: effort na liście, nakładka | OCZEKUJE | [PROMPT_ETAP_10.md](PROMPT_ETAP_10.md) | S1, S2, S3, S9; Aneks D (M4) — reguły nakładki dla Opus 5.6 i Sonnet 5.6; prompt z 2026-12-20 opisuje stan sprzed Aneksu D, E13 przepisuje go w rytuale „Na koniec”; `/effort high` |
+| E14 | Zachowanie na 5.6 i subagenci | OCZEKUJE | — | Aneks D (M5, M6); pomiar 13 scenariuszy po 1 przebiegu, 3 tam, gdzie padnie; przydział modeli D-95; `/effort high` |
+| E11 | Kolizje z otoczeniem | OCZEKUJE | — | `env-collisions.js`, sekcja w `/relai-audit`, strona zgodności; lista sygnałów (z „stylem skrótowym”, Aneks D) i zgoda na odczyt katalogu użytkownika (sekcja 9 planu) |
+| E12 | Wydanie 3.12.0 i zamknięcie | OCZEKUJE | — | test skoku 3.10.0 → 3.12.0 i 3.11.1 → 3.12.0; aneks do LEKKA_INSTALACJA; lista propozycji porządków w `~/.claude` |
 
 ## Bramki manualne
 
@@ -70,3 +72,4 @@ Plan: [PLAN.html](PLAN.html) · Utworzony: 2026-12-18 · Status planu: **ZAAKCEP
 - 2026-12-20 — E8 zrealizowany (Opus 5.5): krok ⚑ — jedno brzmienie w rdzeniu i trzy nośniki, próbę wykonuje sesja po zaufaniu Łukasza; `core/process/rules-en.js` w hooku `SessionStart` Codeksa, routerze `install.js` i `adapters/codex/AGENTS.md`; próba na Codeksie 0.179.0 (1 sesja z 4): `additionalContext` z `PreToolUse` dociera jako wiadomość `developer`, `test-scope.js plan` w sandboxie → kod 4 ([PROBA_E8.md](PROBA_E8.md)); hook `test-guard` Codeksa (grupa 1 `PreToolUse`), 7 nowych testów; pełny zestaw 19/21, dwie sekcje zastane TS13 bez nowych nazw; E9 gotowy do startu
 - 2026-12-20 — E9 rozpoczęty
 - 2026-12-20 — E9 zrealizowany (Opus 5.5): krok ⚑ — alias `npm test` i przekierowania rozpoznawane w `test-guard.js`, TS13 naprawione w E9 (security-audit: 7 testów CLI upstreamu pomijanych komendą sekcji; Film: testy wobec kotwicy), wydanie 3.11.0, `adapters/**` w sekcji „Strona”; `/relai-update` z wierszem `Zakres testów`, własną regułą i linią pierwszeństwa, pytanie o mapę w hooku startu; próba na kopii fixtury (sesje człowieka, P-080) i pilot w ExpensesManager (własny wiersz zastąpiony, mapa odrzucona bez sesji); wydanie 3.11.0 opublikowane, `release-verify --sesja` 1820/1820; E10 gotowy do startu
+- 2026-12-21 — Aneks D zaakceptowany przez Łukasza („Akceptuję”, bez poprawek): pełna obsługa Opus 5.6 i Sonnet 5.6; nowe etapy E13 i E14, kolejność E13 → E10 → E14 → E11 → E12, dodatkowe wydanie 3.11.1, przydział modeli D-95; `PROMPT_ETAP_13.md` wygenerowany, E13 gotowy do startu, E10 wraca do OCZEKUJE
