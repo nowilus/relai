@@ -1,18 +1,19 @@
 # STATE — RelAI
 
-Stan na: 2026-12-22 (RelAI 3.12.0 wydany; plan TESTY_I_SPOJNOSC zamknięty, aktywny USPRAWNIENIA_PANELU po E1)
+Stan na: 2026-12-22 (RelAI 3.12.1; plan TESTY_I_SPOJNOSC zamknięty, aktywny USPRAWNIENIA_PANELU, E2 w toku)
 
 ## Gdzie jesteśmy
 
-RelAI **3.12.0** jest wydany 2026-12-22 (E10–E12, E14, E15: effort na liście modeli, przydział modeli
+RelAI **3.12.1** z 2026-12-22 niesie poprawki panelu i cennika (USPRAWNIENIA_PANELU E1–E2), przed nim
+3.12.0 z tego samego dnia (E10–E12, E14, E15: effort na liście modeli, przydział modeli
 subagentom, kolizje z otoczeniem w `/relai-audit`), przed nim 3.11.1 z tego samego dnia (E13: modele 5.6)
 i 3.11.0 z 2026-12-20 (E1–E9: testy zakresowe i pierwszeństwo RelAI).
 Plugin `relai` działa w trzech narzędziach — Claude Code, Cursorze i Codeksie — na jednym rdzeniu
 procesu, z szesnastoma komendami i piętnastoma hookami w Claude Code. Marketplace tego repozytorium
-niesie też dziewięć modów: `relai-panel` 0.25.0, `relai-progress` 0.8.1, `relai-cache-keeper` 0.14.1
+niesie też dziewięć modów: `relai-panel` 0.25.1, `relai-progress` 0.8.2, `relai-cache-keeper` 0.14.2
 (te trzy „early access”), kokpit `relai-mods` 0.4.0 oraz pięć modów
-oszczędzania: `relai-input-router` 0.2.1, `relai-model-router` 0.1.2, `relai-browser` 0.1.1,
-`relai-effort` 0.3.0, `relai-research` 0.1.2. Wydanie: fraza „gotowi do wydania?” (`/relai-release`).
+oszczędzania: `relai-input-router` 0.2.2, `relai-model-router` 0.1.3, `relai-browser` 0.1.1,
+`relai-effort` 0.3.1, `relai-research` 0.1.2. Wydanie: fraza „gotowi do wydania?” (`/relai-release`).
 Na maszynie Łukasza `relai` 3.12.0 stoi w zakresie `user` i lokalnie w tym repo (P-062), a Claude Code
 w PATH to 2.1.355 (od 2.1.354 aliasy `opus` i `sonnet` uruchamiają modele 5.6). Tryb „RelAI tylko
 w projektach” jest dostępny (`relai-scope.js apply`), ale nie jest włączony.
@@ -237,7 +238,7 @@ nie ma.
 
 ### Wersja i instalacja
 
-Repo **3.12.0** (tag `v3.12.0`); marketplace w tym repozytorium (scope `user`)
+Repo **3.12.1** (tag `v3.12.1`); marketplace w tym repozytorium (scope `user`)
 niesie dziesięć pluginów: `relai` i dziewięć modów, każdy z własną wersją, tagiem i wydaniem GitHub
 (wersje: „Gdzie jesteśmy”). CI: `.github/workflows/testy.yml` — zestawy `node --test`
 i `validate-adapters.js` przy pushu do `main` i w PR (bez testów modów, które wymagają binarki Claude
@@ -281,7 +282,7 @@ mają status pełny, nie „early access” (decyzja Łukasza 2026-11-17), wspó
 
 ### Wymagania i linki
 
-Claude Code, Cursor albo Codex • Node.js 14+ w `PATH` • git (opcjonalnie) • Repo: github.com/nowilus/relai • Wydanie: github.com/nowilus/relai/releases/tag/v3.12.0 • Plany
+Claude Code, Cursor albo Codex • Node.js 14+ w `PATH` • git (opcjonalnie) • Repo: github.com/nowilus/relai • Wydanie: github.com/nowilus/relai/releases/tag/v3.12.1 • Plany
 zamknięte: [docs/archiwum/plany/](archiwum/plany/) • Backupy: `C:\Users\Lukasz\Backupy\RelAI` •
 [PRZENOSNOSC.md](PRZENOSNOSC.md) • [PULAPKI.md](PULAPKI.md) • [KOMENDY.md](KOMENDY.md)
 

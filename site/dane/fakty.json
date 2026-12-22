@@ -7,15 +7,15 @@
     "cursor"
   ],
   "wersje": {
-    "relai": "3.12.0",
-    "relai-panel": "0.25.0",
-    "relai-progress": "0.8.1",
-    "relai-cache-keeper": "0.14.1",
+    "relai": "3.12.1",
+    "relai-panel": "0.25.1",
+    "relai-progress": "0.8.2",
+    "relai-cache-keeper": "0.14.2",
     "relai-mods": "0.4.0",
     "relai-browser": "0.1.1",
-    "relai-input-router": "0.2.1",
-    "relai-model-router": "0.1.2",
-    "relai-effort": "0.3.0",
+    "relai-input-router": "0.2.2",
+    "relai-model-router": "0.1.3",
+    "relai-effort": "0.3.1",
     "relai-research": "0.1.2"
   },
   "komendy": [
