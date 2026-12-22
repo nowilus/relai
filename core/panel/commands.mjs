@@ -213,7 +213,7 @@ export const MODS = Object.freeze([
   { id: 'relai-browser', title: 'Browser', what: 'Zmniejsza zrzuty ekranu i obrazy, zanim Claude je przeczyta, albo zamienia je na opis słowami.', when: 'Gdy sesja dużo pracuje w przeglądarce albo na obrazach.', install: 'claude plugin install relai-browser@relai --scope local' },
   { id: 'relai-input-router', title: 'Input Router', what: 'Duży plik albo długi wynik polecenia czyta najpierw model pomocniczy; Claude dostaje notatki i ścieżkę do pełnego tekstu.', when: 'Gdy sesja czyta duże pliki, PDF-y albo długie wyniki konektorów.', install: 'claude plugin install relai-input-router@relai --scope local' },
   { id: 'relai-model-router', title: 'Model Router', what: 'Przed startem subagenta sędzia dobiera najtańszy model, który zrobi zadanie dobrze.', when: 'Gdy sesja uruchamia wielu subagentów albo /relai-crew.', install: 'claude plugin install relai-model-router@relai --scope local' },
-  { id: 'relai-effort', title: 'Effort', what: 'Przed turą czatu proponuje poziom rozumowania (low, medium, high) — kartą albo automatycznie.', when: 'Gdy proste i trudne pytania przeplatają się w jednej sesji.', install: 'claude plugin install relai-effort@relai --scope local' },
+  { id: 'relai-effort', title: 'Effort', what: 'Przy długim poleceniu i na starcie etapu proponuje poziom rozumowania — kartą albo automatycznie.', when: 'Gdy proste i trudne zadania przeplatają się w jednej sesji.', install: 'claude plugin install relai-effort@relai --scope local' },
   { id: 'relai-research', title: 'Research', what: 'Szybkie i dogłębne wyszukiwanie w sieci, z cytowaniem tylko przeczytanych stron.', when: 'Gdy potrzebujesz odpowiedzi ze źródłami z sieci.', install: 'claude plugin install relai-research@relai --scope local' },
 ]);
 
@@ -331,16 +331,28 @@ export const MOD_FORMS = Object.freeze([
     ],
   },
   {
-    mod: 'relai-effort', command: 'relai-effort', title: 'Effort', purpose: 'Stan, tryb karty albo auto, włączenie',
-    description: 'RelAI Effort: pane, auto, ask, on, off, stats', argumentHint: '',
+    mod: 'relai-effort', command: 'relai-effort', title: 'Effort', purpose: 'Stan, włączenie, karta albo auto, próg i limit czasu',
+    description: 'RelAI Effort: stats; on|off; ask|auto; mute|unmute; back; threshold 300|600|1000; timeout 1|3|5|0; pane', argumentHint: '',
     fields: [
       { kind: 'choice', key: 'action', label: 'akcja', emit: true, options: [
         { value: '', label: 'stats — stan' },
-        { value: 'auto', label: 'auto — przełączaj sam' },
-        { value: 'ask', label: 'ask — pytaj kartą' },
         { value: 'on', label: 'on — włącz' },
         { value: 'off', label: 'off — wyłącz' },
+        { value: 'ask', label: 'ask — pytaj kartą' },
+        { value: 'auto', label: 'auto — przełączaj sam' },
+        { value: 'mute', label: 'mute — nie pytaj w tej sesji' },
+        { value: 'unmute', label: 'unmute — pytaj znowu' },
+        { value: 'back', label: 'back — wróć do poziomu z /effort' },
+        { value: 'threshold', label: 'threshold — od ilu znaków oceniać' },
+        { value: 'timeout', label: 'timeout — ile czeka karta' },
         { value: 'pane', label: 'pane — panel' },
+      ] },
+      // The mod's own default stands first in both lists
+      { kind: 'choice', key: 'threshold', label: 'próg w znakach', emit: true, when: { key: 'action', values: ['threshold'] }, options: [
+        { value: '600', label: '600' }, { value: '300', label: '300' }, { value: '1000', label: '1000' },
+      ] },
+      { kind: 'choice', key: 'timeout', label: 'limit czasu karty', emit: true, when: { key: 'action', values: ['timeout'] }, options: [
+        { value: '3', label: '3 min' }, { value: '1', label: '1 min' }, { value: '5', label: '5 min' }, { value: '0', label: 'bez limitu' },
       ] },
     ],
   },

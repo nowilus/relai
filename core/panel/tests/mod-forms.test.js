@@ -117,6 +117,28 @@ test('mod forms build the exact text the mod parser takes', () => {
   assert.equal(c.buildCommand(f('relai-research'), { action: 'deep', deepQuestion: 'model x' }).isOk, false);
 });
 
+test('the relai-effort form offers every action of its parser, with the values settings.ts allows', () => {
+  const form = /** @type {any} */ (c.formOf('relai-effort'));
+  const settings = fs.readFileSync(path.join(ROOT, 'effort', 'hooks', 'settings.ts'), 'utf8');
+  const allowed = (name) => {
+    const list = settings.match(new RegExp('export const ' + name + ' = \\[([^\\]]+)\\]'));
+    assert.ok(list, `${name} not found in settings.ts`);
+    return (list[1] ?? '').split(',').map((v) => v.trim());
+  };
+  const optionsOf = (key) => form.fields.find((x) => x.key === key)?.options.map((o) => o.value);
+  assert.deepEqual(optionsOf('action'), ['', 'on', 'off', 'ask', 'auto', 'mute', 'unmute', 'back', 'threshold', 'timeout', 'pane']);
+  assert.deepEqual([...(optionsOf('threshold') ?? [])].sort(), allowed('THRESHOLDS').sort());
+  assert.deepEqual([...(optionsOf('timeout') ?? [])].sort(), allowed('TIMEOUTS').sort());
+  for (const action of ['mute', 'unmute', 'back']) assert.equal(c.buildCommand(form, { action }).text, `/relai-effort ${action}`);
+  assert.equal(c.buildCommand(form, {}).text, '/relai-effort');
+  assert.equal(c.buildCommand(form, { action: 'threshold', threshold: '1000' }).text, '/relai-effort threshold 1000');
+  assert.equal(c.buildCommand(form, { action: 'timeout', timeout: '0' }).text, '/relai-effort timeout 0');
+  // The first option of each list is the mod's default, so an untouched list changes nothing
+  assert.equal(c.buildCommand(form, { action: 'threshold' }).text, '/relai-effort threshold 600');
+  assert.equal(c.buildCommand(form, { action: 'timeout' }).text, '/relai-effort timeout 3');
+  assert.equal(c.buildCommand(form, { action: 'threshold', threshold: '599' }).isOk, false);
+});
+
 test('a RelAI form and a mod form never share a command name', () => {
   for (const m of c.MOD_FORMS) assert.equal(c.FORMS.some((f) => f.command === m.command), false, m.command);
   assert.equal(c.modOf('relai-cache-keeper-handoff')?.id, 'relai-cache-keeper');

@@ -271,7 +271,7 @@ export const register: Register = (on) => {
     }
     await load($)
     // Word for word what the panel's form shows (core/panel/commands.mjs, mod-forms.test.js)
-    await $.command.register({ name: MOD, description: 'RelAI Effort: pane, auto, ask, on, off, stats' })
+    await $.command.register({ name: MOD, description: 'RelAI Effort: stats; on|off; ask|auto; mute|unmute; back; threshold 300|600|1000; timeout 1|3|5|0; pane' })
     return next(e)
   })
   on('prompt.submit', async ($, e, next) => {
