@@ -421,7 +421,7 @@ function uzupelnijRodzine(cel, zrodlo) {
   }
 }
 
-// --- nowsza lista z pluginu obok kopii (3.11.1, plan TESTY_I_SPOJNOSC E13) ---
+// --- nowsza lista z pluginu obok kopii (od 3.11.1, plan TESTY_I_SPOJNOSC E13) ---
 // Kopia projektu jest trwala, wiec projekt sprzed wydania nie dowiedzialby sie o nowych modelach,
 // a sesja nie ma dostepu do katalogu pluginu (L-0012). Hook kladzie liste pluginu OBOK kopii, gdy
 // jej list-date jest pozniejszy; roznice pokazuja /relai-update i /relai-models, a zapis nalezy do
@@ -2019,7 +2019,7 @@ module.exports = {
   provisionPrompt, // baza regul optymalizatora — kopia nadpisywana, jak specyfikacje (2.2.0)
   provisionHumanize, // baza regul humanizacji — ta sama droga (HUMANIZACJA E1)
   provisionModelList, // lista modeli narzedzia — kopia trwala, nie nadpisywana (1.9.0)
-  nazwaListyZPluginu, // nazwa pliku z nowsza lista pluginu, kladzionego obok kopii (3.11.1)
+  nazwaListyZPluginu, // nazwa pliku z nowsza lista pluginu, kladzionego obok kopii (od 3.11.1)
   dataListyModeli, // eksportowana, zeby dalo sie sprawdzic testem kotwice i format daty
   effortModelu, // punkt startowy effort z listy; brak pola albo zle brzmienie = medium (E10)
   POZIOMY_EFFORT,

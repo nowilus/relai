@@ -1,6 +1,6 @@
 # KOMENDY — RelAI
 
-RelAI 3.11.1
+RelAI 3.12.0
 
 Nic z tej listy nie jest obowiązkowe. RelAI działa w zwykłej rozmowie — piszesz normalnie,
 a struktura projektu nadąża. Komendy są skrótem do rzadszych operacji.
@@ -26,7 +26,7 @@ a struktura projektu nadąża. Komendy są skrótem do rzadszych operacji.
 | `/relai-security` | sprawdza **kod i zależności, nie dokumenty**: skanuje biblioteki projektu Trivy, podaje liczby według wagi i plan aktualizacji „jest → cel”, a nowe podatności krytyczne i wysokie wpisuje do ryzyk w dzienniku (ta sama podatność nigdy dwa razy). Paczki aktualizuje dopiero po Twoim „tak”, potem testy i ponowny skan. Bez Trivy proponuje instalację i do tego czasu używa komendy audytu Twojego ekosystemu (`npm audit`, `pip-audit`…). `/relai-security --full` robi pełny audyt bezpieczeństwa kodu skillem Cloudflare `security-audit` — wielu agentów, więc najpierw mówi o koszcie i czeka na „tak”, a raport zostawia w `.security/security-audit/` | przed wydaniem, po dodaniu albo podbiciu bibliotek, albo gdy chcesz wiedzieć, czy zależności są bezpieczne |
 | `/relai-prompt <tekst>` | bierze zdanie podyktowane w biegu i oddaje z niego prompt gotowy do wykonania: dokłada format wyjścia, kryterium odbioru i granicę zakresu, oznacza każde swoje dopowiedzenie, usuwa wartości kluczy i haseł. Do promptu przenosi **pamięć projektu** — kilka decyzji, zasad i pozycji stanu związanych z zadaniem, każdą z numeru albo nazwy, żebyś widział, co doleciało. Odpowiada w **języku Twojego zdania**. Rusztowanie promptu bierze z bazy reguł, którą projekt RelAI dostaje u siebie przy starcie sesji — więc komenda pracuje tak samo w każdym projekcie, nie tylko w repozytorium RelAI. **Model, który przerabia prompt, wybierasz Ty** (od 2.3.1): pierwsze wywołanie pyta o model i zasięg wyboru — ten prompt / ta sesja / ten projekt / wszystkie projekty; `/relai-prompt --model opus <tekst>` wybiera jednorazowo, bez pytania. **Prompt jest skrojony pod
 model, który go wykona** (od 2.6.0): domyślnie model tej sesji, przy etapie planu — model etapu,
-a `--dla gpt-6-astra` wskazuje go jednorazowo; reguły dostawcy dla rodziny tego modelu (Claude,
+a `--dla gpt-6.3-astra` wskazuje go jednorazowo; reguły dostawcy dla rodziny tego modelu (Claude,
 OpenAI) biorą się z listy modeli, a pod propozycją stoi linia `target:` z modelem i nakładką. Pokazuje Twój oryginał obok propozycji i zatrzymuje się — niczego nie wykonuje | gdy dyktujesz polecenie szybko i wolisz zobaczyć poprawioną wersję, zanim agent zacznie pracować |
 | `/relai-humanize <tekst>` · `/relai-humanize docs/notka.md` · `/relai-humanize on` · `/relai-humanize off` · `/relai-humanize ustawienia` | usuwa z tekstu albo pliku nawyki pisarskie AI bez zmiany treści: pokazuje oryginał obok wersji poprawionej, wypisuje usunięte wzorce i sprawdza, czy liczby, daty, linki i kod przetrwały; plik zmienia dopiero po Twoim „tak". Pierwsze wywołanie pyta krótko o ton i zakresy. `on` / `off` przełączają tryb ciągły, który w **Claude Code** poprawia na bieżąco wybrane zakresy (dokumenty, czat, teksty na zewnątrz); w Cursorze i Codeksie komenda działa na żądanie. `ustawienia` powtarza wywiad | gdy tekst do wysłania albo dokument brzmi jak napisany przez AI |
 

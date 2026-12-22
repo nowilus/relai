@@ -12,7 +12,7 @@
     {
       "name": "relai",
       "source": "./",
-      "version": "3.11.1",
+      "version": "3.12.0",
       "description": "Your project remembers everything — documentation-first process framework for Claude Code, Cursor and Codex",
       "category": "productivity",
       "homepage": "https://github.com/nowilus/relai",
@@ -31,7 +31,7 @@
     {
       "name": "relai-panel",
       "source": "./panel",
-      "version": "0.24.1",
+      "version": "0.25.0",
       "description": "Early access — needs Claude Code with mods (measured on 2.1.295). RelAI panel: a calm bar above the prompt with the session's work (a plan stage or a thread card and its packets), its status, and a second row only while a decision card waits or the work is not chosen (then a Wybierz pracę… button opens the pane on the choice); /relai-panel opens a pane with Teraz (the work, a bar whose marks tell each item's state by shape, the whole item in the app's tooltip, the item in progress on one line, Zmień to pick the work), forms for the 16 RelAI commands and the 10 commands of the RelAI mods (a mod missing from the session is a grey entry with its install line), a map that starts with Ta sesja (the focus with its packets and cost) over folded sections of plans, crew runs and the archive, the project documents and the session's measured costs in folded sections, with the plan-limit thresholds as rulers (used now, the threshold, the room left) and value buttons. Every change goes through a confirmation card; on the desktop a stage starts in a new session of the app, the old conversation kept. One network request only: the Anthropic pricing page, read after \"Tak\" on a card.",
       "category": "productivity",
       "homepage": "https://github.com/nowilus/relai",
@@ -140,8 +140,8 @@
     {
       "name": "relai-effort",
       "source": "./effort",
-      "version": "0.2.1",
-      "description": "Needs Claude Code with mods (measured on 2.1.325). RelAI Effort suggests a reasoning effort (low, medium or high) before a main chat turn using a helper model (the balanced model of the project's list); a card (ask) or auto mode chooses whether to switch. An explicit RelAI stage effort is protected in auto mode. When a verdict fails the engine returns to the base level; the record's from is the session's base level. The secret scanner and project consent gate the helper, and an enabled BenAI effort optimizer puts this mod to sleep. Commands: stats, on, off, ask, auto, pane.",
+      "version": "0.3.0",
+      "description": "Needs Claude Code with mods (measured on 2.1.353 and 2.1.354). RelAI Effort suggests a reasoning effort for long messages (600 characters or more) and once when a RelAI plan stage starts, using a helper model (the balanced model of the project's list); short messages are never judged. The card offers this answer, the whole session, keep, or don't ask in this session, takes free text too, and disappears after 3 minutes with nothing changed; auto mode switches without asking and protects an explicit stage effort. The secret scanner and project consent gate the helper, and an enabled BenAI effort optimizer puts this mod to sleep. Commands: stats, on, off, ask, auto, mute, unmute, back, threshold, timeout, pane.",
       "category": "productivity",
       "homepage": "https://github.com/nowilus/relai",
       "repository": "https://github.com/nowilus/relai",

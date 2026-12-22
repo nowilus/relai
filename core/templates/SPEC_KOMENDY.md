@@ -275,7 +275,7 @@ oraz tabelę fraz naturalnych:
 |---|---|
 | `/relai-stage [TEMAT] [EN]` | uruchamia etap planu: wykrywa aktywny plan i następny etap, pokazuje potwierdzenie i czeka na zgodę; bez argumentów bierze etap `GOTOWY DO STARTU` |
 | `/relai-backup [ŚCIEŻKA]` | pakuje projekt do archiwum ZIP w centralnym folderze backupów; sekrety i katalogi runtime zostają poza archiwum; kończy wpisem w dzienniku |
-| `/relai-audit [porzadki\|zdrowie]` | raport w dwóch częściach — porządki i zdrowie — zakończony listą propozycji; sam niczego nie zmienia |
+| `/relai-audit [porzadki\|zdrowie]` | raport o porządkach i zdrowiu dokumentacji, a w Claude Code i Codeksie także o mapie testów i kolizjach z otoczeniem (reguły globalne, agenci i skille innych pluginów, które mówią co innego niż RelAI); zakończony listą propozycji, sam niczego nie zmienia |
 | `/relai-changelog [zakres]` | destyluje dziennik do listy zmian; wynik na ekran, plik dopiero na życzenie |
 | `/relai-handover [ŚCIEŻKA]` | składa pakiet przekazania projektu w jednym pliku HTML działającym bez internetu |
 | `/relai-tour [krotko]` | oprowadza po projekcie wyłącznie z jego dokumentów; niczego nie zapisuje |
@@ -319,7 +319,7 @@ a struktura projektu nadąża. Komendy są skrótem do rzadszych operacji.
 | `/relai-stage` | znajduje aktywny plan i pierwszy etap gotowy do startu, pokazuje, co się wydarzy, i czeka na Twoje „zaczynamy" | na początku świeżej sesji, w której chcesz zrobić kolejny etap planu |
 | `/relai-stage E5` · `/relai-stage PLATNOSCI E2` | to samo, ale dla wskazanego etapu (i planu) | gdy chcesz wrócić do etapu innego niż następny w kolejce |
 | `/relai-backup` | pakuje cały projekt do jednego pliku ZIP w Twoim folderze backupów; hasła i klucze zostają poza archiwum | przed większą zmianą, przed aktualizacją, albo po prostu raz na jakiś czas |
-| `/relai-audit` | przegląda dokumenty i mówi, co się rozjechało: co jest nieaktualne, czego brakuje, co czeka od miesięcy — i proponuje, co z tym zrobić | gdy wracasz po przerwie albo przed przekazaniem projektu komuś |
+| `/relai-audit` | przegląda dokumenty i mówi, co się rozjechało: co jest nieaktualne, czego brakuje, co czeka od miesięcy — i proponuje, co z tym zrobić. W Claude Code i Codeksie sprawdza też mapę testów i pokazuje kolizje z otoczeniem: Twoje reguły globalne, agentów i skille innych pluginów, które mówią co innego niż RelAI; niczego w nich nie zmienia | gdy wracasz po przerwie albo przed przekazaniem projektu komuś |
 | `/relai-changelog` · `/relai-changelog od 2026-07-01` | zamienia dziennik w listę zmian po ludzku: co nowego, co poprawione | gdy ktoś pyta „co się zmieniło od ostatniego razu" |
 | `/relai-handover` | składa pakiet przekazania: jeden plik HTML ze stanem, mapą dokumentów, planami, ryzykami i pierwszymi krokami | gdy oddajesz projekt komuś innemu — na stałe albo na czas urlopu |
 | `/relai-tour` | oprowadza Cię po projekcie: co to jest, gdzie jesteśmy, czego nie ruszać, od czego zacząć | gdy otwierasz cudzy projekt albo wracasz do własnego po długiej przerwie |

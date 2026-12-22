@@ -4,15 +4,15 @@ Stan na: 2026-12-22 (RelAI 3.11.1 wydany; plan TESTY_I_SPOJNOSC — E1–E11 i E
 
 ## Gdzie jesteśmy
 
-RelAI **3.11.1** jest wydany 2026-12-22 (E13: modele 5.6 na liście i w cenniku, różnica
-listy dla istniejących projektów), przed nim 3.11.0 z 2026-12-20 (E1–E9: testy zakresowe
-i pierwszeństwo RelAI) i 3.10.0 z 2026-12-03 (plan POPRAWKI_MODOW).
+RelAI **3.12.0** jest wydany 2026-12-22 (E10–E12, E14, E15: effort na liście modeli, przydział modeli
+subagentom, kolizje z otoczeniem w `/relai-audit`), przed nim 3.11.1 z tego samego dnia (E13: modele 5.6)
+i 3.11.0 z 2026-12-20 (E1–E9: testy zakresowe i pierwszeństwo RelAI).
 Plugin `relai` działa w trzech narzędziach — Claude Code, Cursorze i Codeksie — na jednym rdzeniu
 procesu, z szesnastoma komendami i piętnastoma hookami w Claude Code. Marketplace tego repozytorium
-niesie też dziewięć modów: `relai-panel` 0.24.1, `relai-progress` 0.8.1, `relai-cache-keeper` 0.14.1
+niesie też dziewięć modów: `relai-panel` 0.25.0, `relai-progress` 0.8.1, `relai-cache-keeper` 0.14.1
 (te trzy „early access”), kokpit `relai-mods` 0.4.0 oraz pięć modów
 oszczędzania: `relai-input-router` 0.2.1, `relai-model-router` 0.1.2, `relai-browser` 0.1.1,
-`relai-effort` 0.2.1, `relai-research` 0.1.2. Wydanie: fraza „gotowi do wydania?” (`/relai-release`).
+`relai-effort` 0.3.0, `relai-research` 0.1.2. Wydanie: fraza „gotowi do wydania?” (`/relai-release`).
 Na maszynie Łukasza `relai` 3.11.1 stoi w zakresie `user` i lokalnie w tym repo (P-062), a Claude Code
 w PATH to 2.1.354 (od tej wersji aliasy `opus` i `sonnet` uruchamiają modele 5.6). Tryb „RelAI tylko
 w projektach” jest dostępny (`relai-scope.js apply`), ale nie jest włączony.
