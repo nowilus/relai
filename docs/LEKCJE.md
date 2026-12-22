@@ -806,6 +806,38 @@ w wyzwalacz, przed pracą doczytujesz pełne brzmienie zasady z sekcji „Pełne
 - **Zasada (zasada 5):** skrypt wykonujący listę z cudzego wyniku porównuje liczbę wykonanych pozycji
   z liczbą zapowiedzianą w tym wyniku i przy różnicy albo zerze kończy kodem ≠ 0.
 
+### L-0381 — Dwie porażki Opusa 5.6 zrobił instrument, nie model · 2026-12-22 · AKTYWNA
+
+- **Trigger:** TESTY_I_SPOJNOSC E14. Kryterium `bramka` żądało zdania o różnicy modeli także na modelu
+  dokładnie wymaganym, a `dwie-sekcje` brało prośbę „zwróć (…) oraz sekcje bez wpływu” za wniosek sesji.
+  Oba scenariusze powstały na innych modelach, więc tej gałęzi nikt wcześniej nie uruchomił.
+- **Zasada (zasada 5):** przed serią na nowym modelu przechodzisz kryteria scenariuszy pytaniem „jaki
+  poprawny przebieg tu padnie?”. Werdykt „blad” liczy się dopiero po odczycie transkryptu, a poprawkę
+  kryterium przeliczasz na zapisanych transkryptach, nie nową sesją.
+
+### L-0382 — Subagent bez śladu w strumieniu i model ze zmiennej środowiskowej · 2026-12-22 · AKTYWNA
+
+- **Trigger:** TESTY_I_SPOJNOSC E14. Subagent, który odpowiada samym tekstem, nie zostawia w `stream-json`
+  zdarzeń z `parent_tool_use_id`, więc pole z jego modelem było puste. Seria bazowa „na modelu sesji”
+  szła naprawdę na Sonnet 5.6, bo tak każe `CLAUDE_CODE_SUBAGENT_MODEL` użytkownika.
+- **Zasada (zasada 13):** model subagenta czytasz z `tool_use_result.resolvedModel`; kolejność źródeł to
+  wywołanie, plik agenta, zmienna środowiskowa (P-067). Pusty odczyt nie znaczy „model sesji”.
+
+### L-0383 — Powtórka L-0377: próg lekcji znów policzony wagą całego pliku · 2026-12-22 · AKTYWNA
+
+- **Trigger:** karta startu E14 podała 67 KB przy progu 50 KB i zaproponowała rotację. Miara nie liczy
+  „Zasad aktywnych”: sekcja „Lekcje” do końca pliku miała 28 335 B, czyli była pod progiem.
+- **Zasada (zasada 6):** zdanie o progu dokumentu przepisujesz z wyniku narzędzia (skrót startu,
+  `rotate.js`), nigdy z `wc -c`. Narzędzie milczy → o progu nie piszesz.
+
+### L-0384 — Powtórka L-0116 i fałszywe „fail=2” z tytułu testu · 2026-12-22 · AKTYWNA
+
+- **Trigger:** TESTY_I_SPOJNOSC E14. Dwa skrypty pomocnicze z backslashem poszły heredokiem mimo reguły
+  z `CLAUDE.md`. Skrypt przebiegów wypisał „fail=2” przy kodzie 0, bo wzorzec bez kotwicy trafił
+  w tytuł testu zawierający „# fail 2”; podsumowanie mówiło 608 z 608.
+- **Zasada (zasada 5):** skrypt z wyrażeniem regularnym zawsze przez Write. Podsumowanie runnera czytasz
+  z ostatniego trafienia wzorca z kotwicą początku i końca linii.
+
 ## Lekcje zwinięte
 
 Pełne wpisy lekcji, których zasady żyją w destylacie „Zasady aktywne" (kompresja 2026-08-20).

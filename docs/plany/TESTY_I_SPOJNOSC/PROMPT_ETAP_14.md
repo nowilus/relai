@@ -126,28 +126,28 @@ zaczynasz od `relai-e14-…`.
 Każdy punkt Weryfikacji, który przeszedł, odhaczasz w `PROMPT_ETAP_14.md` (`- [ ]` → `- [x]`)
 zaraz po jego sprawdzeniu, nie na końcu etapu; punkt, który nie przeszedł, zostaje pusty.
 
-- [ ] Każda sesja serii ma w wyniku pełne ID modelu ze zdarzenia `init`, zgodne z zamówionym, i mierzone
+- [x] Każda sesja serii ma w wyniku pełne ID modelu ze zdarzenia `init`, zgodne z zamówionym, i mierzone
       drzewo z `--plugin-dir`.
-- [ ] Seria bazowa: 13 scenariuszy na Opus 5.6 i Sonnet 5.6, `zakres` i `dwie-sekcje` na modelu docelowym
+- [x] Seria bazowa: 13 scenariuszy na Opus 5.6 i Sonnet 5.6, `zakres` i `dwie-sekcje` na modelu docelowym
       po 3 przebiegi, scenariusz z porażką po 3; werdykt porażki potwierdzony odczytem transkryptu.
 - [ ] Każda zmiana tekstu hooka, skilla albo roli wymuszona pomiarem ma obok wynik przed i po (3 na 3);
       tekst scenariusza, który przeszedł, bez zmian (`git diff --stat`).
-- [ ] Próba pól `model` i `effort` w pliku agenta: subagent startuje na modelu z pliku, a model podany
+- [x] Próba pól `model` i `effort` w pliku agenta: subagent startuje na modelu z pliku, a model podany
       w wywołaniu `Agent` wygrywa (obie gałęzie, transkrypt).
-- [ ] `dwie-sekcje` na Sonnet 5.6 3 na 3 → `test-scope.md` mówi o klasie `balanced`; inaczej zostaje model
+- [x] `dwie-sekcje` na Sonnet 5.6 3 na 3 → `test-scope.md` mówi o klasie `balanced`; inaczej zostaje model
       sesji i decyzja człowieka jest w `STATUS.md`.
-- [ ] `grep` po numerach wersji modeli w `relai-crew.md`, `test-scope.md`, plikach agentów i `crew.js`:
+- [x] `grep` po numerach wersji modeli w `relai-crew.md`, `test-scope.md`, plikach agentów i `crew.js`:
       tylko tytuły i adresy źródeł.
-- [ ] `POMIAR_E14.md` z tabelą dla obu modeli, kosztem z transkryptów i zestawieniem z wynikami 5.5.
-- [ ] Testy: jednostkowe sekcji dotkniętych zmianą z `test-scope.js plan` (zdanie „Zakres testów: …”
+- [x] `POMIAR_E14.md` z tabelą dla obu modeli, kosztem z transkryptów i zestawieniem z wynikami 5.5.
+- [x] Testy: jednostkowe sekcji dotkniętych zmianą z `test-scope.js plan` (zdanie „Zakres testów: …”
       przed pierwszą komendą, ocena wpływu zgodnie z werdyktem `Delegacja:`, każdy przebieg z `record`).
-- [ ] `node core/tools/validate-adapters.js` → 0; `node adapters/codex/generate-skills.js --verify`
+- [x] `node core/tools/validate-adapters.js` → 0; `node adapters/codex/generate-skills.js --verify`
       → spójne; `test-scope.js check` → 0.
-- [ ] Wpis w `docs/DZIENNIK.md` dopisany na końcu sekcji „Wpisy”, z autorem w nagłówku;
+- [x] Wpis w `docs/DZIENNIK.md` dopisany na końcu sekcji „Wpisy”, z autorem w nagłówku;
       `docs/STATE.md` zaktualizowany.
-- [ ] Pełny zestaw jednostkowy raz, przed commitem: `test-scope.js plan --zamkniecie`, komendy
+- [x] Pełny zestaw jednostkowy raz, przed commitem: `test-scope.js plan --zamkniecie`, komendy
       z wyniku z `record`; wszystko zielone.
-- [ ] Katalog roboczy `.claude/relai/work/TESTY_I_SPOJNOSC/E14/` przejrzany raportem
+- [x] Katalog roboczy `.claude/relai/work/TESTY_I_SPOJNOSC/E14/` przejrzany raportem
       (`node .claude/relai/tools/clean-work.js raport`) i skasowany po „tak"; liczby przed i po
       w sekcji „Zweryfikowane" wpisu. Artefakty poza tym katalogiem (`%TEMP%/relai-e14-…`,
       `%TEMP%/relai-eval-behavior-…`) wypisane z nazwy razem z tym, co się z nimi stało.

@@ -207,6 +207,9 @@ Specyfikacja: `SPEC_PULAPKI.md`.
   local), dopiero potem z `parentModel`; wznowienie i fork pomijaj; stan potrzebny równoległym
   hookom trzymaj także w zmiennej modułu; karty kolejkuj w module. Panel w teście: `$.ui.mount`
   z `{ plugin, component, requestId, props }`.
+- **Uzupełnienie 2026-12-22 (CLI 2.1.354, TESTY_I_SPOJNOSC E14):** pole `model` w pliku agenta wygrywa
+  ze zmienną środowiskową, a model z wywołania `Agent` wygrywa z plikiem; `effort` z pliku działa zawsze.
+  Baza ze zmiennej jest więc prawdziwa tylko dla agenta bez pola `model`.
 - **Zasięg:** Claude Code 2.1.321, desktop, Windows. Pomiar: `plany/MODY_OSZCZEDZANIA/POMIAR_E5.md`.
 
 ### P-066 — Silnik modów 2.1.321: wynik konektora MCP w hooku `tool.call` to sama tablica bloków · 2026-11-11 · AKTYWNA
