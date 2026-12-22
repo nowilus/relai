@@ -26,22 +26,29 @@ Parsing rules for whoever reads this file:
 - `alias` is the wording the user actually types to switch the model in this tool; an entry with
   no alias carries `-`;
 - `list-date` is the date of the whole list, in `YYYY-MM-DD`; an unreadable date means the reader
-  treats the list as undated and stays silent about its age.
+  treats the list as undated and stays silent about its age;
+- `checked-date` (optional) is the day the sources were last read, also when nothing changed. The age
+  of the list is counted from the later of the two dates; an unreadable or future `checked-date` is
+  ignored. Only `list-date` says that the content changed.
 
 ```
-list-date: 2026-09-05
+list-date: 2026-12-22
+checked-date: 2026-12-22
 tool: codex
 
-strong: gpt-6-astra | alias: - | id: gpt-6-astra | family: openai | source: RelAI crew run 2026-09-05 (task --write, effort xhigh) - archived journal DZIENNIK_2026-09-03_2026-09-06
-balanced: gpt-5.6-terra | alias: - | id: gpt-5.6-terra | family: openai | source: RelAI stage E7 of ROZWOJ_PO_WYDANIU executed on it, 2026-09-05 - same archived journal
-cheap: gpt-5.6-luna | alias: - | id: gpt-5.6-luna | family: openai | source: named by the human, 2026-09-05 - no session recorded
+strong: gpt-6.3-astra | alias: - | id: gpt-6.3-astra | family: openai | source: learn.chatgpt.com/docs/models and the model catalogue of Codex CLI 0.179.0, both read 2026-12-22; class named by the human the same day
+balanced: gpt-6.2-sol | alias: - | id: gpt-6.2-sol | family: openai | source: learn.chatgpt.com/docs/models and the model catalogue of Codex CLI 0.179.0, both read 2026-12-22; class named by the human the same day
+cheap: gpt-6-luna | alias: - | id: gpt-6-luna | family: openai | source: learn.chatgpt.com/docs/models and the model catalogue of Codex CLI 0.179.0, both read 2026-12-22; class named by the human the same day
 ```
 
 ## Notes for the reader
 
-- The list keeps its 2026-09-05 names on purpose. On 2026-09-24 the Codex model page
-  (learn.chatgpt.com/docs/models) recommended gpt-6-astra, gpt-6-sol and gpt-6-luna; replacing the
-  names belongs to the human in a Codex session (`/relai-models`), not to a session in another tool.
-  Until then `balanced` and `cheap` may name models Codex no longer recommends.
+- None of the three names has carried a RelAI stage yet: they come from the vendor page and the
+  local catalogue, not from a measured session.
+- `gpt-5.6-terra`, the former `balanced` entry, left the Codex model picker on 2026-12-02 (same page).
+  A plan that names a model missing from this list still runs: the list says what exists, not who may
+  work.
+- Codex offers more current models than the three classes hold (for example `gpt-6.1-terra`); a
+  project that prefers another one changes its own copy with `/relai-models`.
 - Until 2.6.0 this file was a two-column table without sources; the entries above carry the
   sources recorded in the project journal for the same names.
