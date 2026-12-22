@@ -153,7 +153,7 @@ zmienić bez zapowiedzi i wtedy mod przestanie się ładować. Zmierzone na wers
 | `relai-input-router` (0.2.1) | duży plik, PDF albo wynik konektora najpierw czyta tańszy model pomocniczy; Claude dostaje notatki z numerami linii i ścieżkę do pełnego tekstu. Pliki procesu RelAI, instrukcje, sekrety, obrazy i błędy idą zawsze w całości |
 | `relai-browser` (0.1.1) | zrzuty i obrazy z narzędzi są zmniejszane, zanim Claude je przeczyta; współrzędne kliknięć przeliczone |
 | `relai-model-router` (0.1.2) | przed startem subagenta sędzia (Haiku) wybiera najtańszy model, który zadanie udźwignie; model wskazany przez kogoś zmienia się tylko po karcie, a `/relai-crew` dostaje jedną kartę dla całej załogi |
-| `relai-effort` (0.2.1) | przed turą głównego czatu podpowiada poziom `/effort`; karta albo tryb automatyczny |
+| `relai-effort` (0.2.1) | przy poleceniu od 600 znaków i na starcie etapu podpowiada poziom `/effort`: karta z wyborem „ta odpowiedź / cała sesja / zostaw / nie pytaj”, która po 3 minutach znika bez zmian, albo tryb automatyczny. Krótkich wiadomości nie ocenia |
 | `relai-research` (0.1.2) | `/relai-research` bada pytanie w sieci: tryb quick czyta strony sam i cytuje tylko przeczytane, deep rozdziela pytanie na części dla agentów z samymi narzędziami web |
 
 Paski i panel idą same za wyglądem aplikacji, jasnym albo ciemnym: tekst i ramki w kolorach

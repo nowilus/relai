@@ -8,6 +8,22 @@ Specyfikacja: `SPEC_PULAPKI.md`.
 
 ## Pułapki
 
+### P-082 — Karta `$.ui.ask` zostaje na ekranie po przegranym wyścigu z zegarem; zdejmuje ją hook `tool.call` · 2026-12-22 · AKTYWNA
+
+- **Objaw (sonda TESTY_I_SPOJNOSC E15):** mod ściga `$.ui.ask` z `$.clock.sleep(20 s)`. Hook po 20 s idzie
+  dalej, ale karta stoi na ekranie i przyjmuje klik; w próbie klik przyszedł po 26,9 s.
+- **Przyczyna:** wyścig kończy czekanie modu, a nie narzędzie. `$.ui.ask` nie przyjmuje sygnału przerwania.
+- **Obejście:** mod ma własny hook `on('tool.call', { tool: 'AskUserQuestion' })`, rozpoznaje swoją kartę po
+  treści pytania i po upływie czasu odpowiada sam, zamiast czekać na `next(e)`. Silnik zamyka wtedy okno
+  („Tool permission request aborted”): zmierzone po 20,0 s i 180,0 s. Wzór: `effort/hooks/register.tsx`.
+- **Panel zamiast karty:** panel modu daje się zamknąć po czasie, ale otwiera boczną kolumnę; Łukasz wybrał kartę.
+- **Budżet hooka na tej wersji to 40 000 ms** (P-068 mówi o 10 s) i stoi w miejscu przez cały czas czekania na
+  `$.ui.ask` albo `next`, także w wyścigu z zegarem: po 180 s zostało 40 000 z 40 000 ms.
+- **Zrzut panelu:** okno aplikacji ma dziś tytuł „<nazwa sesji> — Claude”, więc
+  `docs/zasoby/PANEL_RELAI/narzedzia/zrzut-panelu.ps1` (porównanie `-eq 'Claude'`) go nie znajduje. Działa kopia
+  z `-like '*Claude'`; skrypt w repozytorium czeka na poprawkę.
+- **Zasięg:** Claude Code 2.1.353 (aplikacja) i 2.1.354 (CLI), Windows.
+
 ### P-081 — Commit `feat(…)` przy wydaniu poprawkowym podnosi propozycję numeru do minor i czerwieni `podbicie` · 2026-12-21 · AKTYWNA
 
 - **Objaw:** wydanie zaplanowane jako 3.11.1 (TESTY_I_SPOJNOSC E13). Dopóki praca stoi bez commita,
@@ -190,6 +206,7 @@ Specyfikacja: `SPEC_PULAPKI.md`.
   licznik w `$.state`, zmiana go podbija. Narzędzie zarejestrowane przez mod (`$.tool.register`)
   model główny woła w trybie auto bez odmowy klasyfikatora (P-057 dotyczy wywołań *z* modu).
 - **Zasięg:** Claude Code 2.1.321, desktop, Windows. Pomiar: `plany/MODY_OSZCZEDZANIA/POMIAR_E6.md`.
+  Na 2.1.353 budżet hooka to 40 s (P-082).
 
 ### P-067 — Silnik modów 2.1.321: `agent.spawn`, domyślny model subagenta i `$.ui.ask` w teście · 2026-11-12 · AKTYWNA
 
@@ -278,6 +295,8 @@ Specyfikacja: `SPEC_PULAPKI.md`.
   człowieka rozpoznaje `prompt.submit.origin.kind`: `composer` (człowiek), `sdk` (`claude -p`),
   `task-notification` (zdarzenie tła, `isMeta: true`).
 - **Komenda `/…` wpisana przez człowieka nie wywołuje `prompt.submit`** — tylko `command.run`.
+  Uzupełnienie 2026-12-22: na 2.1.354 w `claude -p` `prompt.submit` widzi komendę i ma pole `command`;
+  w aplikacji (2.1.353) potwierdzony jest `command.run` z `origin.kind: 'composer'`.
 - **Wejście `turn.step` pokazuje `effort` sprzed nadpisania**, a `$.config.list()` nie ma wiersza
   `effort` — efektu `next({...e, effort})` nie da się odczytać z modu.
 - **Zasięg:** Claude Code 2.1.321, desktop, Windows. Pełne wyniki:

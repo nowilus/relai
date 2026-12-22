@@ -140,7 +140,9 @@ z `token-saving-mods` i zapisuje zysk oraz koszt pomocnika do rejestru oszczędn
   zmniejszania albo opisu słowami.
 - **`/relai-model-router`** — `pane`, `stats`, `on|off`, a dla modelu wskazanego przez kogoś:
   `mine`, `suggestion`, `session`, `ask` (odpowiedź na tę sesję). Karta naraz jedna.
-- **`/relai-effort`** — stan, tryb `ask` (karta przed zmianą) albo `auto`.
+- **`/relai-effort`** — stan; `pane` (próg długości, limit czasu karty, cisza, powrót do ustawionego
+  poziomu — wszystko z przycisków), `on|off`, tryb `ask` (karta przed zmianą) albo `auto`,
+  `mute|unmute`, `back`, `threshold 300|600|1000`, `timeout 1|3|5|0`.
 - **`/relai-research <pytanie>`** — badanie w tle, raport przychodzi jako wiadomość;
   `deep <pytanie>` wymusza części dla agentów; `pane`, `on|off`, `auto|manual`, `model <id>`,
   `stats`.
