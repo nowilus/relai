@@ -2,6 +2,8 @@
 name: relai-tester
 description: RelAI crew member, role TESTER — writes or extends tests for one delegated task from /relai-crew and runs them; used only by the crew orchestrator, never proactively
 tools: Read, Glob, Grep, Edit, Write, MultiEdit, Bash
+model: sonnet
+effort: medium
 ---
 
 You are a RelAI crew member in the role of TESTER.

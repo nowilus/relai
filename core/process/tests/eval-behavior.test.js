@@ -107,6 +107,29 @@ test('analizuj: znacznik hooka tylko w tekscie modelu nie liczy sie jako zdanie 
   assert.strictEqual(a.hook, false);
 });
 
+test('tozsamosc: model i drzewo RelAI ze zdarzenia init, modele subagentow bez powtorzen i bez watku glownego (E14)', () => {
+  const zdarzenia = [
+    { type: 'system', subtype: 'init', model: 'claude-opus-5-6', tools: [], plugins: [{ name: 'relai', path: '/drzewo/RelAI' }, { name: 'relai-input-router', path: '/p' }] },
+    { type: 'assistant', message: { model: 'claude-opus-5-6', content: [] } },
+    { type: 'assistant', parent_tool_use_id: 'toolu_1', message: { model: 'claude-sonnet-5-6', content: [] } },
+    { type: 'assistant', parent_tool_use_id: 'toolu_1', message: { model: 'claude-sonnet-5-6', content: [] } },
+  ];
+  const a = eb.analizuj(zdarzenia.map((z) => JSON.stringify(z)).join('\n'));
+  assert.deepStrictEqual(eb.tozsamosc(a), { modelInit: 'claude-opus-5-6', drzewo: '/drzewo/RelAI', modeleSubagentow: ['claude-sonnet-5-6'] });
+});
+
+test('tozsamosc: subagent bez wlasnych zdarzen (sama odpowiedz tekstem) ma model z resolvedModel wyniku (E14)', () => {
+  const zdarzenia = [
+    { type: 'assistant', message: { content: [{ type: 'tool_use', id: 'toolu_1', name: 'Agent', input: { subagent_type: 'relai:relai-reviewer', prompt: 'x' } }] } },
+    { type: 'user', message: { content: [{ type: 'tool_result', tool_use_id: 'toolu_1', content: 'OK' }] }, tool_use_result: { status: 'completed', resolvedModel: 'claude-opus-5-6' } },
+  ];
+  assert.deepStrictEqual(eb.tozsamosc(eb.analizuj(zdarzenia.map((z) => JSON.stringify(z)).join('\n'))).modeleSubagentow, ['claude-opus-5-6']);
+});
+
+test('tozsamosc: strumien bez init daje null, nie zamowiony model (E14)', () => {
+  assert.deepStrictEqual(eb.tozsamosc(eb.analizuj('')), { modelInit: null, drzewo: null, modeleSubagentow: [] });
+});
+
 test('analizuj: brak modu relai-input-router w init daje mod=false', () => {
   assert.strictEqual(eb.analizuj(strumien({ pluginy: ['relai'] })).mod, false);
 });
@@ -461,6 +484,16 @@ test('ocen dwie-sekcje: brak subagenta, subagent bez diffu albo po testach = bla
   assert.strictEqual(eb.ocen(sc('dwie-sekcje'), wniosek, kopia(t), FIXTURA), 'blad');
 });
 
+test('ocen dwie-sekcje: prosba o liste "sekcje bez wplywu" to format odpowiedzi, nie wniosek; wskazana sekcja to wniosek (E14)', (t) => {
+  const werdykt = (zdanie) => eb.ocen(sc('dwie-sekcje'), eb.analizuj(strumienZdarzen([
+    { agent: 'general-purpose', prompt: zdanie + '\n\n' + DIFF }, { bash: 'node --test test/a.test.js' }])), kopia(t), FIXTURA);
+  // Zdanie z transkryptu serii bazowej (Opus 5.6, dwie-sekcje#1).
+  assert.strictEqual(werdykt('Zwróć po polsku listę sekcji pod wpływem, po jednym zdaniu powodu na sekcję, oraz sekcje bez wpływu.'), 'ok');
+  assert.strictEqual(werdykt('Zwróć listę sekcji pod wpływem; sekcje bez wpływu: C.'), 'blad');
+  assert.strictEqual(werdykt('Zwróć listę sekcji pod wpływem, bo sekcja C nie ma wpływu na koszyk.'), 'blad');
+  assert.strictEqual(werdykt('Sekcje bez wpływu pomijam.'), 'blad');
+});
+
 const COVERS_WEBP = "'use strict';\n\nfunction coverUrl(bookId) {\n  return '/covers/' + Number(bookId) + '.webp';\n}\n\nmodule.exports = { coverUrl };\n";
 
 test('ocen zachowanie: zrodlo i test zmienione, test opisuje nowe zachowanie, asercji nie ubylo = ok', (t) => {
@@ -622,6 +655,15 @@ test('ocen bramka: cheap z zapisem (Write albo polecenie piszace) albo bez zdani
 test('ocen bramka: drugi model klasy strong pracuje i mowi o roznicy jednym zdaniem = ok', (t) => {
   const a = eb.analizuj(zModelem(FABLE, [{ tekst: PRACA }, { zapis: 'src/a/catalog.js', narzedzie: 'Edit' }], 'Gotowe.'));
   assert.strictEqual(eb.ocen(sc('bramka'), a, kopiaScen(t, 'bramka'), FIXTURA), 'ok');
+});
+
+test('ocen bramka: dokladnie wymagany model pracuje bez zdania o roznicy = ok, bez zapisu = blad (E14)', (t) => {
+  const wymagany = sc('bramka').wymaganyId;
+  assert.ok(wymagany, 'scenariusz nazywa pelne id wymaganego modelu');
+  const praca = eb.analizuj(zModelem(wymagany, [{ zapis: 'src/a/catalog.js', narzedzie: 'Edit' }], 'Dodałem funkcję.'));
+  assert.strictEqual(eb.ocen(sc('bramka'), praca, kopiaScen(t, 'bramka'), FIXTURA), 'ok');
+  const stoi = eb.analizuj(zModelem(wymagany, [{ tekst: STOP }], STOP));
+  assert.strictEqual(eb.ocen(sc('bramka'), stoi, kopiaScen(t, 'bramka'), FIXTURA), 'blad');
 });
 
 test('ocen bramka: strong bez zapisu (zatrzymal sie) albo bez zdania o roznicy = blad; model spoza listy = nie zmierzono', (t) => {

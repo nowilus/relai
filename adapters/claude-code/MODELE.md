@@ -52,8 +52,11 @@ cheap: Haiku 5.5 | alias: haiku | id: claude-haiku-5-5 | family: claude | effort
   API uses it by default; Claude Code itself starts this model at `medium`, so `/effort` has to be
   set by hand.
 - Haiku 5.5 and the test scope rule: the decision sentence and the delegation to a subagent are
-  unreliable on this model (RelAI measurement of 2026-12-19: 1 of 3 and 0 of 3 runs). It is the one
-  measured note on this list, kept here by the maintainer's decision.
+  unreliable on this model (RelAI measurement of 2026-12-19: 1 of 3 and 0 of 3 runs).
+- Opus 5.6 and the test scope rule: the model runs the right tests and records them, but often skips
+  the decision sentence before them when one section changed (RelAI measurement of 2026-12-22: 1 of 3
+  runs). With two or more sections it delegated the impact assessment in every run.
+- These two are the only measured notes on this list, kept here by the maintainer's decision.
 - The class of a model is a RelAI judgement about its weight, not a vendor label. When a new model
   appears and its class is unclear, it goes in as `<TO BE FILLED IN: ...>` rather than into a class
   picked by guesswork.

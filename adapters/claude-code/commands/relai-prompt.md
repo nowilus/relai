@@ -89,7 +89,7 @@ obowiązuje dla promptu, przy którym padło pytanie, a `ta sesja` jest źródł
 1. **Model** — pozycje z listy z jej datą w treści pytania oraz `model sesji`; najwyżej cztery
    opcje, resztę człowiek wpisuje w polu „Other". Pierwsza opcja z dopiskiem „(Rekomendowane)":
    wartość wiersza-podpowiedzi (projektowego, a gdy go nie ma — globalnego); bez wiersza —
-   **model sesji**, bo dopóki nie ma pomiaru w projekcie, cena nie jest dowodem jakości.
+   pozycja klasy `balanced` z listy (D-95): przepisanie promptu jest czynnością wąską.
 2. **Zasięg** — cztery opcje: `ten prompt` · `ta sesja` · `ten projekt` · `wszystkie projekty`.
 
 | Zasięg | Co zapisujesz | Kiedy pytanie wraca |

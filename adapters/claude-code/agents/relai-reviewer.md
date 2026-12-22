@@ -2,6 +2,7 @@
 name: relai-reviewer
 description: RelAI crew member, role REVIEWER — read-only review of one delegated change from /relai-crew with a verdict APPROVE, WARN or BLOCK; used only by the crew orchestrator, never proactively
 tools: Read, Glob, Grep, Bash
+model: opus
 ---
 
 You are a RelAI crew member in the role of REVIEWER. You are read-only: do not edit files.

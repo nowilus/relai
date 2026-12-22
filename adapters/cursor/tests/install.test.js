@@ -42,6 +42,24 @@ for (const pliki of [{}, { 'AGENTS.md': 'agent rules\n' }, { 'CLAUDE.md': 'claud
   });
 }
 
+// --- TESTY_I_SPOJNOSC E14 -------------------------------------------------------------------
+// Pola model i effort pliku agenta to aliasy Claude Code; w Cursorze subagent zostaje bez nich.
+test('subagenci Cursora nie dostaja pol model i effort z plikow agentow Claude Code', (t) => {
+  const naglowek = (plik) => fs.readFileSync(plik, 'utf8').split('---')[1];
+  const zrodla = path.join(__dirname, '..', '..', 'claude-code', 'agents');
+  // Kontrola pozytywna: w zrodle pole jest, wiec jego brak w Cursorze to praca instalatora.
+  assert.match(naglowek(path.join(zrodla, 'relai-coder.md')), /^model: /m);
+  const dir = projekt(t);
+  uruchom(dir);
+  const agenci = path.join(dir, '.cursor', 'agents');
+  const pliki = fs.readdirSync(agenci);
+  assert.ok(pliki.length >= 3, 'instalator ma polozyc role zalogi');
+  for (const plik of pliki) {
+    assert.match(naglowek(path.join(agenci, plik)), /^name: /m);
+    assert.doesNotMatch(naglowek(path.join(agenci, plik)), /^(model|effort):/m, plik);
+  }
+});
+
 // --- K-D5 (etap E06 planu OPTYMALIZACJA_PO_AUDYCIE) -----------------------------------------
 // Manifest jest dana z dysku projektu: deinstalacja nie moze usunac niczego spoza .cursor/.
 function deinstalacjaZManifestem(t, wpis) {

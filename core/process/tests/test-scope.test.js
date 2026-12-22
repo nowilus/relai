@@ -167,6 +167,21 @@ test('a change only in documents gives no commands and a no-section reason', (t)
   assert.match(r.json.zdanie, /nie uruchamiam nic/);
 });
 
+// E14 (POMIAR_E14.md): sesje robily plan i od razu testy, bez zdania do czlowieka. Linia szkicu mowi
+// wiec, co z nim zrobic; poczatek "Szkic zdania" zostaje, bo nazywa go skill (test-scope.md, krok 3).
+test('plan text tells to send the draft sentence to the person before the first command', (t) => {
+  const { dir } = fixtura(t);
+  zmien(dir, 'src/a/a.js', 'module.exports = "a2";\n');
+  const r = spawnSync(process.execPath, [NARZEDZIE, 'plan'], { cwd: dir, encoding: 'utf8' });
+  assert.equal(r.status, 0, r.stderr);
+  const linia = r.stdout.split('\n').find((l) => l.startsWith('Szkic zdania'));
+  assert.match(linia, /^Szkic zdania \(napisz je teraz czlowiekowi w tekscie, przed pierwsza komenda: .* linia "Zakres" w raporcie go nie zastepuje\): Zakres testow: /);
+  assert.match(r.stdout, /^Komendy do uruchomienia: 1 \(dopiero po zdaniu do czlowieka z ostatniej linii\)$/m);
+  git(dir, ['checkout', '--', 'src/a/a.js']);
+  const pusty = spawnSync(process.execPath, [NARZEDZIE, 'plan'], { cwd: dir, encoding: 'utf8' });
+  assert.match(pusty.stdout, /^Komendy do uruchomienia: 0$/m);
+});
+
 // --- przebiegi: record i "bez zmian od przebiegu" --------------------------------------------
 
 test('plan, real run, green record, second plan: zero commands and an empty git diff proof', (t) => {

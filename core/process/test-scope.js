@@ -664,14 +664,17 @@ function tekstPlanu(w) {
   const l = ['RelAI test-scope plan (baza ' + w.baza + ')', 'Zmienione pliki: ' + w.zmienione.length];
   for (const k of w.zmienione) l.push('  ' + k.plik + ' -> ' + (k.sekcje.join(', ') || (k.zawsze.length ? 'zawsze pelny: ' + k.zawsze.join(', ') : 'POZA MAPA')));
   l.push('Sekcje dotkniete: ' + (w.dotkniete.join(', ') || '-'), 'Sekcje zalezne: ' + (w.zalezne.join(', ') || '-'));
-  l.push('Komendy do uruchomienia: ' + w.komendy.length);
+  l.push('Komendy do uruchomienia: ' + w.komendy.length + (w.komendy.length ? ' (dopiero po zdaniu do czlowieka z ostatniej linii)' : ''));
   for (const k of w.komendy) l.push('  [' + k.rodzaj + (k.pelna ? ', pelny zestaw' : '') + (k.niezmierzone ? ', NIEZMIERZONE' : '') + '] ' + k.komenda + '   # sekcje: ' + (k.sekcje.join(', ') || '-'));
   l.push('Pominiete: ' + w.pominiete.length);
   for (const p of w.pominiete) l.push('  ' + p.sekcja + (p.rodzaj ? ' [' + p.rodzaj + ']' : '') + ': ' + p.powod + (p.dowod ? '   # dowod: ' + p.dowod : ''));
   l.push('Poza mapa (licza sie jak wspolne): ' + (w.pozaMapa.join(', ') || '-'));
   l.push('Delegacja: sekcji dotknietych ' + w.delegacja.sekcjeDotkniete + '; wyzwalacze: ' + (w.delegacja.wyzwalacze.join('; ') || 'brak')
     + '; werdykt: ' + w.delegacja.werdykt + ' (' + w.delegacja.powod + ')');
-  l.push('Szkic zdania: ' + w.zdanie);
+  // E14: bez powodu i bez rozroznienia od raportu sesje na Opus 5.6 i Sonnet 5.6 pomijaly zdanie
+  // w 1-2 przebiegach na 3 (POMIAR_E14.md).
+  l.push('Szkic zdania (napisz je teraz czlowiekowi w tekscie, przed pierwsza komenda: czlowiek moze wtedy '
+    + 'poprawic zakres, zanim testy rusza; linia "Zakres" w raporcie go nie zastepuje): ' + w.zdanie);
   return l.join('\n') + '\n';
 }
 

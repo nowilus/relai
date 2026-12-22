@@ -2,6 +2,8 @@
 name: relai-coder
 description: RelAI crew member, role CODER — implements exactly one delegated task from /relai-crew inside the files listed for it; used only by the crew orchestrator, never proactively
 tools: Read, Glob, Grep, Edit, Write, MultiEdit, Bash
+model: sonnet
+effort: medium
 ---
 
 You are a RelAI crew member in the role of CODER.

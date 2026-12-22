@@ -115,7 +115,8 @@ function pliki(dir, filtr) {
 // Agent Claude Code -> subagent Cursora (.cursor/agents/*.md). Zmienia sie wylacznie frontmatter:
 // `tools:` z listy po przecinku na tablice JSON, ograniczona do nazw, ktore Cursor rozpoznaje
 // (Read, Grep, Glob, Bash); rola piszaca (Edit/Write w zrodle) dostaje brak pola `tools`, czyli
-// wszystkie narzedzia Cursora. Tresc pod frontmatterem przechodzi bajt w bajt.
+// wszystkie narzedzia Cursora. `model:` i `effort:` to aliasy i poziomy Claude Code, wiec odpadaja
+// (Cursor dobiera model po swojemu). Tresc pod frontmatterem przechodzi bajt w bajt.
 const NARZEDZIA_CURSORA = ['Read', 'Grep', 'Glob', 'Bash'];
 
 function agentCursora(tekst) {
@@ -125,6 +126,7 @@ function agentCursora(tekst) {
   let pisze = false;
   let toolsLinia = '';
   for (const l of m[1].split('\n')) {
+    if (/^(model|effort):/.test(l)) continue;
     const t = l.match(/^tools:\s*(.*)$/);
     if (!t) { linie.push(l); continue; }
     const nazwy = t[1].split(',').map((s) => s.trim()).filter(Boolean);

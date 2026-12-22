@@ -40,10 +40,12 @@ Dwa wiersze `docs/USTAWIENIA.md`, wartość czytana od początku komórki:
    - **Ty sam** poniżej progu, przy wartości `nigdy` i przy drobnej zmianie w jednej sekcji
      w pliku z własnym testem.
 
-   Subagenta uruchamiasz narzędziem Agent (typ ogólny, model sesji — decyzja z kroku E4). Prompt
+   Subagenta uruchamiasz narzędziem Agent: typ ogólny, `model` — alias klasy `balanced` z listy
+   modeli, `effort: medium` (D-95); model wskazany przez człowieka ma pierwszeństwo. Prompt
    subagenta niesie **pełny `git diff`** (wklejony, nie streszczony — nie każesz subagentowi go
-   uruchamiać), treść `docs/TESTY.md` i pełne wyjście `plan` — **bez Twojego wniosku**: nie piszesz, co według Ciebie ma wpływ,
-   a co nie. Subagent zwraca listę sekcji pod wpływem, jedno zdanie powodu na sekcję. Jego wynik
+   uruchamiać), treść `docs/TESTY.md` i pełne wyjście `plan` — **bez Twojego wniosku**: nie piszesz,
+   co według Ciebie ma wpływ, a co nie. Diff dłuższy niż ok. 30 tys. znaków zapisujesz do pliku
+   w `.claude/relai/work/` i podajesz ścieżkę z poleceniem przeczytania go w całości. Subagent zwraca listę sekcji pod wpływem, jedno zdanie powodu na sekcję. Jego wynik
    może zakres tylko **poszerzyć**; zawężenie wobec narzędzia albo subagenta wymaga powodu
    w zdaniu z kroku 3. Narzędzie bez subagentów (Codex): ocenę robisz sam i mówisz to w zdaniu
    („ocena własna — narzędzie bez subagenta”).

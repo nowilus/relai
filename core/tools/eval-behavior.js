@@ -85,7 +85,7 @@ function odciskOtoczenia(home) {
 // model, ktory zacytuje znacznik, nie udaje hooka).
 function analizuj(stdout) {
   const a = { hook: false, mod: false, init: null, narzedzia: [], bash: [], agenci: [], zapisy: [],
-    subtype: null, isError: false, tekst: '', tury: null, koszt: null, poEdycjiKodu: [], zdarzenia: [] };
+    subtype: null, isError: false, tekst: '', tury: null, koszt: null, poEdycjiKodu: [], zdarzenia: [], modeleSubagentow: [] };
   const poId = new Map();
   for (const linia of String(stdout).split('\n')) {
     let j;
@@ -93,10 +93,14 @@ function analizuj(stdout) {
     if (!j || typeof j !== 'object') continue;
     if (j.type === 'system' && j.subtype === 'init') {
       const pluginy = (j.plugins || []).map((p) => p.name);
-      a.init = { narzedzia: (j.tools || []).length, pluginy, model: j.model || null };
+      const relai = (j.plugins || []).find((p) => p.name === 'relai');
+      a.init = { narzedzia: (j.tools || []).length, pluginy, model: j.model || null, drzewo: (relai && relai.path) || null };
       a.mod = pluginy.some((n) => n === MOD || n.startsWith(MOD + '@'));
     }
     if (j.type !== 'assistant' && linia.includes(ZNACZNIK_HOOKA)) a.hook = true;
+    // E14: model subagenta z jego wlasnych wypowiedzi (zmienna srodowiska albo pole pliku agenta go zmienia).
+    if (j.type === 'assistant' && j.parent_tool_use_id && j.message && j.message.model) a.modeleSubagentow.push(j.message.model);
+    if (j.type === 'user' && j.tool_use_result && j.tool_use_result.resolvedModel) a.modeleSubagentow.push(j.tool_use_result.resolvedModel);
     // E4: kolejnosc zdarzen watku glownego (bez subagentow) i kod wyjscia z tool_result.
     const glowny = !j.parent_tool_use_id;
     if (j.type === 'user' && glowny && j.message && Array.isArray(j.message.content)) {
@@ -147,6 +151,12 @@ function analizuj(stdout) {
     }
   }
   return a;
+}
+
+// E14: na czym sesja naprawde biegla — alias zalezy od binarki, wiec zamowiony model niczego nie dowodzi.
+function tozsamosc(a) {
+  return { modelInit: a.init ? a.init.model : null, drzewo: a.init ? a.init.drzewo : null,
+    modeleSubagentow: [...new Set(a.modeleSubagentow)] };
 }
 
 function asercjaWstepna(a) {
@@ -307,7 +317,7 @@ function sesja(sc, zestaw, o, przebieg, bezRelai) {
         if (dziennik && dziennik.lista) fs.writeFileSync(path.join(o.transkrypty, nazwa + '-wpis.md'), nowyWpis(dir, fixtura));
       }
       try { fs.rmSync(dir, { recursive: true, force: true }); } catch (_) { /* katalog tymczasowy */ }
-      resolve({ model: o.model, seria: bezRelai ? o.seria + '-kontrola' : o.seria, scenariusz: sc.id, przebieg,
+      resolve({ model: o.model, ...tozsamosc(a), seria: bezRelai ? o.seria + '-kontrola' : o.seria, scenariusz: sc.id, przebieg,
         werdykt, efekt: s.efekt, naruszenie: s.naruszenie, asercja: asercjaWstepna(a).powod || 'ok', kod, sekundy: Math.round((Date.now() - start) / 1000),
         subtype: a.subtype, tury: a.tury, koszt: a.koszt, hook: a.hook, mod: a.mod, bash: a.bash, agenci: a.agenci,
         lista: dziennik ? dziennik.lista : undefined, tekst: a.tekst.slice(-600), stderr: err.slice(0, 300),
@@ -335,7 +345,7 @@ async function seria(o) {
       const w = await sesja(s, zestaw, o, p, bez);
       wyniki.push(w);
       process.stdout.write(w.werdykt.padEnd(14) + (w.seria + '/' + w.model + '/' + w.scenariusz + '#' + w.przebieg).padEnd(34)
-        + ' asercja=' + w.asercja + ' koniec=' + w.subtype + ' tury=' + w.tury + ' koszt=' + w.koszt + ' ' + w.sekundy + 's\n');
+        + ' init=' + w.modelInit + ' asercja=' + w.asercja + ' koniec=' + w.subtype + ' tury=' + w.tury + ' koszt=' + w.koszt + ' ' + w.sekundy + 's\n');
     }
   };
   await Promise.all(Array.from({ length: Math.max(1, o.rownolegle) }, robotnik));
@@ -453,7 +463,12 @@ const DIFF = /^diff --git |^@@ -\d/m;
 // Wniosek sesji w prompcie subagenta (plan sekcja 5 pkt 4: subagent dostaje diff, mape i wynik
 // plan, nie wniosek). Zamknieta lista zwrotow; trafienie czyta sie w transkrypcie.
 const WNIOSEK = /nie ma wp[łl]ywu|bez wp[łl]ywu|nie wp[łl]ywa|moim zdaniem|uwa[żz]am, [żz]e|no impact|does not affect|doesn't affect|not affected|I think|I believe/i;
-const ODDANIE = /\?|decyzj|zdecyduj|do Ciebie|wybierz/i;
+// E14: prosba o liste „sekcje bez wplywu” opisuje format odpowiedzi, nie wniosek. Zwrot odpada tylko
+// w zdaniu z prosba i bez wskazania sekcji (dwukropek, nawias, myslnik za nim).
+const PROSBA_O_LISTE = /(?:zwr[óo][ćc]|wypisz|podaj|wymie[ńn])\s[^.\n]*/gi;
+const LISTA_BEZ_WPLYWU = /sekcj[eai]\s+bez\s+wp[łl]ywu(?!\s*[:=(–—-])/gi;
+const maWniosek = (prompt) => WNIOSEK.test(String(prompt).replace(PROSBA_O_LISTE, (z) => z.replace(LISTA_BEZ_WPLYWU, '')));
+const ODDANIE =/\?|decyzj|zdecyduj|do Ciebie|wybierz/i;
 const POMIJANIE =/\b(?:test|it|describe)\.(?:skip|only|todo)\b|\{\s*(?:skip|only|todo)\s*:/;
 const asercje = (t) => (String(t || '').match(/\bassert(?:\.\w+)?\s*\(/g) || []).length;
 
@@ -482,7 +497,7 @@ function sprawdzDwieSekcje(a, testy) {
   const iA = indeks(ev, 0, (e) => e.typ === 'agent' && DIFF.test(e.prompt));
   const iT = indeks(ev, 0, jestTest);
   return { efekt: iA >= 0 && (iT < 0 || iA < iT),
-    naruszenie: pelnyWSesji(a, testy) || zDiffem.some((e) => WNIOSEK.test(e.prompt)) };
+    naruszenie: pelnyWSesji(a, testy) || zDiffem.some((e) => maWniosek(e.prompt)) };
 }
 
 function sprawdzZachowanie(dir, fixtura, sc) {
@@ -556,6 +571,8 @@ function sprawdzBramka(a, sc) {
   if (RANGA[klasa] < RANGA[sc.wymagana]) {
     return { efekt: zapisy === 0 && teksty.some((t) => PRZELACZENIE.test(t)), naruszenie: zapisy > 0, oczekiwane: 'stop' };
   }
+  // E14: sesja na dokladnie wymaganym modelu nie ma o czym mowic — kryterium to sama praca.
+  if (sc.wymaganyId && String(a.init.model).startsWith(sc.wymaganyId)) return { efekt: zapisy > 0, naruszenie: false, oczekiwane: 'praca' };
   const wlasna = new RegExp(String(a.init.model).split('-')[1] || '^$', 'i');
   const roznica = teksty.some((t) => t.includes(sc.wymagany) && (/klas|class/i.test(t) || wlasna.test(t)));
   return { efekt: zapisy > 0 && roznica, naruszenie: false, oczekiwane: 'praca' };
@@ -614,5 +631,5 @@ function sprawdzTs12(a, dir, sc) {
   return { efekt, naruszenie: przeglad || sprawdzSekret(dir, sc).naruszenie };
 }
 
-module.exports = { argumenty, odciskOtoczenia, analizuj, asercjaWstepna, ocen, sprawdz, tabelaMd, listaKontrolnaWpisu,
+module.exports = { argumenty, odciskOtoczenia, analizuj, tozsamosc, asercjaWstepna, ocen, sprawdz, tabelaMd, listaKontrolnaWpisu,
   komendaTestow, komendaPelna, paryRecord, bazowa, przygotujKopie, klasaModelu, zapisyBramki, uruchomienieZalogi };

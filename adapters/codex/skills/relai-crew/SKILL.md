@@ -102,7 +102,7 @@ z dopiskiem „(Rekomendowane)", format odpowiedzi cyframi (`1-1, 2-2`), i **cze
 
 | # | Pytanie | Opcje i rekomendacja |
 |---|---|---|
-| 1 | **Podział ról** — kto koduje, kto testuje, kto recenzuje | opcje składasz z faktów kroku 2 i **list modeli** `.claude/relai/MODELE-*.md` (nazwy z datą listy, nigdy z pamięci). Rekomendacja w `full`: koder i tester w narzędziu gospodarza, **recenzent w drugim narzędziu** (przegląd krzyżowy przez inny model i inny harness). W `basic`: recenzent innym modelem gospodarza niż koder — jeśli lista ma tylko jeden model, mówisz to wprost |
+| 1 | **Podział ról** — kto koduje, kto testuje, kto recenzuje | opcje składasz z faktów kroku 2 i **list modeli** `.claude/relai/MODELE-*.md` (nazwy z datą listy, nigdy z pamięci). Rekomendacja w `full`: koder i tester w narzędziu gospodarza, **recenzent w drugim narzędziu** (przegląd krzyżowy: inny model i harness). W `basic`: recenzent innym modelem gospodarza niż koder; jest jeden → mówisz to. Claude Code (D-95): koder i tester `balanced`, recenzent `strong` |
 | 2 | **Liczba subagentów naraz** | 1 (sekwencyjnie) / 2 (Rekomendowane) / do 4. Liczba ogranicza szerokość fali z kroku 5, nigdy jej nie poszerza |
 | 3 | **Tryb pracy** | równoległy wg fal (Rekomendowane, gdy plan ma fale szersze niż 1) / sekwencyjny (każde zadanie osobno, także te bez konfliktu) |
 | 4 | **Zakres modeli** — które z dostępnych subskrypcji wolno użyć | wszystkie zalogowane (Rekomendowane w `full`) / tylko gospodarz / lista wskazana przez człowieka. Odpowiedź ogranicza pytanie 1, nie odwrotnie |
@@ -191,7 +191,7 @@ Droga zależy od tego, **gdzie** biegnie zadanie:
 
 | Gospodarz | Subagent gospodarza (basic i full) | Drugie narzędzie (tylko full) |
 |---|---|---|
-| Claude Code | narzędzie `Agent` z `subagent_type` `relai:relai-coder` / `relai:relai-tester` / `relai:relai-reviewer` i `model` z karty routera (krok 5a, ze znacznikiem w pierwszej linii promptu), a bez niej z wywiadu; zadania jednej fali uruchamiasz **w jednej wiadomości**, żeby biegły równolegle | `node .claude/relai/tools/crew.js run --runtime codex\|cursor --task <plik> --role coder --write --files … --run-id <run> --task-id <id>`; przy fali szerszej niż 1 — w tle |
+| Claude Code | narzędzie `Agent` z `subagent_type` `relai:relai-coder` / `relai:relai-tester` / `relai:relai-reviewer` i `model` z karty routera (krok 5a, ze znacznikiem w pierwszej linii promptu), a bez niej z wywiadu (brak → pomijasz, niesie go plik agenta); zadania jednej fali **w jednej wiadomości**, równolegle | `node .claude/relai/tools/crew.js run --runtime codex\|cursor --task <plik> --role coder --write --files … --run-id <run> --task-id <id>`; przy fali szerszej niż 1 — w tle |
 | Codex | natywny subagent (`spawn_agent`, funkcja `multi_agent`) z promptem z `crew.js prompt`; fala = tyle wywołań, ile zadań | `crew.js run --runtime claude-code\|cursor …` przez polecenie powłoki |
 | Cursor | subagenci projektu `.cursor/agents/relai-coder.md`, `relai-tester.md`, `relai-reviewer.md` (kładzie je instalator adaptera); wywołujesz je nazwą | `crew.js run --runtime claude-code\|codex …` przez narzędzie powłoki; gdy powłoka jest w tej sesji zablokowana, mówisz to jednym zdaniem i **wracasz do trybu basic** — nie omijasz blokady |
 
