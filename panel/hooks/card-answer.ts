@@ -27,6 +27,7 @@ export type Acts = {
   // One update of the card waiting in $.state: the change is given the card kept there now
   changeCard: (change: (kept: Card | null) => Card | null) => Promise<unknown>
   say: (text: string, kind: Said['kind']) => Promise<void>
+  sayAnswered: () => Promise<void> // the drawn card is an old picture: draw again and say so
   mutePricing: (card: Card) => Promise<void> // the models that card named, and no other
   fetchPricingPage: () => Promise<{ ok: boolean, status: number, text: string } | { error: string }>
   runStep: (a: Action, names: Record<string, string | null>) => Promise<unknown>
@@ -43,6 +44,14 @@ async function claim(acts: Acts, drawn: Card, next: Card | null): Promise<boolea
     return isMine ? next : kept
   })
   return isMine
+}
+
+// A person's press on a card. Losing the claim means the screen still shows a card that no longer
+// waits (UP3): the press is never mute, it draws again and says so.
+async function claimPress(acts: Acts, drawn: Card, next: Card | null): Promise<boolean> {
+  if (await claim(acts, drawn, next)) return true
+  await acts.sayAnswered()
+  return false
 }
 
 // The cards whose page this module is reading now. The card itself outlives the module ($.state), the
@@ -141,7 +150,7 @@ export async function answerCard(acts: Acts, card: Card, said: 'tak' | 'nie', na
   // A card kept in $.state from before E6 has no `fetch` at all: it reads nothing, as it did then
   const isRead = typeof card.fetch === 'string'
   if (next.state === 'cancelled') {
-    if (!await claim(acts, card, null)) return
+    if (!await claimPress(acts, card, null)) return
     try {
       if (isRead) await acts.mutePricing(card)
     } catch (err) {
@@ -153,7 +162,7 @@ export async function answerCard(acts: Acts, card: Card, said: 'tak' | 'nie', na
   }
   if (next.state !== 'confirmed') {
     // A card that reads a page: the first "Tak" shows "reading", then the step the read produced
-    const isMine = await claim(acts, card, next)
+    const isMine = await claimPress(acts, card, next)
     if (isMine && isRead && card.state === 'open') await readPricing(acts, next)
     return
   }
@@ -163,7 +172,7 @@ export async function answerCard(acts: Acts, card: Card, said: 'tak' | 'nie', na
     if (isInterrupted(card)) await readPricing(acts, card)
     return
   }
-  if (!await claim(acts, card, null)) return
+  if (!await claimPress(acts, card, null)) return
   const why = await refusal(acts, card)
   if (why) {
     await acts.say(why, 'error')

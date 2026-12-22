@@ -57,6 +57,7 @@ type Host = {
   model?: string, tools?: string[], commands?: Listed[], copied?: boolean
   refuseWrite?: string // a path whose write the disk refuses
   failCommand?: string // a command that throws
+  hold?: Promise<unknown> // a command that waits for this before it ends
   clean?: { exitCode: number, stdout: string } | 'throws'
 }
 
@@ -92,9 +93,10 @@ function world(on: On, files: Record<string, string> = FILES, host: Host = {}) {
   })
   on('command.list', () => ({ value: [...FORMS.map((f) => ({ name: 'relai:' + f.command, description: 'opis', source: 'plugin' as const })), ...(host.commands ?? [])] }))
   on('command.register', ($, e, next) => { calls.registered.push({ ...(e as unknown as Record<string, unknown>) }); return next(e) })
-  on('command.run', ($, e) => {
+  on('command.run', async ($, e) => {
     if (host.failCommand === e.command) throw new Error('strażnik: zły próg')
     calls.commands.push(`${e.command} ${e.args ?? ''}`.trim())
+    if (host.hold && e.command !== 'relai-panel') await host.hold
     return { text: 'ok' }
   })
   on('prompt.submit', ($, e) => { calls.prompts.push(e.text); return { text: e.text } })
@@ -203,6 +205,26 @@ describe('C1-2: one card, one "Tak"', () => {
     await Promise.all([ui.press({ key: 'confirm-yes' }), above.press({ key: 'band-yes' })])
     expect(calls.commands.filter((c) => c === 'relai:relai-update')).toEqual(['relai:relai-update'])
     await above.unmount()
+    await ui.unmount()
+  })
+
+  // UP3: the app may still show a card that has its answer; a press on that picture was mute
+  for (const again of ['confirm-yes', 'confirm-no'] as const) test(`"${again}" on a card already answered runs nothing, draws again and says so`, async ($, on) => {
+    let release = (): void => undefined
+    const hold = new Promise<void>((resolve) => { release = resolve })
+    const { calls } = world(on, FILES, { hold })
+    const n = { invalidate: 0 }
+    on('ui.invalidate', ($, e, next) => { n.invalidate += 1; return next(e) })
+    const ui = await open($)
+    await ui.press({ key: 'cmd-relai-update' })
+    await ui.press({ key: 'prepare' })
+    const before = n.invalidate
+    await Promise.all([ui.press({ key: 'confirm-yes' }), ui.press({ key: again })])
+    expect(calls.commands.filter((c) => c === 'relai:relai-update')).toEqual(['relai:relai-update'])
+    expect(await said(ui)).toContain('jest już nieaktualna')
+    expect(n.invalidate).toBeGreaterThan(before)
+    release()
+    await ui.press({ key: 'tab-commands' }) // any press: lets the released command end
     await ui.unmount()
   })
 })

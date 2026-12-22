@@ -562,6 +562,16 @@ function unsay($: $T) {
   return update($, sent, (s) => (s.text ? QUIET : s))
 }
 
+// A press on a card that no longer waits (UP3): the pane and the band draw again, and the line says
+// why nothing ran, unless a line already stands there: what the answer did matters more
+const ANSWERED: Said = { text: 'Ta karta jest już nieaktualna, to kliknięcie nic nie wysłało.', kind: 'info' }
+
+async function sayAnswered($: $T) {
+  await update($, sent, (s) => (s.text ? s : ANSWERED))
+  $.clock.after(SENT_MS, () => { void update($, sent, (s) => (s.text === ANSWERED.text ? QUIET : s)) })
+  $.ui.invalidate('ui.render')
+}
+
 // A press that writes or prepares something: what it could not do is said, never swallowed (C1-22)
 function attempt($: $T, what: string, run: Promise<unknown>, todo = 'Spróbuj ponownie.') {
   void run.catch((err) => say($, failure(todo, what, err), 'error')).catch(() => undefined)
@@ -776,6 +786,7 @@ function actsOf($: $T): Acts {
     io: ioOf($),
     changeCard: (change) => update($, confirm, change),
     say: (text, kind) => say($, text, kind),
+    sayAnswered: () => sayAnswered($),
     mutePricing: (card) => mutePricing($, card),
     fetchPricingPage: () => fetchPricingPage($),
     runStep: (a, names) => runStep($, a, names),
