@@ -124,6 +124,18 @@ Panel RelAI (Kalam)   [Komendy] [Koszty] [Dokumenty] [Mapa] [Pomoc]     ← nag�
   alternatywa (Łukasz: „niech to będzie taki pierwszy kierunek”).
 - Ramka kartki: `subtle`; w jasnym ma być wyraźna, w ciemnym miękka — nigdy biała.
 
+### 4.1a Nowy układ — odmiana A „kafle z opisem” (wybór Łukasza 2026-12-22)
+
+Obowiązuje od E4 planu USPRAWNIENIA_PANELU; do tego czasu panel wygląda według 4.1. Wzór i pomiary:
+[D_proba_E3.md](../../plany/USPRAWNIENIA_PANELU/ROZPOZNANIE/D_proba_E3.md).
+
+- **Jedno miejsce na pytanie, „Pracuję nad tym” i wynik:** pas pod zakładkami. Nic po kliknięciu nie pojawia się na
+  dole panelu. Wynik zostaje, dopóki człowiek go nie schowa, i mówi, co się stało, gdzie to jest i co dalej.
+- **Kafle „Teraz” i Komend mają ramkę** (`promptBorder`) i są klikalne w całości. To wyjątek od „bez ramek” z 4.1
+  i od „kliknięcie tylko na `Button`” z 7: kafel jest `Button` z `Box` w środku, od Claude Code 2.1.337.
+- Przycisk ani kafel nie podmienia sesji, na którą człowiek patrzy. Nową sesję otwiera „Otwórz obok”.
+- Układ sprawdza pomiar prostokątów w aplikacji (`D_wzor/uklad.ps1`), także przy szerokościach pośrednich.
+
 ### 4.2 Kartka z wypełnieniem („kanapka”, P-044) — wersja 1.1
 
 Tło w `Box` nie idzie za wyglądem, więc wypełnienie rysuje `Svg`, a `Svg` maluje się **nad**

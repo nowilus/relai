@@ -122,26 +122,26 @@ Rzecz potrzebna spoza listy → sygnał odchylenia: odnoga, aneks albo „świad
 Każdy punkt Weryfikacji, który przeszedł, odhaczasz w `PROMPT_ETAP_3.md` (`- [ ]` → `- [x]`)
 zaraz po jego sprawdzeniu, nie na końcu etapu; punkt, który nie przeszedł, zostaje pusty.
 
-- [ ] Model sesji ma klasę `strong` albo wyższą; `git status --short` przed pracą pokazuje najwyżej
+- [x] Model sesji ma klasę `strong` albo wyższą; `git status --short` przed pracą pokazuje najwyżej
       `.claude/launch.json` albo niezacommitowane zamknięcie E2 (inaczej zatrzymaj się i zapytaj).
 - [ ] Usterka karty: wpis podaje przyczynę z dowodem z żywej aplikacji (zapis sondy), nie z czytania kodu.
-- [ ] Po poprawce ta sama próba na żywo: „Tak” zdejmuje kartę z panelu i z paska, a otwiera się jedna sesja. Potwierdza
+- [x] Po poprawce ta sama próba na żywo: „Tak” zdejmuje kartę z panelu i z paska, a otwiera się jedna sesja. Potwierdza
       Łukasz na modzie uruchomionym z katalogu roboczego, nie na wydanym.
-- [ ] Test usterki pada na kodzie z tagu `relai-panel-v0.25.1` albo wpis mówi wprost, czego silnik testowy nie pokazuje.
-- [ ] Pomiary a–f mają liczbę albo odpowiedź tak/nie, wersję aplikacji i zrzut lub zapis; „z dokumentacji” nie wystarcza.
-- [ ] Obie odmiany rysują się w jasnym i ciemnym wyglądzie, w szerokości normalnej i przy 31 kolumnach; kontrola układu
+- [x] Test usterki pada na kodzie z tagu `relai-panel-v0.25.1` albo wpis mówi wprost, czego silnik testowy nie pokazuje.
+- [x] Pomiary a–f mają liczbę albo odpowiedź tak/nie, wersję aplikacji i zrzut lub zapis; „z dokumentacji” nie wystarcza.
+- [x] Obie odmiany rysują się w jasnym i ciemnym wyglądzie, w szerokości normalnej i przy 31 kolumnach; kontrola układu
       nie zgłasza elementu poza ramką ani dwóch na sobie.
-- [ ] Wybór Łukasza zapisany dosłownie w `D_proba_E3.md`, z datą.
-- [ ] Testy: sekcje wskazane przez `test-scope.js plan` („Mod panel”, a przy zmianie rdzenia „Panel rdzenia” i mody z jego
+- [x] Wybór Łukasza zapisany dosłownie w `D_proba_E3.md`, z datą.
+- [x] Testy: sekcje wskazane przez `test-scope.js plan` („Mod panel”, a przy zmianie rdzenia „Panel rdzenia” i mody z jego
       kopią); zdanie „Zakres testów: …” przed pierwszą komendą, każdy przebieg z `record`. `plugin test panel` na 2.1.295
       bez porażek poza dwiema zastanymi. Sam wzór w katalogu roboczym testów projektu nie wymaga.
-- [ ] Mod próbny odinstalowany: lista pluginów i ustawienia przed i po takie same.
-- [ ] Podstawy bezpieczeństwa na zmianie: sonda nie zapisuje poza katalogiem roboczym i nie wysyła nic do sieci;
+- [x] Mod próbny odinstalowany: lista pluginów i ustawienia przed i po takie same.
+- [x] Podstawy bezpieczeństwa na zmianie: sonda nie zapisuje poza katalogiem roboczym i nie wysyła nic do sieci;
       `git grep` po wzorcu klucza nic nie zwraca. Zależności etap nie dodaje.
-- [ ] Wpis w `docs/DZIENNIK.md` na końcu sekcji „Wpisy”, z podpisem.
-- [ ] Pełny zestaw jednostkowy raz, przed commitem: `test-scope.js plan --zamkniecie`, komendy z wyniku z `record`.
+- [x] Wpis w `docs/DZIENNIK.md` na końcu sekcji „Wpisy”, z podpisem.
+- [x] Pełny zestaw jednostkowy raz, przed commitem: `test-scope.js plan --zamkniecie`, komendy z wyniku z `record`.
       Film pominięty za zgodą Łukasza z 2026-12-22 (BZ1). Nowa porażka nie przechodzi.
-- [ ] Katalog roboczy `.claude/relai/work/USPRAWNIENIA_PANELU/E3/` przejrzany raportem
+- [x] Katalog roboczy `.claude/relai/work/USPRAWNIENIA_PANELU/E3/` przejrzany raportem
       (`node .claude/relai/tools/clean-work.js raport`; katalog otwartego etapu raport pomija — wtedy `find`/`du`)
       i skasowany po „tak”; liczby przed i po we wpisie. Artefakty spoza katalogu wypisane z nazwy.
 

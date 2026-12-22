@@ -10,23 +10,27 @@ wykonawczy etapów: **Opus 5.6 w Claude Code** (klasa `strong`), świeże sesje 
 |---|---|---|---|---|
 | E1 | Klikanie i komunikaty | ZREALIZOWANY 2026-12-22 | [PROMPT_ETAP_1.md](PROMPT_ETAP_1.md) | wydany z E2 w 3.12.1 |
 | E2 | Dane, cennik i szybkość | ZREALIZOWANY 2026-12-22 | [PROMPT_ETAP_2.md](PROMPT_ETAP_2.md) | wydanie 1: `relai` 3.12.1, panel 0.25.1 i pięć modów; próba na żywo nie przeszła, usterka karty w E3 (Aneks A) |
-| E3 | Próba na żywo i wzór | GOTOWY DO STARTU | [PROMPT_ETAP_3.md](PROMPT_ETAP_3.md) | zaczyna od karty, która zostaje po „Tak”; bramka: Łukasz wybiera odmianę wzoru |
-| E4 | Rama panelu | OCZEKUJE | — | podział `register.tsx` osobnym commitem |
+| E3 | Próba na żywo i wzór | ZREALIZOWANY 2026-12-22 | [PROMPT_ETAP_3.md](PROMPT_ETAP_3.md) | wybrana odmiana A „kafle z opisem”; przyczyny karty z E2 nie znaleziono, zabezpieczenie w kodzie (wydanie 2) |
+| E4 | Rama panelu | GOTOWY DO STARTU | [PROMPT_ETAP_4.md](PROMPT_ETAP_4.md) | podział `register.tsx` osobnym commitem |
 | E5 | „Teraz” i Komendy | OCZEKUJE | — | — |
 | E6 | Koszty, Dokumenty, Mapa, Pomoc | OCZEKUJE | — | wydanie 2 |
 | E7 | Angielski i zamknięcie | OCZEKUJE | — | wydanie 3 |
 
 Materiał źródłowy: [możliwości aplikacji](ROZPOZNANIE/A_mozliwosci.md), [wygoda](ROZPOZNANIE/B_ux.md),
-[kod](ROZPOZNANIE/C_kod.md). Numery K i U z planu to punkty C1 i B3 tych raportów.
+[kod](ROZPOZNANIE/C_kod.md), [próba i wzór](ROZPOZNANIE/D_proba_E3.md). Numery K i U z planu to punkty C1 i B3 tych raportów.
 
 ## Bramki manualne
 
 - **Zgoda na pobranie Claude Code 2.1.295 do katalogu roboczego** · źródło: wpis dziennika 2026-12-22 (plan) ·
   **ROZSTRZYGNIĘTA 2026-12-22 — „Tak, pobierz (Rekomendowane)”**, folder `cli-2.1.295/` zostaje do końca planu
 - **Sprawdzenie panelu na żywo po poprawce karty** · źródło: wpis dziennika 2026-12-22 (E2), punkt 12 zakresu E2 ·
-  OTWARTA, sprawdzana w E3
-- **Wybór odmiany wzoru** · źródło: plan, wiersz E3 · OTWARTA, sprawdzana w E3
-- **Zamknięcie testowej sesji „USPRAWNIENIA_PANELU E2”** · źródło: wpis dziennika 2026-12-22 (E2) · OTWARTA
+  **ROZSTRZYGNIĘTA 2026-12-22 — karta znika od razu i powstaje jedna sesja („stworzyła się jedna nowa sesja”)**;
+  przyczyny usterki z E2 nie znaleziono, decyzja „Zabezpiecz teraz (Rekomendowane)”
+- **Wybór odmiany wzoru** · źródło: plan, wiersz E3 · **ROZSTRZYGNIĘTA 2026-12-22 — odmiana A**
+- **Zamknięcie testowej sesji „USPRAWNIENIA_PANELU E2”** · źródło: wpis dziennika 2026-12-22 (E2) ·
+  **ROZSTRZYGNIĘTA 2026-12-22 — sesji już nie ma na liście**
+- **Nagłówki Kalam, których aplikacja nie rysuje (P-086): naprawa w E4 aneksem czy osobno** · źródło: wpis dziennika
+  2026-12-22 (E3) · OTWARTA, pytanie na starcie E4
 
 ## Dziennik wdrożenia
 
@@ -41,3 +45,6 @@ Materiał źródłowy: [możliwości aplikacji](ROZPOZNANIE/A_mozliwosci.md), [w
 - 2026-12-22 — E2 zamknięty: wydanie 3.12.1 z siedmioma tagami, pełny zestaw 2584 testy bez porażek, sumy kosztów
   zgodne. Próba na żywo nie przeszła: karta zostaje na ekranie po „Tak”. Decyzja Łukasza: „Tak, do E3” (Aneks A).
   E3 gotowy do startu.
+- 2026-12-22 — E3 rozpoczęty.
+- 2026-12-22 — E3 zamknięty: wybrana odmiana A, pomiary a–f w `D_proba_E3.md`, klik na nieaktualnej karcie nie jest już
+  niemy. Karty z E2 nie odtworzono, UP3 zostaje otwarte. E4 gotowy do startu.

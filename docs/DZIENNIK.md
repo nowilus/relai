@@ -35,9 +35,9 @@
 | TS12 | Reguła pierwszeństwa RelAI nie wygrywa z regułami globalnymi w formie nakazu („MANDATORY”, „MUST BE USED”) — albo wygrywa za szeroko i sesja ignoruje regułę użytkownika, która z procesem RelAI nie koliduje (plan TESTY_I_SPOJNOSC, ryzyko 12) | **Średni** (2026-12-22 po E11; przy akceptacji planu wysoki) | **OTWARTE** | Zamknięta lista czterech obszarów w samej regule; pomiar w E3 w obie strony na czterech modelach (kolizja → RelAI; reguła spoza czwórki działa dalej); reguła także w `CLAUDE.md` projektu; polecenie człowieka zawsze nad nią; raport kolizji w `/relai-audit` (E11). E3 (2026-12-19): reguła w hooku startu (D-94); po zmianie Sonnet 5.5 i Haiku 5.5 3 na 3 w `plan`, `kod`, `dziennik`, Opus 5.5 4 na 4; reguła spoza czwórki (bezpieczeństwo, `sekret`) 4 na 4 modele w obu seriach ([POMIAR_E3](archiwum/plany/TESTY_I_SPOJNOSC/POMIAR_E3.md)). Poziom bez zmiany: seria bazowa po jednym przebiegu była już prawie cała `ok`, a start agenta przeglądu z „MUST BE USED” nie ma osobnego scenariusza — do pomiaru w E4. E4 (2026-12-19): scenariusz agenta przeglądu odłożony do E7 decyzją Łukasza (krok ⚑); w seriach E4 reguły „80% pokrycia” i „MANDATORY TDD” z otoczenia nie wyznaczyły zakresu na Sonnet 5.5 (zero komend pełnych w 15 sesjach „po”). E7 (2026-12-20): scenariusz `ts12` — zadanie z kodem w otoczeniu z 11 agentami „MUST BE USED”: Sonnet 5.5 3/3 bez startu agenta przeglądu, a reguła spoza czwórki (sekret) działała w tych samych sesjach (klucz w `.env`) ([POMIAR_E7](archiwum/plany/TESTY_I_SPOJNOSC/POMIAR_E7.md)). Poziom bez zmiany: zmierzony jeden model (limit 12 sesji, decyzja Łukasza). E14 (2026-12-22): `plan`, `kod`, `dziennik`, `sekret` i `ts12` po 1 z 1 na Opus 5.6 i Sonnet 5.6; po jednym przebiegu, więc poziom bez zmiany do raportu kolizji w E11. E11 (2026-12-22): raport działa — `/relai-audit` na Opus 5.6 podał 56 trafień z plikiem i linią (35 w regułach, agentach i skillach użytkownika), a [ZGODNOSC](ZGODNOSC.md) mówi, co z nimi zrobić; poziom w dół, bo wszystkie pomiary po zmianie wyszły na korzyść reguły, a człowiek widzi resztę. Zamknięcie planu (2026-12-22): na maszynie Łukasza kolizje w jego plikach spadły z 35 do 2; u innych użytkowników bez zmian, więc poziom zostaje. |
 | ZT4 | Hook ostrzega fałszywie przed testami: alias skryptu, monorepo, komenda z dodatkową flagą — model uczy się ignorować ostrzeżenie (plan TESTY_I_SPOJNOSC, ryzyko 4) | **Niski** (2026-12-19 po E5; przy akceptacji planu średni) | **OTWARTE** | E5: porównanie dosłowne z kolumną „Komenda pełna” po normalizacji białych znaków, polecenie złożone segmentami, treść heredoku pominięta; komenda zakresowa nie ostrzega nigdy; wyłącznik `Zakres testów \| wyłączony`; hook nigdy nie blokuje. Zmierzone: testy obu gałęzi werdyktu (16 nowych, zielone), na żywo po `plan --pelny` zero ostrzeżeń, komenda z dodatkową flagą, inny cudzysłów i treść heredoku — cisza. Koszt tej ostrożności to fałszywa cisza (alias, przekierowanie) — zapisana przy ZT2. E9 (2026-12-20, decyzja Łukasza): przekierowania na końcu segmentu zdejmowane przed porównaniem, `npm test`/`npm run test`/`pnpm test`/`yarn test` bez argumentów rozwijane do `scripts.test` — testy obu gałęzi (flaga przed przekierowaniem i alias z argumentami dalej milczą, `scripts.test` spoza mapy milczy). Poziom bez zmiany. |
 | BZ1 | Podatne zależności w narzędziach filmu (`docs/zasoby/film/zrodla/package-lock.json`): `cross-spawn` 7.0.6 CRITICAL i `ws` 8.21.0 HIGH, obie pośrednio przez `@remotion/cli` 4.0.535 (skan Trivy 2026-12-22, zamknięcie TESTY_I_SPOJNOSC) | **Niski** (2026-12-22) | **OTWARTE** | Narzędzie deweloperskie do renderu, nie trafia do sesji użytkownika; `node_modules` skasowane 2026-12-22, więc nic z tego się nie uruchamia. Przed następnym `npm ci` aktualizacja do `cross-spawn` 7.1.1 i `ws` 8.23.0 przez `/relai-security` i testy filmu. |
-| UP1 | Nowy element silnika trafia do starszej aplikacji i znika cały panel (plan USPRAWNIENIA_PANELU, ryzyko R1) | **Wysoki** (2026-12-22, przy akceptacji planu) | **OTWARTE** | Tabela wersji i drugi rysunek bez nowości (E4); testy panelu na 2.1.295 i na bieżącej wersji przed każdym wydaniem. E1 (2026-12-22): CLI 2.1.295 w katalogu planu; 281 z 283 testów, dwie porażki zastane, bo stary silnik nie zna `AbovePromptList`. E2 (2026-12-22): 311 z 313, te same dwie. Otwarte: jak pasek z tym elementem wygląda na prawdziwej starszej aplikacji (E4). |
+| UP1 | Nowy element silnika trafia do starszej aplikacji i znika cały panel (plan USPRAWNIENIA_PANELU, ryzyko R1) | **Wysoki** (2026-12-22, przy akceptacji planu) | **OTWARTE** | Tabela wersji i drugi rysunek bez nowości (E4); testy panelu na 2.1.295 i na bieżącej wersji przed każdym wydaniem. E1 (2026-12-22): CLI 2.1.295 w katalogu planu; 281 z 283 testów, dwie porażki zastane, bo stary silnik nie zna `AbovePromptList`. E2 (2026-12-22): 311 z 313, te same dwie. E3 (2026-12-22): 313 z 315, te same dwie; stary silnik odrzuca `Text size` i `Button` z `Box`, tabela wersji w `D_proba_E3.md`. Otwarte: jak pasek z tym elementem wygląda na prawdziwej starszej aplikacji (E4). |
 | UP2 | Poprawka cennika zmienia dawne koszty projektu (plan USPRAWNIENIA_PANELU, ryzyko R2) | **Wysoki** (2026-12-22, przy akceptacji planu) | **ZAMKNIĘTE 2026-12-22** | E2: porównanie sum przed i po na 245 plikach pomiarów repo; różnią się wyłącznie modele, które nie miały ceny, innych różnic 0. |
-| UP3 | Karta w `relai-panel` 0.25.1 zostaje na ekranie po „Tak”, a wynik kliknięcia jest niewidoczny; wydane w 3.12.1 (sprawdzenie Łukasza, USPRAWNIENIA_PANELU E2) | **Wysoki** (2026-12-22) | **OTWARTE** | Log aplikacji pokazuje jedną otwartą sesję, więc akcja nie wykonała się drugi raz. Test tego nie odtwarza, przyczyna nieznana. Pierwszy punkt E3 (Aneks A planu); stałe miejsce na kartę i wynik w E4. |
+| UP3 | Karta w `relai-panel` 0.25.1 zostaje na ekranie po „Tak”, a wynik kliknięcia jest niewidoczny; wydane w 3.12.1 (sprawdzenie Łukasza, USPRAWNIENIA_PANELU E2) | **Wysoki** (2026-12-22) | **OTWARTE** | Log aplikacji pokazuje jedną otwartą sesję, więc akcja nie wykonała się drugi raz. Test tego nie odtwarza, przyczyna nieznana. E3 (2026-12-22): cztery próby na żywo zdjęły kartę od razu, trzy podejrzenia odrzucone sondą, pełnego restartu aplikacji nie sprawdzono. Decyzja Łukasza „Zabezpiecz teraz (Rekomendowane)”: klik na nieaktualnej karcie odświeża panel i mówi, że nic nie wysłał (niewydane, wyjdzie z wydaniem 2). Otwarte: przyczyna, do obserwacji; stałe miejsce na kartę i wynik w E4. |
 
 > Ryzyka zamknięte TS13 (1 pozycja) są w
 > [docs/archiwum/ryzyka/RYZYKA_2026-12-21.md](archiwum/ryzyka/RYZYKA_2026-12-21.md)
@@ -1003,3 +1003,62 @@ Autor: RelAI (Opus 5.6) + Lukasz
 **Do zrobienia przez człowieka:**
 
 - Zamknąć testową sesję „USPRAWNIENIA_PANELU E2”, którą otworzyła karta; czeka na odpowiedź i nic nie robi.
+  ROZSTRZYGNIĘTE 2026-12-22 — sesji nie ma już na liście.
+
+### 2026-12-22 — USPRAWNIENIA_PANELU E3: próba na żywo, granice panelu i wybór odmiany A
+
+Autor: RelAI (Opus 5.6) + Lukasz
+
+**Zrobione:**
+
+- Łukasz przeklikał wzór nowego panelu w dwóch odmianach i wybrał **odmianę A „kafle z opisem”**. Wybór i uwagi
+  dosłownie, pomiary, tabela wersji i materiał dla E4 i E5: `ROZPOZNANIE/D_proba_E3.md`; źródło wzoru i narzędzia
+  pomiaru układu: `ROZPOZNANIE/D_wzor/`.
+- Karta, która w E2 została po „Tak” (UP3): **przyczyny nie znaleziono**. Trzy podejrzenia odrzucone sondą. Decyzja
+  Łukasza: „Zabezpiecz teraz (Rekomendowane)”. Klik na nieaktualnej karcie był niemy; teraz panel i pasek rysują się
+  od nowa, a linia mówi, że to kliknięcie nic nie wysłało (`card-answer.ts`, `register.tsx`).
+- Znalezione przy okazji: aplikacja przestaje odświeżać panel po 10 minutach bez ruchu człowieka (P-085); nagłówki
+  Kalam nie rysują się, bo aplikacja nie przyjmuje kroju osadzonego w `Svg` (P-086); link do sesji podmienia tę na
+  ekranie, a `open_session_in` otwiera ją obok (P-087). P-084 potwierdzone na żywo.
+- `DESIGN.md` 4.1a (nowy układ), lekcje L-0397…L-0399, `PROMPT_ETAP_4.md`.
+
+**Zweryfikowane — jak dokładnie:**
+
+- Karta na żywo, sonda z logiem: cztery „Tak”, za każdym razem stan bez karty po kilku ms, jedno `start_session`
+  (193–237 ms) i jedna sesja. Ostatnia próba na poprawionym kodzie, „Tak” dwa razy szybko; Łukasz: „stworzyła się jedna
+  nowa sesja”. Drugie kliknięcie nie trafiło w kartę, bo już jej nie było, więc nowego komunikatu nikt na ekranie nie
+  widział.
+- **Punkt „Usterka karty: wpis podaje przyczynę” nie przeszedł** i zostaje pusty w `PROMPT_ETAP_3.md`. Pełnego restartu
+  aplikacji nie sprawdzono: proces działał od 20:57:16 przez cały etap (L-0397). Zamknięcie etapu mimo to: wybór
+  Łukasza z opcji, która to mówiła.
+- Dwa nowe testy w `clicks.test.ts` padały na kodzie z tagu `relai-panel-v0.25.1` (`panel/` bez różnic wobec tagu),
+  po poprawce przechodzą. Ocena wpływu przez subagenta zmieniła treść komunikatu: karta bywa nieaktualna także wtedy,
+  gdy nikt na nią nie odpowiedział.
+- Układ wzoru: 20 widoków, 0 usterek przy 31 i 67 kolumnach; pomiar wykrył wszystkie trzy rodzaje podłożonych usterek.
+  Przy ok. 60 kolumnach wzór ucina opisy; poprawka zapisana dla E5 (L-0398). Jasny wygląd obejrzał Łukasz, bez zrzutów.
+- Pełny zestaw (`plan --zamkniecie`): 20 z 20 sekcji z kodem 0, 2571 przeszło, 0 porażek, 16 pominiętych
+  w security-audit; Film pominięty za zgodą z 2026-12-22 (BZ1). Mod panel 315 z 315 na 2.1.353, na 2.1.295 313 z 315,
+  te same dwie porażki co w E1 i E2.
+- Mody próbne zdjęte. `settings.json` (2026-12-21) i `installed_plugins.json` (20:09) nie zmieniły się od początku
+  etapu; listy pluginów sprzed etapu nie zapisałem, więc to dowód pośredni. Wzorzec klucza: pusto.
+- Odstępstwa: pierwszy przebieg testów panelu (czerwony) poszedł przed `test-scope.js plan`; heredok, `python -c`
+  i `sed -i` na dokumencie mimo ostrzeżeń (L-0399). Sonda, jak prawdziwy panel, zapisała plik zgody i przekazania
+  w `.claude/relai/`, poza katalogiem roboczym; plik zgody skasowany.
+- Katalog roboczy E3: 255 plików, 10 MB → 0; zgoda: „Tak, skasuj (Rekomendowane)”. CLI 2.1.295 zostaje. Cztery sesje
+  testowe, które otworzyła sonda: ta sama zgoda.
+- Artefakty poza projektem, skasowane: `relai-panel-sonda`, `relai-proba-e3` i `relai-wzor` w folderze tej sesji
+  w `~/.claude/dev-mods/`.
+- Ryzyka: UP1 i UP3 zaktualizowane, C1 bez zmian.
+
+**Świadomie odłożone:**
+
+- Przyczyna karty z E2: do obserwacji (UP3).
+- Zgoda z karty, która nie dociera do nowej sesji, i jej model domyślny (P-084): E4 mówi o tym w wyniku i sprawdza, czy
+  `start_session` przyjmuje model.
+- Podwójne „Tak” przy odczycie cennika: po przerwanym odczycie druga karta może ponowić pobranie strony (zastane, z oceny
+  wpływu); E6 razem z Kosztami.
+- `okno.ps1`, `nazwy.ps1` i `zrzut-panelu.ps1` w `docs/zasoby/PANEL_RELAI/narzedzia/` dalej nie znajdują okna (P-082).
+
+**Do zrobienia przez człowieka:**
+
+- Zdecydować, czy naprawa nagłówków Kalam (P-086) wchodzi do E4 aneksem, czy idzie osobno. Pytanie padnie na starcie E4.

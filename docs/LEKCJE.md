@@ -692,6 +692,26 @@ w wyzwalacz, przed pracą doczytujesz pełne brzmienie zasady z sekcji „Pełne
 - **Zasada (zasada 4):** poprawka chroniąca plik dostaje test, w którym plik zmienia się między odczytem a zapisem.
   Wynik zapamiętany po nieudanym odczycie nie dostaje znacznika „aktualny”.
 
+### L-0397 — Próba „po restarcie” trzy razy odbyła się bez restartu · 2026-12-22 · AKTYWNA
+
+- **Trigger:** USPRAWNIENIA_PANELU E3. Prosiłem o pełne zamknięcie aplikacji, Łukasz potwierdzał wykonanie kroków,
+  a proces aplikacji działał bez przerwy od 20:57. Zamknięcie okna zostawia aplikację w zasobniku.
+- **Zasada (zasada 4):** warunek próby (restart, wersja, model) sprawdzasz sam, np. czasem startu procesu, zanim
+  odczytasz wynik. „Zrobione” od człowieka nie dowodzi, że warunek zaszedł.
+
+### L-0398 — Układ zmierzony przy dwóch szerokościach pękł przy trzeciej · 2026-12-22 · AKTYWNA
+
+- **Trigger:** USPRAWNIENIA_PANELU E3. Pomiar wzoru przy 31 i 67 kolumnach dał 0 usterek. Na zrzutach przy ok. 60
+  kolumnach ucięły się opisy i złamała ścieżka: próg dwóch kolumn kafli stał na 54.
+- **Zasada (zasada 4):** układ z progiem mierzysz tuż przy progu po obu stronach, nie tylko na krańcach.
+
+### L-0399 — Powtórka L-0393: heredok i `sed` na dokumencie mimo ostrzeżeń `bash-guard` · 2026-12-22 · AKTYWNA
+
+- **Trigger:** USPRAWNIENIA_PANELU E3. Heredok ze skryptem Pythona, `python -c` z wyrażeniem regularnym i `sed -i` na
+  pliku `.md`. Jedno z tych poleceń padło na kodowaniu; dokument się nie zepsuł.
+- **Zasada (zasada 5):** po pierwszym ostrzeżeniu skrypt idzie przez Write, a zmiana dokumentu przez Edit, do końca
+  sesji.
+
 ## Lekcje zwinięte
 
 Pełne wpisy lekcji, których zasady żyją w destylacie „Zasady aktywne" (kompresja 2026-08-20).

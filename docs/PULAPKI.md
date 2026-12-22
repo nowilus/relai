@@ -8,6 +8,32 @@ Specyfikacja: `SPEC_PULAPKI.md`.
 
 ## Pułapki
 
+### P-085 — Aplikacja po 10 minutach bez myszy i klawiatury przestaje odświeżać panel, pasek i rozmowę · 2026-12-22 · AKTYWNA
+
+- **Objaw:** naciśnięcia przez UI Automation nie zmieniają obrazu, pasek pokazuje stary rysunek, a zrzut okna pokazuje
+  rozmowę sprzed kilku minut. Wygląda jak zepsuty mod.
+- **Przyczyna (sonda USPRAWNIENIA_PANELU E3, próbka co 14 s):** silnik rysuje dalej, a aplikacja przestaje przyjmować
+  rysunki po 600 s bez ruchu człowieka: silnik miał nr 61, ekran nr 55. Ruch myszy o 1 px nadgania w ok. 2 s.
+- **Obejście:** pomiar bez człowieka przy komputerze porusza myszą o 1 px przed każdym naciśnięciem.
+- **Zasięg:** aplikacja z Claude Code 2.1.353, Windows. Czy to ta sama rodzina co karta z UP3, nie wiadomo.
+
+### P-086 — `Svg` z krojem osadzonym przez `@font-face data:` nie rysuje się; aplikacja pokazuje sam opis · 2026-12-22 · AKTYWNA
+
+- **Objaw:** nagłówki Kalam w panelu są zwykłym tekstem. W `claude.ai-web.log`: „showing an Svg's alt text instead of
+  its drawing”, pierwszy raz 2026-12-13.
+- **Obejście:** litery jako krzywe (`<path>`), bez kroju. Sprawdzone zrzutem na wzorze; generator wzoru:
+  `docs/plany/USPRAWNIENIA_PANELU/ROZPOZNANIE/D_wzor/naglowki.py`. Panel i pozostałe mody z nagłówkami czekają na
+  poprawkę generatora `core/tools/panel-headings.py`.
+- **Zasięg:** aplikacja z Claude Code 2.1.353, Windows.
+
+### P-087 — Link `claude://…/local_<id>` podmienia sesję na ekranie; obok otwiera ją `open_session_in` · 2026-12-22 · AKTYWNA
+
+- **Objaw:** przycisk moda z linkiem zamyka sesję, na którą człowiek patrzy, a w podzielonym widoku tę po prawej.
+- **Obejście:** `$.mcp.call('ccd_window', 'open_session_in', { session_id, target: 'split' })` dokłada kolumnę
+  (163–173 ms). `target: 'window'` otwiera okno za głównym, więc człowiek go nie widzi. Identyfikator nowej sesji jest
+  w odpowiedzi `start_session`.
+- **Zasięg:** aplikacja z Claude Code 2.1.353, Windows; sesja musi być na ekranie i uruchomiona z tej, która woła.
+
 ### P-084 — Sesja otwarta z karty panelu przez `start_session` pyta o start drugi raz, a w pasku bocznym stoi pod sesją, z której ją otwarto · 2026-12-22 · AKTYWNA
 
 - **Objaw (`relai-panel` 0.25.1, aplikacja z 2.1.353):** „Tak” na karcie etapu z czatem „nowa sesja” otwiera sesję, a ta
@@ -15,8 +41,11 @@ Specyfikacja: `SPEC_PULAPKI.md`.
   Nowa sesja jest zagnieżdżona pod sesją z panelem i nie dostaje fokusu, więc klik wygląda na martwy.
 - **Przyczyna zgody (z kodu, niepotwierdzona sondą):** hook `command.run` dokleja `--zgoda-panelu` tylko przy
   `origin.kind: 'composer'`, czyli po Enterze człowieka. Prompt z `start_session` ma inne źródło. Tak samo było w 0.25.0.
+- **Potwierdzone na żywo w E3 (2026-12-22):** dwie nowe sesje dostały `/relai:relai-stage … E3` bez znacznika, a plik
+  zgody został nietknięty. Zagnieżdżenie robi aplikacja: tak pokazuje każdą sesję otwartą przez `start_session`. Nowa
+  sesja rusza na modelu domyślnym (Sonnet 5.6), także gdy etap wymaga Opus 5.6.
 - **Skutek:** jedno pytanie więcej; żaden etap nie rusza bez zgody.
-- **Obejście:** brak w kodzie. Potwierdź start w nowej sesji albo wybierz czat „świeży”.
+- **Obejście:** brak w kodzie. Miejsce nowej sesji ma podać zdanie wyniku i przycisk „Otwórz obok” (E4, P-087). Potwierdź start w nowej sesji albo wybierz czat „świeży”.
 - **Zasięg:** `relai-panel` do 0.25.1 w aplikacji, która daje `start_session`. Deep link (Enter człowieka) działa.
 
 ### P-083 — Atrapy `claude plugin test`: `ui.input` domyślnie naciska Enter, a podłożona wartość `$.state` wymaga własnej wersji · 2026-12-22 · AKTYWNA
