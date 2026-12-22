@@ -14,11 +14,11 @@
 | M1 | Skill wspólny dla dwóch narzędzi pokaże listę tego drugiego — sesja w Cursorze zobaczy modele Anthropic (plan REKOMENDACJA_MODELU, ryzyko 1) | **Wysoki** (2026-09-03, przy powstaniu mechanizmu) | **OTWARTE** | Listę wybiera nazwa pliku z hooka; otwarte: niezmierzone w aplikacji Cursora z adapterem. Historia: [MITYGACJE_2026-09-24](archiwum/ryzyka/MITYGACJE_2026-09-24.md). |
 | M2 | Kopia listy w projekcie zostaje nadpisana przy starcie sesji i zjada odświeżenie zrobione komendą (plan REKOMENDACJA_MODELU, ryzyko 2) | **Wysoki** (2026-09-03, przy powstaniu mechanizmu) | **OTWARTE** | Kopia listy przeżywa start i `/relai-models`; od 3.11.1 nowsza lista pluginu leży obok kopii, a „nie” w `/relai-update` zmierzone 2026-12-21 (suma pliku bez zmian); otwarte: zapis po „tak” w sesji interaktywnej. Historia: [MITYGACJE_2026-09-24](archiwum/ryzyka/MITYGACJE_2026-09-24.md). |
 | M3 | Strona dokumentacji zmienia układ i odczyt z sieci zwraca śmieci albo nic (plan REKOMENDACJA_MODELU, ryzyko 3) | **Średni** (2026-09-04, przy wejściu sieci do mechanizmu) | **OTWARTE** | Niepowodzenie zostawia starą listę z datą; otwarte: odpowiedź 200 ze zmienionym układem niezmierzona. Historia: [MITYGACJE_2026-09-24](archiwum/ryzyka/MITYGACJE_2026-09-24.md). |
-| M5 | Nazwy modeli zmieniają się szybciej niż wydania RelAI (plan REKOMENDACJA_MODELU, ryzyko 6) | **Średni** (2026-09-04) | **OTWARTE** | Lista ma próg wieku 7 dni; od 3.11.1 istniejący projekt dostaje różnicę wobec nowszej listy pluginu; otwarte trwale, bo świeża lista nie wie o zmianie nazw u dostawcy. Historia: [MITYGACJE_2026-09-24](archiwum/ryzyka/MITYGACJE_2026-09-24.md). |
+| M5 | Nazwy modeli zmieniają się szybciej niż wydania RelAI (plan REKOMENDACJA_MODELU, ryzyko 6) | **Średni** (2026-09-04) | **OTWARTE** | Wiek listy liczy się od ostatniego sprawdzenia (`checked-date`), próg 30 dni od TESTY_I_SPOJNOSC E10 (dotąd 7); ten sam próg ostrzega przy wydaniu (kontrola `modele-wiek`); od 3.11.1 istniejący projekt dostaje różnicę wobec nowszej listy pluginu; otwarte trwale, bo świeża lista nie wie o zmianie nazw u dostawcy. Historia: [MITYGACJE_2026-09-24](archiwum/ryzyka/MITYGACJE_2026-09-24.md). |
 | M6 | Załoga stoi na flagach CLI trzech dostawców (`claude -p --permission-mode`, `codex exec -s`, `agent -p --mode`), które zmieniają się szybciej niż wydania RelAI (wątek ORKIESTRACJA) | **Średni** (2026-09-06) | **OTWARTE** | Flagi w `buildCommand`, porażka zawsze w raporcie; otwarte: Codex i Cursor jako gospodarz niezmierzone. Historia: [MITYGACJE_2026-09-24](archiwum/ryzyka/MITYGACJE_2026-09-24.md). |
 
 | O4 | Tryb ciągły kosztuje turę przy każdym zdaniu — praca zwalnia i drożeje (plan OPTYMALIZATOR_PROMPTOW, ryzyko O4) | **Niski** (2026-11-10 po OPTYMALIZACJA_PO_AUDYCIE — K-B1 trwała odmowa, K-B2 przyjęcie propozycji bez bramki, K-B4 sesja zaczęta komendą; wcześniej średni) | **OTWARTE** | Wyłącznik w `USTAWIENIA.md`, filtr pomija komendy; od E9 OPTYMALIZACJA_PO_AUDYCIE (2026-11-10) trwała odmowa „nie i nie pytaj więcej” i przyjęcie propozycji bez bramki; otwarte: rozrzut kosztu większy niż mierzona różnica. Historia: [MITYGACJE_2026-09-24](archiwum/ryzyka/MITYGACJE_2026-09-24.md). |
-| K3 | Nakładki rodzin modeli starzeją się szybciej niż wydania RelAI — dostawca zmienia wytyczne, a reguła z datą zostaje (plan PROWADZENIE_END_TO_END, ryzyko K3) | **Średni** (2026-09-24, przy zamknięciu planu) | **OTWARTE** | Każda reguła nakładki ma źródło i datę odczytu; hook startu mówi o nakładce starszej niż 30 dni; odświeżenie razem z `/relai-models`. |
+| K3 | Nakładki rodzin modeli starzeją się szybciej niż wydania RelAI — dostawca zmienia wytyczne, a reguła z datą zostaje (plan PROWADZENIE_END_TO_END, ryzyko K3) | **Średni** (2026-09-24, przy zamknięciu planu) | **OTWARTE** | Każda reguła nakładki ma źródło i datę odczytu; hook startu i raport wydania mówią o nakładce starszej niż 30 dni; od TESTY_I_SPOJNOSC E10 kontrola `nakladka-nazwy` zatrzymuje wydanie, gdy reguła nazywa model spoza list; nakładka `openai` czeka na odświeżenie (źródła z 2026-09-24). |
 | C1 | API modów Claude Code („early access”) zmieni się między wydaniami i `relai-panel` przestanie się ładować (plan PANEL_CLAUDE, ryzyko R1) | **Wysoki** (2026-10-08, przy E1) | **OTWARTE** | Osobne pluginy; rachunki w `core/panel/` poza API modów; `plugin validate` i `plugin test` przed wydaniem — od E9 dla trzech pluginów (`relai-panel`, `relai-progress`, `relai-cache-keeper`, ten ostatni przejął rolę kanarka po `cache-keeper-pl`). Otwarte: minimalna wersja silnika niezmierzona (działa 2.1.293); trzy pluginy na tym samym API to trzy miejsca do poprawki przy zmianie. E5: zgoda na start etapu opiera się na zachowaniu silnika „wysyłka wtyczki omija jej własny hook `command.run`” (P-022) — gdy się zmieni, hook wytnie znacznik także z wysyłki panelu i start wróci do pytania w czacie (awaria w bezpieczną stronę); znacznik z klawiatury jest wycinany w obu wersjach (test modu). E6: desktop **bez komunikatu** nie pokazał panelu, gdy drzewo miało 726 węzłów, 121 Svg i 256 tys. znaków (`plugin test` przyjmuje takie drzewo); przy 209 / 27 / 53 tys. — widoczny; limit drzewa w kodzie (60 wierszy, 40 na folder), dokładny próg silnika nieznany (P-023). Hot reload raz zostawił starszą wersję modułu mimo nowej kopii — rozpoznane znacznikiem wersji w logu. E7 (2026-10-09): trzy pluginy wydane publicznie jako „early access” (2.8.0; `relai-panel` 0.9.0, `relai-progress` 0.2.0, `relai-cache-keeper` 0.3.0) — opis w README i w marketplace mówi o ryzyku wprost; `register.tsx` podzielony na pliki widoków bez `$`, raport `plugin validate` identyczny z wersją jednoplikową (P-023). Instalacja z marketplace zmierzona na żywo w aplikacji 2.1.293. Otwarte trwale: minimalna wersja silnika niezmierzona. FILM_PREZENTACYJNY E7 (2026-10-13): wydanie 3.0.0 zostawia „early access” (decyzja Łukasza), `relai-panel` 0.14.1 (parser modelu, Aneks F); `plugin test` 177 / 31 / 174 i `plugin validate` na 2.1.295. WYGLAD_PANELU E3 (2026-10-15): próg desktopu zmierzony — liczą się elementy, nie znaki (1 260 rysuje, 1 344 nie, `Svg` waży więcej; P-023 pkt 7); `DRAW_LIMIT` 1 200 i bezpiecznik „kartka bez wypełnienia” zamiast pustego panelu, test wagi drzewa każdej zakładki. Otwarte: próg może się zmienić z wersją aplikacji. WYGLAD_PANELU E4 (2026-10-15): sama waga nie wystarczyła — Mapa wagi 1 045 z 338 tys. znaków nie narysowała się wcale; drugi budżet w znakach (≤ 280 tys., SZACUNEK) i widok zastępczy „Zwiń wszystko” zamiast pustego panelu (P-023 pkt 7); wydanie `relai-panel` 0.19.0 / `relai-progress` 0.5.0 / `relai-cache-keeper` 0.10.0, `plugin test` 205 / 42 / 181 na 2.1.295. WYGLAD_PANELU E5 (2026-10-15): próg auto-compactu na pasku stoi na wzorze kompaktowania odczytanym z binarki 2.1.295 (P-046) — rozbicie silnika pomija `CLAUDE_AUTOCOMPACT_PCT_OVERRIDE`; zmiana wzoru w nowej wersji przesunie kreskę bez komunikatu (otwarte: kontrola wzoru przy zmianie wersji silnika); wydanie `relai-panel` 0.20.0 / `relai-cache-keeper` 0.11.0, `plugin test` 211 / 42 / 198. |
 | C8 | Inny mod paska nad promptem rysuje bez `next` albo owija węzeł silnika w `Box` z `width` i pasek RelAI znika bez komunikatu (E1, P-017) | **Średni** (2026-10-08, przy E1) | **OTWARTE** | `relai-panel`, `relai-progress` i `relai-cache-keeper` zawsze wołają `next` i nie dokładają `width` do owijacza (test „engine kept beneath" w każdym); `savvy-progress` rysował bez `next` — wyłączony w E9, zastąpiony forkiem. Otwarte: cudze mody poza kontrolą — ostrzeżenie w README w E7. |
 | C10 | Pomiar kosztów niepełny albo podwójny — subagenci, kompakcja, wznowienie, `/clear`, wywołania poza pętlą (plan PANEL_CLAUDE, ryzyko R2) | **Niski** (2026-10-08 po E3; wcześniej wysoki) | **OTWARTE** | Klucz sesja + tura + indeks + agent, plik na sesję, kompakcja z `session.compact`, identyfikator sesji przy każdym zapisie; na żywo 117/117 kroków i 8/8 tur zgodnych z sondą co do kategorii; E9: koszt subagenta w `/relai-agents` = suma jego rekordów ($0,42, Opus), agent spoza cennika „brak ceny", nie „brak pomiaru". E4: rekord niesie etap w toku i zadanie załogi (`stage`, `task`); każdy rekord w dokładnie jednej pozycji (etap / „poza etapem” / „sprzed znacznika”), suma pozycji = suma sesji co do centa (test z kontrolą i na żywo $4,54 = $4,54). Otwarte: 9,16% przyrostu licznika silnika to wywołania spoza `turn.step` i kompakcji — raport mówi o nich słowami, bez rozbicia (P-020 pkt 6); zadanie załogi uruchomione jako osobna sesja `claude -p` jest przypisane tylko wtedy, gdy ta sesja ma `relai-panel`. E6: model bez ceny nie znika w sumie częściowej — przypomnienie z liczbą rekordów i aktualizacja cennika z karty; stawki cache per model ze strony (odczyt 0,05× Opus/Sonnet 5.5 — wcześniej jedna stała), Sonnet 5.5 wyceniony na żywo ($0,24 za 4 rekordy) E7: bez zmian w liczeniu (podział pliku bez zmiany zachowania); otwarte trwale na 9,16% wywołań spoza pętli, opisanych słowami. |
@@ -1281,3 +1281,90 @@ Autor: RelAI (Opus 5.6) + Lukasz
 - Zgoda na commity i wydanie 3.11.1 z pięcioma modami (`/relai-release`), potem restart aplikacji (P-005).
 - Interaktywna próba „tak”: `/relai-update` w projekcie ze starą listą, zapis listy po zgodzie.
 - „Tak” na skasowanie katalogu roboczego E13 i `%TEMP%/relai-e13-lista`.
+
+### 2026-12-22 — TESTY_I_SPOJNOSC E13 zamknięty: wydanie 3.11.1 i pięciu modów
+
+Autor: RelAI (Opus 5.6) + Lukasz
+
+**Zrobione:**
+
+- Łukasz potwierdził krok ⚑ E13 i zgodził się na każdy krok zewnętrzny: sześć tagów na `b18e9d2`
+  (`v3.11.1`, `relai-panel-v0.24.1`, `relai-progress-v0.8.1`, `relai-cache-keeper-v0.14.1`,
+  `relai-input-router-v0.2.1`, `relai-model-router-v0.1.2`), sześć wydań GitHub, push `main`,
+  aktualizacja marketplace i pluginów (zakres `user` i lokalny tego repo; `relai-model-router` tylko lokalny).
+- E13 `ZREALIZOWANY`, E10 `GOTOWY DO STARTU`; stan w `PROMPT_ETAP_10.md` zmieniony na „wydane”.
+
+**Zweryfikowane — jak dokładnie:**
+
+- `release-check.js --wydanie` na `b18e9d2`: 25 kontroli, 0 czerwonych (rdzeń 938/938, strona 396/396,
+  testy pięciu modów); hook `pre-push` przepuścił wszystkie tagi (rdzeń 135 s).
+- `release-verify --sesja` dla sześciu pluginów: ZGODNE, 0 rozjazdów (relai 1828/1828), świeża sesja
+  ładuje nowe wersje. CI „Testy (rdzen i adaptery)” i „Strona” na `b18e9d2`: `success`.
+- Panel po `/reload-plugins` obejrzany przez Łukasza: „ok”.
+- Katalog roboczy E13: 55 plików, 1,3 MB → 0 po „tak”; `%TEMP%/relai-e13-lista` (1,2 MB) skasowany po tym
+  samym „tak”. Zostają notatki wydania w `.claude/relai/work/WYDANIE/3.11.1/`.
+
+**Świadomie odłożone:**
+
+- Zapis nowej listy po „tak” w `/relai-update` — niesprawdzony na żywo; decyzją Łukasza etap zamknięty bez
+  tej próby, punkt Weryfikacji zostaje pusty. Pusty zostaje też punkt kroku ⚑: potwierdzenie przyszło po
+  zmianach plików, nie przed.
+- Lokalne wpisy pluginów w innych projektach zostały na starszych wersjach (P-062).
+
+**Do zrobienia przez człowieka:**
+
+- Próba „tak”: `/relai-update` w projekcie ze starszą listą modeli.
+- Restart sesji aplikacji otwartych przed aktualizacją, które nie dostały `/reload-plugins` (P-005).
+
+### 2026-12-22 — TESTY_I_SPOJNOSC E10: effort na liście modeli, nakładka dla 5.6, kontrole wydania
+
+Autor: RelAI (Opus 5.6) + Lukasz
+
+**Zrobione:**
+
+- Lista modeli `claude-code` niesie poziom `/effort` przy każdym modelu: Fable 5.2 `high`, Opus 5.6,
+  Sonnet 5.6 i Haiku 5.5 `medium` (decyzja Łukasza; lista Codeksa bez pola). Prompt etapu i odnogi bierze
+  poziom z planu, potem z listy, na końcu `medium`; czyta go `effortModelu` w `session-signals.js`.
+- Wiek listy (Aneks E, decyzja Łukasza): próg 30 dni zamiast 7, liczony od późniejszej z dat `list-date`
+  i `checked-date`. `/relai-models` przestawia datę sprawdzenia także wtedy, gdy nic się nie zmieniło.
+- Nakładka `claude` przepisana: osobne reguły dla Opus 5.6 i Sonnet 5.6, jedna dla Haiku 5.5, stare nazwy
+  poza adresami źródeł usunięte, C9 i C10 wycofane. `REGULY.md` bez zmian.
+- Dwie kontrole wydania: `nakladka-nazwy` (model spoza list w regule zatrzymuje wydanie) i `modele-wiek`
+  (lista albo nakładka starsza niż 30 dni — samo ostrzeżenie). Razem 27 kontroli.
+- Adnotacja przy Haiku 5.5 o zakresie testów (bramka z E4). Osiem wierszy `docs/ARTEFAKTY.md` podbitych,
+  lekcje L-0376–L-0380, `PROMPT_ETAP_14.md` wygenerowany.
+
+**Zweryfikowane — jak dokładnie:**
+
+- Testy przed kodem: 14 nowych porażek, wszystkie z asercji, potem zielone. `test-scope.js check`: mapa
+  kompletna (181 plików testów).
+- Pełny zestaw (`plan --zamkniecie`, 21 z 21 komend, każda z `record`): wszystkie kod 0, 0 porażek —
+  `node:test` 1492 testy (rdzeń procesu 602, strona 396, panel rdzenia 272), mody 932 (dziewięć
+  `plugin test`). Pierwsze podejście nie uruchomiło ani jednej komendy, choć zadanie skończyło się kodem 0
+  (L-0380); liczby pochodzą z drugiego.
+- `validate-adapters.js` 0, `generate-skills.js --verify` spójne. `release-check.js --tylko
+  modele,nakladka-nazwy,modele-wiek`: na starej nakładce kod 1 z nazwami Opus 5.5, Opus 5, Sonnet 5
+  i Fable 5.1, po przepisaniu kod 0.
+- Na żywo (`claude -p`, CLI 2.1.354, model ze zdarzenia `init`: `claude-sonnet-5-6`), 3 sesje,
+  ok. 1,19 USD: prompty etapów dostały `high` dla Fable 5.2 i `medium` dla Opus 5.6, a `low` z tabeli planu
+  wygrało z listą; `/relai-prompt` dla Opus 5.6 i dla Sonnet 5.6 niósł reguły tylko swojego modelu.
+- Strony dostawcy odczytane 2026-12-22 (zgoda Łukasza), żadna nie przeczy regułom; `model-config` częściowo
+  w streszczeniu. Część C13 o audytach i przekazaniach jest rozszerzeniem RelAI, zaznaczonym przy regule.
+- Prośby o wypisanie toku rozumowania: w komendach, agentach, `core/prompt` i szablonach są tylko zakazy.
+- Stare nazwy modeli zostają w adresach źródeł, w tytule źródła w `relai-crew.md` i w zapisach historycznych.
+- Katalog roboczy `.claude/relai/work/TESTY_I_SPOJNOSC/E10/`: 34 pliki, 1,0 MB → 0 po „tak” Łukasza.
+  Poza nim nic nie zostało: projekty prób `%TEMP%/relai-e10-prompt-opus-*`, `relai-e10-prompt-sonnet-*`
+  i `relai-e10-etapy-*` skasował skrypt próby, `relai-e10-lista-*` — testy.
+
+**Świadomie odłożone:**
+
+- Karta listy w panelu `relai-panel` dalej liczy wiek od `list-date`, bez daty sprawdzenia.
+- Listy Codeksa (108 dni) i Cursora (109 dni) oraz nakładka `openai` (89 dni) są stare — kontrola wydania
+  ostrzega, odświeżenie poza zakresem etapu.
+- Zdanie `test-scope.md` o wklejaniu pełnego diffu do subagenta (L-0379) — E14.
+- Przykładowa data 2026-12-21 w `relai-prompt.md` i w fixturze scenariusza `bramka`.
+- Zmiany nie są wydane; wydanie 3.12.0 robi E12.
+
+**Do zrobienia przez człowieka:**
+
+- —

@@ -1,25 +1,25 @@
 # STATE — RelAI
 
-Stan na: 2026-12-21 (w repo RelAI 3.11.1, wydany 3.11.0; plan TESTY_I_SPOJNOSC — E1–E9 zrealizowane, E13 w toku: czeka na wydanie)
+Stan na: 2026-12-22 (RelAI 3.11.1 wydany; plan TESTY_I_SPOJNOSC — E1–E10 i E13 zrealizowane, E14 gotowy do startu)
 
 ## Gdzie jesteśmy
 
-RelAI **3.11.1** jest przygotowany w repo i **niewydany** (E13: modele 5.6 na liście i w cenniku, różnica
-listy dla istniejących projektów). Wydany jest 3.11.0 z 2026-12-20 (E1–E9: testy zakresowe
-i pierwszeństwo RelAI), przed nim 3.10.0 z 2026-12-03 (plan POPRAWKI_MODOW).
+RelAI **3.11.1** jest wydany 2026-12-22 (E13: modele 5.6 na liście i w cenniku, różnica
+listy dla istniejących projektów), przed nim 3.11.0 z 2026-12-20 (E1–E9: testy zakresowe
+i pierwszeństwo RelAI) i 3.10.0 z 2026-12-03 (plan POPRAWKI_MODOW).
 Plugin `relai` działa w trzech narzędziach — Claude Code, Cursorze i Codeksie — na jednym rdzeniu
 procesu, z szesnastoma komendami i piętnastoma hookami w Claude Code. Marketplace tego repozytorium
-niesie też dziewięć modów (w nawiasie numer w repo, niewydany — nowe ceny): `relai-panel` 0.24.0 (0.24.1),
-`relai-progress` 0.8.0 (0.8.1), `relai-cache-keeper` 0.14.0 (0.14.1), kokpit `relai-mods` 0.4.0 oraz pięć modów
-oszczędzania: `relai-input-router` 0.2.0 (0.2.1), `relai-model-router` 0.1.1 (0.1.2), `relai-browser` 0.1.1,
+niesie też dziewięć modów: `relai-panel` 0.24.1, `relai-progress` 0.8.1, `relai-cache-keeper` 0.14.1
+(te trzy „early access”), kokpit `relai-mods` 0.4.0 oraz pięć modów
+oszczędzania: `relai-input-router` 0.2.1, `relai-model-router` 0.1.2, `relai-browser` 0.1.1,
 `relai-effort` 0.2.1, `relai-research` 0.1.2. Wydanie: fraza „gotowi do wydania?” (`/relai-release`).
-Na maszynie Łukasza `relai` 3.11.0 stoi w zakresie `user` i lokalnie w tym repo (P-062), a Claude Code
+Na maszynie Łukasza `relai` 3.11.1 stoi w zakresie `user` i lokalnie w tym repo (P-062), a Claude Code
 w PATH to 2.1.354 (od tej wersji aliasy `opus` i `sonnet` uruchamiają modele 5.6). Tryb „RelAI tylko
 w projektach” jest dostępny (`relai-scope.js apply`), ale nie jest włączony.
 
 Aktywny plan: TESTY_I_SPOJNOSC. Od 2026-12-21 obowiązuje jego Aneks D — pełna obsługa Opus 5.6
 (główny model pracy) i Sonnet 5.6 (subagenci, D-95), kolejność E13 → E10 → E14 → E11 → E12. E13
-jest w toku (zostało wydanie 3.11.1 za zgodą Łukasza), wydanie 3.12.0 w E12. Wyzwalanie skilli na modelach 5.6:
+i E10 są zamknięte (zmiany E10 niewydane), następny E14, wydanie 3.12.0 w E12. Wyzwalanie skilli na 5.6:
 14 na 14 na Opusie i Sonnecie ([pomiar](archiwum/pomiary/EVAL_TRIGGERS_2026-12-21.md)).
 LEKKA_INSTALACJA zaakceptowana i czeka za nim; PANEL_CODEX wstrzymany 2026-10-27 decyzją Łukasza.
 Każdy push do `main` uruchamia testy rdzenia i adapterów (`testy.yml`). Opinii spoza projektu nadal
@@ -60,9 +60,9 @@ nie ma.
   bezpieczeństwa; Cursor bez hooka (pomiar odłożony).
 - **Pipeline wydań** (plan [PIPELINE_WYDAN](archiwum/plany/PIPELINE_WYDAN/STATUS.md), zamknięty
   2026-10-26, 5 etapów, Aneksy A–B): `node core/tools/release-check.js` — diff od ostatniego tagu
-  przez mapę wpływu (`release-map.json`, plik bez wiersza = czerwień), 25 kontroli (README,
-  `ARTEFAKTY.md`, historia, strona i odtwarzacz filmu, film, lista modeli, stary numer z wyjątkiem
-  zapisu przeszłości, podbicie, `pre-push`, testy), propozycje numerów z conventional commits,
+  przez mapę wpływu (`release-map.json`, plik bez wiersza = czerwień), 27 kontroli (README,
+  `ARTEFAKTY.md`, historia, strona i odtwarzacz filmu, film, lista modeli, nazwy w nakładkach, wiek
+  list i nakładek ponad 30 dni jako ostrzeżenie, stary numer z wyjątkiem zapisu przeszłości, podbicie, `pre-push`, testy), propozycje numerów z conventional commits,
   tryb `--wydanie`. Komenda projektowa `/relai-release` (fraza „gotowi do wydania?”, tylko w tym
   repo). Hook `pre-push` odmawia tagu `v*` / `relai-<mod>-v*` przy czerwieni w drzewie tagu
   (worktree z LF); obejście tylko z powodem i wpisem w dzienniku. Po publikacji
@@ -88,10 +88,10 @@ nie ma.
   czekające na człowieka mają jeden adres i wracają jako pytanie, gdy czekają zbyt długo.
 - Klucz API nie wejdzie do repozytorium (pre-commit w każdym narzędziu, także w projektach ESM);
   pliki robocze sprząta się raportem w grupach, jednym „tak” na grupę.
-- Pytanie o model pokazuje nazwy z listy narzędzia (Claude Code: lista z 2026-12-21 z Opus 5.6
-  i Sonnet 5.6; w wydanym 3.11.0 jeszcze 5.5). Nowszą listę pluginu hook startu kładzie obok kopii
+- Pytanie o model pokazuje nazwy z listy narzędzia (Claude Code: w wydaniu lista z 2026-12-21, w repo
+  z 2026-12-22 z poziomem `/effort`). Nowszą listę pluginu hook startu kładzie obok kopii
   projektu, a różnicę pokazują `/relai-update` i `/relai-models` (od 3.11.1). Prompt z `/relai-prompt`
-  jest skrojony pod model, który go wykona — reguł dla 5.6 jeszcze nie ma (E10).
+  jest skrojony pod model, który go wykona — reguły dla 5.6 są w repo, niewydane (E10).
 - **Panel w Claude Code** (plany [PANEL_CLAUDE](archiwum/plany/PANEL_CLAUDE/STATUS.md),
   [WYGLAD_PANELU](archiwum/plany/WYGLAD_PANELU/STATUS.md),
   [LIMIT_CHECKPOINT](archiwum/plany/LIMIT_CHECKPOINT/STATUS.md)): nad promptem trzy paski — cache
@@ -143,11 +143,11 @@ nie ma.
 ## Nad czym pracujemy teraz
 
 - **Aktywny plan: [TESTY_I_SPOJNOSC](plany/TESTY_I_SPOJNOSC/STATUS.md)** — ZAAKCEPTOWANY
-  2026-12-18, 14 etapów po Aneksie D (2026-12-21), od E13 Opus 5.6; **E1–E9 zrealizowane, E13
-  w toku** — kod, testy i podbicie do 3.11.1 gotowe w drzewie roboczym, czeka potwierdzenie kroku ⚑
-  i wydanie; dalej E10 (effort na liście, reguły nakładki dla 5.6, adnotacja Haiku), E14 (pomiar
-  zachowań na 5.6 i subagenci według D-95), E11 (raport kolizji z otoczeniem), E12 (wydanie 3.12.0).
-  Luka, która zostaje: reguły nakładki z nazwą modelu nie obejmują 5.6. Codex ma regułę zakresu
+  2026-12-18, 14 etapów po Aneksie D (2026-12-21), od E13 Opus 5.6; **E1–E10 i E13
+  zrealizowane** (E13 wydany w 3.11.1; otwarta bramka: zapis listy po „tak” w `/relai-update` na żywo).
+  E10 niewydany: pole `effort` na liście, reguły nakładki dla 5.6, wiek listy od ostatniego sprawdzenia
+  z progiem 30 dni (Aneks E). Gotowy do startu E14 (pomiar zachowań na 5.6 i subagenci według D-95),
+  dalej E11 (raport kolizji z otoczeniem), E12 (wydanie 3.12.0). Codex ma regułę zakresu
   i pierwszeństwa z `core/process/rules-en.js` w trzech miejscach oraz hook `test-guard`;
   `test-scope.js plan` w jego sandboxie daje kod 4
   ([PROBA_E8](plany/TESTY_I_SPOJNOSC/PROBA_E8.md)). Źródło części o spójności:
@@ -210,7 +210,7 @@ nie ma.
   bezpieczny `zod`; `apply_patch` w Codeksie nie wyzwala skanu pliku blokady; zaufanie hooka
   `lockfile-scan` w przeglądzie hooków Codeksa (P-054).
 - **Modele i nakładki:** `/relai-models` w Codeksie (lista w pluginie z 2026-09-05), nakładka `openai` bez
-  reguł z nazwą modelu i starsza niż 30 dni; nakładkę `claude` odświeża E10.
+  reguł z nazwą modelu i starsza niż 30 dni; lista Cursora z 2026-09-04 (raport wydania ostrzega).
 - **Cudze projekty:** ExpensesManager na 3.11.0 od pilota E9, mapa testów odrzucona; PolyFlow i JiraManager — pre-commit
   od nowa, w PolyFlow 60 martwych linków i rotacja; migracja JiraManagera czeka na właściciela (R5).
 - **Drobne:** znaleziska niskiej wagi audytu 2026-11-09; katalog `adapters/claude-code/hooks/.claude/`
@@ -237,7 +237,7 @@ nie ma.
 
 ### Wersja i instalacja
 
-Repo **3.11.1** (bez tagu; ostatni tag `v3.11.0`); marketplace w tym repozytorium (scope `user`)
+Repo **3.11.1** (tag `v3.11.1`); marketplace w tym repozytorium (scope `user`)
 niesie dziesięć pluginów: `relai` i dziewięć modów, każdy z własną wersją, tagiem i wydaniem GitHub
 (wersje: „Gdzie jesteśmy”). CI: `.github/workflows/testy.yml` — zestawy `node --test`
 i `validate-adapters.js` przy pushu do `main` i w PR (bez testów modów, które wymagają binarki Claude
@@ -248,7 +248,7 @@ na naprawy bezpieczne (jedna zgoda) i listę dla człowieka, ponowny raport, `cl
 binarką aplikacji, commit, tag przez hook `pre-push` (`core/tools/release-pre-push.js`,
 instalator `install-prepush.js`, w `.git/hooks/` tego klonu), push, wydanie GitHub z notatkami EN,
 `marketplace update`, `plugin update` (na tej maszynie także `--scope user`, P-062),
-`release-verify.js --plugin <p> --wersja <n> --sesja` (3.11.0: 1820/1820, 0 rozjazdów; mod
+`release-verify.js --plugin <p> --wersja <n> --sesja` (3.11.1: 1828/1828, 0 rozjazdów; mod
 wyłączony w ustawieniach daje czerwień sesji mimo zgodnych plików). Raport ma kody 0 / 1 / 2; `--rev <rewizja>` liczy drzewo
 rewizji w worktree z `core.autocrlf=false` (Aneks B); `--komponent relai-<mod>` dla tagu modu;
 baza modu przy `--rev` pomija tag stojący na samej rewizji (Aneks B ZASIEG_PLUGINU).
@@ -281,7 +281,7 @@ mają status pełny, nie „early access” (decyzja Łukasza 2026-11-17), wspó
 
 ### Wymagania i linki
 
-Claude Code, Cursor albo Codex • Node.js 14+ w `PATH` • git (opcjonalnie) • Repo: github.com/nowilus/relai • Wydanie: github.com/nowilus/relai/releases/tag/v3.11.0 • Plany
+Claude Code, Cursor albo Codex • Node.js 14+ w `PATH` • git (opcjonalnie) • Repo: github.com/nowilus/relai • Wydanie: github.com/nowilus/relai/releases/tag/v3.11.1 • Plany
 zamknięte: [docs/archiwum/plany/](archiwum/plany/) • Backupy: `C:\Users\Lukasz\Backupy\RelAI` •
 [PRZENOSNOSC.md](PRZENOSNOSC.md) • [PULAPKI.md](PULAPKI.md) • [KOMENDY.md](KOMENDY.md)
 
@@ -293,7 +293,7 @@ tokenów, zadanie z wyzwalaczem 24 732 — wobec ok. 72 tys. przed planem
 Plany zamknięte: 24 (ostatni POPRAWKI_MODOW, 2026-12-03) • Aktywny: TESTY_I_SPOJNOSC • Czeka:
 LEKKA_INSTALACJA • Wstrzymany: PANEL_CODEX • Rotacja 2026-12-21: dziennik ok. 110 KB / 150 KB, lekcje
 23 (24 KB bez „Zasad aktywnych” / 50 KB), ryzyka 27 w tabeli, ok. 27 KB / 12 KB (dolna granica — same
-otwarte) • Adaptery: 3 • Komendy: 16 • Hooki Claude Code: 15 • Testy (2026-12-20, wydanie 3.11.0):
-rdzeń 928, strona 396, film 37; mody 931 • Projekty z markerem RelAI na tej maszynie: 15 (status
+otwarte) • Adaptery: 3 • Komendy: 16 • Hooki Claude Code: 15 • Testy (2026-12-22, wydanie 3.11.1):
+rdzeń 938, strona 396, film 37; mody 932 • Projekty z markerem RelAI na tej maszynie: 15 (status
 `relai-scope` 2026-10-28) • Modele, na których zmierzono proces: Fable, Opus, Sonnet, Haiku,
 Composer/auto, Grok 4.6.

@@ -1275,7 +1275,7 @@ footer .pis{font-family:var(--pis); font-size:1.2rem; color:var(--glina); margin
 
 <section id="s10">
   <svg class="pinezka" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="7" fill="#5f8a68"/><circle cx="9.5" cy="6.5" r="2.2" fill="rgba(255,255,255,.5)"/><path d="M12 16v6" stroke="#456338" stroke-width="2" stroke-linecap="round"/></svg>
-  <div class="tyt-sek"><span class="nr">10</span><h2>Aneksy</h2><span class="szept">Aneks A z akceptacji · Aneks B z E5 · Aneks C z E6 · Aneks D: modele 5.6</span></div>
+  <div class="tyt-sek"><span class="nr">10</span><h2>Aneksy</h2><span class="szept">Aneks A z akceptacji · Aneks B z E5 · Aneks C z E6 · Aneks D: modele 5.6 · Aneks E: wiek listy</span></div>
   <p>Po akceptacji sekcje 1–9 są zamrożone. Zmiany wyłącznie tutaj, jako datowane aneksy. Odchylenie fundamentalne (zmiana celu albo wybranego wariantu) → status CZĘŚCIOWO ZREALIZOWANY i nowy plan z linkiem do tego dokumentu.</p>
   <p>Ten plan sam jest takim nowym planem wobec <a href="../../archiwum/plany/ZAKRES_TESTOW/PLAN.html">ZAKRES_TESTOW</a> (zaakceptowany 2026-12-18, zastąpiony przed startem E1, w archiwum).</p>
   <h3>Aneks A — 2026-12-18, przy akceptacji</h3>
@@ -1429,6 +1429,17 @@ footer .pis{font-family:var(--pis); font-size:1.2rem; color:var(--glina); margin
     <li><b>E14:</b> tylko gdy ocena wpływu na Sonnecie 5.6 nie przejdzie 3 na 3 — powrót do modelu sesji albo jedna iteracja brzmienia.</li>
   </ul>
   <p class="szept">RelAI (Opus 5.6) + Lukasz · 2026-12-21</p>
+
+  <h3 id="aneks-e">Aneks E — 2026-12-22, wiek listy modeli: 30 dni i data sprawdzenia</h3>
+  <p><b>Status:</b> decyzja Łukasza w kroku ⚑ E10 („30 dni i data kontroli”), wykonanie w E10.</p>
+  <ul>
+    <li><b>Powód:</b> wiek listy liczy się od <code>list-date</code>, a <code>/relai-models</code> przestawia tę datę tylko przy zmianie treści. Sprawdzenie, które nie znalazło zmian, nie wycisza więc przypomnienia i wraca ono przy każdym następnym starcie. Próg 7 dni jest przy tym krótszy niż odstęp między zmianami listy, który od września wynosił 2–6 tygodni <span class="et et-f">FAKT</span>.</li>
+    <li><b>Data sprawdzenia:</b> blok danych listy dostaje linię <code>checked-date: RRRR-MM-DD</code>. Wiek liczy się od późniejszej z dwóch dat. Brak linii, data nieczytelna albo z przyszłości → liczy się samo <code>list-date</code>, jak dotąd. Różnicę między kopią projektu a listą z pluginu dalej wyzwala wyłącznie <code>list-date</code>.</li>
+    <li><b>Komenda <code>/relai-models</code>:</b> udany odczyt źródeł przestawia <code>checked-date</code> także bez zmian na liście; pytanie o zgodę na sieć mówi o tym zapisie. Odczyt nieudany nie zmienia żadnej z dat.</li>
+    <li><b>Próg 30 dni:</b> wartość domyślna wiersza <code>Lista modeli</code> (nowe projekty), wiersz tego repozytorium i kontrola wieku w <code>release-check.js</code>; nakładka zostaje przy 30. Istniejące projekty mają w wierszu wpisane 7 dni i zostają przy swojej wartości.</li>
+    <li><b>Weryfikacja:</b> test wieku z datą sprawdzenia nowszą, starszą, brakującą, nieczytelną i z przyszłości; test, że nowszy <code>checked-date</code> przy tym samym <code>list-date</code> nie daje pliku <code>Z-PLUGINU-…</code>.</li>
+  </ul>
+  <p class="szept">RelAI (Opus 5.6) + Lukasz · 2026-12-22</p>
 </section>
 
 <footer>

@@ -130,12 +130,12 @@ Punkt, który przeszedł, odhaczasz od razu po sprawdzeniu; punkt, który nie pr
       przebieg z `record`).
 - [x] `node core/tools/validate-adapters.js` → 0; `node adapters/codex/generate-skills.js --verify`
       → spójne; `test-scope.js check` → 0.
-- [ ] Wydanie: `release-verify --plugin relai --wersja 3.11.1 --sesja` zgodne; to samo dla każdego
+- [x] Wydanie: `release-verify --plugin relai --wersja 3.11.1 --sesja` zgodne; to samo dla każdego
       wydanego moda.
 - [x] Wpis w `docs/DZIENNIK.md` na końcu sekcji „Wpisy”, z autorem; `docs/STATE.md` zaktualizowany.
 - [x] Pełny zestaw jednostkowy raz, przed commitem: `test-scope.js plan --zamkniecie`, komendy
       z wyniku z `record`; wszystko zielone.
-- [ ] Katalog roboczy `.claude/relai/work/TESTY_I_SPOJNOSC/E13/` przejrzany raportem
+- [x] Katalog roboczy `.claude/relai/work/TESTY_I_SPOJNOSC/E13/` przejrzany raportem
       (`node .claude/relai/tools/clean-work.js raport`) i skasowany po „tak”; liczby przed i po
       w sekcji „Zweryfikowane” wpisu; artefakty spoza niego wypisane z nazwy.
 

@@ -72,7 +72,8 @@ w wyzwalacz, przed pracą doczytujesz pełne brzmienie zasady z sekcji „Pełne
    przeszłości zamkniętą listą słów przed wartością i przed oddaniem przechodzi jedno realne
    podbicie, nie tylko fixturę (L-0277); kontrola wymagająca numeru wersji w treści dostaje test
    z kontrolą starego numeru na „następnym wydaniu bez zmiany tego numeru” (L-0287). Krok karty
-   przed testem eksportuje tylko nazwy, które już istnieją w module (L-0313).
+   przed testem eksportuje tylko nazwy, które już istnieją w module (L-0313). Zestaw reguł sprawdzasz
+   na zdaniu, w które trafia kilka naraz; sprzecznej parze dopisujesz pierwszeństwo (L-0378).
    (L-0001, L-0011, L-0026, L-0089, L-0100, L-0108, L-0129, L-0212, L-0254, L-0269, L-0271, L-0277,
    L-0279, L-0282, L-0287, L-0313)
 2. **W dokumencie użytkownika stoi tylko to, co działa i co zmierzyłeś** — fraza i forma wywołania
@@ -165,6 +166,8 @@ w wyzwalacz, przed pracą doczytujesz pełne brzmienie zasady z sekcji „Pełne
      (L-0270); wzorzec polskiego słowa bierze rdzeń
      sprzed oboczności (`piętna[sś]`) i ma kontrolę na każdej formie z repo (L-0261); porównanie
      dwóch wyników drukuje liczności obu stron, „0/0” przy niepustym wejściu to instrument (L-0345);
+     skrypt wykonujący listę z cudzego wyniku kończy kodem ≠ 0, gdy wykonał mniej pozycji, niż
+     wynik zapowiada (L-0380);
      linie `git diff` wybierasz wykluczeniem nagłówków `---`/`+++`, nie `^-[^-]` (L-0346).
    - **Parsowanie:** separator niepoprzedzony znakiem ucieczki i liczba pól po podmianie; zbiór
      znaków zachowywanych wypisany raz; filtr „to nie przypadek” ma wyjątek dla linii o rzeczy
@@ -233,6 +236,7 @@ w wyzwalacz, przed pracą doczytujesz pełne brzmienie zasady z sekcji „Pełne
    nie zero wykonanego; reguła „najstarszy element” w mechanizmie od najstarszego zatyka go
    z definicji. Liczba zbioru liczona także w komunikacie sukcesu. Odejmowana stała to hipoteza —
    nierzetelne odjęcie oznaczasz. Próg wspólny sprawdzasz na każdej wielkości z osobna (L-0167).
+   Wielkość bierzesz z miary, którą próg opisuje, nie z wagi całego pliku (L-0377).
    Karta zgody na zależność podaje wielkość na dysku (L-0172). Liczba budżetu niesie jednostkę
    zdefiniowaną w instrumencie, a różnicę wobec poprzedniego etapu liczysz tym samym instrumentem na
    drzewie poprzedniego commitu (L-0223).
@@ -761,6 +765,46 @@ w wyzwalacz, przed pracą doczytujesz pełne brzmienie zasady z sekcji „Pełne
   jej na liście lektury etapu. Szkody nie było: wpis z kodem 1 nie zwalnia sekcji z przebiegu.
 - **Zasada (zasada 5, przebieg):** jak L-0364: w cyklu TDD nie ma `record`. Woła się go wyłącznie po
   komendzie z wyniku `plan`, z kodem z `$?` tego samego polecenia.
+
+### L-0376 — Powtórka L-0374: `rotate.js --help` zamiast odczytu nagłówka · 2026-12-22 · AKTYWNA
+
+- **Trigger:** TESTY_I_SPOJNOSC E10. Przy sprawdzaniu progu dokumentów polecenie zaczęło się od
+  `rotate.js --help`, choć prompt etapu przypominał o L-0374. Narzędzie wypisało składnię i nic nie
+  zapisało, ale wiedziałem to dopiero po fakcie.
+- **Zasada (zasada 13):** jak L-0374: składnię narzędzia repo czytasz z nagłówka pliku.
+
+### L-0377 — Próg lekcji w karcie startu policzony wagą całego pliku · 2026-12-22 · AKTYWNA
+
+- **Trigger:** karta startu E10 mówiła, że `docs/LEKCJE.md` ma ok. 62 KB przy progu 50 KB. Aneks do
+  D-88 liczy plik **bez** sekcji „Zasady aktywne”, a ta miara to 25,8 KB. Człowiek dostał propozycję
+  rotacji, której nie trzeba.
+- **Zasada (zasada 6):** wielkość do porównania z progiem bierzesz z miary, którą próg opisuje
+  (specyfikacja albo raport hooka), nie z `wc -c` całego pliku.
+
+### L-0378 — Dwie nowe reguły nakładki przeczyły sobie na jednym zdaniu · 2026-12-22 · AKTYWNA
+
+- **Trigger:** TESTY_I_SPOJNOSC E10. Reguła o pełnym zapisie (C13: bez docelowej liczby słów)
+  i reguła o twardym limicie (C14: cel 70% limitu) pasowały razem do prośby „audyt, najwyżej 500
+  słów”. Każda z osobna była zgodna ze źródłem. Wyszło przy układaniu materiału próby na żywo,
+  przed przebiegiem.
+- **Zasada (zasada 1):** zestaw reguł sprawdzasz na zdaniu, w które trafia kilka reguł naraz; para
+  sprzeczna dostaje w treści pierwszeństwo jednej z nich.
+
+### L-0379 — Pełny `git diff` nie mieści się w prompcie subagenta oceny wpływu · 2026-12-22 · AKTYWNA
+
+- **Trigger:** TESTY_I_SPOJNOSC E10. `test-scope.md` każe wkleić pełny diff, a diff etapu miał 164 KB.
+  Subagent dostał go jako plik do odczytu w całości, razem z mapą i wynikiem `plan`; ocenę oddał
+  kompletną i nie uruchamiał gita.
+- **Zasada (zasada 8):** duży diff idzie do subagenta jako plik w katalogu roboczym etapu z poleceniem
+  odczytu w całości, nadal bez własnego wniosku. Zdanie w `test-scope.md` zmienia E14.
+
+### L-0380 — Skrypt „pełnego zestawu” wykonał 0 komend i skończył kodem 0 · 2026-12-22 · AKTYWNA
+
+- **Trigger:** TESTY_I_SPOJNOSC E10. Pomocniczy skrypt wybierał z planu linie `[jednostkowe] …`, a plan
+  z `--zamkniecie` pisze `[jednostkowe, pelny zestaw] …`. Nie pasowała żadna z 21 linii, skrypt nic nie
+  uruchomił, a zadanie w tle zgłosiło sukces. Wyszło z linii „KONIEC 0 komend”, nie z kodu.
+- **Zasada (zasada 5):** skrypt wykonujący listę z cudzego wyniku porównuje liczbę wykonanych pozycji
+  z liczbą zapowiedzianą w tym wyniku i przy różnicy albo zerze kończy kodem ≠ 0.
 
 ## Lekcje zwinięte
 

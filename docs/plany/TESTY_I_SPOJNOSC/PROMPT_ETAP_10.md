@@ -62,9 +62,9 @@ w katalogu etapu, uruchamiany z pliku. Składnię narzędzia repo czytasz z nag�
 
 ## Stan wyjściowy (co realnie zastajesz po E13)
 
-W chwili pisania promptu (2026-12-21) praca E13 stoi w drzewie roboczym na `9314730`, a wydanie 3.11.1
-czeka na „tak” Łukasza. **Zanim zaczniesz, sprawdź to w `STATUS.md`:** E13 bez statusu `ZREALIZOWANY`
-albo `git tag` bez `v3.11.1` → zatrzymaj się i powiedz o tym; E10 stoi na wydanym 3.11.1.
+RelAI **3.11.1** i pięć modów wydane 2026-12-22 (tag `v3.11.1` na `b18e9d2`, `release-verify --sesja`
+1828/1828 zgodne). Na maszynie Łukasza zainstalowane w zakresie `user` i lokalnym tego repo. Pełny
+zestaw jednostkowy zielony we wszystkich 21 komendach.
 
 Co dał E13: lista w pluginie zna Opus 5.6 i Sonnet 5.6 (`list-date` 2026-12-21); cennik i pięć kopii
 w modach mają ceny obu; hook startu kładzie nowszą listę pluginu obok kopii projektu jako
@@ -153,33 +153,33 @@ nazwę zaczynasz od `relai-e10-…`.
 Każdy punkt Weryfikacji, który przeszedł, odhaczasz w `PROMPT_ETAP_10.md` (`- [ ]` → `- [x]`)
 zaraz po jego sprawdzeniu, nie na końcu etapu; punkt, który nie przeszedł, zostaje pusty.
 
-- [ ] Krok ⚑ rozstrzygnięty i wpisany do `STATUS.md` przed pierwszą zmianą pliku.
-- [ ] Testy nowego zachowania napisane przed kodem i czerwone z asercji (`AssertionError`, nie błąd
+- [x] Krok ⚑ rozstrzygnięty i wpisany do `STATUS.md` przed pierwszą zmianą pliku.
+- [x] Testy nowego zachowania napisane przed kodem i czerwone z asercji (`AssertionError`, nie błąd
       ładowania; asercja obecności najpierw sprawdza prawdziwe zdanie — L-0368), potem zielone.
-- [ ] Pole effort: lista z polem, bez pola i z brzmieniem spoza zamkniętej listy — trzy gałęzie w jednym
+- [x] Pole effort: lista z polem, bez pola i z brzmieniem spoza zamkniętej listy — trzy gałęzie w jednym
       teście (wartość z listy / `medium` / `medium`).
-- [ ] Projekt z listą z 2026-12-21 bez pola effort dostaje po starcie hooka plik `Z-PLUGINU-…` z nową
+- [x] Projekt z listą z 2026-12-21 bez pola effort dostaje po starcie hooka plik `Z-PLUGINU-…` z nową
       listą, a jego kopia zostaje bajt w bajt ta sama.
-- [ ] Prompt etapu wygenerowany dla Fable 5.2 niesie poziom z kroku ⚑ (a), dla Opus 5.6 — `medium`;
+- [x] Prompt etapu wygenerowany dla Fable 5.2 niesie poziom z kroku ⚑ (a), dla Opus 5.6 — `medium`;
       poziom z tabeli planu wygrywa z listą (dowód: test albo próba na kopii listy w katalogu etapu).
-- [ ] `/relai-prompt` dla celu Opus 5.6 i dla celu Sonnet 5.6 niesie reguły ze swoją nazwą, a nie niesie
+- [x] `/relai-prompt` dla celu Opus 5.6 i dla celu Sonnet 5.6 niesie reguły ze swoją nazwą, a nie niesie
       reguł drugiego modelu (próba na żywo, `claude -p` na subskrypcji, pełne ID modelu; wynik zapisuje
       model ze zdarzenia `init`).
-- [ ] Kontrola wydania: kopia nakładki z nazwą spoza list → `release-check.js --tylko <id>` kod ≠ 0
+- [x] Kontrola wydania: kopia nakładki z nazwą spoza list → `release-check.js --tylko <id>` kod ≠ 0
       z nazwą w błędzie; repo po poprawce → kod 0. Kontrola wieku: data starsza niż próg → ostrzeżenie
       i kod 0 (obie gałęzie w teście).
-- [ ] `grep` po „Opus 5”, „Sonnet 5”, „Fable 5.1” (bez „.5”, „.6”, „.2”) i po „Opus 5.5”, „Sonnet 5.5”
+- [x] `grep` po „Opus 5”, „Sonnet 5”, „Fable 5.1” (bez „.5”, „.6”, „.2”) i po „Opus 5.5”, „Sonnet 5.5”
       w nakładce, specyfikacjach i komendach: tylko zapisy historyczne i adresy źródeł, każde
       rozstrzygnięte we wpisie dziennika; zdania S2 w `MODELE.md` brak.
-- [ ] Testy: jednostkowe sekcji dotkniętych zmianą z `test-scope.js plan` (zdanie „Zakres testów: …”
+- [x] Testy: jednostkowe sekcji dotkniętych zmianą z `test-scope.js plan` (zdanie „Zakres testów: …”
       przed pierwszą komendą, ocena wpływu zgodnie z werdyktem `Delegacja:`, każdy przebieg z `record`).
-- [ ] `node core/tools/validate-adapters.js` → 0; `node adapters/codex/generate-skills.js --verify`
+- [x] `node core/tools/validate-adapters.js` → 0; `node adapters/codex/generate-skills.js --verify`
       → spójne; `test-scope.js check` → 0.
-- [ ] Wpis w `docs/DZIENNIK.md` dopisany na końcu sekcji „Wpisy”, z autorem w nagłówku;
+- [x] Wpis w `docs/DZIENNIK.md` dopisany na końcu sekcji „Wpisy”, z autorem w nagłówku;
       `docs/STATE.md` zaktualizowany.
-- [ ] Pełny zestaw jednostkowy raz, przed commitem: `test-scope.js plan --zamkniecie`, komendy
+- [x] Pełny zestaw jednostkowy raz, przed commitem: `test-scope.js plan --zamkniecie`, komendy
       z wyniku z `record`; wszystko zielone (żadnej sekcji zastanej na czerwono).
-- [ ] Katalog roboczy `.claude/relai/work/TESTY_I_SPOJNOSC/E10/` przejrzany raportem
+- [x] Katalog roboczy `.claude/relai/work/TESTY_I_SPOJNOSC/E10/` przejrzany raportem
       (`node .claude/relai/tools/clean-work.js raport`) i skasowany po „tak"; liczby przed i po
       w sekcji „Zweryfikowane" wpisu. Artefakty poza tym katalogiem (`%TEMP%/relai-e10-…`) wypisane
       z nazwy razem z tym, co się z nimi stało.
