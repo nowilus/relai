@@ -136,34 +136,34 @@ nazwę zaczynasz od `relai-e15-…`.
 Każdy punkt Weryfikacji, który przeszedł, odhaczasz w `PROMPT_ETAP_15.md` (`- [ ]` → `- [x]`)
 zaraz po jego sprawdzeniu, nie na końcu etapu; punkt, który nie przeszedł, zostaje pusty.
 
-- [ ] Krok ⚑ rozstrzygnięty przed zmianą plików, odpowiedzi w sekcji „Bramki manualne” `STATUS.md`.
-- [ ] Sonda: odpowiedzi (a)–(d) z liczbami i wersją Claude Code we wpisie dziennika.
-- [ ] Testy moda, dowód negatywny: „Zaczynamy” poza startem etapu, „Commit”, wiadomość 599 znaków
+- [x] Krok ⚑ rozstrzygnięty przed zmianą plików, odpowiedzi w sekcji „Bramki manualne” `STATUS.md`.
+- [x] Sonda: odpowiedzi (a)–(d) z liczbami i wersją Claude Code we wpisie dziennika.
+- [x] Testy moda, dowód negatywny: „Zaczynamy” poza startem etapu, „Commit”, wiadomość 599 znaków
       i wiadomość w trakcie tury → zero wywołań sędziego i zero kart; 600 znaków → jedno wywołanie.
-- [ ] Testy moda: każda z czterech odpowiedzi, upływ czasu, zamknięcie karty i spóźnione kliknięcie;
+- [x] Testy moda: każda z czterech odpowiedzi, upływ czasu, zamknięcie karty i spóźnione kliknięcie;
       poziom sesji trwa po krótkiej wiadomości i po komendzie, a kończy go zmiana `/effort`.
-- [ ] Własny tekst w karcie: testy moda na ścieżkę poziomu, zasięgu, „nie pytaj”, tekstu niejasnego i błędu
+- [x] Własny tekst w karcie: testy moda na ścieżkę poziomu, zasięgu, „nie pytaj”, tekstu niejasnego i błędu
       modelu; próba na prawdziwym modelu sędziego (zgoda z kroku ⚑) na co najmniej 12 zwrotach po polsku
       i angielsku, z odmianą, literówką i przeczeniem („nie ustawiaj low, zostaw high”) — wszystkie
       jednoznaczne intencje wykonane, lista „tekst → wynik” we wpisie dziennika.
-- [ ] Testy moda: po `/relai-stage` „Zaczynamy” daje jedną ocenę promptu etapu, druga krótka wiadomość
+- [x] Testy moda: po `/relai-stage` „Zaczynamy” daje jedną ocenę promptu etapu, druga krótka wiadomość
       żadnej; brak promptu albo dwa plany → bez oceny; start z `--zgoda-panelu` → ocena przy komendzie.
-- [ ] Testy moda: projekt z „Polski” w ustawieniach ma polską kartę i panel, bez pliku — angielskie;
+- [x] Testy moda: projekt z „Polski” w ustawieniach ma polską kartę i panel, bez pliku — angielskie;
       powód dłuższy niż limit daje kartę, a nie błąd.
-- [ ] Powtórka na logach: skrypt z progiem 600 liczy 35 ocen z 394 dopasowanych promptów z Aneksu H.
-- [ ] Sędzia na promptach z kroku ⚑: lista „prompt → poziom → powód” pokazana Łukaszowi i przyjęta.
-- [ ] Na żywo w aplikacji z `--plugin-dir effort` albo równoważnym ładowaniem: karta przy długim
+- [x] Powtórka na logach: skrypt z progiem 600 liczy 35 ocen z 394 dopasowanych promptów z Aneksu H.
+- [x] Sędzia na promptach z kroku ⚑: lista „prompt → poziom → powód” pokazana Łukaszowi i przyjęta.
+- [x] Na żywo w aplikacji z `--plugin-dir effort` albo równoważnym ładowaniem: karta przy długim
       poleceniu, cisza przy krótkim, start etapu, upływ czasu, panel w jasnym i ciemnym motywie. Klika
       człowiek (krok ⚑).
-- [ ] `claude plugin validate effort` bez błędów; `node core/tools/validate-adapters.js` → 0;
+- [x] `claude plugin validate effort` bez błędów; `node core/tools/validate-adapters.js` → 0;
       `test-scope.js check` → 0; kopie `core/panel` w modach zgodne, jeśli rdzeń się zmienił.
-- [ ] Testy: jednostkowe sekcji „Mod effort” i innych dotkniętych z `test-scope.js plan` (zdanie „Zakres
+- [x] Testy: jednostkowe sekcji „Mod effort” i innych dotkniętych z `test-scope.js plan` (zdanie „Zakres
       testów: …” przed pierwszą komendą, ocena wpływu zgodnie z werdyktem `Delegacja:`, każdy przebieg
       z `record`). Testy modów uruchamiasz w Bashu, nie przez `cmd` (L-0387).
-- [ ] Wpis w `docs/DZIENNIK.md` na końcu sekcji „Wpisy”, z autorem i czterema sekcjami szablonu.
-- [ ] Pełny zestaw jednostkowy raz, przed commitem: `test-scope.js plan --zamkniecie`, komendy z wyniku
+- [x] Wpis w `docs/DZIENNIK.md` na końcu sekcji „Wpisy”, z autorem i czterema sekcjami szablonu.
+- [x] Pełny zestaw jednostkowy raz, przed commitem: `test-scope.js plan --zamkniecie`, komendy z wyniku
       z `record`; wszystko zielone.
-- [ ] Katalog roboczy `.claude/relai/work/TESTY_I_SPOJNOSC/E15/` przejrzany raportem
+- [x] Katalog roboczy `.claude/relai/work/TESTY_I_SPOJNOSC/E15/` przejrzany raportem
       (`node .claude/relai/tools/clean-work.js raport`) i skasowany po „tak"; liczby przed i po
       w sekcji „Zweryfikowane" wpisu. Artefakty poza tym katalogiem (`%TEMP%/relai-e15-…`) wypisane
       z nazwy razem z tym, co się z nimi stało.

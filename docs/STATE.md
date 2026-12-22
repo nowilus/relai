@@ -1,6 +1,6 @@
 # STATE — RelAI
 
-Stan na: 2026-12-22 (RelAI 3.11.1 wydany; plan TESTY_I_SPOJNOSC — E1–E11, E13 i E14 zrealizowane, E15 gotowy do startu)
+Stan na: 2026-12-22 (RelAI 3.11.1 wydany; plan TESTY_I_SPOJNOSC — E1–E11 i E13–E15 zrealizowane, E12 gotowy do startu)
 
 ## Gdzie jesteśmy
 
@@ -18,8 +18,8 @@ w PATH to 2.1.354 (od tej wersji aliasy `opus` i `sonnet` uruchamiają modele 5.
 w projektach” jest dostępny (`relai-scope.js apply`), ale nie jest włączony.
 
 Aktywny plan: TESTY_I_SPOJNOSC. Od 2026-12-21 obowiązuje jego Aneks D — pełna obsługa Opus 5.6
-(główny model pracy) i Sonnet 5.6 (subagenci, D-95), kolejność E13 → E10 → E14 → E11 → E15 → E12. Zostały
-E15 (mod `relai-effort` ma pytać rzadko, Aneks H) i E12: wydanie 3.12.0 z zamknięciem planu. Na 5.6 skille wyzwalają się
+(główny model pracy) i Sonnet 5.6 (subagenci, D-95), kolejność E13 → E10 → E14 → E11 → E15 → E12. Został
+E12: wydanie 3.12.0 i moda `relai-effort` (od E15 pyta rzadko, Aneks H) z zamknięciem planu. Na 5.6 skille wyzwalają się
 14 na 14 ([pomiar](archiwum/pomiary/EVAL_TRIGGERS_2026-12-21.md)), a 12 z 13 zachowań przeszło bez poprawek.
 LEKKA_INSTALACJA zaakceptowana i czeka za nim; PANEL_CODEX wstrzymany 2026-10-27 decyzją Łukasza.
 Każdy push do `main` uruchamia testy rdzenia i adapterów (`testy.yml`). Opinii spoza projektu nadal
@@ -143,11 +143,11 @@ nie ma.
 ## Nad czym pracujemy teraz
 
 - **Aktywny plan: [TESTY_I_SPOJNOSC](plany/TESTY_I_SPOJNOSC/STATUS.md)** — ZAAKCEPTOWANY
-  2026-12-18, 15 etapów po Aneksach D i H, od E13 Opus 5.6; **E1–E11, E13 i E14
+  2026-12-18, 15 etapów po Aneksach D i H, od E13 Opus 5.6; **E1–E11 i E13–E15
   zrealizowane** (E13 wydany w 3.11.1; otwarta bramka: zapis listy po „tak” w `/relai-update` na żywo).
   E10 niewydany: pole `effort` na liście, reguły nakładki dla 5.6, wiek listy od ostatniego sprawdzenia
   z progiem 30 dni (Aneks E). E14 niewydany: koder, tester i optymalizator na Sonnecie z `effort: medium`,
-  recenzent na Opusie, ocena wpływu testów na klasie `balanced` (D-95, Aneks F). E11 niewydany: raport kolizji i mapy testów w `/relai-audit`, strona zgodności (Aneks G). Gotowy do startu E15 (mod `relai-effort`, Aneks H), po nim E12 (wydanie 3.12.0, zamknięcie planu). Codex ma regułę zakresu
+  recenzent na Opusie, ocena wpływu testów na klasie `balanced` (D-95, Aneks F). E11 niewydany: raport kolizji i mapy testów w `/relai-audit`, strona zgodności (Aneks G). E15 niewydany: `relai-effort` ocenia wiadomości od 600 znaków i prompt etapu na starcie, karta ma cztery odpowiedzi, własny tekst i limit 3 minut (Aneks H). Gotowy do startu E12 (wydanie 3.12.0, zamknięcie planu). Codex ma regułę zakresu
   i pierwszeństwa z `core/process/rules-en.js` w trzech miejscach oraz hook `test-guard`;
   `test-scope.js plan` w jego sandboxie daje kod 4
   ([PROBA_E8](plany/TESTY_I_SPOJNOSC/PROBA_E8.md)). Źródło części o spójności:

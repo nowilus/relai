@@ -1,6 +1,6 @@
 # PROMPT_ETAP_12 — Wydanie 3.12.0, test skoku i zamknięcie planu
 
-Plan: TESTY_I_SPOJNOSC • Etap: **E12 z E15** (ostatni w kolejności: E13 → E10 → E14 → E11 → E15 → E12; Aneks H) • Wygenerowano: 2026-12-22 (autor: Opus 5.6, w rytuale „Na koniec" etapu E11) • Wykonawca: **Opus 5.6 w Claude Code** (D-85, świeże sesje) — `/effort medium`
+Plan: TESTY_I_SPOJNOSC • Etap: **E12 z E15** (ostatni w kolejności: E13 → E10 → E14 → E11 → E15 → E12; Aneks H) • Wygenerowano: 2026-12-22 (autor: Opus 5.6, w rytuale „Na koniec" etapu E11; stan zaktualizowany w rytuale E15) • Wykonawca: **Opus 5.6 w Claude Code** (D-85, świeże sesje) — `/effort medium`
 
 > **Kontrola modelu:** ten etap wymaga modelu klasy **strong**; w tym narzędziu: **Opus 5.6** (lista
 > modeli z dnia `2026-12-22`). Zanim cokolwiek zapiszesz, sprawdź klasę modelu tej sesji na liście
@@ -14,11 +14,12 @@ Plan: TESTY_I_SPOJNOSC • Etap: **E12 z E15** (ostatni w kolejności: E13 → E
 
 | Plik | Po co |
 |---|---|
-| wyjście `node .claude/relai/tools/start-digest.js` | rytuał startu: stan po E11, ryzyka, indeks „Zasad aktywnych” |
+| wyjście `node .claude/relai/tools/start-digest.js` | rytuał startu: stan po E15, ryzyka, indeks „Zasad aktywnych” |
 | `CLAUDE.md` | reguły procesu i sekcja niemutowalna — ładuje harness, nie czytasz drugi raz |
 | `docs/plany/TESTY_I_SPOJNOSC/STATUS.md` | tabela etapów (E11 i E15 mają być `ZREALIZOWANY`) i sekcja „Bramki manualne”: pozycje `OTWARTA` blokują zamknięcie planu |
 | `docs/plany/TESTY_I_SPOJNOSC/PLAN.html` | wiersz E12 w sekcji 6 i „E12 +1” w Aneksie D, wiersz „Migracje” w sekcji weryfikacji, ryzyka 8 i 19, trzy ostatnie decyzje w sekcji 9 (porządki w `~/.claude`, aneks do LEKKA_INSTALACJA, Cursor i panel). Plik duży: Grep po frazie, odczyt zakresami |
-| `docs/DZIENNIK.md` | wyłącznie wpisy z 2026-12-22 o E10, E14 i E11 — sekcje „Świadomie odłożone” |
+| `docs/DZIENNIK.md` | wyłącznie wpisy z 2026-12-22 o E10, E14, E11 i E15 — sekcje „Świadomie odłożone” |
+| `effort/README.md` | 66 l.; zachowanie moda po E15 — źródło opisu w `plugin.json`, marketplace i na stronie |
 | `docs/LEKCJE.md` | pełne brzmienie zasad 2, 5, 7, 10 i 14 oraz L-0385 i L-0386 |
 | `.claude/commands/relai-release.md` | 180 l.; procedura wydania, każdy krok zewnętrzny po osobnym „tak” |
 | `adapters/claude-code/commands/relai-update.md` | tabela stanu docelowego i wyrównanie listy modeli |
@@ -43,14 +44,12 @@ bez gołego `cd`. Dokument `.md` zmieniasz wyłącznie Edit/Write. Skrypt z wyra
   LEKKA_INSTALACJA, poprawka hooka `journal-signature` i mod `relai-model-router` (P-067) są poza
   etapem — w razie potrzeby odnoga (`/relai-branch`).
 
-## Stan wyjściowy (co realnie zastajesz po E11)
+## Stan wyjściowy (co realnie zastajesz po E15)
 
-**Uwaga (Aneks H):** przed tym etapem idzie E15, naprawa moda `relai-effort`. Sekcja niżej opisuje stan
-sprzed E15; rytuał „Na koniec” E15 ją aktualizuje, a E12 wydaje także ten mod.
-
-RelAI **3.11.1** wydany 2026-12-22 (tag `v3.11.1`). Zmiany E10, E14 i E11 leżą w repozytorium, niewydane.
-`release-check.js` proponuje rdzeń 3.12.0 (minor); w przebiegu z E11 żaden mod nie miał zmian
-(`modyBezZmian: 9`), a mapa wydania i walidator były bez błędów.
+RelAI **3.11.1** wydany 2026-12-22 (tag `v3.11.1`). Zmiany E10, E14, E11 i E15 leżą w repozytorium, niewydane.
+`release-check.js` proponuje rdzeń 3.12.0 (minor). Z modów zmienił się tylko `relai-effort` (0.2.1, własny
+tag `relai-effort-v0.2.1`): przed commitem E15 narzędzie proponowało 0.2.2, a commit `feat(effort): …`
+podnosi propozycję do minor, czyli 0.3.0 (P-081); numer odczytujesz z raportu, nie z tego zdania.
 
 ```
 core/process/env-collisions.js                 # E11: kolizje z otoczeniem; kody 0/1/2/3 w nagłówku
@@ -62,6 +61,11 @@ adapters/claude-code/agents/*.md               # E14: model i effort (D-95)
 adapters/claude-code/skills/relai-core/history.md   # ostatni wpis: 3.11.1 — brak 3.12.0
 core/templates/SPEC_KOMENDY.md                 # wiersz /relai-audit: „raport w dwóch częściach” — nieaktualne po E11
 docs/plany/LEKKA_INSTALACJA/                   # PROMPT_ETAP_1 liczy pomiar na drzewie v3.10.0
+effort/                                        # E15: próg 600, cztery odpowiedzi, limit czasu, start etapu, panel
+effort/.claude-plugin/plugin.json              # opis sprzed E15 („before a main chat turn”) i numer 0.2.1
+.claude-plugin/marketplace.json                # ten sam stary opis relai-effort
+core/panel/commands.mjs                        # formularz i karta relai-effort sprzed E15: bez mute, unmute, back,
+                                               # threshold N, timeout N; opis komendy przypina mod-forms.test.js
 ```
 
 **Czego jeszcze nie ma (to jest zakres tego etapu):** wpisu 3.12.0 w historii i numerów wydania; testu
@@ -78,7 +82,10 @@ projektem (kopie fixtury w `%TEMP%`, worktree), wpisujesz do wpisu dziennika **z
 zaczynasz od `relai-e12-…`.
 
 0. **Krok ⚑ — jedno pytanie do człowieka przed zmianą plików**, części:
-   - numer wydania (propozycja: 3.12.0);
+   - numer wydania rdzenia (propozycja: 3.12.0) i moda `relai-effort` (propozycja z raportu, oczekiwane 0.3.0);
+   - formularz `relai-effort` w panelu (`core/panel/commands.mjs`): dodać nowe akcje przed wydaniem czy
+     odłożyć. Dodanie zmienia kopie rdzenia we wszystkich modach, więc każdy z nich wymagałby wydania;
+     wszystkie nowe akcje mają już przyciski w panelu samego moda (propozycja: odłożyć);
    - wiersz `/relai-audit` w `core/templates/SPEC_KOMENDY.md`: poprawić przed wydaniem (propozycja),
      bo generowana ściąga projektu mówi o dwóch częściach raportu, a po E11 są trzy;
    - kto i kiedy wykonuje interaktywne sesje `/relai-update` z punktu 2 (P-080);
@@ -86,12 +93,15 @@ zaczynasz od `relai-e12-…`.
      `nakladka-openai.md` 89 dni — odświeżyć przed wydaniem (zgoda na sieć) czy wydać z ostrzeżeniem;
    - Cursor i panel (plan, sekcja 9): plan, odnoga czy odrzucić.
 1. **Treść wydania:** wpis 3.12.0 w `adapters/claude-code/skills/relai-core/history.md` (E10, E14, E11),
+   nowy opis `relai-effort` w `effort/.claude-plugin/plugin.json` i w `.claude-plugin/marketplace.json`,
    tabela stanu docelowego w `relai-update.md`, numery wersji według `/relai-release`, wpisy
    `docs/ARTEFAKTY.md`, kopie Codeksa (`node adapters/codex/generate-skills.js`).
 2. **Test skoku** na kopiach fixtury w `%TEMP%`: 3.10.0 → 3.12.0 jednym skokiem, 3.11.1 → 3.12.0
    i 3.10.0 → 3.11.1 → 3.12.0. Wiersze ustawień po skoku i po dwóch krokach mają być takie same.
    Próba w kopii ze starszą listą modeli rozstrzyga też otwartą bramkę „zapis listy po »tak«”.
-3. **Wydanie** frazą „gotowi do wydania?” (`/relai-release`), potem `release-verify.js --sesja`.
+3. **Wydanie** frazą „gotowi do wydania?” (`/relai-release`): rdzeń i mod `relai-effort` z własnym tagiem,
+   potem `release-verify.js --sesja` dla obu. Po aktualizacji moda na maszynie Łukasza sprawdź bramkę
+   „`/relai-effort on`” ze `STATUS.md`: mod był wyłączony na czas próby w E15.
 4. **Aneks do LEKKA_INSTALACJA** — po wydaniu: nowe drzewo bazowe (tag i commit 3.12.0), waga i liczba
    plików zmierzone na nim, nowe pliki dla mapy wydania; `PROMPT_ETAP_1.md` tamtego planu
    przepisany na ten stan, wpis w jego `STATUS.md`.

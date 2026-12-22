@@ -1520,3 +1520,73 @@ Autor: RelAI (Opus 5.6) + Lukasz
 **Do zrobienia przez człowieka:**
 
 - —
+
+### 2026-12-22 — TESTY_I_SPOJNOSC E15: mod `relai-effort` pyta rzadko, z czterema odpowiedziami i limitem czasu
+
+Autor: RelAI (Opus 5.6) + Lukasz
+
+**Zrobione:**
+
+- Krok ⚑: do 6 sesji na subskrypcji, prompty z logów tylko z RelAI, klika Łukasz. Pytanie o prompty zawierało
+  błędną liczbę, więc padło drugi raz (L-0388): 4 prompty z logów moda i 8 ze starszych sesji RelAI.
+- Mod w `effort/`: ocena dopiero od 600 znaków (300, 600 albo 1000 w panelu) i raz przy starcie etapu, na całym
+  prompcie etapu; cztery odpowiedzi; własny tekst z karty wykonywany jako polecenie; po 3 minutach (1, 3, 5 albo
+  bez limitu) praca rusza bez zmiany; język z ustawień projektu; panel ze wszystkimi ustawieniami. Poziom sesji
+  kończy zmiana `/effort`, a `/clear` zaczyna od zera.
+- Instrukcja sędziego v3 (decyduje praca, nie ton i długość) i nowa instrukcja odczytu odpowiedzi v1. Rejestr
+  dostał pola: źródło oceny, etap, długość, propozycja, karta, odpowiedź.
+- P-082, uzupełnienia P-063 i P-068, lekcje L-0388 i L-0389, dwa wiersze `ARTEFAKTY.md`, `effort/README.md`,
+  `README.md`, `KOMENDY.md`, zaktualizowany `PROMPT_ETAP_12.md`. Przegląd ryzyk: poziomy bez zmian.
+
+**Zweryfikowane — jak dokładnie:**
+
+- Sonda, Claude Code 2.1.353 (aplikacja) i 2.1.354 (CLI):
+  (a) wyścig karty z zegarem 20 s i 180 s mieści się w budżecie hooka, zostało 40 000 z 40 000 ms;
+  (b) zwykły wyścig zostawia kartę na ekranie (klik po 26,9 s uznany za spóźniony), a własny hook `tool.call`
+  zdejmuje ją po 20,0 s i 180,0 s, co Łukasz potwierdził na ekranie;
+  (c) `prompt.submit` widzi komendę w `claude -p`, w aplikacji działa `command.run` z `composer`;
+  (d) cache na Opus 5.6: 99,70% wejścia po każdej zmianie poziomu i bez niej, 10 tur, 1,25 USD.
+- Testy moda: 83 z 83. Mutacje: 16 z 17 zabitych; siedemnasta (próg 599 w pierwszym z dwóch warunków) nie zmienia
+  zachowania, bo drugi warunek odcina tę samą wiadomość.
+- Powtórka na logach z progiem 600: 35 ocen z 394 dopasowanych promptów.
+- Sędzia na prawdziwym modelu (Sonnet 5.6, 39 przypadków, 0,107 USD): 12 promptów → 10 razy high, 2 razy medium;
+  prompty etapów: E15 high, E13 medium, E12 high. Łukasz przyjął listę z powodami; treść promptów poza repo.
+- Własny tekst na prawdziwym modelu, propozycja medium przy sesji high, 24 z 24 zgodne z intencją:
+
+| Wynik | Teksty |
+|---|---|
+| low, ta odpowiedź | „niski”, „ustaw effort niski”, „niskiego daj”, „nie high, tylko low” |
+| medium, ta odpowiedź | „poziom rozumowania na sredni prosze”, „ustaw midium”, „lower please”, „ok” |
+| high, ta odpowiedź | „nie ustawiaj low, zostaw high”, „wysoky effort” |
+| xhigh, ta odpowiedź | „crank it up to extra high”, „one notch higher”, „bardzo wysokiego poproszę” |
+| max, ta odpowiedź | „daj maksa na tę jedną odpowiedź” |
+| cała sesja | „na wysoki do końca sesji” → high; „tak, ale na całą sesję” → medium; „set it to low for the rest of the session”, „od teraz zawsze niski” → low |
+| bez zmiany | „nie, nie przełączaj”, „leave it” |
+| nie pytaj więcej | „przestań mnie już o to pytać”, „don't bother me with this again” |
+| niejasne, bez zmiany | „jutro pada deszcz”, „low albo może medium, sam nie wiem” |
+
+- Na żywo w aplikacji, kopia moda ładowana z `dev-mods`: krótka wiadomość bez karty; długa (723 znaki) z kartą,
+  która zniknęła po czasie; druga z tekstem „na średni do końca sesji, proszę” → medium na sesję; start etapu E13
+  oceniony raz; panel obejrzany w ciemnym i jasnym motywie. Klikał Łukasz, zapisy w rejestrze zgodne z kliknięciami.
+- Czytniki rejestru przyjmują nowe pola: 1029 starych i 2 nowe rekordy, 0 odrzuconych, suma oszczędności bez zmian.
+- `claude plugin validate effort` przechodzi (ostrzeżenie o braku ikony), `validate-adapters.js` 0,
+  `sync-panel-core.js --check` zgodne, `test-scope.js check` kompletna (184 pliki testów).
+- Testy zakresowe w trakcie: ocena wpływu przez subagenta (Sonnet) wykryła, że zmieniony opis komendy złamałby
+  `mod-forms.test.js`; opis przywrócony. Pełny zestaw (`plan --zamkniecie`, 21 komend w Bashu, każda z `record`):
+  kod 0, 2500 testów, 0 porażek, 16 pominiętych w security-audit; w tym `node:test` 1523, mody 977.
+- Katalog roboczy `.claude/relai/work/TESTY_I_SPOJNOSC/E15/`: 40 plików, 1,3 MB → 0 po „tak” Łukasza. Poza
+  projektem: próbna kopia `~/.claude/dev-mods/09035026-…/relai-effort-e15` (22 pliki, 1,6 MB) skasowana po tym samym
+  „tak”, sonda `relai-e15-sonda` wcześniej; kopie `%TEMP%/relai-e15-mutacja-*` kasował skrypt.
+
+**Świadomie odłożone:**
+
+- Opis moda w `plugin.json` i marketplace oraz numer wersji są sprzed E15; zmienia je E12 przy wydaniu.
+- Formularz `relai-effort` w panelu `relai-panel` nie zna nowych akcji. Zmiana ruszyłaby kopie rdzenia we wszystkich
+  modach, a przyciski są w panelu samego moda; pytanie stoi w kroku ⚑ E12.
+- `zrzut-panelu.ps1` nie znajduje okna aplikacji po zmianie jego tytułu (P-082); poprawka poza zakresem.
+- Zastane błędy typów w `effort/hooks/ledger.test.ts` (3) bez zmian.
+- Punkty Weryfikacji odhaczone zbiorczo na końcu etapu, nie po każdym punkcie.
+
+**Do zrobienia przez człowieka:**
+
+- `/relai-effort on`, najlepiej po aktualizacji moda w E12: mod jest wyłączony od próby, a wersja 0.2.1 pyta po staremu.

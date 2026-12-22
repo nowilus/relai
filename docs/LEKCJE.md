@@ -862,6 +862,21 @@ w wyzwalacz, przed pracą doczytujesz pełne brzmienie zasady z sekcji „Pełne
 - **Zasada (zasada 5):** skrypt wykonujący komendy z `test-scope.js plan` podaje Basha jawnie i oddziela „komenda
   nie ruszyła” (brak podsumowania runnera) od „test padł”, zanim zapisze przebieg.
 
+### L-0388 — Pytanie do człowieka zawierało liczbę, której nikt nie sprawdził · 2026-12-22 · AKTYWNA
+
+- **Trigger:** TESTY_I_SPOJNOSC E15, krok ⚑. Pytanie o zgodę na prompty z logów mówiło, że dwanaście z projektu
+  RelAI trafiło już do sędziego. W logach moda były cztery, więc zgoda opierała się na fałszywej przesłance
+  i trzeba było zapytać drugi raz.
+- **Zasada (zasada 4):** liczbę i pochodzenie materiału w pytaniu o zgodę bierzesz z przebiegu skryptu wykonanego
+  przed pytaniem. Błąd wyszedł po zgodzie → sprostowanie i nowe pytanie, nie praca na starej odpowiedzi.
+
+### L-0389 — „Mod przestał czekać” to nie „karta zniknęła” · 2026-12-22 · AKTYWNA
+
+- **Trigger:** TESTY_I_SPOJNOSC E15. Wyścig karty z zegarem działał w kodzie i w dzienniku sondy, a karta stała na
+  ekranie; pokazał to dopiero człowiek przy aplikacji (P-082). Testy z atrapą silnika byłyby zielone.
+- **Zasada (zasada 4):** zachowanie widoczne na ekranie potwierdzasz ekranem, zanim zbudujesz na nim kod. Etap,
+  który opiera się na niezmierzonym zachowaniu silnika, zaczyna się sondą.
+
 ## Lekcje zwinięte
 
 Pełne wpisy lekcji, których zasady żyją w destylacie „Zasady aktywne" (kompresja 2026-08-20).
