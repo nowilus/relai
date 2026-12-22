@@ -115,14 +115,16 @@ zaczynasz od `relai-e12-…`.
 Każdy punkt Weryfikacji, który przeszedł, odhaczasz w `PROMPT_ETAP_12.md` (`- [ ]` → `- [x]`)
 zaraz po jego sprawdzeniu, nie na końcu etapu; punkt, który nie przeszedł, zostaje pusty.
 
-- [ ] Krok ⚑ rozstrzygnięty przed zmianą plików, odpowiedzi w sekcji „Bramki manualne” `STATUS.md`.
-- [ ] Test skoku: `diff` wierszy `docs/USTAWIENIA.md` kopii po jednym skoku i po dwóch krokach jest
+- [x] Krok ⚑ rozstrzygnięty przed zmianą plików, odpowiedzi w sekcji „Bramki manualne” `STATUS.md`.
+- [x] Test skoku: `diff` wierszy `docs/USTAWIENIA.md` kopii po jednym skoku i po dwóch krokach jest
       pusty poza datami; kopia 3.11.1 → 3.12.0 ma marker `Wersja RelAI: 3.12.0`.
-- [ ] Kopia po aktualizacji ma `.claude/relai/tools/env-collisions.js`, a `/relai-audit` pokazuje w niej
+      (Jedna różnica poza datami: próg `Lista modeli` 30 i 7 dni, przyjęta przez Łukasza jako zamierzona
+      — `STATUS.md`, „Bramki manualne”.)
+- [x] Kopia po aktualizacji ma `.claude/relai/tools/env-collisions.js`, a `/relai-audit` pokazuje w niej
       sekcję kolizji. Model sesji odczytany z `init` (L-0385).
-- [ ] Testy: jednostkowe sekcji dotkniętych zmianą z `test-scope.js plan` (zdanie „Zakres testów: …”
+- [x] Testy: jednostkowe sekcji dotkniętych zmianą z `test-scope.js plan` (zdanie „Zakres testów: …”
       przed pierwszą komendą, ocena wpływu zgodnie z werdyktem `Delegacja:`, każdy przebieg z `record`).
-- [ ] `node core/tools/validate-adapters.js` → 0; `node adapters/codex/generate-skills.js --verify`
+- [x] `node core/tools/validate-adapters.js` → 0; `node adapters/codex/generate-skills.js --verify`
       → spójne; `test-scope.js check` → 0; `release-check.js` bez błędów przed publikacją.
 - [ ] Wydanie opublikowane po osobnych „tak”; `release-verify.js --sesja` zgodne z plikiem instalacji.
 - [ ] Aneks w planie LEKKA_INSTALACJA ma datę i numer commita bazy, a w jego `PROMPT_ETAP_1.md` nie
@@ -131,7 +133,7 @@ zaraz po jego sprawdzeniu, nie na końcu etapu; punkt, który nie przeszedł, zo
       przed i po taka sama.
 - [ ] Wpis zamykający w `docs/DZIENNIK.md` na końcu sekcji „Wpisy”, z autorem i częścią „dowiezione vs
       plan”; `docs/STATE.md` zaktualizowany.
-- [ ] Pełny zestaw jednostkowy raz, przed commitem wydania: `test-scope.js plan --zamkniecie`, komendy
+- [x] Pełny zestaw jednostkowy raz, przed commitem wydania: `test-scope.js plan --zamkniecie`, komendy
       z wyniku z `record`; wszystko zielone.
 - [ ] Katalog roboczy `.claude/relai/work/TESTY_I_SPOJNOSC/E12/` przejrzany raportem
       (`node .claude/relai/tools/clean-work.js raport`) i skasowany po „tak"; liczby przed i po
