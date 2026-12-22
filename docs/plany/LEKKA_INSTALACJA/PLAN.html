@@ -557,8 +557,22 @@ footer .pis{font-family:var(--pis); font-size:1.2rem; color:var(--glina); margin
 
 <section id="s10">
   <svg class="pinezka" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="7" fill="#5f8a68"/><circle cx="9.5" cy="6.5" r="2.2" fill="rgba(255,255,255,.5)"/><path d="M12 16v6" stroke="#456338" stroke-width="2" stroke-linecap="round"/></svg>
-  <div class="tyt-sek"><span class="nr">10</span><h2>Aneksy</h2><span class="szept">pusto do akceptacji</span></div>
+  <div class="tyt-sek"><span class="nr">10</span><h2>Aneksy</h2><span class="szept">Aneks A: drzewo bazowe 3.12.0</span></div>
   <p>Po akceptacji sekcje 1–9 są zamrożone. Zmiany wyłącznie tutaj, jako datowane aneksy. Odchylenie fundamentalne (zmiana celu albo wybranego wariantu — np. wynik „nie przechodzi” w E1) → status CZĘŚCIOWO ZREALIZOWANY i nowy plan z linkiem do tego dokumentu.</p>
+
+  <h3 id="aneks-a">Aneks A — 2026-12-22, drzewo bazowe 3.12.0 zamiast 3.10.0</h3>
+  <p><b>Status:</b> decyzja Łukasza z 2026-12-18 (plan TESTY_I_SPOJNOSC, sekcja 9): ten plan czeka na cały TESTY_I_SPOJNOSC, a jego E1 rusza po aneksie z nowym drzewem bazowym. Cel, wariant B i kolejność etapów bez zmian.</p>
+  <ul>
+    <li><b>Baza:</b> tag <code>v3.12.0</code>, commit <code>73be2af</code> (wydanie z 2026-12-22). Gdzie sekcje 1–9 mówią o bazie albo pomiarze na 3.10.0, obowiązuje 3.12.0. Dotyczy to celu „Aktualizacja z 3.10.0 przechodzi sama”, wiersza E1 i przypadku brzegowego z raportem wydania.</li>
+    <li><b>Waga instalacji ze źródła <code>"./"</code>:</b> 1846 plików, 123 MB (<code>du</code>; 124,0 mln bajtów) <span class="et et-f">FAKT</span>, wobec 1760 plików i 121 MB w 3.10.0. Z tego <code>docs/</code> 101,0 MB, <code>site/</code> 14,6 MB, <code>core/</code> 2,9 MB, <code>adapters/</code> 1,8 MB <span class="et et-f">FAKT</span>.</li>
+    <li><b>Warstwa wykonawcza do przeniesienia</b> (lista z sekcji 5: <code>adapters/</code>, <code>core/</code>, <code>hooks/</code>, <code>.codex-plugin/</code>, <code>plugin.json</code>, <code>LICENSE</code>, <code>README.md</code>): 498 plików, 4,7 mln bajtów w drzewie tagu <span class="et et-f">FAKT</span>, wobec 460 plików i 4,3 mln bajtów w 3.10.0. Waga po instalacji wyjdzie nieco ponad 4,8 MB <span class="et et-s">SZACUNEK</span>; mierzy ją E1. Próg 10 MB zostaje.</li>
+    <li><b>Cache na maszynie Łukasza:</b> osiem wersji <code>relai</code> (3.6.0–3.12.0 bez 3.9.1), razem 960 MB; klon marketplace 209 MB <span class="et et-f">FAKT</span>. Katalogu 3.9.1, który sekcja 6 podaje jako kandydata do skasowania, już nie ma. Kandydatów E2 wyznacza na nowo z <code>installed_plugins.json</code>.</li>
+    <li><b>Nowe pliki dla mapy wydania i przenosin (E3):</b> <code>core/process/test-scope.js</code>, <code>test-guard.js</code>, <code>rules-en.js</code> i <code>env-collisions.js</code>, <code>core/tools/eval-behavior.js</code>, <code>core/templates/SPEC_TESTY.md</code>, <code>core/evals/behavior.json</code> z fixturami, <code>adapters/codex/hooks/test-guard.js</code> oraz <code>test-scope.md</code> w skillu <code>relai-core</code> obu adapterów. Od 3.10.0 warstwa wykonawcza zyskała 38 plików <span class="et et-f">FAKT</span>.</li>
+    <li><b>Druga mapa ścieżek:</b> <code>docs/TESTY.md</code> (sekcje, komendy, wzorce „zawsze pełny zestaw”) wymienia te same katalogi co <code>core/tools/release-map.json</code>. E3 zmienia obie w jednym commicie i kończy na <code>test-scope.js check</code> z kodem 0. Bez tego zakres testów po przenosinach nie trafia w żadną sekcję (dopisek do ryzyka R2).</li>
+    <li><b>Liczby, które się zestarzały:</b> modów jest dziewięć, nie sześć (R6). Wybór numeru wydania w sekcji 9 to dziś minor (3.13.0) albo major (4.0.0), bo 3.11.0 i 3.12.0 są wydane. Liczbę miejsc w narzędziach (ok. 200) i żywych dokumentów (32) E3 i E5 liczą od nowa na swoim drzewie.</li>
+    <li><b>Wykonawca:</b> klasa <code>strong</code>, dziś Opus 5.6 (lista modeli z 2026-12-22; D-85 mówi „Opus”). Bramka w promptach porównuje klasę modelu, nie nazwę.</li>
+  </ul>
+  <p class="szept">RelAI (Opus 5.6) + Lukasz · 2026-12-22</p>
 </section>
 
 <footer>

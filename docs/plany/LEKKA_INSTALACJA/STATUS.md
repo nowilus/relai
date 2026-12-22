@@ -1,8 +1,9 @@
 # STATUS — plan LEKKA_INSTALACJA
 
 Plan: [PLAN.html](PLAN.html) · Utworzony: 2026-12-03 · Status planu: **ZAAKCEPTOWANY 2026-12-03** · Model
-wykonawczy etapów: **Opus 5.5 w Claude Code**, świeże sesje wg `PROMPT_ETAP_N.md` (D-85; wybór
-Łukasza 2026-12-03, lista modeli `claude-code` z dnia 2026-11-10) · Wydanie: jedno, w E5.
+wykonawczy etapów: **Opus 5.6 w Claude Code** (klasa `strong`), świeże sesje wg `PROMPT_ETAP_N.md`
+(D-85; do 2026-12-22 Opus 5.5, zmiana w Aneksie A) · Baza: tag `v3.12.0`, commit `73be2af` · Wydanie:
+jedno, w E5.
 
 ## Tabela etapów
 
@@ -22,3 +23,9 @@ wykonawczy etapów: **Opus 5.5 w Claude Code**, świeże sesje wg `PROMPT_ETAP_N
   Czeka na akceptację.
 - 2026-12-03 — plan zaakceptowany przez Łukasza („Akceptuję”) bez poprawek; `PROMPT_ETAP_1.md`
   wygenerowany, E1 gotowy do startu.
+- 2026-12-22 — Aneks A po wydaniu 3.12.0 (etap E12 planu TESTY_I_SPOJNOSC): baza `v3.12.0`
+  (`73be2af`) zamiast 3.10.0, waga i liczba plików zmierzone na niej, nowe pliki dla mapy wydania,
+  `docs/TESTY.md` jako druga mapa ścieżek w E3, wykonawca Opus 5.6. `PROMPT_ETAP_1.md` przepisany;
+  E1 gotowy do startu.
+- 2026-12-22 — kolejność ustalona przez Łukasza: najpierw USPRAWNIENIA_PANELU, bo oba plany zmieniają `core/panel/`.
+  Przed startem E1 potrzebny aneks z nową bazą.

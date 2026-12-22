@@ -877,6 +877,14 @@ w wyzwalacz, przed pracą doczytujesz pełne brzmienie zasady z sekcji „Pełne
 - **Zasada (zasada 4):** zachowanie widoczne na ekranie potwierdzasz ekranem, zanim zbudujesz na nim kod. Etap,
   który opiera się na niezmierzonym zachowaniu silnika, zaczyna się sondą.
 
+### L-0390 — Skutek opcji przepisany z promptu etapu do pytania był nieprawdziwy · 2026-12-22 · AKTYWNA
+
+- **Trigger:** TESTY_I_SPOJNOSC E12, krok ⚑. Pytanie mówiło, że nowe akcje `relai-effort` w panelu zmuszą do wydania
+  każdego moda, bo tak stało w prompcie etapu. Plik `commands.mjs` ma w kopii tylko `relai-panel`, więc wydanie
+  objęło jeden mod. Decyzja zapadła na podstawie zawyżonego kosztu.
+- **Zasada (zasada 4):** skutek opcji podany w prompcie etapu albo w planie sprawdzasz w kodzie, zanim wpiszesz go do
+  pytania. Prompt opisuje stan z dnia, w którym powstał.
+
 ## Lekcje zwinięte
 
 Pełne wpisy lekcji, których zasady żyją w destylacie „Zasady aktywne" (kompresja 2026-08-20).

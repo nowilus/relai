@@ -126,16 +126,16 @@ zaraz po jego sprawdzeniu, nie na końcu etapu; punkt, który nie przeszedł, zo
       przed pierwszą komendą, ocena wpływu zgodnie z werdyktem `Delegacja:`, każdy przebieg z `record`).
 - [x] `node core/tools/validate-adapters.js` → 0; `node adapters/codex/generate-skills.js --verify`
       → spójne; `test-scope.js check` → 0; `release-check.js` bez błędów przed publikacją.
-- [ ] Wydanie opublikowane po osobnych „tak”; `release-verify.js --sesja` zgodne z plikiem instalacji.
-- [ ] Aneks w planie LEKKA_INSTALACJA ma datę i numer commita bazy, a w jego `PROMPT_ETAP_1.md` nie
+- [x] Wydanie opublikowane po osobnych „tak”; `release-verify.js --sesja` zgodne z plikiem instalacji.
+- [x] Aneks w planie LEKKA_INSTALACJA ma datę i numer commita bazy, a w jego `PROMPT_ETAP_1.md` nie
       zostało `v3.10.0` jako drzewo pomiaru.
-- [ ] Lista porządków przekazana człowiekowi; suma kontrolna plików `.md` odczytanych z `~/.claude`
+- [x] Lista porządków przekazana człowiekowi; suma kontrolna plików `.md` odczytanych z `~/.claude`
       przed i po taka sama.
-- [ ] Wpis zamykający w `docs/DZIENNIK.md` na końcu sekcji „Wpisy”, z autorem i częścią „dowiezione vs
+- [x] Wpis zamykający w `docs/DZIENNIK.md` na końcu sekcji „Wpisy”, z autorem i częścią „dowiezione vs
       plan”; `docs/STATE.md` zaktualizowany.
 - [x] Pełny zestaw jednostkowy raz, przed commitem wydania: `test-scope.js plan --zamkniecie`, komendy
       z wyniku z `record`; wszystko zielone.
-- [ ] Katalog roboczy `.claude/relai/work/TESTY_I_SPOJNOSC/E12/` przejrzany raportem
+- [x] Katalog roboczy `.claude/relai/work/TESTY_I_SPOJNOSC/E12/` przejrzany raportem
       (`node .claude/relai/tools/clean-work.js raport`) i skasowany po „tak"; liczby przed i po
       w sekcji „Zweryfikowane" wpisu. Artefakty poza tym katalogiem (`%TEMP%/relai-e12-…`) wypisane
       z nazwy razem z tym, co się z nimi stało.
