@@ -65,6 +65,15 @@ test('a template is sent only completed, the ellipsis replaced in place', () => 
   assert.equal(p.buildPhrase(t('przygotuj plan…'), 'a\nb').isOk, false);
 });
 
+test('only the reading phrases go by one click; every other phrase of the family asks first (B3-13)', () => {
+  for (const f of FAMILY.filter((x) => fs.existsSync(path.join(ROOT, x)))) {
+    const s = p.parseSheet(fs.readFileSync(path.join(ROOT, f), 'utf8'));
+    assert.deepEqual(s.phrases.filter((x) => p.isReadOnlyPhrase(x.phrase)).map((x) => x.phrase), ['kontynuujemy pracę', 'sprawdź status'], f);
+  }
+  for (const same of ['Sprawdź status', ' status check ', 'let’s continue']) assert.equal(p.isReadOnlyPhrase(same), true, same);
+  for (const other of ['zapisz pracę', 'kończymy na dziś', 'sprawdź status i popraw', 'zrób coś nowego', '']) assert.equal(p.isReadOnlyPhrase(other), false, other);
+});
+
 test('search, an unreadable file and a file without the sections', () => {
   const s = p.parseSheet(fs.readFileSync(path.join(ROOT, 'docs/KOMENDY.md'), 'utf8'));
   const hit = p.searchSheet(s, 'ZIP');

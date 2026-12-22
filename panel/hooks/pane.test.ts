@@ -83,7 +83,7 @@ describe('the /relai-panel pane', () => {
   test('every one of the 15 commands has a form with a preview, on terminal and desktop', async ($, on) => {
     const calls = world(on, RELAI_FILES, RELAI_COMMANDS)
     const r = await openPanel($)
-    expect(r.text).toContain('Panel RelAI otwarty')
+    expect(r.text).toBeUndefined() // the pane is the answer; a text would be read by the model (E1)
     expect(calls.opened).toEqual(['relai-panel'])
     for (const surface of SURFACES) {
       const ui = await $.ui.mount({ plugin: 'relai-panel', surface, ...PANE })
@@ -138,7 +138,7 @@ describe('the /relai-panel pane', () => {
     await ui.unmount()
   })
 
-  test('a phrase button sends that very phrase through prompt.submit; a template only completed', async ($, on) => {
+  test('a reading phrase is sent by its button through prompt.submit; a template only completed, after "Tak"', async ($, on) => {
     const calls = world(on, RELAI_FILES, RELAI_COMMANDS)
     await openPanel($)
     for (const surface of SURFACES) {
@@ -152,6 +152,8 @@ describe('the /relai-panel pane', () => {
       await ui.input({ key: 'fill-2', text: 'npm test pada' })
       expect((await ui.find({ key: 'ph-prev-2' }))?.text).toContain('coś nie działa — npm test pada')
       await ui.press({ key: 'phrase-2' })
+      expect(calls.prompts.at(-1)).toBe('sprawdź status') // the card waits, nothing went out
+      await ui.press({ key: 'confirm-yes' })
       expect(calls.prompts.at(-1)).toBe('coś nie działa — npm test pada')
       await ui.input({ key: 'fill-2', text: '' })
       await ui.press({ key: 'tab-commands' })

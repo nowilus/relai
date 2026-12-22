@@ -18,6 +18,18 @@ const PHRASES_HEADING = '## Frazy, które działają';
 const COMMANDS_HEADING = '## Komendy';
 const ELLIPSIS = '…';
 
+/** The phrases that only read the project (plan USPRAWNIENIA_PANELU, sekcja 8): a closed list. */
+const READ_ONLY = Object.freeze(['kontynuujemy pracę', "let's continue", 'sprawdź status', 'status check']);
+
+/**
+ * Does the phrase only read? Then one click sends it; any other phrase, an unknown one too, goes
+ * through a card.
+ * @param {string} phrase
+ */
+export function isReadOnlyPhrase(phrase) {
+  return READ_ONLY.includes(String(phrase).trim().toLowerCase().replace(/’/g, "'"));
+}
+
 /**
  * The table rows of one "## " section: the lines from its heading to the next "## ".
  * @param {string[]} all

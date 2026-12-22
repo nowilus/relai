@@ -94,6 +94,96 @@ test('model: zgodny, inny, nieznany', () => {
   assert.equal(d.modelMatch('Opus', ''), 'unknown');
 });
 
+// C1-8 (USPRAWNIENIA_PANELU E1): a warning only when the session's class is lower than the plan's.
+// The list is the tool's own shape; the plans are real STATUS.md files of the archive.
+const MODELS = [
+  'list-date: 2026-12-21', 'tool: claude-code', '',
+  'strong: Opus 5.6 | alias: opus | id: claude-opus-5-6 | family: claude | source: x',
+  'strong: Fable 5.2 | alias: fable | id: claude-fable-5-2 | family: claude | source: x',
+  'balanced: Sonnet 5.6 | alias: sonnet | id: claude-sonnet-5-6 | family: claude | source: x',
+  'cheap: Haiku 5.5 | alias: haiku | id: claude-haiku-5-5 | family: claude | source: x',
+  'strong: <TO BE FILLED IN: name> | alias: - | id: - | source: x',
+].join('\n');
+
+test('model na karcie: tabela przypadkow, ostrzega tylko klasa slabsza', () => {
+  const cases = [
+    // session, plan, list, tone
+    ['claude-opus-5-6', 'Opus 5.5', MODELS, 'ok'],
+    ['claude-fable-5-2', 'Opus 5.6', MODELS, 'ok'],
+    ['claude-sonnet-5-6', 'Opus 5.6', MODELS, 'warn'],
+    ['claude-sonnet-5-6', 'Opus', MODELS, 'warn'],
+    ['claude-opus-5-6[1m]', 'Opus 5.6', MODELS, 'ok'],
+    ['claude-opus-5-6[1m]', 'Opus 5.5', MODELS, 'ok'],
+    ['claude-opus-5-5', 'Opus 5.6', MODELS, 'ok'], // an older version of a listed family: its class
+    ['claude-opus-5-6', 'Sonnet 5.6', MODELS, 'ok'],
+    ['claude-opus-5-6', 'Opus 5.5', null, undefined],
+    ['claude-sonnet-5-6', 'Opus 5.6', null, undefined],
+    ['claude-opus-6', 'Opus 5.6', MODELS, undefined], // newer than the list: not guessed
+    ['claude-opus-5-6', 'gpt-6.1-sol', MODELS, undefined],
+    [null, 'Opus 5.6', MODELS, undefined],
+    ['claude-opus-5-6', null, MODELS, undefined],
+  ];
+  for (const [session, plan, list, tone] of cases) {
+    const f = d.modelFact(plan, session, list);
+    const what = `${session} / ${plan} / ${list ? 'lista' : 'brak listy'}: ${f.value}`;
+    assert.equal(f.tone, tone, what);
+    assert.equal(/przełącz/.test(f.value), tone === 'warn', what);
+  }
+  assert.equal(d.modelList(MODELS).length, 4, 'wiersz bez zmierzonej nazwy pominiety');
+  assert.match(d.modelFact('Opus 5.5', 'claude-opus-5-6', null).value, /brak listy modeli/);
+});
+
+test('model na karcie: prawdziwe STATUS.md archiwum i lista repo', () => {
+  const list = fs.readFileSync(path.join(ROOT, 'adapters/claude-code/MODELE.md'), 'utf8');
+  assert.ok(d.modelList(list).length >= 4, 'kontrola: lista czyta sie');
+  const dir = path.join(ROOT, 'docs/archiwum/plany');
+  const plans = fs.readdirSync(dir).filter((n) => fs.existsSync(path.join(dir, n, 'STATUS.md')));
+  const required = Object.fromEntries(plans.map((n) => [n, d.requiredModel(fs.readFileSync(path.join(dir, n, 'STATUS.md'), 'utf8'))]));
+  assert.equal(required.TESTY_I_SPOJNOSC, 'Opus 5.6', 'pogrubiony model i „świeże sesje” po przecinku');
+  const claude = Object.entries(required).filter(([, m]) => m && !m.startsWith('gpt'));
+  assert.ok(claude.length >= 15, `kontrola: ${claude.length} planow z odczytanym modelem`);
+  for (const [n, m] of claude) {
+    assert.notEqual(d.modelFact(m, 'claude-opus-5-6', list).tone, 'warn', `${n}: ${m} przy Opusie 5.6`);
+    if (/^(Opus|Fable)/.test(m)) assert.equal(d.modelFact(m, 'claude-sonnet-5-6', list).tone, 'warn', `${n}: ${m} przy Sonnecie 5.6`);
+  }
+});
+
+test('karta jednego "tak": ta sama tylko przy tym samym id i stanie', () => {
+  const c = card({ second: { question: 'q', facts: [] } });
+  assert.equal(d.isSameCard(c, c), true);
+  assert.equal(d.isSameCard(null, c), false, 'karta juz zdjeta');
+  assert.equal(d.isSameCard(d.answer(c, 'tak'), c), false, 'karta przeszla do drugiego kroku');
+  assert.equal(d.isSameCard({ ...c, id: 'karta-inna-01' }, c), false);
+});
+
+test('ostrzezenie karty liczy sie z kroku, ktory widac', () => {
+  const warn = [{ label: 'a', value: 'b', tone: 'warn' }];
+  assert.equal(d.hasWarning(card()), false);
+  assert.equal(d.hasWarning(card({ facts: warn })), true);
+  const two = card({ facts: warn, second: { question: 'q', facts: [] } });
+  assert.equal(d.hasWarning(d.answer(two, 'tak')), false);
+});
+
+test('karta etapu nieaktualna: etap zamkniety, inny plan, brak pliku; aktualna przechodzi', () => {
+  const make = (status, isActive) => d.stageCard({ id: ID, statusMd: statusWithE5(status), statusPath: STATUS_PATH, stage: 'E5', promptText: null, sessionModel: null, isFresh: true, isActive }).card;
+  const active = { kind: 'plan', statusPath: STATUS_PATH };
+  const ref = d.stageRef(make('GOTOWY DO STARTU', true));
+  assert.equal(d.staleStage(ref, statusWithE5('GOTOWY DO STARTU'), active), '');
+  assert.equal(d.staleStage(ref, statusWithE5('W TOKU'), active), '', 'etap w toku nie jest zamkniety');
+  assert.match(d.staleStage(ref, statusWithE5('ZREALIZOWANY 2026-10-09'), active), /jest już zamknięty/);
+  assert.deepEqual(['ZREALIZOWANY 2026-10-09', 'W TOKU'].map((s) => d.isClosedStage(statusWithE5(s), 'E5')), [true, false]);
+  assert.match(d.staleStage(ref, statusWithE5('GOTOWY DO STARTU'), { kind: 'plan', statusPath: 'docs/plany/INNY/STATUS.md' }), /to już nie PANEL_CLAUDE/);
+  assert.match(d.staleStage(ref, statusWithE5('GOTOWY DO STARTU'), { kind: 'none' }), /nie jest już aktywny/);
+  assert.match(d.staleStage(ref, null, active), /nie można odczytać/);
+  // A plan named in the form does not have to be the active one; a stage closed from the start is the person's choice
+  const named = d.stageRef(make('ZREALIZOWANY 2026-10-09', false));
+  assert.equal(d.staleStage(named, statusWithE5('ZREALIZOWANY 2026-10-09'), { kind: 'none' }), '');
+  // A card of 0.25.0 has no `start`: the stage is read from its action
+  const { start: _none, ...old } = make('GOTOWY DO STARTU', true);
+  assert.deepEqual(d.stageRef(old), { topic: 'PANEL_CLAUDE', stage: 'E5', statusPath: 'docs/plany/PANEL_CLAUDE/STATUS.md', status: '', isActive: false });
+  assert.equal(d.stageRef(d.commandCard(ID, 'relai-update', []).card), null, 'inna karta nie jest karta etapu');
+});
+
 // SPEC_STATUS does not require a label before the model (FILM_PREZENTACYJNY, Aneks F): metric
 // lines copied from the plans in this repository on 2026-10-13, every wording that exists there
 test('model: kazdy zapis linii metrycznej z planow repo', () => {
@@ -142,8 +232,8 @@ test('karta etapu na realnym STATUS.md i PROMPT_ETAP_5.md', () => {
   assert.deepEqual(d.stepsToRun(r.card), [], 'R4: /clear nie pada bez "tak"');
 });
 
-test('karta etapu: biezacy czat bez /clear, inny model ostrzega pierwszy, etap w toku', () => {
-  const r = d.stageCard({ id: ID, statusMd: statusWithE5('W TOKU'), statusPath: STATUS_PATH, stage: 'E5', promptText: REAL_PROMPT, sessionModel: 'Sonnet 5.5', isFresh: false });
+test('karta etapu: biezacy czat bez /clear, slabszy model ostrzega pierwszy, etap w toku', () => {
+  const r = d.stageCard({ id: ID, statusMd: statusWithE5('W TOKU'), statusPath: STATUS_PATH, stage: 'E5', promptText: REAL_PROMPT, sessionModel: 'Sonnet 5.5', modelsMd: MODELS, isFresh: false });
   assert.equal(r.kind, 'card');
   assert.equal(r.card.actions.some((a) => a.kind === 'clear'), false);
   assert.equal(r.card.facts[0].label, 'Model');
@@ -239,6 +329,40 @@ test('zaloga: szkic edytowalny tylko przed startem, przebieg z manifestem nietkn
   assert.equal(d.crewDraft('r1', '{zly', null).isEditable, false);
 });
 
+test('zaloga: pola nieznane panelowi zostaja, zmienia sie tylko edytowane (C1-4)', () => {
+  const file = [{ id: 'a', title: 'Kod', done: 'node --test', extra: { x: [1, null] } }, { id: 'b', role: 'tester', dependsOn: ['a'], done: 'raport' }];
+  const draft = d.crewDraft('r1', JSON.stringify(file), null);
+  assert.deepEqual(JSON.parse(d.serializeDraft(draft)), file, 'bez edycji plik ma te same pola, bez dopisanych pustych');
+  const edited = d.setTask(draft, 'b', 'model', 'opus').draft;
+  assert.deepEqual(JSON.parse(d.serializeDraft(edited)), [file[0], { ...file[1], model: 'opus' }]);
+  assert.equal(d.crewCard(ID, edited).card.actions[0].expected, JSON.stringify(file), 'karta niesie tekst, z ktorego powstala');
+  for (const bad of [{ title: 'bez id' }, { id: '' }, { id: 7 }, null]) {
+    const r = d.crewDraft('r1', JSON.stringify([file[0], bad]), null);
+    assert.equal(r.isEditable, false);
+    assert.match(r.reason, /zadanie nr 2/);
+    assert.equal(d.crewCard(ID, r).kind, 'blocked');
+  }
+});
+
+test('zaloga: zapis tylko przed startem i na nieruszonym pliku (C1-3)', () => {
+  assert.equal(d.crewWriteBlock({ isStarted: false, tasksText: 'x', expected: 'x' }), '');
+  assert.match(d.crewWriteBlock({ isStarted: true, tasksText: 'x', expected: 'x' }), /wystartował/);
+  assert.match(d.crewWriteBlock({ isStarted: false, tasksText: 'y', expected: 'x' }), /zmienił się/);
+  assert.match(d.crewWriteBlock({ isStarted: false, tasksText: null, expected: 'x' }), /zmienił się/);
+  assert.match(d.crewWriteBlock({ isStarted: false, tasksText: 'x' }), /przed aktualizacją/);
+  assert.equal(d.runOfTasks(d.crewTasksPath('r1')), 'r1');
+  assert.equal(d.runOfTasks('.claude/relai/panel/cennik.json'), null);
+});
+
+test('fraza: karta niesie dokladny tekst, bez "tak" nic nie idzie', () => {
+  const r = d.phraseCard(ID, 'zapisz pracę', 'testy i commit');
+  assert.equal(r.kind, 'card');
+  assert.deepEqual(r.card.actions, [{ kind: 'submit', text: 'zapisz pracę' }]);
+  assert.deepEqual(d.stepsToRun(r.card), []);
+  assert.equal(d.hasWarning(r.card), false, 'karta frazy ma "Tak" takze na pasku');
+  assert.equal(d.phraseCard(ID, '  ', '').kind, 'blocked');
+});
+
 test('zaloga: edycja niemutujaca, listy zamkniete, fale wg crew.js', () => {
   const draft = d.crewDraft('r1', TASKS, null);
   assert.deepEqual(d.draftWaves(draft).waves, [['a'], ['b'], ['c']], 'wspolny plik a/b rozdziela fale');
@@ -249,6 +373,7 @@ test('zaloga: edycja niemutujaca, listy zamkniete, fale wg crew.js', () => {
   assert.match(d.setTask(draft, 'a', 'role', 'admin').error, /spoza listy/);
   assert.match(d.setTask(draft, 'a', 'runtime', 'gemini').error, /spoza listy/);
   assert.match(d.setTask(draft, 'a', 'model', 'opus; rm -rf').error, /modelu/);
+  assert.equal(d.setTask(draft, 'a', 'model', 'claude-opus-5-6[1m]').error, '', 'jak w formularzu /relai-crew');
   assert.match(d.setTask(draft, 'a', 'files', ['../poza']).error, /poza projekt/);
   assert.match(d.setTask(draft, 'zz', 'role', 'coder').error, /nie ma zadania/);
   assert.match(d.addTask(draft, { ...draft.tasks[0] }).error, /powtórzone/);

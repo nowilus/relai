@@ -86,7 +86,7 @@ na **zadania**. Każde ma:
   do planu — rozbijasz je dalej albo pytasz,
 - `role`: `coder`, `tester` albo `reviewer` (lista zamknięta),
 - `dependsOn` — identyfikatory zadań, które muszą się skończyć wcześniej,
-- kryterium ukończenia: jedno zdanie sprawdzalne poleceniem albo stanem pliku (L-0017) — idzie do
+- `done` — kryterium ukończenia: jedno zdanie sprawdzalne poleceniem albo stanem pliku (L-0017) — idzie do
   członka załogi jako sekcja „Done when" (`--done` w kroku 6); zadanie wieloczęściowe dostaje
   części jako listę, którą członek odhacza w raporcie.
 

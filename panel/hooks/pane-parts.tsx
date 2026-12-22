@@ -17,7 +17,7 @@ import type { Group } from './core/measure.mjs'
 import { blocks, figureArt, stackBar } from './core/charts.mjs'
 import { shown } from './core/decisions.mjs'
 import type { Card, Fact } from './core/decisions.mjs'
-import type { PanelView } from '../types'
+import type { PanelSaid, PanelView } from '../types'
 
 // The pane's tables: every surface but mobile (the pane answers mobile in one sentence)
 export type Table = Elements['terminal'] | Elements['desktop'] | Elements['vscode']
@@ -27,7 +27,7 @@ export type SvgTag = Elements['desktop']['Svg']
 // flashes now and the last sent line, the one call a press makes on every control, and the folds
 // kept in $.state (`unfolded`) with the press that turns one (AUDYT_MODOW Z14: the folded sections)
 export type Ctx = {
-  el: Table, Svg: SvgTag | null, isGui: boolean, width: number, flashed: string, last: string, flash: (key: string) => void
+  el: Table, Svg: SvgTag | null, isGui: boolean, width: number, flashed: string, last: Said, flash: (key: string) => void
   isUnfolded: (key: string, byDefault: boolean) => boolean
   fold: (key: string, byDefault: boolean) => void
 }
@@ -71,11 +71,14 @@ export function tabOf(v: string): PanelView {
   return TABS.some(([t]) => t === v) ? v as PanelView : v === 'sheet' || v === 'phrases' ? 'help' : 'commands'
 }
 
-// The sent line (UX-16): a success or a cancel says what happened and goes after a while; anything
-// else is a failure, which starts with what to do and keeps the engine's words after it
-const DONE = /^(Wysłano|Zapisano)/
-const NOTE = /^Anulowano/
-export const isPassing = (text: string) => DONE.test(text) || NOTE.test(text)
+// The sent line (UX-16): a success or a cancel says what happened and goes after a while; a failure
+// starts with what to do, keeps the engine's words after it and stays. Its sign, color and life come
+// from the kind said with it, never from its first word (USPRAWNIENIA_PANELU E1, C1-1)
+export type Said = PanelSaid
+export const QUIET: Said = { text: '', kind: 'info' }
+export const isPassing = (said: Said) => said.kind !== 'error'
+const SAID_SIGN = { ok: '✓ ', info: '', error: '✗ ' } as const
+const SAID_COLOR = { ok: THEME.ok, info: THEME.body, error: THEME.accentText } as const
 export function failure(todo: string, what: string, err?: unknown): string {
   const why = err === undefined ? '' : `: ${err instanceof Error ? err.message : String(err)}`
   return `${todo} ${what}${why}`
@@ -187,8 +190,8 @@ export function parts(c: Ctx) {
       <Text color={isOk ? THEME.title : THEME.accentText}>{isOk ? [<Text key={`${key}-l`} color={THEME.mark} bold>{'Do czatu pójdzie: '}</Text>, text] : text}</Text>
     </Box>
   )
-  const sentLine = last
-    ? <Box key="sent"><Text color={DONE.test(last) ? THEME.ok : NOTE.test(last) ? THEME.body : THEME.accentText}>{(DONE.test(last) ? '✓ ' : NOTE.test(last) ? '' : '✗ ') + last}</Text></Box>
+  const sentLine = last.text
+    ? <Box key="sent"><Text color={SAID_COLOR[last.kind]}>{SAID_SIGN[last.kind] + last.text}</Text></Box>
     : null
 
   // ---------- the confirmation card (E5, R4) ----------

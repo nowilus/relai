@@ -82,6 +82,33 @@ test('conditional fields: crew modes, prompt on/off, changelog ranges, branch go
   assert.equal(c.buildCommand(branch, { name: 'OPIS_REPO', goal: 'opis repo' }).text, '/relai-branch OPIS_REPO opis repo');
 });
 
+test('a text the command would read as its switch is an error, the same word inside a text is not (C1-17)', () => {
+  const build = (/** @type {string} */ name, /** @type {Record<string, string>} */ values) => c.buildCommand(/** @type {any} */ (c.formOf(name)), values);
+  for (const [name, key, text] of [
+    ['relai-prompt', 'text', 'off'], ['relai-prompt', 'text', 'ON'], ['relai-prompt', 'text', 'on --globalnie'],
+    ['relai-humanize', 'text', 'off'], ['relai-humanize', 'text', 'ustawienia'],
+    ['relai-crew', 'goal', 'status'], ['relai-crew', 'goal', 'status wdrożenia sklepu'], ['relai-crew', 'goal', 'review kodu logowania'],
+  ]) {
+    const r = build(name, { [key]: text });
+    assert.equal(r.isOk, false, `${name} „${text}”`);
+    assert.match(r.errors[0] ?? '', /w polu „tryb”/);
+  }
+  for (const [name, key, text] of [
+    ['relai-prompt', 'text', 'off the record: popraw to'], ['relai-humanize', 'text', 'ustawienia projektu opisz prościej'],
+    ['relai-crew', 'goal', 'popraw status wdrożenia'], ['relai-crew', 'goal', 'statusy zamówień'],
+  ]) assert.equal(build(name, { [key]: text }).text, `/${name} ${text}`);
+});
+
+test('a model is one word: a space is refused with a hint, an alias and an id pass (C1-18)', () => {
+  const form = /** @type {any} */ (c.formOf('relai-prompt'));
+  for (const key of ['model', 'target']) {
+    const r = c.buildCommand(form, { [key]: 'opus 5.6', text: 'popraw to' });
+    assert.equal(r.isOk, false, key);
+    assert.match(r.errors[0] ?? '', /bez spacji/);
+    for (const ok of ['opus', 'claude-opus-5-6', 'claude-opus-5-6[1m]', 'gpt-6.1-sol']) assert.equal(c.buildCommand(form, { [key]: ok, text: 'popraw to' }).isOk, true, ok);
+  }
+});
+
 test('humanize: text mode sends the text, each settings mode sends a word of the command Step 0a', () => {
   const form = /** @type {any} */ (c.formOf('relai-humanize'));
   assert.equal(c.buildCommand(form, { text: 'docs/notka.md' }).text, '/relai-humanize docs/notka.md');

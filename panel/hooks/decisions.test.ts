@@ -39,7 +39,7 @@ const FILES: Record<string, string> = {
   [`${CWD}/CLAUDE.md`]: '# CLAUDE\n\nAktywny plan: [PANEL_X](docs/plany/PANEL_X/STATUS.md) — w toku.\n',
   [`${CWD}/docs/plany/PANEL_X/STATUS.md`]: STATUS,
   [`${CWD}/docs/plany/PANEL_X/PROMPT_ETAP_2.md`]: PROMPT,
-  [`${CWD}/.claude/relai/MODELE-claude-code.md`]: '```\nlist-date: 2026-10-08\n```\n',
+  [`${CWD}/.claude/relai/MODELE-claude-code.md`]: '```\nlist-date: 2026-10-08\nstrong: Opus 5.5 | alias: opus | id: claude-opus-5-5\nbalanced: Sonnet 5.5 | alias: sonnet | id: claude-sonnet-5-5\n```\n',
 }
 
 const COMMANDS = FORMS.map((f) => 'relai:' + f.command)
@@ -166,7 +166,7 @@ describe('decisions in the RelAI panel', () => {
     await ui.unmount()
   })
 
-  test('current chat: no /clear; a model other than the plan\'s is the card\'s first warning', async ($, on) => {
+  test('current chat: no /clear; a model of a lower class than the plan\'s is the card\'s first warning', async ($, on) => {
     const calls = world(on, FILES, 'claude-sonnet-5-5')
     const ui = await open($)
     await ui.press({ key: 'cmd-relai-stage' })
@@ -208,8 +208,15 @@ describe('decisions in the RelAI panel', () => {
       second: { question: 'Zapisać nowy cennik?', facts: [] }, actions: [{ kind: 'submit', text: 'zapisz cennik' }], state: 'open',
     }
     const isConfirm = (e: unknown) => (e as { plugin?: string }).plugin === 'relai-panel' && (e as { key?: string }).key === 'confirm'
-    on('state.get', ($, e, next) => (isConfirm(e) && injected !== undefined ? { value: { value: injected, version: 1 } } as never : next(e)))
-    on('state.set', ($, e, next) => { if (isConfirm(e)) injected = undefined; return next(e) })
+    // The test holds the card itself, value and version: the store beneath never held the planted one
+    let version = 1
+    on('state.get', ($, e, next) => (isConfirm(e) ? { value: { value: injected, version } } as never : next(e)))
+    on('state.set', ($, e, next) => {
+      if (!isConfirm(e)) return next(e)
+      injected = (e as { value?: unknown }).value
+      version += 1
+      return { value: { isSet: true, version } } as never
+    })
     const calls = world(on, FILES)
     const ui = await open($)
     expect((await ui.find({ key: 'confirm-card' }))?.text).toContain('Pobrać cennik?')

@@ -1,6 +1,6 @@
 # STATE — RelAI
 
-Stan na: 2026-12-22 (RelAI 3.12.0 wydany; plan TESTY_I_SPOJNOSC zamknięty, aktywny USPRAWNIENIA_PANELU)
+Stan na: 2026-12-22 (RelAI 3.12.0 wydany; plan TESTY_I_SPOJNOSC zamknięty, aktywny USPRAWNIENIA_PANELU po E1)
 
 ## Gdzie jesteśmy
 
@@ -17,7 +17,7 @@ Na maszynie Łukasza `relai` 3.12.0 stoi w zakresie `user` i lokalnie w tym repo
 w PATH to 2.1.355 (od 2.1.354 aliasy `opus` i `sonnet` uruchamiają modele 5.6). Tryb „RelAI tylko
 w projektach” jest dostępny (`relai-scope.js apply`), ale nie jest włączony.
 
-Aktywny plan: USPRAWNIENIA_PANELU, E1 gotowy do startu; po nim LEKKA_INSTALACJA. TESTY_I_SPOJNOSC zamknięty
+Aktywny plan: USPRAWNIENIA_PANELU, E1 zamknięty (kod niewydany), E2 gotowy do startu; po nim LEKKA_INSTALACJA. TESTY_I_SPOJNOSC zamknięty
 2026-12-22. Główny model pracy to Opus 5.6, subagentów Sonnet 5.6 (D-95); na 5.6 skille wyzwalają się
 14 na 14 ([pomiar](archiwum/pomiary/EVAL_TRIGGERS_2026-12-21.md)), a 12 z 13 zachowań przeszło bez poprawek.
 PANEL_CODEX wstrzymany 2026-10-27 decyzją Łukasza.
@@ -144,7 +144,9 @@ nie ma.
 
 ## Nad czym pracujemy teraz
 
-- **Aktywny plan: [USPRAWNIENIA_PANELU](plany/USPRAWNIENIA_PANELU/STATUS.md)** — ZAAKCEPTOWANY 2026-12-22, E1 gotowy do startu,
+- **Aktywny plan: [USPRAWNIENIA_PANELU](plany/USPRAWNIENIA_PANELU/STATUS.md)** — ZAAKCEPTOWANY 2026-12-22, E1 zamknięty,
+  E2 gotowy do startu. E1 poprawił klikanie i komunikaty w `relai-panel` (jedno „Tak”, znak z wyniku, załoga bez utraty
+  pól, model po klasach); zainstalowany panel 0.25.0 tych poprawek nie ma, wychodzą z wydaniem 1 w E2. Plan:
   7 etapów, 12–15 sesji (SZACUNEK), Opus 5.6, trzy wydania: E1–E2 poprawki 24 błędów, E3 próba na żywo i wzór,
   E4–E6 nowy układ (zakładka „Teraz”, kafle komend, jedno miejsce na karty i wyniki), E7 angielski.
 - **Następny w kolejce: [LEKKA_INSTALACJA](plany/LEKKA_INSTALACJA/STATUS.md)** (kolejność: decyzja Łukasza

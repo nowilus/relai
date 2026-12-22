@@ -3,15 +3,21 @@
 // Shapes of core/panel/decisions.mjs, written out: the contract must be self-contained (no import)
 export type PanelFact = { label: string, value: string, tone?: 'ok' | 'warn' }
 export type PanelAction = { kind: 'clear' } | { kind: 'command', command: string, args: string } | { kind: 'submit', text: string }
-  | { kind: 'write', path: string, text: string }
+  | { kind: 'write', path: string, text: string, expected?: string }
+/** The stage a card starts, as it stood when the card was made (USPRAWNIENIA_PANELU E1). */
+export type PanelStageRef = { topic: string, stage: string, statusPath: string, status: string, isActive: boolean }
+/** What the pane said last: its kind decides the sign and whether it goes by itself — never its words. */
+export type PanelSaid = { text: string, kind: 'ok' | 'info' | 'error' }
 export type PanelCard = { id: string, title: string, facts: PanelFact[], question: string,
   second: { question: string, facts: PanelFact[] } | null, actions: PanelAction[], state: 'open' | 'second' | 'confirmed' | 'cancelled',
   /** E6: the page the first "Tak" reads to build the second step (only the Anthropic pricing page); null for any other card. */
-  fetch: string | null }
+  fetch: string | null, start?: PanelStageRef }
 export type PanelCleanChoices = { groups: { id: string, name: string, bytes: number, count: number, question: string, isPicked: boolean }[],
   kept: { path: string, reason: string }[], error: string }
-export type PanelCrewDraft = { run: string, tasks: { id: string, title: string, files: string[], dependsOn: string[], role: string, runtime: string, model: string }[],
-  isEditable: boolean, reason: string }
+export type PanelCrewDraft = { run: string, tasks: { id: string, title: string, files: string[], dependsOn: string[], role: string, runtime: string, model: string, raw?: Record<string, unknown> }[],
+  isEditable: boolean, reason: string,
+  /** The text of zadania.json the draft was made from: the write goes only over that very text. */
+  source: string }
 
 /** Which tab of the pane shows (brief v2, AUDYT_MODOW Z2): the command forms with "Teraz", the costs,
  * the token-saving mods' savings (MODY_OSZCZEDZANIA E2), the documents, the map, and "Pomoc" — the
@@ -31,9 +37,11 @@ declare module 'claude-code' {
       query: string
       /** What the person typed into a phrase template, keyed by the phrase. */
       fills: Record<string, string>
-      /** The last thing the pane sent, or why it could not: shown under the forms. A success goes
-       * after 10 s, anything goes on a tab change or a form opened or closed (AUDYT_MODOW Z2). */
-      sent: string
+      /** The last thing the pane said, with its kind: shown under the forms. All but an error goes
+       * after 10 s, anything goes on a tab change or a form opened or closed (AUDYT_MODOW Z2). A
+       * bare string kept by 0.25.0 carries no tag and reads as nothing said. */
+      sent: Shaped<PanelSaid>
+
       /** The control pressed in the last moment (FLASH_MS): its card flashes; '' for none. */
       pressed: string
       /** Each subagent's crew task, "run/task", keyed by agent id (E4: the collector's tag). */
@@ -51,8 +59,9 @@ declare module 'claude-code' {
       chat: '' | 'new' | 'fresh' | 'current'
       /** /relai-clean's groups read from the clean report, with what the person picked; null until loaded. */
       cleanList: PanelCleanChoices | null
-      /** Crew drafts being edited before the start, keyed by run. */
-      drafts: Record<string, PanelCrewDraft>
+      /** Crew drafts being edited before the start, keyed by run. A draft of 0.25.0 (no `raw`, no
+       * `source`) carries no tag and reads as absent: it would lose the fields it never kept. */
+      drafts: Shaped<Record<string, PanelCrewDraft>>
       /** E6, Aneks D: models whose "bez ceny" reminder the person turned down, keyed by model, with
        * the date of the price list it was turned down under; a new list date shows it again. */
       muted: Record<string, string>

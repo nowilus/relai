@@ -3,76 +3,134 @@
 // $.state, the sent line, a step, the one network read — is a closure register.tsx made (actsOf).
 // R4: nothing that changes state leaves the pane before "tak" on a card. The core builds the card
 // and answers what may run (stepsToRun: nothing unless confirmed); the mod only draws and runs it.
+//
+// USPRAWNIENIA_PANELU E1: one card, one answer. A press carries the card it was drawn with, so the
+// answer first takes that card out of $.state in one update (`claim`); a second press — on the same
+// button, or on the bar beside the pane — finds it gone and does nothing. A stage card is then held
+// to STATUS.md and CLAUDE.md as they are now, and a crew's list to its file, before anything runs.
 
 import { PRICING_PAGE, pricingSecond } from './core/pricing.mjs'
-import { answer, stepsToRun } from './core/decisions.mjs'
+import { answer, crewWriteBlock, isSameCard, runOfTasks, staleStage, stageRef, stepsToRun } from './core/decisions.mjs'
 import type { Action, Card } from './core/decisions.mjs'
+import { parseActivePlan } from './core/plan-state.mjs'
+import { join } from './fmt'
 import { openedWords } from './launch'
 import { bump } from './memo'
 import { failure } from './pane-parts'
-import { localDay } from './pane-io'
+import type { Said } from './pane-parts'
+import { CREW_DIR, localDay, readRel } from './pane-io'
 import type { PaneIo } from './pane-io'
 import { pricingState } from './tab-data'
 
 export type Acts = {
   io: PaneIo
-  setCard: (card: Card | null) => Promise<unknown> // the card waiting in $.state, null for none
-  say: (text: string) => Promise<void>
+  // One update of the card waiting in $.state: the change is given the card kept there now
+  changeCard: (change: (kept: Card | null) => Card | null) => Promise<unknown>
+  say: (text: string, kind: Said['kind']) => Promise<void>
   mutePricing: () => Promise<void>
   fetchPricingPage: () => Promise<{ ok: boolean, status: number, text: string } | { error: string }>
   runStep: (a: Action, names: Record<string, string | null>) => Promise<unknown>
+  dropDraft: (run: string) => Promise<unknown> // the crew draft its card has answered
+  rereadWork: () => Promise<unknown> // the plan and the stage as the files have them now
 }
 
-// The read after the first "Tak": the card's second step, or the reason in words and no card
+// Puts `next` in place of the drawn card, only while that very card still waits; false: another
+// press has answered it. The change may run again on a newer value, so it answers from each run anew.
+async function claim(acts: Acts, drawn: Card, next: Card | null): Promise<boolean> {
+  let isMine = false
+  await acts.changeCard((kept) => {
+    isMine = isSameCard(kept, drawn)
+    return isMine ? next : kept
+  })
+  return isMine
+}
+
+// The read after the first "Tak": the card's second step, or the reason in words and no card. A
+// "Nie" pressed while the page was read has taken the card: then nothing is said and none returns
 async function readPricing(acts: Acts, card: Card) {
   // The card names the page; the panel reads only its own constant, whatever a card would say
   const response = card.fetch === PRICING_PAGE ? await acts.fetchPricingPage() : { error: 'karta wskazuje inną stronę' }
   const { prices, unpriced, measured } = await pricingState(acts.io)
   const now = await acts.io.now()
   const r = pricingSecond(card, response, { versions: prices.lists.slice(1), unpriced, measured, now, today: localDay(now) })
-  if (r.kind === 'blocked') {
-    await acts.setCard(null)
-    await acts.say(failure('Spróbuj później przyciskiem w sekcji Cennik.', `Nie zaktualizowano cennika: ${r.reason}`))
+  if (r.kind !== 'blocked') {
+    await claim(acts, card, r.card)
     return
   }
-  await acts.setCard(r.card)
+  if (await claim(acts, card, null)) await acts.say(failure('Spróbuj później przyciskiem w sekcji Cennik.', `Nie zaktualizowano cennika: ${r.reason}`), 'error')
 }
 
-// The answer to the card: "nie" sends nothing; "tak" moves to the second step or runs the steps
-// in order and stops at the first that fails, saying which
+// Why the confirmed card must not run after all, in words for the sent line; '' when it may. Read
+// just before the first step: the files may have moved while the card waited.
+async function refusal(acts: Acts, card: Card): Promise<string> {
+  const ref = stageRef(card)
+  if (ref) {
+    const [claudeMd, statusMd] = await Promise.all([readRel(acts.io, 'CLAUDE.md'), readRel(acts.io, ref.statusPath)])
+    const stale = staleStage(ref, statusMd, claudeMd === null ? { kind: 'unknown' } : parseActivePlan(claudeMd))
+    // Else the next card would be made from the same old plan, and refused again
+    if (stale) await acts.rereadWork()
+    return stale ? failure('Przygotuj kartę od nowa.', `Karta nieaktualna, nic nie wysłano: ${stale}.`) : ''
+  }
+  for (const a of card.actions) {
+    const run = a.kind === 'write' ? runOfTasks(a.path) : null
+    if (a.kind !== 'write' || run === null) continue
+    const manifest = `${CREW_DIR}/${run}/manifest.json`
+    // A manifest that is there but cannot be read has started the run all the same: its time says so
+    const [text, stamp, tasksText] = await Promise.all([readRel(acts.io, manifest), acts.io.stamp([join(acts.io.session().cwd, manifest)]), readRel(acts.io, a.path)])
+    const isStarted = text !== null || stamp !== '-'
+    const why = crewWriteBlock({ isStarted, tasksText, expected: a.expected })
+    if (!why) continue
+    if (isStarted) await acts.dropDraft(run)
+    return failure(isStarted ? 'Składu działającej załogi nie zmienisz z panelu.' : 'Porzuć zmiany i otwórz edycję ponownie.', `Nie zapisano składu ${run}: ${why}.`)
+  }
+  return ''
+}
+
+// The steps in order, stopped at the first that fails, saying which; the last words when all ran
+async function runSteps(acts: Acts, card: Card, names: Record<string, string | null>) {
+  let opened = '' // NOWA_SESJA: what the new session's step says, when the card had one
+  for (const a of stepsToRun(card)) {
+    try {
+      const r = await acts.runStep(a, names)
+      if (a.kind === 'newSession') opened = openedWords(`/${names[a.command] ?? a.command} ${a.args}`, r === 'app' ? 'app' : 'link')
+      const run = a.kind === 'write' ? runOfTasks(a.path) : null
+      if (run !== null) await acts.dropDraft(run) // the editor closes: its file is written
+    } catch (err) {
+      await acts.say(failure(a.kind === 'newSession' ? 'Skopiuj prompt i otwórz nową sesję ręcznie albo wybierz czat „świeży”.' : 'Sprawdź stan projektu i przygotuj kartę ponownie.',
+        `Nie wysłano (${card.title}, krok ${a.kind})`, err), 'error')
+      return
+    }
+  }
+  const writes = card.actions.filter((a) => a.kind === 'write')
+  if (writes.length) bump() // a saved price list, a crew's tasks: the tabs read them again
+  await acts.say(opened || (writes.length === card.actions.length ? `Zapisano: ${writes.map((a) => a.path).join(', ')}` : `Wysłano do czatu: ${card.title}`), 'ok')
+}
+
+// The answer to the card: "nie" sends nothing; "tak" moves to the second step or runs the steps.
+// Whatever it does, it does for the one press that took the card.
 export async function answerCard(acts: Acts, card: Card, said: 'tak' | 'nie', names: Record<string, string | null>) {
   const next = answer(card, said)
   // A card kept in $.state from before E6 has no `fetch` at all: it reads nothing, as it did then
   const isRead = typeof card.fetch === 'string'
   if (next.state === 'cancelled') {
+    if (!await claim(acts, card, null)) return
     if (isRead) await acts.mutePricing()
-    await acts.setCard(null)
-    await acts.say(`Anulowano: ${card.title} — ${isRead ? 'cennik nietknięty, przypomnienie wyciszone do zmiany daty cennika' : 'nic nie wysłano'}`)
-    return
-  }
-  // A card that reads a page: the first "Tak" shows "reading", then the step the read produced
-  if (next.state === 'second' && card.state === 'open' && isRead) {
-    await acts.setCard(next)
-    await readPricing(acts, next)
+    await acts.say(`Anulowano: ${card.title} — ${isRead ? 'cennik nietknięty, przypomnienie wyciszone do zmiany daty cennika' : 'nic nie wysłano'}`, 'info')
     return
   }
   if (next.state !== 'confirmed') {
-    await acts.setCard(next)
+    // A card that reads a page: the first "Tak" shows "reading", then the step the read produced
+    const isMine = await claim(acts, card, next)
+    if (isMine && isRead && card.state === 'open') await readPricing(acts, next)
     return
   }
-  await acts.setCard(null)
-  let opened = '' // NOWA_SESJA: what the new session's step says, when the card had one
-  for (const a of stepsToRun(next)) {
-    try {
-      const r = await acts.runStep(a, names)
-      if (a.kind === 'newSession') opened = openedWords(`/${names[a.command] ?? a.command} ${a.args}`, r === 'app' ? 'app' : 'link')
-    } catch (err) {
-      await acts.say(failure(a.kind === 'newSession' ? 'Skopiuj prompt i otwórz nową sesję ręcznie albo wybierz czat „świeży”.' : 'Sprawdź stan projektu i przygotuj kartę ponownie.',
-        `Nie wysłano (${card.title}, krok ${a.kind})`, err))
-      return
-    }
+  // The second step of a card whose page is still being read: nothing to confirm yet
+  if (card.actions.length === 0) return
+  if (!await claim(acts, card, null)) return
+  const why = await refusal(acts, card)
+  if (why) {
+    await acts.say(why, 'error')
+    return
   }
-  const writes = next.actions.filter((a) => a.kind === 'write')
-  if (writes.length) bump() // a saved price list, a crew's tasks: the tabs read them again
-  await acts.say(opened || (writes.length === next.actions.length ? `Zapisano: ${writes.map((a) => a.path).join(', ')}` : `Wysłano do czatu: ${card.title}`))
+  await runSteps(acts, next, names)
 }

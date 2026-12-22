@@ -8,8 +8,8 @@ wykonawczy etapów: **Opus 5.6 w Claude Code** (klasa `strong`), świeże sesje 
 
 | Etap | Nazwa | Status | Prompt | Uwagi |
 |---|---|---|---|---|
-| E1 | Klikanie i komunikaty | GOTOWY DO STARTU | [PROMPT_ETAP_1.md](PROMPT_ETAP_1.md) | pierwsze pytanie: zgoda na pobranie CLI 2.1.295 |
-| E2 | Dane, cennik i szybkość | OCZEKUJE | — | wydanie 1: panel i cztery mody ze wspólnym cennikiem |
+| E1 | Klikanie i komunikaty | ZREALIZOWANY 2026-12-22 | [PROMPT_ETAP_1.md](PROMPT_ETAP_1.md) | niewydany, wychodzi z E2 |
+| E2 | Dane, cennik i szybkość | GOTOWY DO STARTU | [PROMPT_ETAP_2.md](PROMPT_ETAP_2.md) | wydanie 1: panel i cztery mody ze wspólnym cennikiem |
 | E3 | Próba na żywo i wzór | OCZEKUJE | — | bramka: Łukasz wybiera odmianę wzoru |
 | E4 | Rama panelu | OCZEKUJE | — | podział `register.tsx` osobnym commitem |
 | E5 | „Teraz” i Komendy | OCZEKUJE | — | — |
@@ -21,7 +21,8 @@ Materiał źródłowy: [możliwości aplikacji](ROZPOZNANIE/A_mozliwosci.md), [w
 
 ## Bramki manualne
 
-- **Zgoda na pobranie Claude Code 2.1.295 do katalogu roboczego** · źródło: wpis dziennika 2026-12-22 (plan) · **OTWARTA**
+- **Zgoda na pobranie Claude Code 2.1.295 do katalogu roboczego** · źródło: wpis dziennika 2026-12-22 (plan) ·
+  **ROZSTRZYGNIĘTA 2026-12-22 — „Tak, pobierz (Rekomendowane)”**, folder `cli-2.1.295/` zostaje do końca planu
 
 ## Dziennik wdrożenia
 
@@ -29,3 +30,6 @@ Materiał źródłowy: [możliwości aplikacji](ROZPOZNANIE/A_mozliwosci.md), [w
   „Teraz”, zgodność ze starszymi wersjami, angielski na końcu, przed LEKKA_INSTALACJA. Czeka na akceptację.
 - 2026-12-22 — plan zaakceptowany przez Łukasza („Akceptuję”) bez poprawek; `PROMPT_ETAP_1.md` wygenerowany,
   E1 gotowy do startu.
+- 2026-12-22 — E1 rozpoczęty.
+- 2026-12-22 — E1 zamknięty: 15 punktów zakresu, 49 nowych testów kliknięć, pełny zestaw 2540 testów bez porażek (Film
+  pominięty za zgodą). Próba na żywo przechodzi do E2, po wydaniu 1.

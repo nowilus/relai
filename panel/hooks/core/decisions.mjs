@@ -21,18 +21,23 @@ import { crewWaves } from './flow.mjs';
  * @typedef {{ label: string, value: string, tone?: 'ok' | 'warn' }} Fact
  * @typedef {{ question: string, facts: Fact[] }} Step
  * @typedef {{ kind: 'clear' } | { kind: 'command', command: string, args: string } | { kind: 'submit', text: string }
- *   | { kind: 'write', path: string, text: string }
+ *   | { kind: 'write', path: string, text: string, expected?: string }
  *   | { kind: 'newSession', command: string, args: string, topic: string, stage: string, name: string, card: string }} Action
- *   write: a path relative to the project root; newSession: a new desktop session with the command
+ *   write: a path relative to the project root, `expected` the text a crew's file held when its
+ *   draft was opened; newSession: a new desktop session with the command
  *   ready in it, the card's consent left in consentPath(topic, stage)
  * @typedef {'open' | 'second' | 'confirmed' | 'cancelled'} CardState
+ * @typedef {{ topic: string, stage: string, statusPath: string, status: string, isActive: boolean }} StageRef
+ *   the stage a card starts as it stood when the card was made; isActive: taken from the active plan
  * @typedef {{ id: string, title: string, facts: Fact[], question: string, second: Step | null,
- *   actions: Action[], state: CardState, fetch: string | null }} Card
+ *   actions: Action[], state: CardState, fetch: string | null, start?: StageRef }} Card
  *   fetch: a page the mod reads on the first "tak" to build the second step (E6, the price list);
  *   such a card has no actions until withSecond gives it the ones its second "tak" runs
  * @typedef {{ kind: 'card', card: Card } | { kind: 'blocked', reason: string }} CardResult
- * @typedef {{ id: string, title: string, files: string[], dependsOn: string[], role: string, runtime: string, model: string }} DraftTask
- * @typedef {{ run: string, tasks: DraftTask[], isEditable: boolean, reason: string }} CrewDraft
+ * @typedef {{ id: string, title: string, files: string[], dependsOn: string[], role: string, runtime: string, model: string, raw?: Record<string, unknown> }} DraftTask
+ *   raw: the task as the file holds it, with the fields the panel does not know (`done`, any other)
+ * @typedef {{ run: string, tasks: DraftTask[], isEditable: boolean, reason: string, source: string }} CrewDraft
+ *   source: the text of zadania.json the draft was made from
  * @typedef {{ id: string, name: string, bytes: number, count: number, question: string, isPicked: boolean }} CleanGroup
  * @typedef {{ path: string, reason: string }} Kept
  * @typedef {{ groups: CleanGroup[], kept: Kept[], error: string }} CleanChoices
@@ -49,7 +54,8 @@ export const ROLES = Object.freeze(['coder', 'tester', 'reviewer']);
 export const RUNTIMES = Object.freeze(['claude-code', 'codex', 'cursor']);
 
 const CARD_ID = /^[a-z0-9][a-z0-9-]{5,39}$/;
-const MODEL = /^[A-Za-z0-9][A-Za-z0-9._/-]*$/;
+// As the form of /relai-crew takes it (commands.mjs ONE_MODEL): `claude-opus-5-6[1m]` is one word too
+const MODEL = /^[A-Za-z0-9][A-Za-z0-9._/[\]-]*$/;
 const TASK_ID = /^[A-Za-z0-9][A-Za-z0-9_-]*$/;
 /** The only file a card may write: a crew run's task list. */
 const CREW_TASKS = /^\.claude\/relai\/work\/CREW\/[A-Za-z0-9][A-Za-z0-9._-]*\/zadania\.json$/;
@@ -76,7 +82,7 @@ export function count(n, one, few, many) {
  * A card in its first state. The id is the caller's (it has the clock and randomness); a bad id
  * or an empty action list is an error, because a card that cannot be told apart or sends nothing
  * must not be shown as a decision.
- * @param {{ id: string, title: string, facts: Fact[], question: string, actions: Action[], second?: Step | null, fetch?: string | null }} c
+ * @param {{ id: string, title: string, facts: Fact[], question: string, actions: Action[], second?: Step | null, fetch?: string | null, start?: StageRef }} c
  * @returns {Card}
  */
 export function makeCard(c) {
@@ -84,7 +90,21 @@ export function makeCard(c) {
   const fetch = c.fetch ?? null;
   if (fetch !== null && !c.second) throw new Error('karta z odczytem bez drugiego kroku');
   if (!Array.isArray(c.actions) || (c.actions.length === 0 && fetch === null)) throw new Error('karta bez działania');
-  return { id: c.id, title: c.title, facts: [...c.facts], question: c.question, second: c.second ?? null, actions: [...c.actions], state: 'open', fetch };
+  return { id: c.id, title: c.title, facts: [...c.facts], question: c.question, second: c.second ?? null, actions: [...c.actions], state: 'open', fetch, ...(c.start ? { start: c.start } : {}) };
+}
+
+/** Does the card say a warning in the step it shows? Such a card is answered where its facts are. @param {Card} card */
+export function hasWarning(card) {
+  return shown(card).facts.some((f) => f.tone === 'warn');
+}
+
+/**
+ * Is the card kept in the state still the one that was drawn? Two presses made on one drawing carry
+ * the same id and state: the first moves the card, the second no longer finds it.
+ * @param {Card | null} kept @param {Card} drawn
+ */
+export function isSameCard(kept, drawn) {
+  return kept !== null && kept.id === drawn.id && kept.state === drawn.state;
 }
 
 /**
@@ -229,13 +249,15 @@ export function stageArgs(args) {
 // FILM_PREZENTACYJNY): labelled segments, and a bare segment that starts with the model name
 const MODEL_LABEL = /^(?:model wykonawczy(?: etapów)?|modele)\s*:\s*/i;
 const MODEL_NAME = /^((?:Opus|Sonnet|Haiku|Fable)(?:\s+\d+(?:\.\d+)*)?|gpt-\d[\w.-]*)(?=[\s,]|$)/i;
+const MODEL_TAIL = /^(?:,?\s+w\s[^,;]*)?(?:\s+na effort \S+?)?(?:,\s*świeże sesje[^;]*)?$/i;
 
 /**
  * The executing model from STATUS.md's metric line: "model wykonawczy: Opus, w Claude Code",
  * "Model wykonawczy etapów: **Opus 5.5 w świeżych sesjach**" or a bare "Opus 5.5 w Claude Code".
  * A segment of the line (split on "·" or "•") is cut before its first bracket; what stays must be
- * one model name of a closed list, optionally followed by "w <tool>" (comma allowed). Several
- * models, an unknown name or no such segment — null, never a guess.
+ * one model name of a closed list, optionally followed by "w <tool>" (comma allowed), "na effort
+ * <level>" and "świeże sesje …" — a closed list of tails (C1-8). Several models, an unknown name or
+ * no such segment — null, never a guess.
  * @param {string} statusMd
  * @returns {string | null}
  */
@@ -248,13 +270,91 @@ export function requiredModel(statusMd) {
   for (const c of candidates) {
     const v = (c.split('(')[0] ?? '').trim();
     const m = v.match(MODEL_NAME);
-    if (m && m[1] && /^(?:,?\s+w\s[^,;]*)?$/.test(v.slice(m[1].length))) return m[1];
+    if (m && m[1] && MODEL_TAIL.test(v.slice(m[1].length))) return m[1];
   }
   return null;
 }
 
-/** @param {string} s */
-const words = (s) => ' ' + String(s).toLowerCase().replace(/^claude[-\s]/, '').replace(/[-_.\s/]+/g, ' ').trim() + ' ';
+/** Weight of a class: a session of the same or a higher one works on (CLAUDE.md, "Reguły procesu"). */
+const CLASS_RANK = Object.freeze({ cheap: 0, balanced: 1, strong: 2 });
+const FAMILY = /^(opus|sonnet|haiku|fable)((?: \d{1,2}){0,2})(?: |$)/;
+
+/**
+ * The models of a MODELE-<tool>.md list: "strong: Opus 5.6 | alias: opus | id: claude-opus-5-6 | …".
+ * Any other line is skipped (the list's own parsing rules: a class outside the three is silence).
+ * @param {string | null} md
+ * @returns {{ cls: 'strong' | 'balanced' | 'cheap', name: string, alias: string, id: string }[]}
+ */
+export function modelList(md) {
+  /** @type {{ cls: 'strong' | 'balanced' | 'cheap', name: string, alias: string, id: string }[]} */
+  const out = [];
+  for (const line of String(md ?? '').split(/\r?\n/)) {
+    const m = line.match(/^(strong|balanced|cheap):\s*([^|<]+?)\s*\|(.*)$/);
+    if (!m || !m[2]) continue;
+    const field = (/** @type {string} */ key) => {
+      const v = (m[3] ?? '').split('|').map((x) => x.trim()).find((x) => x.startsWith(key + ':'))?.slice(key.length + 1).trim() ?? '';
+      return v === '-' ? '' : v;
+    };
+    out.push({ cls: /** @type {'strong' | 'balanced' | 'cheap'} */ (m[1]), name: m[2], alias: field('alias'), id: field('id') });
+  }
+  return out;
+}
+
+/** "opus" and [5, 6] from any spelling of a Claude model; null for another name. @param {string} name */
+function familyOf(name) {
+  const m = words(name).trim().match(FAMILY);
+  return m && m[1] ? { family: m[1], version: (m[2] ?? '').trim().split(' ').filter(Boolean).map(Number) } : null;
+}
+
+/**
+ * The class of a model by the list: the entry it names, else the class of its family when the list
+ * holds that family in the same or a newer version (Opus 5.5 beside Opus 5.6). A model newer than
+ * the list, or of no family on it, is null: never a guess.
+ * @param {string | null} model @param {ReturnType<typeof modelList>} list
+ * @returns {'strong' | 'balanced' | 'cheap' | null}
+ */
+export function classOf(model, list) {
+  if (!model || !String(model).trim()) return null;
+  const own = words(model);
+  const named = list.find((x) => [x.name, x.id, x.alias].some((n) => n !== '' && words(n) === own));
+  if (named) return named.cls;
+  const f = familyOf(model);
+  if (!f) return null;
+  const isCovered = (/** @type {number[]} */ listed) => {
+    for (let i = 0; i < Math.max(listed.length, f.version.length); i++) {
+      const d = (listed[i] ?? 0) - (f.version[i] ?? 0);
+      if (d !== 0) return d > 0;
+    }
+    return true;
+  };
+  return list.find((x) => { const y = familyOf(x.name); return y !== null && y.family === f.family && isCovered(y.version); })?.cls ?? null;
+}
+
+/**
+ * The card's word on the model: a warning only when the session's class is lower than the plan's
+ * (C1-8); the same or a higher class works on; what cannot be compared is said, without advice.
+ * @param {string | null} required @param {string | null} session @param {string | null} modelsMd
+ * @returns {Fact}
+ */
+export function modelFact(required, session, modelsMd) {
+  const label = 'Model';
+  if (!required) return { label, value: `${session ? `sesja: ${session}; ` : ''}plan nie wskazuje modelu` };
+  const match = modelMatch(required, session);
+  if (match === 'unknown') return { label, value: `plan wymaga: ${required}; modelu sesji nie odczytano` };
+  if (match === 'match') return { label, value: `${session} — zgodny z planem (${required})`, tone: 'ok' };
+  const list = modelList(modelsMd);
+  const have = classOf(session, list);
+  const want = classOf(required, list);
+  if (have === null || want === null) {
+    const why = list.length === 0 ? 'brak listy modeli' : `na liście modeli z ${listDate(modelsMd) ?? 'nieznanego dnia'} nie ma: ${have === null ? session : required}`;
+    return { label, value: `sesja: ${session}, plan wymaga: ${required} — klas nie porównano (${why})` };
+  }
+  if (CLASS_RANK[have] < CLASS_RANK[want]) return { label, value: `sesja: ${session} (${have}), plan wymaga: ${required} (${want}) — przełącz przed startem`, tone: 'warn' };
+  return { label, value: `sesja: ${session} (${have}), plan wskazuje: ${required} (${want}) — ${have === want ? 'ta sama klasa' : 'wyższa klasa'}, można zaczynać`, tone: 'ok' };
+}
+
+/** A model's words, the context window's suffix ("[1m]") left out. @param {string} s */
+const words = (s) => ' ' + String(s).toLowerCase().replace(/\[[^\]]*\]/g, '').trim().replace(/^claude[-\s]/, '').replace(/[-_.\s/]+/g, ' ').trim() + ' ';
 
 /**
  * Does the session's model (as /model shows it, or its id) name the required one? "Opus" is met
@@ -335,7 +435,9 @@ function chatWords(isFresh, isNew, via) {
  * start a stage anyway: plan waiting for acceptance, no stage to start, the asked stage absent.
  * isNew (NOWA_SESJA): the card's one step opens a new session; isFresh then means nothing.
  * @param {{ id: string, statusMd: string, statusPath: string, promptText: string | null,
- *   stage?: string | null, sessionModel: string | null, isFresh: boolean, isNew?: boolean, via?: 'link' | 'app' }} x
+ *   stage?: string | null, sessionModel: string | null, modelsMd?: string | null, isActive?: boolean,
+ *   isFresh: boolean, isNew?: boolean, via?: 'link' | 'app' }} x
+ *   modelsMd: the tool's model list (MODELE-claude-code.md); isActive: the plan is the active one
  * @returns {CardResult}
  */
 export function stageCard(x) {
@@ -346,18 +448,12 @@ export function stageCard(x) {
   if (!s) return { kind: 'blocked', reason: x.stage ? `w planie ${topic} nie ma etapu ${x.stage}` : `plan ${topic} nie ma etapu do startu` };
   // The consent file is named by them: a name it cannot carry is said now, not after "Tak" (review)
   if (x.isNew === true && !(TOPIC.test(topic) && STAGE.test(s.id))) return { kind: 'blocked', reason: `nowa sesja nie przyjmie ${topic} ${s.id} — wybierz czat „świeży”` };
-  const required = requiredModel(x.statusMd);
-  const match = modelMatch(required, x.sessionModel);
   const dir = workDir(x.promptText, topic, s.id);
   const checks = verificationCount(x.promptText);
   const prompt = promptLink(x.statusMd, s.id, x.statusPath);
   /** @type {Fact[]} */
   const facts = [
-    match === 'mismatch'
-      ? { label: 'Model', value: `sesja: ${x.sessionModel}, plan wymaga: ${required} — przełącz przed startem`, tone: 'warn' }
-      : match === 'match'
-        ? { label: 'Model', value: `${x.sessionModel} — zgodny z planem (${required})`, tone: 'ok' }
-        : { label: 'Model', value: required ? `plan wymaga: ${required}; modelu sesji nie odczytano` : 'plan nie wskazuje modelu', tone: 'warn' },
+    modelFact(requiredModel(x.statusMd), x.sessionModel, x.modelsMd ?? null),
     { label: 'Plan', value: `${topic} · ${planStatus ?? 'status nierozpoznany'}` },
     { label: 'Etap', value: `${ofAll(stages, s.id)} · ${s.name} · ${s.status}`, ...(s.status === 'GOTOWY DO STARTU' ? {} : { tone: /** @type {const} */ ('warn') }) },
     { label: 'Katalog roboczy', value: dir.isDerived ? `${dir.path} (prompt go nie podaje)` : dir.path },
@@ -370,7 +466,63 @@ export function stageCard(x) {
   const actions = x.isNew === true
     ? [{ kind: 'newSession', command: 'relai-stage', args: `${topic} ${s.id}`, topic, stage: s.id, name: s.name, card: x.id }]
     : [...(x.isFresh ? [/** @type {Action} */ ({ kind: 'clear' })] : []), { kind: 'command', command: 'relai-stage', args }];
-  return { kind: 'card', card: makeCard({ id: x.id, title: `Start etapu ${s.id}${prompt ? '' : ' (bez promptu)'}`, facts, question: 'Zaczynamy?', actions }) };
+  const start = { topic, stage: s.id, statusPath: x.statusPath, status: s.status, isActive: x.isActive === true };
+  return { kind: 'card', card: makeCard({ id: x.id, title: `Start etapu ${s.id}${prompt ? '' : ' (bez promptu)'}`, facts, question: 'Zaczynamy?', actions, start }) };
+}
+
+const CLOSED_STAGE = ['ZREALIZOWANY', 'POMINIĘTY'];
+
+/** Whether STATUS.md has the stage closed. @param {string} statusMd @param {string} id */
+export function isClosedStage(statusMd, id) {
+  return parseStatus(statusMd).stages.some((s) => s.id === id && CLOSED_STAGE.includes(s.status));
+}
+
+/**
+ * The stage a card starts; null for any other card. A card kept from before 0.26 carries no `start`:
+ * its stage is read from its action, with no status it stood at.
+ * @param {Card} card
+ * @returns {StageRef | null}
+ */
+export function stageRef(card) {
+  if (card.start) return card.start;
+  for (const a of card.actions) {
+    const args = a.kind === 'newSession' ? { topic: a.topic, stage: a.stage }
+      : a.kind === 'command' && a.command === 'relai-stage' ? stageArgs(stripConsent(a.args)) : null;
+    if (args) return { ...args, statusPath: `docs/plany/${args.topic}/STATUS.md`, status: '', isActive: false };
+  }
+  return null;
+}
+
+/**
+ * Why a stage card no longer holds, from the files as they are now; '' when it does: its plan gone
+ * from its place, another plan active, the stage gone or closed since the card was made. A stage
+ * already closed when the card was made is the person's own choice, and the command asks about it.
+ * @param {StageRef} ref @param {string | null} statusMd
+ * @param {{ kind: string, statusPath?: string }} active  parseActivePlan of CLAUDE.md
+ */
+export function staleStage(ref, statusMd, active) {
+  if (ref.isActive && active.kind === 'plan' && active.statusPath !== ref.statusPath) return `aktywny plan to już nie ${ref.topic}`;
+  if (ref.isActive && active.kind === 'none') return `plan ${ref.topic} nie jest już aktywny`;
+  if (statusMd === null) return `nie można odczytać ${ref.statusPath} — plan mógł trafić do archiwum`;
+  const now = parseStatus(statusMd).stages.find((s) => s.id === ref.stage);
+  if (!now) return `w planie ${ref.topic} nie ma już etapu ${ref.stage}`;
+  if (CLOSED_STAGE.includes(now.status) && now.status !== ref.status) return `etap ${ref.stage} jest już zamknięty (${now.status})`;
+  return '';
+}
+
+// ---------- a session phrase ----------
+
+/**
+ * The card of a phrase that changes the project (B3 nr 13): the exact text that goes to the chat
+ * and what the cheat sheet says it does.
+ * @param {string} id @param {string} text @param {string} effect
+ * @returns {CardResult}
+ */
+export function phraseCard(id, text, effect) {
+  if (!text.trim()) return { kind: 'blocked', reason: 'pusta fraza' };
+  /** @type {Fact[]} */
+  const facts = [{ label: 'Do czatu', value: text }, ...(effect ? [{ label: 'Co się stanie', value: effect }] : [])];
+  return { kind: 'card', card: makeCard({ id, title: `Fraza „${text}”`, facts, question: 'Wysłać do czatu?', actions: [{ kind: 'submit', text }] }) };
 }
 
 /** The text of the stage prompt to copy: the command a fresh session runs, without consent. @param {string} statusPath @param {string} stage */
@@ -383,9 +535,21 @@ export function copyText(statusPath, stage) {
 /** @param {unknown} x @returns {string[]} */
 const strings = (x) => (Array.isArray(x) ? x.filter((v) => typeof v === 'string') : []);
 
+const STARTED = 'przebieg wystartował — pliki przebiegu nietknięte';
+
+/** The fields the editor knows, in the shapes it needs. @param {Record<string, any>} t */
+const knownFields = (t) => ({
+  id: String(t.id), title: typeof t.title === 'string' ? t.title : '', files: strings(t.files), dependsOn: strings(t.dependsOn),
+  role: typeof t.role === 'string' ? t.role : '', runtime: typeof t.runtime === 'string' ? t.runtime : '', model: typeof t.model === 'string' ? t.model : '',
+});
+
+/** @param {any} t */
+const hasId = (t) => Boolean(t) && typeof t === 'object' && typeof t.id === 'string' && t.id.trim() !== '';
+
 /**
  * A run's tasks as a draft. Editable only before the start: a run with a manifest.json is
- * running or done, and its files stay untouched (E5, 1c).
+ * running or done, and its files stay untouched (E5, 1c). A task without an id closes the draft:
+ * it could be neither shown nor kept (C1-4).
  * @param {string} run @param {string | null} tasksText @param {string | null} manifestText
  * @returns {CrewDraft}
  */
@@ -393,13 +557,30 @@ export function crewDraft(run, tasksText, manifestText) {
   /** @type {unknown} */
   let raw;
   try { raw = tasksText === null ? undefined : JSON.parse(tasksText); } catch { raw = undefined; }
-  if (!Array.isArray(raw)) return { run, tasks: [], isEditable: false, reason: 'zadania.json nieczytelny' };
-  const tasks = raw.filter((t) => t && typeof t === 'object' && typeof t.id === 'string').map((t) => ({
-    id: t.id, title: typeof t.title === 'string' ? t.title : '', files: strings(t.files), dependsOn: strings(t.dependsOn),
-    role: typeof t.role === 'string' ? t.role : '', runtime: typeof t.runtime === 'string' ? t.runtime : '', model: typeof t.model === 'string' ? t.model : '',
-  }));
-  if (manifestText !== null) return { run, tasks, isEditable: false, reason: 'przebieg wystartował — pliki przebiegu nietknięte' };
-  return { run, tasks, isEditable: true, reason: '' };
+  const source = tasksText ?? '';
+  if (!Array.isArray(raw)) return { run, tasks: [], isEditable: false, reason: 'zadania.json nieczytelny', source };
+  const tasks = raw.filter(hasId).map((t) => ({ ...knownFields(t), raw: t }));
+  if (manifestText !== null) return { run, tasks, isEditable: false, reason: STARTED, source };
+  const nameless = raw.findIndex((t) => !hasId(t));
+  if (nameless >= 0) return { run, tasks, isEditable: false, reason: `zadanie nr ${nameless + 1} w zadania.json nie ma pola id`, source };
+  return { run, tasks, isEditable: true, reason: '', source };
+}
+
+/** The run a path of a crew's task list belongs to, null for any other path. @param {string} path */
+export function runOfTasks(path) {
+  return CREW_TASKS.test(path) ? path.split('/').at(-2) ?? null : null;
+}
+
+/**
+ * Why a crew's task list must not be written now, from the files just before the write; '' when it
+ * may be: the run started, or its file moved since the draft was opened (C1-3).
+ * @param {{ isStarted: boolean, tasksText: string | null, expected?: string }} x
+ */
+export function crewWriteBlock(x) {
+  if (x.isStarted) return STARTED;
+  if (x.expected === undefined) return 'karta powstała przed aktualizacją panelu';
+  if (x.tasksText !== x.expected) return 'zadania.json zmienił się od otwarcia edycji';
+  return '';
 }
 
 /**
@@ -458,9 +639,22 @@ export function draftWaves(d) {
   return crewWaves(d.tasks);
 }
 
+/**
+ * A task as the file will hold it: the object it was read from with only the edited fields changed,
+ * so what the panel does not know (`done`, any other field) stays (C1-4).
+ * @param {DraftTask} t
+ */
+function taskToWrite(t) {
+  const { raw, ...fields } = t;
+  if (!raw) return fields;
+  const before = /** @type {Record<string, unknown>} */ (knownFields(raw));
+  const edited = Object.entries(fields).filter(([k, v]) => JSON.stringify(v) !== JSON.stringify(before[k]));
+  return { ...raw, ...Object.fromEntries(edited) };
+}
+
 /** The draft as zadania.json, two-space JSON with a newline. @param {CrewDraft} d */
 export function serializeDraft(d) {
-  return JSON.stringify(d.tasks, null, 2) + '\n';
+  return JSON.stringify(d.tasks.map(taskToWrite), null, 2) + '\n';
 }
 
 /**
@@ -480,7 +674,7 @@ export function crewCard(id, d) {
     return `${tid} @${t?.runtime || '?'}/${t?.role || '?'}${t?.model ? ' [' + t.model + ']' : ''}`;
   }).join(', ') }));
   const text = `Załoga, przebieg ${d.run}: skład zatwierdzony w panelu (${count(d.tasks.length, 'zadanie', 'zadania', 'zadań')}, ${count(w.waves.length, 'fala', 'fale', 'fal')}) i zapisany w ${tasksPath}. Zaczynamy według tego pliku.`;
-  return { kind: 'card', card: makeCard({ id, title: `Załoga ${d.run}`, facts, question: 'Zapisać skład i zacząć?', actions: [{ kind: 'write', path: tasksPath, text: serializeDraft(d) }, { kind: 'submit', text }] }) };
+  return { kind: 'card', card: makeCard({ id, title: `Załoga ${d.run}`, facts, question: 'Zapisać skład i zacząć?', actions: [{ kind: 'write', path: tasksPath, text: serializeDraft(d), expected: d.source }, { kind: 'submit', text }] }) };
 }
 
 // ---------- the clean list ----------

@@ -8,6 +8,7 @@
 import type { Elements } from 'claude-code'
 import type { Work } from './focus'
 import type { Card } from './core/decisions.mjs'
+import { hasWarning } from './core/decisions.mjs'
 import { BAND, BAR_LOOK, CHIP_KEY, KEY } from './core/theme.mjs'
 import { barCard } from './bar-card'
 
@@ -23,7 +24,9 @@ type AnyTable = Elements[keyof Elements]
 // read, in words. A second row only while a confirmation card waits (brief v2 §1): the pane's own
 // card (R4, D-35) — its title, "Tak", "Nie" — answered the same way as in the pane; it creates no
 // consent of its own and goes when the card is answered.
-export type Waiting = { card: Card, decide: (said: 'tak' | 'nie') => void }
+// A card with a warning among its facts is not confirmed here, where they do not show: the row has
+// "Zobacz" (`see` opens the pane, which draws the card on top) and "Nie" (USPRAWNIENIA_PANELU E1).
+export type Waiting = { card: Card, decide: (said: 'tak' | 'nie') => void, see: () => void }
 
 // What it draws is the session's work (Z12, Aneks A): its focus — a stage of a plan, a packet of a
 // thread card — else the active plan; when the active plan is another one, a quiet mention of it
@@ -97,13 +100,16 @@ function pickRow(el: AnyTable, isGui: boolean, pick: () => void) {
 // the desktop the row keeps one cell off the row above (P-021 pkt 6).
 function cardRow(el: AnyTable, isGui: boolean, w: Waiting) {
   const { Box, Text, Button } = el
-  const hint = w.card.state === 'second' ? 'drugi krok — nic nie idzie dalej bez „Tak”' : 'nic nie idzie do czatu bez „Tak”'
+  const isWarned = hasWarning(w.card)
+  const hint = isWarned ? 'karta ma ostrzeżenie — „Tak” jest w panelu' : w.card.state === 'second' ? 'drugi krok — nic nie idzie dalej bez „Tak”' : 'nic nie idzie do czatu bez „Tak”'
   return (
     <Box key="band-confirm" flexDirection="row" flexWrap="wrap" alignItems="center" columnGap={2} {...(isGui ? { marginTop: 1 } : {})}>
       <Box key="band-chip" flexShrink={1}>
         <Text bold color={CHIP_KEY.warn} wrap="truncate">{`Karta czeka: ${w.card.title}`}</Text>
       </Box>
-      <Button key="band-yes" label="Tak" variant="primary" onPress={() => w.decide('tak')} />
+      {isWarned
+        ? <Button key="band-see" label="Zobacz" variant="primary" onPress={w.see} />
+        : <Button key="band-yes" label="Tak" variant="primary" onPress={() => w.decide('tak')} />}
       <Button key="band-no" label="Nie" variant="primary" onPress={() => w.decide('nie')} />
       <Text color={KEY.muted} wrap="truncate">{hint}</Text>
     </Box>

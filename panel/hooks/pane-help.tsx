@@ -1,11 +1,12 @@
 // relai-panel: "Pomoc" — the cheat sheet and the session phrases in one tab (brief v2 §6.1,
-// AUDYT_MODOW Z2, UX-10). One search over docs/KOMENDY.md narrows both: the phrases first, each
-// sent by a click as the person's own words (a template completed first), then the commands with
+// AUDYT_MODOW Z2, UX-10). One search over docs/KOMENDY.md narrows both: the phrases first — one
+// that only reads the project sent by a click as the person's own words, any other through a card
+// (USPRAWNIENIA_PANELU E1; a template completed first) — then the commands with
 // their aliases and what they do, each opening its form in the commands tab. Reckoned in
 // ./core/phrases.mjs; register.tsx does the send. No `$` here (P-023 pkt 10).
 
 import { THEME } from './core/theme.mjs'
-import { buildPhrase, searchSheet } from './core/phrases.mjs'
+import { buildPhrase, isReadOnlyPhrase, searchSheet } from './core/phrases.mjs'
 import { MODS, MOD_FORMS } from './core/commands.mjs'
 import type { Mod } from './core/commands.mjs'
 import type { Phrase } from './core/phrases.mjs'
@@ -37,7 +38,7 @@ export type HelpCtx = {
   query: string
   fills: Record<string, string>
   setQuery: (q: string) => void
-  sendPhrase: (text: string) => void
+  pressPhrase: (phrase: string, text: string, effect: string) => void // a reading phrase goes at once, any other by a card
   setFill: (phrase: string, v: string) => void
   openForm: (command: string) => void
 }
@@ -58,7 +59,7 @@ export function helpView(c: Ctx, parts: Parts, s: HelpCtx) {
         {mark('phrases', THEME.mark, 32, 'fraza')}
         <Box key={`ph-body-${i}`} flexDirection="column" gap={isGui ? 1 : 0} flexGrow={1} flexShrink={1} alignItems="flex-start">
           {canSend
-            ? btn(`phrase-${i}`, p.phrase, 'secondary', () => s.sendPhrase(p.phrase), '✓ ' + p.phrase)
+            ? btn(`phrase-${i}`, p.phrase, 'secondary', () => s.pressPhrase(p.phrase, p.phrase, plainText(p.effect)), isReadOnlyPhrase(p.phrase) ? '✓ ' + p.phrase : undefined, true)
             : <Text key={`phrase-text-${i}`} bold color={THEME.title}>{`„${p.phrase}”`}</Text>}
           <Text color={THEME.body}>{plainText(p.effect)}</Text>
         </Box>
@@ -85,7 +86,7 @@ export function helpView(c: Ctx, parts: Parts, s: HelpCtx) {
             onInput={(v) => s.setFill(p.phrase, v)}
             onSubmit={(v) => s.setFill(p.phrase, v)} />
           {value ? [<Box key={`ph-prev-${i}`} flexDirection="column">{well(`ph-well-${i}`, built.isOk ? built.text : (built.error ?? ''), built.isOk)}</Box>] : []}
-          {canSend ? [<Box key={`ph-act-${i}`} flexDirection="row">{btn(`phrase-${i}`, 'Wyślij do czatu', 'primary', () => s.sendPhrase(built.text), '✓ Wysłano')}</Box>] : []}
+          {canSend ? [<Box key={`ph-act-${i}`} flexDirection="row">{btn(`phrase-${i}`, 'Przygotuj', 'primary', () => s.pressPhrase(p.phrase, built.text, plainText(p.effect)), undefined, true)}</Box>] : []}
         </Box>
       </Box>
     )
@@ -151,8 +152,8 @@ export function helpView(c: Ctx, parts: Parts, s: HelpCtx) {
       <Input key="search" label="Szukaj: " value={q} placeholder="np. backup albo status"
         onInput={(v) => s.setQuery(v)} onSubmit={(v) => s.setQuery(v)} />
     </Box>,
-    ...(ready.length ? [section('phrases-ready', 'phrases-ready', 'Kliknij frazę — pójdzie do czatu tak, jakbyś ją napisał.', ready)] : []),
-    ...(toFill.length ? [section('phrases-fill', 'phrases-fill', 'Wpisz brakującą część, sprawdź podgląd i wyślij.', toFill)] : []),
+    ...(ready.length ? [section('phrases-ready', 'phrases-ready', 'Fraza, która tylko czyta projekt, idzie do czatu od razu. Każda inna czeka na „Tak” na karcie.', ready)] : []),
+    ...(toFill.length ? [section('phrases-fill', 'phrases-fill', 'Wpisz brakującą część, sprawdź podgląd i przygotuj kartę.', toFill)] : []),
     // The sheet folded by default (Łukasz 2026-10-15: "Zwinięta domyślnie"): the commands are the
     // commands tab's; a search unfolds it by itself
     ...(hit.commands.length ? [parts.folded('help', 'sheet', `${hit.commands.length} ${plural(hit.commands.length, 'komenda', 'komendy', 'komend')} z docs/KOMENDY.md — „Formularz” otwiera ją w zakładce Komendy`,

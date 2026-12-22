@@ -8,6 +8,21 @@ Specyfikacja: `SPEC_PULAPKI.md`.
 
 ## Pułapki
 
+### P-083 — Atrapy `claude plugin test`: `ui.input` domyślnie naciska Enter, a podłożona wartość `$.state` wymaga własnej wersji · 2026-12-22 · AKTYWNA
+
+- **Objaw 1:** test „wpisane bez Entera” przechodzi na kodzie, który bez Entera gubi tekst.
+  **Przyczyna:** `ui.input({ key, text })` ma domyślnie `kind: 'submit'`. **Obejście:** `kind: 'change'`.
+- **Objaw 2:** hook `state.get` podaje podłożoną kartę, a `update` moda widzi ją jako pustą albo nic nie zapisuje.
+  **Przyczyna:** `update` porównuje wersję i przy niezgodnej uruchamia funkcję drugi raz, na wartości z magazynu pod
+  hookiem. **Obejście:** test sam trzyma wartość i wersję w obu hookach, `state.get` i `state.set`, a zapis zwraca
+  `{ value: { isSet: true, version } }`. Taki zapis nie przerysowuje panelu; robi to zwinięcie i rozwinięcie sekcji.
+  Wzór: `leftBehind` w `panel/hooks/clicks.test.ts`.
+- **Objaw 3:** atrapa `command.run`, która rzuca wyjątek, daje w teście „no implementation for command.run” zamiast
+  treści wyjątku. Sprawdzaj, że słowa błędu są pokazane, nie ich dokładne brzmienie.
+- **Skutek dla kodu:** funkcja podana do `update` może ruszyć dwa razy, więc wynik „to moje kliknięcie” liczy od nowa
+  w każdym przebiegu (`claim` w `panel/hooks/card-answer.ts`).
+- **Zasięg:** Claude Code 2.1.295 i 2.1.353, Windows.
+
 ### P-082 — Karta `$.ui.ask` zostaje na ekranie po przegranym wyścigu z zegarem; zdejmuje ją hook `tool.call` · 2026-12-22 · AKTYWNA
 
 - **Objaw (sonda TESTY_I_SPOJNOSC E15):** mod ściga `$.ui.ask` z `$.clock.sleep(20 s)`. Hook po 20 s idzie

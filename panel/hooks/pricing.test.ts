@@ -176,7 +176,7 @@ describe('the price list in the RelAI panel', () => {
     await ui.press({ key: 'confirm-yes' })
     expect(Object.keys(calls.writes).filter((p) => p !== FILE)).toEqual([PRICES])
     expect(calls.writes[PRICES]).toContain('"claude-sonnet-5-5"')
-    expect(textOf(await ui.find({ key: 'sent' }))).toContain(`Zapisano: ${PRICE_FILE}`)
+    expect(textOf(await ui.find({ key: 'sent' }))).toBe(`✓ Zapisano: ${PRICE_FILE}`)
     expect(calls.fetches.length).toBe(1)
     // Measured before the save, without a price then: the first list that knows it prices it now
     const box = textOf(await ui.find({ key: 'cost-pricing' }))

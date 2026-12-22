@@ -123,8 +123,10 @@ potem ponowne uruchomienie aplikacji. Czwarty plugin, kokpit pluginów i hooków
   enable/disable --scope local` dla RelAI i trzech dodatków, a przy włączaniu w repozytorium linia
   `.claude/settings.local.json` w `.worktreeinclude` — jedyny plik, który kokpit zapisuje sam.
   W folderze domowym wiersza nie ma.
-- **Karta „Tak / Nie”** — start etapu, sprzątanie, aktualizacja, lista modeli i zmiana cennika idą
-  z panelu dopiero po Twoim „Tak”. Etap potwierdzony na karcie startuje bez drugiego pytania w czacie.
+- **Karta „Tak / Nie”** — start etapu, sprzątanie, aktualizacja, lista modeli, skład załogi, zmiana
+  cennika i frazy, które zmieniają projekt, idą z panelu dopiero po Twoim „Tak”. „Kontynuujemy pracę”
+  i „sprawdź status” tylko czytają, więc idą od razu. Karta z ostrzeżeniem ma na pasku „Zobacz”
+  zamiast „Tak”. Etap potwierdzony na karcie startuje bez drugiego pytania w czacie.
 - **Sieć** — jedyny odczyt to strona cennika Anthropic, po „Tak” na karcie aktualizacji cennika.
 
 ## Mody oszczędzania tokenów (wydane z planem MODY_OSZCZEDZANIA)

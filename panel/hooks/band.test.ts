@@ -278,8 +278,15 @@ describe('the plan bar, a card waiting for "Tak"', () => {
       actions: [{ kind: 'command', command: 'relai-audit', args: '' }], state: 'open', fetch: null,
     }
     const isConfirm = (e: unknown) => (e as { plugin?: string }).plugin === 'relai-panel' && (e as { key?: string }).key === 'confirm'
-    on('state.get', ($, e, next) => (isConfirm(e) && injected !== undefined ? { value: { value: injected, version: 1 } } as never : next(e)))
-    on('state.set', ($, e, next) => { if (isConfirm(e)) injected = undefined; return next(e) })
+    // The test holds the card itself, value and version: the store beneath never held the planted one
+    let version = 1
+    on('state.get', ($, e, next) => (isConfirm(e) ? { value: { value: injected, version } } as never : next(e)))
+    on('state.set', ($, e, next) => {
+      if (!isConfirm(e)) return next(e)
+      injected = (e as { value?: unknown }).value
+      version += 1
+      return { value: { isSet: true, version } } as never
+    })
     const calls = world(on)
     await start($)
     const ui = await $.ui.mount({ plugin: 'relai-panel', surface: 'desktop', ...bar() })

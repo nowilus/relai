@@ -31,6 +31,7 @@ import type { EngineInterface, Register, RenderNode } from 'claude-code'
 import { join } from './fmt'
 import type { PanelView } from '../types'
 import { formOf, modOf } from './core/commands.mjs'
+import { isReadOnlyPhrase } from './core/phrases.mjs'
 import { BAR_LOOK, THEME } from './core/theme.mjs'
 import { barBelow, barRule, orderRelai } from './bar-card'
 
@@ -45,7 +46,7 @@ import type { FileEntry } from './core/documents.mjs'
 import { crewTag } from './core/attribution.mjs'
 import { MERGE_FILE, serializeMerges } from './core/flow.mjs'
 import type { Merges } from './core/flow.mjs'
-import { CLEAN_ARGV, cleanCard, cleanChoices, commandCard, consentFile, consentOf, consentPath, crewCard, crewDraft, crewTasksPath, hasConsent, stageArgs, togglePick, stageCard, stageToStart, stripConsent, usedConsent, withConsent } from './core/decisions.mjs'
+import { CLEAN_ARGV, cleanCard, cleanChoices, commandCard, consentFile, consentOf, consentPath, crewCard, crewDraft, crewTasksPath, hasConsent, isClosedStage, phraseCard, runOfTasks, setTask, stageArgs, togglePick, stageCard, stageToStart, stripConsent, usedConsent, withConsent } from './core/decisions.mjs'
 import { HANDOFF_PATH, START_SERVER, START_TOOL, chatOf, deepLink, handoffFile, handoffOf, hasStartSession, isClassifierRefusal, linkedStage, openArgv, platformOf, startSessionArgs, usedHandoff } from './launch'
 import type { ChatMode } from './launch'
 import { promptLink } from './core/progress.mjs'
@@ -64,8 +65,8 @@ import type { Shelf } from './tab-data'
 import { answerCard } from './card-answer'
 import type { Acts } from './card-answer'
 import { band } from './band'
-import { failure, isDrawable, isPassing, parts, tabOf } from './pane-parts'
-import type { Ctx } from './pane-parts'
+import { QUIET, failure, isDrawable, isPassing, parts, tabOf } from './pane-parts'
+import type { Ctx, Said } from './pane-parts'
 import { costsView } from './pane-costs'
 import { mapView } from './pane-map'
 import { docsView } from './pane-docs'
@@ -373,7 +374,9 @@ const selected = atom({ plugin: 'relai-panel', key: 'selected' } as const, '')
 const values = atom({ plugin: 'relai-panel', key: 'values' } as const, {} as Record<string, string>)
 const query = atom({ plugin: 'relai-panel', key: 'query' } as const, '')
 const fills = atom({ plugin: 'relai-panel', key: 'fills' } as const, {} as Record<string, string>)
-const sent = atom({ plugin: 'relai-panel', key: 'sent' } as const, '')
+// Tagged since 0.26: 0.25.0 kept a bare string here and drafts without the fields the panel does not
+// know; under a tag the engine reads such a value as absent, so an update mid-session draws
+const sent = atom({ plugin: 'relai-panel', key: 'sent' } as const, QUIET, { shape: 'said-2' })
 const pressed = atom({ plugin: 'relai-panel', key: 'pressed' } as const, '')
 const unfolded = atom({ plugin: 'relai-panel', key: 'unfolded' } as const, {} as Record<string, boolean>)
 const picks = atom({ plugin: 'relai-panel', key: 'picks' } as const, [] as string[])
@@ -383,7 +386,7 @@ const confirm = atom({ plugin: 'relai-panel', key: 'confirm' } as const, null as
 // of the surface — a new session on the desktop, /clear elsewhere
 const chatKept = atom({ plugin: 'relai-panel', key: 'chat' } as const, '' as '' | ChatMode)
 const cleanList = atom({ plugin: 'relai-panel', key: 'cleanList' } as const, null as CleanChoices | null)
-const drafts = atom({ plugin: 'relai-panel', key: 'drafts' } as const, {} as Record<string, CrewDraft>)
+const drafts = atom({ plugin: 'relai-panel', key: 'drafts' } as const, {} as Record<string, CrewDraft>, { shape: 'drafts-2' })
 
 // How long a press answers: the card of the pressed control flashes, a send says "Wysłano"
 const FLASH_MS = 900
@@ -400,16 +403,22 @@ function flash($: $T, key: string) {
 const SENT_MS = 10_000
 let saidSeq = 0 // module memory: which say the timer belongs to
 
-async function say($: $T, text: string) {
+async function say($: $T, text: string, kind: Said['kind']) {
   saidSeq += 1
   const seq = saidSeq
-  await update($, sent, () => text)
-  if (text && isPassing(text)) $.clock.after(SENT_MS, () => { if (seq === saidSeq) void update($, sent, (t) => (t === text ? '' : t)) })
+  const said: Said = { text, kind }
+  await update($, sent, () => said)
+  if (text && isPassing(said)) $.clock.after(SENT_MS, () => { if (seq === saidSeq) void update($, sent, (s) => (s.text === text ? QUIET : s)) })
 }
 
 function unsay($: $T) {
   saidSeq += 1
-  return update($, sent, (t) => (t ? '' : t))
+  return update($, sent, (s) => (s.text ? QUIET : s))
+}
+
+// A press that writes or prepares something: what it could not do is said, never swallowed (C1-22)
+function attempt($: $T, what: string, run: Promise<unknown>, todo = 'Spróbuj ponownie.') {
+  void run.catch((err) => say($, failure(todo, what, err), 'error')).catch(() => undefined)
 }
 
 const NO_RELAI = 'Plugin relai nie jest zainstalowany w tej sesji — panel pokazuje formularze, ale niczego nie wyśle.'
@@ -431,6 +440,17 @@ async function loadData($: $T, cwd: string): Promise<PaneData> {
   }
   data = paneData(list, text)
   return data
+}
+
+const NO_CARD = 'Nie przygotowano karty'
+const UNANSWERED = 'Nie wykonano odpowiedzi na kartę'
+const COPY_TODO = 'Zaznacz tekst w podglądzie i skopiuj go ręcznie.'
+
+// The surface says whether the text reached a clipboard; a "no" is a failure, not a success (A2)
+async function copyText($: $T, text: string, surface: 'terminal' | 'desktop' | 'vscode') {
+  const r = await $.ui.copy({ text, surface })
+  if (!r.isCopied) throw new Error(`schowek nie przyjął tekstu (${r.reason})`)
+  await say($, `Skopiowano do schowka: ${text}`, 'ok')
 }
 
 // The pane opened by the person's act — /relai-panel, or "Wybierz pracę…" on the plan bar (Z13):
@@ -456,9 +476,9 @@ async function pickWork($: $T) {
 async function sendCommand($: $T, name: string, args: string, text: string) {
   try {
     await $.command.run({ command: name, args })
-    await say($, `Wysłano do czatu: ${text}`)
+    await say($, `Wysłano do czatu: ${text}`, 'ok')
   } catch (err) {
-    await say($, failure('Spróbuj ponownie albo wpisz komendę w czacie.', `Nie wysłano ${text}`, err))
+    await say($, failure('Spróbuj ponownie albo wpisz komendę w czacie.', `Nie wysłano ${text}`, err), 'error')
   }
 }
 
@@ -520,23 +540,31 @@ function limitsUsed(limits: Session['rateLimits']): Record<LimitWindow, number |
 
 let limitWatch = 0 // the watch after the latest "Zmień"; an older one stops
 
+// The name the keeper's command goes by in this session: its own, else an old alias — and an alias
+// only when the list says the keeper registered it, since /cache may be another plugin's (C1-9).
+// An empty list tells nothing: then its own name is tried, never an alias.
+const KEEPER = 'relai-cache-keeper'
+async function keeperCommand($: $T): Promise<string | null> {
+  const list = await $.command.list().catch(() => [])
+  if (list.length === 0) return KEEPER
+  const isKeepers = (c: { plugin?: string }) => c.plugin === KEEPER || c.plugin?.startsWith(KEEPER + '@') === true
+  if (list.some((c) => c.name === KEEPER && (c.plugin === undefined || isKeepers(c)))) return KEEPER
+  return ['cache', 'ckp-cache'].find((name) => list.some((c) => c.name === name && isKeepers(c))) ?? null
+}
+
 // A value button (Aneks E) passes its number: the keeper skips its value card and asks the scope
 async function changeLimit($: $T, window: LimitWindow, value?: number) {
   const before = await stampOf($, await limitFiles($))
   const args = value === undefined ? LIMIT_ARGS[window] : `${LIMIT_ARGS[window]} ${value}`
-  let isRun = false
-  // The keeper registers /cache, or /ckp-cache when another plugin holds the name
-  for (const command of ['cache', 'ckp-cache']) {
-    try {
-      await $.command.run({ command, args })
-      isRun = true
-      break
-    } catch {
-      // not this name: the next one
-    }
+  const command = await keeperCommand($)
+  if (command === null) {
+    await say($, 'Próg limitu zmienia plugin relai-cache-keeper, a w tej sesji go nie ma. Zainstaluj go albo włącz i otwórz panel ponownie.', 'error')
+    return
   }
-  if (!isRun) {
-    await say($, 'Próg limitu zmienia plugin relai-cache-keeper — zainstaluj go albo wpisz /cache limit-warn w czacie.')
+  try {
+    await $.command.run({ command, args })
+  } catch (err) {
+    await say($, failure(`Spróbuj ponownie albo wpisz /${command} ${args} w czacie.`, 'Nie zmieniono progu limitu', err), 'error')
     return
   }
   // The cards answer later: redraw the tab once a threshold file has moved
@@ -556,10 +584,16 @@ async function changeLimit($: $T, window: LimitWindow, value?: number) {
 async function sendPhrase($: $T, text: string) {
   try {
     await $.prompt.submit({ text, asUser: true })
-    await say($, `Wysłano do czatu: ${text}`)
+    await say($, `Wysłano do czatu: ${text}`, 'ok')
   } catch (err) {
-    await say($, failure('Spróbuj ponownie albo napisz frazę w czacie.', `Nie wysłano „${text}”`, err))
+    await say($, failure('Spróbuj ponownie albo napisz frazę w czacie.', `Nie wysłano „${text}”`, err), 'error')
   }
+}
+
+// A phrase pressed: one that only reads goes at once, any other through a card (B3 nr 13)
+async function pressPhrase($: $T, phrase: string, text: string, effect: string) {
+  if (isReadOnlyPhrase(phrase)) return sendPhrase($, text)
+  return offer($, phraseCard(await cardId($), text, effect))
 }
 
 // ---------- decisions (E5) ----------
@@ -572,7 +606,7 @@ async function cardId($: $T): Promise<string> {
 
 async function offer($: $T, r: CardResult) {
   if (r.kind === 'blocked') {
-    await say($, failure('Popraw formularz albo plan i przygotuj kartę ponownie.', `Nie przygotowano karty: ${r.reason}`))
+    await say($, failure('Popraw formularz albo plan i przygotuj kartę ponownie.', `Nie przygotowano karty: ${r.reason}`), 'error')
     return
   }
   await unsay($)
@@ -592,11 +626,13 @@ async function runStep($: $T, a: Action, names: Record<string, string | null>) {
 function actsOf($: $T): Acts {
   return {
     io: ioOf($),
-    setCard: (card) => update($, confirm, () => card),
-    say: (text) => say($, text),
+    changeCard: (change) => update($, confirm, change),
+    say: (text, kind) => say($, text, kind),
     mutePricing: () => mutePricing($),
     fetchPricingPage: () => fetchPricingPage($),
     runStep: (a, names) => runStep($, a, names),
+    dropDraft: (run) => dropDraft($, run),
+    rereadWork: async () => { set(await readWork(ioOf($), true)); bump() },
   }
 }
 
@@ -699,7 +735,7 @@ async function stageFromLink($: $T, text: string): Promise<string | null> {
   // After this hook answered: the dropped prompt leaves the session idle for the command
   $.clock.after(1, () => {
     void $.command.run({ command: name, args: withConsent(args, card) })
-      .catch((err) => say($, failure('Wpisz /relai-stage w czacie — procedura zapyta o zgodę.', `Nie uruchomiono ${args}`, err)))
+      .catch((err) => say($, failure('Wpisz /relai-stage w czacie — procedura zapyta o zgodę.', `Nie uruchomiono ${args}`, err), 'error'))
   })
   return `Start etapu ${args} z karty panelu (zgoda ${card}).`
 }
@@ -717,18 +753,23 @@ async function takeHandoff($: $T) {
 }
 
 // The stage card from the plan the form names, else the active one
-async function prepareStage($: $T, topic: string, stage: string, chat: ChatMode) {
+// shown: the stage "Teraz" names, when its button asks. A session that ran a stage to its end still
+// names it: then the card is for the plan's next ready one, as before 0.26
+async function prepareStage($: $T, topic: string, asked: string, chat: ChatMode, shown = '') {
+  const isActive = !topic
   const statusPath = topic ? `docs/plany/${topic}/STATUS.md` : S.plan.kind === 'ok' ? S.plan.statusPath : null
   if (statusPath === null) return offer($, { kind: 'blocked', reason: 'brak aktywnego planu — wpisz TEMAT planu' })
   const statusMd = await readText($, join(S.cwd, statusPath))
   if (statusMd === null) return offer($, { kind: 'blocked', reason: `nie można odczytać ${statusPath}` })
+  const stage = asked || (shown && !isClosedStage(statusMd, shown) ? shown : '')
   const id = stageToStart(statusMd, stage || null)
   const link = id ? promptLink(statusMd, id, statusPath) : null
   const promptText = link ? await readText($, join(S.cwd, link)) : null
   const sessionModel = await $.session.model().catch(() => null)
+  const modelsMd = await readText($, join(S.cwd, '.claude/relai/MODELE-claude-code.md'))
   const isNew = chat === 'new'
   const via = isNew && (await offersStart($)) ? 'app' : 'link'
-  return offer($, stageCard({ id: await cardId($), statusMd, statusPath, promptText, stage: stage || null, sessionModel, isFresh: chat === 'fresh', isNew, via }))
+  return offer($, stageCard({ id: await cardId($), statusMd, statusPath, promptText, stage: stage || null, sessionModel, modelsMd, isActive, isFresh: chat === 'fresh', isNew, via }))
 }
 
 const CLEAN_TODO = 'Spróbuj „Wczytaj ponownie” albo wpisz /relai-clean w czacie.'
@@ -739,9 +780,12 @@ async function loadClean($: $T) {
     const r = await $.process.run([...CLEAN_ARGV], { cwd: S.cwd, timeoutMs: 120_000 })
     const list = cleanChoices(r.exitCode === 0 ? r.stdout : null)
     await update($, cleanList, () => list)
-    await say($, list.error ? failure(CLEAN_TODO, `Nie wczytano listy: ${list.error}${r.stderr ? ' — ' + r.stderr.slice(0, 120) : ''}`) : '')
+    if (list.error) await say($, failure(CLEAN_TODO, `Nie wczytano listy: ${list.error}${r.stderr ? ' — ' + r.stderr.slice(0, 120) : ''}`), 'error')
+    else await unsay($)
   } catch (err) {
-    await say($, failure(CLEAN_TODO, 'Nie wczytano listy', err))
+    // The list kept from before would read as today's: the failure takes its place (C1-10)
+    await update($, cleanList, () => ({ groups: [], kept: [], error: err instanceof Error ? err.message : String(err) }))
+    await say($, failure(CLEAN_TODO, 'Nie wczytano listy', err), 'error')
   }
 }
 
@@ -749,9 +793,50 @@ async function loadClean($: $T) {
 async function editCrew($: $T, run: string) {
   const dir = join(S.cwd, `${CREW_DIR}/${run}`)
   const draft = crewDraft(run, await readText($, join(S.cwd, crewTasksPath(run))), await readText($, join(dir, 'manifest.json')))
-  if (!draft.isEditable) return say($, failure('Skład zmienisz tylko przed startem przebiegu.', `Skład przebiegu ${run} bez edycji: ${draft.reason}`))
+  if (!draft.isEditable) return say($, failure('Skład zmienisz tylko przed startem przebiegu i z poprawnym zadania.json.', `Skład przebiegu ${run} bez edycji: ${draft.reason}`), 'error')
   await unsay($)
   return update($, drafts, (m) => ({ ...m, [run]: draft }))
+}
+
+// The card holds the crew as it was approved: once the draft moves on, or goes, that card would write
+// what the person no longer sees. It leaves, and the editor's button makes a new one
+async function dropCrewCard($: $T, run: string): Promise<boolean> {
+  let isDropped = false
+  await update($, confirm, (kept) => {
+    isDropped = kept !== null && kept.actions.some((a) => a.kind === 'write' && runOfTasks(a.path) === run)
+    return isDropped ? null : kept
+  })
+  return isDropped
+}
+
+async function abandonCrew($: $T, run: string) {
+  await dropCrewCard($, run)
+  await dropDraft($, run)
+}
+
+// The draft as it stands at the press: the last letter may not be drawn yet
+async function confirmCrew($: $T, run: string) {
+  const draft = (await read($, drafts))[run]
+  if (draft) await offer($, crewCard(await cardId($), draft))
+}
+
+const dropDraft = ($: $T, run: string) => update($, drafts, (m) => Object.fromEntries(Object.entries(m).filter(([k]) => k !== run)))
+
+// One field of one task, on the draft as it stands now: letters typed faster than the pane draws
+// never bring an older draft back (C1-15). A value outside its list stays out, with the reason said
+async function editTask($: $T, run: string, id: string, key: 'role' | 'runtime' | 'model', value: string) {
+  let error = ''
+  await update($, drafts, (m) => {
+    const draft = m[run]
+    if (!draft) return m
+    const r = setTask(draft, id, key, value)
+    error = r.error
+    return r.error ? m : { ...m, [run]: r.draft }
+  })
+  if (error) await say($, failure(key === 'model' ? 'Wpisz nazwę modelu bez spacji albo zostaw puste.' : 'Wybierz inną wartość z listy.', `Nie zmieniono ${id}: ${error}`), 'error')
+  else if (await dropCrewCard($, run)) await say($, 'Skład się zmienił, więc karta zniknęła. Zatwierdź go ponownie.', 'info')
+  // The next letters leave that sentence standing; only an error they have mended goes
+  else await update($, sent, (s) => (s.kind === 'error' ? QUIET : s))
 }
 
 // ---------- the session's focus (Z12, Aneks A) ----------
@@ -817,6 +902,10 @@ export const register: Register = (on) => {
     const card = e.origin?.kind === 'composer' ? await fileConsent($, args).catch(() => null) : null
     if (card !== null) return next({ ...e, args: withConsent(args, card) })
     return args === e.args ? next(e) : next({ ...e, args })
+  }).catch(($, e, next) => {
+    // The guard failed: a token nobody checked still never passes (D-35), the command goes without it
+    if (next.called || !e.command.endsWith('relai-stage') || !hasConsent(e.args)) return next(e)
+    return next({ ...e, args: stripConsent(e.args) })
   })
 
   on('session.start', async ($, e, next) => {
@@ -832,7 +921,8 @@ export const register: Register = (on) => {
     forgetRecords()
     bump()
     // Registered everywhere, so outside RelAI the command can say so in one sentence (plan, section 8)
-    await $.command.register({ name: 'relai-panel', description: 'Panel RelAI: formularze komend, ściąga i frazy sesji' }).catch(() => undefined)
+    // immediate: typed while Claude answers, the pane opens at once; its hook reads no turn state
+    await $.command.register({ name: 'relai-panel', description: 'Panel RelAI: etap i komendy, koszty i oszczędności, dokumenty, mapa planów, pomoc', immediate: true }).catch(() => undefined)
     if (!isRelai) return next(e)
     // NOWA_SESJA: the focus of a session a card opened, and a look at the app's start_session
     await takeHandoff($).catch(() => undefined)
@@ -851,8 +941,9 @@ export const register: Register = (on) => {
     }
     if (!S.isRelai) return { text: NOT_RELAI }
     const opened = await openPane($)
-    return { text: opened.isPlaced ? 'Panel RelAI otwarty.' : `Panel RelAI czeka na miejsce: ${opened.reason}` }
-  })
+    // The pane is its own answer: a text here would be read by the model (A1b)
+    return opened.isPlaced ? {} : { text: `Panel RelAI czeka na miejsce: ${opened.reason}` }
+  }).catch(($, _e, next) => ({ text: `Nie otwarto panelu RelAI: ${next.error.message ?? next.error.kind}. Wpisz /relai-panel jeszcze raz.` }))
 
   on('ui.render', { component: 'Pane', requestId: PANE_ID }, async ($, e) => {
     const { isRelai, cwd } = S
@@ -905,17 +996,17 @@ export const register: Register = (on) => {
       data: d, plan: S.plan, stagePick: now.stagePick, picked, values: all, chat, canNew, clean, pick,
       setValue: (k, v) => { void update($, values, (m) => ({ ...m, [k]: v })) },
       setChat: (x) => { void update($, chatKept, () => x) },
-      prepareStage: (topic, stage, mode) => { void prepareStage($, topic, stage, mode) },
-      copy: (text) => { void $.ui.copy({ text, surface: e.surface }).then(() => say($, `Wysłano do schowka: ${text}`), (err) => say($, failure('Zaznacz tekst w podglądzie i skopiuj go ręcznie.', 'Nie skopiowano', err))) },
-      prepareCommand: (command) => { void commandFacts(ioOf($), command).then(async (facts) => offer($, commandCard(await cardId($), command, facts))) },
+      prepareStage: (topic, stage, mode) => { attempt($, NO_CARD, prepareStage($, topic, stage, mode)) },
+      copy: (text) => { attempt($, 'Nie skopiowano', copyText($, text, e.surface), COPY_TODO) },
+      prepareCommand: (command) => { attempt($, NO_CARD, commandFacts(ioOf($), command).then(async (facts) => offer($, commandCard(await cardId($), command, facts)))) },
       sendCommand: (name, args, text) => { void sendCommand($, name, args, text) },
       loadClean: () => { void loadClean($) },
       toggleClean: (id) => { void update($, cleanList, (l) => (l ? togglePick(l, id) : l)) },
-      prepareClean: (list) => { void cardId($).then((id) => offer($, cleanCard(id, list))) },
+      prepareClean: (list) => { attempt($, NO_CARD, cardId($).then((id) => offer($, cleanCard(id, list)))) },
     }).commandsView() : costs ? costsView(c, p, costs, {
-      session: S, muted: mutedNow, launchVia, preparePricing: () => { void preparePricing($) },
+      session: S, muted: mutedNow, launchVia, preparePricing: () => { attempt($, NO_CARD, preparePricing($)) },
       limits: await remember('limits', key, () => limitRows($)).catch(() => null), used: limitsUsed(S.rateLimits),
-      changeLimit: (w, v) => { void changeLimit($, w, v) },
+      changeLimit: (w, v) => { attempt($, 'Nie zmieniono progu limitu', changeLimit($, w, v)) },
     }) : savings ? savingsTab(c, p, savings, {
       filter: savingsNow,
       setFilter: (f) => { void update($, savingsFilter, () => f) },
@@ -923,12 +1014,12 @@ export const register: Register = (on) => {
       isUnfolded, fold, chosen, drafts: crewDrafts,
       togglePick: (id) => { void update($, picks, (x) => (x.includes(id) ? x.filter((y) => y !== id) : [...x, id])) },
       clearPicks: (run) => update($, picks, (x) => x.filter((y) => !y.startsWith(run + '/'))),
-      saveMerges: (m) => saveMerges($, m),
-      editCrew: (run) => { void editCrew($, run) },
-      setDraft: (run, draft) => { void update($, drafts, (m) => ({ ...m, [run]: draft })) },
-      dropDraft: (run) => { void update($, drafts, (m) => Object.fromEntries(Object.entries(m).filter(([k]) => k !== run))) },
-      confirmCrew: (draft) => { void cardId($).then((id) => offer($, crewCard(id, draft))) },
-      say: (text) => { void say($, text) },
+      // false: not saved, the reason said — the picked tasks then stay picked
+      saveMerges: (m) => saveMerges($, m).then(() => true, async (err) => { await say($, failure('Spróbuj ponownie.', `Nie zapisano ${MERGE_FILE}`, err), 'error'); return false }),
+      editCrew: (run) => { attempt($, `Nie otwarto składu przebiegu ${run}`, editCrew($, run)) },
+      editTask: (run, id, field, v) => { attempt($, `Nie zmieniono ${id}`, editTask($, run, id, field, v)) },
+      dropDraft: (run) => { attempt($, `Nie porzucono zmian przebiegu ${run}`, abandonCrew($, run)) },
+      confirmCrew: (run) => { attempt($, NO_CARD, confirmCrew($, run)) },
     }) : docs ? docsView(c, p, docs, {
       pick: pickNow, mode: modeNow, filter: filterNow, layout: layoutNow, page: pageNow, isUnfolded, fold,
       toggleDoc: (id) => { void update($, diffPage, () => 0).then(() => update($, docPick, (x) => (x === id ? '' : id))) },
@@ -940,7 +1031,7 @@ export const register: Register = (on) => {
     }) : helpView(c, p, {
       data: d, query: q, fills: filled,
       setQuery: (x) => { void update($, query, () => x) },
-      sendPhrase: (text) => { void sendPhrase($, text) },
+      pressPhrase: (phrase, text, effect) => { attempt($, `Nie wysłano „${text}”`, pressPhrase($, phrase, text, effect)) },
       setFill: (phrase, v) => { void update($, fills, (m) => ({ ...m, [phrase]: v })) },
       // A mod form unfolds the folded "Mody" group, whatever fold was kept (E6)
       openForm: (command) => { bump(); void unsay($).then(() => update($, selected, () => command)).then(() => (modOf(command) ? update($, unfolded, (m) => ({ ...m, 'commands:mods': true })) : undefined)).then(() => update($, view, () => 'commands' as const)) },
@@ -950,11 +1041,13 @@ export const register: Register = (on) => {
     // "Start etapu…" only for the active plan's own work: not while this session counts elsewhere (Z12)
     const isActiveWork = !S.work.isAsking && (S.work.focus === null || (S.work.focus.kind === 'plan' && S.plan.kind === 'ok' && S.work.focus.plan === S.plan.plan))
     const canStart = S.plan.kind === 'ok' && S.plan.stage !== null && isActiveWork
-    const top = pending ? p.confirmCard(pending, (said) => { void decide($, pending, said, d.names) })
-      : now ? nowBar(c, p, now, canStart ? () => { void prepareStage($, '', '', chat) } : null, {
+    // The very stage the bar names goes on the card, not the plan's first ready one (C1-14)
+    const shownStage = now?.plan.kind === 'ok' ? now.plan.stage?.id ?? '' : ''
+    const top = pending ? p.confirmCard(pending, (said) => { attempt($, UNANSWERED, decide($, pending, said, d.names)) })
+      : now ? nowBar(c, p, now, canStart ? () => { attempt($, NO_CARD, prepareStage($, '', '', chat, shownStage)) } : null, {
         isOpen: isUnfolded('now:focus', false),
         toggle: () => fold('now:focus', false),
-        choose: (t) => { fold('now:focus', false); void chooseFocus($, t) },
+        choose: (t) => { fold('now:focus', false); attempt($, 'Nie zapisano wyboru pracy', chooseFocus($, t)) },
       }) : null
     const isSentInDrawer = tab === 'commands' && picked !== '' && formOf(picked) !== undefined
     const paneOf = (isFilled: boolean) => (
@@ -995,7 +1088,7 @@ export const register: Register = (on) => {
     const { Box, Text } = el
     const why = next.error.kind === 'timeout' ? 'liczyła się dłużej niż pozwala silnik' : next.error.message ?? 'nieznany błąd'
     const tab = tabOf(await read($, view).catch(() => 'commands'))
-    const p = parts({ el, Svg: null, isGui: e.surface !== 'terminal', width: Math.max(30, e.props.bodyColumns), flashed: '', last: '', flash: () => undefined,
+    const p = parts({ el, Svg: null, isGui: e.surface !== 'terminal', width: Math.max(30, e.props.bodyColumns), flashed: '', last: QUIET, flash: () => undefined,
       isUnfolded: (_key, byDefault) => byDefault, fold: () => undefined })
     return retone(
       <Box key="relai-pane" flexDirection="column" gap={1}>
@@ -1052,7 +1145,7 @@ export const register: Register = (on) => {
       await update($, agentTasks, (m) => ({ ...m, [id]: task }))
     }
     return r
-  })
+  }).catch(($, e, next) => next(e)) // replayed, never started twice (the engine's CatchHandler)
 
   // The session's focus (Z12): the stage prompt or thread card a prompt names becomes this
   // session's work, unless the person chose it by hand; after /clear the new session goes on with
@@ -1067,7 +1160,7 @@ export const register: Register = (on) => {
       await followFocus($, focusOfPrompt(e.text)).catch(() => undefined)
     }
     return next(e)
-  })
+  }).catch(($, e, next) => next(e)) // the person's words always go on
 
   on('session.end', async ($, e, next) => {
     if (S.isRelai && e.reason === 'clear') carried = S.work.focus ? { from: S.id, focus: S.work.focus } : null
@@ -1128,12 +1221,13 @@ export const register: Register = (on) => {
     const pending = await read($, confirm)
     const waiting = pending ? {
       card: pending,
-      decide: (said: 'tak' | 'nie') => { void (async () => decide($, pending, said, (data ?? await loadData($, S.cwd)).names))() },
+      decide: (said: 'tak' | 'nie') => { attempt($, UNANSWERED, (async () => decide($, pending, said, (data ?? await loadData($, S.cwd)).names))()) },
+      see: () => { attempt($, 'Nie otwarto panelu', openPane($), 'Otwórz panel komendą /relai-panel.') },
     } : null
     // No work chosen (Z13): the bar's "Wybierz pracę…" opens the pane on the choice
     // A failure is said in the pane's sent line, as every other action says it (UX-16)
     const pick = S.work.isAsking ? () => {
-      void pickWork($).catch((err) => say($, failure('Otwórz panel komendą /relai-panel i wybierz pracę w „Teraz”.', 'Nie otwarto panelu', err)))
+      void pickWork($).catch((err) => say($, failure('Otwórz panel komendą /relai-panel i wybierz pracę w „Teraz”.', 'Nie otwarto panelu', err), 'error'))
     } : null
     const ours = band($.ui.resolve(e), e.surface !== 'terminal', e.props.bodyColumns, S.work, waiting, pick)
     if (!below) return ours

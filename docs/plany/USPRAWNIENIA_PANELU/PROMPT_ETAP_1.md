@@ -121,31 +121,31 @@ Rzecz potrzebna spoza listy → sygnał odchylenia: odnoga, aneks albo „świad
 Każdy punkt Weryfikacji, który przeszedł, odhaczasz w `PROMPT_ETAP_1.md` (`- [ ]` → `- [x]`)
 zaraz po jego sprawdzeniu, nie na końcu etapu; punkt, który nie przeszedł, zostaje pusty.
 
-- [ ] Model sesji ma klasę `strong` albo wyższą; `git status --short` przed pracą pokazuje najwyżej
+- [x] Model sesji ma klasę `strong` albo wyższą; `git status --short` przed pracą pokazuje najwyżej
       `.claude/launch.json` (inaczej zatrzymaj się i zapytaj).
-- [ ] CLI 2.1.295: zgoda albo odmowa zacytowana we wpisie; po zgodzie wynik `plugin test panel` na kodzie sprzed zmian.
-- [ ] Każdy punkt 1–14 zakresu ma test, a wpis podaje jego nazwę i to, że padał przed poprawką.
-- [ ] Znak komunikatu: test przechodzi po **wszystkich** tekstach sukcesu, także obu z `launch.ts`; żaden nie ma ✗.
-- [ ] Dwa równoległe „Tak”: jedna wysłana komenda. Kontrola pozytywna: ten sam test na kodzie z tagu
+- [x] CLI 2.1.295: zgoda albo odmowa zacytowana we wpisie; po zgodzie wynik `plugin test panel` na kodzie sprzed zmian.
+- [x] Każdy punkt 1–14 zakresu ma test, a wpis podaje jego nazwę i to, że padał przed poprawką.
+- [x] Znak komunikatu: test przechodzi po **wszystkich** tekstach sukcesu, także obu z `launch.ts`; żaden nie ma ✗.
+- [x] Dwa równoległe „Tak”: jedna wysłana komenda. Kontrola pozytywna: ten sam test na kodzie z tagu
       `relai-panel-v0.25.0` widzi dwie.
-- [ ] Dowód negatywny załogi: suma `zadania.json` z obecnym `manifest.json` jest taka sama przed i po „Zatwierdź
+- [x] Dowód negatywny załogi: suma `zadania.json` z obecnym `manifest.json` jest taka sama przed i po „Zatwierdź
       skład”; pole `done` i dowolne nieznane pole są w pliku po zatwierdzeniu przed startem.
-- [ ] Model: tabela przypadków w teście (Opus 5.6 na planie z Opus 5.5, Fable 5.2 na planie z Opusem, Sonnet 5.6 na
+- [x] Model: tabela przypadków w teście (Opus 5.6 na planie z Opus 5.5, Fable 5.2 na planie z Opusem, Sonnet 5.6 na
       planie z Opusem, `[1m]`, brak listy, prawdziwe `STATUS.md` z `docs/archiwum/plany/`); ostrzega tylko Sonnet.
-- [ ] Zgodność: test startuje ze stanem z 0.25.0 (`sent` jako napis, karta bez nowych pól, szkic załogi w starym
+- [x] Zgodność: test startuje ze stanem z 0.25.0 (`sent` jako napis, karta bez nowych pól, szkic załogi w starym
       kształcie) i panel się rysuje. `git diff` nie pokazuje nowego elementu ani propa silnika.
-- [ ] `"$CLAUDE_CODE_EXECPATH" plugin validate panel` przechodzi bez nowych ostrzeżeń wobec odniesienia;
+- [x] `"$CLAUDE_CODE_EXECPATH" plugin validate panel` przechodzi bez nowych ostrzeżeń wobec odniesienia;
       `plugin test panel` zielony na wersji aplikacji i, gdy jest zgoda, na 2.1.295.
-- [ ] `node core/tools/sync-panel-core.js --check` (albo test zgodności kopii) i `validate-adapters.js`: kod 0.
-- [ ] Testy: sekcje wskazane przez `test-scope.js plan`, w tym „Mod panel” i „Panel rdzenia” (zdanie
+- [x] `node core/tools/sync-panel-core.js --check` (albo test zgodności kopii) i `validate-adapters.js`: kod 0.
+- [x] Testy: sekcje wskazane przez `test-scope.js plan`, w tym „Mod panel” i „Panel rdzenia” (zdanie
       „Zakres testów: …” przed pierwszą komendą, każdy przebieg z `record`). Sekcja „Film” wymaga `npm ci`
       w `docs/zasoby/film/zrodla/`, a przed nim aktualizacji z ryzyka BZ1: pytasz o zgodę, a przy odmowie wpisujesz ją jako pominiętą z powodem.
-- [ ] Podstawy bezpieczeństwa na zmianie: wartość z formularza jest sprawdzona, zanim trafi do komendy; ścieżki
+- [x] Podstawy bezpieczeństwa na zmianie: wartość z formularza jest sprawdzona, zanim trafi do komendy; ścieżki
       zapisu nie wychodzą poza projekt; `git grep` po wzorcu klucza nic nie zwraca. Zależności etap nie dodaje.
-- [ ] Wpis w `docs/DZIENNIK.md` na końcu sekcji „Wpisy”, z podpisem.
-- [ ] Pełny zestaw jednostkowy raz, przed commitem: `test-scope.js plan --zamkniecie`, komendy z wyniku z `record`.
+- [x] Wpis w `docs/DZIENNIK.md` na końcu sekcji „Wpisy”, z podpisem.
+- [x] Pełny zestaw jednostkowy raz, przed commitem: `test-scope.js plan --zamkniecie`, komendy z wyniku z `record`.
       Nowa porażka nie przechodzi.
-- [ ] Katalog roboczy `.claude/relai/work/USPRAWNIENIA_PANELU/E1/` przejrzany raportem
+- [x] Katalog roboczy `.claude/relai/work/USPRAWNIENIA_PANELU/E1/` przejrzany raportem
       (`node .claude/relai/tools/clean-work.js raport`; katalog otwartego etapu raport pomija — wtedy `find`/`du`)
       i skasowany po „tak”; liczby przed i po we wpisie. Artefakty spoza katalogu wypisane z nazwy.
 

@@ -15,7 +15,7 @@
  * @typedef {{ key: string, values: readonly string[] }} When
  * @typedef {{ kind: 'choice', key: string, label: string, options: readonly Choice[], emit: boolean, when?: When }} ChoiceField
  * @typedef {{ kind: 'text' | 'path', key: string, label: string, prefix?: string, pattern?: RegExp,
- *   patternHint?: string, isRequired?: boolean, when?: When }} TextField
+ *   patternHint?: string, placeholder?: string, isRequired?: boolean, when?: When }} TextField
  * @typedef {ChoiceField | TextField} Field
  * @typedef {{ command: string, argumentHint: string, fields: readonly Field[] }} Form
  * @typedef {{ isOk: boolean, args: string, text: string, errors: string[] }} Built
@@ -27,6 +27,14 @@ const TOPIC = /^[A-Z][A-Z0-9_]*$/;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const VERSION = /^\d+\.\d+\.\d+$/;
 const COUNT = /^[1-9]\d*$/;
+// A text the command would read as its switch, not as a text (C1-17): the whole text for
+// /relai-prompt and /relai-humanize, the first word for /relai-crew, as each command's table says
+const PROMPT_TEXT = /^(?!(on|off)(\s+--globalnie)?$)/i;
+const HUMANIZE_TEXT = /^(?!(on|off|ustawienia)$)/i;
+const CREW_GOAL = /^(?!(setup|status|review|rescue)(\s|$))/i;
+// One word, an alias or an id of the model list (C1-18): the word after a space would be the text
+const ONE_MODEL = /^[A-Za-z0-9][A-Za-z0-9._/[\]-]*$/;
+const ONE_MODEL_HINT = 'jedno słowo bez spacji, np. opus albo claude-opus-5-6';
 
 /** @type {readonly Form[]} In the order of the WYWIAD.md table. */
 export const FORMS = Object.freeze([
@@ -51,9 +59,9 @@ export const FORMS = Object.freeze([
         { value: '', label: 'ten projekt' },
         { value: '--globalnie', label: '--globalnie — wszystkie projekty' },
       ] },
-      { kind: 'text', key: 'model', label: '--model: model, który przerabia', prefix: '--model', when: { key: 'mode', values: [''] } },
-      { kind: 'text', key: 'target', label: '--dla: model, który wykona', prefix: '--dla', when: { key: 'mode', values: [''] } },
-      { kind: 'text', key: 'text', label: 'tekst do przerobienia', isRequired: true, when: { key: 'mode', values: [''] } },
+      { kind: 'text', key: 'model', label: '--model: model, który przerabia', prefix: '--model', pattern: ONE_MODEL, patternHint: ONE_MODEL_HINT, when: { key: 'mode', values: [''] } },
+      { kind: 'text', key: 'target', label: '--dla: model, który wykona', prefix: '--dla', pattern: ONE_MODEL, patternHint: ONE_MODEL_HINT, when: { key: 'mode', values: [''] } },
+      { kind: 'text', key: 'text', label: 'tekst do przerobienia', isRequired: true, placeholder: '', pattern: PROMPT_TEXT,patternHint: 'więcej niż samo słowo on albo off — to przełączniki, wybierz je w polu „tryb”', when: { key: 'mode', values: [''] } },
     ],
   },
   {
@@ -67,7 +75,7 @@ export const FORMS = Object.freeze([
         { value: 'off', label: 'off — wyłącz tryb ciągły' },
         { value: 'ustawienia', label: 'ustawienia — wywiad od nowa' },
       ] },
-      { kind: 'text', key: 'text', label: 'tekst albo ścieżka pliku', isRequired: true, when: { key: 'mode', values: [''] } },
+      { kind: 'text', key: 'text', label: 'tekst albo ścieżka pliku', isRequired: true, placeholder: '', pattern: HUMANIZE_TEXT,patternHint: 'więcej niż samo słowo on, off albo ustawienia — to przełączniki, wybierz je w polu „tryb”', when: { key: 'mode', values: [''] } },
     ],
   },
   {
@@ -81,7 +89,7 @@ export const FORMS = Object.freeze([
         { value: 'setup', label: 'setup — raport gotowości' },
         { value: 'status', label: 'status — stan przebiegów' },
       ] },
-      { kind: 'text', key: 'goal', label: 'cel (puste = wywiad o cel)', when: { key: 'mode', values: [''] } },
+      { kind: 'text', key: 'goal', label: 'cel (puste = wywiad o cel)', placeholder: '', pattern: CREW_GOAL,patternHint: 'cel nie zaczyna się słowem setup, status, review ani rescue — to tryby, wybierz je w polu „tryb”', when: { key: 'mode', values: [''] } },
       { kind: 'text', key: 'base', label: '--base: gałąź bazowa (puste = domyślna)', prefix: '--base', when: { key: 'mode', values: ['review'] } },
       { kind: 'text', key: 'task', label: 'zadanie', isRequired: true, when: { key: 'mode', values: ['rescue'] } },
     ],

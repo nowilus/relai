@@ -312,7 +312,7 @@ export function costsView(c: Ctx, p: Parts, cd: CostData, s: CostsCtx) {
     const top = topOf(rows, (r) => r.g.usd, 1).shown[0]
     const total = sc.total.usd ?? 0
     const head = top ? `${top.label} — ${money(top.g.usd)} (${pct(top.g.usd ?? 0, total)} sesji)` : 'brak etapów'
-    return `${head}${rows.length > 1 ? ` · ${rows.length} pozycji` : ''} · ${sc.isWhole ? 'suma zgodna' : 'suma niezgodna'}`
+    return `${head}${rows.length > 1 ? ` · ${rows.length} ${plural(rows.length, 'pozycja', 'pozycje', 'pozycji')}` : ''} · ${sc.isWhole ? 'suma zgodna' : 'suma niezgodna'}`
   }
   const callsSummary = (series: TurnCost[], calls: CallCost[]) => {
     const peak = calls.reduce<CallCost | undefined>((best, x) => ((x.usd ?? -1) > (best?.usd ?? -1) ? x : best), undefined)

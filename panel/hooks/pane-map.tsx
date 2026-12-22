@@ -14,7 +14,7 @@ import { plural } from './core/measure.mjs'
 import { hoverSegments, segmentText } from './core/charts.mjs'
 import { assignPicked, mergePicked, splitGroup, splitStage } from './core/flow.mjs'
 import type { Branch, CrewRun, MapStage, MapTask, Merges, PlanNode } from './core/flow.mjs'
-import { ROLES, RUNTIMES, setTask } from './core/decisions.mjs'
+import { ROLES, RUNTIMES } from './core/decisions.mjs'
 import type { CrewDraft } from './core/decisions.mjs'
 import type { MapData, MapSession } from './data'
 import { sumCost } from './data'
@@ -30,13 +30,12 @@ export type MapCtx = {
   chosen: string[]
   togglePick: (id: string) => void
   clearPicks: (run: string) => Promise<unknown>
-  saveMerges: (m: Merges) => Promise<void>
+  saveMerges: (m: Merges) => Promise<boolean> // false: not saved, and the reason was said
   drafts: Record<string, CrewDraft>
   editCrew: (run: string) => void
-  setDraft: (run: string, draft: CrewDraft) => void
+  editTask: (run: string, id: string, key: 'role' | 'runtime' | 'model', value: string) => void
   dropDraft: (run: string) => void
-  confirmCrew: (draft: CrewDraft) => void
-  say: (text: string) => void
+  confirmCrew: (run: string) => void
 }
 
 // "Ta sesja" while the session's work is not chosen: where to choose it (Z13 on the bar, Z12 in "Teraz")
@@ -272,12 +271,12 @@ export function mapView(c: Ctx, p: Parts, md: MapData, s: MapCtx) {
     if (!mine.length) return null
     const active = md.nodes.find((n) => n.place === 'active')
     const clear = () => s.clearPicks(run.run)
-    const apply = (m: Merges) => { void s.saveMerges(m).then(clear) }
+    const apply = (m: Merges) => { void s.saveMerges(m).then((isSaved) => (isSaved ? clear() : undefined)) }
     return (
       <Box key={`run-act-${run.run}`} flexDirection="column" gap={isGui ? 1 : 0} paddingX={1} borderStyle="round" borderColor={THEME.accent} backgroundColor={THEME.cardOn}>
         <Text bold color={THEME.title}>{`Zaznaczone: ${mine.join(', ')}`}</Text>
         <Box key={`run-btn-${run.run}`} flexDirection="row" flexWrap="wrap" gap={1}>
-          {mine.length >= 2 ? btn(`merge-${run.run}`, 'Scal zaznaczone', 'primary', () => apply(mergePicked(md.merges, run.run, mine)), '✓ Scalono') : []}
+          {mine.length >= 2 ? btn(`merge-${run.run}`, 'Scal zaznaczone', 'primary', () => apply(mergePicked(md.merges, run.run, mine))) : []}
           {btn(`unpick-${run.run}`, 'Wyczyść', 'secondary', () => { void clear() })}
         </Box>
         {active ? [<Select key={`assign-${run.run}`} label="Przypisz do etapu: " value={NONE}
@@ -312,11 +311,7 @@ export function mapView(c: Ctx, p: Parts, md: MapData, s: MapCtx) {
   const crewEditor = (run: string) => {
     const draft = crewDrafts[run]
     if (!draft) return <Box key={`crew-edit-${run}`} flexDirection="row">{btn(`crew-open-${run}`, 'Edytuj skład', 'secondary', () => s.editCrew(run))}</Box>
-    const change = (id: string, key: 'role' | 'runtime' | 'model', v: string) => {
-      const r = setTask(draft, id, key, v)
-      if (r.error) { s.say(`Wybierz inną wartość z listy. Nie zmieniono ${id}: ${r.error}`); return }
-      s.setDraft(run, r.draft)
-    }
+    const change = (id: string, key: 'role' | 'runtime' | 'model', v: string) => s.editTask(run, id, key, v)
     return (
       <Box key={`crew-edit-${run}`} flexDirection="column" gap={isGui ? 1 : 0} paddingX={1} borderStyle="round" borderColor={THEME.accent} backgroundColor={THEME.cardOn}>
         <Text bold color={THEME.title}>{`Skład przed startem · ${nTasks(draft.tasks.length)}`}</Text>
@@ -330,11 +325,12 @@ export function mapView(c: Ctx, p: Parts, md: MapData, s: MapCtx) {
               options={[...(t.runtime ? [] : [{ value: NONE, label: '— wybierz —' }]), ...RUNTIMES.map((x) => ({ value: x, label: x }))]}
               onSelect={(v) => { if (v !== NONE) change(t.id, 'runtime', v) }} />
             <Input key={`crew-model-${run}-${t.id}`} label="model: " value={t.model} placeholder="np. opus, puste = domyślny"
+              onInput={(v) => change(t.id, 'model', v.trim())} /* kept at each letter, as every form field (C1-15) */
               onSubmit={(v) => change(t.id, 'model', v.trim())} />
           </Box>
         ))}
         <Box key={`crew-act-${run}`} flexDirection="row" flexWrap="wrap" gap={1}>
-          {btn(`crew-ok-${run}`, 'Zatwierdź skład', 'primary', () => s.confirmCrew(draft))}
+          {btn(`crew-ok-${run}`, 'Zatwierdź skład', 'primary', () => s.confirmCrew(run))}
           {btn(`crew-drop-${run}`, 'Porzuć zmiany', 'secondary', () => s.dropDraft(run))}
         </Box>
         <Text color={THEME.body}>Plik zadania.json zapisze się dopiero po „Tak” na karcie.</Text>

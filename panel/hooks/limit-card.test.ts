@@ -6,7 +6,7 @@ import { presetsFor, rulerColor, rulerSvg, usedWords } from './limit-ruler'
 // The plan-limit thresholds on the Koszty tab (LIMIT_CHECKPOINT E4, Aneks B; the ruler and the
 // value buttons of Aneks E, Łukasz's choice 2026-10-11): a row per window — its name and where the
 // threshold came from, a ruler of what is used now with the threshold as a notch, and buttons of
-// values. A value runs relai-cache-keeper's /cache limit-warn[-week] N (the keeper asks the scope);
+// values. A value runs /relai-cache-keeper limit-warn[-week] N (the keeper asks the scope);
 // "Inna…" runs it without a number (the keeper asks the number, then the scope).
 
 type Engine = Parameters<TestBody>[0]
@@ -122,7 +122,7 @@ describe('the limit card on the Koszty tab (Aneks E: a ruler and value buttons)'
     await clock.advance(100)
     await ui.press({ key: 'limit-change-week' })
     await clock.advance(100)
-    expect(commands).toEqual(['/cache limit-warn 95', '/cache limit-warn-week'])
+    expect(commands).toEqual(['/relai-cache-keeper limit-warn 95', '/relai-cache-keeper limit-warn-week'])
     // The keeper's scope card answered "Ten projekt": its row lands in the project's settings
     disk[SETTINGS] = settings('| 2026-10-11 | Próg limitu tygodnia | 99 |')
     await clock.advance(2500)
@@ -133,12 +133,14 @@ describe('the limit card on the Koszty tab (Aneks E: a ruler and value buttons)'
     await again.unmount()
   })
 
-  test('the keeper under its prefixed name: a value tries /cache, then /ckp-cache', async ($, on) => {
-    const { commands, clock } = world(on, { [SETTINGS]: settings() }, { refused: ['cache'] })
+  // Which name runs, and that another plugin's /cache never does: clicks.test.ts (C1-9)
+  test('a refusal of the keeper\'s command runs no other name in its place', async ($, on) => {
+    const { commands, clock } = world(on, { [SETTINGS]: settings() }, { refused: ['relai-cache-keeper'] })
     const ui = await costs($)
     await ui.press({ key: 'limit-set-five-85' })
     await clock.advance(100)
-    expect(commands).toEqual(['/ckp-cache limit-warn 85'])
+    expect(commands).toEqual([])
+    expect((await ui.find({ key: 'sent' }))?.text).toContain('Nie zmieniono progu limitu')
     await ui.unmount()
   })
 

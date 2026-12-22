@@ -81,7 +81,7 @@ export function commandTabs(c: Ctx, parts: Parts, s: CommandsCtx) {
     }
     return (
       <Input key={`f-${f.key}`} label={f.label + ': '} value={current[f.key] ?? ''}
-        placeholder={f.kind === 'path' ? 'ścieżka' : f.patternHint ?? ''}
+        placeholder={f.kind === 'path' ? 'ścieżka' : f.placeholder ?? f.patternHint ?? ''}
         onInput={(v) => s.setValue(k, v)}
         onSubmit={(v) => s.setValue(k, v)} />
     )
@@ -112,7 +112,7 @@ export function commandTabs(c: Ctx, parts: Parts, s: CommandsCtx) {
       : isStage && !current.topic && !current.stage && s.plan.kind === 'ok' && s.plan.stage ? copyText(s.plan.statusPath, s.plan.stage.id) : built.text
     const actions = isStage
       ? [btn('prepare', 'Przygotuj start', 'primary', () => s.prepareStage(topic, stage, chat), undefined, true),
-          btn('copy', 'Kopiuj prompt', 'secondary', () => s.copy(copyWhat), '✓ Skopiowano')]
+          btn('copy', 'Kopiuj prompt', 'secondary', () => s.copy(copyWhat))] // no "✓" on the label: the sent line knows whether the clipboard took it
       : isCarded
         ? [btn('prepare', 'Przygotuj', 'primary', () => s.prepareCommand(c as 'relai-update' | 'relai-models'), undefined, true)]
         : [btn('send', 'Wyślij do czatu', 'primary', () => s.sendCommand(name ?? c, built.args, built.text), '✓ Wysłano')]
@@ -151,7 +151,10 @@ export function commandTabs(c: Ctx, parts: Parts, s: CommandsCtx) {
     const nPicked = clean.groups.filter((g) => g.isPicked).length
     return (
       <Box key="clean" flexDirection="column" gap={isGui ? 1 : 0}>
-        <Text bold color={THEME.title}>{clean.groups.length ? `Grupy do wyboru · zaznaczone ${nPicked} z ${clean.groups.length}` : 'Raport pusty — nie ma czego sprzątać.'}</Text>
+        {/* "Nothing to clean" only after a report that was read: a failed one says so and stays (C1-10) */}
+        {clean.error
+          ? <Text bold color={THEME.accentText}>{`⚠ Nie wczytano listy: ${clean.error}`}</Text>
+          : <Text bold color={THEME.title}>{clean.groups.length ? `Grupy do wyboru · zaznaczone ${nPicked} z ${clean.groups.length}` : 'Raport pusty — nie ma czego sprzątać.'}</Text>}
         {clean.groups.map((g) => (
           <Box key={`clean-${g.id}`} flexDirection="row" alignItems="center" columnGap={1} paddingX={1}
             {...frame(g.isPicked)} borderColor={flashBorder(`clean-pick-${g.id}`, g.isPicked ? THEME.accent : THEME.line)} backgroundColor={g.isPicked ? THEME.cardOn : THEME.card}>
