@@ -1449,6 +1449,15 @@ footer .pis{font-family:var(--pis); font-size:1.2rem; color:var(--glina); margin
     <li><b>Instalator Cursora:</b> zdejmuje pola <code>model</code> i <code>effort</code> z kopiowanych plików agentów. To warunek reguły „Cursor bez zmian”: pola mają wartości Claude Code, a instalator kopiuje te same pliki.</li>
   </ul>
   <p class="szept">RelAI (Opus 5.6) + Lukasz · 2026-12-22</p>
+
+  <h3 id="aneks-g">Aneks G — 2026-12-22, narzędzie kolizji czyta także skille i pluginy</h3>
+  <p><b>Status:</b> decyzja Łukasza w kroku ⚑ E11, wykonanie w E11.</p>
+  <ul>
+    <li><b>Szerszy odczyt niż w sekcji 5 punkt 16:</b> poza regułami i nagłówkami agentów narzędzie czyta pliki <code>SKILL.md</code> użytkownika oraz nagłówki agentów i <code>SKILL.md</code> pluginów z pamięci podręcznej. Powód: dwóch sygnałów z listy (styl skrótowy, ten sam skill z dwóch źródeł) nie widać w regułach ani w agentach.</li>
+    <li><b>Zakaz bez zmian:</b> ustawień, <code>hooks.json</code>, <code>.claude.json</code>, <code>.mcp.json</code> i poświadczeń narzędzie nie otwiera. Dlatego nie wie, czy plugin jest włączony, i raport mówi to wprost przy trafieniach z pluginów.</li>
+    <li><b>Lista sygnałów:</b> sześć, jak w sekcji 5; „hook narzucający styl” zastępuje „styl skrótowy narzucony każdej odpowiedzi” z Aneksu D, rozpoznawany z treści reguły albo skilla.</li>
+  </ul>
+  <p class="szept">RelAI (Opus 5.6) + Lukasz · 2026-12-22</p>
 </section>
 
 <footer>

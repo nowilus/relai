@@ -334,7 +334,7 @@ w wyzwalacz, przed pracą doczytujesz pełne brzmienie zasady z sekcji „Pełne
       i `/config`, a analiza najpierw wypisuje model każdej sesji (L-0300); `claude -p` nie ma
       `AskUserQuestion` — odpowiedź na pytanie podajesz `--resume`, a koniec mierzonej tury
       definiujesz jawnie (L-0307); wynik maszynowy ponad limit czytasz filtrem w tym samym
-      poleceniu (L-0308).
+      poleceniu (L-0308); model próby podajesz pełnym identyfikatorem, nie aliasem (L-0385).
     - **Usługi zewnętrzne:** stan ustawienia repozytorium czytasz z API (`gh api repos/<repo>/pages`),
       nie ze zrzutu ani słowa człowieka (L-0244); obraz dla cudzej usługi w proporcji zmierzonej na
       opublikowanym widoku, każda podmiana pod nowym adresem (L-0245); strona wskazująca zasób
@@ -343,7 +343,7 @@ w wyzwalacz, przed pracą doczytujesz pełne brzmienie zasady z sekcji „Pełne
     (L-0041, L-0042, L-0044, L-0047, L-0092, L-0133, L-0136, L-0138, L-0139, L-0146, L-0153, L-0166,
     L-0168, L-0185, L-0189, L-0190, L-0244, L-0245, L-0253, L-0255, L-0263, L-0264, L-0273, L-0280,
     L-0281, L-0284, L-0285, L-0286, L-0288, L-0289, L-0291, L-0296, L-0300, L-0307, L-0308, L-0330,
-    L-0331, L-0350, L-0353, L-0366)
+    L-0331, L-0350, L-0353, L-0366, L-0385)
 14. **Najpierw zmiana w repozytorium, potem zdanie, które ją opisuje.** Weryfikację planujesz tam,
     gdzie wykonalna; po pytaniu sprzątasz sam; jednostką inwentarza jest sprawa, nie linia; wstawkę
     kotwiczysz do elementu, który przeżyje operację, i dowodzisz **obecności** nowej treści. Gdy
@@ -837,6 +837,30 @@ w wyzwalacz, przed pracą doczytujesz pełne brzmienie zasady z sekcji „Pełne
   w tytuł testu zawierający „# fail 2”; podsumowanie mówiło 608 z 608.
 - **Zasada (zasada 5):** skrypt z wyrażeniem regularnym zawsze przez Write. Podsumowanie runnera czytasz
   z ostatniego trafienia wzorca z kotwicą początku i końca linii.
+
+### L-0385 — Alias `opus` w próbie na żywo dał Opus 5.5 zamiast 5.6 · 2026-12-22 · AKTYWNA
+
+- **Trigger:** TESTY_I_SPOJNOSC E11. Próba `/relai-audit` szła binarką z `CLAUDE_CODE_EXECPATH` (2.1.353,
+  z aplikacji desktop), a nie tą z PATH (2.1.354). Alias `opus` prowadzi do 5.6 dopiero od 2.1.354, więc
+  `init` pokazał `claude-opus-5-5` i próbę trzeba było powtórzyć.
+- **Zasada (zasada 13):** w próbie na żywo model podajesz pełnym identyfikatorem, nie aliasem, i czytasz go
+  z `init` przed oceną wyniku.
+
+### L-0386 — Znana pozycja z listy pokazała lukę narzędzia, a sesja źle policzyła trafienia · 2026-12-22 · AKTYWNA
+
+- **Trigger:** TESTY_I_SPOJNOSC E11. `env-collisions.js` miał zielone testy, a nie widział skilla pluginu
+  `humanizer`, bo ten trzyma `SKILL.md` w korzeniu, nie w `skills/`. Wyszło to dopiero przy sprawdzaniu K8
+  na dysku. W pierwszej próbie na żywo raport sesji podał 14 agentów przeglądu przy 13 wymienionych.
+- **Zasada (zasada 5):** przebieg na prawdziwym materiale porównujesz pozycja po pozycji z listą znaną
+  wcześniej, a brak trafienia wyjaśniasz na pliku. Liczby do raportu podaje narzędzie, nie sesja.
+
+### L-0387 — Dziewięć fałszywych czerwieni: komendy mapy testów uruchomione przez `cmd` · 2026-12-22 · AKTYWNA
+
+- **Trigger:** TESTY_I_SPOJNOSC E11. Skrypt pełnego zestawu wołał `spawnSync` z `shell: true`, co na Windows
+  znaczy `cmd`. Komendy modów mają `"$CLAUDE_CODE_EXECPATH"` w składni Basha, więc padły z kodem 1, a `record`
+  zapisał dziewięć czerwonych przebiegów.
+- **Zasada (zasada 5):** skrypt wykonujący komendy z `test-scope.js plan` podaje Basha jawnie i oddziela „komenda
+  nie ruszyła” (brak podsumowania runnera) od „test padł”, zanim zapisze przebieg.
 
 ## Lekcje zwinięte
 

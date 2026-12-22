@@ -116,25 +116,25 @@ projektem, wpisujesz do wpisu dziennika **z nazwy**, a jego nazwę zaczynasz od 
 Każdy punkt Weryfikacji, który przeszedł, odhaczasz w `PROMPT_ETAP_11.md` (`- [ ]` → `- [x]`)
 zaraz po jego sprawdzeniu, nie na końcu etapu; punkt, który nie przeszedł, zostaje pusty.
 
-- [ ] Krok ⚑ rozstrzygnięty przed kodem, odpowiedzi w sekcji „Bramki manualne” `STATUS.md`.
-- [ ] Fixtura z kopią reguły „MANDATORY TDD”: raport podaje plik, linię i obszar „testy”.
-- [ ] Fixtura bez sygnałów: „brak kolizji”; katalog nieczytelny: „nie sprawdzono”; kody wyjścia różne.
-- [ ] Dowód negatywny: pliki ustawień, `.claude.json`, `.mcp.json` i poświadczeń w fixturze nie są
+- [x] Krok ⚑ rozstrzygnięty przed kodem, odpowiedzi w sekcji „Bramki manualne” `STATUS.md`.
+- [x] Fixtura z kopią reguły „MANDATORY TDD”: raport podaje plik, linię i obszar „testy”.
+- [x] Fixtura bez sygnałów: „brak kolizji”; katalog nieczytelny: „nie sprawdzono”; kody wyjścia różne.
+- [x] Dowód negatywny: pliki ustawień, `.claude.json`, `.mcp.json` i poświadczeń w fixturze nie są
       otwierane (test na liście otwartych plików), a ich treści nie ma w wyjściu.
-- [ ] Przebieg na katalogu wykonawcy porównany z K1–K11 w tabeli we wpisie dziennika; suma kontrolna
+- [x] Przebieg na katalogu wykonawcy porównany z K1–K11 w tabeli we wpisie dziennika; suma kontrolna
       odczytanych plików przed i po taka sama. Bez zgody — zapis „nie sprawdzono, brak zgody”.
-- [ ] `/relai-audit` na żywo (`--plugin-dir`, model z `init`): sekcja kolizji i kontrola mapy są
+- [x] `/relai-audit` na żywo (`--plugin-dir`, model z `init`): sekcja kolizji i kontrola mapy są
       w raporcie, `docs/` bez zmian po samym raporcie.
-- [ ] Strona zgodności: K1–K11 komplet, linki działają, `release-check.js` nie zgłasza nieznanego typu.
-- [ ] Testy: jednostkowe sekcji dotkniętych zmianą z `test-scope.js plan` (zdanie „Zakres testów: …”
+- [x] Strona zgodności: K1–K11 komplet, linki działają, `release-check.js` nie zgłasza nieznanego typu.
+- [x] Testy: jednostkowe sekcji dotkniętych zmianą z `test-scope.js plan` (zdanie „Zakres testów: …”
       przed pierwszą komendą, ocena wpływu zgodnie z werdyktem `Delegacja:`, każdy przebieg z `record`).
-- [ ] `node core/tools/validate-adapters.js` → 0; `node adapters/codex/generate-skills.js --verify`
+- [x] `node core/tools/validate-adapters.js` → 0; `node adapters/codex/generate-skills.js --verify`
       → spójne; `test-scope.js check` → 0.
-- [ ] Wpis w `docs/DZIENNIK.md` dopisany na końcu sekcji „Wpisy”, z autorem w nagłówku;
+- [x] Wpis w `docs/DZIENNIK.md` dopisany na końcu sekcji „Wpisy”, z autorem w nagłówku;
       `docs/STATE.md` zaktualizowany.
-- [ ] Pełny zestaw jednostkowy raz, przed commitem: `test-scope.js plan --zamkniecie`, komendy
+- [x] Pełny zestaw jednostkowy raz, przed commitem: `test-scope.js plan --zamkniecie`, komendy
       z wyniku z `record`; wszystko zielone.
-- [ ] Katalog roboczy `.claude/relai/work/TESTY_I_SPOJNOSC/E11/` przejrzany raportem
+- [x] Katalog roboczy `.claude/relai/work/TESTY_I_SPOJNOSC/E11/` przejrzany raportem
       (`node .claude/relai/tools/clean-work.js raport`) i skasowany po „tak"; liczby przed i po
       w sekcji „Zweryfikowane" wpisu. Artefakty poza tym katalogiem (`%TEMP%/relai-e11-…`) wypisane
       z nazwy razem z tym, co się z nimi stało.

@@ -18,8 +18,8 @@ Plan: [PLAN.html](PLAN.html) · Utworzony: 2026-12-18 · Status planu: **ZAAKCEP
 | E13 | Modele 5.6: lista, ceny, wydanie 3.11.1 | ZREALIZOWANY 2026-12-22 | [PROMPT_ETAP_13.md](PROMPT_ETAP_13.md) | Aneks D (M1–M3); różnica listy w `/relai-update`; `/effort medium` |
 | E10 | Modele: effort na liście, nakładka | ZREALIZOWANY 2026-12-22 | [PROMPT_ETAP_10.md](PROMPT_ETAP_10.md) | S1, S2, S3, S9; Aneks D (M4) — reguły nakładki dla Opus 5.6 i Sonnet 5.6; Aneks E — próg 30 dni i data sprawdzenia listy; niewydany (3.12.0 w E12); `/effort high` |
 | E14 | Zachowanie na 5.6 i subagenci | ZREALIZOWANY 2026-12-22 | [PROMPT_ETAP_14.md](PROMPT_ETAP_14.md) | Aneks D (M5, M6); pomiar 13 scenariuszy na Opus 5.6 i Sonnet 5.6, przydział modeli D-95 w plikach agentów i komendach; Aneks F; niewydany (3.12.0 w E12); wyniki: [POMIAR_E14.md](POMIAR_E14.md) |
-| E11 | Kolizje z otoczeniem | GOTOWY DO STARTU | [PROMPT_ETAP_11.md](PROMPT_ETAP_11.md) | `env-collisions.js`, sekcja w `/relai-audit`, strona zgodności; lista sygnałów (z „stylem skrótowym”, Aneks D) i zgoda na odczyt katalogu użytkownika (sekcja 9 planu) |
-| E12 | Wydanie 3.12.0 i zamknięcie | OCZEKUJE | — | test skoku 3.10.0 → 3.12.0 i 3.11.1 → 3.12.0; aneks do LEKKA_INSTALACJA; lista propozycji porządków w `~/.claude` |
+| E11 | Kolizje z otoczeniem | ZREALIZOWANY 2026-12-22 | [PROMPT_ETAP_11.md](PROMPT_ETAP_11.md) | `env-collisions.js`, sekcja kolizji i kontrola mapy testów w `/relai-audit`, strona [ZGODNOSC](../../ZGODNOSC.md); Aneks G; niewydany (3.12.0 w E12) |
+| E12 | Wydanie 3.12.0 i zamknięcie | GOTOWY DO STARTU | [PROMPT_ETAP_12.md](PROMPT_ETAP_12.md) | test skoku 3.10.0 → 3.12.0 i 3.11.1 → 3.12.0; aneks do LEKKA_INSTALACJA; lista propozycji porządków w `~/.claude` |
 
 ## Bramki manualne
 
@@ -45,6 +45,8 @@ Plan: [PLAN.html](PLAN.html) · Utworzony: 2026-12-18 · Status planu: **ZAAKCEP
 - **E14: duży diff dla subagenta oceny wpływu, model optymalizatora, rozjazd `relai-prompt.md` z D-95** · źródło: `PROMPT_ETAP_14.md` i praca w E14 · **ROZSTRZYGNIĘTA 2026-12-22** — decyzje Łukasza: (a) diff do ok. 30 tys. znaków wklejany, większy jako plik w `.claude/relai/work/`; (b) wiersz `Model optymalizatora` w `docs/USTAWIENIA.md`: Sonnet 5.6; (c) zmiana `relai-prompt.md` w E14, [Aneks F planu](PLAN.html#aneks-f)
 - **Opus 5.6 poniżej 3 na 3 w `zakres` po dwóch iteracjach brzmienia (1/3: brak zdania „Zakres testów” przed pierwszą komendą)** · źródło: wpis dziennika 2026-12-22 (E14) · **ROZSTRZYGNIĘTA 2026-12-22** — decyzja Łukasza: przyjąć z adnotacją przy Opus 5.6 na liście modeli; brzmienie iteracji 2 zostaje
 - **Skasowanie katalogu roboczego `.claude/relai/work/TESTY_I_SPOJNOSC/E14/`, worktree `%TEMP%/relai-e14-baza` i `%TEMP%/relai-e14-pola`** · źródło: wpis dziennika 2026-12-22 (E14) · **ROZSTRZYGNIĘTA 2026-12-22** — skasowane po „tak” Łukasza
+- **Krok ⚑ E11: zgoda na odczyt katalogu użytkownika, lista sygnałów kolizji, źródło dwóch sygnałów spoza reguł i agentów (plan, sekcja 9)** · źródło: `PROMPT_ETAP_11.md` · **ROZSTRZYGNIĘTA 2026-12-22** — decyzje Łukasza: (a) zgoda na odczyt plików reguł i nagłówków agentów w `~/.claude` przy każdym `/relai-audit` i w przebiegu próbnym E11; (b) sześć sygnałów z propozycji: pokrycie w procentach, test pierwszy „zawsze”/„obowiązkowo”, agent planowania albo przeglądu z „MUST BE USED”/„PROACTIVELY”, plan poza `docs/plany/`, styl skrótowy, ten sam skill z dwóch źródeł; (c) narzędzie czyta także `SKILL.md` i pliki Markdown zainstalowanych pluginów, a `hooks.json` i ustawień nie — [Aneks G planu](PLAN.html#aneks-g)
+- **Skasowanie katalogu roboczego `.claude/relai/work/TESTY_I_SPOJNOSC/E11/` i dwóch kopii `%TEMP%/relai-e11-audyt-…`** · źródło: wpis dziennika 2026-12-22 (E11) · **ROZSTRZYGNIĘTA 2026-12-22** — skasowane po „tak” Łukasza
 
 ## Dziennik wdrożenia
 
@@ -88,3 +90,5 @@ Plan: [PLAN.html](PLAN.html) · Utworzony: 2026-12-18 · Status planu: **ZAAKCEP
 - 2026-12-22 — E10 zrealizowany (Opus 5.6): pole `effort` na liście modeli i `effortModelu` (kolejność plan → lista → `medium`), data sprawdzenia i próg 30 dni (Aneks E), nakładka `claude` przepisana (C12–C20 dla 5.6 i Haiku, C9 i C10 wycofane), kontrole wydania `nakladka-nazwy` (błąd) i `modele-wiek` (ostrzeżenie); 3 sesje na żywo, 1,19 USD; pełny zestaw 21/21 zielony; bez wydania; E14 gotowy do startu
 - 2026-12-22 — E14 rozpoczęty
 - 2026-12-22 — E14 zrealizowany (Opus 5.6): pomiar 51 sesji, 32,54 USD ([POMIAR_E14.md](POMIAR_E14.md)) — 12 z 13 scenariuszy bez poprawek tekstu na obu modelach, `zakres` po dwóch iteracjach Sonnet 5.6 3/3, Opus 5.6 1/3 (przyjęty z adnotacją decyzją Łukasza); `model` i `effort` w plikach agentów, ocena wpływu na klasie `balanced`; Aneks F; bez wydania; E11 gotowy do startu
+- 2026-12-22 — E11 rozpoczęty
+- 2026-12-22 — E11 zrealizowany (Opus 5.6): krok ⚑ — zgoda na odczyt, sześć sygnałów, odczyt także `SKILL.md` i pluginów (Aneks G); `env-collisions.js` z 24 testami i kopią w projektach; Krok 3a w `/relai-audit`; strona zgodności z K1–K11; przebieg na katalogu Łukasza: 56 trafień, sumy plików przed i po zgodne; dwie sesje `/relai-audit` na żywo, 1,26 USD; bez wydania; E12 gotowy do startu
