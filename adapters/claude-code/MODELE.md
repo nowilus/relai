@@ -16,7 +16,7 @@ Parsing rules for whoever reads this file:
   never a guess;
 - a class may carry more than one line when the tool really offers more than one model of that
   weight; `<TO BE FILLED IN: ...>` in the `name` field means the entry has not been measured yet;
-- fields inside a line are separated by ` | ` and named: `alias`, `id`, `family`, `source`;
+- fields inside a line are separated by ` | ` and named: `alias`, `id`, `family`, `effort`, `source`;
 - `family` names the vendor family of the model, from a closed vocabulary: `claude`, `openai`,
   `xai`, `cursor`, or `-` when the entry is not a single model; it is read from this field, never
   guessed from the name or the alias (an alias can point to a different model on another
@@ -24,24 +24,36 @@ Parsing rules for whoever reads this file:
   overlay, `-`, or a missing field means the core rules alone;
 - `alias` is the wording the user actually types to switch the model in this tool; an entry with
   no alias carries `-`;
+- `effort` is the starting point of `/effort` for the model, from a closed vocabulary: `low`,
+  `medium`, `high`, `xhigh`, `max`; a missing field or any other wording means `medium`. It is where
+  work starts, not a limit: a level named in the stage table of a plan goes first;
 - `list-date` is the date of the whole list, in `YYYY-MM-DD`; an unreadable date means the reader
-  treats the list as undated and stays silent about its age.
+  treats the list as undated and stays silent about its age;
+- `checked-date` (optional) is the day the sources were last read, also when nothing changed. The age
+  of the list is counted from the later of the two dates; an unreadable or future `checked-date` is
+  ignored. Only `list-date` says that the content changed.
 
 ```
-list-date: 2026-12-21
+list-date: 2026-12-22
+checked-date: 2026-12-22
 tool: claude-code
 
-strong: Opus 5.6 | alias: opus | id: claude-opus-5-6 | family: claude | source: code.claude.com/docs/en/model-config, read 2026-12-21; id from a Claude Code 2.1.354 session, the page does not print it
-strong: Fable 5.2 | alias: fable | id: claude-fable-5-2 | family: claude | source: code.claude.com/docs/en/model-config + support.claude.com/en/articles/11940350-claude-code-model-configuration, read 2026-11-10 (date of reading; the support page says "Updated today" without a date)
-balanced: Sonnet 5.6 | alias: sonnet | id: claude-sonnet-5-6 | family: claude | source: code.claude.com/docs/en/model-config, read 2026-12-21; id from a Claude Code 2.1.354 session, the page does not print it
-cheap: Haiku 5.5 | alias: haiku | id: claude-haiku-5-5 | family: claude | source: code.claude.com/docs/en/model-config + support.claude.com/en/articles/11940350-claude-code-model-configuration, read 2026-10-08
+strong: Opus 5.6 | alias: opus | id: claude-opus-5-6 | family: claude | effort: medium | source: code.claude.com/docs/en/model-config, read 2026-12-22; id from a Claude Code 2.1.354 session, the page does not print it; effort from platform.claude.com/docs/en/build-with-claude/effort, read 2026-12-22
+strong: Fable 5.2 | alias: fable | id: claude-fable-5-2 | family: claude | effort: high | source: code.claude.com/docs/en/model-config, read 2026-12-22; id from support.claude.com/en/articles/11940350-claude-code-model-configuration, read 2026-11-10; effort from platform.claude.com/docs/en/build-with-claude/effort, read 2026-12-22
+balanced: Sonnet 5.6 | alias: sonnet | id: claude-sonnet-5-6 | family: claude | effort: medium | source: code.claude.com/docs/en/model-config, read 2026-12-22; id from a Claude Code 2.1.354 session, the page does not print it; effort from platform.claude.com/docs/en/build-with-claude/effort, read 2026-12-22
+cheap: Haiku 5.5 | alias: haiku | id: claude-haiku-5-5 | family: claude | effort: medium | source: code.claude.com/docs/en/model-config, read 2026-12-22; id from support.claude.com/en/articles/11940350-claude-code-model-configuration, read 2026-10-08; effort from platform.claude.com/docs/en/build-with-claude/effort, read 2026-12-22
 ```
 
 ## Notes for the reader
 
-- Both `strong` entries are real and the difference between them matters in practice: this
-  repository executes plan stages on Opus (decision D-85) and writes architecture and plans on
-  Fable. A project that wants one strong model picks either - the list does not rank them.
+- Both `strong` entries are real. A project that wants one strong model picks either - the list does
+  not rank them.
+- Fable 5.2 starts at `high` because its vendor recommends that level for long agentic work and the
+  API uses it by default; Claude Code itself starts this model at `medium`, so `/effort` has to be
+  set by hand.
+- Haiku 5.5 and the test scope rule: the decision sentence and the delegation to a subagent are
+  unreliable on this model (RelAI measurement of 2026-12-19: 1 of 3 and 0 of 3 runs). It is the one
+  measured note on this list, kept here by the maintainer's decision.
 - The class of a model is a RelAI judgement about its weight, not a vendor label. When a new model
   appears and its class is unclear, it goes in as `<TO BE FILLED IN: ...>` rather than into a class
   picked by guesswork.

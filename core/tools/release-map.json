@@ -104,6 +104,8 @@
       ],
       "kontrole": [
         "modele",
+        "nakladka-nazwy",
+        "modele-wiek",
         "walidator",
         "artefakty",
         "testy-rdzenia"
@@ -249,6 +251,8 @@
         "history.md"
       ],
       "kontrole": [
+        "nakladka-nazwy",
+        "modele-wiek",
         "walidator",
         "testy-rdzenia",
         "artefakty"

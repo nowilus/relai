@@ -16,6 +16,10 @@ const NARZEDZIA = ['release-check.js', 'release-checks.js', 'release-version.js'
 
 const KOMENDY = ['relai-a', 'relai-b', 'relai-c', 'relai-d', 'relai-e'];
 const KOMPONENTY = ['Alfa', 'Beta', 'Gamma', 'Delta', 'Epsilon'];
+// Lista modeli i nakladka z numerem modelu, ktorego nie ma zaden dostawca (TESTY_I_SPOJNOSC E10).
+const LISTA = 'list-date: 2026-10-01\n\nstrong: Opus 9.1 | alias: opus | id: claude-opus-9-1 | family: claude | effort: medium | source: x\n';
+const NAKLADKA = '# Nakladka\n\noverlay-date: 2026-10-01\n\n### C1 — Opus 9.1: regula\n\nZakres: nazwa z listy: Opus 9.1.\nTresc.\n'
+  + 'Źródło: https://example.com/prompting-claude-opus-9 · odczyt 2026-10-01\n';
 
 function pliki() {
   const f = {};
@@ -37,7 +41,8 @@ function pliki() {
   f['adapters/claude-code/hooks/alpha.js'] = '// a\n';
   f['adapters/claude-code/hooks/beta.js'] = '// b\n';
   f['adapters/claude-code/skills/relai-core/history.md'] = '# historia\n\nWersja 1.0.0 (start).\n';
-  f['adapters/claude-code/MODELE.md'] = 'list-date: 2026-10-01\n';
+  f['adapters/claude-code/MODELE.md'] = LISTA;
+  f['core/prompt/rodziny/nakladka-claude.md'] = NAKLADKA;
   f['README.md'] = [
     '<em>Wersja 1.0.0</em>', '',
     '## Instalacja', '', 'Dwie komendy w terminalu, raz na maszyne.', '',
@@ -96,6 +101,8 @@ function repo(t, opcje = {}) {
   for (const [rel, tresc] of Object.entries(pliki())) zapisz(rel, tresc);
   if (opcje.narzedzia) {
     for (const n of NARZEDZIA) zapisz('core/tools/' + n, fs.readFileSync(path.join(__dirname, '..', '..', 'tools', n)));
+    // Kontrole wydania czytaja progi wieku i poziomy effort z rdzenia (E10).
+    zapisz('core/process/session-signals.js', fs.readFileSync(path.join(__dirname, '..', 'session-signals.js')));
     zapisz('docs/DZIENNIK.md', '# DZIENNIK\n\n## Stan otwartych ryzykow\n\n- brak\n\n## Wpisy\n\n### 2026-10-01 — start\n\nTresc.\n');
   }
   zapisz('.claude/relai/MODELE-claude-code.md', 'list-date: 2026-10-01\n');

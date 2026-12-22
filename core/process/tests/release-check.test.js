@@ -15,7 +15,7 @@ const { SKRYPT, git, repo } = require('./release-fixture.js');
 const kontrole = require('../../tools/release-checks.js');
 
 const WSZYSTKIE = 'walidator,generator-codex,sync-panel-core,readme-komendy,readme-hooki,readme-mody,historia,artefakty,'
-  + 'strona-komendy,strona-fakty,strona-film,film-komendy,film-rekwizyty,film-zakladki,film-paski,film-narzedzia,modele,stary-numer,podbicie,pre-push';
+  + 'strona-komendy,strona-fakty,strona-film,film-komendy,film-rekwizyty,film-zakladki,film-paski,film-narzedzia,modele,nakladka-nazwy,modele-wiek,stary-numer,podbicie,pre-push';
 
 test('czysta fixtura: wszystkie kontrole zielone, kazda z licznikiem > 0, kod 0', (t) => {
   const r = repo(t).uruchom();
@@ -165,7 +165,11 @@ const MUTACJE = [
   ['film-paski', 'nowe pasmo paskow', (f) => f.zapisz('core/panel/theme.mjs', f.czytaj('core/panel/theme.mjs').replace('cache: {} }', 'cache: {}, nowy: {} }')), /paski = 3, BAND ma 4/],
   ['film-narzedzia', 'nowy adapter', (f) => f.zapisz('adapters/cursor/README.md', '# c\n'), /narzedzia = 2, adapterow 3/],
   ['modele', 'MODELE.md pluginu starszy niz kopia projektu', (f) => f.zapisz('adapters/claude-code/MODELE.md', 'list-date: 2026-09-01\n'), /z 2026-09-01 starszy niz kopia projektu z 2026-10-01/],
-  ['stary-numer', 'stary numer po podbiciu', (f) => f.zapisz('.claude-plugin/plugin.json', JSON.stringify({ name: 'relai', version: '1.1.0' })), /numer bazy 1\.0\.0 w \d+ plikach poza historycznymi: .*README\.md/],
+  ['modele', 'poziom effort spoza zamknietej listy', (f) => f.zapisz('adapters/claude-code/MODELE.md', f.czytaj('adapters/claude-code/MODELE.md').replace('effort: medium', 'effort: hihg')), /Opus 9\.1: effort "hihg" spoza listy low, medium, high, xhigh, max/],
+  ['nakladka-nazwy', 'zakres reguly z nazwa spoza list', (f) => f.zapisz('core/prompt/rodziny/nakladka-claude.md', f.czytaj('core/prompt/rodziny/nakladka-claude.md').replace('nazwa z listy: Opus 9.1', 'nazwa z listy: Opus 9.1, Sonnet 9')), /nakladka-claude\.md: "Sonnet 9" nie ma na zadnej liscie modeli/],
+  ['nakladka-nazwy', 'naglowek reguly z nazwa spoza list', (f) => f.zapisz('core/prompt/rodziny/nakladka-claude.md', f.czytaj('core/prompt/rodziny/nakladka-claude.md').replace('### C1 — Opus 9.1', '### C1 — Fable 9.3')), /"Fable 9\.3" nie ma na zadnej liscie modeli/],
+  ['nakladka-nazwy', 'brak nakladek', (f) => fs.rmSync(path.join(f.dir, 'core/prompt/rodziny/nakladka-claude.md')), /core\/prompt\/rodziny bez nakladek/],
+  ['stary-numer', 'stary numer po podbiciu',(f) => f.zapisz('.claude-plugin/plugin.json', JSON.stringify({ name: 'relai', version: '1.1.0' })), /numer bazy 1\.0\.0 w \d+ plikach poza historycznymi: .*README\.md/],
   ['walidator', 'walidator czerwony', (f) => f.zapisz('core/tools/validate-adapters.js', "process.stderr.write('  - blad\\n'); process.exit(1);\n"), /zakonczyl sie kodem 1/],
   ['generator-codex', 'rozjazd skilli Codeksa', (f) => f.zapisz('adapters/codex/generate-skills.js', "process.stderr.write('rozjazd (3 plikow)\\n'); process.exit(1);\n"), /zakonczyl sie kodem 1/],
   ['sync-panel-core', 'kopia rdzenia panelu rozjechana', (f) => f.zapisz('core/tools/sync-panel-core.js', "process.stdout.write('rozjazd 2 plikow core/panel\\n'); process.exit(1);\n"), /zakonczyl sie kodem 1/],
@@ -181,6 +185,43 @@ for (const [id, opis, mutuj, wzor] of MUTACJE) {
     assert.equal(r.kod, 1);
   });
 }
+
+// Data sprzed n dni w strefie maszyny — tak samo liczy dzis rdzen.
+function dniTemu(n) {
+  const d = new Date();
+  d.setDate(d.getDate() - n);
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+
+test('modele-wiek: data starsza niz 30 dni ostrzega z kodem 0, swieza i swiezo sprawdzona milczy (obie galezie)', (t) => {
+  const f = repo(t);
+  const L = 'adapters/claude-code/MODELE.md';
+  const N = 'core/prompt/rodziny/nakladka-claude.md';
+  const lista = f.czytaj(L);
+  const nakladka = f.czytaj(N);
+  const ustaw = (dataListy, sprawdzona, dataNakladki) => {
+    f.zapisz(L, lista.replace('list-date: 2026-10-01', 'list-date: ' + dniTemu(dataListy) + (sprawdzona === null ? '' : '\nchecked-date: ' + dniTemu(sprawdzona))));
+    f.zapisz(N, nakladka.replace('overlay-date: 2026-10-01', 'overlay-date: ' + dniTemu(dataNakladki)));
+    const r = f.uruchom(['--tylko', 'modele-wiek']);
+    assert.equal(r.kod, 0, 'wiek nigdy nie zatrzymuje wydania');
+    assert.deepEqual(r.k('modele-wiek').bledy, []);
+    assert.equal(r.k('modele-wiek').sprawdzono, 2);
+    return r.k('modele-wiek').ostrzezenia;
+  };
+  assert.deepEqual(ustaw(30, null, 30), []);
+  const stare = ustaw(31, null, 31);
+  assert.equal(stare.length, 2, stare.join(' | '));
+  assert.match(stare[0], /adapters\/claude-code\/MODELE\.md: 31 dni od ostatniego sprawdzenia \(prog 30\)/);
+  assert.match(stare[1], /nakladka-claude\.md: 31 dni od odczytu zrodel \(prog 30\)/);
+  assert.deepEqual(ustaw(90, 5, 0), [], 'data sprawdzenia wycisza stara liste');
+});
+
+test('modele-wiek: lista bez czytelnej daty jest nazwana, nie pominieta w ciszy', (t) => {
+  const f = repo(t);
+  f.zapisz('adapters/codex/MODELE.md', 'list-date: wczoraj\n');
+  const k = f.uruchom(['--tylko', 'modele-wiek']).k('modele-wiek');
+  assert.match(k.ostrzezenia.join('\n'), /adapters\/codex\/MODELE\.md: brak czytelnej daty/);
+});
 
 test('zakladka panelu z wyjatku mapy (zakladki-poza-filmem): film bez niej zielony, wyjatek w info', (t) => {
   const r = repo(t).uruchom(['--tylko', 'film-zakladki']);

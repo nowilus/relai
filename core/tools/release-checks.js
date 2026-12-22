@@ -11,6 +11,8 @@ const fs = require('fs');
 const path = require('path');
 const { spawnSync } = require('child_process');
 const { pathToFileURL } = require('url');
+// Poziomy effort i progi wieku mieszkaja w rdzeniu — jedna kopia dla hooka startu i dla wydania (E10).
+const rdzen = require('../process/session-signals.js');
 
 // --- pomocnicze --------------------------------------------------------------
 
@@ -536,11 +538,27 @@ function dataListy(tekst) {
   return m ? m[1] : null;
 }
 
+// Pozycje listy modeli: nazwa i surowe pole effort (null = pola nie ma, czyli medium u czytelnika).
+function pozycjeListy(tekst) {
+  return (tekst || '').split('\n').filter((l) => /^(?:strong|balanced|cheap):/.test(l)).map((l) => {
+    const pola = l.slice(l.indexOf(':') + 1).split('|').map((p) => p.trim());
+    const effort = pola.find((p) => p.startsWith('effort:'));
+    return { nazwa: pola[0], effort: effort === undefined ? null : effort.slice('effort:'.length).trim() };
+  });
+}
+
 function kontrolaModele(ctx) {
-  const w = wynik('modele', 'MODELE.md pluginu nie starszy niz kopia projektu');
-  const plugin = dataListy(czytaj(ctx.korzen, 'adapters/claude-code/MODELE.md'));
+  const w = wynik('modele', 'MODELE.md pluginu nie starszy niz kopia projektu, effort z zamknietej listy');
+  const tekst = czytaj(ctx.korzen, 'adapters/claude-code/MODELE.md');
+  const plugin = dataListy(tekst);
   if (!plugin) { w.bledy.push('adapters/claude-code/MODELE.md bez czytelnej linii list-date'); return w; }
   w.sprawdzono = 1;
+  // Literowka w poziomie dawalaby u czytelnika ciche "medium" (effortModelu).
+  for (const p of pozycjeListy(tekst)) {
+    if (p.effort !== null && !rdzen.POZIOMY_EFFORT.includes(p.effort)) {
+      w.bledy.push('adapters/claude-code/MODELE.md, ' + p.nazwa + ': effort "' + p.effort + '" spoza listy ' + rdzen.POZIOMY_EFFORT.join(', '));
+    }
+  }
   const kopia = dataListy(czytaj(ctx.korzenRobocze, '.claude/relai/MODELE-claude-code.md'));
   if (!kopia) {
     w.info.push('brak kopii projektu .claude/relai/MODELE-claude-code.md - porownanie pominiete');
@@ -549,6 +567,72 @@ function kontrolaModele(ctx) {
     if (plugin < kopia) w.bledy.push('MODELE.md pluginu z ' + plugin + ' starszy niz kopia projektu z ' + kopia + ' (/relai-models, potem przeniesienie do pluginu)');
   }
   w.licznik = 'plugin ' + plugin + ', kopia projektu ' + (kopia || 'brak');
+  return w;
+}
+
+// --- nakladki rodzin modeli i wiek wiedzy o modelach (TESTY_I_SPOJNOSC E10) ----------
+
+const KATALOG_NAKLADEK = 'core/prompt/rodziny';
+
+function listyModeli(korzen) {
+  let adaptery = [];
+  try { adaptery = fs.readdirSync(path.join(korzen, 'adapters')).sort(); } catch (_) { return []; }
+  return adaptery.map((a) => 'adapters/' + a + '/MODELE.md').filter((rel) => czytaj(korzen, rel) !== null);
+}
+
+function nakladki(korzen) {
+  try { return fs.readdirSync(path.join(korzen, KATALOG_NAKLADEK)).filter((n) => n.endsWith('.md')).sort(); } catch (_) { return []; }
+}
+
+// Nazwy z zakresow regul ("Zakres: nazwa z listy: X, Y.") kazdego dostawcy i nazwy modeli Claude
+// z numerem w kazdej linii poza zrodlami — naglowek i proza tez starzeja sie razem z lista.
+function nazwyNakladki(tekst) {
+  const nazwy = new Set();
+  for (const l of tekst.split('\n')) {
+    const zakres = /^Zakres: nazwa z listy: (.+?)\.?\s*$/.exec(l);
+    if (zakres) for (const n of zakres[1].split(',')) nazwy.add(n.trim());
+    if (/^Źródło:/.test(l)) continue;
+    for (const m of l.matchAll(/\b(?:Opus|Sonnet|Haiku|Fable) \d+(?:\.\d+)?/g)) nazwy.add(m[0]);
+  }
+  return [...nazwy];
+}
+
+function kontrolaNakladkaNazwy(ctx) {
+  const w = wynik('nakladka-nazwy', 'nakladki rodzin: kazda nazwa modelu stoi na ktorejs liscie modeli');
+  const pliki = nakladki(ctx.korzen);
+  if (!pliki.length) { w.bledy.push(KATALOG_NAKLADEK + ' bez nakladek'); return w; }
+  const listy = listyModeli(ctx.korzen);
+  const znane = new Set(listy.flatMap((rel) => pozycjeListy(czytaj(ctx.korzen, rel)).map((p) => p.nazwa)));
+  for (const plik of pliki) {
+    const nazwy = nazwyNakladki(czytaj(ctx.korzen, KATALOG_NAKLADEK + '/' + plik) || '');
+    w.sprawdzono += nazwy.length;
+    if (!nazwy.length) w.info.push(plik + ': bez nazw modeli, same reguly rodziny');
+    for (const n of nazwy) if (!znane.has(n)) w.bledy.push(plik + ': "' + n + '" nie ma na zadnej liscie modeli (' + listy.length + ' list)');
+  }
+  w.licznik = w.sprawdzono + ' nazw w ' + pliki.length + ' nakladkach, ' + znane.size + ' nazw na listach';
+  return w;
+}
+
+// Wiek od ostatniego sprawdzenia; progi te same co w przypomnieniu na starcie sesji. Nigdy czerwien:
+// stara data mowi "zajrzyj do zrodel", nie "tresc jest zla" (Aneks E).
+function kontrolaModeleWiek(ctx) {
+  const w = wynik('modele-wiek', 'wiek list modeli i nakladek (ostrzezenie, nie czerwien)');
+  for (const rel of listyModeli(ctx.korzen)) {
+    w.sprawdzono++;
+    const wiek = rdzen.wiekPlikuListy(path.join(ctx.korzen, rel));
+    if (!wiek) w.ostrzezenia.push(rel + ': brak czytelnej daty listy');
+    else if (wiek.wiekDni > rdzen.PROG_LISTY_MODELI_DNI) {
+      w.ostrzezenia.push(rel + ': ' + wiek.wiekDni + ' dni od ostatniego sprawdzenia (prog ' + rdzen.PROG_LISTY_MODELI_DNI + ') - /relai-models w tym narzedziu');
+    }
+  }
+  const wiekN = new Map(rdzen.wiekNakladek(path.join(ctx.korzen, 'core'), rdzen.todayLocal()).map((n) => [n.plik, n]));
+  for (const plik of nakladki(ctx.korzen)) {
+    w.sprawdzono++;
+    const n = wiekN.get(plik);
+    if (!n) w.ostrzezenia.push(plik + ': brak czytelnej daty overlay-date');
+    else if (n.wiekDni > n.progDni) w.ostrzezenia.push(plik + ': ' + n.wiekDni + ' dni od odczytu zrodel (prog ' + n.progDni + ')');
+  }
+  w.licznik = w.sprawdzono + ' plikow z data, po progu ' + w.ostrzezenia.length;
   return w;
 }
 
@@ -712,6 +796,8 @@ const KONTROLE = [
   ['film-paski', kontrolaFilmPaski],
   ['film-narzedzia', kontrolaFilmNarzedzia],
   ['modele', kontrolaModele],
+  ['nakladka-nazwy', kontrolaNakladkaNazwy],
+  ['modele-wiek', kontrolaModeleWiek],
   ['stary-numer', kontrolaStaryNumer],
   ['podbicie', kontrolaPodbicie],
   ['pre-push', kontrolaPrePush],

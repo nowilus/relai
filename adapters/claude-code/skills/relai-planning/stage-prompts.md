@@ -32,7 +32,8 @@ Układ jest **stały, dziewięć elementów, w tej kolejności** (szczegóły ka
 1. Nagłówek `# PROMPT_ETAP_N — <tytuł etapu>`.
 2. Linia metryczna: `Plan: TEMAT • Etap: **EN z EM** • Wygenerowano: <data> (autor: <model>) •
    Wykonawca: **<model ze STATUS.md>**`, a po nim zalecany poziom `/effort <poziom>` (z tabeli
-   etapów planu; plan go nie podaje → `medium`).
+   etapów planu; plan go nie podaje → punkt startowy modelu wykonawczego z listy modeli; bez listy
+   albo pola `effort` → `medium`).
 3. **Kontrola modelu** — blockquote z wymaganą klasą, nazwą i datą listy modeli; sesja porównuje
    klasę swojego modelu z listy: model słabszej klasy → zatrzymaj się przed pierwszym zapisem; ta
    sama albo wyższa klasa → pracuj i powiedz o różnicy jednym zdaniem; modelu nie ma na liście →

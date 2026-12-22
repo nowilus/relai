@@ -451,6 +451,22 @@ function wylozNowszaListe(destRoot, nazwa, zrodlo) {
   }
 }
 
+// --- punkt startowy effort modelu (plan TESTY_I_SPOJNOSC E10, znalezisko S3) ---
+// Pole "effort" pozycji listy, z zamknieta lista brzmien. Brak listy, pozycji albo pola i brzmienie
+// spoza listy znacza to samo: medium, bez osobnego komunikatu. Literowke w liscie pluginu zatrzymuje
+// kontrola wydania "modele" (release-checks.js), bo tutaj bylaby cisza.
+const POZIOMY_EFFORT = Object.freeze(['low', 'medium', 'high', 'xhigh', 'max']);
+const EFFORT_DOMYSLNY = 'medium';
+
+const POLE_EFFORT = /\|\s*effort:\s*([^|\s]+)/;
+
+function effortModelu(txtListy, nazwa) {
+  const pozycja = String(txtListy || '').split(/\r?\n/).find((l) => LINIA_POZYCJI.test(l)
+    && l.slice(l.indexOf(':') + 1).split('|')[0].trim() === nazwa);
+  const pole = pozycja ? POLE_EFFORT.exec(pozycja) : null;
+  return pole && POZIOMY_EFFORT.includes(pole[1]) ? pole[1] : EFFORT_DOMYSLNY;
+}
+
 // Zwraca { nazwa, data, skopiowany, uzupelnione, nowsza } albo null (brak zrodla, brak nazwy,
 // awaria zapisu). null znaczy dla adaptera: cisza — zadnego zdania o liscie.
 function provisionModelList(cwd, opcje) {
@@ -485,7 +501,8 @@ function provisionModelList(cwd, opcje) {
 const NAZWA_LISTY_MODELI = /^(?:Lista modeli|Model list)\b/i;
 // Prog domyslny w dniach. Jedyne zrodlo prawdy o tej wartosci to core/templates/SPEC_USTAWIENIA.md
 // — tutaj stoi jej kopia wykonawcza, tak samo jak PROG_ARTEFAKTOW_MB przy artefaktach.
-const PROG_LISTY_MODELI_DNI = 7;
+// 7 -> 30 w TESTY_I_SPOJNOSC E10 (Aneks E): nazwy na liscie zmienialy sie co 2-6 tygodni.
+const PROG_LISTY_MODELI_DNI = 30;
 // Nazwa z sufiksem: CZLON_DNI nalezy juz do wiersza "Przeglad spraw czlowieka" (1.7.0).
 const CZLON_DNI_LISTY = /^(\d+)\s*(?:dni|dzie[nń]|days?|day)\b/i;
 // Wlasna para wzorcow, nie wspoldzielona z pozostalymi wierszami: nazwa tego wiersza jest
@@ -498,8 +515,9 @@ const LISTA_WYLACZONA = /^(?:wy[łl][ąa]czon[ae]|off|disabled)\b/i;
 // Nakladka niesie reguly dostawcy z data odczytu zrodel (linia "overlay-date: RRRR-MM-DD").
 // Przychodzi z pluginem i jest nadpisywana przy kazdym starcie, wiec w projekcie nie da sie jej
 // odswiezyc — swieza przychodzi z aktualizacja pluginu. Stad prog wlasny i dluzszy niz listy
-// (tydzien bylby szumem, ktorego czlowiek nie ma czym usunac), a wylacznik wspolny: wiersz
-// "Lista modeli" wycisza oba sygnaly naraz, bo oba mowia o wiedzy o modelach z data.
+// z poczatku (tydzien bylby szumem, ktorego czlowiek nie ma czym usunac; od E10 oba maja 30 dni),
+// a wylacznik wspolny: wiersz "Lista modeli" wycisza oba sygnaly naraz, bo oba mowia o wiedzy
+// o modelach z data.
 const PROG_NAKLADKI_DNI = 30;
 const DATA_NAKLADKI = /^overlay-date:\s*(\d{4}-\d{2}-\d{2})\s*$/m;
 
@@ -518,6 +536,23 @@ function wiekNakladek(destRoot, dzisiaj) {
     wynik.push({ plik, data: m[1], wiekDni, progDni: PROG_NAKLADKI_DNI });
   }
   return wynik;
+}
+
+// Wiek jednego pliku listy (Aneks E): od pozniejszej z dat "list-date" (zmiana tresci)
+// i "checked-date" (ostatnie sprawdzenie zrodel, takze bez zmian). Data sprawdzenia nieczytelna,
+// z przyszlosci albo nie pozniejsza niz list-date nie liczy sie wcale — zostaje samo list-date.
+// Zwraca { data, sprawdzona, wiekDni } albo null: listy nie ma, list-date nieczytelne lub z przyszlosci.
+const DATA_SPRAWDZENIA = /^checked-date:\s*(\d{4}-\d{2}-\d{2})\s*$/m;
+
+function wiekPlikuListy(plik, dzisiaj) {
+  const dzis = dzisiaj || todayLocal();
+  const data = dataListyModeli(plik);
+  const odZmiany = data ? dniMiedzy(data, dzis) : null;
+  if (odZmiany === null || odZmiany < 0) return null;
+  const m = DATA_SPRAWDZENIA.exec(czytaj(plik));
+  const odSprawdzenia = m ? dniMiedzy(m[1], dzis) : null;
+  const liczySie = odSprawdzenia !== null && odSprawdzenia >= 0 && odSprawdzenia < odZmiany;
+  return { data, sprawdzona: liczySie ? m[1] : null, wiekDni: liczySie ? odSprawdzenia : odZmiany };
 }
 
 // Zwraca:
@@ -557,17 +592,11 @@ function wiekListyModeli(cwd, opcje) {
 
     const destRoot = path.join(cwd, ...String(o.destRel || '.claude/relai').split('/'));
     const nakladki = wiekNakladek(destRoot, o.dzisiaj || todayLocal());
-    const plikListy = path.join(destRoot, o.nazwa);
-    const data = dataListyModeli(plikListy);
-    if (!data) return { wlaczone: true, progDni, nazwa: o.nazwa, brakDaty: true, nakladki };
+    // Data z przyszlosci to samo co nieczytelna: cisza (b5 planu).
+    const wiek = wiekPlikuListy(path.join(destRoot, o.nazwa), o.dzisiaj);
+    if (!wiek) return { wlaczone: true, progDni, nazwa: o.nazwa, brakDaty: true, nakladki };
 
-    const wiekDni = dniMiedzy(data, o.dzisiaj || todayLocal());
-    // Wiek ujemny znaczy date z przyszlosci — to samo co data nieczytelna: cisza (b5 planu).
-    if (wiekDni === null || wiekDni < 0) {
-      return { wlaczone: true, progDni, nazwa: o.nazwa, brakDaty: true, nakladki };
-    }
-
-    return { wlaczone: true, progDni, nazwa: o.nazwa, data, wiekDni, nakladki };
+    return Object.assign({ wlaczone: true, progDni, nazwa: o.nazwa, nakladki }, wiek);
   } catch (_) {
     return null;
   }
@@ -589,8 +618,9 @@ function wiekListyModeliReport(miara, opcje) {
   const linie = [];
   if (!miara.brakDaty && miara.wiekDni > miara.progDni) {
     linie.push('[RelAI lista modeli] Lista modeli tego narzedzia (.claude/relai/' + ascii(miara.nazwa) +
-      ', z dnia ' + miara.data + ') ma ' + miara.wiekDni + ' dni przy progu ' + miara.progDni +
-      ' dni, wiec nazwy moga byc nieaktualne.' +
+      ', z dnia ' + miara.data + (miara.sprawdzona ? ', sprawdzona ' + miara.sprawdzona : '') + ') ' +
+      (miara.sprawdzona ? 'byla sprawdzana ' + miara.wiekDni + ' dni temu' : 'ma ' + miara.wiekDni + ' dni') +
+      ' przy progu ' + miara.progDni + ' dni, wiec nazwy moga byc nieaktualne.' +
       // Sesja nieinteraktywna dostaje ten sam fakt bez propozycji: komenda pyta o zgode na siec,
       // a bez czlowieka przy klawiaturze nie ma jej komu udzielic.
       (o.interaktywna === false ? '' :
@@ -1989,8 +2019,12 @@ module.exports = {
   provisionModelList, // lista modeli narzedzia — kopia trwala, nie nadpisywana (1.9.0)
   nazwaListyZPluginu, // nazwa pliku z nowsza lista pluginu, kladzionego obok kopii (3.11.1)
   dataListyModeli, // eksportowana, zeby dalo sie sprawdzic testem kotwice i format daty
+  effortModelu, // punkt startowy effort z listy; brak pola albo zle brzmienie = medium (E10)
+  POZIOMY_EFFORT,
   wiekListyModeli, // prog swiezosci listy — wylacznik, prog w dniach, cisza ponizej (1.9.0)
   wiekListyModeliReport,
+  wiekPlikuListy, // wiek jednego pliku listy z data sprawdzenia; takze dla kontroli wydania (E10)
+  PROG_LISTY_MODELI_DNI,
   wiekNakladek, // eksportowane, zeby dalo sie sprawdzic testem nakladke stara i swieza (K3)
   uzupelnijRodzine, // eksportowane, zeby dalo sie sprawdzic testem uzupelnienie pola family
   globalSettingsText,

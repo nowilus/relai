@@ -187,8 +187,8 @@ z `token-saving-mods` i zapisuje zysk oraz koszt pomocnika do rejestru oszczędn
   a Twoją lokalną notatkę chroni linia `# relai: zachowaj` nad wzorcem w `.gitignore`. Poniżej
   progu i przy etapie w toku — cisza.
 - **Stara lista modeli przypomina się sama.** Start sesji mówi, która lista modeli obowiązuje
-  w tym narzędziu, a gdy jest starsza niż próg z wiersza „Lista modeli" w `docs/USTAWIENIA.md`
-  (domyślnie 7 dni) — dokłada jedno zdanie z jej wiekiem i propozycją `/relai-models`. Samo zdanie
+  w tym narzędziu, a gdy od jej ostatniego sprawdzenia minęło więcej dni niż w wierszu „Lista modeli"
+  w `docs/USTAWIENIA.md` (domyślnie 30) — dokłada jedno zdanie z jej wiekiem i propozycją `/relai-models`. Samo zdanie
   niczego nie pobiera: do internetu RelAI wchodzi wyłącznie po Twoim „tak" w komendzie, i pyta
   o nie za każdym razem. Poniżej progu — cisza; wyłącznik jest osobny od pozostałych. Ten sam
   wiersz wycisza drugie zdanie (od 2.6.0): o **regułach dostawców** dla rodzin modeli, gdy mają

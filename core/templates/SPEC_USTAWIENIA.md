@@ -131,7 +131,7 @@ Zawsze te trzy, z odpowiedzi na paczkę startową (D-20), plus wersja RelAI w li
 | Budżet startu sesji | wartość domyślna `włączony` — **bez pytania**, tak samo jak rotacja (od 1.6.0) |
 | Przegląd spraw człowieka | wartość domyślna `włączony · 30 dni` — **bez pytania**, tak samo jak dwa wyżej (od 1.7.0) |
 | Artefakty robocze | wartość domyślna `włączone · 100 MB` — **bez pytania**, tak samo jak trzy wyżej (od 1.8.0) |
-| Lista modeli | wartość domyślna `włączona · 7 dni` — **bez pytania**, tak samo jak cztery wyżej (od 1.9.0) |
+| Lista modeli | wartość domyślna `włączona · 30 dni` — **bez pytania**, tak samo jak cztery wyżej (od 1.9.0) |
 | Tryb ciągły | wartość domyślna **`wyłączony`** — **bez pytania**; tryb ciągły włącza się **jawnie**, bo przerabia każdy prompt merytoryczny, a jedna przeróbka kosztuje rzędu 60 KB kontekstu i jedną turę więcej — rozbicie w sekcji „Tryb ciągły" niżej (od 2.2.0) |
 
 Wiersz **`Profil projektu`** jest czytany maszynowo — hooki `profile-rules` i `config-protection`
@@ -387,27 +387,32 @@ Format komórki `Decyzja` jest sztywny, bo jest czytana maszynowo (L-0025) — k
 komórki, człony rozdzielone `·`:
 
 ```
-włączona · 7 dni
+włączona · 30 dni
 ```
 
 | Człon | Dozwolone wartości | Znaczenie |
 |---|---|---|
 | przełącznik (**pierwszy, obowiązkowy**) | `włączona` / `wyłączona` (EN: `on` / `off`) | `wyłączona` → start sesji milczy o wieku listy |
-| `<liczba> dni` | liczba całkowita | próg wieku listy; **domyślnie 7 dni** |
+| `<liczba> dni` | liczba całkowita | próg wieku listy; **domyślnie 30 dni** |
 
 To jest **jedyne źródło prawdy o wartości domyślnej progu** — inne specyfikacje jej nie powtarzają.
 Człon pominięty znaczy „wartość domyślna": projekt, który niczego nie stroi, ma w komórce samo
 `włączona`. Końcówka `-e` (`włączone` / `wyłączone`) jest przyjmowana na równi, bo tak brzmią trzy
-wiersze obok, a literówka rodzaju gramatycznego wyciszyłaby mechanizm w ciszy.
+wiersze obok, a literówka rodzaju gramatycznego wyciszyłaby mechanizm w ciszy. Do 3.11.x wartością
+domyślną było 7 dni: krócej niż odstęp między zmianami nazw na liście, który od września do grudnia
+2026 wynosił 2–6 tygodni. Projekt z liczbą wpisaną w wierszu zostaje przy swojej.
 
 **Zdanie pada, gdy wiek listy jest większy niż próg** — dokładnie tyle jeszcze nie wystarcza.
-Wiek liczy się w dniach między `list-date` a dniem dzisiejszym. Liczona jest **ta lista, którą
+Wiek liczy się w dniach od **późniejszej z dwóch dat** w bloku maszynowym: `list-date` (dzień,
+w którym zmieniła się treść) i `checked-date` (dzień ostatniego sprawdzenia źródeł, także bez
+zmian; zapisuje ją `/relai-models`). Bez linii `checked-date`, z datą nieczytelną albo z przyszłości
+liczy się samo `list-date`. Liczona jest **ta lista, którą
 kładzie hook wołający**: adapter podaje nazwę pliku, a rdzeń nazw narzędzi nie zna (Aneks A planu
 REKOMENDACJA_MODELU). Projekt otwierany naprzemiennie w dwóch narzędziach ma dwie listy, dwie daty
 i dwa niezależne wieki.
 
 **Start sesji kończy się na jednym zdaniu.** Dokładnie **jedna** linia `[RelAI lista modeli]`:
-nazwa pliku listy, jej data, wiek w dniach, próg i propozycja `/relai-models`. Hook niczego nie
+nazwa pliku listy, jej data (i data sprawdzenia, gdy to ona się liczy), wiek w dniach, próg i propozycja `/relai-models`. Hook niczego nie
 pobiera, niczego nie zapisuje i nie zostawia śladu w plikach — także w samej liście. W sesji
 nieinteraktywnej pada ta sama linia **bez** propozycji komendy.
 
@@ -842,7 +847,7 @@ zmienić — osobny plik byłby drugim miejscem do zapomnienia.
 | komórka „Mitygacja" ryzyka | 800 znaków | `SPEC_DZIENNIK.md` | model w kroku 2 rytuału zamknięcia (od 1.7.0) oraz człowiek komendą z `SPEC_DZIENNIK.md` | historia komórki → `docs/archiwum/ryzyka/MITYGACJE_<data>.md`, w żywej komórce cytat ostatniego zdania i odsyłacz; **wiersz zostaje** | **jest** — rytuał zamknięcia (krok 2), gdy sekcja ryzyk jest ponad swoim progiem |
 | wiek sprawy „Czeka na człowieka" | 30 dni | wiersz `Przegląd spraw człowieka` (ta specyfikacja) | hook startu sesji (`sprawyPrzeterminowane`) | wymuszone pytanie partiami po cztery | **jest** — hook startu, własny blok i własny wyzwalacz |
 | suma artefaktów roboczych (katalog roboczy + pliki tymczasowe) | 100 MB | wiersz `Artefakty robocze` (ta specyfikacja) | hook startu sesji (`artefaktyRobocze`) **i krok 2a rytuału zamknięcia** | jedna linia `[RelAI artefakty robocze]` z propozycją `/relai-clean`; w kroku 2a pytanie o grupy i kasowanie po „tak" | **jest** — hook startu, własny blok i własny wyzwalacz; drugi adres to krok 2a rytuału zamknięcia |
-| wiek listy modeli narzędzia (`list-date` w `.claude/relai/MODELE-<narzędzie>.md`) | 7 dni | wiersz `Lista modeli` (ta specyfikacja) | hook startu sesji (`wiekListyModeli`) | jedna linia `[RelAI lista modeli]` z propozycją `/relai-models`; nigdy połączenie sieciowe | **jest** — hook startu, własny blok i własny wyzwalacz |
+| wiek listy modeli narzędzia (późniejsza z dat `list-date` i `checked-date` w `.claude/relai/MODELE-<narzędzie>.md`) | 30 dni | wiersz `Lista modeli` (ta specyfikacja) | hook startu sesji (`wiekListyModeli`) | jedna linia `[RelAI lista modeli]` z propozycją `/relai-models`; nigdy połączenie sieciowe | **jest** — hook startu, własny blok i własny wyzwalacz |
 | zużycie limitu planu, okno 5 h | 90 % | wiersz `Próg limitu` (ta specyfikacja; projekt, warstwa globalna, plik sesji) | pasek cache `relai-cache-keeper` (`limit.ts`) i `core/process/threshold.js` (od 2.9.0) | bateria limitu 5 h w kolorze ostrzegawczym (glina); karta po turze, gdy praca trwa | **jest** — pasek cache, przy każdym pomiarze limitów |
 | zużycie limitu planu, tydzień | 98 % | wiersz `Próg limitu tygodnia` (jak wyżej) | jak wyżej | bateria limitu tygodnia w kolorze ostrzegawczym; karta po turze; reset tygodnia na karcie i pasku | **jest** — jak wyżej, własny próg okna |
 | propozycja kompresji lekcji | 25 wpisów `AKTYWNA`, 30 KB pliku albo kwartał | `SPEC_LEKCJE.md`, sekcja „Kompresja" | model przy rytuale zamknięcia | propozycja kompresji tematycznej, nigdy wykonanie po cichu | **brak automatu** — propozycja modelu |
@@ -923,7 +928,7 @@ Odpowiedź raz udzielona nie wraca jako pytanie.
 | 2026-08-07 | Budżet startu sesji | włączony |
 | 2026-08-07 | Przegląd spraw człowieka | włączony · 30 dni |
 | 2026-08-07 | Artefakty robocze | włączone · 100 MB |
-| 2026-08-07 | Lista modeli | włączona · 7 dni |
+| 2026-08-07 | Lista modeli | włączona · 30 dni |
 | 2026-08-12 | Podejście do testów | Testy krytycznych ścieżek, bez pełnego TDD |
 | 2026-08-14 | Format planów | Interaktywny HTML dla planów głównych; `STATUS.md` i prompty etapowe w Markdown |
 | 2026-08-14 | Szablon planu HTML | Nadpisanie lokalne w `docs/zasoby/HTML_PLAN/` — ma pierwszeństwo przed wersją z pluginu (D-58) |

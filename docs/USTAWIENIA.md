@@ -25,7 +25,7 @@ Rejestr wyborów użytkownika dla tego projektu. Każdy wpis: data, czego dotycz
 | 2026-10-28 | Budżet startu sesji | włączony · start 55 KB · CLAUDE 10 KB · STATE 12 KB · ryzyka 12 KB · zasady 5 KB · ustawienia 6 KB · status 10 KB |
 | 2026-09-01 | Przegląd spraw człowieka | włączony · 30 dni |
 | 2026-09-03 | Artefakty robocze | włączone · 100 MB |
-| 2026-09-04 | Lista modeli | włączona · 7 dni |
+| 2026-12-22 | Lista modeli | włączona · 30 dni |
 | 2026-10-09 | Cennik panelu | ostrzeżenie po 30 dni od daty cennika (`relai-panel`, zakładka „Koszty”; plan PANEL_CLAUDE, E6) |
 | 2026-11-10 | Model optymalizatora | Sonnet 5.5 · lista claude-code z dnia 2026-11-10 |
 | 2026-09-14 | Język promptu | język wejścia |

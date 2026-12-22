@@ -52,9 +52,9 @@ Jedna linia, elementy oddzielone `•`:
 - `Wykonawca: **<model>**` — **przepisany z linii metrycznej `STATUS.md`**, dosłownie. Gdy plan
   różnicuje model per etap („złożone etapy: Opus, mechaniczne: Haiku"), wpisujesz model właściwy
   **dla tego etapu** i w nawiasie skąd wynika. Po nazwie modelu stoi **zalecany poziom wysiłku**
-  (`/effort <poziom>` w Claude Code) — z tabeli etapów planu, a gdy plan go nie podaje, `medium`,
-  bo tak zaleca dostawca jako punkt wyjścia i nie każdy model startuje na tym samym poziomie
-  domyślnym. Narzędzie bez takiego ustawienia → element pomijasz.
+  (`/effort <poziom>` w Claude Code) — z tabeli etapów planu, a gdy plan go nie podaje,
+  punkt startowy modelu wykonawczego z listy modeli narzędzia; bez listy albo bez pola `effort`
+  przy modelu — `medium`. Narzędzie bez takiego ustawienia → element pomijasz.
 
 ### 3. Kontrola modelu
 
@@ -78,7 +78,7 @@ zatrzymywała pracę przy każdej różnicy nazwy, także na modelu tej samej kl
 znalezisko S7).
 
 Poziom w kontroli modelu jest ten sam co w linii metrycznej; powód mówi, dlaczego etap potrzebuje
-więcej albo mniej niż `medium`. Frazy „Zalecany poziom `/effort`:” nie przeredagowujesz — czyta ją
+więcej albo mniej niż punkt startowy modelu, a gdy jest mu równy — że to on. Frazy „Zalecany poziom `/effort`:” nie przeredagowujesz — czyta ją
 mod `relai-effort`.
 
 Nazwa i data pochodzą z listy modeli narzędzia (`.claude/relai/MODELE-<narzędzie>.md`, pole
@@ -300,7 +300,7 @@ Plan: PLATNOSCI • Etap: **E2 z E4** • Wygenerowano: 2026-12-22 (autor: Opus 
 E1) • Wykonawca: **Opus 5.6** (plan: „Opus 5.6 dla E2–E3, Haiku 5.5 dla reszty"), `/effort high`
 
 > **Kontrola modelu:** ten etap wymaga modelu klasy **strong**; w tym narzędziu: **Opus 5.6** (lista
-> modeli z dnia `2026-12-21`). Zanim cokolwiek zapiszesz, sprawdź klasę modelu tej sesji na liście
+> modeli z dnia `2026-12-22`). Zanim cokolwiek zapiszesz, sprawdź klasę modelu tej sesji na liście
 > `.claude/relai/MODELE-claude-code.md` (kolejność klas: `cheap` < `balanced` < `strong`). Model
 > słabszej klasy → zatrzymaj się przed pierwszym zapisem i poproś użytkownika o przełączenie; ta sama
 > albo wyższa klasa → pracuj i powiedz o różnicy jednym zdaniem; modelu nie ma na liście → napisz

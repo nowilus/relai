@@ -60,7 +60,7 @@ function listaModeli() {
 
 test('lista modeli czytana z repo: data i cztery nazwy (kontrola instrumentu)', () => {
   const { data, nazwy } = listaModeli();
-  assert.equal(data, '2026-12-21');
+  assert.equal(data, '2026-12-22');
   assert.deepEqual(nazwy.map((n) => n.nazwa), ['Opus 5.6', 'Fable 5.2', 'Sonnet 5.6', 'Haiku 5.5']);
 });
 

@@ -58,7 +58,8 @@ nie ma tam dostępu (L-0012).
 ## Krok 3 — zgoda na ruch sieciowy
 
 **Pytasz przy każdym wywołaniu**, przed pierwszym połączeniem. Pytanie mówi wprost: które adresy
-zostaną odczytane i że nic poza odczytem tych stron się nie wydarzy.
+zostaną odczytane, że lista zmieni się dopiero po osobnym „tak" na różnicę, i że po udanym odczycie
+komenda zapisze na niej **datę sprawdzenia** (`checked-date`), także gdy nic się nie zmieniło.
 
 Zgody **nie zapamiętujesz**: żadnego wiersza w `docs/USTAWIENIA.md`, żadnego pliku stanu, żadnego
 wyłącznika. Zgoda z poprzedniego wywołania — także w tej samej sesji — nie jest zgodą na to
@@ -75,7 +76,7 @@ które znajdziesz po drodze, i nie dokładasz własnych.
 
 | # | Adres | Co stamtąd bierzesz |
 |---|---|---|
-| 1 | `https://code.claude.com/docs/en/model-config` | **główne** — tabela aliasów (`opus`, `sonnet`, `haiku`, `fable`, `best`, `opusplan`, `sonnet[1m]`, `opus[1m]`) i tabela poziomów `effort`; to warstwa, którą użytkownik realnie przełącza model |
+| 1 | `https://code.claude.com/docs/en/model-config` | **główne** — tabela aliasów (`opus`, `sonnet`, `haiku`, `fable`, `best`, `opusplan`, `sonnet[1m]`, `opus[1m]`) i tabela poziomów `effort` z poziomem domyślnym modelu; to warstwa, którą użytkownik realnie przełącza model |
 | 2 | `https://support.claude.com/en/articles/11940350-claude-code-model-configuration` | lista modeli wspieranych przez Claude Code z pełnymi ID; nośnikiem jest **lista punktowa, nie tabela** |
 | 3 | `https://platform.claude.com/docs/en/api/models/list` | **opcjonalne** — `GET /v1/models` zwraca listę maszynowo, ale wymaga nagłówka `X-Api-Key` |
 
@@ -99,8 +100,8 @@ Zasady odczytu:
 - **Odczyt, który zwrócił śmieci albo nic, jest niepowodzeniem** — nie próbujesz z niego
   wyciągnąć nazw „na oko".
 
-Wszystkie źródła zawiodły → Krok 5. **Lista zostaje nietknięta ze swoją datą** i mówisz o tym
-wprost; nigdy nie zostawiasz starej treści z nową datą.
+Wszystkie źródła zawiodły → Krok 5. **Lista zostaje nietknięta z obiema datami** (`list-date`
+i `checked-date` — niczego nie sprawdzono) i mówisz o tym wprost; nigdy nie zostawiasz starej treści z nową datą.
 
 ## Krok 5 — drugie źródło: pytanie do człowieka
 
@@ -130,9 +131,12 @@ Przed zapisem pokazujesz **różnicę**, nie samą nową listę:
 - `list-date` **stara → nowa**,
 - pozycje, które **zostają bez zmian**, jako liczba.
 
-Nic się nie zmieniło → mówisz to jednym zdaniem i **kończysz bez zapisu**. `list-date`
-przestawiasz **wyłącznie wtedy**, gdy realnie zmieniła się treść listy — sama data nie jest
-zmianą.
+Nic się nie zmieniło, a główne źródło zostało odczytane albo człowiek potwierdził nazwy → mówisz to
+jednym zdaniem. Przestawiasz wyłącznie `checked-date` na dziś (linii nie ma → dopisujesz ją pod
+`list-date`) i kończysz; osobnego „tak" nie trzeba, bo ten zapis zapowiedziało pytanie z Kroku 3.
+Na „Nie" w Kroku 3 pytasz o niego przy potwierdzaniu nazw. Od tej daty liczy się wiek listy, więc
+bez niej przypomnienie wracałoby przy każdym starcie mimo sprawdzenia. `list-date` przestawiasz
+**wyłącznie wtedy**, gdy realnie zmieniła się treść listy — sama data nie jest zmianą.
 
 ## Krok 8 — zapis po „tak"
 
@@ -140,15 +144,20 @@ Zapis idzie do **kopii w projekcie**: `.claude/relai/MODELE-<narzędzie>.md`, po
 hooka. **Nie** do pliku adaptera w katalogu pluginu i **nie** do drugiej listy.
 
 Format bloku maszynowego zostaje bez zmian: jedna pozycja na linię, słowo klasy zakotwiczone na
-początku linii, pola rozdzielone ` | ` i nazwane (`alias`, `id`, `family`, `source`), `list-date`
-w formacie `RRRR-MM-DD`. Pole `family` (od 2.6.0) bierzesz z **dostawcy**, pod którym model stoi
+początku linii, pola rozdzielone ` | ` i nazwane (`alias`, `id`, `family`, `effort`, `source`),
+`list-date` i `checked-date` w formacie `RRRR-MM-DD`, przy zapisie obie z dzisiaj. Pole `effort`
+(od 3.12.0) to punkt startowy `/effort`: jeden z poziomów `low`, `medium`, `high`, `xhigh`, `max`,
+wzięty ze źródła albo od człowieka; poziom, który już stoi przy pozycji, zmieniasz tylko w różnicy
+z Kroku 7. Źródło go nie podaje albo narzędzie nie ma takiego ustawienia → pozycja zostaje **bez
+pola** (czytelnik przyjmuje `medium`). Lista bez tego pola działa dalej. Pole `family` (od 2.6.0) bierzesz z **dostawcy**, pod którym model stoi
 w źródle (grupowanie z Kroku 6) — zamknięta lista `claude`, `openai`, `xai`, `cursor`, a `-` dla
 pozycji, która nie jest jednym modelem (tryb automatyczny narzędzia); dostawca spoza listy albo
 niejasny → pytasz człowieka, nie zgadujesz z nazwy. Pozycji zastanej bez pola dopisujesz je przy tej
 samej różnicy (Krok 7) — to zmiana treści listy. Komenda **wypełnia listę, nie przeprojektowuje jej** — czyta ją rdzeń i skill
 planowania.
 
-**„Nie"** → plik zostaje **nietknięty**, łącznie z datą. Mówisz, że nic nie zapisano.
+**„Nie"** → plik zostaje **nietknięty**, łącznie z obiema datami: odrzucona różnica znaczy, że lista
+nie zgadza się ze źródłem, więc przypomnienie ma prawo wrócić. Mówisz, że nic nie zapisano.
 
 ## Krok 9 — podsumowanie
 
@@ -175,8 +184,10 @@ Pliku zestawu nie ma → tego zdania nie piszesz.
 - **Nie zgadujesz nazw modeli.** Pusta pozycja i `<TO BE FILLED IN: …>` to brak danych (L-0026).
 - **Nie rankujesz modeli** i nie zapisujesz cen, limitów ani wyników benchmarków.
 - **Nie przypisujesz klasy bez pytania**, gdy źródło daje więcej kandydatów niż klas.
-- **Nie zapisujesz niczego przed pokazaniem różnicy** i bez „tak" na tę różnicę.
-- **Nie przestawiasz `list-date`**, gdy treść listy się nie zmieniła.
+- **Nie zmieniasz treści listy przed pokazaniem różnicy** i bez „tak" na tę różnicę. Jedyny zapis bez
+  różnicy to `checked-date` po udanym sprawdzeniu bez zmian (Krok 7).
+- **Nie przestawiasz `list-date`**, gdy treść listy się nie zmieniła, ani `checked-date`, gdy
+  źródeł nie odczytano i człowiek niczego nie potwierdził.
 - **Nie piszesz do pliku adaptera** w katalogu pluginu ani do listy drugiego narzędzia.
 - **Nie zapisujesz wartości klucza API** z `.env` — ani w liście, ani w dzienniku, ani na ekranie
   (D-42).

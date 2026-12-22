@@ -102,7 +102,7 @@ mniej sekcji, bo odnoga jest mniejsza od etapu.
 Elementy oddzielone `•`: `Odnoga: <NAZWA>` • `Plan-rodzic: <TEMAT>, etap E<N>` (albo
 `Plan-rodzic: brak`) • `Wygenerowano: <data> (autor: <model>)` • `Wykonawca: **<model>**`, a po nim zalecany poziom
 `/effort <poziom>` — ta sama reguła co w `SPEC_PROMPT_ETAPU.md`, sekcja 2 (bez wskazania w planie
-albo bez planu: `medium`; narzędzie bez takiego ustawienia → element pomijasz).
+albo bez planu: punkt startowy modelu z listy, a bez niego `medium`; narzędzie bez takiego ustawienia → element pomijasz).
 
 Człon **plan-rodzic jest obowiązkowy** — świeża sesja musi wiedzieć, czyjego planu nie wolno jej
 tknąć.
@@ -264,7 +264,7 @@ Odnoga: PONOWIONE_ZDARZENIA • Plan-rodzic: PLATNOSCI, etap E2 • Wygenerowano
 (autor: Opus 5.6) • Wykonawca: **Opus 5.6**, `/effort medium`
 
 > **Kontrola modelu:** ten wątek wymaga modelu klasy **strong**; w tym narzędziu: **Opus 5.6** (lista
-> modeli z dnia `2026-12-21`). Zanim cokolwiek zapiszesz, sprawdź klasę modelu tej sesji na liście
+> modeli z dnia `2026-12-22`). Zanim cokolwiek zapiszesz, sprawdź klasę modelu tej sesji na liście
 > `.claude/relai/MODELE-claude-code.md` (kolejność klas: `cheap` < `balanced` < `strong`). Model
 > słabszej klasy → zatrzymaj się przed pierwszym zapisem i poproś użytkownika o przełączenie; ta sama
 > albo wyższa klasa → pracuj i powiedz o różnicy jednym zdaniem; modelu nie ma na liście → napisz
