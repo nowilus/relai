@@ -4,7 +4,7 @@
 
 import { THEME, DIFF, FOLDER } from './core/theme.mjs'
 import { plural } from './core/measure.mjs'
-import { KINDS, diffRows, docIcon, edited, folderIcon, kb } from './core/documents.mjs'
+import { KINDS, diffRows, docIcon, edited, folderIcon, isEdited, kb } from './core/documents.mjs'
 import type { DiffView, Doc, TreeNode } from './core/documents.mjs'
 import type { RenderChildren } from 'claude-code'
 import type { DocsData, OpenDoc } from './data'
@@ -59,14 +59,14 @@ export function docsView(c: Ctx, p: Parts, dd: DocsData, s: DocsCtx) {
   const { Code, Markdown } = el
   const iconLook = (d: Doc) => (d.isChanged
     ? { paper: THEME.cardOn, edge: THEME.accent, badge: THEME.accent, ink: THEME.cardOn }
-    : d.added !== null
+    : d.added !== null || d.isNew
       ? { paper: THEME.card, edge: THEME.mark, badge: THEME.mark, ink: THEME.card }
       : { paper: THEME.card, edge: THEME.line, badge: THEME.line, ink: THEME.title })
   const typeLabel = (d: Doc) => KINDS[d.ext]?.label ?? d.ext.toUpperCase()
   const docGlyph = (key: string, d: Doc, px: number) => (Svg
     ? <Svg key={key} source={docIcon(d.ext, iconLook(d), px)} alt={`${d.name}${d.isChanged ? ' — zmieniony w tej turze' : ''}`} width={Math.round((px * 40) / 48)} height={px} />
     : <Text key={key} bold color={iconLook(d).edge}>{`[${typeLabel(d)}]`}</Text>)
-  const lines = (key: string, d: Doc) => (d.added === null ? [] : [
+  const lines = (key: string, d: Doc) => (d.isNew ? [<Text key={key} color={THEME.ok}>nowy</Text>] : d.added === null ? [] : [
     <Box key={key} flexDirection="row" columnGap={1} flexShrink={0}>
       <Text color={THEME.ok}>{`+${d.added}`}</Text>
       <Text color={THEME.accentText}>{`−${d.removed ?? 0}`}</Text>
@@ -143,7 +143,7 @@ export function docsView(c: Ctx, p: Parts, dd: DocsData, s: DocsCtx) {
       <Box key={`${prefix}-${d.path}`} flexDirection="row" alignItems="center" columnGap={1} paddingLeft={depth * 2 + 2} paddingRight={1}
         {...(isOpen ? { backgroundColor: THEME.cardOn } : {})} hover={{ backgroundColor: THEME.cardOn }}>
         <Box key={`${prefix}-i-${d.path}`} flexShrink={0}>{docGlyph(`${prefix}-g-${d.path}`, d, TREE_PX)}</Box>
-        <Box key={`${prefix}-t-${d.path}`} flexShrink={1}>{treeButton(`${prefix}-l-${d.path}`, d.name, d.isChanged || d.added !== null, () => openDoc(group, d))}</Box>
+        <Box key={`${prefix}-t-${d.path}`} flexShrink={1}>{treeButton(`${prefix}-l-${d.path}`, d.name, isEdited(d), () => openDoc(group, d))}</Box>
         {note ? [<Text key={`${prefix}-d-${d.path}`} color={THEME.body} wrap="truncate-middle">{note}</Text>] : []}
         {lines(`${prefix}-n-${d.path}`, d)}
       </Box>
@@ -197,9 +197,11 @@ export function docsView(c: Ctx, p: Parts, dd: DocsData, s: DocsCtx) {
     const d = o.doc
     const body = mode === 'diff'
       ? o.diffError ? [line('dw-err', '⚠ ' + o.diffError, THEME.accentText)]
-        : !o.diff || o.diff.isEmpty ? [line('dw-none', d.isChanged
-          ? 'Bez różnicy wobec ostatniego commita — plik nowy (jeszcze poza gitem) albo zmiana już zacommitowana.'
-          : 'Bez zmian od ostatniego commita.')]
+        : !o.diff || o.diff.isEmpty ? [line('dw-none', d.isNew
+          ? 'Nowy plik, jeszcze poza gitem: nie ma wcześniejszej wersji do porównania. Treść pokaże „Podgląd”.'
+          : d.isChanged
+            ? 'Bez różnicy wobec ostatniego commita: zmiana jest już zacommitowana.'
+            : 'Bez zmian od ostatniego commita.')]
         : diffBlock(o.diff, d.path)
       : previewBlock(o)
     return (
@@ -226,7 +228,7 @@ export function docsView(c: Ctx, p: Parts, dd: DocsData, s: DocsCtx) {
   }
   // A folded section's head: its name, how many documents and how many edited, "Pokaż" / "Zwiń"
   const foldHead = (key: string, title: string, list: Doc[], isOpen: boolean, byDefault: boolean, indent = 0) => {
-    const nEdited = list.filter((d) => d.isChanged || d.added !== null).length
+    const nEdited = list.filter(isEdited).length
     return (
       <Box key={`${key}-head`} flexDirection="row" flexWrap="wrap" alignItems="center" columnGap={2} paddingLeft={indent}>
         <Text bold color={THEME.mark} wrap="truncate-middle">{title}</Text>

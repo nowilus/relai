@@ -201,3 +201,14 @@ test('a stage tag reads "PLAN/EN" back; anything else is not a stage', () => {
   assert.equal(f.splitStage('PANEL_CLAUDE'), null);
   assert.equal(f.splitStage(null), null);
 });
+
+// USPRAWNIENIA_PANELU E2
+test('C1-23: a broken merge file is not to be written over; none, an empty and a sound one are', () => {
+  for (const bad of ['{nie json', '[]', '{"v":1}', JSON.stringify({ v: 1, groups: [{ id: 'g1' }] })]) assert.match(f.mergeBlock(bad), /uszkodzony/, bad);
+  for (const ok of [null, '', f.serializeMerges(f.parseMerges(null)), f.serializeMerges(f.mergeTasks(f.parseMerges(null), 'R', ['a', 'b'], null))]) assert.equal(f.mergeBlock(ok), '');
+});
+
+test('C1-25: a paused plan carries the date it was paused on', () => {
+  const [node] = f.flowMap(null, [{ name: 'X', place: 'open', statusMd: '[PLAN.html](PLAN.html) · **ZAAKCEPTOWANY 2026-10-10** · **WSTRZYMANY 2026-10-27 — powód**' }]);
+  assert.deepEqual([node.planStatus, node.closedOn], ['WSTRZYMANY', '2026-10-27']);
+});

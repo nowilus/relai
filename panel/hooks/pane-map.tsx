@@ -12,7 +12,7 @@ import { clip } from './fmt'
 import { BAR, FLOW, THEME } from './core/theme.mjs'
 import { plural } from './core/measure.mjs'
 import { hoverSegments, segmentText } from './core/charts.mjs'
-import { assignPicked, mergePicked, splitGroup, splitStage } from './core/flow.mjs'
+import { MERGE_FILE, assignPicked, mergePicked, splitGroup, splitStage } from './core/flow.mjs'
 import type { Branch, CrewRun, MapStage, MapTask, Merges, PlanNode } from './core/flow.mjs'
 import { ROLES, RUNTIMES } from './core/decisions.mjs'
 import type { CrewDraft } from './core/decisions.mjs'
@@ -30,7 +30,7 @@ export type MapCtx = {
   chosen: string[]
   togglePick: (id: string) => void
   clearPicks: (run: string) => Promise<unknown>
-  saveMerges: (m: Merges) => Promise<boolean> // false: not saved, and the reason was said
+  saveMerges: (drawn: Merges, next: Merges) => Promise<boolean> // false: not saved, and the reason was said
   drafts: Record<string, CrewDraft>
   editCrew: (run: string) => void
   editTask: (run: string, id: string, key: 'role' | 'runtime' | 'model', value: string) => void
@@ -259,7 +259,7 @@ export function mapView(c: Ctx, p: Parts, md: MapData, s: MapCtx) {
         {t.members.length > 1 ? t.members.map((x) => <Text key={`task-m-${id}-${x.id}`} color={FLOW.task[x.status].color}>{`  ↳ ${x.id} · ${x.name} ${FLOW.task[x.status].mark}`}</Text>) : []}
         <Box key={`task-act-${id}`} flexDirection="row" flexWrap="wrap" gap={1}>
           {btn(`pick-${id}`, isPicked ? 'Odznacz' : 'Zaznacz', 'secondary', () => s.togglePick(id))}
-          {t.isGroup ? btn(`split-${id}`, t.members.length > 1 ? 'Rozdziel' : 'Usuń przypisanie', 'secondary', () => { void s.saveMerges(splitGroup(md.merges, t.id)) }) : []}
+          {t.isGroup ? btn(`split-${id}`, t.members.length > 1 ? 'Rozdziel' : 'Usuń przypisanie', 'secondary', () => { void s.saveMerges(md.merges, splitGroup(md.merges, t.id)) }) : []}
         </Box>
       </Box>
     )
@@ -271,7 +271,7 @@ export function mapView(c: Ctx, p: Parts, md: MapData, s: MapCtx) {
     if (!mine.length) return null
     const active = md.nodes.find((n) => n.place === 'active')
     const clear = () => s.clearPicks(run.run)
-    const apply = (m: Merges) => { void s.saveMerges(m).then((isSaved) => (isSaved ? clear() : undefined)) }
+    const apply = (m: Merges) => { void s.saveMerges(md.merges, m).then((isSaved) => (isSaved ? clear() : undefined)) }
     return (
       <Box key={`run-act-${run.run}`} flexDirection="column" gap={isGui ? 1 : 0} paddingX={1} borderStyle="round" borderColor={THEME.accent} backgroundColor={THEME.cardOn}>
         <Text bold color={THEME.title}>{`Zaznaczone: ${mine.join(', ')}`}</Text>
@@ -374,6 +374,7 @@ export function mapView(c: Ctx, p: Parts, md: MapData, s: MapCtx) {
         ...(active.length ? active.map((n) => planCard(md, n)) : [costBox('map-none', [line('map-none-t', 'Brak aktywnego planu — linia „Aktywny plan” w CLAUDE.md mówi „brak” albo jej nie ma.')])]),
       ]),
       ...(others.length ? [folded('map', 'open', withCost(`${others.length} ${plural(others.length, 'plan', 'plany', 'planów')}`, plansCost(others)), () => others.map((n) => planCard(md, n)))] : []),
+      ...(md.merges.rejected ? [<Box key="merges-broken">{line('merges-broken-t', `⚠ ${MERGE_FILE} jest uszkodzony: scalenia i przypisania zadań mogą być niepełne, a panel nie zapisze nowych, dopóki pliku nie poprawisz albo nie usuniesz.`, THEME.accentText)}</Box>] : []),
       folded('map', 'crew', runs ? `${runs} ${plural(runs, 'przebieg', 'przebiegi', 'przebiegów')}` : 'brak przebiegów', () => (runs
         ? [line('crew-about', 'Fale i zależności z zadania.json, stan z manifest.json. Zaznacz zadania, żeby je scalić albo przypisać do etapu.'), ...md.runs.map((r) => runCard(md, r))]
         : [costBox('crew-none', [line('crew-none-t', 'Brak przebiegów /relai-crew w tym projekcie — pojawią się tu z .claude/relai/work/CREW/.')])])),

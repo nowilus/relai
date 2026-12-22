@@ -4,9 +4,10 @@
 
 import type { MeasureRecord, Report, TurnCost } from './core/measure.mjs'
 import type { FocusTarget, Packet, Work } from './focus'
-import type { cacheEffect, modelCosts } from './core/pricing.mjs'
+import type { cacheEffect } from './core/pricing.mjs'
 import type { Version } from './core/pricing.mjs'
-import type { projectSummary, requestSeries } from './core/measure.mjs'
+import type { requestSeries } from './core/measure.mjs'
+import type { modelCosts, projectSummary } from './core/digest.mjs'
 import type { StageCosts, taskCosts } from './core/attribution.mjs'
 import type { CrewRun, Merges, PlanNode } from './core/flow.mjs'
 import type { DiffView, Doc, Group as DocGroup, TreeNode, previewOf } from './core/documents.mjs'
@@ -18,9 +19,10 @@ export type ProjectSum = ReturnType<typeof projectSummary>
 export type CallCost = ReturnType<typeof requestSeries>[number]
 export type Unpriced = { model: string, records: number }
 
-export type Prices = { lists: Version[], error: string, date: string, source: string, saved: number, warning: string }
+// `saved`: the versions of the project's own file, without the built-in ones; `key` moves with it
+export type Prices = { lists: Version[], saved: Version[], key: string, error: string, date: string, source: string, warning: string }
 
-export type CostData = { report: Report, records: MeasureRecord[], series: TurnCost[], calls: CallCost[], effect: ReturnType<typeof cacheEffect>, project: ProjectSum, file: string, stages: StageCosts, prices: Prices, unpriced: Unpriced[], models: ReturnType<typeof modelCosts>, writeError: string }
+export type CostData = { report: Report, records: MeasureRecord[], series: TurnCost[], calls: CallCost[], effect: ReturnType<typeof cacheEffect>, project: ProjectSum, file: string, stages: StageCosts, prices: Prices, unpriced: Unpriced[], models: ReturnType<typeof modelCosts>, muted: Record<string, string>, writeError: string }
 
 // "Ta sesja" on top of the map (AUDYT_MODOW Z14, Aneks B): the session's work as the bars draw it
 // (Z12) — a thread with its packets, a stage of a plan, outside any plan, or the choice still to

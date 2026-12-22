@@ -7,6 +7,7 @@ const assert = require('node:assert/strict');
 const test = require('node:test');
 
 const p = require('../pricing.mjs');
+const dig = require('../digest.mjs');
 
 const rec = (over) => ({
   v: 1, tool: 'claude-code', session: 's', turn: 't', index: 0, agent: null, kind: 'step', model: 'claude-opus-5-5', at: 0,
@@ -39,7 +40,6 @@ test('Opus 5.6 and Sonnet 5.6 are priced as the vendor page says; an unknown mod
     'claude-opus-5-6': { input: '4.000000', output: '20.000000', read: '0.200000', write5m: '5.000000', write1h: '8.000000' },
     'claude-sonnet-5-6': { input: '2.000000', output: '10.000000', read: '0.100000', write5m: '2.500000', write1h: '4.000000' },
   };
-  assert.equal(p.PRICING.date, '2026-12-21');
   for (const [model, want] of Object.entries(page)) {
     const usd = (over) => p.priceRecord(rec({ model, ...over })).usd?.toFixed(6);
     assert.deepEqual({
@@ -50,7 +50,7 @@ test('Opus 5.6 and Sonnet 5.6 are priced as the vendor page says; an unknown mod
       write1h: usd({ cacheWrite: one }),
     }, want, model);
   }
-  for (const model of ['claude-opus-5-7', 'claude-sonnet-5-5', 'claude-haiku-5-5']) {
+  for (const model of ['claude-opus-5-7', 'claude-mythos-5-1', 'claude-nieznany-1-0']) {
     const x = p.priceRecord(rec({ model, output: one }));
     assert.equal(x.usd, null, model);
     assert.equal(x.missing, 'brak ceny dla ' + model);
@@ -151,29 +151,29 @@ test('R6: a counted cost keeps its rates; a model no list knew takes the first t
   assert.equal(p.priceAt(rec({ at: 999, output: one }), lists).usd, 20, 'measured before the new version: the old rate');
   assert.equal(p.priceAt(rec({ at: 1000, output: one }), lists).usd, 25, 'from the new version on: the new rate');
   assert.equal(p.priceAt(rec({ at: 10, model: 'claude-sonnet-5-5', output: one }), lists).usd, 10, '"brak ceny" was no cost to keep');
-  assert.equal(p.priceAt(rec({ at: 10, model: 'claude-haiku-5-5', output: one }), lists).missing, 'brak ceny dla claude-haiku-5-5');
-  assert.equal(p.newest(lists).date, '2026-10-09');
-  assert.equal(p.newest(lists).models['claude-opus-5-5'].input, 5);
+  assert.equal(p.priceAt(rec({ at: 10, model: 'claude-nieznany-1-0', output: one }), lists).missing, 'brak ceny dla claude-nieznany-1-0');
 });
 
 test('models without a price: their names and record counts, the most first; no usage is not "no price"', () => {
   const lists = p.priceLists([]);
+  const unpricedModels = (list, of) => dig.unpricedModels([dig.digestOf(list, p.pricer(of))]);
   const records = [
-    ...[1, 2, 3, 4].map((i) => rec({ index: i, model: 'claude-sonnet-5-5', output: 1 })),
-    rec({ index: 9, model: 'claude-haiku-5-5', output: 1 }),
-    rec({ index: 8, model: 'claude-haiku-5-5', input: null, cacheRead: null, cacheWrite: null, output: null, missing: 'odpowiedź bez usage' }),
+    ...[1, 2, 3, 4].map((i) => rec({ index: i, model: 'claude-mythos-5-1', output: 1 })),
+    rec({ index: 9, model: 'claude-fable-5-1', output: 1 }),
+    rec({ index: 8, model: 'claude-fable-5-1', input: null, cacheRead: null, cacheWrite: null, output: null, missing: 'odpowiedź bez usage' }),
     rec({ index: 7 }),
   ];
-  const u = p.unpricedModels(records, lists);
-  assert.deepEqual(u, [{ model: 'claude-sonnet-5-5', records: 4 }, { model: 'claude-haiku-5-5', records: 1 }]);
-  assert.equal(p.unpricedWords(u[0]), 'claude-sonnet-5-5 — 4 rekordy bez ceny');
-  assert.equal(p.unpricedWords(u[1]), 'claude-haiku-5-5 — 1 rekord bez ceny');
-  assert.deepEqual(p.unpricedModels(records, p.priceLists([v2({ models: p.parsePricingPage(PAGE).models })])), []);
+  const u = unpricedModels(records, lists);
+  assert.deepEqual(u, [{ model: 'claude-mythos-5-1', records: 4 }, { model: 'claude-fable-5-1', records: 1 }]);
+  assert.equal(p.unpricedWords(u[0]), 'claude-mythos-5-1 — 4 rekordy bez ceny');
+  assert.equal(p.unpricedWords(u[1]), 'claude-fable-5-1 — 1 rekord bez ceny');
+  assert.deepEqual(unpricedModels(records, p.priceLists([v2({ models: p.parsePricingPage(PAGE).models })])), []);
 });
 
 test('the difference: new models, moved categories; equal rates by multiplier or by figure are no change', () => {
   const page = p.parsePricingPage(PAGE).models;
-  const diff = p.diffModels(p.PRICING.models, page);
+  const known = { 'claude-opus-5-5': p.PRICING.models['claude-opus-5-5'] };
+  const diff = p.diffModels(known, page);
   assert.equal(diff.find((x) => x.model === 'claude-opus-5-5'), undefined, 'Opus 5.5: 4/20 and 0.05x, 2x, 1.25x = the page');
   const sonnet = diff.find((x) => x.model === 'claude-sonnet-5-5');
   assert.equal(sonnet.kind, 'nowy');
@@ -182,6 +182,7 @@ test('the difference: new models, moved categories; equal rates by multiplier or
   assert.deepEqual(moved[0].changes.map((c) => c.category), ['wejście', 'odczyt cache', 'zapis cache 5 min', 'zapis cache 1 h']);
   assert.equal(moved[0].kind, 'zmieniony');
   assert.equal(diff.length, 19);
+  assert.deepEqual(p.diffModels(p.PRICING.models, page).filter((x) => x.kind === 'zmieniony'), [], 'the built-in rates of the models on the page of 2026-10-09 are the page’s');
 });
 
 test('an old list: the threshold from USTAWIENIA, else 30 days; words only past it', () => {
@@ -193,11 +194,11 @@ test('an old list: the threshold from USTAWIENIA, else 30 days; words only past 
 });
 
 test('the card: nothing to run before the second "tak"; the read gives the difference and the one write', () => {
-  const unpriced = [{ model: 'claude-sonnet-5-5', records: 4 }];
+  const unpriced = [{ model: 'claude-fable-5-1', records: 4 }];
   const first = p.pricingCard('karta-cennik-1', { unpriced, date: '2026-10-08', warning: '' }).card;
   assert.equal(first.fetch, p.PRICING_PAGE);
   assert.deepEqual(first.actions, []);
-  assert.ok(first.facts.some((f) => f.value === 'claude-sonnet-5-5 — 4 rekordy bez ceny'));
+  assert.ok(first.facts.some((f) => f.value === 'claude-fable-5-1 — 4 rekordy bez ceny'));
   assert.deepEqual(d.stepsToRun(first), [], 'open: nothing');
   const second = d.answer(first, 'tak');
   assert.equal(second.state, 'second');
@@ -205,17 +206,16 @@ test('the card: nothing to run before the second "tak"; the read gives the diffe
   const r = p.pricingSecond(second, { ok: true, status: 200, text: PAGE }, { versions: [], unpriced, now: 1234, today: '2026-10-09' });
   assert.equal(r.kind, 'card');
   const step = d.shown(r.card);
-  assert.match(step.question, /^Zapisać cennik z 2026-10-09 \(19 modeli zmienionych\)\?$/);
-  assert.ok(step.facts.some((f) => f.label === 'Nowy' && f.value.startsWith('claude-sonnet-5-5: wejście $2.00')));
+  assert.match(step.question, /^Zapisać cennik z 2026-10-09 \(17 modeli zmienionych\)\?$/);
+  assert.ok(step.facts.some((f) => f.label === 'Nowy' && f.value.startsWith('claude-fable-5-1: wejście $10.00')));
   // Live, 2026-10-09: nineteen rows of rates buried the model the card was for. Full rates only
   // for a measured, unpriced or changed model; the other new ones as names in one row
-  assert.deepEqual(step.facts.filter((f) => f.label === 'Nowy').map((f) => f.value.split(':')[0]), ['claude-sonnet-5-5']);
+  assert.deepEqual(step.facts.filter((f) => f.label === 'Nowy').map((f) => f.value.split(':')[0]), ['claude-fable-5-1']);
   const others = step.facts.find((f) => f.label === 'Inne nowe');
-  assert.match(others.value, /^18 modeli spoza pomiarów: claude-fable-5, /);
-  assert.ok(others.value.includes('claude-haiku-5-5'));
-  const measured = p.pricingSecond(second, { ok: true, status: 200, text: PAGE }, { versions: [], unpriced, measured: ['claude-haiku-5-5', 'claude-opus-5-5[1m]'], now: 1, today: '2026-10-09' });
-  const haiku = d.shown(measured.card).facts.find((f) => f.value.startsWith('claude-haiku-5-5:'));
-  assert.match(haiku.value, /zapis cache 5 min \$0\.125,/, 'a rate is never rounded to what it is not');
+  assert.match(others.value, /^16 modeli spoza pomiarów: claude-fable-5, /);
+  assert.ok(others.value.includes('claude-haiku-4-5'));
+  const measured = p.pricingSecond(second, { ok: true, status: 200, text: PAGE }, { versions: [], unpriced, measured: ['claude-haiku-3-5', 'claude-opus-5-5[1m]'], now: 1, today: '2026-10-09' });
+  assert.ok(d.shown(measured.card).facts.some((f) => f.label === 'Nowy' && f.value.startsWith('claude-haiku-3-5:')), 'a measured model in full');
   assert.deepEqual(d.stepsToRun(r.card), [], 'second step shown: still nothing');
   const done = d.answer(r.card, 'tak');
   const steps = d.stepsToRun(done);
@@ -245,7 +245,7 @@ test("the project's models: records and cost each, priced by their own list; wit
     rec({ index: 20, model: 'gpt-6-1', output: 5 }),
     rec({ index: 21, input: null, cacheRead: null, cacheWrite: null, output: null, missing: 'odpowiedź bez usage' }),
   ];
-  const m = p.modelCosts(records, lists);
+  const m = dig.modelCosts([dig.digestOf(records.slice(0, 3), p.pricer(lists)), dig.digestOf(records.slice(3), p.pricer(lists))]);
   assert.deepEqual(m.map((x) => [x.model, x.records, x.usd === null ? null : x.usd.toFixed(2), x.isPartial]),
     [['claude-sonnet-5-5', 4, '2.40', false], ['claude-opus-5-5', 2, '40.00', false], ['gpt-6-1', 1, null, true]]);
 });
@@ -258,6 +258,54 @@ test('the card ends with words and no write: no network, an error status, a chan
   assert.match(p.pricingSecond(second, { ok: true, status: 200, text: '<p>nowa strona</p>' }, x).reason, /cennik nietknięty$/);
   const saved = p.parsePriceFile(p.serializePriceFile([], { date: '2026-10-09', source: 's', from: 1, models: p.parsePricingPage(PAGE).models })).versions;
   const same = p.pricingSecond(second, { ok: true, status: 200, text: PAGE }, { ...x, versions: saved });
-  assert.match(same.reason, /^strona cennika bez zmian wobec cennika z 2026-10-09; nadal bez ceny: gpt-6-1 — modelu nie ma na stronie — nic do zapisu$/);
+  assert.match(same.reason, /^strona cennika bez zmian wobec cennika z 2026-12-22; nadal bez ceny: gpt-6-1 — modelu nie ma na stronie — nic do zapisu$/);
   assert.throws(() => d.makeCard({ id: 'karta-cennik-3', title: 't', facts: [], question: 'q', actions: [], fetch: 'https://x' }), /bez drugiego kroku/);
+});
+
+// ---------- USPRAWNIENIA_PANELU E2: daty wbudowanych cennikow, trzy modele, wyciszenie ----------
+
+const DAY = 86_400_000;
+
+test('C1-7: Haiku 5.5 with its tier, Sonnet 5.5 and Fable 5.2 as the vendor page of 2026-12-22 says', () => {
+  const one = 1_000_000;
+  const usd = (model, over) => p.priceRecord(rec({ model, ...over })).usd.toFixed(6);
+  // Each category in ten requests of 100 000 tokens or one of a million: the prompt's length picks the tier
+  const rates = (model, n) => {
+    const x = (over) => (Number(usd(model, over)) * (one / n)).toFixed(4);
+    return [x({ input: n }), x({ cacheWrite: n, agent: 'a' }), x({ cacheWrite: n }), x({ cacheRead: n }), (Number(usd(model, { input: n, output: one })) - Number(usd(model, { input: n }))).toFixed(4)];
+  };
+  assert.deepEqual(rates('claude-haiku-5-5', 100_000), ['0.1000', '0.1250', '0.2000', '0.0100', '0.5000'], 'up to 100 000 tokens');
+  assert.deepEqual(rates('claude-haiku-5-5', one), ['0.5000', '0.6250', '1.0000', '0.0500', '2.5000'], 'over 100 000 tokens');
+  assert.deepEqual(rates('claude-sonnet-5-5', one), ['2.0000', '2.5000', '4.0000', '0.1000', '10.0000']);
+  assert.deepEqual(rates('claude-fable-5-2', one), ['8.0000', '10.0000', '16.0000', '0.2000', '40.0000']);
+});
+
+test('C1-6: the newest list is the one in force the latest, not the one saved the last', () => {
+  const saved = (from, date) => v2({ from, date, models: { 'claude-opus-5-5': { input: 5, output: 25 } } });
+  const older = p.priceLists([saved(Date.UTC(2026, 9, 9), '2026-10-09')]);
+  assert.equal(p.newest(older).date, p.PRICING.date, 'a save of 2026-10-09 is older than the built-in list');
+  assert.equal(p.newest(older).models['claude-opus-5-5'].input, 4);
+  const newer = p.priceLists([saved(p.PRICING.from + 1, '2027-01-05')]);
+  assert.equal(p.newest(newer).date, '2027-01-05', 'control: a newer save still wins');
+  assert.equal(p.newest(newer).models['claude-opus-5-5'].input, 5);
+  assert.deepEqual(p.BUILT_IN.map((l) => l.from), [...p.BUILT_IN.map((l) => l.from)].sort((a, b) => a - b));
+  assert.equal(p.BUILT_IN.at(-1), p.PRICING);
+  for (const l of p.BUILT_IN.slice(1)) assert.equal(new Date(l.from).toISOString().slice(0, 10), l.date);
+});
+
+test('R2: an amount counted before the built-in list came keeps the rates it was counted with', () => {
+  const lists = p.priceLists([v2({ from: Date.UTC(2026, 9, 9), models: { 'claude-opus-5-5': { input: 5, output: 25 } } })]);
+  const usd = (at) => p.priceAt(rec({ at, output: 1_000_000 }), lists).usd;
+  assert.equal(usd(Date.UTC(2026, 9, 9) - 1), 20, 'the list of 0.25.0, in force from the start');
+  assert.equal(usd(p.PRICING.from - 1), 25, 'the saved one');
+  assert.equal(usd(p.PRICING.from), 20, 'the built-in one from its day on');
+  const all = [0, Date.UTC(2026, 10, 1), p.PRICING.from + DAY].flatMap((at) => ['claude-opus-5-5', 'claude-fable-5-2', 'claude-nieznany-1-0'].map((model) => rec({ at, model, input: 7, output: 9 })));
+  const price = p.pricer(lists);
+  for (const r of all) assert.deepEqual(price(r), p.priceAt(r, lists), 'the many-records pricer is priceAt');
+});
+
+test('C1-16: the muted reminders round-trip; a broken file mutes nothing', () => {
+  const text = p.serializeMuted({ a: '2026-10-09' }, ['b', 'a'], '2026-12-22');
+  assert.deepEqual(p.parseMuted(text), { a: '2026-12-22', b: '2026-12-22' });
+  for (const bad of [null, '', '{', '[]', '{"v":2,"models":{"a":"2026-12-22"}}', '{"v":1,"models":["a"]}', '{"v":1,"models":{"a":5}}']) assert.deepEqual(p.parseMuted(bad), {}, String(bad));
 });

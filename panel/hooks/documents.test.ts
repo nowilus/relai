@@ -1,6 +1,6 @@
 import { describe, expect, mock, test, type TestBody } from 'claude-code/testing'
 import type { On, RenderElement, RenderNode, TurnStepResult } from 'claude-code'
-import { NUMSTAT_ARGV } from './core/documents.mjs'
+import { NUMSTAT_ARGV, UNTRACKED_ARGV } from './core/documents.mjs'
 import { DIFF as DIFF_LOOK, FILL_OF } from './core/theme.mjs'
 
 // The documents tab of the RelAI panel (plan PANEL_CLAUDE, E6, Aneks E): a shelf of tiles, the
@@ -58,7 +58,7 @@ function world(on: On, files: Record<string, string>, uses: Uses = {}, git: 'ok'
   on('process.run', ($, e) => {
     calls.argv.push([...e.argv])
     if (git === 'fail') return { value: { exitCode: 128, stdout: '', stderr: 'warning: x\nfatal: not a git repository', isStdoutTruncated: false, isStderrTruncated: false } as never }
-    const out = e.argv.includes('--numstat') ? NUMSTAT : DIFF
+    const out = e.argv.includes('--numstat') ? NUMSTAT : e.argv.includes('ls-files') ? '' : DIFF
     return { value: { exitCode: 0, stdout: out, stderr: '', isStdoutTruncated: false, isStderrTruncated: false } as never }
   })
   on('command.list', () => ({ value: [] }))
@@ -136,7 +136,7 @@ describe('the documents tab', () => {
     expect(textOf(await ui.find({ key: 'docs:changed:core-head' }))).toContain('1 ze zmianami')
     expect(await ui.find({ key: 'tile-core|docs/STATE.md' })).toBeUndefined()
     expect(textOf(await ui.drawn())).not.toContain('kod.ts') // not a document
-    expect(calls.argv).toEqual([[...NUMSTAT_ARGV]])
+    expect(calls.argv).toEqual([[...NUMSTAT_ARGV], [...UNTRACKED_ARGV]])
     // "Wszystkie": the groups open, the resources and the archive still folded
     await ui.press({ key: 'docs-f-all' })
     expect(await ui.find({ key: 'tile-core|docs/STATE.md' })).toBeDefined()
@@ -185,7 +185,7 @@ describe('the documents tab', () => {
     await ui.press({ key: 'open-edited|docs/STATE.md' })
     const win = await ui.find({ key: 'doc-window' })
     expect(textOf(win)).toContain('docs/STATE.md')
-    expect(calls.argv[calls.argv.length - 1]).toEqual(['git', '-c', 'core.quotepath=false', 'diff', '--no-color', '--no-ext-diff', 'HEAD', '--', 'docs/STATE.md'])
+    expect(calls.argv[calls.argv.length - 1]).toEqual(['git', '--literal-pathspecs', '-c', 'core.quotepath=false', 'diff', '--no-color', '--no-ext-diff', 'HEAD', '--', 'docs/STATE.md'])
     // Row by row as code review draws it: the hunk, a context row, the removed and the added line
     const rows = ((await ui.find({ key: 'dw-diff' }))?.children ?? []) as RenderElement[]
     expect(rows.map((r) => textOf(r))).toEqual(['@@ -1,3 +1,3 @@', '   1    1 # STATE', '   2     −Stan: E5', '        2+Stan: E6'])
@@ -198,8 +198,9 @@ describe('the documents tab', () => {
     await ui.press({ key: 'dw-close' })
     expect(await ui.find({ key: 'doc-window' })).toBeUndefined()
     // Every process the tab ran was git through the core's argv: the line counts or one shelf document
-    expect(calls.argv.every((a) => a[0] === 'git' && a[3] === 'diff')).toBe(true)
-    expect(calls.argv.filter((a) => !a.includes('--numstat')).every((a) => a[a.length - 1] === 'docs/STATE.md')).toBe(true)
+    const fixed = [NUMSTAT_ARGV, UNTRACKED_ARGV].map((a) => a.join(' '))
+    expect(calls.argv.every((a) => a[0] === 'git')).toBe(true)
+    expect(calls.argv.filter((a) => !fixed.includes(a.join(' '))).every((a) => a[a.length - 1] === 'docs/STATE.md')).toBe(true)
     await ui.unmount()
   })
 

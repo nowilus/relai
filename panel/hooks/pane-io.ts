@@ -6,6 +6,8 @@
 import { ancestors, planState } from './core/plan-state.mjs'
 import type { PlanState } from './core/plan-state.mjs'
 import type { MeasureRecord } from './core/measure.mjs'
+import type { Digest } from './core/digest.mjs'
+import type { Prices } from './data'
 import { join } from './fmt'
 import { cardPathOf, executorTool, focusPath, parseFocus, statusPathOf, workOf } from './focus'
 import type { Work } from './focus'
@@ -24,8 +26,9 @@ export type Session = {
 
 export const FRESH: Session = { id: '', cwd: '', isRelai: false, plan: { kind: 'none' }, work: workOf({ focus: null, active: { kind: 'none' }, activeTool: null, focusText: null }), costUsd: null, startedAt: 0, loadedAt: 0, rateLimits: [] }
 
-// The collector's file of one session (register.tsx, "the collector")
-export type Ledger = { session: string, path: string, name: string, records: MeasureRecord[], bad: string[] }
+// The collector's file of one session (register.tsx, "the collector"). isUnread: the file could not
+// be read, or even looked for, so what it holds is not known here
+export type Ledger = { session: string, path: string, name: string, records: MeasureRecord[], bad: string[], isUnread: boolean }
 
 export const MEASURE_DIR = '.claude/relai/pomiary'
 export const CREW_DIR = '.claude/relai/work/CREW'
@@ -35,7 +38,7 @@ export type PaneIo = {
   read: (path: string) => Promise<string | null> // null when the file is not there
   stamp: (paths: readonly string[]) => Promise<string | null>
   folders: (rel: string) => Promise<string[]>
-  records: () => Promise<{ current: Ledger, others: MeasureRecord[][] }>
+  records: (prices: Prices) => Promise<{ current: Ledger, others: Digest[] }>
   git: (argv: readonly string[]) => Promise<{ text: string, error: string }>
   now: () => Promise<number>
   writeError: () => string

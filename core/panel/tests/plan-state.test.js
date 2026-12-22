@@ -101,3 +101,28 @@ test('ancestors: the folder itself, then each parent up to the root, in either s
   assert.deepEqual(p.ancestors('/home/u/proj'), ['/home/u/proj', '/home/u', '/home']);
   assert.deepEqual(p.ancestors(''), []);
 });
+
+// USPRAWNIENIA_PANELU E2
+test('C1-21: a network path keeps its double slash and ends at its share', () => {
+  assert.deepEqual(p.ancestors('\\\\serwer\\udzial\\proj\\docs'), ['//serwer/udzial/proj/docs', '//serwer/udzial/proj', '//serwer/udzial']);
+  assert.deepEqual(p.ancestors('//serwer/udzial'), ['//serwer/udzial']);
+});
+
+test('C1-25: a paused plan reads WSTRZYMANY, whatever status stands beside it', () => {
+  const of = (line) => p.parseStatus('[PLAN.html](PLAN.html) · ' + line).planStatus;
+  assert.equal(of('**ZAAKCEPTOWANY 2026-10-10** · **WSTRZYMANY 2026-10-27 — decyzja**'), 'WSTRZYMANY');
+  assert.equal(of('**WSTRZYMANY 2026-10-27**'), 'WSTRZYMANY');
+  assert.equal(of('**ZAAKCEPTOWANY 2026-10-10** · plan bywał WSTRZYMANY'), 'ZAAKCEPTOWANY', 'a word outside the bold is no status');
+});
+
+test('C1-25: the real STATUS.md of PANEL_CODEX, a plan paused on 2026-10-27', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const root = path.resolve(__dirname, '..', '..', '..', 'docs');
+  const file = ['plany', 'archiwum/plany'].map((d) => path.join(root, d, 'PANEL_CODEX', 'STATUS.md')).find((f) => fs.existsSync(f));
+  const md = fs.readFileSync(file, 'utf8');
+  if (!md.includes('**WSTRZYMANY 2026-10-27')) return; // the plan went on: the case above holds the rule
+  const { planStatus, stages } = p.parseStatus(md);
+  assert.equal(planStatus, 'WSTRZYMANY');
+  assert.equal(stages.length, 8);
+});

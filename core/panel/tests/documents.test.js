@@ -63,12 +63,12 @@ test('the turn: paths the writing tools named, relative, on Windows; a read or a
 test('git gets a path only when it is a document of the shelf and a plain path', () => {
   const s = doc.shelf(files(['docs/STATE.md', 'docs/zasoby/Łódź.md']), { planDir: null, changed: [], counts: new Map() });
   const all = s.groups.flatMap((g) => g.docs);
-  assert.deepEqual(doc.diffArgv('docs/STATE.md', all), ['git', '-c', 'core.quotepath=false', 'diff', '--no-color', '--no-ext-diff', 'HEAD', '--', 'docs/STATE.md']);
+  assert.deepEqual(doc.diffArgv('docs/STATE.md', all), ['git', '--literal-pathspecs', '-c', 'core.quotepath=false', 'diff', '--no-color', '--no-ext-diff', 'HEAD', '--', 'docs/STATE.md']);
   assert.ok(doc.diffArgv('docs/zasoby/Łódź.md', all), 'Polish letters are a plain path');
   for (const bad of ['docs/OTHER.md', '--output=x.md', 'docs/../../etc.md', 'docs/STATE.md; rm -rf .', 'C:/x/STATE.md']) {
     assert.equal(doc.diffArgv(bad, all), null, bad);
   }
-  assert.ok(doc.NUMSTAT_ARGV.every((a) => !a.includes(' ')), 'a fixed argv, no shell');
+  for (const argv of [doc.NUMSTAT_ARGV, doc.UNTRACKED_ARGV]) assert.ok(Object.isFrozen(argv) && argv.every((a) => !a.includes(' ')), 'a fixed argv, no shell');
 });
 
 test('the diff of this repo as Code draws it: hunks only, whole hunks within the limit', () => {
@@ -193,4 +193,83 @@ test('edited on top and the tree: the turn first, then uncommitted; the shelf ca
   const flat = (n) => [[n.dir, n.docs.length, n.edited], ...n.folders.flatMap(flat)];
   assert.deepEqual(flat(s.tree), [['', 1, 2], ['docs', 1, 2], ['docs/plany', 0, 1], ['docs/plany/P', 2, 1], ['docs/zasoby', 1, 0]],
     'font.woff2 is no document; the counts climb to the root');
+});
+
+// ---------- USPRAWNIENIA_PANELU E2: prawdziwe tymczasowe repozytorium ----------
+
+const fs = require('node:fs');
+const os = require('node:os');
+
+/** A repository whose project lies in "app/"; removed when the test ends. */
+function repoWithSubproject(t) {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'relai-dokumenty-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const cwd = path.join(root, 'app');
+  const run = (argv, dir = cwd) => {
+    const r = spawnSync(argv[0], argv.slice(1), { cwd: dir, encoding: 'utf8' });
+    assert.equal(r.status, 0, argv.join(' ') + ' ' + r.stderr);
+    return r.stdout;
+  };
+  const write = (rel, text) => { fs.mkdirSync(path.dirname(path.join(cwd, rel)), { recursive: true }); fs.writeFileSync(path.join(cwd, rel), text); };
+  fs.mkdirSync(cwd);
+  run(['git', 'init', '-q'], root);
+  const commit = () => { run(['git', 'add', '-A'], root); run(['git', '-c', 'user.name=t', '-c', 'user.email=t@example.com', '-c', 'commit.gpgsign=false', 'commit', '-qm', 'x'], root); };
+  const list = () => fs.readdirSync(path.join(cwd, 'docs'), { recursive: true }).map((p) => 'docs/' + String(p).replace(/\\/g, '/')).filter((p) => /\.md$/.test(p));
+  const shelf = () => doc.shelf(files(list()), { planDir: null, changed: [], counts: doc.parseNumstat(run([...doc.NUMSTAT_ARGV])), untracked: doc.parseUntracked(run([...doc.UNTRACKED_ARGV])) });
+  return { run, write, commit, shelf, cwd };
+}
+
+test('C1-11: a project below the repository root and a renamed document show their changes', (t) => {
+  const r = repoWithSubproject(t);
+  r.write('docs/STATE.md', 'a\n');
+  r.write('docs/stary.md', Array.from({ length: 30 }, (_, i) => 'wiersz ' + i).join('\n') + '\n');
+  r.commit();
+  r.write('docs/STATE.md', 'a\nb\n');
+  fs.renameSync(path.join(r.cwd, 'docs/stary.md'), path.join(r.cwd, 'docs/nowy.md'));
+  r.run(['git', 'add', '-A']);
+  const s = r.shelf();
+  assert.deepEqual(s.edited.map((d) => [d.path, d.added, d.removed, d.isNew]), [['docs/nowy.md', 30, 0, false], ['docs/STATE.md', 1, 0, false]]);
+});
+
+test('C1-12: a document git does not track is new, an ignored one is not listed, a clean one is not edited', (t) => {
+  const r = repoWithSubproject(t);
+  r.write('.gitignore', 'docs/ukryty.md\n');
+  r.write('docs/STATE.md', 'a\n');
+  r.commit();
+  r.write('docs/świeży plan.md', 'x\n');
+  r.write('docs/ukryty.md', 'x\n');
+  const s = r.shelf();
+  assert.deepEqual(s.edited.map((d) => [d.path, d.isNew, d.added]), [['docs/świeży plan.md', true, null]]);
+  assert.equal(s.tree.edited, 1, 'the tree counts it too');
+  assert.equal(s.groups.flatMap((g) => g.docs).find((d) => d.path === 'docs/ukryty.md').isNew, false);
+});
+
+test('C1-20: brackets, a comma and "ü" in a name open its own diff, and only its own', (t) => {
+  const r = repoWithSubproject(t);
+  const names = ['docs/Plan (wersja 2), Zürich.md', 'docs/a[1].md', 'docs/a1.md', 'docs/v1..v2.md'];
+  for (const n of names) r.write(n, 'stare\n');
+  r.commit();
+  for (const n of names) r.write(n, 'nowe ' + n + '\n');
+  const all = r.shelf().groups.flatMap((g) => g.docs);
+  assert.equal(all.filter((d) => d.added === 1).length, 4);
+  for (const n of names) {
+    const v = doc.diffView(r.run(doc.diffArgv(n, all)));
+    assert.equal(v.source, '@@ -1 +1 @@\n-stare\n+nowe ' + n, n);
+  }
+});
+
+test('C1-19: a removed line that began with "-- " and an added one with "++ " stay in the diff', (t) => {
+  const r = repoWithSubproject(t);
+  r.write('docs/STATE.md', 'a\n-- podpis\nb\n');
+  r.commit();
+  r.write('docs/STATE.md', 'a\n++ podpis\nb\n');
+  const rows = doc.diffRows(doc.diffView(r.run(doc.diffArgv('docs/STATE.md', r.shelf().groups.flatMap((g) => g.docs)))).source).rows;
+  assert.deepEqual(rows.filter((x) => x.kind !== 'hunk').map((x) => [x.kind, x.text]), [['ctx', 'a'], ['del', '-- podpis'], ['add', '++ podpis'], ['ctx', 'b']]);
+});
+
+test('a path git may be given: no parent folder, option or control character, whatever the list says', () => {
+  for (const bad of ['../x.md', 'docs/../x.md', '-x.md', 'docs/a\nb.md', 'docs\\x.md']) {
+    assert.equal(doc.diffArgv(bad, [{ path: bad }]), null, JSON.stringify(bad));
+  }
+  assert.ok(doc.diffArgv('docs/a.md', [{ path: 'docs/a.md' }]), 'positive control');
 });

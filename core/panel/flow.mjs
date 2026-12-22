@@ -44,15 +44,16 @@ function leading(text, list) {
 }
 
 /**
- * The plan status and the date that follows it in the metric line ("ZREALIZOWANY 2026-09-24").
- * @param {string} statusMd
+ * The date that follows the plan's status in the metric line ("ZREALIZOWANY 2026-09-24"). A paused
+ * plan carries two statuses there: the date is that of the one parseStatus chose.
+ * @param {string} statusMd @param {string | null} planStatus
  * @returns {string | null}
  */
-function closedOn(statusMd) {
+function closedOn(statusMd, planStatus) {
   const metric = lines(statusMd).find((l) => l.includes('PLAN.html')) ?? '';
   for (const bold of metric.split('**').filter((_, i) => i % 2 === 1)) {
     const status = leading(bold, PLAN_STATUSES);
-    if (status === null) continue;
+    if (status === null || status !== planStatus) continue;
     const m = unbold(bold).slice(status.length).match(/^\s*(\d{4}-\d{2}-\d{2})/);
     return m && m[1] ? m[1] : null;
   }
@@ -140,7 +141,7 @@ export function parseBranches(statusMd) {
 export function planNode(name, place, statusMd) {
   const { planStatus, stages } = parseStatus(statusMd);
   const dates = stageDates(statusMd);
-  return { name, place, planStatus, closedOn: closedOn(statusMd), stages: stages.map((s) => ({ ...s, date: dates.get(s.id) ?? null })), branches: parseBranches(statusMd) };
+  return { name, place, planStatus, closedOn: closedOn(statusMd, planStatus), stages: stages.map((s) => ({ ...s, date: dates.get(s.id) ?? null })), branches: parseBranches(statusMd) };
 }
 
 /**
@@ -310,7 +311,8 @@ function isGroup(g) {
 }
 
 /**
- * The merge file read back; a broken file or group is counted in `rejected`, never trusted.
+ * The merge file read back; a broken file or group is counted in `rejected`, never trusted — and
+ * never written over (mergeBlock): what the panel cannot read may still be mended by hand.
  * @param {string | null} text
  * @returns {Merges}
  */
@@ -320,6 +322,14 @@ export function parseMerges(text) {
   if (!x || typeof x !== 'object' || !Array.isArray(x.groups)) return { v: 1, groups: [], rejected: 1 };
   const groups = x.groups.filter(isGroup).map((g) => ({ id: g.id, run: g.run, tasks: [...g.tasks], name: g.name, stage: g.stage }));
   return { v: 1, groups, rejected: x.groups.length - groups.length };
+}
+
+/**
+ * Why the merge file must not be written now, in words; '' when it may.
+ * @param {string | null} text  the file as it is on the disk, null when there is none
+ */
+export function mergeBlock(text) {
+  return parseMerges(text).rejected ? 'plik jest uszkodzony, więc panel go nie nadpisuje. Popraw go ręcznie albo usuń' : '';
 }
 
 /** @param {Merges} m */

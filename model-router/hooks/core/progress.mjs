@@ -20,6 +20,22 @@ import { cells } from './plan-state.mjs';
 /** A crew run untouched this long is history, not the work at hand. */
 export const CREW_WINDOW_MS = 12 * 60 * 60 * 1000;
 
+/**
+ * A run planned but never started (no manifest) counts as abandoned after the same time: a manifest
+ * says when the run last moved, and without one the run's own name says when it was planned. The
+ * twelve hours are CREW_WINDOW_MS, not a second measurement: one working day, so a list prepared in
+ * the morning still shows in the evening and is gone the next day (USPRAWNIENIA_PANELU E2, C1-24).
+ */
+export const CREW_PLANNED_WINDOW_MS = CREW_WINDOW_MS;
+
+/** When a run was planned, from the name crew.js gave it (local time); NaN for any other name. @param {string} runId */
+function plannedAt(runId) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})_(\d{2})(\d{2})(\d{2})/.exec(runId);
+  if (!m) return NaN;
+  const [y = 0, mo = 1, d = 1, h = 0, mi = 0, s = 0] = m.slice(1).map(Number);
+  return new Date(y, mo - 1, d, h, mi, s).getTime();
+}
+
 /** The longest short label of a tile, ellipsis included (brief: tiles of ~60–120 px). */
 export const LABEL_MAX = 19;
 
@@ -154,7 +170,8 @@ function json(text) {
 
 /**
  * A /relai-crew run: done tasks of the manifest over the tasks of zadania.json. Null when the files
- * do not parse, the run has no tasks, every task is closed, or the run is older than the window.
+ * do not parse, the run has no tasks, every task is closed, or the run is older than the window —
+ * a run that never started, than the window of a planned one.
  * @param {string} runId @param {string | null} tasksText @param {string | null} manifestText @param {number} now
  * @returns {Progress | null}
  */
@@ -163,8 +180,8 @@ export function crewProgress(runId, tasksText, manifestText, now) {
   if (!Array.isArray(tasks) || tasks.length === 0) return null;
   const manifest = /** @type {{ updatedAt?: string, createdAt?: string, tasks?: { id: string, status: string }[] } | null | undefined} */ (json(manifestText));
   if (manifest === undefined) return null;
-  const stamp = manifest ? Date.parse(manifest.updatedAt ?? manifest.createdAt ?? '') : NaN;
-  if (Number.isFinite(stamp) && now - stamp > CREW_WINDOW_MS) return null;
+  const stamp = manifest ? Date.parse(manifest.updatedAt ?? manifest.createdAt ?? '') : plannedAt(runId);
+  if (Number.isFinite(stamp) && now - stamp > (manifest ? CREW_WINDOW_MS : CREW_PLANNED_WINDOW_MS)) return null;
   const status = new Map((manifest?.tasks ?? []).map((t) => [t.id, t.status]));
   /** @type {Item[]} */
   const items = tasks.map((t) => {

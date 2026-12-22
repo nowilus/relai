@@ -29,8 +29,10 @@ import { crewWaves } from './flow.mjs';
  * @typedef {'open' | 'second' | 'confirmed' | 'cancelled'} CardState
  * @typedef {{ topic: string, stage: string, statusPath: string, status: string, isActive: boolean }} StageRef
  *   the stage a card starts as it stood when the card was made; isActive: taken from the active plan
+ * @typedef {{ models: string[], date: string }} Asked
+ *   the models without a price the price-list card named and that list's date: what its "nie" mutes
  * @typedef {{ id: string, title: string, facts: Fact[], question: string, second: Step | null,
- *   actions: Action[], state: CardState, fetch: string | null, start?: StageRef }} Card
+ *   actions: Action[], state: CardState, fetch: string | null, start?: StageRef, asks?: Asked }} Card
  *   fetch: a page the mod reads on the first "tak" to build the second step (E6, the price list);
  *   such a card has no actions until withSecond gives it the ones its second "tak" runs
  * @typedef {{ kind: 'card', card: Card } | { kind: 'blocked', reason: string }} CardResult
@@ -82,7 +84,7 @@ export function count(n, one, few, many) {
  * A card in its first state. The id is the caller's (it has the clock and randomness); a bad id
  * or an empty action list is an error, because a card that cannot be told apart or sends nothing
  * must not be shown as a decision.
- * @param {{ id: string, title: string, facts: Fact[], question: string, actions: Action[], second?: Step | null, fetch?: string | null, start?: StageRef }} c
+ * @param {{ id: string, title: string, facts: Fact[], question: string, actions: Action[], second?: Step | null, fetch?: string | null, start?: StageRef, asks?: Asked }} c
  * @returns {Card}
  */
 export function makeCard(c) {
@@ -90,7 +92,7 @@ export function makeCard(c) {
   const fetch = c.fetch ?? null;
   if (fetch !== null && !c.second) throw new Error('karta z odczytem bez drugiego kroku');
   if (!Array.isArray(c.actions) || (c.actions.length === 0 && fetch === null)) throw new Error('karta bez działania');
-  return { id: c.id, title: c.title, facts: [...c.facts], question: c.question, second: c.second ?? null, actions: [...c.actions], state: 'open', fetch, ...(c.start ? { start: c.start } : {}) };
+  return { id: c.id, title: c.title, facts: [...c.facts], question: c.question, second: c.second ?? null, actions: [...c.actions], state: 'open', fetch, ...(c.start ? { start: c.start } : {}), ...(c.asks ? { asks: c.asks } : {}) };
 }
 
 /** Does the card say a warning in the step it shows? Such a card is answered where its facts are. @param {Card} card */

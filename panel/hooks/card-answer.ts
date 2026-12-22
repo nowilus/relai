@@ -27,7 +27,7 @@ export type Acts = {
   // One update of the card waiting in $.state: the change is given the card kept there now
   changeCard: (change: (kept: Card | null) => Card | null) => Promise<unknown>
   say: (text: string, kind: Said['kind']) => Promise<void>
-  mutePricing: () => Promise<void>
+  mutePricing: (card: Card) => Promise<void> // the models that card named, and no other
   fetchPricingPage: () => Promise<{ ok: boolean, status: number, text: string } | { error: string }>
   runStep: (a: Action, names: Record<string, string | null>) => Promise<unknown>
   dropDraft: (run: string) => Promise<unknown> // the crew draft its card has answered
@@ -45,19 +45,47 @@ async function claim(acts: Acts, drawn: Card, next: Card | null): Promise<boolea
   return isMine
 }
 
-// The read after the first "Tak": the card's second step, or the reason in words and no card. A
-// "Nie" pressed while the page was read has taken the card: then nothing is said and none returns
+// The cards whose page this module is reading now. The card itself outlives the module ($.state), the
+// read does not: after a reload a card in its second step without a result waits for nobody.
+let reading: readonly string[] = []
+
+const isInterrupted = (card: Card): boolean =>
+  card.state === 'second' && typeof card.fetch === 'string' && card.actions.length === 0 && !reading.includes(card.id)
+
+// The card as it is drawn: one whose read was cut off asks to read again instead of saying "reading"
+export function asDrawn(card: Card): Card {
+  if (!isInterrupted(card) || !card.second) return card
+  return { ...card, second: { ...card.second, question: 'Odczyt strony cennika przerwano. Przeczytać ją jeszcze raz?' } }
+}
+
+const TODO_PRICING = 'Spróbuj później przyciskiem w sekcji Cennik.'
+
+// The read after the first "Tak", once at a time for a card; whatever stops it takes the card away
+// and says why, so no card is left "reading" (USPRAWNIENIA_PANELU E2)
 async function readPricing(acts: Acts, card: Card) {
+  reading = [...reading, card.id]
+  try {
+    await turnToSecond(acts, card)
+  } catch (err) {
+    if (await claim(acts, card, null)) await acts.say(failure(TODO_PRICING, 'Nie zaktualizowano cennika', err), 'error')
+  } finally {
+    reading = reading.filter((id) => id !== card.id)
+  }
+}
+
+// What the read brought: the card's second step, or the reason in words and no card. A "Nie"
+// pressed while the page was read has taken the card: then nothing is said and none returns
+async function turnToSecond(acts: Acts, card: Card) {
   // The card names the page; the panel reads only its own constant, whatever a card would say
   const response = card.fetch === PRICING_PAGE ? await acts.fetchPricingPage() : { error: 'karta wskazuje inną stronę' }
   const { prices, unpriced, measured } = await pricingState(acts.io)
   const now = await acts.io.now()
-  const r = pricingSecond(card, response, { versions: prices.lists.slice(1), unpriced, measured, now, today: localDay(now) })
+  const r = pricingSecond(card, response, { versions: prices.saved, unpriced, measured, now, today: localDay(now) })
   if (r.kind !== 'blocked') {
     await claim(acts, card, r.card)
     return
   }
-  if (await claim(acts, card, null)) await acts.say(failure('Spróbuj później przyciskiem w sekcji Cennik.', `Nie zaktualizowano cennika: ${r.reason}`), 'error')
+  if (await claim(acts, card, null)) await acts.say(failure(TODO_PRICING, `Nie zaktualizowano cennika: ${r.reason}`), 'error')
 }
 
 // Why the confirmed card must not run after all, in words for the sent line; '' when it may. Read
@@ -114,8 +142,13 @@ export async function answerCard(acts: Acts, card: Card, said: 'tak' | 'nie', na
   const isRead = typeof card.fetch === 'string'
   if (next.state === 'cancelled') {
     if (!await claim(acts, card, null)) return
-    if (isRead) await acts.mutePricing()
-    await acts.say(`Anulowano: ${card.title} — ${isRead ? 'cennik nietknięty, przypomnienie wyciszone do zmiany daty cennika' : 'nic nie wysłano'}`, 'info')
+    try {
+      if (isRead) await acts.mutePricing(card)
+    } catch (err) {
+      await acts.say(failure('Przypomnienie zostaje.', `Anulowano: ${card.title} — cennik nietknięty, wyciszenia nie zapisano`, err), 'error')
+      return
+    }
+    await acts.say(`Anulowano: ${card.title} — ${!isRead ? 'nic nie wysłano' : card.asks?.models.length ? 'cennik nietknięty, przypomnienie wyciszone do zmiany daty cennika' : 'cennik nietknięty'}`, 'info')
     return
   }
   if (next.state !== 'confirmed') {
@@ -124,8 +157,12 @@ export async function answerCard(acts: Acts, card: Card, said: 'tak' | 'nie', na
     if (isMine && isRead && card.state === 'open') await readPricing(acts, next)
     return
   }
-  // The second step of a card whose page is still being read: nothing to confirm yet
-  if (card.actions.length === 0) return
+  // The second step of a card whose page is still being read: nothing to confirm yet; one whose read
+  // was cut off reads again
+  if (card.actions.length === 0) {
+    if (isInterrupted(card)) await readPricing(acts, card)
+    return
+  }
   if (!await claim(acts, card, null)) return
   const why = await refusal(acts, card)
   if (why) {

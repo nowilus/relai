@@ -15,6 +15,10 @@
 // is 0.1x the input price, 0.05x on Opus and Sonnet 5.5, 0.025x on Fable and Mythos 5.1), so a
 // model read from it carries them; PRICING's multipliers stay for a model that does not.
 //
+// USPRAWNIENIA_PANELU E2: the built-in lists are versions with a date of their own, laid in time
+// with the saved ones (BUILT_IN). A release that changes a rate adds a version here and never edits
+// an old one: what was counted stays as it was, and the newest list is the one with the newest date.
+//
 // ESM without engine or Node API, for the same reason as cache-timer.mjs; the plugin carries a
 // byte-identical copy written by core/tools/sync-panel-core.js.
 
@@ -32,7 +36,7 @@ import { count, daysBetween, makeCard, withSecond } from './decisions.mjs';
  *   writeMult: Readonly<Record<'1h' | '5m', number>>,
  *   models: Readonly<Record<string, ModelPrice>>
  * }} PriceList
- * @typedef {PriceList & { from: number }} Version  from: when it was saved (ms); PRICING's is 0
+ * @typedef {PriceList & { from: number }} Version  from: the moment it is in force from (ms)
  * @typedef {import('./measure.mjs').MeasureRecord} MeasureRecord
  * @typedef {import('./measure.mjs').Parts} Parts
  * @typedef {import('./decisions.mjs').Card} Card
@@ -44,20 +48,51 @@ import { count, daysBetween, makeCard, withSecond } from './decisions.mjs';
  * @typedef {{ model: string, kind: 'nowy' | 'zmieniony', changes: { category: string, from: number | null, to: number }[] }} ModelDiff
  */
 
-/** @type {Readonly<PriceList>} */
-export const PRICING = Object.freeze({
+// A cache read costs this share of the input price; a cache write this multiple of it
+const MULTIPLIERS = Object.freeze({ readMult: 0.05, writeMult: Object.freeze({ '1h': 2, '5m': 1.25 }) });
+
+// Kept after 5.6 took its place on the model list: the records it answered still need a price
+const OPUS_AND_SONNET = Object.freeze({
+  'claude-opus-5-6': Object.freeze({ input: 4, output: 20 }),
+  'claude-sonnet-5-6': Object.freeze({ input: 2, output: 10 }),
+  'claude-opus-5-5': Object.freeze({ input: 4, output: 20 }),
+});
+
+/**
+ * The list relai-panel 0.25.0 carried, in force from the start: every amount counted with it stands.
+ * @type {Readonly<Version>}
+ */
+const FIRST = Object.freeze({
   date: '2026-12-21',
   source: 'cennik API Anthropic, odczyt 2026-12-21 (plan TESTY_I_SPOJNOSC, Aneks D)',
-  // A cache read costs this share of the input price; a cache write this multiple of it
-  readMult: 0.05,
-  writeMult: Object.freeze({ '1h': 2, '5m': 1.25 }),
+  from: 0,
+  ...MULTIPLIERS,
+  models: OPUS_AND_SONNET,
+});
+
+/**
+ * The newest built-in list, in force from the day the page was read. The models whose cache read is
+ * not the 0.05x of Opus and Sonnet carry their own cache rates.
+ * @type {Readonly<Version>}
+ */
+export const PRICING = Object.freeze({
+  date: '2026-12-22',
+  source: 'cennik API Anthropic, odczyt 2026-12-22 (plan USPRAWNIENIA_PANELU, E2)',
+  from: Date.UTC(2026, 11, 22),
+  ...MULTIPLIERS,
   models: Object.freeze({
-    'claude-opus-5-6': Object.freeze({ input: 4, output: 20 }),
-    'claude-sonnet-5-6': Object.freeze({ input: 2, output: 10 }),
-    // Kept after 5.6 took its place on the model list: the records it answered still need a price
-    'claude-opus-5-5': Object.freeze({ input: 4, output: 20 }),
+    ...OPUS_AND_SONNET,
+    'claude-sonnet-5-5': Object.freeze({ input: 2, output: 10 }),
+    'claude-haiku-5-5': Object.freeze({
+      input: 0.1, output: 0.5, read: 0.01, write5m: 0.125, write1h: 0.2,
+      over: Object.freeze({ above: 100_000, input: 0.5, output: 2.5, read: 0.05, write5m: 0.625, write1h: 1 }),
+    }),
+    'claude-fable-5-2': Object.freeze({ input: 8, output: 40, read: 0.2, write5m: 10, write1h: 16 }),
   }),
 });
+
+/** Every built-in list, oldest first. @type {readonly Readonly<Version>[]} */
+export const BUILT_IN = Object.freeze([FIRST, PRICING]);
 
 /** The one page the panel may read (Aneks D): the pricing page of Anthropic's documentation. */
 export const PRICING_PAGE = 'https://platform.claude.com/docs/en/about-claude/pricing';
@@ -297,9 +332,13 @@ export function serializePriceFile(versions, next) {
   return JSON.stringify({ v: 1, versions: out }, null, 2) + '\n';
 }
 
-/** Every list the panel prices with: PRICING (in force from the start), then the saved versions. @param {readonly Version[]} versions @returns {Version[]} */
+/**
+ * Every list the panel prices with, built in and saved, oldest first by the moment each is in force
+ * from; of two from the same moment the saved one is the newer.
+ * @param {readonly Version[]} versions @returns {Version[]}
+ */
 export function priceLists(versions) {
-  return [{ ...PRICING, from: 0 }, ...versions];
+  return [...BUILT_IN, ...versions].sort((a, b) => a.from - b.from);
 }
 
 /**
@@ -309,41 +348,72 @@ export function priceLists(versions) {
  * @returns {Version | null}
  */
 export function listFor(r, lists) {
-  const knows = lists.filter((l) => modelPrice(r.model, l) !== null);
+  return inForce(r, lists.filter((l) => modelPrice(r.model, l) !== null));
+}
+
+/** Of the lists that know a record's model. @param {MeasureRecord} r @param {readonly Version[]} knows @returns {Version | null} */
+function inForce(r, knows) {
   const before = knows.filter((l) => l.from <= r.at);
   return before[before.length - 1] ?? knows[0] ?? null;
 }
 
+/**
+ * listFor for many records: which lists know a model is asked once per model, not per record.
+ * @param {readonly Version[]} lists
+ * @returns {(r: MeasureRecord) => Version | null}
+ */
+export function listPicker(lists) {
+  /** @type {Map<string | null, Version[]>} */
+  const known = new Map();
+  return (r) => {
+    const knows = known.get(r.model) ?? lists.filter((l) => modelPrice(r.model, l) !== null);
+    known.set(r.model, knows);
+    return inForce(r, knows);
+  };
+}
+
+/** priceAt for many records. @param {readonly Version[]} lists @returns {(r: MeasureRecord) => Priced} */
+export function pricer(lists) {
+  const pick = listPicker(lists);
+  return (r) => priceRecord(r, pick(r) ?? lists[lists.length - 1] ?? PRICING);
+}
+
 /** A record priced by its own list. @param {MeasureRecord} r @param {readonly Version[]} lists @returns {Priced} */
 export function priceAt(r, lists) {
-  return priceRecord(r, listFor(r, lists) ?? lists[lists.length - 1] ?? { ...PRICING, from: 0 });
+  return priceRecord(r, listFor(r, lists) ?? lists[lists.length - 1] ?? PRICING);
 }
 
 /** The newest list: the date and source the panel names, and the rates a new read is compared with. @param {readonly Version[]} lists */
 export function newest(lists) {
-  const last = lists[lists.length - 1] ?? { ...PRICING, from: 0 };
+  const last = lists[lists.length - 1] ?? PRICING;
   /** @type {Record<string, ModelPrice>} */
   const models = {};
   for (const l of lists) Object.assign(models, l.models);
   return { date: last.date, source: last.source, models };
 }
 
+// ---------- the muted reminders ----------
+
+/** The models whose reminder a "Nie" silenced, each until the list's date changes; outside git like PRICE_FILE. */
+export const MUTED_FILE = '.claude/relai/panel/wyciszenia.json';
+
 /**
- * The models measured without a price in any list, each with how many measured records it has,
- * the most first (Aneks D: "claude-sonnet-5-5 — 4 rekordy bez ceny").
- * @param {readonly MeasureRecord[]} records  the session's and the project's together
- * @param {readonly Version[]} lists
- * @returns {{ model: string, records: number }[]}
+ * The muted models read back, each with the list's date it was muted at. A file that is not one
+ * mutes nothing: the reminder shows again, which is the safe side.
+ * @param {string | null} text
+ * @returns {Record<string, string>}
  */
-export function unpricedModels(records, lists) {
-  /** @type {Map<string, number>} */
-  const seen = new Map();
-  for (const r of records) {
-    if (r.missing !== null || listFor(r, lists) !== null) continue;
-    const m = r.model ?? 'nieznany model';
-    seen.set(m, (seen.get(m) ?? 0) + 1);
-  }
-  return [...seen].map(([model, n]) => ({ model, records: n })).sort((a, b) => b.records - a.records || a.model.localeCompare(b.model));
+export function parseMuted(text) {
+  if (text === null || text.trim() === '') return {};
+  let x;
+  try { x = JSON.parse(text); } catch { return {}; }
+  const models = x && x.v === 1 && x.models && typeof x.models === 'object' && !Array.isArray(x.models) ? x.models : {};
+  return Object.fromEntries(Object.entries(models).filter(([, date]) => typeof date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(date)));
+}
+
+/** The file with these models muted at this date added. @param {Readonly<Record<string, string>>} was @param {readonly string[]} models @param {string} date */
+export function serializeMuted(was, models, date) {
+  return JSON.stringify({ v: 1, models: { ...was, ...Object.fromEntries(models.map((m) => [m, date])) } }, null, 2) + '\n';
 }
 
 /** "claude-sonnet-5-5 — 4 rekordy bez ceny". @param {{ model: string, records: number }} u */
@@ -413,26 +483,6 @@ export function rate(n) {
 }
 
 /**
- * The project's measured models with their records and cost, the most records first: what the
- * price list means for them (live, 2026-10-09: after a save the person looked for the model's
- * figure and the session alone did not hold its records).
- * @param {readonly MeasureRecord[]} records @param {readonly Version[]} lists
- * @returns {{ model: string, records: number, usd: number | null, isPartial: boolean }[]}
- */
-export function modelCosts(records, lists) {
-  /** @type {Map<string, { model: string, records: number, usd: number | null, isPartial: boolean }>} */
-  const by = new Map();
-  for (const r of records) {
-    if (r.missing !== null) continue;
-    const m = r.model ?? 'nieznany model';
-    const p = priceAt(r, lists);
-    const was = by.get(m) ?? { model: m, records: 0, usd: null, isPartial: false };
-    by.set(m, { model: m, records: was.records + 1, usd: p.usd === null ? was.usd : (was.usd ?? 0) + p.usd, isPartial: was.isPartial || p.usd === null });
-  }
-  return [...by.values()].sort((a, b) => b.records - a.records || a.model.localeCompare(b.model));
-}
-
-/**
  * "Zaktualizować cennik?": nothing leaves the panel before its "tak", which reads the page and
  * turns the card to its second step (pricingSecond); the file is written only after the second.
  * @param {string} id
@@ -450,6 +500,7 @@ export function pricingCard(id, x) {
   return { kind: 'card', card: makeCard({
     id, title: 'Zaktualizować cennik?', facts, question: 'Pobrać stronę cennika Anthropic i pokazać różnicę stawek?', actions: [],
     fetch: PRICING_PAGE, second: { question: 'Czytam stronę cennika…', facts: [] },
+    asks: { models: x.unpriced.map((u) => u.model), date: x.date },
   }) };
 }
 

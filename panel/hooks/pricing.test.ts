@@ -11,7 +11,8 @@ import { PRICE_FILE, PRICING, PRICING_PAGE } from './core/pricing.mjs'
 type Engine = Parameters<TestBody>[0]
 
 const CWD = 'C:/proj'
-const NOW = new Date(2026, 9, 9, 12, 0).getTime()
+// After the built-in list of 2026-12-22, so that what the card saves is the newer one
+const NOW = new Date(2027, 0, 9, 12, 0).getTime()
 // Local noon, so many days after the built-in list's date: its age is what these tests are about
 const daysAfterList = (days: number): number => {
   const [y = 0, m = 1, d = 1] = PRICING.date.split('-').map(Number)
@@ -28,15 +29,15 @@ const row = (name: string, ...p: number[]) => `<tr><td rowSpan="1"><div><a href=
 const PAGE = '<html><h2>Model pricing</h2><table><thead>'
   + '<tr><th>Model</th><th>Base tokens</th><th>Prompt caching</th></tr>'
   + '<tr><th>Name</th><th>Input</th><th>Output</th><th>5m writes</th><th>1h writes</th><th>Hits and refreshes</th></tr>'
-  + `</thead><tbody>${row('Claude Opus 5.5', 4, 20, 5, 8, 0.2)}${row('Claude Sonnet 5.5', 2, 10, 2.5, 4, 0.1)}</tbody></table></html>`
+  + `</thead><tbody>${row('Claude Opus 5.5', 4, 20, 5, 8, 0.2)}${row('Claude Fable 5.1', 10, 50, 12.5, 20, 0.25)}</tbody></table></html>`
 
 const rec = (turn: string, agent: string | null, model: string, output: number) => JSON.stringify({
   v: 1, tool: 'claude-code', session: 'session-1', turn, index: 0, agent, kind: 'step', model, at: NOW - 3_600_000,
   input: 0, cacheRead: 0, cacheWrite: 0, output, missing: null, stage: null, task: null,
 })
-// Two main-loop answers on Opus, four of a subagent on Sonnet: "claude-sonnet-5-5 — 4 rekordy bez ceny"
+// Two main-loop answers on Opus, four of a subagent on Fable: "claude-fable-5-1 — 4 rekordy bez ceny"
 const RECORDS = [rec('t1', null, 'claude-opus-5-5', 50_000), rec('t2', null, 'claude-opus-5-5', 50_000),
-  ...[1, 2, 3, 4].map((i) => rec('s' + i, 'agent-1', 'claude-sonnet-5-5', 100_000))].join('\n') + '\n'
+  ...[1, 2, 3, 4].map((i) => rec('s' + i, 'agent-1', 'claude-fable-5-1', 100_000))].join('\n') + '\n'
 
 const BASE: Record<string, string> = {
   [`${CWD}/docs/USTAWIENIA.md`]: '# USTAWIENIA\n\nWersja RelAI: 2.7.1\n',
@@ -135,12 +136,12 @@ describe('the price list in the RelAI panel', () => {
     const calls = world(on, BASE)
     const ui = await open($, 'costs')
     const box = textOf(await ui.find({ key: 'cost-pricing' }))
-    expect(box).toContain('claude-sonnet-5-5 — 4 rekordy bez ceny')
+    expect(box).toContain('claude-fable-5-1 — 4 rekordy bez ceny')
     expect(box).toContain(`Cennik z ${PRICING.date}`)
     await ui.press({ key: 'pr-update' })
     const card = textOf(await ui.find({ key: 'confirm-card' }))
     expect(card).toContain('Zaktualizować cennik?')
-    expect(card).toContain('claude-sonnet-5-5 — 4 rekordy bez ceny')
+    expect(card).toContain('claude-fable-5-1 — 4 rekordy bez ceny')
     expect(calls.fetches).toEqual([])
     await ui.press({ key: 'confirm-no' })
     expect(await ui.find({ key: 'confirm-card' })).toBeUndefined()
@@ -157,7 +158,7 @@ describe('the price list in the RelAI panel', () => {
     const calls = world(on, BASE)
     const ui = await open($, 'costs')
     const before = textOf(await ui.find({ key: 'pr-m-0' }))
-    expect(before).toContain('claude-sonnet-5-5')
+    expect(before).toContain('claude-fable-5-1')
     expect(before).toContain('brak ceny')
     await ui.press({ key: 'pr-update' })
     await ui.press({ key: 'confirm-yes' })
@@ -169,25 +170,25 @@ describe('the price list in the RelAI panel', () => {
     expect(init.headers).toBeUndefined()
     expect(init.auth).toBeUndefined()
     const second = textOf(await ui.find({ key: 'confirm-card' }))
-    expect(second).toContain('Zapisać cennik z 2026-10-09 (1 model zmieniony)?')
-    expect(second).toContain('claude-sonnet-5-5: wejście $2.00, wyjście $10.00')
+    expect(second).toContain('Zapisać cennik z 2027-01-09 (1 model zmieniony)?')
+    expect(second).toContain('claude-fable-5-1: wejście $10.00, wyjście $50.00')
     expect(second).toContain('zostają przy stawkach, którymi je policzono')
     expect(PRICES in calls.writes).toBe(false)
     await ui.press({ key: 'confirm-yes' })
     expect(Object.keys(calls.writes).filter((p) => p !== FILE)).toEqual([PRICES])
-    expect(calls.writes[PRICES]).toContain('"claude-sonnet-5-5"')
+    expect(calls.writes[PRICES]).toContain('"claude-fable-5-1"')
     expect(textOf(await ui.find({ key: 'sent' }))).toBe(`✓ Zapisano: ${PRICE_FILE}`)
     expect(calls.fetches.length).toBe(1)
     // Measured before the save, without a price then: the first list that knows it prices it now
     const box = textOf(await ui.find({ key: 'cost-pricing' }))
     expect(box).not.toContain('bez ceny')
-    expect(box).toContain('Cennik z 2026-10-09')
-    expect(textOf(await ui.find({ key: 'cost-models-1' }))).toContain('$4.00') // 4 × 100k output at $10 per million
+    expect(box).toContain('Cennik z 2027-01-09')
+    expect(textOf(await ui.find({ key: 'cost-models-1' }))).toContain('$20.00') // 4 × 100k output at $50 per million
     // The project's list of models says it too, where the person looks after a save
     const after = textOf(await ui.find({ key: 'pr-m-0' }))
-    expect(after).toContain('claude-sonnet-5-5')
+    expect(after).toContain('claude-fable-5-1')
     expect(after).toContain('4 rekordy')
-    expect(after).toContain('$4.00')
+    expect(after).toContain('$20.00')
     await ui.unmount()
   })
 

@@ -9,6 +9,7 @@ const test = require('node:test');
 
 const m = require('../measure.mjs');
 const p = require('../pricing.mjs');
+const dig = require('../digest.mjs');
 
 const price = (r) => p.priceRecord(r);
 const usage = (input, read, write, output, model = 'claude-opus-5-5') => ({
@@ -138,7 +139,7 @@ test('turns in the order they began, a subagent run apart, the gap of a turn nam
 
 test('the project sums its sessions, today apart', () => {
   const other = STEPS.map((r) => ({ ...r, session: 'b40cc142', at: 5 }));
-  const sum = m.projectSummary([STEPS, other, []], price, (at) => at >= 1000);
+  const sum = dig.projectSummary([STEPS, other, []].map((s) => dig.digestOf(s, price)), (at) => at >= 1000);
   assert.equal(sum.sessions, 2);
   assert.equal(sum.todaySessions, 1);
   assert.equal(sum.usd.toFixed(4), (2 * 0.5720718).toFixed(4));

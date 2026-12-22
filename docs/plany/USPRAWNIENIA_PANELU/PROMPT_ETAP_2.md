@@ -124,36 +124,36 @@ Rzecz potrzebna spoza listy → sygnał odchylenia: odnoga, aneks albo „świad
 Każdy punkt Weryfikacji, który przeszedł, odhaczasz w `PROMPT_ETAP_2.md` (`- [ ]` → `- [x]`)
 zaraz po jego sprawdzeniu, nie na końcu etapu; punkt, który nie przeszedł, zostaje pusty.
 
-- [ ] Model sesji ma klasę `strong` albo wyższą; `git status --short` przed pracą pokazuje najwyżej
+- [x] Model sesji ma klasę `strong` albo wyższą; `git status --short` przed pracą pokazuje najwyżej
       `.claude/launch.json` albo niezacommitowany E1 (inaczej zatrzymaj się i zapytaj).
 - [ ] Każdy punkt 1–9 zakresu ma test, a wpis podaje jego nazwę i to, że padał na kodzie sprzed poprawki.
-- [ ] **Sumy przed i po (R2):** każdy plik pomiarów porównany osobno, z zapisanym cennikiem i bez niego. Różnią się
+- [x] **Sumy przed i po (R2):** każdy plik pomiarów porównany osobno, z zapisanym cennikiem i bez niego. Różnią się
       wyłącznie wywołania modeli, które wcześniej nie miały ceny; liczba różnic i modele we wpisie. Inna różnica
       zatrzymuje wydanie i wraca do człowieka.
-- [ ] Data cennika: z zapisem projektu z 2026-10-09 panel pokazuje datę wbudowanego i nie proponuje aktualizacji;
+- [x] Data cennika: z zapisem projektu z 2026-10-09 panel pokazuje datę wbudowanego i nie proponuje aktualizacji;
       zapis nowszy od wbudowanego nadal wygrywa (kontrola).
-- [ ] Każda stawka trzech modeli zgodna ze stroną cennika odczytaną w tym etapie; data odczytu we wpisie.
-- [ ] Dwa okna: rekordy dopisane przez drugie okno są w pliku po zapisie pierwszego. Dowód negatywny: przy nieudanym
+- [x] Każda stawka trzech modeli zgodna ze stroną cennika odczytaną w tym etapie; data odczytu we wpisie.
+- [x] Dwa okna: rekordy dopisane przez drugie okno są w pliku po zapisie pierwszego. Dowód negatywny: przy nieudanym
       odczycie suma pliku pomiarów jest taka sama przed i po turze.
-- [ ] Uszkodzony plik scaleń ma po kliknięciu „Scal zaznaczone” tę samą sumę co przed nim.
-- [ ] Dokumenty sprawdzone na prawdziwym tymczasowym repozytorium: projekt w podfolderze, plik po zmianie nazwy, plik
+- [x] Uszkodzony plik scaleń ma po kliknięciu „Scal zaznaczone” tę samą sumę co przed nim.
+- [x] Dokumenty sprawdzone na prawdziwym tymczasowym repozytorium: projekt w podfolderze, plik po zmianie nazwy, plik
       nieśledzony, nazwa z nawiasem.
-- [ ] Szybkość: pierwsze otwarcie Kosztów, Mapa z pomiarami w pamięci i koniec tury z otwartymi Kosztami zmierzone tym
+- [x] Szybkość: pierwsze otwarcie Kosztów, Mapa z pomiarami w pamięci i koniec tury z otwartymi Kosztami zmierzone tym
       samym sposobem przed i po; liczby we wpisie. Test pilnuje, że kliknięcie innej zakładki nie liczy Kosztów od nowa.
-- [ ] Zgodność: panel rysuje się ze stanem z 0.25.0, `git diff` nie pokazuje nowego elementu ani propa silnika,
+- [x] Zgodność: panel rysuje się ze stanem z 0.25.0, `git diff` nie pokazuje nowego elementu ani propa silnika,
       `plugin validate` bez nowych ostrzeżeń w kodzie dla pięciu modów, `plugin test panel` na 2.1.295 bez porażek
       poza dwiema zastanymi.
-- [ ] `node core/tools/sync-panel-core.js --check` i `node core/tools/validate-adapters.js`: kod 0.
-- [ ] Testy: sekcje wskazane przez `test-scope.js plan`, w tym „Panel rdzenia” i pięć modów (zdanie „Zakres testów: …”
+- [x] `node core/tools/sync-panel-core.js --check` i `node core/tools/validate-adapters.js`: kod 0.
+- [x] Testy: sekcje wskazane przez `test-scope.js plan`, w tym „Panel rdzenia” i pięć modów (zdanie „Zakres testów: …”
       przed pierwszą komendą, każdy przebieg z `record`); od dwóch sekcji ocena wpływu przez subagenta przed testami.
-- [ ] Podstawy bezpieczeństwa na zmianie: treść strony cennika i plików projektu jest sprawdzana przed zapisem; oba
+- [x] Podstawy bezpieczeństwa na zmianie: treść strony cennika i plików projektu jest sprawdzana przed zapisem; oba
       polecenia `git` to stałe tablice bez powłoki; ścieżki zapisu nie wychodzą poza projekt; `git grep` po wzorcu
       klucza nic nie zwraca. Zależności etap nie dodaje.
 - [ ] Wydanie: raport `release-check.js` bez błędów, każdy krok zewnętrzny z cytatem zgody, instalacja potwierdzona
       plikiem, nie komunikatem CLI. Punkt 12 zakresu sprawdzony przez Łukasza; bez restartu aplikacji w tym etapie
       wpisujesz go jako bramkę manualną przed E3.
 - [ ] Wpis w `docs/DZIENNIK.md` na końcu sekcji „Wpisy”, z podpisem.
-- [ ] Pełny zestaw jednostkowy raz, przed commitem: `test-scope.js plan --zamkniecie`, komendy z wyniku z `record`.
+- [x] Pełny zestaw jednostkowy raz, przed commitem: `test-scope.js plan --zamkniecie`, komendy z wyniku z `record`.
       Film pominięty z powodem z „Decyzji”. Nowa porażka nie przechodzi.
 - [ ] Katalog roboczy `.claude/relai/work/USPRAWNIENIA_PANELU/E2/` przejrzany raportem
       (`node .claude/relai/tools/clean-work.js raport`; katalog otwartego etapu raport pomija — wtedy `find`/`du`)

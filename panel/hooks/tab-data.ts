@@ -4,12 +4,11 @@
 
 import { FORMS, MOD_FORMS, resolveName } from './core/commands.mjs'
 import { parseSheet } from './core/phrases.mjs'
-import { aggregate, plural, projectSummary, requestSeries, turnSeries } from './core/measure.mjs'
-import type { MeasureRecord } from './core/measure.mjs'
-import { PRICE_FILE, cacheEffect, listFor, modelCosts, newest, parsePriceFile, priceAt, priceLists, staleDays, staleWarning, unpricedModels } from './core/pricing.mjs'
-import type { Version } from './core/pricing.mjs'
+import { aggregate, plural, requestSeries, turnSeries } from './core/measure.mjs'
+import { digestOf, measuredModels, modelCosts, projectSummary, unpricedModels } from './core/digest.mjs'
+import { MUTED_FILE, PRICE_FILE, cacheEffect, listPicker, newest, parseMuted, parsePriceFile, priceLists, pricer, staleDays, staleWarning } from './core/pricing.mjs'
 import { KINDS, diffArgv, diffView, previewOf } from './core/documents.mjs'
-import { stageCosts, taskCosts } from './core/attribution.mjs'
+import { stageCostsOf, taskCostsOf } from './core/attribution.mjs'
 import type { StageCosts } from './core/attribution.mjs'
 import { MERGE_FILE, crewRun, flowMap, parseMerges, splitStage } from './core/flow.mjs'
 import type { Merges } from './core/flow.mjs'
@@ -38,26 +37,27 @@ export function paneData(list: readonly { name: string, description?: string }[]
 }
 
 // ---------- the price list (E6, Aneks D) ----------
-// PRICING from the code, with the versions saved in the project's .claude/relai/panel/cennik.json
-// laid over it; each record priced by the version in force when it was measured (R6). Read when a
+// The built-in versions with those saved in the project's .claude/relai/panel/cennik.json, laid in
+// time; each record priced by the version in force when it was measured (R6). Read when a
 // tab draws: a save from the card shows at once.
 
 export async function loadPrices(io: PaneIo): Promise<Prices> {
-  const file = parsePriceFile(await readRel(io, PRICE_FILE))
+  const text = await readRel(io, PRICE_FILE)
+  const file = parsePriceFile(text)
   const lists = priceLists(file.versions)
   const top = newest(lists)
   const days = staleDays(await readRel(io, 'docs/USTAWIENIA.md'))
-  return { lists, error: file.error, date: top.date, source: top.source, saved: file.versions.length, warning: staleWarning(top.date, localDay(await io.now()), days) }
+  return { lists, saved: file.versions, key: text ?? '', error: file.error, date: top.date, source: top.source, warning: staleWarning(top.date, localDay(await io.now()), days) }
 }
 
-const priceWith = (lists: Version[]) => (r: MeasureRecord) => priceAt(r, lists)
-
-// What the costs tab draws: this session from the collector's own records, the project from
-// every session file in the measurements folder (this one's from memory, the rest read back)
+// What the costs tab draws: this session from the collector's own records, the project from the
+// digest of every session file in the measurements folder (this one's made here)
 export async function costData(io: PaneIo): Promise<CostData> {
-  const { current, others: read } = await io.records()
   const prices = await loadPrices(io)
-  const price = priceWith(prices.lists)
+  const { current, others } = await io.records(prices)
+  const price = pricer(prices.lists)
+  const own = digestOf(current.records, price)
+  const all = [own, ...others]
   const now = new Date(await io.now())
   const isToday = (at: number) => { const d = new Date(at); return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth() && d.getDate() === now.getDate() }
   return {
@@ -65,13 +65,14 @@ export async function costData(io: PaneIo): Promise<CostData> {
     records: current.records,
     series: turnSeries(current.records, price),
     calls: requestSeries(current.records, price),
-    effect: cacheEffect(current.records, (r) => listFor(r, prices.lists)),
-    project: projectSummary([current.records, ...read], price, isToday),
+    effect: cacheEffect(current.records, listPicker(prices.lists)),
+    project: projectSummary(all, isToday),
     file: `${MEASURE_DIR}/${current.name}`,
-    stages: stageCosts(current.records, price, await readMerges(io)),
+    stages: stageCostsOf([own], await readMerges(io)),
     prices,
-    unpriced: unpricedModels([current.records, ...read].flat(), prices.lists),
-    models: modelCosts([current.records, ...read].flat(), prices.lists),
+    unpriced: unpricedModels(all),
+    models: modelCosts(all),
+    muted: parseMuted(await readRel(io, MUTED_FILE)),
     writeError: io.writeError(),
   }
 }
@@ -79,9 +80,9 @@ export async function costData(io: PaneIo): Promise<CostData> {
 // What the price-list card asks about: the models measured without a price
 export async function pricingState(io: PaneIo) {
   const prices = await loadPrices(io)
-  const { current, others } = await io.records()
-  const all = [current.records, ...others].flat()
-  return { prices, unpriced: unpricedModels(all, prices.lists), measured: [...new Set(all.map((r) => r.model).filter((m): m is string => m !== null))] }
+  const { current, others } = await io.records(prices)
+  const all = [digestOf(current.records, pricer(prices.lists)), ...others]
+  return { prices, unpriced: unpricedModels(all), measured: measuredModels(all) }
 }
 
 // ---------- the map (E4) ----------
@@ -105,14 +106,13 @@ export async function mapData(io: PaneIo): Promise<MapData> {
   const merges = await readMerges(io)
   const runs = await Promise.all((await io.folders(CREW_DIR)).map(async (run) => crewRun(run,
     await readRel(io, `${CREW_DIR}/${run}/zadania.json`), await readRel(io, `${CREW_DIR}/${run}/manifest.json`), merges)))
-  const { current, others } = await io.records()
-  const all = [current.records, ...others].flat()
-  const untagged = all.filter((r) => !('stage' in r)).map((r) => r.at)
-  const untaggedSince = untagged.length ? localDay(Math.min(...untagged)) : null
   const prices = await loadPrices(io)
-  const price = priceWith(prices.lists)
-  const cost = stageCosts(all, price, merges)
-  return { nodes: flowMap(active, plans), runs: runs.reverse(), merges, cost, tasks: taskCosts(all, price, merges), active, untaggedSince, prices, session: await sessionOf(io, cost) }
+  const { current, others } = await io.records(prices)
+  const all = [digestOf(current.records, pricer(prices.lists)), ...others]
+  const untagged = all.map((d) => d.untaggedSince).filter((at): at is number => at !== null)
+  const untaggedSince = untagged.length ? localDay(Math.min(...untagged)) : null
+  const cost = stageCostsOf(all, merges)
+  return { nodes: flowMap(active, plans), runs: runs.reverse(), merges, cost, tasks: taskCostsOf(all, merges), active, untaggedSince, prices, session: await sessionOf(io, cost) }
 }
 
 // "Ta sesja" (AUDYT_MODOW Z14): the session's work from the focus the bars draw (Z12) and its cost
@@ -148,6 +148,8 @@ export async function docOpen(io: PaneIo, s: Shelf, pick: string, mode: 'diff' |
   const all = s.groups.flatMap((g) => g.docs)
   const doc = all.find((d) => d.path === path)
   if (!doc) return null
+  // A document git does not track has no earlier version to differ from: the window says so
+  if (mode === 'diff' && doc.isNew) return { group, doc, diff: null, diffError: '', preview: null }
   if (mode === 'diff') {
     const argv = diffArgv(doc.path, all)
     const diff = argv ? await io.git(argv) : { text: '', error: 'ścieżka spoza listy dokumentów' }
@@ -205,7 +207,19 @@ async function stagePickOf(io: PaneIo, plans: HerePlan[]): Promise<StagePick> {
   return first ? { kind: 'plan', ...first } : { kind: 'elsewhere', plan: active.plan, tool }
 }
 
-export async function nowData(io: PaneIo): Promise<NowData> {
+// The reads of one refresh, each file once: STATUS.md of the active plan serves the choice of work,
+// the recommended stage and the progress alike
+function onceEach(io: PaneIo): PaneIo {
+  const seen = new Map<string, Promise<string | null>>()
+  return { ...io, read: (path) => {
+    const text = seen.get(path) ?? io.read(path)
+    seen.set(path, text)
+    return text
+  } }
+}
+
+export async function nowData(given: PaneIo): Promise<NowData> {
+  const io = onceEach(given)
   const work = io.session().work
   const plan = work.plan
   const plans = await herePlans(io)

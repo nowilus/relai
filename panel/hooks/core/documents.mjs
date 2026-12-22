@@ -6,8 +6,9 @@
 // A tile is a document icon, its name and extension, size and last edit; a document the turn's
 // writing tools named is marked (turn.step toolUses: probe relai-probe-e6, 2026-10-09), and every
 // document changed since the last commit carries its added and removed lines (git diff --numstat).
+// A document git does not track yet is new (git ls-files --others): neither diff command sees it.
 // A chosen tile opens the document below the shelf: its changes since the last commit as a
-// unified diff, or the document itself. git runs only through the two closed argv here; a path
+// unified diff, or the document itself. git runs only through the closed argv here; a path
 // reaches git only when it is one of the shelf's own documents (as CLEAN_ARGV in E5).
 //
 // Pure logic only; the mod lists the files, runs the process and draws. Same ESM rule and same
@@ -18,8 +19,9 @@ import { LABELS, LABEL_CAP } from './labels.mjs';
 /**
  * @typedef {{ path: string, bytes: number, mtimeMs: number }} FileEntry  path relative to the root, with "/"
  * @typedef {{ path: string, name: string, ext: string, bytes: number, mtimeMs: number,
- *   isChanged: boolean, added: number | null, removed: number | null }} Doc
+ *   isChanged: boolean, isNew: boolean, added: number | null, removed: number | null }} Doc
  *   added / removed: lines since the last commit; null when git does not list the file as changed
+ *   isNew: git does not track it yet, so there is nothing to compare it with
  * @typedef {{ key: string, title: string, docs: Doc[], isFolded: boolean }} Group
  * @typedef {{ source: string, hunks: number, shown: number, isEmpty: boolean }} DiffView
  */
@@ -27,8 +29,15 @@ import { LABELS, LABEL_CAP } from './labels.mjs';
 /** The tools whose call changes a file, and the field that names it. */
 export const WRITING_TOOLS = Object.freeze({ Edit: 'file_path', Write: 'file_path', MultiEdit: 'file_path', NotebookEdit: 'notebook_path' });
 
-/** The one argv of the shelf's line counts: every document changed since the last commit. */
-export const NUMSTAT_ARGV = Object.freeze(['git', '-c', 'core.quotepath=false', 'diff', '--numstat', '--no-color', '--no-ext-diff', 'HEAD', '--', 'CLAUDE.md', 'AGENTS.md', 'docs']);
+/**
+ * The one argv of the shelf's line counts: every document changed since the last commit. Paths from
+ * the project's folder, which may lie below the repository's root (--relative), and a renamed file
+ * under its new name instead of git's "{old => new}" (--no-renames).
+ */
+export const NUMSTAT_ARGV = Object.freeze(['git', '-c', 'core.quotepath=false', 'diff', '--numstat', '--relative', '--no-renames', '--no-color', '--no-ext-diff', 'HEAD', '--', 'CLAUDE.md', 'AGENTS.md', 'docs']);
+
+/** The one argv of the documents git does not track yet, ignored files left out; paths from the project's folder. */
+export const UNTRACKED_ARGV = Object.freeze(['git', '-c', 'core.quotepath=false', 'ls-files', '--others', '--exclude-standard', '--', 'CLAUDE.md', 'AGENTS.md', 'docs']);
 
 /** The engine draws at most 100 000 characters in one drawing (Code, Markdown): room for the rest. */
 export const DRAW_CHARS = 60_000;
@@ -59,8 +68,10 @@ export function kindOf(name) {
   return Object.prototype.hasOwnProperty.call(KINDS, ext) ? ext : null;
 }
 
-// A path git may be given: the shelf's own documents only, never an option or a parent folder
-const SAFE_PATH = /^(?!-)(?!.*\.\.)[A-Za-z0-9._ \/ąćęłńóśźżĄĆĘŁŃÓŚŹŻ-]+\.[A-Za-z0-9]+$/;
+// A path git may be given, on top of being one of the shelf's own documents: never an option, a
+// parent folder or a control character. Any other name is a name (C1-20: brackets, commas, "ü");
+// it reaches git after "--", as one argument, without a shell, and is no pattern (diffArgv).
+const SAFE_PATH = /^(?!-)(?!(?:.*\/)?\.\.(?:\/|$))[^\p{Cc}\\]+\.[A-Za-z0-9]+$/u;
 
 /** Closed lists of RelAI names: a document named here goes to its group, any other to "Pozostałe". */
 const CORE = Object.freeze(['CLAUDE.md', 'AGENTS.md', 'docs/STATE.md', 'docs/USTAWIENIA.md', 'docs/KOMENDY.md']);
@@ -109,19 +120,30 @@ export function parseNumstat(text) {
 }
 
 /**
+ * The files git does not track, one path a line. Keyed like changedPaths.
+ * @param {string | null} text
+ * @returns {Set<string>}
+ */
+export function parseUntracked(text) {
+  return new Set(String(text ?? '').split(/\r?\n/).filter((l) => l !== '').map(keyOf));
+}
+
+/**
  * The argv that shows one document's changes since the last commit, or null when the path is not
- * one of the shelf's documents or not a plain path: nothing from elsewhere reaches git.
+ * one of the shelf's documents or not a plain path: nothing from elsewhere reaches git. The path
+ * is taken literally: "[" or "*" in a name is no pattern.
  * @param {string} path @param {readonly Doc[]} docs
  * @returns {string[] | null}
  */
 export function diffArgv(path, docs) {
   if (!SAFE_PATH.test(path) || !docs.some((d) => d.path === path)) return null;
-  return ['git', '-c', 'core.quotepath=false', 'diff', '--no-color', '--no-ext-diff', 'HEAD', '--', path];
+  return ['git', '--literal-pathspecs', '-c', 'core.quotepath=false', 'diff', '--no-color', '--no-ext-diff', 'HEAD', '--', path];
 }
 
 /**
  * A unified diff as the engine's Code element draws it (format "diff"): the hunks only, the file
- * headers dropped, whole hunks up to `max` characters — a hunk cut in the middle does not parse.
+ * headers dropped — before a file's first hunk only: inside one, "--- " is a removed line that
+ * began with "-- " — whole hunks up to `max` characters — a hunk cut in the middle does not parse.
  * @param {string | null} text @param {number} [max]
  * @returns {DiffView}
  */
@@ -129,9 +151,11 @@ export function diffView(text, max = DRAW_CHARS) {
   const lines = String(text ?? '').split(/\r?\n/);
   /** @type {string[][]} */
   const hunks = [];
+  let isHeader = true;
   for (const line of lines) {
-    if (line.startsWith('@@')) hunks.push([line]);
-    else if (hunks.length && !/^(diff --git|index |--- |\+\+\+ |new file|deleted file|similarity|rename )/.test(line)) hunks[hunks.length - 1]?.push(line);
+    if (line.startsWith('diff --git ')) isHeader = true;
+    else if (line.startsWith('@@')) { isHeader = false; hunks.push([line]); }
+    else if (!isHeader) hunks[hunks.length - 1]?.push(line);
   }
   const texts = hunks.map((h) => { const end = h.reduce((n, l, i) => (l !== '' ? i : n), 0); return h.slice(0, end + 1).join('\n'); });
   /** @type {string[]} */
@@ -193,13 +217,19 @@ export function previewOf(path, text, max = DRAW_CHARS) {
   return { text: all.slice(0, end), cut: all.length - end, isTail };
 }
 
+/** Whether a document differs from the last commit, a new one included. @param {Pick<Doc, 'isNew' | 'added'>} d */
+const differs = (d) => d.isNew || d.added !== null;
+
+/** Whether it differs or a tool of this turn wrote it. @param {Pick<Doc, 'isChanged' | 'isNew' | 'added'>} d */
+export const isEdited = (d) => d.isChanged || differs(d);
+
 /**
  * The shelf: every document in its group, the edited ones first in each, the rest by name; the
  * edited ones also apart, on top (calibration 2026-10-09: "wylistowane na górze, żebym nie musiał
  * się przeklikiwać"), the turn's first; and the file tree. Groups in a fixed order;
  * the resources and the archive fold by default.
  * @param {readonly FileEntry[]} files
- * @param {{ planDir: string | null, changed: readonly string[], counts: Map<string, { added: number, removed: number }> }} x
+ * @param {{ planDir: string | null, changed: readonly string[], counts: Map<string, { added: number, removed: number }>, untracked?: ReadonlySet<string> }} x
  * @returns {{ changed: Doc[], edited: Doc[], groups: Group[], tree: TreeNode }}
  */
 export function shelf(files, x) {
@@ -211,7 +241,7 @@ export function shelf(files, x) {
     const name = f.path.slice(f.path.lastIndexOf('/') + 1);
     return {
       path: f.path, name, ext: /** @type {string} */ (kindOf(name)),
-      bytes: f.bytes, mtimeMs: f.mtimeMs, isChanged: x.changed.includes(k), added: n ? n.added : null, removed: n ? n.removed : null,
+      bytes: f.bytes, mtimeMs: f.mtimeMs, isChanged: x.changed.includes(k), isNew: x.untracked?.has(k) ?? false, added: n ? n.added : null, removed: n ? n.removed : null,
     };
   });
   /** @param {Doc} d */
@@ -227,12 +257,12 @@ export function shelf(files, x) {
   const order = /** @type {const} */ ([['core', 'Rdzeń', false], ['knowledge', 'Wiedza projektu', false], ['plan', 'Plan aktywny', false],
     ['other', 'Pozostałe', false], ['plans', 'Inne plany', false], ['resources', 'Zasoby', true], ['archive', 'Archiwum', true]]);
   /** @param {Doc} a @param {Doc} b */
-  const sort = (a, b) => Number(b.isChanged) - Number(a.isChanged) || Number(b.added !== null) - Number(a.added !== null) || a.path.localeCompare(b.path);
+  const sort = (a, b) => Number(b.isChanged) - Number(a.isChanged) || Number(differs(b)) - Number(differs(a)) || a.path.localeCompare(b.path);
   const groups = order.map(([key, title, isFolded]) => ({ key, title, isFolded, docs: docs.filter((d) => groupOf(d) === key).sort(sort) }))
     .filter((g) => g.docs.length > 0);
   return {
     changed: docs.filter((d) => d.isChanged).sort((a, b) => a.path.localeCompare(b.path)),
-    edited: docs.filter((d) => d.isChanged || d.added !== null).sort(sort),
+    edited: docs.filter(isEdited).sort(sort),
     groups,
     tree: docTree(docs),
   };
@@ -275,7 +305,7 @@ export function docTree(docs) {
   const settle = (n) => {
     n.folders.sort((a, b) => a.name.localeCompare(b.name));
     n.docs.sort((a, b) => a.name.localeCompare(b.name));
-    n.edited = n.docs.filter((d) => d.isChanged || d.added !== null).length + n.folders.reduce((s, f) => s + settle(f), 0);
+    n.edited = n.docs.filter(isEdited).length + n.folders.reduce((s, f) => s + settle(f), 0);
     return n.edited;
   };
   settle(root);

@@ -9,7 +9,7 @@ wykonawczy etapów: **Opus 5.6 w Claude Code** (klasa `strong`), świeże sesje 
 | Etap | Nazwa | Status | Prompt | Uwagi |
 |---|---|---|---|---|
 | E1 | Klikanie i komunikaty | ZREALIZOWANY 2026-12-22 | [PROMPT_ETAP_1.md](PROMPT_ETAP_1.md) | niewydany, wychodzi z E2 |
-| E2 | Dane, cennik i szybkość | GOTOWY DO STARTU | [PROMPT_ETAP_2.md](PROMPT_ETAP_2.md) | wydanie 1: panel i cztery mody ze wspólnym cennikiem |
+| E2 | Dane, cennik i szybkość | W TOKU | [PROMPT_ETAP_2.md](PROMPT_ETAP_2.md) | wydanie 1: panel i cztery mody ze wspólnym cennikiem |
 | E3 | Próba na żywo i wzór | OCZEKUJE | — | bramka: Łukasz wybiera odmianę wzoru |
 | E4 | Rama panelu | OCZEKUJE | — | podział `register.tsx` osobnym commitem |
 | E5 | „Teraz” i Komendy | OCZEKUJE | — | — |
@@ -33,3 +33,4 @@ Materiał źródłowy: [możliwości aplikacji](ROZPOZNANIE/A_mozliwosci.md), [w
 - 2026-12-22 — E1 rozpoczęty.
 - 2026-12-22 — E1 zamknięty: 15 punktów zakresu, 49 nowych testów kliknięć, pełny zestaw 2540 testów bez porażek (Film
   pominięty za zgodą). Próba na żywo przechodzi do E2, po wydaniu 1.
+- 2026-12-22 — E2 rozpoczęty.

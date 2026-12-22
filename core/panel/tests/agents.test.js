@@ -91,7 +91,7 @@ test('agentsLabel names each state with its mark, never running/all (calibration
 });
 
 test('a model missing from the dated price list makes the agent partial, never zero (E6 refreshes the list)', () => {
-  const c = a.agentCost([rec(SPAWN.id, 0, U, 'claude-haiku-5-5')], SPAWN.id, priceRecord);
+  const c = a.agentCost([rec(SPAWN.id, 0, { ...U, model: 'claude-nieznany-1-0' }, 'claude-nieznany-1-0')], SPAWN.id, priceRecord);
   assert.equal(c.isPartial, true);
   assert.equal(c.usd, null);
 });

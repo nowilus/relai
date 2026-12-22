@@ -38,13 +38,15 @@ import { barBelow, barRule, orderRelai } from './bar-card'
 /** Whether another RelAI bar stands right under ours: read from the band's arrangement (Aneks E.10). */
 let isBarBelow = false
 import { retone } from './skin'
-import { compactRecord, fileName, isFileOf, mergeRecords, parseRecords, recordKey, serializeRecords, stepRecord } from './core/measure.mjs'
+import { compactRecord, fileName, isFileOf, mergeRecords, parseRecords, serializeRecords, stepRecord } from './core/measure.mjs'
 import type { MeasureRecord } from './core/measure.mjs'
-import { PRICING_PAGE, pricingCard } from './core/pricing.mjs'
-import { MAX_DEPTH, NUMSTAT_ARGV, changedPaths, kindOf, parseNumstat, shelf } from './core/documents.mjs'
+import { MUTED_FILE, PRICE_FILE, PRICING_PAGE, parseMuted, pricer, pricingCard, serializeMuted } from './core/pricing.mjs'
+import { digestOf } from './core/digest.mjs'
+import type { Digest } from './core/digest.mjs'
+import { MAX_DEPTH, NUMSTAT_ARGV, UNTRACKED_ARGV, changedPaths, kindOf, parseNumstat, parseUntracked, shelf } from './core/documents.mjs'
 import type { FileEntry } from './core/documents.mjs'
 import { crewTag } from './core/attribution.mjs'
-import { MERGE_FILE, serializeMerges } from './core/flow.mjs'
+import { MERGE_FILE, mergeBlock, parseMerges, serializeMerges } from './core/flow.mjs'
 import type { Merges } from './core/flow.mjs'
 import { CLEAN_ARGV, cleanCard, cleanChoices, commandCard, consentFile, consentOf, consentPath, crewCard, crewDraft, crewTasksPath, hasConsent, isClosedStage, phraseCard, runOfTasks, setTask, stageArgs, togglePick, stageCard, stageToStart, stripConsent, usedConsent, withConsent } from './core/decisions.mjs'
 import { HANDOFF_PATH, START_SERVER, START_TOOL, chatOf, deepLink, handoffFile, handoffOf, hasStartSession, isClassifierRefusal, linkedStage, openArgv, platformOf, startSessionArgs, usedHandoff } from './launch'
@@ -53,16 +55,17 @@ import { promptLink } from './core/progress.mjs'
 import { globalPath, projectPath, sessionPath, thresholdsOf } from './core/limit-threshold.mjs'
 import type { LimitRows, LimitWindow } from './pane-costs'
 import type { Action, Card, CardResult, CleanChoices, CrewDraft } from './core/decisions.mjs'
-import type { DocsData, PaneData } from './data'
-import { bump, epochNow, forget, remember } from './memo'
-import { forgetRecords, othersFrom } from './records-memo'
+import type { DocsData, PaneData, Prices } from './data'
+import { bump, epochOf, forget, remember } from './memo'
+import { fileKey, forgetRecords, othersFrom } from './records-memo'
+import type { TabSlot } from './memo'
 import { CREW_DIR, FRESH, MEASURE_DIR, forgetPlan, localDay, readWork, relaiRoot } from './pane-io'
 import { focusOfPrompt, focusPath, isSameWork, parseFocus, serializeFocus } from './focus'
 import type { Focus, FocusTarget } from './focus'
 import type { Ledger, PaneIo, Session } from './pane-io'
 import { commandFacts, costData, docOpen, loadPrices, mapData, nowData, paneData, pricingState } from './tab-data'
 import type { Shelf } from './tab-data'
-import { answerCard } from './card-answer'
+import { answerCard, asDrawn } from './card-answer'
 import type { Acts } from './card-answer'
 import { band } from './band'
 import { QUIET, failure, isDrawable, isPassing, parts, tabOf } from './pane-parts'
@@ -93,6 +96,24 @@ async function readText($: $T, path: string): Promise<string | null> {
   }
 }
 
+// "Not there" and "there, but it will not open" (an antivirus holds it) are two answers: a file of the
+// second kind is never written over, since what it holds is not known (C1-5, C1-23)
+type OnDisk = { kind: 'text', text: string } | { kind: 'absent' } | { kind: 'unreadable' }
+const UNREADABLE = 'pliku nie da się odczytać, więc panel go nie nadpisuje'
+
+async function onDisk($: $T, path: string): Promise<OnDisk> {
+  const text = await readText($, path)
+  if (text !== null) return { kind: 'text', text }
+  const cut = path.lastIndexOf('/')
+  try {
+    if (!(await $.fs.exists(path.slice(0, cut)))) return { kind: 'absent' }
+    const isListed = (await $.fs.list(path.slice(0, cut))).some((x) => x.name === path.slice(cut + 1))
+    return isListed ? { kind: 'unreadable' } : { kind: 'absent' }
+  } catch {
+    return { kind: 'unreadable' }
+  }
+}
+
 // The files a read went through and their times: null when one cannot be asked, which reads again
 async function stampOf($: $T, paths: readonly string[]): Promise<string | null> {
   try {
@@ -111,7 +132,7 @@ function ioOf($: $T): PaneIo {
     read: (path) => readText($, path),
     stamp: (paths) => stampOf($, paths),
     folders: (rel) => folders($, rel),
-    records: () => projectRecords($),
+    records: (prices) => projectRecords($, prices),
     git: (argv) => runGit($, argv),
     now: () => $.clock.now(),
     writeError: () => writeError,
@@ -149,14 +170,27 @@ let mainTask: string | null = null
 // $.state, so a reload mid-run does not lose which agent works on which task (plan, section 8)
 const agentTasks = atom({ plugin: 'relai-panel', key: 'agentTasks' } as const, {} as Record<string, string>)
 
+// The session's file: the one it has, else a name of today; null when the folder cannot be listed
+async function ledgerName($: $T, session: string): Promise<string | null> {
+  const dir = join(S.cwd, MEASURE_DIR)
+  try {
+    const entries = (await $.fs.exists(dir)) ? await $.fs.list(dir) : []
+    return entries.find((x) => x.kind === 'file' && isFileOf(x.name, session))?.name ?? fileName(new Date(await $.clock.now()), session)
+  } catch {
+    return null
+  }
+}
+
 async function ledgerFor($: $T, session: string): Promise<Ledger> {
   if (ledger && ledger.session === session) return ledger
-  const dir = join(S.cwd, MEASURE_DIR)
-  const entries = (await $.fs.exists(dir).catch(() => false)) ? await $.fs.list(dir).catch(() => []) : []
-  const found = entries.find((x) => x.kind === 'file' && isFileOf(x.name, session))
-  const name = found ? found.name : fileName(new Date(await $.clock.now()), session)
-  const read = found ? parseRecords(await readText($, join(dir, name))) : { records: [], bad: [] }
-  ledger = { session, path: join(dir, name), name, records: read.records, bad: read.bad }
+  const found = await ledgerName($, session)
+  const name = found ?? fileName(new Date(await $.clock.now()), session)
+  const path = join(join(S.cwd, MEASURE_DIR), name)
+  const file: OnDisk = found === null ? { kind: 'unreadable' } : await onDisk($, path)
+  const read = parseRecords(file.kind === 'text' ? file.text : null)
+  const isUnread = file.kind === 'unreadable'
+  if (isUnread) writeError = `${name}: ${UNREADABLE}`
+  ledger = { session, path, name, records: read.records, bad: read.bad, isUnread }
   return ledger
 }
 
@@ -171,26 +205,29 @@ let writeError = ''
 // A session left by /clear whose file could not be written yet: kept until a write succeeds
 let unwritten: Ledger[] = []
 
-// A record's stage is set once, when it is made; one that differs in the file was corrected there
-// by hand (AUDYT_MODOW Z12c: a session's history moved to the work it really was), and the file's
-// word stands — the memory takes it instead of writing the old tag back over it
-async function withCorrections($: $T, l: Ledger): Promise<Ledger> {
-  const onDisk = parseRecords(await readText($, l.path)).records
-  const fixed = new Map(onDisk.map((r) => [recordKey(r), r.stage ?? null]))
-  let isMoved = false
-  const records = l.records.map((r) => {
-    const stage = fixed.get(recordKey(r))
-    if (stage === undefined || stage === (r.stage ?? null)) return r
-    isMoved = true
-    return { ...r, stage }
-  })
-  return isMoved ? { ...l, records } : l
+// The file as it stands with this window's records added: the same session open in another window
+// writes to the same file, so what it added since is taken in, never written over (C1-5). A record
+// both hold is the file's: its stage is set once, when it is made, and one that differs there was
+// corrected by hand (AUDYT_MODOW Z12c: a session's history moved to the work it really was).
+// A file that is there and will not open stops the write: the next flush tries again.
+async function mergedWithDisk($: $T, given: Ledger): Promise<Ledger> {
+  const name = given.isUnread ? await ledgerName($, given.session) : given.name
+  if (name === null) throw new Error(UNREADABLE)
+  const path = given.isUnread ? join(join(S.cwd, MEASURE_DIR), name) : given.path
+  const file = await onDisk($, path)
+  if (file.kind === 'unreadable') throw new Error(UNREADABLE)
+  if (file.kind === 'absent') return { ...given, name, path, isUnread: false }
+  const disk = parseRecords(file.text)
+  return {
+    ...given, name, path, isUnread: false,
+    records: mergeRecords(disk.records, given.records), bad: [...disk.bad, ...given.bad.filter((x) => !disk.bad.includes(x))],
+  }
 }
 
 async function writeOne($: $T, given: Ledger): Promise<boolean> {
   try {
-    const l = await withCorrections($, given)
-    if (ledger && ledger.path === l.path) ledger = l
+    const l = await mergedWithDisk($, given)
+    if (ledger === given) ledger = l
     await $.fs.write(l.path, serializeRecords(l.records, l.bad))
     return true
   } catch (err) {
@@ -203,8 +240,9 @@ async function writeLedger($: $T) {
   const left: Ledger[] = []
   for (const l of unwritten) if (!(await writeOne($, l))) left.push(l)
   unwritten = left
-  if (ledger && isDirty && (await writeOne($, ledger))) isDirty = false
-  if (!unwritten.length && !isDirty) writeError = ''
+  // A history not read yet is asked for again even with nothing new to write
+  if (ledger && (isDirty || ledger.isUnread) && (await writeOne($, ledger))) isDirty = false
+  if (!unwritten.length && !isDirty && !ledger?.isUnread) writeError = ''
 }
 
 function flush($: $T): Promise<void> {
@@ -212,16 +250,38 @@ function flush($: $T): Promise<void> {
   return writes
 }
 
+// The open session's ledger, the one place where it changes hands, and only within `writes`: /clear
+// changed the session, so the old one's records go to their own file first, or wait in `unwritten`;
+// a session come back to takes its waiting records along.
+async function switchTo($: $T, session: string): Promise<Ledger> {
+  if (ledger && ledger.session !== session) {
+    await writeLedger($)
+    if (isDirty) unwritten = [...unwritten, ledger]
+    isDirty = false
+    const waiting = unwritten.find((l) => l.session === session)
+    if (waiting) {
+      unwritten = unwritten.filter((l) => l !== waiting)
+      ledger = waiting
+      isDirty = true
+    }
+  }
+  return ledgerFor($, session)
+}
+
+// The same for a tab that only reads: after what is being written, never beside it
+function currentLedger($: $T): Promise<Ledger> {
+  const asked = writes.then(async () => switchTo($, await $.session.id().catch(() => S.id)))
+  writes = asked.then(() => undefined, () => undefined)
+  return asked
+}
+
+let collected = 0 // the requests handed to the collector, counted before they reach the ledger
+
 function collect($: $T, make: (session: string) => MeasureRecord): Promise<void> {
+  collected += 1
   writes = writes.then(async () => {
     const session = await $.session.id()
-    // /clear changed the session: the old one's records go to their own file first
-    if (ledger && ledger.session !== session) {
-      await writeLedger($)
-      if (isDirty) unwritten = [...unwritten, ledger]
-      isDirty = false
-    }
-    const current = await ledgerFor($, session)
+    const current = await switchTo($, session)
     const records = mergeRecords(current.records, [make(session)])
     if (records.length === current.records.length) return
     ledger = { ...current, records }
@@ -237,17 +297,90 @@ function collect($: $T, make: (session: string) => MeasureRecord): Promise<void>
 // This session's records from the collector's memory, every other session's read back from its file
 // A tab that reads the measurements opened: the session's file is written first, so the file holds
 // what the tab shows
-async function projectRecords($: $T): Promise<{ current: Ledger, others: MeasureRecord[][] }> {
+async function projectRecords($: $T, prices: Prices, onUnread: () => void = () => {}): Promise<{ current: Ledger, others: Digest[] }> {
   await flush($)
-  const current = await ledgerFor($, await $.session.id().catch(() => S.id))
+  const current = await currentLedger($)
+  if (current.isUnread) onUnread()
   const dir = join(S.cwd, MEASURE_DIR)
   const entries = (await $.fs.exists(dir).catch(() => false)) ? await $.fs.list(dir).catch(() => []) : []
   const others = entries.filter((x) => x.kind === 'file' && x.name.endsWith('.jsonl') && x.name !== current.name)
-  // A closed session's file from memory while its name, size and time stand (audit F2)
-  return { current, others: await othersFrom(others, async (name) => {
+  // A closed session's sums from memory while its file's name, size and time stand (audit F2)
+  const price = pricer(prices.lists)
+  return { current, others: await othersFrom(others, prices.key, async (name) => {
     const text = await readText($, join(dir, name))
-    return text === null ? null : parseRecords(text).records
+    if (text === null) onUnread()
+    return text === null ? null : digestOf(parseRecords(text).records, price)
   }) }
+}
+
+// What the costs are made of, as a stamp: this session's records, the other sessions' files, the
+// price list, the merges, the muted reminders and the day ("dziś"). While it stands, coming back to
+// the tab or a turn that measured nothing reckons nothing. This session's own file is left out: the
+// tab writes it when it opens. null: something could not be asked, so it counts as moved.
+async function costsStamp($: $T): Promise<string | null> {
+  const dir = join(S.cwd, MEASURE_DIR)
+  try {
+    const id = await $.session.id()
+    const listed = (await $.fs.exists(dir)) ? await $.fs.list(dir) : []
+    const files = await stampOf($, [PRICE_FILE, MERGE_FILE, MUTED_FILE, 'docs/USTAWIENIA.md'].map((rel) => join(S.cwd, rel)))
+    if (files === null) return null
+    const others = listed.filter((x) => x.kind === 'file' && !isFileOf(x.name, id)).map(fileKey)
+    return [id, collected, ledger?.session === id ? ledger.records.length : 0, writeError, localDay(await $.clock.now()), files, ...others].join('|')
+  } catch {
+    return null
+  }
+}
+
+let costsSeen: string | null = null // the stamp the costs in memory were read at
+// Something happened that may have moved them: looked into when the costs are next drawn, so a turn
+// that ends with the tab closed asks for nothing
+let areCostsDoubted = false
+const doubtCosts = () => { areCostsDoubted = true }
+
+async function readCosts($: $T) {
+  // Asked before the read: what moves meanwhile makes the next look read again. This session's
+  // records come in first, or their arrival would read as a move
+  await flush($)
+  await currentLedger($)
+  const stamp = await costsStamp($)
+  // A file that is there and would not open leaves the sums short, and its time does not tell: with
+  // no stamp the next look reads again
+  let isShort = false
+  const onUnread = () => { isShort = true }
+  const data = await costData({
+    ...ioOf($),
+    read: async (path) => {
+      const file = await onDisk($, path)
+      if (file.kind === 'unreadable') onUnread()
+      return file.kind === 'text' ? file.text : null
+    },
+    records: (prices) => projectRecords($, prices, onUnread),
+  })
+  costsSeen = isShort ? null : stamp
+  return data
+}
+
+// The costs read again only if what they are made of moved. One look at a time: a second drawing
+// waits for the first one's answer, never goes on with the old costs meanwhile
+let settled: Promise<void> = Promise.resolve()
+
+function settleCosts($: $T): Promise<void> {
+  if (areCostsDoubted) {
+    areCostsDoubted = false
+    settled = settled.then(async () => {
+      const now = await costsStamp($)
+      if (now === null || now !== costsSeen) bump('costs')
+    })
+  }
+  return settled
+}
+
+// A tab the person opens shows the project as it is now; the costs, the dearest to reckon, are
+// asked first whether anything moved
+function freshen(tab: PanelView) {
+  if (tab === 'help') return
+  if (tab === 'costs') doubtCosts()
+  bump(tab === 'costs' ? 'limits' : tab === 'commands' ? 'now' : tab)
 }
 
 async function folders($: $T, rel: string): Promise<string[]> {
@@ -257,18 +390,30 @@ async function folders($: $T, rel: string): Promise<string[]> {
 }
 
 // The panel's own file; the files of a crew run are never written (decision of 2026-10-09)
-async function saveMerges($: $T, m: Merges) {
-  await $.fs.write(join(S.cwd, MERGE_FILE), serializeMerges(m))
-  bump()
+// A broken one, or one that will not open, is left as it is (C1-23), and so is one that no longer
+// holds the merges the map was drawn from: `next` was made of those, so writing it would drop what
+// came since (another window, a file mended by hand, one that would not open at the drawing). The
+// map is drawn anew instead. A file that already holds `next` is the same press made twice.
+async function saveMerges($: $T, drawn: Merges, next: Merges) {
+  const file = await onDisk($, join(S.cwd, MERGE_FILE))
+  const text = file.kind === 'text' ? file.text : null
+  const why = file.kind === 'unreadable' ? UNREADABLE : mergeBlock(text)
+  if (why) throw new Error(why)
+  const kept = serializeMerges(parseMerges(text))
+  const isMoved = kept !== serializeMerges(drawn) && kept !== serializeMerges(next)
+  if (!isMoved) await $.fs.write(join(S.cwd, MERGE_FILE), serializeMerges(next))
+  bump('map', 'costs')
   $.ui.invalidate('ui.render')
+  if (isMoved) throw new Error('plik zmienił się od narysowania Mapy, więc panel go nie nadpisuje. Mapa jest już odświeżona, naciśnij jeszcze raz')
 }
 
 // ---------- documents (E6, Aneks E) ----------
 // A shelf of tiles: CLAUDE.md, AGENTS.md and every .md / .html under docs/, grouped in
 // ./core/documents.mjs. "Changed in this turn": the paths the writing tools of the turn's steps
 // named (turn.step toolUses, main loop and subagents alike), kept from the first step of a main
-// turn to the next. Lines changed since the last commit and a chosen document's diff come from
-// git through the two closed argv of the core (NUMSTAT_ARGV, diffArgv): a read, no card needed.
+// turn to the next. Lines changed since the last commit, the documents git does not track and a
+// chosen document's diff come from git through the closed argv of the core (NUMSTAT_ARGV,
+// UNTRACKED_ARGV, diffArgv): a read, no card needed.
 
 // Kept by the host in $.state (Z4): the documents tab reads it and is drawn again when it moves,
 // nothing else is; a reload keeps the turn's set
@@ -309,14 +454,14 @@ async function runGit($: $T, argv: readonly string[]): Promise<{ text: string, e
   }
 }
 
-// The shelf: the documents' listing and their line counts, one git
+// The shelf: the documents' listing, their line counts and the new ones, two gits side by side
 async function docsShelf($: $T, changed: readonly string[]): Promise<Shelf> {
   const root = (await $.fs.list(S.cwd).catch(() => [])).filter((x) => x.kind === 'file' && (x.name === 'CLAUDE.md' || x.name === 'AGENTS.md'))
     .map((x) => ({ path: x.name, bytes: x.size, mtimeMs: x.mtimeMs }))
   const files = [...root, ...(await walkDocs($, 'docs', 1))]
-  const counts = await runGit($, NUMSTAT_ARGV)
+  const [counts, untracked] = await Promise.all([runGit($, NUMSTAT_ARGV), runGit($, UNTRACKED_ARGV)])
   const planDir = S.plan.kind === 'ok' && S.plan.statusPath.includes('/') ? S.plan.statusPath.slice(0, S.plan.statusPath.lastIndexOf('/')) : null
-  return { ...shelf(files, { planDir, changed: [...changed], counts: parseNumstat(counts.text) }), gitError: counts.error }
+  return { ...shelf(files, { planDir, changed: [...changed], counts: parseNumstat(counts.text), untracked: parseUntracked(untracked.text) }), gitError: counts.error || untracked.error }
 }
 
 async function docsData($: $T, key: string, pick: string, mode: 'diff' | 'preview', changed: readonly string[]): Promise<DocsData> {
@@ -328,7 +473,8 @@ async function docsData($: $T, key: string, pick: string, mode: 'diff' | 'previe
 // ---------- the price-list card (E6, Aneks D) ----------
 // "Tak" on the card reads the page (fetchPricingPage), the second step shows the difference
 // old–new per model and category, the second "Tak" writes PRICE_FILE. "Nie" at either step
-// mutes the reminder of the models it asked about until the list's date changes.
+// mutes the reminder of the models without a price until the list's date changes — in MUTED_FILE,
+// so it holds in the next session too (C1-16).
 
 // The panel's one network call, R7's single exception (Aneks D): the Anthropic pricing page, GET,
 // no header, no body — nothing of the project leaves with it. Called from decide alone, after "Tak".
@@ -341,21 +487,21 @@ async function fetchPricingPage($: $T): Promise<{ ok: boolean, status: number, t
   }
 }
 
-const muted = atom({ plugin: 'relai-panel', key: 'muted' } as const, {} as Record<string, string>)
-
-// The models the open price-list card asked about: muted on its "Nie"
-let pricingAsked: string[] = []
-
 async function preparePricing($: $T) {
   const { prices, unpriced } = await pricingState(ioOf($))
-  pricingAsked = unpriced.map((u) => u.model)
   return offer($, pricingCard(await cardId($), { unpriced, date: prices.date, warning: prices.warning }))
 }
 
-async function mutePricing($: $T) {
-  const date = (await loadPrices(ioOf($))).date
-  const asked = pricingAsked
-  await update($, muted, (m) => ({ ...m, ...Object.fromEntries(asked.map((x) => [x, date])) }))
+// The models the card named, at the list's date it named: one met while the card waited was not asked
+// about. A card kept from before it carried them names none
+async function mutePricing($: $T, card: Card) {
+  if (!card.asks?.models.length) return
+  const path = join(S.cwd, MUTED_FILE)
+  const file = await onDisk($, path)
+  if (file.kind === 'unreadable') throw new Error(UNREADABLE)
+  await $.fs.write(path, serializeMuted(parseMuted(file.kind === 'text' ? file.text : null), card.asks.models, card.asks.date))
+  bump('costs')
+  $.ui.invalidate('ui.render')
 }
 
 // ---------- the pane ----------
@@ -457,7 +603,9 @@ async function copyText($: $T, text: string, surface: 'terminal' | 'desktop' | '
 // the commands read again, the tabs' memory moved on, the pane placed (an open one is only raised)
 async function openPane($: $T) {
   await loadData($, S.cwd)
-  bump() // the pane opened again shows the project as it is now
+  // The pane opened again shows the project as it is now
+  bump('now', 'map', 'savings', 'docs', 'limits')
+  doubtCosts()
   $.ui.invalidate('ui.render')
   return $.ui.open({ id: PANE_ID, title: PANE_TITLE })
 }
@@ -573,7 +721,7 @@ async function changeLimit($: $T, window: LimitWindow, value?: number) {
   const look = async () => {
     if (watch !== limitWatch) return
     if ((await stampOf($, await limitFiles($))) !== before) {
-      bump() // the tab's memory (Z3) moves on, so the next draw reads the thresholds again
+      bump('limits') // the tab's memory (Z3) moves on, so the next draw reads the thresholds again
       return $.ui.invalidate('ui.render')
     }
     if ((await $.clock.now()) - started < LIMIT_WATCH_FOR_MS) $.clock.after(LIMIT_WATCH_MS, () => { void look() })
@@ -628,11 +776,11 @@ function actsOf($: $T): Acts {
     io: ioOf($),
     changeCard: (change) => update($, confirm, change),
     say: (text, kind) => say($, text, kind),
-    mutePricing: () => mutePricing($),
+    mutePricing: (card) => mutePricing($, card),
     fetchPricingPage: () => fetchPricingPage($),
     runStep: (a, names) => runStep($, a, names),
     dropDraft: (run) => dropDraft($, run),
-    rereadWork: async () => { set(await readWork(ioOf($), true)); bump() },
+    rereadWork: async () => { set(await readWork(ioOf($), true)); bump('now', 'map', 'docs') },
   }
 }
 
@@ -853,7 +1001,7 @@ async function writeFocus($: $T, f: Focus) {
   const id = await syncSession($)
   await $.fs.write(join(S.cwd, focusPath(id)), serializeFocus(f))
   set(await readWork(ioOf($), true))
-  bump()
+  bump('now', 'map')
   $.ui.invalidate('ui.render')
 }
 
@@ -961,16 +1109,17 @@ export const register: Register = (on) => {
     if (!isRelai) return <Box key="not-relai"><Text>{NOT_RELAI}</Text></Box>
     const d = data ?? (await loadData($, cwd))
     const width = Math.max(30, e.props.bodyColumns)
-    const [kept, picked, all, q, filled, last, flashed, folds, chosen, pending, chatNow, clean, crewDrafts, mutedNow] = await Promise.all([
+    const [kept, picked, all, q, filled, last, flashed, folds, chosen, waiting, chatNow, clean, crewDrafts] = await Promise.all([
       read($, view), read($, selected), read($, values), read($, query), read($, fills), read($, sent), read($, pressed), read($, unfolded), read($, picks),
-      read($, confirm), read($, chatKept), read($, cleanList), read($, drafts), read($, muted),
+      read($, confirm), read($, chatKept), read($, cleanList), read($, drafts),
     ])
+    const pending = waiting ? asDrawn(waiting) : null
     const canNew = e.surface === 'desktop'
     const chat = chatOf(chatNow, canNew)
     const tab = tabOf(kept)
     // Opening or closing a form, or choosing a tab, clears the sent line: it spoke of the last one (UX-16)
     const pick = (c: string) => { void unsay($).then(() => update($, selected, (s) => (s === c ? '' : c))) }
-    const choose = (v: PanelView) => { bump(); void unsay($).then(() => update($, view, () => v)) }
+    const choose = (v: PanelView) => { freshen(v); void unsay($).then(() => update($, view, () => v)) }
 
     // The tabs are drawn by pane-*.tsx, which never see `$` (P-023 pkt 10, E7): each gets the
     // element table and the pane's parts (pane-parts.tsx), its data, and callbacks made here
@@ -982,16 +1131,18 @@ export const register: Register = (on) => {
     const { heading, sentLine } = p
 
     // The tab's data from memory (Z3): read again only when its key moves on
-    const key = tab === 'help' ? '' : `${await $.session.id()}|${epochNow()}`
-    const now = tab === 'commands' ? await remember('now', key, () => nowData(ioOf($))) : null
-    const costs = tab === 'costs' ? await remember('costs', key, () => costData(ioOf($))) : null
-    const map = tab === 'map' ? await remember('map', key, () => mapData(ioOf($))) : null
-    const savings = tab === 'savings' ? await remember('savings', key, () => savingsData($)) : null
+    const id = tab === 'help' ? '' : await $.session.id()
+    if (tab === 'costs') await settleCosts($)
+    const key = (slot: TabSlot) => `${id}|${epochOf(slot)}`
+    const now = tab === 'commands' ? await remember('now', key('now'), () => nowData(ioOf($))) : null
+    const costs = tab === 'costs' ? await remember('costs', key('costs'), () => readCosts($)) : null
+    const map = tab === 'map' ? await remember('map', key('map'), () => mapData(ioOf($))) : null
+    const savings = tab === 'savings' ? await remember('savings', key('savings'), () => savingsData($)) : null
     const savingsNow = tab === 'savings' ? await read($, savingsFilter) : 'chat'
     const [pickNow, modeNow, filterNow, layoutNow, pageNow, changedNow] = tab === 'docs'
       ? await Promise.all([read($, docPick), read($, docMode), read($, docFilter), read($, docLayout), read($, diffPage), read($, turnChanged)])
       : ['', 'diff' as const, 'changed' as const, 'tiles' as const, 0, { turn: '', paths: [] as string[] }]
-    const docs = tab === 'docs' ? await docsData($, key, pickNow, modeNow, changedNow.paths) : null
+    const docs = tab === 'docs' ? await docsData($, key('docs'), pickNow, modeNow, changedNow.paths) : null
     const body = now ? commandTabs(c, p, {
       data: d, plan: S.plan, stagePick: now.stagePick, picked, values: all, chat, canNew, clean, pick,
       setValue: (k, v) => { void update($, values, (m) => ({ ...m, [k]: v })) },
@@ -1004,8 +1155,8 @@ export const register: Register = (on) => {
       toggleClean: (id) => { void update($, cleanList, (l) => (l ? togglePick(l, id) : l)) },
       prepareClean: (list) => { attempt($, NO_CARD, cardId($).then((id) => offer($, cleanCard(id, list)))) },
     }).commandsView() : costs ? costsView(c, p, costs, {
-      session: S, muted: mutedNow, launchVia, preparePricing: () => { attempt($, NO_CARD, preparePricing($)) },
-      limits: await remember('limits', key, () => limitRows($)).catch(() => null), used: limitsUsed(S.rateLimits),
+      session: S, launchVia, preparePricing: () => { attempt($, NO_CARD, preparePricing($)) },
+      limits: await remember('limits', key('limits'), () => limitRows($)).catch(() => null), used: limitsUsed(S.rateLimits),
       changeLimit: (w, v) => { attempt($, 'Nie zmieniono progu limitu', changeLimit($, w, v)) },
     }) : savings ? savingsTab(c, p, savings, {
       filter: savingsNow,
@@ -1015,7 +1166,7 @@ export const register: Register = (on) => {
       togglePick: (id) => { void update($, picks, (x) => (x.includes(id) ? x.filter((y) => y !== id) : [...x, id])) },
       clearPicks: (run) => update($, picks, (x) => x.filter((y) => !y.startsWith(run + '/'))),
       // false: not saved, the reason said — the picked tasks then stay picked
-      saveMerges: (m) => saveMerges($, m).then(() => true, async (err) => { await say($, failure('Spróbuj ponownie.', `Nie zapisano ${MERGE_FILE}`, err), 'error'); return false }),
+      saveMerges: (drawn, m) => saveMerges($, drawn, m).then(() => true, async (err) => { await say($, failure('Zaznaczenie zostaje.', `Nie zapisano ${MERGE_FILE}`, err), 'error'); return false }),
       editCrew: (run) => { attempt($, `Nie otwarto składu przebiegu ${run}`, editCrew($, run)) },
       editTask: (run, id, field, v) => { attempt($, `Nie zmieniono ${id}`, editTask($, run, id, field, v)) },
       dropDraft: (run) => { attempt($, `Nie porzucono zmian przebiegu ${run}`, abandonCrew($, run)) },
@@ -1034,7 +1185,7 @@ export const register: Register = (on) => {
       pressPhrase: (phrase, text, effect) => { attempt($, `Nie wysłano „${text}”`, pressPhrase($, phrase, text, effect)) },
       setFill: (phrase, v) => { void update($, fills, (m) => ({ ...m, [phrase]: v })) },
       // A mod form unfolds the folded "Mody" group, whatever fold was kept (E6)
-      openForm: (command) => { bump(); void unsay($).then(() => update($, selected, () => command)).then(() => (modOf(command) ? update($, unfolded, (m) => ({ ...m, 'commands:mods': true })) : undefined)).then(() => update($, view, () => 'commands' as const)) },
+      openForm: (command) => { bump('now'); void unsay($).then(() => update($, selected, () => command)).then(() => (modOf(command) ? update($, unfolded, (m) => ({ ...m, 'commands:mods': true })) : undefined)).then(() => update($, view, () => 'commands' as const)) },
     })
     // On the commands tab "Teraz" stands under the header and a waiting card takes its place; on
     // the other tabs the card stands there alone (brief v2 §6.2)
@@ -1076,7 +1227,7 @@ export const register: Register = (on) => {
         {p.tabs(tab, choose)}
         <Box key="pane-heavy" flexDirection="column" gap={1}>
           <Text color={THEME.mark}>{HEAVY}</Text>
-          {p.btn('fold-all', 'Zwiń wszystko', 'primary', () => { bump(); void update($, unfolded, () => ({})) })}
+          {p.btn('fold-all', 'Zwiń wszystko', 'primary', () => { void update($, unfolded, () => ({})) })}
         </Box>
       </Box>,
     ) as RenderNode
@@ -1092,7 +1243,7 @@ export const register: Register = (on) => {
       isUnfolded: (_key, byDefault) => byDefault, fold: () => undefined })
     return retone(
       <Box key="relai-pane" flexDirection="column" gap={1}>
-        {p.tabs(tab, (v) => { bump(); void update($, view, () => v) })}
+        {p.tabs(tab, (v) => { freshen(v); void update($, view, () => v) })}
         <Box key="pane-error"><Text color={THEME.accentText}>{`⚠ Panel nie narysował tej zakładki: ${why}. Wybierz inną zakładkę albo otwórz /relai-panel ponownie.`}</Text></Box>
       </Box>,
     ) as RenderNode
@@ -1117,7 +1268,7 @@ export const register: Register = (on) => {
       isMoved = was.paths.length > 0 || named.length > 0
       return { ...base, paths: [...base.paths, ...named] }
     })
-    if (isMoved) bump() // the shelf's "w tej turze" moved
+    if (isMoved) bump('docs') // the shelf's "w tej turze" moved
     const at = await $.clock.now()
     // No response at all (stopReason null): no request reached the API, nothing to measure.
     // A response without usage is a measurement missing, recorded as such.
@@ -1126,7 +1277,7 @@ export const register: Register = (on) => {
       if (!e.agentId) lastModel = usage ? usage.model : e.model
       await syncSession($)
       const { plan, work } = await readWork(ioOf($))
-      if (JSON.stringify(plan) !== JSON.stringify(S.plan) || JSON.stringify(work) !== JSON.stringify(S.work)) bump() // the map and the shelf follow the plan
+      if (JSON.stringify(plan) !== JSON.stringify(S.plan) || JSON.stringify(work) !== JSON.stringify(S.work)) bump('now', 'map', 'docs') // the map and the shelf follow the plan
       set({ plan, work })
       // The stage this session works on (Z12): its focus, else the active plan's stage in progress
       const stage = work.tag
@@ -1175,12 +1326,16 @@ export const register: Register = (on) => {
       await flush($)
       return r
     }
-    void flush($)
+    const written = flush($)
     // The plan if its files moved; the cost comes with session.measure, not asked again (Z4)
     await syncSession($)
     set(await readWork(ioOf($)))
-    bump()
+    // Any file may have moved under the turn's tools; the costs only with what they are made of
+    bump('now', 'map', 'savings', 'docs', 'limits')
+    doubtCosts()
     $.ui.invalidate('ui.render')
+    // The turn ends with its measurements on the disk: another window, or relai-progress, reads them
+    await written
     return r
   })
 
@@ -1193,7 +1348,7 @@ export const register: Register = (on) => {
       const at = await $.clock.now()
       const stage = S.work.tag
       // A /compact outside a turn has no turn.complete after it: the costs read again on their own
-      void collect($, (session) => compactRecord({ session, agent: e.agentId ?? null, model: lastModel, at, usage, stage, task: e.agentId ? null : mainTask })).then(() => flush($)).then(bump)
+      void collect($, (session) => compactRecord({ session, agent: e.agentId ?? null, model: lastModel, at, usage, stage, task: e.agentId ? null : mainTask })).then(() => flush($)).then(() => bump('costs', 'map'))
     }
     return r
   }).catch(($, e, next) => next(e))
@@ -1218,7 +1373,8 @@ export const register: Register = (on) => {
     // subscribes this drawing: the row comes and goes with the card, nobody invalidating. Its
     // answer is the pane's own decide (R4, D-35); the commands' names are asked on the press,
     // never in the drawing, when the pane has not loaded them since the module began.
-    const pending = await read($, confirm)
+    const kept = await read($, confirm)
+    const pending = kept ? asDrawn(kept) : null
     const waiting = pending ? {
       card: pending,
       decide: (said: 'tak' | 'nie') => { attempt($, UNANSWERED, (async () => decide($, pending, said, (data ?? await loadData($, S.cwd)).names))()) },

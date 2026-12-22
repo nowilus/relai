@@ -174,10 +174,10 @@ export function isFileOf(/** @type {string} */ name, /** @type {string} */ sessi
 }
 
 /** @param {string} label @returns {Group} */
-const emptyGroup = (label) => ({ label, input: 0, cacheRead: 0, cacheWrite: 0, output: 0, usd: null, parts: { input: 0, cacheRead: 0, cacheWrite: 0, output: 0 }, records: 0, isPartial: false });
+export const emptyGroup = (label) => ({ label, input: 0, cacheRead: 0, cacheWrite: 0, output: 0, usd: null, parts: { input: 0, cacheRead: 0, cacheWrite: 0, output: 0 }, records: 0, isPartial: false });
 
 /** @param {Group} g @param {MeasureRecord} r @param {PriceOf} p @returns {Group} */
-function addTo(g, r, p) {
+export function addTo(g, r, p) {
   const isPartial = g.isPartial || p.usd === null;
   return {
     label: g.label,
@@ -189,6 +189,20 @@ function addTo(g, r, p) {
       cacheWrite: g.parts.cacheWrite + p.parts.cacheWrite, output: g.parts.output + p.parts.output,
     } : g.parts,
     records: g.records + 1, isPartial,
+  };
+}
+
+/** Two groups as one, under the first one's label. @param {Group} g @param {Group} x @returns {Group} */
+export function addGroups(g, x) {
+  return {
+    label: g.label,
+    input: g.input + x.input, cacheRead: g.cacheRead + x.cacheRead, cacheWrite: g.cacheWrite + x.cacheWrite, output: g.output + x.output,
+    usd: x.usd === null ? g.usd : (g.usd ?? 0) + x.usd,
+    parts: {
+      input: g.parts.input + x.parts.input, cacheRead: g.parts.cacheRead + x.parts.cacheRead,
+      cacheWrite: g.parts.cacheWrite + x.parts.cacheWrite, output: g.parts.output + x.parts.output,
+    },
+    records: g.records + x.records, isPartial: g.isPartial || x.isPartial,
   };
 }
 
@@ -271,31 +285,6 @@ export function turnSeries(records, price) {
     });
   }
   return [...turns.values()].sort((a, b) => a.at - b.at);
-}
-
-/**
- * The project's measured sessions: in all, and those that began on the given day.
- * @param {ReadonlyArray<readonly MeasureRecord[]>} sessions  one list of records per session file
- * @param {(r: MeasureRecord) => PriceOf} price
- * @param {(at: number) => boolean} isToday
- * @returns {{ sessions: number, usd: number | null, isPartial: boolean, since: number | null, todaySessions: number, todayUsd: number | null }}
- */
-export function projectSummary(sessions, price, isToday) {
-  let usd = null, todayUsd = null, isPartial = false, since = null, todaySessions = 0, count = 0;
-  for (const records of sessions) {
-    if (!records.length) continue;
-    const rep = aggregate(records, price);
-    const first = Math.min(...records.map((r) => r.at));
-    count += 1;
-    since = since === null ? first : Math.min(since, first);
-    isPartial = isPartial || rep.isPartial;
-    if (rep.total.usd !== null) usd = (usd ?? 0) + rep.total.usd;
-    if (isToday(first)) {
-      todaySessions += 1;
-      if (rep.total.usd !== null) todayUsd = (todayUsd ?? 0) + rep.total.usd;
-    }
-  }
-  return { sessions: count, usd, isPartial, since, todaySessions, todayUsd };
 }
 
 /**

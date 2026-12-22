@@ -11,7 +11,9 @@ export type PanelSaid = { text: string, kind: 'ok' | 'info' | 'error' }
 export type PanelCard = { id: string, title: string, facts: PanelFact[], question: string,
   second: { question: string, facts: PanelFact[] } | null, actions: PanelAction[], state: 'open' | 'second' | 'confirmed' | 'cancelled',
   /** E6: the page the first "Tak" reads to build the second step (only the Anthropic pricing page); null for any other card. */
-  fetch: string | null, start?: PanelStageRef }
+  fetch: string | null, start?: PanelStageRef,
+  /** The models without a price the price-list card named and that list's date: what its "Nie" mutes. */
+  asks?: { models: string[], date: string } }
 export type PanelCleanChoices = { groups: { id: string, name: string, bytes: number, count: number, question: string, isPicked: boolean }[],
   kept: { path: string, reason: string }[], error: string }
 export type PanelCrewDraft = { run: string, tasks: { id: string, title: string, files: string[], dependsOn: string[], role: string, runtime: string, model: string, raw?: Record<string, unknown> }[],
@@ -64,7 +66,6 @@ declare module 'claude-code' {
       drafts: Shaped<Record<string, PanelCrewDraft>>
       /** E6, Aneks D: models whose "bez ceny" reminder the person turned down, keyed by model, with
        * the date of the price list it was turned down under; a new list date shows it again. */
-      muted: Record<string, string>
       /** E6, Aneks E: the document open under the shelf, "<group>|<path>" (the group it was opened
        * from, so its window stands under that group); '' for none. */
       docPick: string

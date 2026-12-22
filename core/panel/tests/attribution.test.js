@@ -63,7 +63,7 @@ test('each record lands in exactly one row; stages + outside + untagged = the se
 });
 
 test('a record without a price is counted and named, never priced as zero and never moved', () => {
-  const records = [rec('P/E4', null), rec('P/E4', null, U(1000, 10, 10, 'claude-sonnet-5-5'))];
+  const records = [rec('P/E4', null), rec('P/E4', null, U(1000, 10, 10, 'claude-nieznany-1-0'))];
   const cost = a.stageCosts(records, price);
   const row = cost.rows[0];
   assert.equal(row.group.records, 2);

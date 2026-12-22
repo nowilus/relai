@@ -8,14 +8,17 @@
 //   - "poza etapem" — tagged, but no stage was in progress;
 //   - "sprzed znacznika" — written before E4, without a tag at all.
 // The rows add up to the session to the cent; a record without a price stays in its row, named.
+// Both sums read digests (digest.mjs): a closed session is grouped once, the merges apply to groups.
 // Same ESM rule and same copy as plan-state.mjs.
 
-import { aggregate } from './measure.mjs';
+import { digestOf, sumGroups } from './digest.mjs';
 
 /**
  * @typedef {import('./measure.mjs').MeasureRecord} MeasureRecord
  * @typedef {import('./measure.mjs').Group} Group
  * @typedef {import('./measure.mjs').PriceOf} PriceOf
+ * @typedef {import('./digest.mjs').Digest} Digest
+ * @typedef {import('./digest.mjs').Bucket} DigestBucket
  * @typedef {import('./plan-state.mjs').PlanState} PlanState
  * @typedef {import('./flow.mjs').Merges} Merges
  * @typedef {{ group: Group, words: string }} Bucket
@@ -52,7 +55,7 @@ export function crewTag(text) {
 }
 
 /**
- * The group of the merge file that holds a record's task, if any.
+ * The group of the merge file that holds a task, if any.
  * @param {string | null | undefined} task @param {Merges | undefined} merges
  */
 function groupOfTask(task, merges) {
@@ -64,19 +67,13 @@ function groupOfTask(task, merges) {
 }
 
 /**
- * Where a record's dollars go: a stage tag, null for "poza etapem", undefined for untagged.
- * @param {MeasureRecord} r @param {Merges | undefined} merges
+ * Where a bucket's dollars go: a stage tag, null for "poza etapem", undefined for untagged.
+ * @param {DigestBucket} b @param {Merges | undefined} merges
  * @returns {string | null | undefined}
  */
-function rowOf(r, merges) {
-  const given = groupOfTask(r.task, merges)?.stage;
-  if (given) return given;
-  if (!('stage' in r)) return undefined;
-  return r.stage ?? null;
+function rowOf(b, merges) {
+  return groupOfTask(b.task, merges)?.stage || b.stage;
 }
-
-const sum = (/** @type {readonly MeasureRecord[]} */ list, /** @type {(r: MeasureRecord) => PriceOf} */ price, /** @type {string} */ label) =>
-  ({ ...aggregate(list, price).total, label });
 
 /**
  * Whether the rows add up to the session, to the cent.
@@ -97,23 +94,31 @@ export function isWhole(cost, total) {
  * @returns {StageCosts}
  */
 export function stageCosts(records, price, merges) {
-  /** @type {Map<string, MeasureRecord[]>} */
+  return stageCostsOf([digestOf(records, price)], merges);
+}
+
+/**
+ * stageCosts of sessions already summed.
+ * @param {readonly Digest[]} digests
+ * @param {Merges} [merges]
+ * @returns {StageCosts}
+ */
+export function stageCostsOf(digests, merges) {
+  const buckets = digests.flatMap((d) => d.buckets);
+  /** @type {Map<string | null | undefined, Group[]>} */
   const rows = new Map();
-  /** @type {MeasureRecord[]} */
-  const outside = [];
-  /** @type {MeasureRecord[]} */
-  const untagged = [];
-  for (const r of records) {
-    const row = rowOf(r, merges);
-    if (row === undefined) untagged.push(r);
-    else if (row === null) outside.push(r);
-    else rows.set(row, [...(rows.get(row) ?? []), r]);
+  for (const b of buckets) {
+    const row = rowOf(b, merges);
+    const list = rows.get(row);
+    if (list) list.push(b.group);
+    else rows.set(row, [b.group]);
   }
+  const tagged = [...rows.entries()].filter(/** @returns {x is [string, Group[]]} */ (x) => typeof x[0] === 'string');
   const cost = {
-    rows: [...rows.entries()].sort(([x], [y]) => x.localeCompare(y, 'en', { numeric: true })).map(([tag, list]) => ({ tag, group: sum(list, price, tag) })),
-    outside: { group: sum(outside, price, 'poza etapem'), words: OUTSIDE_WORDS },
-    untagged: { group: sum(untagged, price, 'sprzed znacznika'), words: UNTAGGED_WORDS },
-    total: sum(records, price, 'sesja'),
+    rows: tagged.sort(([x], [y]) => x.localeCompare(y, 'en', { numeric: true })).map(([tag, list]) => ({ tag, group: sumGroups(list, tag) })),
+    outside: { group: sumGroups(rows.get(null) ?? [], 'poza etapem'), words: OUTSIDE_WORDS },
+    untagged: { group: sumGroups(rows.get(undefined) ?? [], 'sprzed znacznika'), words: UNTAGGED_WORDS },
+    total: sumGroups(buckets.map((b) => b.group), 'sesja'),
   };
   return { ...cost, isWhole: isWhole(cost, cost.total) };
 }
@@ -126,16 +131,26 @@ export function stageCosts(records, price, merges) {
  * @returns {{ run: string, id: string, label: string, group: Group }[]}
  */
 export function taskCosts(records, price, merges) {
-  /** @type {Map<string, { run: string, id: string, label: string, list: MeasureRecord[] }>} */
+  return taskCostsOf([digestOf(records, price)], merges);
+}
+
+/**
+ * taskCosts of sessions already summed.
+ * @param {readonly Digest[]} digests
+ * @param {Merges} [merges]
+ * @returns {{ run: string, id: string, label: string, group: Group }[]}
+ */
+export function taskCostsOf(digests, merges) {
+  /** @type {Map<string, { run: string, id: string, label: string, list: Group[] }>} */
   const tasks = new Map();
-  for (const r of records) {
-    if (!r.task || r.task.indexOf('/') < 0) continue;
-    const g = groupOfTask(r.task, merges);
-    const run = r.task.slice(0, r.task.indexOf('/'));
-    const id = g ? g.id : r.task.slice(r.task.indexOf('/') + 1);
+  for (const b of digests.flatMap((d) => d.buckets)) {
+    if (!b.task || b.task.indexOf('/') < 0) continue;
+    const g = groupOfTask(b.task, merges);
+    const run = b.task.slice(0, b.task.indexOf('/'));
+    const id = g ? g.id : b.task.slice(b.task.indexOf('/') + 1);
     const key = `${run}/${id}`;
     const t = tasks.get(key) ?? { run, id, label: g?.name ?? (g ? g.tasks.join(' + ') : id), list: [] };
-    tasks.set(key, { ...t, list: [...t.list, r] });
+    tasks.set(key, { ...t, list: [...t.list, b.group] });
   }
-  return [...tasks.values()].map((t) => ({ run: t.run, id: t.id, label: t.label, group: sum(t.list, price, t.label) }));
+  return [...tasks.values()].map((t) => ({ run: t.run, id: t.id, label: t.label, group: sumGroups(t.list, t.label) }));
 }

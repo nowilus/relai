@@ -184,3 +184,12 @@ test('an item\'s name takes its continuation lines, up to the next box or a blan
   assert.equal(a.label, 'Agenci na żywo');
   assert.equal(b.name, 'Drugi');
 });
+
+// USPRAWNIENIA_PANELU E2
+test('C1-24: a run planned and never started stops hiding the stage once its window passes', () => {
+  const at = new Date(2026, 9, 9, 10, 15, 0).getTime();
+  const run = '2026-10-09_101500';
+  assert.equal(p.crewProgress(run, TASKS, null, at + p.CREW_PLANNED_WINDOW_MS).kind, 'crew', 'still within the window');
+  assert.equal(p.crewProgress(run, TASKS, null, at + p.CREW_PLANNED_WINDOW_MS + 1), null);
+  assert.equal(p.crewProgress('przebieg-bez-daty', TASKS, null, at + 10 * p.CREW_PLANNED_WINDOW_MS).kind, 'crew', 'a name without a date says nothing of its age');
+});

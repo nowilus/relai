@@ -86,7 +86,7 @@ function world(on: On, files: Record<string, string>, git: { numstat: string, di
   })
   on('process.run', ($, e) => {
     n.process += 1
-    const out = e.argv.includes('--numstat') ? git.numstat : git.diff
+    const out = e.argv.includes('--numstat') ? git.numstat : e.argv.includes('ls-files') ? '' : git.diff
     return { value: { exitCode: 0, stdout: out, stderr: '', isStdoutTruncated: false, isStderrTruncated: false } as never }
   })
   on('command.list', () => ({ value: [] }))
@@ -159,9 +159,10 @@ describe('the pane reads when a tab opens, not when it draws (Z3)', () => {
     await clock.advance(1000)
     expect(textOf(await again.drawn())).toContain('Suma sesji')
     expect({ fs: n.fs, process: n.process }).toEqual(before)
-    // The tab chosen again is the person's refresh: one pass more, no more
+    // The tab chosen again asks what moved, and nothing did (USPRAWNIENIA_PANELU E2; what does move
+    // is in data-safety.test.ts)
     await again.press({ key: 'tab-costs' })
-    expect(n.prices).toBe(2)
+    expect(n.prices).toBe(1)
     await again.unmount()
   })
 
@@ -169,17 +170,17 @@ describe('the pane reads when a tab opens, not when it draws (Z3)', () => {
     const files = { ...BASE, [`${CWD}/docs/DZIENNIK.md`]: '# DZIENNIK\n', [`${CWD}/docs/archiwum/A.md`]: '# A\n' }
     const { n } = world(on, files, { numstat: '3\t1\tdocs/STATE.md\n', diff: '@@ -1,1 +1,1 @@\n-a\n+b\n' })
     const ui = await open($, 'docs')
-    expect(n.process).toBe(1) // the line counts, once
+    expect(n.process).toBe(2) // the line counts and the new documents, once
     const before = { fs: n.fs, process: n.process }
     for (const k of ['docs-f-all', 'docs-l-tree', 'docs-l-tiles', 'fold-docs:all:archive', 'docs-f-changed']) await ui.press({ key: k })
     expect({ fs: n.fs, process: n.process }).toEqual(before)
     // "Otwórz": its diff, one git and no read of the file; "Podgląd": the file, no git
     await ui.press({ key: 'open-edited|docs/STATE.md' })
-    expect(n.process).toBe(2)
+    expect(n.process).toBe(3)
     expect(n.read.filter((p) => p.endsWith('docs/STATE.md')).length).toBe(0)
     expect(textOf(await ui.find({ key: 'doc-window' }))).toContain('docs/STATE.md')
     await ui.press({ key: 'dw-preview-btn' })
-    expect(n.process).toBe(2)
+    expect(n.process).toBe(3)
     expect(n.read.filter((p) => p.endsWith('docs/STATE.md')).length).toBe(1)
     await ui.unmount()
   })

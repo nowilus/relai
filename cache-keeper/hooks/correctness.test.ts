@@ -17,13 +17,13 @@ const BAND = {
   props: { hasSurvey: false, isWorking: false, maxRows: 10, bodyColumns: 140, scroll: { offset: 0, bodyRows: 9 }, view: {} },
 }
 
-// A price file with one model the built-in list does not know (a made-up name: no table has it)
+// A price file with one model the built-in list does not know (a made-up name: no table has it), saved
+// twice: in force at NOW, and later than the built-in list, so the newest one is the file's
+const SONNET_6 = { 'claude-sonnet-6': { input: 3, output: 15, read: 0.3, write5m: 3.75, write1h: 6 } }
 const PRICE_FILE = JSON.stringify({
   v: 1,
-  versions: [{
-    date: '2026-10-09', source: 'strona cennika Anthropic (platform.claude.com), odczyt 2026-10-09', from: NOW - 10 * MIN,
-    models: { 'claude-sonnet-6': { input: 3, output: 15, read: 0.3, write5m: 3.75, write1h: 6 } },
-  }],
+  versions: [['2026-10-09', NOW - 10 * MIN], ['2027-01-02', Date.UTC(2027, 0, 2)]].map(([date, from]) => (
+    { date, source: `strona cennika Anthropic (platform.claude.com), odczyt ${date}`, from, models: SONNET_6 })),
 })
 
 type World = { id: string, model: string, asked: string[], sent: string[], toasts: string[], store: Map<string, unknown> }
@@ -187,7 +187,7 @@ describe('the rates come from the project saved price list (Z5)', () => {
     const status = await cache($)
     // 183 010 tokens written again at the file's 1-hour rate, $6 per million: $1.10
     expect(status).toContain('zapisze go ponownie za ≈ $1.10')
-    expect(status).toContain('2026-10-09')
+    expect(status).toContain('2027-01-02')
     expect(status).toContain('strona cennika Anthropic')
   })
 

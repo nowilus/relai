@@ -47,10 +47,9 @@ function topOf<T>(items: readonly T[], usd: (x: T) => number | null, n = CARDS):
 }
 
 // What the tab needs of the session beyond its data: the engine's counter and when the session and
-// the collector began, the models muted on a price-list card's "Nie", and the press that makes it
+// the collector began, and the press that makes a price-list card
 export type CostsCtx = {
   session: { costUsd: number | null, startedAt: number, loadedAt: number }
-  muted: Record<string, string>
   // NOWA_SESJA N3: how a card opens a new session here, from the session's look at its tools
   launchVia: 'link' | 'app' | null
   preparePricing: () => void
@@ -69,7 +68,6 @@ export function costsView(c: Ctx, p: Parts, cd: CostData, s: CostsCtx) {
   const { Box, Text } = el
   const { section, ruled, frame, barCols, bar, costBox, line, money, nCalls, legend, btn } = p
   const S = s.session
-  const mutedNow = s.muted
   let figuresLeft = FIGURES
   const figure = (key: string, text: string, size: number, color: string) => {
     if (figuresLeft <= 0) return <Text key={key} bold color={color}>{text}</Text>
@@ -268,16 +266,16 @@ export function costsView(c: Ctx, p: Parts, cd: CostData, s: CostsCtx) {
   // something to say it stands under the sum, otherwise at the foot of the tab.
   const pricingSection = (data: CostData) => {
     const pr = data.prices
-    const shownModels = data.unpriced.filter((u) => mutedNow[u.model] !== pr.date)
+    const shownModels = data.unpriced.filter((u) => data.muted[u.model] !== pr.date)
     const quiet = data.unpriced.length - shownModels.length
     const needs = shownModels.length > 0 || pr.warning !== ''
     const node = costBox('cost-pricing', [
       line('pr-date', `Cennik z ${pr.date} · ${pr.source}`, THEME.title, true),
-      line('pr-how', pr.saved
-        ? `Każde wywołanie liczone cennikiem obowiązującym w chwili pomiaru (${pr.saved + 1} ${plural(pr.saved + 1, 'wersja', 'wersje', 'wersji')}); nowa stawka nie zmienia kwot policzonych wcześniej.`
+      line('pr-how', pr.saved.length
+        ? `Każde wywołanie liczone cennikiem obowiązującym w chwili pomiaru (${pr.lists.length} ${plural(pr.lists.length, 'wersja', 'wersje', 'wersji')}); nowa stawka nie zmienia kwot policzonych wcześniej.`
         : 'Cennik wbudowany w panel; aktualizacja zapisze datowaną wersję w pliku:'),
       // A path has no place to wrap: in a narrow pane it is cut in the middle, as the documents' paths
-      ...(pr.saved ? [] : [<Text key="pr-file" color={THEME.body} wrap="truncate-middle">{PRICE_FILE}</Text>]),
+      ...(pr.saved.length ? [] : [<Text key="pr-file" color={THEME.body} wrap="truncate-middle">{PRICE_FILE}</Text>]),
       ...(pr.error ? [line('pr-err', `⚠ ${pr.error} — liczę cennikiem wbudowanym`, THEME.accentText)] : []),
       ...(pr.warning ? [line('pr-old', '⚠ ' + pr.warning, THEME.accentText)] : []),
       ...shownModels.map((u, i) => line(`pr-u-${i}`, '⚠ ' + unpricedWords(u), THEME.accentText)),

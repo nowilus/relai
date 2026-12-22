@@ -734,8 +734,8 @@ describe('the agents pane', () => {
   })
 
   test('an agent on a model outside the price list is "brak ceny", not "brak pomiaru" (live 2026-10-09)', async ($, on) => {
-    const sonnet = (index: number) => rec(AGENT, index, 100, 50).replace('claude-opus-5-5', 'claude-sonnet-5-5')
-    world(on, { ...FILES, [MEASURE]: [sonnet(0), sonnet(1)].join('\n') + '\n' })
+    const unknown = (index: number) => rec(AGENT, index, 100, 50).replace('claude-opus-5-5', 'claude-sonnet-6')
+    world(on, { ...FILES, [MEASURE]: [unknown(0), unknown(1)].join('\n') + '\n' })
     await start($)
     await spawn($)
     const ui = await $.ui.mount({ plugin: 'relai-progress', surface: 'terminal', ...PANE() })
@@ -750,11 +750,13 @@ describe('the agents pane', () => {
   // the same way the Costs tab of relai-panel does (priceAt over priceLists of cennik.json)
   test('an agent on a model only cennik.json prices costs what the Costs tab counts for it, with the list\'s date in the caption', async ($, on) => {
     // Rates per million tokens; the file's own cache rates, so no multiplier is involved
-    const PRICES = JSON.stringify({ v: 1, versions: [{
-      date: '2026-10-09', source: 'test', from: NOW - 60_000,
-      models: { 'claude-sonnet-5-5': { input: 3, output: 15, read: 0.3, write5m: 3.75, write1h: 6 } },
-    }] })
-    const sonnet = (index: number) => rec(AGENT, index, 200_000, 20_000).replace('claude-opus-5-5', 'claude-sonnet-5-5')
+    // Saved twice: in force at NOW, and later than the built-in list, so the caption names the file's
+    const models = { 'claude-sonnet-6': { input: 3, output: 15, read: 0.3, write5m: 3.75, write1h: 6 } }
+    const PRICES = JSON.stringify({ v: 1, versions: [
+      { date: '2026-10-09', source: 'test', from: NOW - 60_000, models },
+      { date: '2027-01-02', source: 'test', from: PRICING.from + 1, models },
+    ] })
+    const sonnet = (index: number) => rec(AGENT, index, 200_000, 20_000).replace('claude-opus-5-5', 'claude-sonnet-6')
     const measured = [sonnet(0), sonnet(1)].join('\n') + '\n'
     const { n } = world(on, { ...FILES, [MEASURE]: measured, [`${CWD}/.claude/relai/panel/cennik.json`]: PRICES })
     await start($)
@@ -772,7 +774,7 @@ describe('the agents pane', () => {
       expect(card).toContain(usd(expected?.usd ?? null))
       expect(card).toContain('$1.82')
       expect(card).not.toContain('brak ceny')
-      expect(textOf(await ui.drawn())).toContain('cennik z 2026-10-09')
+      expect(textOf(await ui.drawn())).toContain('cennik z 2027-01-02')
       await ui.unmount()
     }
     // A redraw does not read the price file again: its stamp has not moved

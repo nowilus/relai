@@ -105,7 +105,7 @@ potem ponowne uruchomienie aplikacji. Czwarty plugin, kokpit pluginów i hooków
   linijka: ile zużyte, kreska progu i ile do niego zostało, skąd próg; przyciski wartości
   — klik pyta o zasięg: ta sesja / ten projekt / wszystkie projekty / nie zapisuj; „Inna…”
   najpierw o liczbę), Dokumenty (zmienione na górze, diff od ostatniego
-  commita, podgląd), Mapa (plany, etapy, odnogi, przebiegi załogi i koszt każdego etapu), Pomoc
+  commita, podgląd; plik jeszcze poza gitem ma znak „nowy”), Mapa (plany, etapy, odnogi, przebiegi załogi i koszt każdego etapu), Pomoc
   (ściąga komend i frazy sesji).
 - **`/cache`** — stan cache, ustawienia i rachunek „kontynuować czy nowa sesja”; `/cache zwrot N`
   ustawia próg w wiadomościach (domyślnie 20, od 1 do 50); `/cache limit-warn [N]` i `/cache limit-warn-week [N]` to

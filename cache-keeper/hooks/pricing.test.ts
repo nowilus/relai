@@ -11,11 +11,13 @@ const AT = 1_791_600_000_000
 const FILE = JSON.stringify({
   v: 1,
   versions: [
-    { date: '2026-10-01', source: 'odczyt pierwszy', from: AT - 2_000_000, models: { 'claude-sonnet-5-5': { input: 3, output: 15 } } },
+    { date: '2026-10-01', source: 'odczyt pierwszy', from: AT - 2_000_000, models: { 'claude-sonnet-5-5': { input: 3, output: 15 }, 'claude-sonnet-6': { input: 3, output: 15 } } },
     {
       date: '2026-10-09', source: 'strona cennika Anthropic (platform.claude.com), odczyt 2026-10-09', from: AT - 1_000_000,
       models: {
         'claude-sonnet-5-5': { input: 2, output: 10, read: 0.1, write5m: 2.5, write1h: 4 },
+        // A made-up name: the built-in list does not know it
+        'claude-sonnet-6': { input: 2, output: 10, read: 0.1, write5m: 2.5, write1h: 4 },
         'claude-haiku-5-5': { input: 0.1, output: 0.5, read: 0.01, write5m: 0.125, write1h: 0.2, over: { above: 100_000, input: 0.5, output: 2.5, read: 0.05, write5m: 0.625, write1h: 1 } },
       },
     },
@@ -40,11 +42,11 @@ describe('pricing from the core list and the project file', () => {
 
   test('a model known only from cennik.json takes the file rate; the newest version wins', async () => {
     const prices = api.pricesFrom(FILE)
-    expect(api.ratesFor('claude-sonnet-5-5', 60, 1000, prices)).toEqual({ input: 2, read: 0.1, write: 4, output: 10 })
-    expect(api.rewriteCost(1_000_000, 'claude-sonnet-5-5[1m]', 5, prices)).toBe(2.5)
+    expect(api.ratesFor('claude-sonnet-6', 60, 1000, prices)).toEqual({ input: 2, read: 0.1, write: 4, output: 10 })
+    expect(api.rewriteCost(1_000_000, 'claude-sonnet-6[1m]', 5, prices)).toBe(2.5)
     // Built in only: the model is unknown, the price is null
-    expect(api.ratesFor('claude-sonnet-5-5', 60, 1000)).toBeNull()
-    expect(api.rewriteCost(1_000_000, 'claude-sonnet-5-5', 60)).toBeNull()
+    expect(api.ratesFor('claude-sonnet-6', 60, 1000)).toBeNull()
+    expect(api.rewriteCost(1_000_000, 'claude-sonnet-6', 60)).toBeNull()
   })
 
   test('the built-in list prices Opus 5.5 with its multipliers: read 0.05x, write 2x on 1 h and 1.25x on 5 min', async () => {
@@ -78,8 +80,11 @@ describe('pricing from the core list and the project file', () => {
   })
 
   test('the source words name the list date and source; a broken file says so and prices built in', async () => {
-    expect(api.priceSource(api.pricesFrom(FILE))).toContain('2026-10-09')
-    expect(api.priceSource(api.pricesFrom(FILE))).toContain('strona cennika Anthropic')
+    const later = api.pricesFrom(FILE.split('2026-10-09').join('2027-01-02').replace(String(AT - 1_000_000), String(PRICING.from + 1)))
+    expect(api.priceSource(later)).toContain('2027-01-02')
+    expect(api.priceSource(later)).toContain('strona cennika Anthropic')
+    // A file older than the built-in list is not the newest one (USPRAWNIENIA_PANELU C1-6)
+    expect(api.priceSource(api.pricesFrom(FILE))).toContain(PRICING.date)
     const broken = api.pricesFrom('{ nie json')
     expect(api.priceSource(broken)).toContain(PRICING.date)
     expect(api.priceSource(broken)).toContain('nie jest JSON-em')

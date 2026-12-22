@@ -11,8 +11,11 @@
 /** Stage statuses of SPEC_STATUS, longest first so a prefix never wins. */
 export const STAGE_STATUSES = Object.freeze(['GOTOWY DO STARTU', 'ZREALIZOWANY', 'POMINIĘTY', 'OCZEKUJE', 'W TOKU']);
 
+/** A paused plan: written beside the status it had, and stronger than it (SPEC_STATUS). */
+const PAUSED = 'WSTRZYMANY';
+
 /** Plan statuses as the metric line carries them, longest first. */
-export const PLAN_STATUSES = Object.freeze(['CZĘŚCIOWO ZREALIZOWANY', 'DO AKCEPTACJI', 'ZAAKCEPTOWANY', 'ZREALIZOWANY', 'W TOKU']);
+export const PLAN_STATUSES = Object.freeze(['CZĘŚCIOWO ZREALIZOWANY', 'DO AKCEPTACJI', 'ZAAKCEPTOWANY', 'ZREALIZOWANY', PAUSED, 'W TOKU']);
 
 /**
  * @typedef {{ id: string, name: string, status: string }} Stage
@@ -51,20 +54,25 @@ export function cells(row) {
   return parts.slice(1, parts.length - 1).map((c) => c.trim());
 }
 
+/** The parts of "//server/share" once split: the empty one before the slashes, the server, the share. */
+const SHARE_PARTS = 3;
+
 /**
  * The folder and each of its parents, nearest first, with forward slashes. The session's cwd
  * follows every cd the model's shell makes (2.1.293, E9), so a mod looks for the RelAI marker
- * upwards from it, as git looks for .git, instead of in the cwd alone.
+ * upwards from it, as git looks for .git, instead of in the cwd alone. A network path keeps its
+ * double slash and ends at its share: "//server" alone is no folder.
  * @param {string} dir
  * @returns {string[]}
  */
 export function ancestors(dir) {
+  const isNetwork = /^[\\/]{2}[^\\/]/.test(String(dir));
   const parts = String(dir).split(/[\\/]+/).filter((x, i) => x !== '' || i === 0);
   /** @type {string[]} */
   const out = [];
-  for (let n = parts.length; n > 0; n--) {
+  for (let n = parts.length; n > (isNetwork ? SHARE_PARTS - 1 : 0); n--) {
     const path = parts.slice(0, n).join('/');
-    if (path !== '') out.push(path);
+    if (path !== '') out.push(isNetwork ? '/' + path : path);
   }
   return out;
 }
@@ -95,7 +103,8 @@ export function parseStatus(statusMd) {
   // Bold segments are the odd pieces between "**"; a bold run left open at the end of the line
   // (archived HIGIENA_DOKUMENTOW wraps it onto the next line) still counts.
   const bold = metric.split('**').filter((_, i) => i % 2 === 1);
-  const planStatus = bold.map((b) => leading(b, PLAN_STATUSES)).find((s) => s !== null) ?? null;
+  const said = bold.map((b) => leading(b, PLAN_STATUSES)).filter((s) => s !== null);
+  const planStatus = said.find((s) => s === PAUSED) ?? said[0] ?? null;
 
   const header = all.find((l) => l.trim().startsWith('|') && cells(l).includes('Status') && cells(l).includes('Etap'));
   const headerCells = header ? cells(header) : [];
