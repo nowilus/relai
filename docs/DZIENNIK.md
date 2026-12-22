@@ -1062,3 +1062,34 @@ Autor: RelAI (Opus 5.6) + Lukasz
 **Do zrobienia przez człowieka:**
 
 - Zdecydować, czy naprawa nagłówków Kalam (P-086) wchodzi do E4 aneksem, czy idzie osobno. Pytanie padnie na starcie E4.
+  ROZSTRZYGNIĘTE 2026-12-22 — naprawa w E4, Aneks B.
+
+### 2026-12-22 — USPRAWNIENIA_PANELU: Aneks B, nowy etap E8 „Paski nad polem” przed E4
+
+Autor: RelAI (Opus 5.6) + Lukasz
+
+**Zrobione:**
+
+- Prośba Łukasza: pasek cache zostaje, pasek postępu się nie przydaje, a na pasku planu brakuje przycisku, który po
+  skończonym etapie otwiera następny w sesji obok. Agenci mają zostać.
+- Aneks B dopisany do sekcji 10 planu po dwóch zgodach: „Cały zestaw” (zakres) i „Tak, dopisz” (treść). E8 idzie przed E4
+  i ma własne wydanie; nagłówki Kalam (P-086) naprawia E4. `PROMPT_ETAP_8.md` nowy, `PROMPT_ETAP_4.md` poprawiony.
+- Rozstrzygnięcia w prompcie E8, których aneks nie rozpisuje: „Otwórz obok” nie zapisuje pliku zgody (D-35), stary plik poza
+  gitem nie trzyma przycisku commita, a w sesji bez wybranej pracy oba przyciski stoją obok siebie.
+
+**Zweryfikowane — jak dokładnie:**
+
+- Zwyczaje pracy policzone z lokalnych zapisów rozmów, 30 dni, 26 dni z pracą, bez sesji testowych: `relai-stage` 186 razy,
+  krótkie polecenia commita i wysłania 223, zgody „zaczynamy” 152. W raporcie są tylko sumy, bez treści rozmów.
+- Możliwości sprawdzone w typach 2.1.353, dokumentacji modów i schematach narzędzi aplikacji: `start_session` przyjmuje
+  `model` i `effort`, `detach_session` odłącza nową sesję. Działania na żywo nie sprawdzono; robi to sonda na początku E8.
+- `git diff` planu: zmiana tylko w sekcji 10, sekcje 1–9 bez zmian. Kod bez zmian, więc testów nie uruchamiano.
+
+**Świadomie odłożone:**
+
+- Pokazywanie na pasku bieżących kroków Claude: robi to aplikacja.
+- Ryzyka Aneksu B stoją w planie; poziom żadnego nie jest wysoki, więc tabela ryzyk bez nowych wierszy.
+
+**Do zrobienia przez człowieka:**
+
+—

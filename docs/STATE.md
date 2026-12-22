@@ -1,6 +1,6 @@
 # STATE — RelAI
 
-Stan na: 2026-12-22 (RelAI 3.12.1; plan TESTY_I_SPOJNOSC zamknięty, aktywny USPRAWNIENIA_PANELU, E4 gotowy do startu)
+Stan na: 2026-12-22 (RelAI 3.12.1; plan TESTY_I_SPOJNOSC zamknięty, aktywny USPRAWNIENIA_PANELU, E8 gotowy do startu)
 
 ## Gdzie jesteśmy
 
@@ -18,7 +18,7 @@ Na maszynie Łukasza `relai` 3.12.1 stoi w zakresie `user` i lokalnie w tym repo
 w PATH to 2.1.355 (od 2.1.354 aliasy `opus` i `sonnet` uruchamiają modele 5.6). Tryb „RelAI tylko
 w projektach” jest dostępny (`relai-scope.js apply`), ale nie jest włączony.
 
-Aktywny plan: USPRAWNIENIA_PANELU, E1 i E2 wydane w 3.12.1, E3 zamknięte, E4 gotowy do startu; po nim LEKKA_INSTALACJA. TESTY_I_SPOJNOSC zamknięty
+Aktywny plan: USPRAWNIENIA_PANELU, E1 i E2 wydane w 3.12.1, E3 zamknięte, E8 gotowy do startu (Aneks B, przed E4); po planie LEKKA_INSTALACJA. TESTY_I_SPOJNOSC zamknięty
 2026-12-22. Główny model pracy to Opus 5.6, subagentów Sonnet 5.6 (D-95); na 5.6 skille wyzwalają się
 14 na 14 ([pomiar](archiwum/pomiary/EVAL_TRIGGERS_2026-12-21.md)), a 12 z 13 zachowań przeszło bez poprawek.
 PANEL_CODEX wstrzymany 2026-10-27 decyzją Łukasza.
@@ -146,11 +146,11 @@ nie ma.
 ## Nad czym pracujemy teraz
 
 - **Aktywny plan: [USPRAWNIENIA_PANELU](plany/USPRAWNIENIA_PANELU/STATUS.md)** — ZAAKCEPTOWANY 2026-12-22, E1 i E2
-  wydane w panelu 0.25.1, E3 zamknięte, E4 gotowy do startu. Łukasz wybrał nowy układ: odmianę A „kafle z opisem”
+  wydane w panelu 0.25.1, E3 zamknięte, E8 gotowy do startu, przed E4 (Aneks B: paski nad polem bez paska postępu,
+  z przyciskiem następnego kroku i licznikiem agentów). Łukasz wybrał nowy układ: odmianę A „kafle z opisem”
   ([próba i wzór](plany/USPRAWNIENIA_PANELU/ROZPOZNANIE/D_proba_E3.md)). Karty, która w E2 została po „Tak”, nie udało
   się odtworzyć (UP3 otwarte); klik na nieaktualnej karcie odświeża teraz panel i mówi, że nic nie wysłał. Ta poprawka
-  czeka na wydanie 2. Nagłówki Kalam nie rysują się w dzisiejszej aplikacji (P-086). Plan: 7 etapów, 12–15 sesji (SZACUNEK), Opus 5.6, trzy wydania: E1–E2 poprawki 24 błędów, E3 próba na żywo i wzór,
-  E4–E6 nowy układ (zakładka „Teraz”, kafle komend, jedno miejsce na karty i wyniki), E7 angielski.
+  wychodzi z wydaniem E8. Nagłówki Kalam nie rysują się w dzisiejszej aplikacji (P-086), naprawia je E4. Plan: 8 etapów, 14–18 sesji (SZACUNEK), Opus 5.6, cztery wydania: E1–E2 poprawki 24 błędów, E3 próba na żywo i wzór, E8 paski, E4–E6 nowy układ (zakładka „Teraz”, kafle komend, jedno miejsce na karty i wyniki), E7 angielski.
 - **Następny w kolejce: [LEKKA_INSTALACJA](plany/LEKKA_INSTALACJA/STATUS.md)** (kolejność: decyzja Łukasza
   2026-12-22; przed startem aneks z nową bazą) — ZAAKCEPTOWANY 2026-12-03, 5 etapów, Opus 5.6, baza
   `v3.12.0` (Aneks A): dystrybucja G1 wariantem B — plugin `relai` instaluje się z podkatalogu `plugin/` (ok. 4,8 MB zamiast 123 MB na wersję), narzędzie sprzątania

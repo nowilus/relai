@@ -422,13 +422,35 @@ footer .pis{font-family:var(--pis); font-size:1.2rem; color:var(--glina); margin
 
 <section id="s10">
   <svg class="pinezka" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="7" fill="#5f8a68"/><circle cx="9.5" cy="6.5" r="2.2" fill="rgba(255,255,255,.5)"/><path d="M12 16v6" stroke="#456338" stroke-width="2" stroke-linecap="round"/></svg>
-  <div class="tyt-sek"><span class="nr">10</span><h2>Aneksy</h2><span class="szept">jeden</span></div>
+  <div class="tyt-sek"><span class="nr">10</span><h2>Aneksy</h2><span class="szept">dwa</span></div>
   <p>Po akceptacji sekcje 1–9 są zamrożone. Zmiany trafiają wyłącznie tutaj, jako datowane aneksy. Zmiana celu albo wybranego wariantu oznacza nowy plan z linkiem do tego.</p>
   <h3>Aneks A — 2026-12-22: E3 zaczyna się od karty, która zostaje po „Tak”</h3>
   <p><b>Powód.</b> Łukasz sprawdził wydany panel 0.25.1 na żywo. „Tak” na karcie etapu otworzyło jedną nową sesję, ale karta została w panelu i na pasku, a wyniku nie było widać. W testach ten sam przebieg działa, więc usterkę widać tylko w aplikacji.</p>
   <p><b>Zmiana.</b> E3 dostaje pierwszy punkt: znaleźć przyczynę na żywo i ją usunąć, zanim powstanie próba elementów i wzór. Próba E3 i odmiany wzoru uwzględniają też jego uwagi: po „Tak” ma być widać, co się stało i gdzie jest nowa sesja, przyciski mają mówić, dokąd prowadzą, a układ ma się dać czytać. Każde następne wydanie ma sprawdzenie na ekranie przed tagiem.</p>
   <p><b>Bez zmian.</b> Cel, wybrany wariant, liczba etapów i zakres E4–E7. Szacunek E3 rośnie do 2–3 sesji <span class="szept">SZACUNEK</span>.</p>
   <p><b>Zgoda:</b> „Tak, do E3” (Łukasz, 2026-12-22).</p>
+  <h3>Aneks B — 2026-12-22: nowy etap E8 „Paski nad polem”, wykonywany przed E4</h3>
+  <p><b>Powód.</b> Pasek postępu powtarza listę zadań z aplikacji i rusza się dopiero pod koniec etapu. Brakuje za to przycisku, który po skończonym etapie otwiera następny. W ostatnich 30 dniach Łukasz wpisał <code>relai-stage</code> 186 razy, a krótkie polecenia commita i wysłania 223 razy <span class="et et-f">FAKT</span> (lokalne zapisy rozmów).</p>
+  <p><b>Zakres E8.</b></p>
+  <ol>
+  <li><b>Wiersz „następny krok” pod paskiem planu.</b> Widać go tylko wtedy, gdy jest co zrobić, a Claude nie pracuje. Karta z ostrzeżeniem i wybór pracy mają pierwszeństwo, jak dziś.</li>
+  <li><b>„Otwórz E… obok”.</b> Przycisk jest widoczny w każdej sesji projektu, gdy żaden etap nie trwa, a następny czeka na start. Od razu otwiera nową sesję w podzielonym widoku, na modelu z planu i niezależną od starej. Drugi klik nie otwiera drugiej sesji. Gdy aplikacja nie ma tych narzędzi, działa dotychczasowy link.</li>
+  <li><b>„Zaczynamy”.</b> Przycisk w nowej sesji, gdy karta startu czeka na zgodę. Etap zaczyna się od próby na żywo, czy Claude uznaje takie kliknięcie za zgodę człowieka. Jeśli nie, przycisk nie powstaje.</li>
+  <li><b>„Commit i push”.</b> Pokazuje się z liczbą niezapisanych plików i niewysłanych commitów. Wysyła polecenie do czatu, sam niczego nie zapisuje. Gdy czeka też etap, oba przyciski stoją obok siebie.</li>
+  <li><b>Agenci na pasku planu.</b> Licznik widać, gdy agenci pracują lub pracowali w tej sesji; klik otwiera obecny panel agentów. <code>relai-progress</code> traci pasek, także pasek postępu załogi <code>/relai-crew</code>, ale zostaje jako mod z panelem agentów. Dzięki temu nikt w zespole nie musi niczego odinstalowywać.</li>
+  <li><b>Inna sesja czeka na odpowiedź.</b> Pasek pokazuje jej tytuł i „Otwórz obok”, tylko gdy w bieżącej sesji nie ma nic do zrobienia. Tytułów nigdzie nie zapisujemy.</li>
+  <li><b>Pasek cache.</b> Cyfry równej szerokości i natywne rozmiary tekstu, bez zmiany działania. Najpierw wzór do obejrzenia.</li>
+  <li><b>Zamknięcie etapu bez ramki z przyciskami.</b> Ramka aplikacji zasłania paski, więc zmienia się instrukcja zamykania etapu w pluginie <code>relai</code>.</li>
+  <li><b>Wydanie dodatkowe:</b> <code>relai</code>, <code>relai-panel</code>, <code>relai-progress</code> i <code>relai-cache-keeper</code>, po osobnym „tak”.</li>
+  </ol>
+  <div class="przewin"><table><thead><tr><th scope="col">Ryzyko</th><th scope="col">Poziom</th><th scope="col">Co robimy</th></tr></thead><tbody><tr><td>Pasek nie rysuje się na Windows (#119233)</td><td><span class="naklejka n-s">średni</span></td><td>Start etapu i panel agentów mają też wejście w panelu RelAI.</td></tr>
+  <tr><td>Licznik zmian obejmuje pliki innych sesji z tego folderu</td><td><span class="naklejka n-s">średni</span></td><td>Opis mówi „w folderze”, a Claude przed commitem sprawdza zakres.</td></tr>
+  <tr><td>Sprawdzanie gita i listy sesji spowalnia aplikację</td><td><span class="naklejka n-s">średni</span></td><td>Odczyt po turze i najwyżej raz na minutę, z pomiarem przed wydaniem.</td></tr>
+  <tr><td>Starsza aplikacja odrzuca nowy element</td><td><span class="naklejka n-s">średni</span></td><td>Rysunek zapasowy i testy na 2.1.295.</td></tr></tbody></table></div>
+  <p><b>Weryfikacja.</b> Każdy przycisk ma test, także na podwójny klik. Na żywo Łukasz przechodzi całą drogę: koniec etapu, „Otwórz obok”, „Zaczynamy”, agenci, „Commit i push”. Sprawdzamy jasny i ciemny wygląd oraz wąskie okno. Przed wydaniem idzie pełny zestaw testów.</p>
+  <p><b>Dalsze etapy.</b> E4 startuje po E8 i korzysta z gotowego otwierania obok oraz wyboru modelu. E4 naprawia też nagłówki pismem Kalam, których aplikacja dziś nie rysuje (P-086); to zamyka otwartą bramkę. E7 tłumaczy również nowe napisy na paskach.</p>
+  <p><b>Bez zmian.</b> Cel planu, wybrany wariant i odmiana A. Etapów jest osiem zamiast siedmiu, wydań cztery zamiast trzech. Szacunek E8 to 2–3 sesje, a całego planu 14–18, licząc od 12–15 z sekcji 6 <span class="et et-s">SZACUNEK</span>.</p>
+  <p><b>Zgoda:</b> „Tak, dopisz” (Łukasz, 2026-12-22); zakres wybrany wcześniej słowami „Cały zestaw”.</p>
 </section>
 
 <footer>

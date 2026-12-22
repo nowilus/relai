@@ -1,6 +1,6 @@
 # PROMPT_ETAP_4 — Rama panelu: jedno miejsce na pytanie i wynik, tabela wersji, podział głównego pliku
 
-Plan: USPRAWNIENIA_PANELU • Etap: **E4 z E7** • Wygenerowano: 2026-12-22 (autor: Opus 5.6, w rytuale „Na koniec” E3) • Wykonawca: **Opus 5.6 w Claude Code** (klasa `strong`), świeże sesje — `/effort high`
+Plan: USPRAWNIENIA_PANELU • Etap: **E4 z E8, po E8** (Aneks B) • Wygenerowano: 2026-12-22 (autor: Opus 5.6, w rytuale „Na koniec” E3; poprawiony tego dnia po Aneksie B, stan wyjściowy uzgadnia zamknięcie E8) • Wykonawca: **Opus 5.6 w Claude Code** (klasa `strong`), świeże sesje — `/effort high`
 
 > **Kontrola modelu:** ten etap wymaga modelu klasy **strong**; w tym narzędziu: **Opus 5.6** (lista
 > modeli z dnia `2026-12-21`). Zanim cokolwiek zapiszesz, sprawdź klasę modelu tej sesji na liście
@@ -65,9 +65,9 @@ Dziś karta stoi na górze kartki (`top` w rysowaniu panelu), a wynik (`sentLine
 **Czego jeszcze nie ma (zakres tego etapu):** pasa, tabeli wersji, podziału `register.tsx`, jednego słownictwa,
 przycisku „Panel” na pasku planu.
 
-**Otwarte pytanie do Łukasza (bramka w `STATUS.md`), zadaj na starcie:** nagłówki Kalam nie rysują się w aplikacji
-(P-086). Naprawa generatora dotyka też modów `relai-mods` i `relai-progress`, a plan jej nie przewiduje. Rekomendacja:
-aneks i naprawa w E4, bo nagłówki są częścią ramy.
+**Rozstrzygnięte Aneksem B (2026-12-22):** nagłówki Kalam, których aplikacja nie rysuje (P-086), naprawia ten etap
+(punkt 9 zakresu). Pytania na starcie nie ma. E8 dowiózł otwieranie sesji obok i wybór modelu; sprawdź w kodzie, zanim
+zaczniesz punkt 3.
 
 **Zasady do doczytania z `docs/LEKCJE.md` (pełne brzmienie):** 3, 4, 5, 13, 15.
 **Ryzyka etapu:** UP1, UP3 i C1 (tabela w dzienniku); R1, R5 i R9 z sekcji 7 planu.
@@ -90,9 +90,8 @@ aneks i naprawa w E4, bo nagłówki są częścią ramy.
    b. wynik i niepowodzenie zostają do „Schowaj” albo następnej akcji; treść mówi, co się stało, gdzie i co dalej;
    c. karta, praca i wynik przewijają panel do początku; `sentLine` na dole i `isSentInDrawer` znikają;
    d. po „Tak” na nową sesję: zdanie, gdzie ona jest i że zapyta jeszcze raz (P-084), oraz „Otwórz obok”, gdy aplikacja
-      ma to narzędzie; identyfikator bierzesz z odpowiedzi `start_session`;
-   e. sprawdź w schemacie `start_session`, czy przyjmuje model. Tak → przekazujesz model planu, bo dziś nowa sesja rusza
-      na Sonnecie 5.6; nie → ostrzeżenie zostaje na karcie;
+      ma to narzędzie. Start, identyfikator sesji i otwarcie obok bierzesz z kodu E8, bez drugiej wersji;
+   e. model planu przekazuje już start z E8; pas pokazuje ostrzeżenie tylko wtedy, gdy sesja wołająca ma słabszą klasę;
    f. podwójny klik w „Wyślij do czatu” i we frazę wysyła raz (odłożone z E1).
 4. **Formularz z Pomocy** (U3) — „Formularz” otwiera formularz widoczny od razu, nad listą komend.
 5. **Słownictwo** (U15, U20) — „Rozwiń/Zwiń” dla sekcji, „Otwórz/Zamknij” dla rzeczy, jeden zapis statusu etapu, jedno
@@ -100,7 +99,10 @@ aneks i naprawa w E4, bo nagłówki są częścią ramy.
 6. **Przycisk „Panel” na pasku planu** (U11) — `band.tsx`; opis komendy `/relai-panel` wymienia wszystkie zakładki.
 7. **Klawisze** (U23) — najpierw sonda, czy desktop je honoruje. Nie → wpis „świadomie odłożone”, bez kodu.
 8. **Zapisane wartości** (R5) — wartość `$.state`, która zmienia kształt, dostaje znacznik `shape`; test startuje ze
-   stanem z 0.25.1, także z wynikiem i kartą zostawionymi w sesji.
+   stanem z 0.25.1 i z wersji wydanej w E8, także z wynikiem i kartą zostawionymi w sesji.
+9. **Nagłówki Kalam** (P-086, Aneks B) — `core/tools/panel-headings.py` i pliki, które generuje (`core/panel/heading-art.mjs`,
+   `headings-mods.mjs`, `headings-progress.mjs`), oraz ich kopie w modach: aplikacja nie rysuje kroju osadzonego w `Svg`,
+   więc litery idą jako ścieżki. Wzór: `ROZPOZNANIE/D_wzor/naglowki.py`. `core/panel/charts.mjs` też ma `font-face`: sprawdź.
 
 Rzecz potrzebna spoza listy → sygnał odchylenia: odnoga, aneks albo „świadomie odłożone”. Nigdy „przy okazji”.
 
@@ -110,7 +112,7 @@ Każdy punkt Weryfikacji, który przeszedł, odhaczasz w `PROMPT_ETAP_4.md` (`- 
 zaraz po jego sprawdzeniu, nie na końcu etapu; punkt, który nie przeszedł, zostaje pusty.
 
 - [ ] Model sesji ma klasę `strong` albo wyższą; `git status --short` przed pracą pokazuje najwyżej
-      `.claude/launch.json` albo niezacommitowane zamknięcie E3 (inaczej zatrzymaj się i zapytaj).
+      `.claude/launch.json` albo niezacommitowane zamknięcie E8 (inaczej zatrzymaj się i zapytaj).
 - [ ] Podział: osobny commit; `git diff` testów w nim pusty, 315 z 315 na bieżącej wersji i 313 z 315 na 2.1.295.
 - [ ] Pas: test na każdej zakładce potwierdza, że karta, praca i wynik stoją pod zakładkami, a pod kartką nic się nie
       pojawia. Test pada na kodzie sprzed zmiany.
@@ -122,6 +124,8 @@ zaraz po jego sprawdzeniu, nie na końcu etapu; punkt, który nie przeszedł, zo
       warunki próby sprawdzasz sam (L-0397).
 - [ ] Układ: `uklad.ps1` przy 31, 46, 54, 60 i 67 kolumnach zgłasza 0 usterek na pasie w każdym stanie; ciemny i jasny
       wygląd na zrzutach.
+- [ ] Nagłówki: zrzut z aplikacji pokazuje tekst nagłówka w piśmie Kalam w panelu i w każdym modzie z jego kopią, w jasnym
+      i ciemnym wyglądzie; test pilnuje, że w `Svg` nie ma `@font-face`.
 - [ ] Testy: sekcje wskazane przez `test-scope.js plan` („Mod panel”, „Panel rdzenia”, przy zmianie generatora
       nagłówków także mody z jego kopią); zdanie „Zakres testów: …” przed pierwszą komendą, każdy przebieg z `record`.
 - [ ] Mody próbne zdjęte: lista pluginów i ustawienia takie jak przed etapem. Listę przed pracą zapisujesz do pliku.

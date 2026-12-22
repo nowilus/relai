@@ -2,7 +2,8 @@
 
 Plan: [PLAN.html](PLAN.html) · Utworzony: 2026-12-22 · Status planu: **ZAAKCEPTOWANY 2026-12-22** · Model
 wykonawczy etapów: **Opus 5.6 w Claude Code** (klasa `strong`), świeże sesje wg `PROMPT_ETAP_N.md`
-· Baza: tag `relai-panel-v0.25.0`, commit `73be2af` · Wydania: trzy, w E2, E6 i E7.
+· Baza: tag `relai-panel-v0.25.0`, commit `73be2af` · Wydania: cztery, w E2, E8, E6 i E7 · Kolejność po E3: E8, E4,
+E5, E6, E7 (Aneks B).
 
 ## Tabela etapów
 
@@ -10,8 +11,9 @@ wykonawczy etapów: **Opus 5.6 w Claude Code** (klasa `strong`), świeże sesje 
 |---|---|---|---|---|
 | E1 | Klikanie i komunikaty | ZREALIZOWANY 2026-12-22 | [PROMPT_ETAP_1.md](PROMPT_ETAP_1.md) | wydany z E2 w 3.12.1 |
 | E2 | Dane, cennik i szybkość | ZREALIZOWANY 2026-12-22 | [PROMPT_ETAP_2.md](PROMPT_ETAP_2.md) | wydanie 1: `relai` 3.12.1, panel 0.25.1 i pięć modów; próba na żywo nie przeszła, usterka karty w E3 (Aneks A) |
-| E3 | Próba na żywo i wzór | ZREALIZOWANY 2026-12-22 | [PROMPT_ETAP_3.md](PROMPT_ETAP_3.md) | wybrana odmiana A „kafle z opisem”; przyczyny karty z E2 nie znaleziono, zabezpieczenie w kodzie (wydanie 2) |
-| E4 | Rama panelu | GOTOWY DO STARTU | [PROMPT_ETAP_4.md](PROMPT_ETAP_4.md) | podział `register.tsx` osobnym commitem |
+| E3 | Próba na żywo i wzór | ZREALIZOWANY 2026-12-22 | [PROMPT_ETAP_3.md](PROMPT_ETAP_3.md) | wybrana odmiana A „kafle z opisem”; przyczyny karty z E2 nie znaleziono, zabezpieczenie w kodzie (wychodzi z wydaniem E8) |
+| E8 | Paski nad polem | GOTOWY DO STARTU | [PROMPT_ETAP_8.md](PROMPT_ETAP_8.md) | dodany Aneksem B, wykonywany przed E4; wydanie dodatkowe |
+| E4 | Rama panelu | OCZEKUJE | [PROMPT_ETAP_4.md](PROMPT_ETAP_4.md) | po E8; podział `register.tsx` osobnym commitem, nagłówki Kalam |
 | E5 | „Teraz” i Komendy | OCZEKUJE | — | — |
 | E6 | Koszty, Dokumenty, Mapa, Pomoc | OCZEKUJE | — | wydanie 2 |
 | E7 | Angielski i zamknięcie | OCZEKUJE | — | wydanie 3 |
@@ -30,7 +32,7 @@ Materiał źródłowy: [możliwości aplikacji](ROZPOZNANIE/A_mozliwosci.md), [w
 - **Zamknięcie testowej sesji „USPRAWNIENIA_PANELU E2”** · źródło: wpis dziennika 2026-12-22 (E2) ·
   **ROZSTRZYGNIĘTA 2026-12-22 — sesji już nie ma na liście**
 - **Nagłówki Kalam, których aplikacja nie rysuje (P-086): naprawa w E4 aneksem czy osobno** · źródło: wpis dziennika
-  2026-12-22 (E3) · OTWARTA, pytanie na starcie E4
+  2026-12-22 (E3) · **ROZSTRZYGNIĘTA 2026-12-22 — naprawa w E4 (Aneks B)**
 
 ## Dziennik wdrożenia
 
@@ -48,3 +50,5 @@ Materiał źródłowy: [możliwości aplikacji](ROZPOZNANIE/A_mozliwosci.md), [w
 - 2026-12-22 — E3 rozpoczęty.
 - 2026-12-22 — E3 zamknięty: wybrana odmiana A, pomiary a–f w `D_proba_E3.md`, klik na nieaktualnej karcie nie jest już
   niemy. Karty z E2 nie odtworzono, UP3 zostaje otwarte. E4 gotowy do startu.
+- 2026-12-22 — Aneks B („Tak, dopisz”): nowy etap E8 „Paski nad polem” przed E4, wydanie dodatkowe, nagłówki Kalam w E4.
+  E8 gotowy do startu, E4 wraca do OCZEKUJE.
