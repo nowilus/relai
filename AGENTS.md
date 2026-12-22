@@ -42,7 +42,7 @@ Pierwsza wiadomość sesji to komenda (zaczyna się od `/`) → najpierw komenda
 | Plany zamknięte | 25, ostatni TESTY_I_SPOJNOSC 2026-12-22 (wydany w 3.12.0) | [archiwum planów](docs/archiwum/plany/), [docs/STATE.md](docs/STATE.md) |
 | Odnogi i wątki samodzielne | 1 otwarta: `OPIS_REPO` (od 2026-09-24); zamknięte — karty w [docs/fixy/](docs/fixy/) | [docs/STATE.md](docs/STATE.md) |
 
-Aktywny plan: [USPRAWNIENIA_PANELU](docs/plany/USPRAWNIENIA_PANELU/STATUS.md) — ZAAKCEPTOWANY 2026-12-22, 7 etapów, Opus 5.6: poprawki `relai-panel`, potem nowy układ z zakładką „Teraz” i angielski; E1 zamknięty 2026-12-22, E2 w toku (wydanie 3.12.1). Następny w kolejce: [LEKKA_INSTALACJA](docs/plany/LEKKA_INSTALACJA/STATUS.md) — ZAAKCEPTOWANY 2026-12-03, przed startem E1 aneks z nową bazą. Ostatni zamknięty: [TESTY_I_SPOJNOSC](docs/archiwum/plany/TESTY_I_SPOJNOSC/STATUS.md), 2026-12-22 (wydany od 3.11.0 do 3.12.0). [PANEL_CODEX](docs/plany/PANEL_CODEX/STATUS.md) **WSTRZYMANY 2026-10-27** decyzją Łukasza.
+Aktywny plan: [USPRAWNIENIA_PANELU](docs/plany/USPRAWNIENIA_PANELU/STATUS.md) — ZAAKCEPTOWANY 2026-12-22, 7 etapów, Opus 5.6: poprawki `relai-panel`, potem nowy układ z zakładką „Teraz” i angielski; E1 i E2 zamknięte 2026-12-22 (wydane w 3.12.1), E3 gotowy do startu. Następny w kolejce: [LEKKA_INSTALACJA](docs/plany/LEKKA_INSTALACJA/STATUS.md) — ZAAKCEPTOWANY 2026-12-03, przed startem E1 aneks z nową bazą. Ostatni zamknięty: [TESTY_I_SPOJNOSC](docs/archiwum/plany/TESTY_I_SPOJNOSC/STATUS.md), 2026-12-22 (wydany od 3.11.0 do 3.12.0). [PANEL_CODEX](docs/plany/PANEL_CODEX/STATUS.md) **WSTRZYMANY 2026-10-27** decyzją Łukasza.
 
 ## Reguły procesu
 

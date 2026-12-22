@@ -8,6 +8,17 @@ Specyfikacja: `SPEC_PULAPKI.md`.
 
 ## Pułapki
 
+### P-084 — Sesja otwarta z karty panelu przez `start_session` pyta o start drugi raz, a w pasku bocznym stoi pod sesją, z której ją otwarto · 2026-12-22 · AKTYWNA
+
+- **Objaw (`relai-panel` 0.25.1, aplikacja z 2.1.353):** „Tak” na karcie etapu z czatem „nowa sesja” otwiera sesję, a ta
+  pokazuje kartę startu z pytaniem „Zaczynamy?”, choć plik `.claude/relai/zgoda-etapu/<TEMAT>-<EN>.json` istnieje.
+  Nowa sesja jest zagnieżdżona pod sesją z panelem i nie dostaje fokusu, więc klik wygląda na martwy.
+- **Przyczyna zgody (z kodu, niepotwierdzona sondą):** hook `command.run` dokleja `--zgoda-panelu` tylko przy
+  `origin.kind: 'composer'`, czyli po Enterze człowieka. Prompt z `start_session` ma inne źródło. Tak samo było w 0.25.0.
+- **Skutek:** jedno pytanie więcej; żaden etap nie rusza bez zgody.
+- **Obejście:** brak w kodzie. Potwierdź start w nowej sesji albo wybierz czat „świeży”.
+- **Zasięg:** `relai-panel` do 0.25.1 w aplikacji, która daje `start_session`. Deep link (Enter człowieka) działa.
+
 ### P-083 — Atrapy `claude plugin test`: `ui.input` domyślnie naciska Enter, a podłożona wartość `$.state` wymaga własnej wersji · 2026-12-22 · AKTYWNA
 
 - **Objaw 1:** test „wpisane bez Entera” przechodzi na kodzie, który bez Entera gubi tekst.

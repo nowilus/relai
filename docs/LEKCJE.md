@@ -669,6 +669,29 @@ w wyzwalacz, przed pracą doczytujesz pełne brzmienie zasady z sekcji „Pełne
 - **Zasada (zasada 5):** skrypt edycji piszesz narzędziem Write i uruchamiasz z pliku, także gdy jest krótki. Po
   pierwszym ostrzeżeniu zmieniasz sposób, a nie kolejne polecenie.
 
+### L-0394 — Powtórka L-0389: panel wydany przed sprawdzeniem na ekranie; 313 zielonych testów, a karta po „Tak” stoi · 2026-12-22 · AKTYWNA
+
+- **Trigger:** USPRAWNIENIA_PANELU E2. Prompt kładł sprawdzenie na żywo po publikacji. Łukasz kliknął „Tak” w wydanym
+  panelu: sesja się otworzyła, karta została, komunikat stał na dole i znikł. Notatki wydania obiecywały „One card,
+  one answer”.
+- **Zasada (zasada 4):** wydanie zmieniające to, co człowiek klika, ma sprawdzenie na ekranie przed tagiem, na modzie
+  uruchomionym z katalogu roboczego. Prompt etapu z wydaniem stawia ten punkt przed krokiem ⚑.
+
+### L-0395 — Pytanie kontrolne odsyłało do miejsca, którego człowiek nie widział · 2026-12-22 · AKTYWNA
+
+- **Trigger:** USPRAWNIENIA_PANELU E2. Pytanie „czy komunikat w panelu zaczynał się od ✓” zakładało, że Łukasz wie, gdzie
+  jest komunikat. Nie wiedział, nie znał też sensu „Zobacz” i „Nie”. Sama trudność była wynikiem próby.
+- **Zasada (zasada 4):** prośba o sprawdzenie na ekranie mówi, co kliknąć, gdzie patrzeć i ile czasu to widać. „Nie wiem,
+  gdzie to jest” zapisujesz jako wynik negatywny, nie jako brak odpowiedzi.
+
+### L-0396 — Pięć regresji poprawek danych znów znalazła ocena wpływu · 2026-12-22 · AKTYWNA
+
+- **Trigger:** USPRAWNIENIA_PANELU E2. Ochrona pliku scaleń patrzyła na plik w chwili kliknięcia, a zapisywała stan
+  z chwili rysowania. Nieudany odczyt zostawał w Kosztach jako zwykły wynik, bo znacznik zmian go nie widział.
+  Powtórka wzorca L-0391.
+- **Zasada (zasada 4):** poprawka chroniąca plik dostaje test, w którym plik zmienia się między odczytem a zapisem.
+  Wynik zapamiętany po nieudanym odczycie nie dostaje znacznika „aktualny”.
+
 ## Lekcje zwinięte
 
 Pełne wpisy lekcji, których zasady żyją w destylacie „Zasady aktywne" (kompresja 2026-08-20).

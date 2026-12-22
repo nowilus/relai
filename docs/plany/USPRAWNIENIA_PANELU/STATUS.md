@@ -8,9 +8,9 @@ wykonawczy etapów: **Opus 5.6 w Claude Code** (klasa `strong`), świeże sesje 
 
 | Etap | Nazwa | Status | Prompt | Uwagi |
 |---|---|---|---|---|
-| E1 | Klikanie i komunikaty | ZREALIZOWANY 2026-12-22 | [PROMPT_ETAP_1.md](PROMPT_ETAP_1.md) | niewydany, wychodzi z E2 |
-| E2 | Dane, cennik i szybkość | W TOKU | [PROMPT_ETAP_2.md](PROMPT_ETAP_2.md) | wydanie 1: panel i cztery mody ze wspólnym cennikiem |
-| E3 | Próba na żywo i wzór | OCZEKUJE | — | bramka: Łukasz wybiera odmianę wzoru |
+| E1 | Klikanie i komunikaty | ZREALIZOWANY 2026-12-22 | [PROMPT_ETAP_1.md](PROMPT_ETAP_1.md) | wydany z E2 w 3.12.1 |
+| E2 | Dane, cennik i szybkość | ZREALIZOWANY 2026-12-22 | [PROMPT_ETAP_2.md](PROMPT_ETAP_2.md) | wydanie 1: `relai` 3.12.1, panel 0.25.1 i pięć modów; próba na żywo nie przeszła, usterka karty w E3 (Aneks A) |
+| E3 | Próba na żywo i wzór | GOTOWY DO STARTU | [PROMPT_ETAP_3.md](PROMPT_ETAP_3.md) | zaczyna od karty, która zostaje po „Tak”; bramka: Łukasz wybiera odmianę wzoru |
 | E4 | Rama panelu | OCZEKUJE | — | podział `register.tsx` osobnym commitem |
 | E5 | „Teraz” i Komendy | OCZEKUJE | — | — |
 | E6 | Koszty, Dokumenty, Mapa, Pomoc | OCZEKUJE | — | wydanie 2 |
@@ -23,6 +23,10 @@ Materiał źródłowy: [możliwości aplikacji](ROZPOZNANIE/A_mozliwosci.md), [w
 
 - **Zgoda na pobranie Claude Code 2.1.295 do katalogu roboczego** · źródło: wpis dziennika 2026-12-22 (plan) ·
   **ROZSTRZYGNIĘTA 2026-12-22 — „Tak, pobierz (Rekomendowane)”**, folder `cli-2.1.295/` zostaje do końca planu
+- **Sprawdzenie panelu na żywo po poprawce karty** · źródło: wpis dziennika 2026-12-22 (E2), punkt 12 zakresu E2 ·
+  OTWARTA, sprawdzana w E3
+- **Wybór odmiany wzoru** · źródło: plan, wiersz E3 · OTWARTA, sprawdzana w E3
+- **Zamknięcie testowej sesji „USPRAWNIENIA_PANELU E2”** · źródło: wpis dziennika 2026-12-22 (E2) · OTWARTA
 
 ## Dziennik wdrożenia
 
@@ -34,3 +38,6 @@ Materiał źródłowy: [możliwości aplikacji](ROZPOZNANIE/A_mozliwosci.md), [w
 - 2026-12-22 — E1 zamknięty: 15 punktów zakresu, 49 nowych testów kliknięć, pełny zestaw 2540 testów bez porażek (Film
   pominięty za zgodą). Próba na żywo przechodzi do E2, po wydaniu 1.
 - 2026-12-22 — E2 rozpoczęty.
+- 2026-12-22 — E2 zamknięty: wydanie 3.12.1 z siedmioma tagami, pełny zestaw 2584 testy bez porażek, sumy kosztów
+  zgodne. Próba na żywo nie przeszła: karta zostaje na ekranie po „Tak”. Decyzja Łukasza: „Tak, do E3” (Aneks A).
+  E3 gotowy do startu.

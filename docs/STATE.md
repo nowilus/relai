@@ -1,6 +1,6 @@
 # STATE — RelAI
 
-Stan na: 2026-12-22 (RelAI 3.12.1; plan TESTY_I_SPOJNOSC zamknięty, aktywny USPRAWNIENIA_PANELU, E2 w toku)
+Stan na: 2026-12-22 (RelAI 3.12.1; plan TESTY_I_SPOJNOSC zamknięty, aktywny USPRAWNIENIA_PANELU, E3 gotowy do startu)
 
 ## Gdzie jesteśmy
 
@@ -14,11 +14,11 @@ niesie też dziewięć modów: `relai-panel` 0.25.1, `relai-progress` 0.8.2, `re
 (te trzy „early access”), kokpit `relai-mods` 0.4.0 oraz pięć modów
 oszczędzania: `relai-input-router` 0.2.2, `relai-model-router` 0.1.3, `relai-browser` 0.1.1,
 `relai-effort` 0.3.1, `relai-research` 0.1.2. Wydanie: fraza „gotowi do wydania?” (`/relai-release`).
-Na maszynie Łukasza `relai` 3.12.0 stoi w zakresie `user` i lokalnie w tym repo (P-062), a Claude Code
+Na maszynie Łukasza `relai` 3.12.1 stoi w zakresie `user` i lokalnie w tym repo (P-062), a Claude Code
 w PATH to 2.1.355 (od 2.1.354 aliasy `opus` i `sonnet` uruchamiają modele 5.6). Tryb „RelAI tylko
 w projektach” jest dostępny (`relai-scope.js apply`), ale nie jest włączony.
 
-Aktywny plan: USPRAWNIENIA_PANELU, E1 zamknięty (kod niewydany), E2 gotowy do startu; po nim LEKKA_INSTALACJA. TESTY_I_SPOJNOSC zamknięty
+Aktywny plan: USPRAWNIENIA_PANELU, E1 i E2 zamknięte (wydane w 3.12.1), E3 gotowy do startu; po nim LEKKA_INSTALACJA. TESTY_I_SPOJNOSC zamknięty
 2026-12-22. Główny model pracy to Opus 5.6, subagentów Sonnet 5.6 (D-95); na 5.6 skille wyzwalają się
 14 na 14 ([pomiar](archiwum/pomiary/EVAL_TRIGGERS_2026-12-21.md)), a 12 z 13 zachowań przeszło bez poprawek.
 PANEL_CODEX wstrzymany 2026-10-27 decyzją Łukasza.
@@ -145,10 +145,10 @@ nie ma.
 
 ## Nad czym pracujemy teraz
 
-- **Aktywny plan: [USPRAWNIENIA_PANELU](plany/USPRAWNIENIA_PANELU/STATUS.md)** — ZAAKCEPTOWANY 2026-12-22, E1 zamknięty,
-  E2 gotowy do startu. E1 poprawił klikanie i komunikaty w `relai-panel` (jedno „Tak”, znak z wyniku, załoga bez utraty
-  pól, model po klasach); zainstalowany panel 0.25.0 tych poprawek nie ma, wychodzą z wydaniem 1 w E2. Plan:
-  7 etapów, 12–15 sesji (SZACUNEK), Opus 5.6, trzy wydania: E1–E2 poprawki 24 błędów, E3 próba na żywo i wzór,
+- **Aktywny plan: [USPRAWNIENIA_PANELU](plany/USPRAWNIENIA_PANELU/STATUS.md)** — ZAAKCEPTOWANY 2026-12-22, E1 i E2
+  zamknięte, E3 gotowy do startu. Poprawki klikania, danych, cennika i szybkości są w panelu 0.25.1, ale próba na żywo
+  nie przeszła: po „Tak” akcja rusza raz, a karta zostaje na ekranie i wyniku nie widać (UP3). E3 zaczyna od tej
+  usterki (Aneks A). Plan: 7 etapów, 12–15 sesji (SZACUNEK), Opus 5.6, trzy wydania: E1–E2 poprawki 24 błędów, E3 próba na żywo i wzór,
   E4–E6 nowy układ (zakładka „Teraz”, kafle komend, jedno miejsce na karty i wyniki), E7 angielski.
 - **Następny w kolejce: [LEKKA_INSTALACJA](plany/LEKKA_INSTALACJA/STATUS.md)** (kolejność: decyzja Łukasza
   2026-12-22; przed startem aneks z nową bazą) — ZAAKCEPTOWANY 2026-12-03, 5 etapów, Opus 5.6, baza
@@ -249,7 +249,7 @@ na naprawy bezpieczne (jedna zgoda) i listę dla człowieka, ponowny raport, `cl
 binarką aplikacji, commit, tag przez hook `pre-push` (`core/tools/release-pre-push.js`,
 instalator `install-prepush.js`, w `.git/hooks/` tego klonu), push, wydanie GitHub z notatkami EN,
 `marketplace update`, `plugin update` (na tej maszynie także `--scope user`, P-062),
-`release-verify.js --plugin <p> --wersja <n> --sesja` (3.12.0: 1846/1846, 0 rozjazdów; mod
+`release-verify.js --plugin <p> --wersja <n> --sesja` (3.12.1: 1859/1859, 0 rozjazdów; mod
 wyłączony w ustawieniach daje czerwień sesji mimo zgodnych plików). Raport ma kody 0 / 1 / 2; `--rev <rewizja>` liczy drzewo
 rewizji w worktree z `core.autocrlf=false` (Aneks B); `--komponent relai-<mod>` dla tagu modu;
 baza modu przy `--rev` pomija tag stojący na samej rewizji (Aneks B ZASIEG_PLUGINU).
@@ -293,7 +293,7 @@ tokenów, zadanie z wyzwalaczem 24 732 — wobec ok. 72 tys. przed planem
 ([archiwum planu](archiwum/plany/KONTEKST_STARTU/STATUS.md)) •
 Plany zamknięte: 25 (ostatni TESTY_I_SPOJNOSC, 2026-12-22) • Aktywny: USPRAWNIENIA_PANELU • W kolejce: LEKKA_INSTALACJA • Wstrzymany:
 PANEL_CODEX • Ostatnia rotacja 2026-12-21; dziennik i lekcje znów blisko progów (150 KB, 40 lekcji) •
-Adaptery: 3 • Komendy: 16 • Hooki Claude Code: 15 • Testy (2026-12-22, wydanie 3.12.0): 2501, w tym
-rdzeń 984, strona 396, film 37; mody 977 • Projekty z markerem RelAI na tej maszynie: 15 (status
+Adaptery: 3 • Komendy: 16 • Hooki Claude Code: 15 • Testy (2026-12-22, wydanie 3.12.1): 2584 bez
+filmu, w tym rdzeń 1010 i strona 396 • Projekty z markerem RelAI na tej maszynie: 15 (status
 `relai-scope` 2026-10-28) • Modele, na których zmierzono proces: Fable, Opus, Sonnet, Haiku,
 Composer/auto, Grok 4.6.

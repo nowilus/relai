@@ -126,7 +126,7 @@ zaraz po jego sprawdzeniu, nie na końcu etapu; punkt, który nie przeszedł, zo
 
 - [x] Model sesji ma klasę `strong` albo wyższą; `git status --short` przed pracą pokazuje najwyżej
       `.claude/launch.json` albo niezacommitowany E1 (inaczej zatrzymaj się i zapytaj).
-- [ ] Każdy punkt 1–9 zakresu ma test, a wpis podaje jego nazwę i to, że padał na kodzie sprzed poprawki.
+- [x] Każdy punkt 1–9 zakresu ma test, a wpis podaje jego nazwę i to, że padał na kodzie sprzed poprawki.
 - [x] **Sumy przed i po (R2):** każdy plik pomiarów porównany osobno, z zapisanym cennikiem i bez niego. Różnią się
       wyłącznie wywołania modeli, które wcześniej nie miały ceny; liczba różnic i modele we wpisie. Inna różnica
       zatrzymuje wydanie i wraca do człowieka.
@@ -152,10 +152,10 @@ zaraz po jego sprawdzeniu, nie na końcu etapu; punkt, który nie przeszedł, zo
 - [ ] Wydanie: raport `release-check.js` bez błędów, każdy krok zewnętrzny z cytatem zgody, instalacja potwierdzona
       plikiem, nie komunikatem CLI. Punkt 12 zakresu sprawdzony przez Łukasza; bez restartu aplikacji w tym etapie
       wpisujesz go jako bramkę manualną przed E3.
-- [ ] Wpis w `docs/DZIENNIK.md` na końcu sekcji „Wpisy”, z podpisem.
+- [x] Wpis w `docs/DZIENNIK.md` na końcu sekcji „Wpisy”, z podpisem.
 - [x] Pełny zestaw jednostkowy raz, przed commitem: `test-scope.js plan --zamkniecie`, komendy z wyniku z `record`.
       Film pominięty z powodem z „Decyzji”. Nowa porażka nie przechodzi.
-- [ ] Katalog roboczy `.claude/relai/work/USPRAWNIENIA_PANELU/E2/` przejrzany raportem
+- [x] Katalog roboczy `.claude/relai/work/USPRAWNIENIA_PANELU/E2/` przejrzany raportem
       (`node .claude/relai/tools/clean-work.js raport`; katalog otwartego etapu raport pomija — wtedy `find`/`du`)
       i skasowany po „tak”; liczby przed i po we wpisie. Artefakty spoza katalogu, w tym tymczasowe repozytorium
       z testu dokumentów, wypisane z nazwy.
