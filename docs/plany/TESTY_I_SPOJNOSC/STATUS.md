@@ -1,6 +1,6 @@
 # STATUS — plan TESTY_I_SPOJNOSC
 
-Plan: [PLAN.html](PLAN.html) · Utworzony: 2026-12-18 · Status planu: **ZAAKCEPTOWANY 2026-12-18** · Model wykonawczy etapów: **Opus 5.6 w Claude Code**, świeże sesje wg `PROMPT_ETAP_N.md` (D-85; E1–E9 wykonał Opus 5.5, od E13 Opus 5.6 — Aneks D, lista modeli `claude-code` z dnia 2026-12-21) · Kolejność po E9: **E13 → E10 → E14 → E11 → E12** ([Aneks D](PLAN.html#aneks-d)) · Wydania: 3.11.0 w E9, 3.11.1 w E13, 3.12.0 w E12; mod `relai-input-router` w E2 · Zastępuje: [ZAKRES_TESTOW](../../archiwum/plany/ZAKRES_TESTOW/STATUS.md) (w archiwum, zero wykonanych etapów).
+Plan: [PLAN.html](PLAN.html) · Utworzony: 2026-12-18 · Status planu: **ZAAKCEPTOWANY 2026-12-18** · Model wykonawczy etapów: **Opus 5.6 w Claude Code**, świeże sesje wg `PROMPT_ETAP_N.md` (D-85; E1–E9 wykonał Opus 5.5, od E13 Opus 5.6 — Aneks D, lista modeli `claude-code` z dnia 2026-12-21) · Kolejność po E9: **E13 → E10 → E14 → E11 → E15 → E12** ([Aneks D](PLAN.html#aneks-d), [Aneks H](PLAN.html#aneks-h)) · Wydania: 3.11.0 w E9, 3.11.1 w E13, 3.12.0 w E12 (razem z modem `relai-effort` z E15); mod `relai-input-router` w E2 · Zastępuje: [ZAKRES_TESTOW](../../archiwum/plany/ZAKRES_TESTOW/STATUS.md) (w archiwum, zero wykonanych etapów).
 
 ## Tabela etapów
 
@@ -19,7 +19,8 @@ Plan: [PLAN.html](PLAN.html) · Utworzony: 2026-12-18 · Status planu: **ZAAKCEP
 | E10 | Modele: effort na liście, nakładka | ZREALIZOWANY 2026-12-22 | [PROMPT_ETAP_10.md](PROMPT_ETAP_10.md) | S1, S2, S3, S9; Aneks D (M4) — reguły nakładki dla Opus 5.6 i Sonnet 5.6; Aneks E — próg 30 dni i data sprawdzenia listy; niewydany (3.12.0 w E12); `/effort high` |
 | E14 | Zachowanie na 5.6 i subagenci | ZREALIZOWANY 2026-12-22 | [PROMPT_ETAP_14.md](PROMPT_ETAP_14.md) | Aneks D (M5, M6); pomiar 13 scenariuszy na Opus 5.6 i Sonnet 5.6, przydział modeli D-95 w plikach agentów i komendach; Aneks F; niewydany (3.12.0 w E12); wyniki: [POMIAR_E14.md](POMIAR_E14.md) |
 | E11 | Kolizje z otoczeniem | ZREALIZOWANY 2026-12-22 | [PROMPT_ETAP_11.md](PROMPT_ETAP_11.md) | `env-collisions.js`, sekcja kolizji i kontrola mapy testów w `/relai-audit`, strona [ZGODNOSC](../../ZGODNOSC.md); Aneks G; niewydany (3.12.0 w E12) |
-| E12 | Wydanie 3.12.0 i zamknięcie | GOTOWY DO STARTU | [PROMPT_ETAP_12.md](PROMPT_ETAP_12.md) | test skoku 3.10.0 → 3.12.0 i 3.11.1 → 3.12.0; aneks do LEKKA_INSTALACJA; lista propozycji porządków w `~/.claude` |
+| E15 | Mod relai-effort: rzadko i z wyborem | GOTOWY DO STARTU | [PROMPT_ETAP_15.md](PROMPT_ETAP_15.md) | Aneks H: próg 600 znaków, cztery odpowiedzi, limit czasu 3 min, ocena promptu etapu na starcie, język projektu; najpierw sonda; wydanie moda w E12; `/effort high` |
+| E12 | Wydanie 3.12.0 i zamknięcie | OCZEKUJE | [PROMPT_ETAP_12.md](PROMPT_ETAP_12.md) | rusza po E15 i wydaje też `relai-effort`; test skoku 3.10.0 → 3.12.0 i 3.11.1 → 3.12.0; aneks do LEKKA_INSTALACJA; lista propozycji porządków w `~/.claude` |
 
 ## Bramki manualne
 
@@ -92,3 +93,4 @@ Plan: [PLAN.html](PLAN.html) · Utworzony: 2026-12-18 · Status planu: **ZAAKCEP
 - 2026-12-22 — E14 zrealizowany (Opus 5.6): pomiar 51 sesji, 32,54 USD ([POMIAR_E14.md](POMIAR_E14.md)) — 12 z 13 scenariuszy bez poprawek tekstu na obu modelach, `zakres` po dwóch iteracjach Sonnet 5.6 3/3, Opus 5.6 1/3 (przyjęty z adnotacją decyzją Łukasza); `model` i `effort` w plikach agentów, ocena wpływu na klasie `balanced`; Aneks F; bez wydania; E11 gotowy do startu
 - 2026-12-22 — E11 rozpoczęty
 - 2026-12-22 — E11 zrealizowany (Opus 5.6): krok ⚑ — zgoda na odczyt, sześć sygnałów, odczyt także `SKILL.md` i pluginów (Aneks G); `env-collisions.js` z 24 testami i kopią w projektach; Krok 3a w `/relai-audit`; strona zgodności z K1–K11; przebieg na katalogu Łukasza: 56 trafień, sumy plików przed i po zgodne; dwie sesje `/relai-audit` na żywo, 1,26 USD; bez wydania; E12 gotowy do startu
+- 2026-12-22 — Aneks H: nowy etap E15 (mod `relai-effort`) przed E12, decyzje Łukasza z wywiadu po analizie 399 ocen moda; `PROMPT_ETAP_15.md` wygenerowany, E15 gotowy do startu, E12 wraca do OCZEKUJE

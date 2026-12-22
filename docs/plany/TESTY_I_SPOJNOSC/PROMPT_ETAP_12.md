@@ -1,6 +1,6 @@
 # PROMPT_ETAP_12 — Wydanie 3.12.0, test skoku i zamknięcie planu
 
-Plan: TESTY_I_SPOJNOSC • Etap: **E12 z E14** (ostatni w kolejności: E13 → E10 → E14 → E11 → E12) • Wygenerowano: 2026-12-22 (autor: Opus 5.6, w rytuale „Na koniec" etapu E11) • Wykonawca: **Opus 5.6 w Claude Code** (D-85, świeże sesje) — `/effort medium`
+Plan: TESTY_I_SPOJNOSC • Etap: **E12 z E15** (ostatni w kolejności: E13 → E10 → E14 → E11 → E15 → E12; Aneks H) • Wygenerowano: 2026-12-22 (autor: Opus 5.6, w rytuale „Na koniec" etapu E11) • Wykonawca: **Opus 5.6 w Claude Code** (D-85, świeże sesje) — `/effort medium`
 
 > **Kontrola modelu:** ten etap wymaga modelu klasy **strong**; w tym narzędziu: **Opus 5.6** (lista
 > modeli z dnia `2026-12-22`). Zanim cokolwiek zapiszesz, sprawdź klasę modelu tej sesji na liście
@@ -16,7 +16,7 @@ Plan: TESTY_I_SPOJNOSC • Etap: **E12 z E14** (ostatni w kolejności: E13 → E
 |---|---|
 | wyjście `node .claude/relai/tools/start-digest.js` | rytuał startu: stan po E11, ryzyka, indeks „Zasad aktywnych” |
 | `CLAUDE.md` | reguły procesu i sekcja niemutowalna — ładuje harness, nie czytasz drugi raz |
-| `docs/plany/TESTY_I_SPOJNOSC/STATUS.md` | tabela etapów (E11 ma być `ZREALIZOWANY`) i sekcja „Bramki manualne”: pozycje `OTWARTA` blokują zamknięcie planu |
+| `docs/plany/TESTY_I_SPOJNOSC/STATUS.md` | tabela etapów (E11 i E15 mają być `ZREALIZOWANY`) i sekcja „Bramki manualne”: pozycje `OTWARTA` blokują zamknięcie planu |
 | `docs/plany/TESTY_I_SPOJNOSC/PLAN.html` | wiersz E12 w sekcji 6 i „E12 +1” w Aneksie D, wiersz „Migracje” w sekcji weryfikacji, ryzyka 8 i 19, trzy ostatnie decyzje w sekcji 9 (porządki w `~/.claude`, aneks do LEKKA_INSTALACJA, Cursor i panel). Plik duży: Grep po frazie, odczyt zakresami |
 | `docs/DZIENNIK.md` | wyłącznie wpisy z 2026-12-22 o E10, E14 i E11 — sekcje „Świadomie odłożone” |
 | `docs/LEKCJE.md` | pełne brzmienie zasad 2, 5, 7, 10 i 14 oraz L-0385 i L-0386 |
@@ -44,6 +44,9 @@ bez gołego `cd`. Dokument `.md` zmieniasz wyłącznie Edit/Write. Skrypt z wyra
   etapem — w razie potrzeby odnoga (`/relai-branch`).
 
 ## Stan wyjściowy (co realnie zastajesz po E11)
+
+**Uwaga (Aneks H):** przed tym etapem idzie E15, naprawa moda `relai-effort`. Sekcja niżej opisuje stan
+sprzed E15; rytuał „Na koniec” E15 ją aktualizuje, a E12 wydaje także ten mod.
 
 RelAI **3.11.1** wydany 2026-12-22 (tag `v3.11.1`). Zmiany E10, E14 i E11 leżą w repozytorium, niewydane.
 `release-check.js` proponuje rdzeń 3.12.0 (minor); w przebiegu z E11 żaden mod nie miał zmian

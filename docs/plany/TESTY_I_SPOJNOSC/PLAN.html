@@ -1458,6 +1458,80 @@ footer .pis{font-family:var(--pis); font-size:1.2rem; color:var(--glina); margin
     <li><b>Lista sygnałów:</b> sześć, jak w sekcji 5; „hook narzucający styl” zastępuje „styl skrótowy narzucony każdej odpowiedzi” z Aneksu D, rozpoznawany z treści reguły albo skilla.</li>
   </ul>
   <p class="szept">RelAI (Opus 5.6) + Lukasz · 2026-12-22</p>
+
+  <h3 id="aneks-h">Aneks H — 2026-12-22, mod relai-effort pyta rzadko (nowy etap E15)</h3>
+  <p><b>Status:</b> zaakceptowany przez Łukasza 2026-12-22, z jedną poprawką (własny tekst w karcie, punkt 4). Wykonanie w nowym etapie E15 przed E12, wydanie moda razem z 3.12.0. Kolejność: E11 → <b>E15</b> → E12, plan ma 15 etapów.</p>
+  <p><b>Powód.</b> Mod ocenia każdą wiadomość człowieka i zatrzymuje pracę kartą także przy „Zaczynamy” i „Commit”. Łukasz nie chce go wyłączać, bo przy długich poleceniach pomaga. Cel planu się nie zmienia, więc to aneks.</p>
+
+  <h4>1. Co pokazały logi</h4>
+  <p>Źródło: rejestr moda połączony z transkryptami, 2026-11-16 – 2026-12-22, 399 ocen w 79 sesjach, z tego 394 z odnalezionym promptem <span class="et et-f">FAKT</span>. Rejestr nie zapisuje, czy karta się pokazała, więc liczba kart wynika z czasu między promptem a zapisem <span class="et et-s">SZACUNEK</span>.</p>
+  <ul>
+    <li>252 z 394 ocen (64%) dotyczyły wiadomości poniżej 30 znaków <span class="et et-f">FAKT</span>.</li>
+    <li>Ok. 78 kart, z tego 61 przy promptach poniżej 100 znaków; przyjętych 19. Przy promptach od 1000 znaków były 4 karty i wszystkie przyjęte <span class="et et-s">SZACUNEK</span>.</li>
+    <li>17 z 57 ocen promptów od 300 znaków przepadło, bo powód sędziego był pusty albo miał 12 lub więcej słów <span class="et et-f">FAKT</span>.</li>
+    <li>Zmiana poziomu nie psuła cache: w pierwszym wywołaniu po zmianie 99–100% wejścia szło z cache, tak samo jak bez zmiany <span class="et et-f">FAKT</span>. Wszystkie zmiany były na Opus 5.5; na 5.6 mierzy to E15.</li>
+  </ul>
+  <p>Przyczyny w kodzie <span class="et et-f">FAKT</span>: brak progu długości, brak pamięci odpowiedzi, wybrany poziom działa jedną turę, a ochrona effortu etapu czyta treść wiadomości, więc po „Zaczynamy” nie widzi promptu etapu.</p>
+
+  <h4>2. Warianty formy</h4>
+  <div class="przewin">
+    <table>
+      <thead><tr><th>Wariant</th><th>Plus</th><th>Minus</th><th>Wynik</th></tr></thead>
+      <tbody>
+        <tr><td><b>Karta przed odpowiedzią, rzadko, z limitem czasu</b></td><td>Cała odpowiedź idzie na właściwym poziomie; nieobecność człowieka nie zatrzymuje pracy.</td><td>Karta nie ma limitu czasu w API, trzeba go zbudować i sprawdzić sondą.</td><td><b>Wybrany</b></td></tr>
+        <tr><td>Pasek nad promptem</td><td>Niczego nie blokuje.</td><td>Praca rusza na starym poziomie i zmienia się w trakcie.</td><td>Odrzucony przez Łukasza: ocena ma sens tylko przed startem odpowiedzi.</td></tr>
+        <tr><td>Automat jako domyślny</td><td>Zero klikania.</td><td>Zmienia zużycie bez zgody, także błędnie.</td><td>Odrzucony; tryb automatyczny zostaje do włączenia w panelu.</td></tr>
+        <tr><td>Tylko na żądanie</td><td>Zero szumu.</td><td>Trzeba o modzie pamiętać.</td><td>Odrzucony: Łukasz chce podpowiedzi przy długich poleceniach.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h4>3. Jak ma działać</h4>
+  <ul>
+    <li><b>Próg 600 znaków.</b> Krótsza wiadomość nie wywołuje sędziego ani karty. W logach zostałoby 35 z 394 ocen <span class="et et-f">FAKT</span> i ok. 5 kart <span class="et et-s">SZACUNEK</span>. Próg do zmiany w panelu: 300, 600, 1000.</li>
+    <li><b>Kierunek:</b> powyżej progu mod może proponować wyższy albo niższy poziom.</li>
+    <li><b>Start etapu.</b> Po karcie startu <code>/relai-stage</code> pierwsza wiadomość człowieka, choćby „Zaczynamy”, uruchamia jedną ocenę całego promptu etapu. Sędzia dostaje też poziom zalecany w prompcie. Dalej w etapie obowiązuje zwykły próg.</li>
+    <li><b>Cztery odpowiedzi:</b> „Przełącz na tę odpowiedź”, „Przełącz na całą sesję”, „Zostaw jak jest”, „Nie pytaj w tej sesji”.</li>
+    <li><b>Limit czasu 3 minuty.</b> Bez odpowiedzi praca rusza na obecnym poziomie. W panelu: 1, 3, 5 minut albo bez limitu.</li>
+    <li><b>Język</b> karty, panelu, stopki i powodu sędziego z wiersza „Język projektu” w <code>docs/USTAWIENIA.md</code>: polski albo angielski; inny język i brak wiersza → angielski.</li>
+    <li><b>Za długi powód</b> sędziego jest skracany, a nie odrzucany.</li>
+    <li><b>Rejestr</b> zapisuje, skąd była ocena (prompt, etap), długość, czy karta się pokazała i co wybrano, także upływ czasu.</li>
+  </ul>
+
+  <h4>4. Przypadki brzegowe</h4>
+  <ul>
+    <li><b>Poziom na sesję</b> przeżywa krótkie wiadomości, komendy i kompakcję. Kończy go zmiana <code>/effort</code> przez człowieka, nowa przyjęta karta, przycisk w panelu, wyłączenie moda albo koniec sesji. „Na tę odpowiedź” wraca potem do poziomu sesji.</li>
+    <li><b>„Nie pytaj w tej sesji”</b> nie wyłącza moda: następna sesja pyta normalnie, a panel ma przycisk cofnięcia.</li>
+    <li><b>Własny tekst w karcie</b> (pole „Other”) jest poleceniem: mod rozpoznaje intencję, a nie stałe zwroty, w języku użytkownika i z odmianą. „Ustaw effort low”, „niski”, „poziom rozumowania na wysoki do końca sesji” ustawiają wskazany poziom, także inny niż proponowany. Zasięg bez wskazania to ta odpowiedź. Tekst może też znaczyć „zostaw” albo „nie pytaj”. Intencji nie da się ustalić → poziom bez zmian i krótki komunikat, że mod nie zrozumiał.</li>
+    <li><b>Zamknięcie karty</b> znaczy „Zostaw jak jest”. Kliknięcie po upływie czasu niczego nie zmienia.</li>
+    <li><b>Wiadomość wysłana w trakcie odpowiedzi</b> nie daje karty: trwająca tura ma już swój poziom.</li>
+    <li><b>Odpowiedzi w kartach pytań Claude</b> nie są promptem, więc mod ich nie ocenia.</li>
+    <li><b>Start z karty panelu</b> (<code>--zgoda-panelu</code>) nie ma „Zaczynamy”; ocena pada wtedy przy samej komendzie.</li>
+    <li><b>Etapu nie da się ustalić</b> (brak promptu, kilka planów) → bez oceny startowej, dalej zwykły próg.</li>
+    <li><b>Tryb automatyczny</b> stosuje ten sam próg i nadal nie nadpisuje effortu etapu.</li>
+    <li><b>Sesja bez człowieka</b>, wykryty sekret, brak zgody projektu i włączony bliźniak BenAI: bez zmian, mod milczy.</li>
+  </ul>
+
+  <h4>5. Ryzyka</h4>
+  <div class="przewin">
+    <table>
+      <thead><tr><th>Ryzyko</th><th>Poziom</th><th>Mitygacja</th></tr></thead>
+      <tbody>
+        <tr><td>Po upływie czasu karta zostaje na ekranie albo silnik ucina hook (budżet 10 s własnego czekania, P-068).</td><td><span class="naklejka n-s">średni</span></td><td>Sonda jest pierwszym krokiem etapu, przed kodem. Nie przejdzie → stop i pytanie do Łukasza, bez cichego obejścia.</td></tr>
+        <tr><td>Sędzia ocenia źle: długa opowieść dostaje „low”, trudne zadanie „keep”.</td><td><span class="naklejka n-s">średni</span></td><td>Instrukcja sędziego poprawiona i sprawdzona na promptach z logów, po zgodzie Łukasza na ich użycie.</td></tr>
+        <tr><td>Na Opus 5.6 zmiana poziomu psuje cache.</td><td><span class="naklejka n-s">średni</span></td><td>Pomiar w sondzie; wynik poniżej 90% odczytu z cache → pytanie do Łukasza przed dalszą pracą.</td></tr>
+        <tr><td>Mod bierze prompt nie tego etapu.</td><td><span class="naklejka n-s">średni</span></td><td>Tylko jednoznaczny etap z argumentu albo z aktywnego planu; karta podaje numer etapu.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h4>6. Etap i decyzje dla człowieka</h4>
+  <ul>
+    <li><b>E15 — Mod relai-effort: rzadko i z wyborem.</b> Jedna sesja <span class="et et-s">SZACUNEK</span>, Opus 5.6, <code>/effort high</code>. Najpierw sonda, potem próg i karta (efekt widoczny od razu), dalej start etapu, panel i rejestr.</li>
+    <li><b>E12</b> rusza po E15 i wydaje także <code>relai-effort</code>.</li>
+    <li><b>Do rozstrzygnięcia na starcie E15:</b> zgoda na sesje sondy na subskrypcji i na sprawdzenie sędziego na promptach z logów.</li>
+  </ul>
+  <p class="szept">RelAI (Opus 5.6) + Lukasz · 2026-12-22</p>
 </section>
 
 <footer>

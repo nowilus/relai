@@ -1490,3 +1490,33 @@ Autor: RelAI (Opus 5.6) + Lukasz
 **Do zrobienia przez człowieka:**
 
 - —
+
+### 2026-12-22 — TESTY_I_SPOJNOSC: Aneks H i nowy etap E15 (mod `relai-effort`)
+
+Autor: RelAI (Opus 5.6) + Lukasz
+
+**Zrobione:**
+
+- Łukasz zgłosił, że mod pyta o effort przy każdej wiadomości. Przeczytany kod i logi z pięciu tygodni,
+  potem dwie rundy pytań o próg, formę, etapy, odpowiedzi, limit czasu i język.
+- [Aneks H](plany/TESTY_I_SPOJNOSC/PLAN.html#aneks-h): karta tylko od 600 znaków, cztery odpowiedzi, limit
+  3 minuty, jedna ocena promptu etapu na starcie, język projektu. Pasek nad promptem odrzucony: ocena
+  ma sens tylko przed startem odpowiedzi.
+- Akceptacja Łukasza z jedną poprawką: własny tekst wpisany w kartę jest poleceniem. Mod rozpoznaje intencję
+  i ustawia wskazany poziom, także inny niż proponowany.
+- `PROMPT_ETAP_15.md`; kolejność E11 → E15 → E12, E12 wraca do `OCZEKUJE` i wydaje też ten mod.
+
+**Zweryfikowane:**
+
+- 399 ocen w 79 sesjach, 394 z odnalezionym promptem: 252 poniżej 30 znaków, 35 od 600 znaków. Z ocen od 300
+  znaków 17 z 57 przepadło na długości powodu. Liczba kart (ok. 78) to szacunek z czasu zapisu.
+- Cache po zmianie poziomu: 99–100% wejścia z cache, tyle samo co bez zmiany. Tylko Opus 5.5.
+
+**Świadomie odłożone:**
+
+- Czy karta zniknie z ekranu po upływie czasu i jak działa cache na Opus 5.6 — sonda w E15.
+- Kod moda bez zmian; do wydania 3.12.0 na maszynie działa wersja 0.2.1.
+
+**Do zrobienia przez człowieka:**
+
+- —
