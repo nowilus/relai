@@ -275,6 +275,8 @@ gitowy pre-commit — [przewodnik](docs/PRZEWODNIK.md#skan-sekretów-przy-commic
   struktura repozytorium, konwencje hooków.
 - [Instalacja i aktualizacja](docs/INSTALACJA.md) — Claude Code, Cursor, Codex.
 - [Przenośność](docs/PRZENOSNOSC.md) — co Cursor i Codex realnie dają.
+- [Zgodność z innymi pluginami](docs/ZGODNOSC.md) — co prowadzi RelAI, co zostawia innym i co zrobić
+  z regułami, które mówią co innego.
 - [Wywiad o panelu wizualnym](docs/zasoby/PANEL_RELAI/WYWIAD.md) — uzgodnione wymagania nowego
   obszaru rozwoju, przed przygotowaniem i akceptacją planu.
 

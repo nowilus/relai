@@ -89,7 +89,7 @@ Szesnaście skrótów dla operacji, które w rozmowie byłyby uciążliwe do opi
 |---|---|
 | <img src="zasoby/branding/ikony/stage.svg" width="24" align="absmiddle"> `/relai-stage` | uruchamia kolejny etap aktywnego planu — pokazuje, co zrobi, i **czeka** na zgodę |
 | <img src="zasoby/branding/ikony/backup.svg" width="24" align="absmiddle"> `/relai-backup` | pakuje projekt do ZIP-a w centralnym folderze kopii, z twardym wykluczeniem sekretów |
-| <img src="zasoby/branding/ikony/audit.svg" width="24" align="absmiddle"> `/relai-audit` | raport o stanie dokumentacji zakończony listą propozycji — sam niczego nie zmienia |
+| <img src="zasoby/branding/ikony/audit.svg" width="24" align="absmiddle"> `/relai-audit` | raport o stanie dokumentacji, mapie testów i [kolizjach z regułami spoza projektu](ZGODNOSC.md), zakończony listą propozycji — sam niczego nie zmienia |
 | <img src="zasoby/branding/ikony/changelog.svg" width="24" align="absmiddle"> `/relai-changelog` | destyluje dziennik do listy zmian; na ekran, do pliku dopiero na życzenie |
 | <img src="zasoby/branding/ikony/handover.svg" width="24" align="absmiddle"> `/relai-handover` | składa pakiet przekazania projektu w jednym pliku HTML do wysłania dalej |
 | <img src="zasoby/branding/ikony/tour.svg" width="24" align="absmiddle"> `/relai-tour` | oprowadza po projekcie wyłącznie na podstawie jego dokumentów; niczego nie zapisuje |
@@ -272,7 +272,8 @@ relai/
 ├── .agents/plugins/marketplace.json # repo-marketplace Codex wskazujący ten root
 ├── hooks/hooks.json             # automatycznie wykrywane hooki Codex
 └── docs/                        # dokumentacja budowy samego RelAI (dogfooding)
-    └── PRZENOSNOSC.md           #   co Cursor i Codex realnie dają — wejście do adapterów
+    ├── PRZENOSNOSC.md           #   co Cursor i Codex realnie dają — wejście do adapterów
+    └── ZGODNOSC.md              #   reguły i pluginy obok RelAI: kto prowadzi co, znane kolizje
 ```
 
 Katalog `core/templates/` zawiera **specyfikacje**, a nie gotowce: model generuje dokument w języku

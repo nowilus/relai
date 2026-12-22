@@ -496,7 +496,8 @@
         "docs/KOMENDY.md",
         "docs/PRZEWODNIK.md",
         "docs/INSTALACJA.md",
-        "docs/PRZENOSNOSC.md"
+        "docs/PRZENOSNOSC.md",
+        "docs/ZGODNOSC.md"
       ],
       "wydanie": "brak",
       "komponenty": [
@@ -522,7 +523,8 @@
         "docs/KOMENDY.md",
         "docs/PRZEWODNIK.md",
         "docs/INSTALACJA.md",
-        "docs/PRZENOSNOSC.md"
+        "docs/PRZENOSNOSC.md",
+        "docs/ZGODNOSC.md"
       ],
       "wydanie": "brak",
       "komponenty": [],
