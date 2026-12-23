@@ -16,7 +16,7 @@ import { slurpBar } from './slurp-bar'
 import { barDraw } from './bar-draw'
 import type { BarArt, Tone } from './bar-draw'
 import { drawnButton, type ButtonIcon } from './relai/drawnbutton.mjs'
-import { isDrawable, wordsSvg, wrap } from './relai/drawntext.mjs'
+import { isDrawable, measure, wordsSvg, wrap } from './relai/drawntext.mjs'
 import { BAND, BAR, BAR_LOOK, CHIP_KEY, KEY } from './relai/theme.mjs'
 import { TERM, cacheMeasure, compactThreshold, contextMeasure, costMeasure, glyphColor, limitMeasure, measureGlyph, resetMeasure, termColumns, termRows, type Limit, type Measure } from './rings'
 
@@ -949,6 +949,33 @@ const COLUMN_GAP = 2 // cells between the grid's columns (brief v2 §5)
 // The drawn row's pixels: the whole bar less its padding. The first object says "cache" and the last one is the
 // session's cost, so the desktop needs no label and no figure column (USPRAWNIENIA_PANELU E8, Aneks C)
 const rowPx = (columns: number) => Math.max(10, columns - 2) * CELL_PX
+// What the event's two buttons take beside its words, with the app's badges of their keys
+const EVENT_BUTTONS_PX = 270
+const eventPx = (columns: number) => Math.max(140, rowPx(columns) - EVENT_BUTTONS_PX)
+
+// The event's words, drawn as every other word of the bars: a strong segment bright, the rest muted. A line too long
+// for its room breaks between words; a comma keeps to the figure before it, a dot between two phrases is a gap there.
+function eventWords(lines: readonly (readonly BarSegment[])[], maxPx: number): { words: string, tone: 't' | 'm' }[][] {
+  const space = SECOND_PX * 0.42
+  return lines.flatMap((line) => {
+    const out: { words: string, tone: 't' | 'm' }[][] = [[]]
+    let used = 0
+    for (const seg of line) {
+      const tone = seg.strong ? 't' as const : 'm' as const
+      for (const word of seg.text.split(' ').filter((w) => w && w !== '·')) {
+        const row = out.at(-1)!
+        const last = row.at(-1)
+        if (word === ',' && last) { last.words += word; continue }
+        const width = measure(word, SECOND_PX) + space
+        if (used + width > maxPx && row.length) { out.push([{ words: word, tone }]); used = width; continue }
+        used += width
+        if (last?.tone === tone) last.words = `${last.words} ${word}`
+        else row.push({ words: word, tone })
+      }
+    }
+    return out
+  })
+}
 
 // The middle column's cells in the terminal (ZGLOSZENIA E3): as middlePx, but the figure column
 // grows with its words ("brak danych kosztu" is 18 cells, the column's minimum 11)
@@ -990,7 +1017,9 @@ function band($: $T, e: Resolved, columns: number, now: number) {
   const middle = [measures]
   if (v.second) {
     const look = CHIP_OF[v.second.kind]
-    const lead = v.second.lines
+    const lead = v.second.lines && Svg
+      ? <Box key="lines" flexDirection="column" flexShrink={0}>{eventWords(v.second.lines, eventPx(columns)).map((line, i) => say(`line-${i}`, line, SECOND_PX))}</Box>
+      : v.second.lines
       ? (
         <Box key="lines" flexShrink={1} flexDirection="column">
           {v.second.lines.map((line, i) => (

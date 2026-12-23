@@ -41,10 +41,13 @@ const PX_PER_COLUMN = 7.5
 const TILE_CELLS = STAGE_TILE.width / PX_PER_COLUMN + 0.1
 /** Cells the words take beside the road (plan-road.ts). */
 const PLACE: BarSize = { tile: TILE_CELLS, gap: 2, few: 5, stage: { least: 34, most: 60 }, step: { least: 46, most: 72 }, both: 41 }
-/** CSS px of the signpost at most: the least in the narrowest window that holds words beside the road, then a share of
- *  what the window has over that. */
-const SIGN = { least: 60, most: 132, from: 555, share: 0.35 } as const
-const signPx = (whole: number) => Math.min(SIGN.most, SIGN.least + Math.max(0, whole * PX_PER_COLUMN - SIGN.from) * SIGN.share)
+/** CSS px of the signpost: at most, and its share of a window that has no words beside the road. */
+const SIGN = { least: 60, most: 132, share: 0.28 } as const
+/** What the signpost may take: all that the shortest road and the words leave beside them, else its share. */
+function signPx(whole: number, stages: number): number {
+  const beside = (Math.floor(whole - PLACE.gap - PLACE.both - Math.min(stages, PLACE.few - 1) * TILE_CELLS) - 1) * PX_PER_COLUMN
+  return Math.floor(Math.min(SIGN.most, stages && beside >= SIGN.least ? beside : Math.max(SIGN.least, whole * PX_PER_COLUMN * SIGN.share)))
+}
 /** CSS px between two things on one line, and of the pipe that shows the points. */
 const GAP_PX = 9
 const PIPE = { most: 340, least: 48 } as const
@@ -120,12 +123,31 @@ export function planBar(el: AnyTable, p: PlanBar): RenderElement {
     )
   }
 
-  // ---------- no plan to draw: one line of words with the step after it ----------
+  // ---------- no plan to draw: the signpost, the words beside it and the step after them ----------
   const plan = w.plan
   if (plan.kind !== 'ok') {
     const words = w.isAsking ? askingWords(w, isPicking)
       : w.focus?.kind === 'outside' ? 'ta sesja: poza planem'
         : plan.kind === 'none' ? 'brak aktywnego planu' : `plan nieznany: ${plan.reason}`
+    const post = p.project && Svg ? signpost(p.project.name, p.project.branch, signPx(whole, 0)) : null
+    if (post && Svg) {
+      const roomCells = whole - Math.ceil(post.width / PX_PER_COLUMN) - PLACE.gap
+      const roomPx = Math.floor(roomCells * PX_PER_COLUMN)
+      return (
+        <Box key="relai-band-frame" flexDirection="row" alignItems="center" columnGap={PLACE.gap} paddingX={1}>
+          <Box key="project" flexShrink={0}><Svg source={post.svg} alt={post.alt} width={post.width} height={post.height} /></Box>
+          <Box key="beside" flexDirection="row" flexWrap="wrap" alignItems="center" justifyContent="space-between" columnGap={PLACE.gap} rowGap={0.1} width={roomCells} flexShrink={0}>
+            {words || w.mention
+              ? <Box key="said" flexDirection="column" flexShrink={0}>
+                  {words ? say('words', [{ words, tone: 't' }], SIZE.words, roomPx) : null}
+                  {w.mention ? say('mention', [{ words: w.mention, tone: 'm' }], SIZE.words, roomPx) : null}
+                </Box>
+              : null}
+            {step ? drawStep(step, roomPx, isOneLine(step, roomPx)) : null}
+          </Box>
+        </Box>
+      )
+    }
     const where = p.project ? [{ words: p.project.name, tone: 'here' as const }, ...(p.project.branch ? [{ words: p.project.branch, tone: 'm' as const }] : [])] : []
     const line: Words = [...where, ...(words ? [{ words, tone: 't' as const }] : []), ...(w.mention ? [{ words: w.mention, tone: 'm' as const }] : [])]
     const maxPx = whole * PX_PER_COLUMN
@@ -144,7 +166,7 @@ export function planBar(el: AnyTable, p: PlanBar): RenderElement {
   const states = stages.map((s) => ({ id: s.id, state: stateOf(w, plan, s) }))
   // The signpost stands before the road and takes its place from the row, at any width: which project a window is in is
   // asked most where several narrow ones stand side by side
-  const sign = p.project && Svg && stages.length ? signpost(p.project.name, p.project.branch, signPx(whole)) : null
+  const sign = p.project && Svg && stages.length ? signpost(p.project.name, p.project.branch, signPx(whole, stages.length)) : null
   const signCells = sign ? Math.ceil(sign.width / PX_PER_COLUMN) + 1 : 0
   const place = placeBar(stages.length, whole - signCells, sign ? { ...PLACE, few: PLACE.few - 1 } : PLACE)
   const road = (

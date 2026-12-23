@@ -71,6 +71,14 @@ describe('the session focus', () => {
     expect(executorTool(STATUS)).toBe('Codex')
     expect(executorTool(STATUS.replace('gpt-6.1-sol w Codeksie', 'Opus 5.5'))).toBeNull()
     expect(executorTool(null)).toBeNull()
+    const said = (words: string) => executorTool(STATUS.replace('**gpt-6.1-sol w Codeksie**', words))
+    // The head of ZYWY_FILC, live 2026-12-23: Codex only draws for a plan that Claude Code runs
+    expect(said('Opus 5.6, etapy mechaniczne Sonnet 5.6 (nazwy z listy claude-code z dnia 2026-12-22), grafiki Codex, ustalone w Claude Code')).toBeNull()
+    expect(said('Opus 5.5, ustalony w Codex')).toBeNull()
+    expect(said('gpt-6.1-sol w Codeksie, przegląd Opus, ustalone w Claude Code')).toBe('Codex')
+    expect(said('do wyboru właściciela (ustalone w Codex, bez ograniczenia wykonania do Codex)')).toBe('Codex')
+    expect(said('Opus 5.6 w Cursorze')).toBe('Cursor')
+    expect(said('Opus 5.6 w Claude Code, makiety w Cursorze')).toBeNull()
   })
 
   test('a thread: drawn and tagged as the thread, the active plan only mentioned', () => {

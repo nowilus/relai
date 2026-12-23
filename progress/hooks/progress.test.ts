@@ -455,6 +455,10 @@ describe('the agents bar', () => {
     expect(await ui.find({ key: `card-${AGENT2}` })).toBeUndefined()
     const card = seenOf(await ui.find({ key: `card-${AGENT}` }))
     for (const word of ['Lis Leon', 'Analityk', 'skończył', 'koszt $0.01', 'model Opus 5.5']) expect(card).toContain(word)
+    // The model is an object of the row, the robot, not a quiet word by the name (Łukasz, 2026-12-23)
+    const drawn = [...walkNodes((await ui.find({ key: `card-${AGENT}` })) as RenderNode)].flatMap((x) => (typeof x !== 'string' && x.type === 'Svg' ? [String((x as { props?: { source?: string } }).props?.source ?? '')] : []))
+    const isInWords = textOf((await ui.find({ key: `card-${AGENT}` })) as RenderNode).includes('model Opus 5.5') // the bar of words of an older app
+    expect(isInWords || drawn.some((svg) => svg.includes('<title>Model: Opus 5.5</title>'))).toBe(true)
     expect((await ui.find({ key: 'section-running' }))?.props.width).toBe(width)
     await ui.press({ key: 'agents-toggle' })
     expect(await ui.find({ key: 'sections' })).toBeUndefined()

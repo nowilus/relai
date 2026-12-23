@@ -18,8 +18,9 @@ const GAP = 2
 /** The bar's own padding, and the buttons that stand one under the other. */
 export const PADDING = 2
 export const CONTROLS = 11
-/** The words with four objects in one row: the least they take beside the figures, and the most they are given. */
-const WORDS = { least: 42, most: 66 } as const
+/** The words with the objects in one row: the least they take beside the figures (three or four objects), and the most
+ *  they are given (all five). */
+const WORDS = { least: 42, most: 78 } as const
 /** Tiles at most (a figure weighs ~11 K characters of the tree): of a section, and of the bar. */
 const MOST: Readonly<Rooms> = { running: 6, done: 6, broken: 3 }
 const ALL = 12

@@ -35,6 +35,15 @@ test('never wider than its room, as tall as a stage, in both palettes', () => {
   }
 });
 
+test('a long name gives in size before it is cut', () => {
+  const [whole, small, cut] = [200, 110, 70].map((max) => signpost('ExpensesManager', null, max));
+  assert.ok(whole.width > 110, `positive control: whole it takes ${whole.width} px`);
+  assert.ok(small.width <= 110 && small.width > 95, `smaller words still fill the board: ${small.width}`);
+  const letters = (/** @type {{ svg: string }} */ d) => (d.svg.match(/<path transform/g) ?? []).length;
+  assert.equal(letters(small), letters(whole), 'every letter stands');
+  assert.ok(letters(cut) < letters(whole), 'past the least size it is cut');
+});
+
 test('the words told to a reader are whole, also when the board is too short for them', () => {
   assert.equal(signpost('targikielce-exporadar', 'feature/pulpit', 60).alt, 'folder targikielce-exporadar, gałąź feature/pulpit');
   assert.equal(signpost('PekaoWektor', null, 132).alt, 'folder PekaoWektor');

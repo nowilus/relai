@@ -113,6 +113,8 @@ aplikacji. Punkty etapu pokazuje rurka na pasku planu i sekcja „Teraz” w pan
 - Liczba etapów jest dowolna, a szlak ma **zawsze jeden rząd**. Gdy cały plan się nie mieści, widać
   okno wokół etapu, przy którym jest sesja, a każdy schowany koniec liczy jeden kafel („+9”).
   Kliknięcie takiego kafla przesuwa okno do najbliższego schowanego etapu.
+- **Drogowskaz stoi zawsze**, także bez planu i bez wybranej pracy; wtedy zdanie i przycisk stoją obok niego. Długa
+  nazwa najpierw maleje, a ucina się dopiero, gdy najmniejsze litery się nie mieszczą.
 - **Drogowskaz przed szlakiem** (`signpost`, Łukasz, 2026-12-23: „w ramach tego moda, a nie jako dodatek, który jest
   nad”): na większej deseczce nazwa folderu projektu, na mniejszej gałąź gita. Kolor deseczki jest stały dla projektu,
   więc przy kilku oknach obok siebie widać od razu, które jest które. Ma wysokość szlaku i 60–132 px szerokości, zależnie
@@ -145,8 +147,8 @@ o słabszym modelu stoi przed kliknięciem. Decyduje czysta funkcja `nextStep`
 ### 3.5 Agenci
 
 - Zwinięty pasek mówi, ilu agentów pracuje, ilu skończyło i ilu stanęło. Rozwinięty to też jeden rząd
-  figurek w sekcjach. Obok stoi wybrany agent: imię, rola i model, co robi teraz, a pod tym cztery
-  obiekty: czas, kroki, kontekst i koszt. W węższym oknie te słowa schodzą pod figurki.
+  figurek w sekcjach. Obok stoi wybrany agent: imię i rola, co robi teraz, a pod tym pięć
+  obiektów: czas, kroki, kontekst, koszt i model (robot). Gdy brakuje miejsca, model zostaje najdłużej. W węższym oknie te słowa schodzą pod figurki.
 - „Zwiń” i „Panel” stoją zawsze po prawej.
 - Sekcja ma limit figurek. Reszta stoi jako „+N” i otwiera panel `/relai-agents` z tymi samymi figurkami.
 - Pasek nie zmienia sekcji ani kolejności pod ręką człowieka, a tekst nigdy nie wchodzi na figurki.
@@ -161,6 +163,8 @@ o słabszym modelu stoi przed kliknięciem. Decyduje czysta funkcja `nextStep`
   obejmuje `CLAUDE_AUTOCOMPACT_PCT_OVERRIDE` (rozbicie silnika go pomija — PULAPKI). Okno pochodzi
   z sesji, nigdy z tabeli modeli.
 - Pełne słowa stoją w natywnym dymku (`<title>`), a liczba zawsze obok obiektu.
+- Wiersz pod obiektami, także podpowiedź o nowej sesji, jest rysowany tym samym krojem: rada i liczby jasno, reszta
+  przygaszona. W wąskim oknie łamie się między słowami.
 
 ### 3.7 Litery i przyciski
 

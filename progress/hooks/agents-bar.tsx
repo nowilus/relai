@@ -39,14 +39,14 @@ export type AgentsBar = {
 
 /** The figure's side in the closed row, in CSS px. */
 const PX = { row: 44 } as const
-/** The objects of the open bar when it is short of room, the first to stay named first; the model stands by the name. */
-const OBJECTS = ['context', 'cost', 'time', 'steps'] as const
+/** The objects of the open bar when it is short of room, the first to stay named first. */
+const OBJECTS = ['model', 'context', 'cost', 'time', 'steps'] as const
 /** CSS px a column takes in the app. */
 const PX_PER_COLUMN = 7.5
 /** The words' sizes in CSS px. */
 const SIZE = { label: 13, title: 12, name: 13.5, live: 12 } as const
-/** Of the words under the figures, in CSS px: who the agent is, and all four objects beside it; and the two buttons there. */
-const UNDER = { who: 230, objects: 330, buttons: 95 } as const
+/** Of the words under the figures, in CSS px: who the agent is, and the objects beside it; and the two buttons there. */
+const UNDER = { who: 200, objects: 330, buttons: 95 } as const
 /** Agents with their words in the closed row; more stand as figures alone, past FIGURES as a number. */
 const WITH_WORDS = 3
 const FIGURES = 8
@@ -221,7 +221,7 @@ export function agentsBar(el: AnyTable, isGui: boolean, p: AgentsBar): RenderEle
   /** The chosen agent in words: who it is and what it does now; then its figures as objects, as many as one row takes. */
   const who = (a: AgentRun, maxPx: number) => (
     <Box key="who" flexDirection="column" flexShrink={1} flexGrow={1}>
-      {say('name', [{ words: a.name, tone: 't' }, { words: [(ROLES[a.role] ?? ROLES.worker).role, ...(Svg ? [modelName(a.model).split(' · ')[0]!] : [])].join(' · '), tone: 'm' }], SIZE.name, maxPx)}
+      {say('name', [{ words: a.name, tone: 't' }, { words: (ROLES[a.role] ?? ROLES.worker).role, tone: 'm' }], SIZE.name, maxPx)}
       {a.status === 'running'
         ? say('now', [{ words: 'teraz:', tone: 'run' }, { words: agentLine(a), tone: 't' }], SIZE.live, maxPx)
         : say('now', [{ words: WORD[a.status]!, tone: STATE_TONE[a.status]! }], SIZE.live, maxPx)}

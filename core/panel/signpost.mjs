@@ -9,9 +9,10 @@ import { STAGE_TILE } from './stageart.mjs';
 
 const INK = '#0c0e18';
 const HEIGHT = STAGE_TILE.height;
-/** Sizes of the words, and CSS px a board needs beside them: before, and after with its pointed end. */
-const NAME = Object.freeze({ px: 12.5, before: 9, after: 13 });
-const BRANCH = Object.freeze({ px: 10, before: 18, after: 11 });
+/** Sizes of the words, whole and at the least (long words give in size before they are cut), and CSS px a board needs
+ *  beside them: before, and after with its pointed end. */
+const NAME = Object.freeze({ px: 12.5, least: 10, before: 9, after: 13 });
+const BRANCH = Object.freeze({ px: 10, least: 9, before: 18, after: 11 });
 
 /** One light tone and one dark ink per colour; each pair reads at 7 : 1 or more. */
 const PALETTE = Object.freeze([
@@ -37,21 +38,24 @@ const board = (y, width, height) => `M5.5 ${y}H${width - 9}L${width - 2} ${y + h
 export function signpost(name, branch, maxPx) {
   if (!name || !isDrawable(name)) return null;
   const [fill, ink] = projectTone(name);
-  const cut = (/** @type {string} */ words, /** @type {{ px: number, before: number, after: number }} */ z) => fit(words, z.px, maxPx - z.before - z.after);
-  const said = cut(name, NAME);
-  const under = branch && isDrawable(branch) ? cut(branch, BRANCH) : '';
-  const nameWidth = Math.ceil(NAME.before + measure(said, NAME.px) + NAME.after);
-  const underWidth = under ? Math.ceil(BRANCH.before + measure(under, BRANCH.px) + BRANCH.after) : 0;
+  const set = (/** @type {string} */ words, /** @type {{ px: number, least: number, before: number, after: number }} */ z) => {
+    const room = maxPx - z.before - z.after;
+    const px = Math.max(z.least, Math.min(z.px, Math.floor((z.px * room * 10) / measure(words, z.px)) / 10));
+    const said = fit(words, px, room);
+    return { said, px, width: Math.ceil(z.before + measure(said, px) + z.after) };
+  };
+  const { said, px: namePx, width: nameWidth } = set(name, NAME);
+  const { said: under, px: branchPx, width: underWidth } = branch && isDrawable(branch) ? set(branch, BRANCH) : { said: '', px: BRANCH.px, width: 0 };
   const width = Math.max(nameWidth, underWidth);
   const top = under ? 9 : 16;
   const post = `<ellipse cx="14" cy="61" rx="9" ry="2.6" fill="${INK}" opacity=".45"/><path d="M11 ${top - 5}Q14 ${top - 8} 17 ${top - 5}V61H11Z" fill="#a8743f" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/>`
     + `<path d="M5.6 61.4Q6.4 57.6 5 55.4Q8 57 8.6 60Q9 56.8 10.6 55.4Q10.4 59 11 61.4ZM18.4 61.4Q18.8 58.6 20.8 57.2Q20.4 59.4 22.4 61.4Z" fill="#4fae5f"/>`;
   const upper = `<path d="${board(top, nameWidth, 21)}" fill="${fill}" stroke="${INK}" stroke-width="2.2" stroke-linejoin="round"/><path d="M6 ${top + 3}H${nameWidth - 11}" stroke="#fff" stroke-opacity=".5" stroke-width="1.6" stroke-linecap="round"/>`
-    + letters(said, NAME.px, { x: NAME.before, y: top + 15.2, attrs: `fill="${ink}"` });
+    + letters(said, namePx, { x: NAME.before, y: top + 15.2 - (NAME.px - namePx) * 0.35, attrs: `fill="${ink}"` });
   const lower = under
     ? `<path d="${board(top + 25, underWidth, 17)}" fill="var(--plank)" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/>`
       + `<g transform="translate(7.5 ${top + 28.6})" fill="none" stroke="var(--t)" stroke-width="1.4" stroke-linecap="round"><path d="M2 3.6V6.6M2 7.6Q2 5.4 5 5.2Q6.4 5 6.4 3.6"/><circle cx="2" cy="2" r="1.4"/><circle cx="6.4" cy="2" r="1.4"/><circle cx="2" cy="8.4" r="1.4"/></g>`
-      + letters(under, BRANCH.px, { x: BRANCH.before, y: top + 37, attrs: 'fill="var(--t)"' })
+      + letters(under, branchPx, { x: BRANCH.before, y: top + 37 - (BRANCH.px - branchPx) * 0.35, attrs: 'fill="var(--t)"' })
     : '';
   return {
     width, height: HEIGHT,

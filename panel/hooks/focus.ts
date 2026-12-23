@@ -175,11 +175,18 @@ export function countedOf(focus: Focus | null, plan: PlanState): PlanState {
 }
 
 // The tool a plan's stages run in, from its STATUS.md head ("model wykonawczy etapów: **gpt-6.1-sol
-// w Codeksie**"): another tool than Claude Code, or null for Claude Code and for a plan that says none
+// w Codeksie**"): another tool than Claude Code, or null for Claude Code and for a plan that says none.
+// Who is named first runs the stages: "Opus 5.6, …, grafiki Codex" is a plan of Claude Code with a
+// helper (live 2026-12-23: its sessions lost the road and were asked for their work). Where the choice
+// was made ("ustalone w Codex") says nothing of who runs it
 export function executorTool(statusMd: string | null): string | null {
-  const head = String(statusMd ?? '').split(/\r?\n/).find((l) => /model wykonawczy/i.test(l)) ?? ''
-  if (/Codeks|Codex/i.test(head)) return 'Codex'
-  if (/Cursor/i.test(head)) return 'Cursor'
+  const line = String(statusMd ?? '').split(/\r?\n/).find((l) => /model wykonawczy/i.test(l)) ?? ''
+  const said = line.slice(line.search(/model wykonawczy/i)).replace(/ustalon\w*\s+w\s+(?:Claude Code|\w+)/gi, '')
+  const first = (name: RegExp) => { const at = said.search(name); return at < 0 ? Infinity : at }
+  const codex = first(/Codeks|Codex/i)
+  if (codex < first(/Claude|Opus|Sonnet|Haiku|Fable/i)) return 'Codex'
+  // Cursor runs the same models, so only the tool itself named before it speaks for Claude Code
+  if (first(/Cursor/i) < Math.min(codex, first(/Claude Code/i))) return 'Cursor'
   return null
 }
 

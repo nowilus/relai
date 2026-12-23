@@ -1,6 +1,7 @@
 import { mockCacheConfig } from './config-fixture'
 import { describe, expect, mock, test, type TestBody } from 'claude-code/testing'
 import type { On, RenderNode, TurnStepResult } from 'claude-code'
+import { drawnWords, wordsOf } from './drawn-fixture'
 import { KEY } from './relai/theme.mjs'
 
 type Engine = Parameters<TestBody>[0]
@@ -113,10 +114,10 @@ describe('the cache bar second row: a fresh session pays off (Z9)', () => {
     for (const surface of ['terminal', 'desktop'] as const) {
       const ui = await mount($, surface)
       const row = await ui.find({ key: 'cache-event' })
-      expect(row?.text).toContain('przejdź do nowej sesji · tu wiadomość 0,80 %, tam 0,18 % limitu 5 h')
-      expect(row?.text).toContain('przekazanie odrobisz po 3 wiadomościach')
-      expect(row?.text).toContain('Nowa sesja')
-      expect(row?.text).toContain('Zostań')
+      const said = surface === 'terminal' ? row?.text : wordsOf(row)
+      // Drawn, a dot between two phrases is the change of brightness
+      expect(said).toContain(surface === 'terminal' ? 'przejdź do nowej sesji · tu wiadomość 0,80 %, tam 0,18 % limitu 5 h' : 'przejdź do nowej sesji tu wiadomość 0,80 %, tam 0,18 % limitu 5 h')
+      expect(said).toContain('przekazanie odrobisz po 3 wiadomościach')
       // The handoff button moved into the row: hotkey h once in the whole band
       const buttons = await ui.findAll({ type: 'Button' })
       expect(buttons.filter((b) => b.props.hotkey === 'h').length).toBe(1)
@@ -127,11 +128,11 @@ describe('the cache bar second row: a fresh session pays off (Z9)', () => {
 
   // Calibration 2026-10-14 (KOMUNIKAT_ZWROTU): the CHIP.info background of Aneks Z11 is gone — the
   // grammar of the batteries instead, words muted and figures bold; before it the test found the chip
-  test('the event: two lines with no background, the advice and the figures bold, the words muted', async ($, on) => {
+  test('the event in the terminal: two lines with no background, the advice and the figures bold, the words muted', async ($, on) => {
     const { w } = world(on, { store: MEASURED })
     await start($)
     await turn($, w, 800_000) // N = 3, the row shows
-    const ui = await mount($)
+    const ui = await mount($, 'terminal')
     const nodes: RenderNode[] = []
     const walk = (node: RenderNode) => {
       if (typeof node === 'string') return
@@ -142,8 +143,7 @@ describe('the cache bar second row: a fresh session pays off (Z9)', () => {
     const props = (node: RenderNode) => ((node as { props?: Record<string, unknown> }).props ?? {})
     const kids = (node: RenderNode) => (node as { children?: RenderNode[] }).children ?? []
     expect(nodes.some((x) => typeof x !== 'string' && props(x).backgroundColor !== undefined)).toBe(false)
-    const box = nodes.find((x) => typeof x !== 'string' && x.type === 'Box' && props(x).flexDirection === 'column' && kids(x).length === 2
-      && kids(x).every((l) => typeof l !== 'string' && l.type === 'Box' && props(l).flexDirection === 'row'))
+    const box = nodes.find((x) => typeof x !== 'string' && props(x).key === 'lines')
     expect(box).toBeDefined()
     const lines = kids(box as RenderNode).map((line) => kids(line).map((t) => [kids(t).join(''), props(t).bold === true, props(t).color]))
     const B = KEY.text
@@ -159,6 +159,32 @@ describe('the cache bar second row: a fresh session pays off (Z9)', () => {
     expect(props(buttons as RenderNode).flexShrink).toBe(0)
     expect(props(box as RenderNode).flexShrink).toBe(1)
     await ui.unmount()
+  })
+
+  // Live 2026-12-23: the event stood in the app's own font beside drawn words
+  test('the event on the desktop: drawn as the other words of the bar, the figures bright, a long line broken between words', async ($, on) => {
+    const { w } = world(on, { store: MEASURED })
+    await start($)
+    await turn($, w, 800_000)
+    const linesAt = async (columns: number) => {
+      const ui = await $.ui.mount({ plugin: 'relai-cache-keeper', surface: 'desktop', ...BAND, props: { ...BAND.props, bodyColumns: columns } })
+      const box = await ui.find({ key: 'lines' }) as { children?: unknown[] } | undefined
+      const row = await ui.find({ key: 'cache-event' })
+      expect(row?.text ?? '').not.toContain('przejdź') // no text of the app's own
+      const lines = (box?.children ?? []).map((line) => {
+        const svg = JSON.stringify(line).includes('"Svg"') ? (line as { children: { props: { source: string } }[] }).children[0]!.props.source : ''
+        return drawnWords(svg).map((d) => [d.words, /--t\)/.test(d.attrs)])
+      })
+      await ui.unmount()
+      return lines
+    }
+    expect(await linesAt(140)).toEqual([
+      [['przejdź do nowej sesji', true], ['tu wiadomość', false], ['4,3×', true], ['droższa', false]],
+      [['przekazanie odrobisz po', false], ['3', true], ['wiadomościach', false]],
+    ])
+    const narrow = await linesAt(60)
+    expect(narrow.length).toBeGreaterThan(2)
+    expect(narrow.flat().map(([words]) => words).join(' ')).toBe('przejdź do nowej sesji tu wiadomość 4,3× droższa przekazanie odrobisz po 3 wiadomościach')
   })
 
   // KOMUNIKAT_ZWROTU: before it a cold 200k opened the row ("cache zimny · … po 56 turach"), the
@@ -194,7 +220,7 @@ describe('the cache bar second row: a fresh session pays off (Z9)', () => {
     // 960k = 1.2 × 800k: here = 0.192 + 0.04 = $0.232; 0.232 / 0.046 = 5.04 → "5,0×"; saving = 930,000 × 0.2 / 1e6 = $0.186
     // N = ceil((0.232 + 0.24) / 0.186) = ceil(2.54) = 3 → the row is back
     await turn($, w, 960_000)
-    expect((await ui.find({ key: 'cache-event' }))?.text).toContain('tu wiadomość 5,0× droższa')
+    expect(wordsOf(await ui.find({ key: 'cache-event' }))).toContain('tu wiadomość 5,0× droższa')
     await ui.unmount()
   })
 

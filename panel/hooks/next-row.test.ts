@@ -450,12 +450,26 @@ describe('the signpost', () => {
     await ui.unmount()
   })
 
-  test('no active plan: the bar of one line says the folder and the branch in words', async ($, on) => {
+  test('no active plan: the signpost stands all the same, the words beside it without the folder', async ($, on) => {
     const w = world(on, { ...FILES, [`${CWD}/CLAUDE.md`]: '# CLAUDE\n\nAktywny plan: brak\n' }, { git: { records: ['# branch.oid abc', '# branch.head main'] } })
     await start($, w)
     const ui = await mount($)
-    const line = await ui.find({ key: 'words' })
-    if (line !== undefined) expect(wordsOf(line)).toMatch(/^[\w-]+ main /) // an older app has the bar of words
+    if (await ui.find({ key: 'plan' })) { await ui.unmount(); return } // only the bar of words of an older app has it
+    expect(await said(ui)).toMatch(/^[\w-]+ main$/)
+    expect(wordsOf(await ui.find({ key: 'words' }))).toBe('brak aktywnego planu')
+    await ui.unmount()
+  })
+
+  test('the work not chosen, the active plan run in Codex: the signpost, the plan mentioned, the choice', async ($, on) => {
+    const inCodex = status('W TOKU').replace(/model wykonawczy[^\n]*/i, 'model wykonawczy etapów: **gpt-6.1-sol w Codeksie**')
+    expect(inCodex).toContain('w Codeksie') // positive control: the head was there to change
+    const w = world(on, { ...FILES, [STATUS_FILE]: inCodex }, { git: { records: ['# branch.oid abc', '# branch.head main'] } })
+    await start($, w)
+    const ui = await mount($)
+    if (await ui.find({ key: 'plan' })) { await ui.unmount(); return }
+    expect(await said(ui)).toMatch(/^[\w-]+ main$/)
+    expect(wordsOf(await ui.find({ key: 'mention' }))).toContain('(Codex)')
+    expect(await buttons(ui)).toContain('Wybierz pracę')
     await ui.unmount()
   })
 
