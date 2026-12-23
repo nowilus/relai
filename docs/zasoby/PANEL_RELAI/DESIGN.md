@@ -1,6 +1,6 @@
 # DESIGN — panel RelAI i paski nad promptem (Claude Code, aplikacja desktopowa)
 
-Wersja: **1.7** · Data: 2026-12-23 (1.7: §3.6 — słój kontekstu pokazuje drogę do auto-compactu; 1.6: §3 — drogowskaz w każdym
+Wersja: **1.8** · Data: 2026-12-23 (1.8: §4.1a — pas pod zakładkami, słowa i klawisze, §3.4 — „Panel” na pasku planu; 1.7: §3.6 — słój kontekstu pokazuje drogę do auto-compactu; 1.6: §3 — drogowskaz w każdym
 stanie, model agenta jako obiekt; 1.5: §3 — trzy paski rysowane od nowa: plan ze szlakiem etapów
 i następnym krokiem, agenci, cache z sześcioma obiektami; plan USPRAWNIENIA_PANELU E8, Aneksy B i C;
 1.4: §3 — przyciski paska postępu jako duchy z odstępem `xs`, krótkie etykiety poniżej 48 kolumn; 1.3: E5 — natywny dymek, siatka baterii, wiersz kontekstu
@@ -145,6 +145,9 @@ panelu. Słowa obok przycisku mówią, czego przycisk dotyczy („w folderze”,
 o słabszym modelu stoi przed kliknięciem. Decyduje czysta funkcja `nextStep`
 (`panel/hooks/next-step.ts`), rysują `plan-bar.tsx` i, w wersji tekstowej, `band.tsx`.
 
+**„Panel”** stoi na pasku zawsze, jako cichy przycisk „Znaczek”, i otwiera `/relai-panel`. Nie dokłada wiersza: na wąskim
+pasku idzie na koniec linii z nazwą etapu, a gdy się tam nie mieści, do przycisków następnego kroku (`placeUnder`).
+
 ### 3.5 Agenci
 
 - Zwinięty pasek mówi, ilu agentów pracuje, ilu skończyło i ilu stanęło. Rozwinięty to też jeden rząd
@@ -214,11 +217,21 @@ Panel RelAI (Kalam)   [Komendy] [Koszty] [Dokumenty] [Mapa] [Pomoc]     ← nag�
 
 ### 4.1a Nowy układ — odmiana A „kafle z opisem” (wybór Łukasza 2026-12-22)
 
-Obowiązuje od E4 planu USPRAWNIENIA_PANELU; do tego czasu panel wygląda według 4.1. Wzór i pomiary:
-[D_proba_E3.md](../../plany/USPRAWNIENIA_PANELU/ROZPOZNANIE/D_proba_E3.md).
+Pas działa od E4 planu USPRAWNIENIA_PANELU (2026-12-23), kafle od E5; do E5 i E6 wnętrze zakładek wygląda według 4.1.
+Wzór i pomiary: [D_proba_E3.md](../../plany/USPRAWNIENIA_PANELU/ROZPOZNANIE/D_proba_E3.md).
 
-- **Jedno miejsce na pytanie, „Pracuję nad tym” i wynik:** pas pod zakładkami. Nic po kliknięciu nie pojawia się na
-  dole panelu. Wynik zostaje, dopóki człowiek go nie schowa, i mówi, co się stało, gdzie to jest i co dalej.
+- **Jedno miejsce na pytanie, „Pracuję nad tym” i wynik:** pas pod zakładkami (`panel/hooks/pane-strip.tsx`), taki sam na
+  każdej zakładce. Nic po kliknięciu nie pojawia się na dole panelu. Pasa nie da się przykleić, więc karta, praca i wynik
+  przewijają panel do początku.
+- **Stany pasa:** pusty (jedno zdanie, co się tu pojawi), pytanie (karta „Tak / Nie”), „Pracuję nad tym”, „Zrobione” albo
+  „Informacja”, „Nie udało się”. Każdy poza pustym ma ramkę; barwa ramki i znak `✓` / `✗` mówią to samo co nagłówek.
+- **Wynik zostaje** do „Schowaj” albo następnej akcji i mówi, co się stało, gdzie to jest i co dalej. Otwarta sesja dostaje
+  tu „Otwórz obok”. Praca przerwana przeładowaniem zamienia się w zdanie „Nie wiem, czy się udało…”.
+- **Słowa przycisków:** „Rozwiń / Zwiń” dla sekcji, „Otwórz / Zamknij” dla rzeczy (formularz, dokument, sesja). Status
+  etapu ma jeden zapis (`statusWords`), a miejsce rozmowy nazywa się „sesja”; „czat” to pole, do którego idzie wiadomość.
+- **Klawisze 1–6** przełączają zakładki po kliknięciu w panel. „Tak” celowo nie ma klawisza.
+- **Nowsza cecha silnika** wchodzi tylko przez tabelę `panel/hooks/since.ts`, z rysunkiem bez niej (P-091).
+- Obraz sceny z planu NOWY_WYGLAD stanie pod pasem, nad treścią zakładki.
 - **Kafle „Teraz” i Komend mają ramkę** (`promptBorder`) i są klikalne w całości. To wyjątek od „bez ramek” z 4.1
   i od „kliknięcie tylko na `Button`” z 7: kafel jest `Button` z `Box` w środku, od Claude Code 2.1.337.
 - Przycisk ani kafel nie podmienia sesji, na którą człowiek patrzy. Nową sesję otwiera „Otwórz obok”.
@@ -287,7 +300,7 @@ jeden dla wszystkich zakładek (Łukasz: „brakuje w ogóle jakichś paddingów
 - `Svg` obok przycisku we własnym `Box` (wtedy skaluje się do pudełka).
 - Wiersz desktopu ~24 px, komórka ~9,8 px, tekst ~6,8 px na znak (P-024). Nad polem kolumna ma
   7,5 px CSS (pomiar 2026-12-23, ekran 125 %).
-- Mieści się: **40 kolumn** każda zakładka (test), Komendy ≤ **1065 px** wysokości (test),
+- Mieści się: **40 kolumn** każda zakładka (test), Komendy ≤ **1313 px** wysokości (test),
   wąski panel podziału okna (31, 44, 75, 94 kolumn — `narrow.test.ts`, model CSS).
 - Próba wyglądu zawsze na **najdłuższych realnych danych** (najdłuższa nazwa, ścieżka, opis).
 

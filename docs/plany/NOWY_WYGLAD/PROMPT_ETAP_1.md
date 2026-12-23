@@ -1,6 +1,6 @@
 # PROMPT_ETAP_1 — Wzór w aplikacji: trzy sceny na prawdziwych danych i wybór Łukasza
 
-Plan: NOWY_WYGLAD • Etap: **E1 z E7** • Wygenerowano: 2026-12-23 (autor: Opus 5.6, przy akceptacji planu) • Wykonawca: **Opus 5.6 w Claude Code** (klasa `strong`), świeże sesje — `/effort high`
+Plan: NOWY_WYGLAD • Etap: **E1 z E7** • Wygenerowano: 2026-12-23 (autor: Opus 5.6, przy akceptacji planu; stan wyjściowy uzgodniony z repo 2026-12-23, przy zamknięciu E4 panelu) • Wykonawca: **Opus 5.6 w Claude Code** (klasa `strong`), świeże sesje — `/effort high`
 
 > **Kontrola modelu:** ten etap wymaga modelu klasy **strong**; w tym narzędziu: **Opus 5.6** (lista
 > modeli z dnia `2026-12-21`). Zanim cokolwiek zapiszesz, sprawdź klasę modelu tej sesji na liście
@@ -26,7 +26,7 @@ Plan: NOWY_WYGLAD • Etap: **E1 z E7** • Wygenerowano: 2026-12-23 (autor: Opu
 | `panel/hooks/pane-now.tsx`, `pane-costs.tsx`, `pane-docs.tsx`, `pane-parts.tsx` | jakie dane ma dziś każda z trzech zakładek i jak stoi pas z E4 |
 | `docs/zasoby/PANEL_RELAI/GRAFIKI/` i `docs/zasoby/PANEL_RELAI/narzedzia/README.md` | arkusze, droga od arkusza do kształtów, zrzuty okna |
 | `docs/LEKCJE.md` | pełne brzmienie zasad 4, 5, 13 i 15 oraz L-0395, L-0397, L-0398, L-0400, L-0401, L-0402 |
-| `docs/PULAPKI.md` | P-018, P-023, P-041, P-042, P-043, P-044, P-085, P-086, P-089 |
+| `docs/PULAPKI.md` | P-018, P-023, P-041, P-042, P-043, P-044, P-064, P-085, P-086, P-089, P-091, P-092, P-093 |
 
 W trakcie etapu doczytujesz to, czego zadanie wymaga; lista wyżej to lektura startowa.
 
@@ -46,12 +46,19 @@ W trakcie etapu doczytujesz to, czego zadanie wymaga; lista wyżej to lektura st
 
 ## Stan wyjściowy (co realnie zastajesz)
 
-> Spisany 2026-12-23, przed E4 panelu. E4 dzieli `register.tsx` i wprowadza pas na pytanie i wynik, a jego rytuał „Na
-> koniec” uzgadnia tę sekcję z repo. Nie zrobił tego → sprawdź nazwy plików sam, zanim zaczniesz.
+> Uzgodniony z repo 2026-12-23, przy zamknięciu E4 panelu.
 
-Wydane: `relai` 3.13.1, `relai-panel` 0.26.1. Testy panelu 397 z 397 na 2.1.355 i 392 z 397 na 2.1.295.
+Wydane: `relai` 3.13.1, `relai-panel` 0.26.1. E4 panelu jest w repo, ale niewydany: zainstalowany panel wygląda inaczej niż
+kod, z którego składasz wzór. Testy panelu 426 z 426 na 2.1.355 i 421 z 426 na 2.1.295 (pięć znanych porażek: trzy
+„the band order”, „the desktop: every stage a tile…”, „no raw color on a Box or a Text…”).
 
 ```
+panel/hooks/register.tsx                 # 787 linii: hooki, stan, składanie panelu; jedyny plik z `$`
+panel/hooks/host.ts                      # `Host`: wszystko, o co wolno prosić silnik z innych plików
+panel/hooks/pane-strip.tsx               # pas pod zakładkami: pytanie, praca, wynik; scena staje pod nim
+panel/hooks/pane-frame.tsx, pane-acts.ts # rama panelu i kliknięcia
+panel/hooks/since.ts                     # tabela wersji silnika i `drawnFor`; nowsza cecha tylko przez nią (P-091)
+panel/hooks/collector.ts, costs-watch.ts, docs-shelf.ts, files.ts, limits.ts, session-focus.ts, stage-session.ts, once.ts
 core/panel/slurps.mjs, slurpart.mjs      # stoper, fiolki, słój, budzik, moneta, but, robot
 core/panel/stageart.mjs                  # szlak etapów: droga, mostki, drzewa, pinezka, flaga
 core/panel/signpost.mjs                  # drogowskaz projektu i gałęzi

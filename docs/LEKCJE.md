@@ -127,7 +127,8 @@ w wyzwalacz, przed pracą doczytujesz pełne brzmienie zasady z sekcji „Pełne
      opisanego prozą — na każdym zapisie rodziny i przykładzie specyfikacji, stary i nowy kod
      obok siebie (L-0184); po zmianie kodu z trybem zastępczym pierwsza asercja to tryb, potem
      zrzut (L-0213); ruch i czas klatki tylko w widocznej stronie, kadry o stałym rozmiarze
-     w osobnej stronie DevTools (L-0214); po zmianie modułu ES `reload` z `ignoreCache` i asercja
+     w osobnej stronie DevTools (L-0214); przed przenosinami kodu każde wyjście funkcji ma test,
+     drogę zapasową dowodzisz na środowisku, dla którego powstała (L-0404, L-0405); po zmianie modułu ES `reload` z `ignoreCache` i asercja
      nowego kodu przed kadrem (L-0218); przed diagnozą ruchu liczba `requestAnimationFrame` na
      sekundę — poniżej 30 najpierw `bringToFront`, schowek systemu tylko w prawdziwym Chrome
      (L-0222); kod przewijający sam zapisuje cel w stanie odbiornika przed `scrollTo` (L-0224);
@@ -137,7 +138,7 @@ w wyzwalacz, przed pracą doczytujesz pełne brzmienie zasady z sekcji „Pełne
    (L-0017, L-0018, L-0040, L-0051, L-0052, L-0063, L-0069, L-0082, L-0115, L-0117, L-0123, L-0134,
    L-0144, L-0150, L-0154, L-0155, L-0156, L-0158, L-0159, L-0165, L-0175, L-0177, L-0182, L-0184,
    L-0186, L-0191, L-0195, L-0213, L-0214, L-0218, L-0222, L-0224, L-0227, L-0274, L-0275, L-0278,
-   L-0301, L-0303, L-0304, L-0310, L-0355, L-0361, L-0363, L-0368)
+   L-0301, L-0303, L-0304, L-0310, L-0355, L-0361, L-0363, L-0368, L-0404, L-0405)
 5. **Instrument pomiarowy sam bywa źródłem fałszu.**
    - **Backslash:** wyrażenia regularne i ścieżki Windows tylko w pliku pisanym Write/Edit albo
      z `/`; skrypt edycji niosący `\n`, backtick lub ścieżkę — Write, heredok bez wyjątku, także
@@ -743,6 +744,22 @@ w wyzwalacz, przed pracą doczytujesz pełne brzmienie zasady z sekcji „Pełne
   szukał w niej słowa „Codex”, uznał cały plan za prowadzony w Codeksie i zabrał szlak etapów.
 - **Zasada (zasada 4):** linię pisaną przez człowieka czytasz według miejsca, nie samej obecności słowa: o wykonawcy
   decyduje pierwszy wymieniony. Test bierze prawdziwe linie z co najmniej dwóch projektów.
+
+### L-0404 — Podział pliku „bez zmiany zachowania” zepsuł panel poza projektem, a testy były zielone · 2026-12-23 · AKTYWNA
+
+- **Trigger:** USPRAWNIENIA_PANELU E4. Przeniesiona funkcja rysująca dostała zmienną `h`, mimo znanej P-064. Panel poza
+  projektem RelAI i na telefonie pokazywał błąd. Zestaw 397 z 397 tego nie widział, bo te dwa wyjścia funkcji nie miały
+  testu; błąd wyszedł dopiero na żywo.
+- **Zasada (zasada 4):** przed przenosinami kodu wypisujesz wszystkie wyjścia przenoszonej funkcji (wczesne `return`, inna
+  powierzchnia, brak projektu) i sprawdzasz, czy każde ma test. Brakujący test piszesz na starym kodzie, przed podziałem.
+  Zielony zestaw dowodzi tylko tych ścieżek, które w nim są.
+
+### L-0405 — Rysunek zapasowy oparty na założeniu, którego stary silnik nie spełnia · 2026-12-23 · AKTYWNA
+
+- **Trigger:** USPRAWNIENIA_PANELU E4. Zapas miał łapać każdy odrzucony rysunek. Na 2.1.295 okazało się, że cechę tekstu
+  silnik odrzuca już po oddaniu rysunku, więc mod nie ma czego złapać. Na bieżącej wersji test przechodził.
+- **Zasada (zasada 4):** drogę zapasową dowodzisz na tym środowisku, dla którego powstała, zanim zbudujesz na niej resztę.
+  Na nowym silniku zapas nigdy się nie uruchamia, więc jego zielony test nic o nim nie mówi.
 
 ## Lekcje zwinięte
 

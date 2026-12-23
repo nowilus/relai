@@ -1,6 +1,6 @@
 # STATE — RelAI
 
-Stan na: 2026-12-23 (RelAI 3.13.1; aktywny USPRAWNIENIA_PANELU, E8 zamknięty, E4 gotowy do startu)
+Stan na: 2026-12-23 (RelAI 3.13.1; USPRAWNIENIA_PANELU E4 zamknięty, niewydany; aktywny NOWY_WYGLAD, E1 gotowy do startu)
 
 ## Gdzie jesteśmy
 
@@ -18,8 +18,7 @@ Na maszynie Łukasza `relai` 3.13.1 stoi w zakresie `user` i lokalnie w tym repo
 w PATH to 2.1.355 (od 2.1.354 aliasy `opus` i `sonnet` uruchamiają modele 5.6). Tryb „RelAI tylko
 w projektach” jest dostępny (`relai-scope.js apply`), ale nie jest włączony.
 
-Aktywny plan: USPRAWNIENIA_PANELU, E1 i E2 wydane w 3.12.1, E3 zamknięte, E8 wydane w 3.13.0; dalej E4, potem E1 i E2 planu NOWY_WYGLAD. TESTY_I_SPOJNOSC zamknięty
-2026-12-22. Główny model pracy to Opus 5.6, subagentów Sonnet 5.6 (D-95); na 5.6 skille wyzwalają się
+Aktywny plan: NOWY_WYGLAD (E1 i E2), potem E5–E7 planu USPRAWNIENIA_PANELU. Główny model pracy to Opus 5.6, subagentów Sonnet 5.6 (D-95); na 5.6 skille wyzwalają się
 14 na 14 ([pomiar](archiwum/pomiary/EVAL_TRIGGERS_2026-12-21.md)), a 12 z 13 zachowań przeszło bez poprawek.
 PANEL_CODEX wstrzymany 2026-10-27 decyzją Łukasza.
 Push do `main` uruchamia testy rdzenia i adapterów (`testy.yml`), chyba że zmienia tylko `docs/` albo `site/`. Opinii spoza projektu nadal nie ma.
@@ -144,13 +143,14 @@ Push do `main` uruchamia testy rdzenia i adapterów (`testy.yml`), chyba że zmi
 
 ## Nad czym pracujemy teraz
 
-- **Aktywny plan: [USPRAWNIENIA_PANELU](plany/USPRAWNIENIA_PANELU/STATUS.md)** — ZAAKCEPTOWANY 2026-12-22, E1 i E2
-  wydane w panelu 0.25.1, E3 zamknięte, E8 wydane 2026-12-23 w 3.13.0 i 3.13.1 (Aneksy B i C: rysowane paski planu, agentów i cache,
-  przycisk następnego kroku, drogowskaz z folderem i gałęzią, bez paska postępu). Łukasz wybrał nowy układ: odmianę A „kafle z opisem”
-  ([próba i wzór](plany/USPRAWNIENIA_PANELU/ROZPOZNANIE/D_proba_E3.md)). Karty, która w E2 została po „Tak”, nie udało
-  się odtworzyć (UP3 otwarte); klik na nieaktualnej karcie odświeża panel i mówi, że nic nie wysłał
-  (od panelu 0.26.0). Nagłówki Kalam nie rysują się w dzisiejszej aplikacji (P-086), zastąpi je Nunito w E2 planu NOWY_WYGLAD. Plan: 8 etapów, 14–18 sesji (SZACUNEK), Opus 5.6, cztery wydania: E1–E2 poprawki 24 błędów, E3 próba na żywo i wzór, E8 paski, E4–E6 nowy układ (zakładka „Teraz”, kafle komend, jedno miejsce na karty i wyniki), E7 angielski.
-- **Po E4 panelu: [NOWY_WYGLAD](plany/NOWY_WYGLAD/STATUS.md)** — ZAAKCEPTOWANY 2026-12-23, 7 etapów (16–25 sesji, SZACUNEK): styl pasków w całym RelAI; jego E1 i E2 przed E5 panelu (D-98).
+- **Aktywny plan: [NOWY_WYGLAD](plany/NOWY_WYGLAD/STATUS.md)** — ZAAKCEPTOWANY 2026-12-23, 7 etapów (16–25 sesji,
+  SZACUNEK), Opus 5.6: styl pasków w całym RelAI. E1 (wzór trzech scen w aplikacji) gotowy do startu; po E2 przerwa na
+  E5–E7 panelu (D-98).
+- **Przeplata się z nim [USPRAWNIENIA_PANELU](plany/USPRAWNIENIA_PANELU/STATUS.md)** — ZAAKCEPTOWANY 2026-12-22, 8 etapów:
+  E1, E2 i E8 wydane, E3 i E4 zamknięte. E4 (2026-12-23, niewydany): pytanie, praca i wynik w jednym pasie pod zakładkami,
+  „Panel” na pasku planu, klawisze 1–6, tabela wersji silnika, `register.tsx` podzielony. Zostają E5 („Teraz” i kafle
+  Komend, [odmiana A](plany/USPRAWNIENIA_PANELU/ROZPOZNANIE/D_proba_E3.md)), E6 (pozostałe zakładki, wydanie 2)
+  i E7 (angielski). W wydanym 0.26.1 „Zamknij” w formularzu komendy nie działa; poprawka czeka w repo na wydanie 2.
 - **Po całej przebudowie: [LEKKA_INSTALACJA](plany/LEKKA_INSTALACJA/STATUS.md)** (kolejność: decyzja Łukasza
   2026-12-23; przed startem aneks z nową bazą) — ZAAKCEPTOWANY 2026-12-03, 5 etapów, Opus 5.6, baza
   `v3.12.0` (Aneks A): dystrybucja G1 wariantem B — plugin `relai` instaluje się z podkatalogu `plugin/` (ok. 4,8 MB zamiast 123 MB na wersję), narzędzie sprzątania
@@ -172,8 +172,8 @@ Push do `main` uruchamia testy rdzenia i adapterów (`testy.yml`), chyba że zmi
 
 - **Źródła designu (prośba Łukasza 2026-12-22, odłożona do końca TESTY_I_SPOJNOSC):** React Bits i Canvas UI
   przez MCP shadcn, fonty Fontshare, wzorce designmd.app — skill dla niego i odnoga przy kroku `DESIGN.md`.
-- **Wpisy lokalne pluginów** w innych projektach (m.in. ExpensesManager, TargiKielce, PekaoWektor) stoją na
-  wersjach 3.6.0–3.9.0 — `plugin update` z folderu projektu, gdy do niego wrócisz (P-062).
+- **Wpisy lokalne pluginów** w innych projektach (ExpensesManager, TargiKielce, PekaoWektor, PolyFlow, PolyFlow-rust, dwa
+  worktree) stoją na wersjach 3.6.0–3.9.0 — `plugin update` z folderu projektu, gdy do niego wrócisz (P-062).
 - **Ikony wierszy modów w panelu** (dziś kropki, skille mają ikony RelAI) — uwaga Łukasza przy odbiorze 3.10.0;
   wchodzi do USPRAWNIENIA_PANELU, E5.
 - **`npm ci` w `docs/zasoby/film/zrodla/`** przed testami filmu i pełnym zestawem: `node_modules` skasowane
@@ -192,14 +192,12 @@ Push do `main` uruchamia testy rdzenia i adapterów (`testy.yml`), chyba że zmi
   filmu; parzystość Codeksa przy `core.autocrlf=true` i sumy bez CRLF → LF.
 - **Świadomie otwarte:** pomiar w Cursorze, czy koder bez `-f` uruchomi testy (K-D7), i zdarzenia
   po narzędziu (`postToolUse` / `afterFileEdit` / `afterShellExecution` → `lockfile-scan`
-  w instalatorze); wpisy lokalne pluginów w PolyFlow, PolyFlow-rust, PekaoWektor i dwóch
-  worktree na 3.6.0–3.7.0 (P-062 — `claude plugin update … ` z katalogu projektu); bramki: start
-  etapu z karty panelu bez drugiego pytania (E5 PANEL_CLAUDE), brak pytania po zadaniu w tle
+  w instalatorze); bramki: start etapu z karty panelu bez drugiego pytania (E5 PANEL_CLAUDE), brak pytania po zadaniu w tle
   (Aneks H), bramka trybu ciągłego na odpowiedzi z karty startu (L-0189); filtr potwierdzeń
   bez „Tak, zaczynamy”.
 - **PANEL_CODEX (po wznowieniu decyzją Łukasza):** E1 — przeładować klienta MCP, zmierzyć sondę
   0.0.9 (fonty, przyciski, świeży szkic), prompt E2 po odbiorze E1; potem aneks z zapisem pracy
-  przed limitem (2026-10-12). Z nim: podział `register.tsx`, los `cache-timer.mjs` (K-F4, K-F5),
+  przed limitem (2026-10-12). Z nim: los `cache-timer.mjs` (K-F4, K-F5),
   przepięcie `prompt-mode.js` na `threshold.js`.
 - **Strona:** ankieta i kierunek (Aneks D pkt 3 STRONA_RELAI); Biurko na słabszym laptopie (T1,
   `site/README.md`); teksty EN u native speakera; karta „Zacznij tutaj” przy 1024 px, logo zasłony
@@ -217,7 +215,7 @@ Push do `main` uruchamia testy rdzenia i adapterów (`testy.yml`), chyba że zmi
   od nowa, w PolyFlow 60 martwych linków i rotacja; migracja JiraManagera czeka na właściciela (R5).
 - **Drobne:** znaleziska niskiej wagi audytu 2026-11-09; katalog `adapters/claude-code/hooks/.claude/`
   z 2026-10-27 (ignorowany, 0,9 MB); skrót startu ponad celem kart (23,5 KB wobec 19,2 KB);
-  sekcja ryzyk ok. 27 KB / 12 KB, same otwarte — schodzi tylko przez zamykanie ryzyk;
+  sekcja ryzyk ok. 32 KB / 12 KB, same otwarte — schodzi tylko przez zamykanie ryzyk;
   `work-artifacts.js` (`kasuj` melduje sukces na nieistniejącej ścieżce, `zachowaj` na cudzej
   pisze marker w projekcie sesji); `PRZENOSNOSC.md` 2.3; metadane sesji `ProbaCursorE6`;
   typografia modów na Claude Code ≥ 2.1.299; zrzut paska plan po `/clear`; ewaluacje komend;
@@ -274,7 +272,7 @@ z 2026-12-22. **Adapter Cursor**: trzy reguły `.mdc`, dwa hooki, instalator, cz
 `cache-keeper/` (`relai-cache-keeper`), `mods/` (`relai-mods`); każdy z kopią rdzenia
 z `sync-panel-core.js`, pilnowaną testem. Pomiary kosztów w `.claude/relai/pomiary/` (poza gitem),
 cennik w `.claude/relai/panel/cennik.json`. Wygląd: [STYL_PASKOW_CLAUDE.md](zasoby/PANEL_RELAI/STYL_PASKOW_CLAUDE.md)
-(v5.1) i [DESIGN.md](zasoby/PANEL_RELAI/DESIGN.md) (1.3); ograniczenia silnika: P-017–P-024
+(v5.2) i [DESIGN.md](zasoby/PANEL_RELAI/DESIGN.md) (1.8); ograniczenia silnika: P-017–P-024
 w [PULAPKI.md](PULAPKI.md); [karta AUDYT_MODOW](fixy/AUDYT_MODOW/ODNOGA.md). Mody oszczędzania
 (`browser/`, `input-router/`, `model-router/`, `effort/`, `research/`, zmierzone na 2.1.325)
 mają status pełny, nie „early access” (decyzja Łukasza 2026-11-17), wspólny rejestr
@@ -292,7 +290,7 @@ zamknięte: [docs/archiwum/plany/](archiwum/plany/) • Backupy: `C:\Users\Lukas
 Kontekst pierwszej tury po KONTEKST_STARTU (E5, `claude -p`, Opus 5.5): „kontynuujemy pracę” 32 377
 tokenów, zadanie z wyzwalaczem 24 732 — wobec ok. 72 tys. przed planem
 ([archiwum planu](archiwum/plany/KONTEKST_STARTU/STATUS.md)) •
-Plany zamknięte: 25 (ostatni TESTY_I_SPOJNOSC, 2026-12-22) • Aktywny: USPRAWNIENIA_PANELU • W kolejce: LEKKA_INSTALACJA • Wstrzymany:
+Plany zamknięte: 25 (ostatni TESTY_I_SPOJNOSC, 2026-12-22) • Aktywny: NOWY_WYGLAD • W toku obok: USPRAWNIENIA_PANELU • W kolejce: LEKKA_INSTALACJA • Wstrzymany:
 PANEL_CODEX • Ostatnia rotacja 2026-12-21; dziennik i lekcje znów blisko progów (150 KB, 40 lekcji) •
 Adaptery: 3 • Komendy: 16 • Hooki Claude Code: 15 • Testy (2026-12-23, wydanie 3.13.1): 2650 bez
 filmu, w tym rdzeń 1034 i strona 392 • Projekty z markerem RelAI na tej maszynie: 15 (status

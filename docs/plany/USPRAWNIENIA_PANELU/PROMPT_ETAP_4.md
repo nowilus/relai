@@ -119,28 +119,28 @@ Rzecz potrzebna spoza listy → sygnał odchylenia: odnoga, aneks albo „świad
 Każdy punkt Weryfikacji, który przeszedł, odhaczasz w `PROMPT_ETAP_4.md` (`- [ ]` → `- [x]`)
 zaraz po jego sprawdzeniu, nie na końcu etapu; punkt, który nie przeszedł, zostaje pusty.
 
-- [ ] Model sesji ma klasę `strong` albo wyższą; `git status --short` przed pracą pokazuje najwyżej
+- [x] Model sesji ma klasę `strong` albo wyższą; `git status --short` przed pracą pokazuje najwyżej
       `.claude/launch.json` albo niezacommitowane zamknięcie E8 (inaczej zatrzymaj się i zapytaj).
-- [ ] Podział: osobny commit; `git diff` testów w nim pusty, 397 z 397 na bieżącej wersji, a na 2.1.295 te same porażki co w stanie wyjściowym.
-- [ ] Pas: test na każdej zakładce potwierdza, że karta, praca i wynik stoją pod zakładkami, a pod kartką nic się nie
+- [x] Podział: osobny commit; `git diff` testów w nim pusty, 397 z 397 na bieżącej wersji, a na 2.1.295 te same porażki co w stanie wyjściowym.
+- [x] Pas: test na każdej zakładce potwierdza, że karta, praca i wynik stoją pod zakładkami, a pod kartką nic się nie
       pojawia. Test pada na kodzie sprzed zmiany.
-- [ ] Wynik nie znika sam: test po 60 s zegara nadal go widzi, a „Schowaj” go zdejmuje.
-- [ ] Tabela wersji: testy obu rysunków; na 2.1.295 żadnych nowych porażek.
-- [ ] Podwójny klik we frazę i w „Wyślij do czatu” wysyła raz; test pada bez poprawki.
-- [ ] Próba na żywo na modzie z katalogu roboczego: Łukasz potwierdza, że widzi pytanie i wynik bez przewijania, „Otwórz
+- [x] Wynik nie znika sam: test po 60 s zegara nadal go widzi, a „Schowaj” go zdejmuje.
+- [x] Tabela wersji: testy obu rysunków; na 2.1.295 żadnych nowych porażek.
+- [x] Podwójny klik we frazę i w „Wyślij do czatu” wysyła raz; test pada bez poprawki.
+- [x] Próba na żywo na modzie z katalogu roboczego: Łukasz potwierdza, że widzi pytanie i wynik bez przewijania, „Otwórz
       obok” niczego nie zamyka, a przycisk „Panel” otwiera panel. Prośba mówi, co kliknąć i gdzie patrzeć (L-0395);
       warunki próby sprawdzasz sam (L-0397).
-- [ ] Układ: `uklad.ps1` przy 31, 46, 54, 60 i 67 kolumnach zgłasza 0 usterek na pasie w każdym stanie; ciemny i jasny
+- [x] Układ: `uklad.ps1` przy 31, 46, 54, 60 i 67 kolumnach zgłasza 0 usterek na pasie w każdym stanie; ciemny i jasny
       wygląd na zrzutach.
-- [ ] Testy: sekcje wskazane przez `test-scope.js plan` („Mod panel”, „Panel rdzenia”, przy zmianie generatora
+- [x] Testy: sekcje wskazane przez `test-scope.js plan` („Mod panel”, „Panel rdzenia”, przy zmianie generatora
       nagłówków także mody z jego kopią); zdanie „Zakres testów: …” przed pierwszą komendą, każdy przebieg z `record`.
-- [ ] Mody próbne zdjęte: lista pluginów i ustawienia takie jak przed etapem. Listę przed pracą zapisujesz do pliku.
-- [ ] Podstawy bezpieczeństwa na zmianie: `git grep` po wzorcu klucza nic nie zwraca, teksty z plików projektu trafiają do
+- [x] Mody próbne zdjęte: lista pluginów i ustawienia takie jak przed etapem. Listę przed pracą zapisujesz do pliku.
+- [x] Podstawy bezpieczeństwa na zmianie: `git grep` po wzorcu klucza nic nie zwraca, teksty z plików projektu trafiają do
       rysunku jako tekst, a argumenty komend nie idą przez powłokę. Zależności etap nie dodaje.
-- [ ] Wpis w `docs/DZIENNIK.md` na końcu sekcji „Wpisy”, z podpisem.
-- [ ] Pełny zestaw jednostkowy raz, przed ostatnim commitem: `test-scope.js plan --zamkniecie`, komendy z wyniku
+- [x] Wpis w `docs/DZIENNIK.md` na końcu sekcji „Wpisy”, z podpisem.
+- [x] Pełny zestaw jednostkowy raz, przed ostatnim commitem: `test-scope.js plan --zamkniecie`, komendy z wyniku
       z `record`. Film pominięty za zgodą Łukasza z 2026-12-22 (BZ1). Nowa porażka nie przechodzi.
-- [ ] Katalog roboczy `.claude/relai/work/USPRAWNIENIA_PANELU/E4/` przejrzany raportem
+- [x] Katalog roboczy `.claude/relai/work/USPRAWNIENIA_PANELU/E4/` przejrzany raportem
       (`node .claude/relai/tools/clean-work.js raport`; katalog otwartego etapu raport pomija — wtedy `find`/`du`)
       i skasowany po „tak”; liczby przed i po we wpisie. Artefakty spoza katalogu wypisane z nazwy.
 

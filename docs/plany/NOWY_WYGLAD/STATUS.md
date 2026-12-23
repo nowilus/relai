@@ -21,3 +21,5 @@ Plan: [PLAN.html](PLAN.html) · Utworzony: 2026-12-23 · Status planu: **ZAAKCEP
   po całej przebudowie. Czeka na akceptację.
 - 2026-12-23 — plan zaakceptowany przez Łukasza („Akceptuję plan”) bez poprawek; `PROMPT_ETAP_1.md` wygenerowany. E1 czeka
   na zamknięcie E4 planu USPRAWNIENIA_PANELU (Aneks D tamtego planu).
+- 2026-12-23 — E4 planu USPRAWNIENIA_PANELU zamknięty, bramka kolejności spełniona. „Stan wyjściowy” w `PROMPT_ETAP_1.md`
+  uzgodniony z repo; E1 można uruchomić.

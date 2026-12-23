@@ -8,6 +8,32 @@ Specyfikacja: `SPEC_PULAPKI.md`.
 
 ## Pułapki
 
+### P-091 — Stary silnik odrzuca cechę tekstu dopiero po oddaniu rysunku; mod się o tym nie dowiaduje · 2026-12-23 · AKTYWNA
+
+- **Objaw:** na 2.1.295 panel z `Text weight` albo `Text size` znika, a `try`/`catch` wokół rysowania niczego nie łapie.
+  `ui.fault` też milczy: zgłasza tylko usterki `Client`.
+- **Przyczyna:** nieznaną cechę silnik sprawdza, gdy hook już skończył. Element odrzucany przy tworzeniu (`Button`
+  z `Box` w środku) rzuca wyjątek od razu.
+- **Obejście:** cechy wchodzą wyłącznie przez tabelę wersji `panel/hooks/since.ts`. `drawnFor` łapie tylko drugi rodzaj.
+- **Zasięg:** testy na 2.1.295 i 2.1.355, Windows.
+
+### P-092 — Zestaw testowy modów nie ma `$.ui.scroll`, a dwie wersje silnika testowane naraz przekraczają czas · 2026-12-23 · AKTYWNA
+
+- **Objaw 1:** test przewijania panelu zawsze widzi brak odpowiedzi. Osiem postaci atrapy nie pomogło.
+  **Obejście:** przewijanie potwierdzasz na żywo i tak to zapisujesz.
+- **Objaw 2:** `plugin test panel` na 2.1.355 i na 2.1.295 uruchomione równolegle dają losowe przekroczenia 5 s.
+  **Obejście:** panel zawsze sam, jedna wersja po drugiej (ok. 12 s i 30 s).
+- **Zasięg:** `claude plugin test`, 2.1.295 i 2.1.355, Windows.
+
+### P-093 — Klawisze w panelu działają w aplikacji, a sesja otwarta z innej sesji dostaje owinięty prompt · 2026-12-23 · AKTYWNA
+
+- **Klawisze:** `Button hotkey` i `autoFocus` działają, gdy człowiek wcześniej kliknie w panel; aplikacja sama dorysowuje
+  na przycisku plakietkę z klawiszem. Cyfra wpisana w `Input` trafia do pola, nie do przycisku.
+- **Otwieranie:** `$.ui.open` wołane z `session.start`, bez akcji człowieka, nie otwiera panelu.
+- **Prompt:** pierwsza wiadomość takiej sesji to „Background (from the session…) … Task: /relai:relai-stage …”. Wzorzec
+  dopasowany do całej wiadomości jej nie pozna; etap rozpoznaje dopiero wywołanie skilla w `turn.step`.
+- **Zasięg:** aplikacja z Claude Code 2.1.355, Windows.
+
 ### P-088 — Aplikacja sama rysuje linię i odstęp między modami nad polem; własny separator w stopce paska stoi obok niej · 2026-12-23 · AKTYWNA
 
 - **Objaw:** separator narysowany pod paskiem jednego moda stoi krzywo: jest bliżej własnego paska, a tuż pod nim biegnie
