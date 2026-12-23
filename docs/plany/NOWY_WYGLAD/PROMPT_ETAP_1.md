@@ -49,7 +49,7 @@ W trakcie etapu doczytujesz to, czego zadanie wymaga; lista wyżej to lektura st
 > Uzgodniony z repo 2026-12-23, przy zamknięciu E4 panelu.
 
 Wydane: `relai` 3.13.1, `relai-panel` 0.26.1. E4 panelu jest w repo, ale niewydany: zainstalowany panel wygląda inaczej niż
-kod, z którego składasz wzór. Testy panelu 426 z 426 na 2.1.355 i 421 z 426 na 2.1.295 (pięć znanych porażek: trzy
+kod, z którego składasz wzór. Testy panelu 427 z 427 na 2.1.355 i 422 z 427 na 2.1.295 (pięć znanych porażek: trzy
 „the band order”, „the desktop: every stage a tile…”, „no raw color on a Box or a Text…”).
 
 ```

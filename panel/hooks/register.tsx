@@ -46,7 +46,7 @@ import { cleanCard, commandCard, hasConsent, stripConsent, togglePick, withConse
 import type { Card, CardResult, CleanChoices, CrewDraft } from './core/decisions.mjs'
 import { chatOf, linkedStage } from './launch'
 import type { ChatMode } from './launch'
-import { afterTurn, barNow, forgetBar, look, noteStage, pressStep, readNext } from './bar-acts'
+import { afterTurn, answerAsk, barNow, forgetBar, look, noteStage, pressStep, readNext } from './bar-acts'
 import type { StageAsk } from './bar-acts'
 import { nextStep } from './next-step'
 import type { ActionKey } from './next-step'
@@ -671,6 +671,7 @@ export const register: Register = (on) => {
       // The command a session was opened with may come as text: its start card waits all the same
       const asked = linkedStage(e.text)
       if (asked !== null) await noteStage(barIo(host), asked).catch(() => undefined)
+      else if (e.origin?.kind === 'composer' || e.origin?.kind === 'bridge') await answerAsk(barIo(host), e.text).catch(() => undefined)
       mainTask = crewTag(e.text)
       await followFocus(host, focusOfPrompt(e.text)).catch(() => undefined)
     }

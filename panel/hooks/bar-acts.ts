@@ -22,7 +22,7 @@ import type { Started } from './launch'
 import { START_TOOL_NAME, besideWords } from './launch'
 import { failure } from './pane-parts'
 
-/** The stage command this session ran, until its start card is answered; held in $.state. */
+/** The stage command this session ran; isSent: its start card is answered, by a press or in words. Held in $.state. */
 export type StageAsk = { session: string, topic: string, stage: string, isSent: boolean }
 
 export type BarIo = {
@@ -148,6 +148,16 @@ export async function noteStage(a: BarIo, args: string) {
   const statusMd = asked.stage || !topic ? null : await readRel(a.io, statusPathOf(topic))
   const stage = asked.stage || (statusMd === null ? '' : readyStage(statusMd)?.id ?? '')
   await a.keepAsk({ session: await a.sessionId(), topic, stage, isSent: isConsented(args) })
+}
+
+/** The person wrote something else than a command: the start card is answered, in words, and a card shown before
+ *  other work never comes back as "Zaczynamy". A yes starts the stage; after anything else it opens beside again. */
+export async function answerAsk(a: BarIo, text: string) {
+  if (text.trimStart().startsWith('/')) return
+  const ask = await a.ask()
+  if (ask === null || ask.isSent) return
+  await a.keepAsk({ ...ask, isSent: true })
+  set({ consent: null })
 }
 
 // ---------- git and the other sessions: after a turn, once a minute at most ----------

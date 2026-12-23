@@ -144,6 +144,7 @@ ma; zostają karta i wybór pracy. Wynik i błąd kliknięcia stoją w tym samym
 panelu. Słowa obok przycisku mówią, czego przycisk dotyczy („w folderze”, model sesji), a ostrzeżenie
 o słabszym modelu stoi przed kliknięciem. Decyduje czysta funkcja `nextStep`
 (`panel/hooks/next-step.ts`), rysują `plan-bar.tsx` i, w wersji tekstowej, `band.tsx`.
+„Zaczynamy” stoi tylko do pierwszej odpowiedzi człowieka na kartę startu; potem wraca „Otwórz E… obok”.
 
 **„Panel”** stoi na pasku zawsze, jako cichy przycisk „Znaczek”, i otwiera `/relai-panel`. Nie dokłada wiersza: na wąskim
 pasku idzie na koniec linii z nazwą etapu, a gdy się tam nie mieści, do przycisków następnego kroku (`placeUnder`).

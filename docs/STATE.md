@@ -150,7 +150,8 @@ Push do `main` uruchamia testy rdzenia i adapterów (`testy.yml`), chyba że zmi
   E1, E2 i E8 wydane, E3 i E4 zamknięte. E4 (2026-12-23, niewydany): pytanie, praca i wynik w jednym pasie pod zakładkami,
   „Panel” na pasku planu, klawisze 1–6, tabela wersji silnika, `register.tsx` podzielony. Zostają E5 („Teraz” i kafle
   Komend, [odmiana A](plany/USPRAWNIENIA_PANELU/ROZPOZNANIE/D_proba_E3.md)), E6 (pozostałe zakładki, wydanie 2)
-  i E7 (angielski). W wydanym 0.26.1 „Zamknij” w formularzu komendy nie działa; poprawka czeka w repo na wydanie 2.
+  i E7 (angielski). W wydanym 0.26.1 „Zamknij” w formularzu komendy nie działa, a „Zaczynamy”
+  zostaje na pasku po odmowie; obie poprawki czekają w repo na wydanie 2.
 - **Po całej przebudowie: [LEKKA_INSTALACJA](plany/LEKKA_INSTALACJA/STATUS.md)** (kolejność: decyzja Łukasza
   2026-12-23; przed startem aneks z nową bazą) — ZAAKCEPTOWANY 2026-12-03, 5 etapów, Opus 5.6, baza
   `v3.12.0` (Aneks A): dystrybucja G1 wariantem B — plugin `relai` instaluje się z podkatalogu `plugin/` (ok. 4,8 MB zamiast 123 MB na wersję), narzędzie sprzątania

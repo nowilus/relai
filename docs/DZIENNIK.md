@@ -1322,3 +1322,33 @@ Autor: RelAI (Opus 5.6) + Lukasz
   pytania.
 - Zgoda na skasowanie katalogu roboczego `.claude/relai/work/USPRAWNIENIA_PANELU/E4/`. ROZSTRZYGNIĘTE 2026-12-23 —
   „tak”: przed 179 plików i 5,6 MB, po 0. Piętro wyżej zostaje CLI 2.1.295, do końca planu.
+
+### 2026-12-23 — Pasek planu: „Zaczynamy” zostawało po karcie, na którą człowiek już odpowiedział
+
+Autor: RelAI (Opus 5.6) + Lukasz
+
+**Zrobione:**
+
+- Uwaga Łukasza: „zamiast miec teraz przycisk zaczynamy na pasku powinienem miec chyba przycisk do startu w nowej sesji”.
+  Przyczyna: pasek pamiętał kartę startu NOWY_WYGLAD E1 z próby zrobionej w trakcie E4 i zapominał ją dopiero po
+  „Zaczynamy” albo po starcie etapu. Odmowa i inna praca jej nie zdejmowały.
+- Poprawka w `panel/hooks/bar-acts.ts` (`answerAsk`) i `register.tsx`: wiadomość człowieka, która nie jest komendą, zamyka
+  kartę. Pasek pokazuje wtedy znowu „Otwórz E… obok”. Powiadomienie z tła i inna komenda karty nie zamykają.
+- NOWY_WYGLAD E1 nie ruszył: Łukasz zatrzymał start przed kartą.
+
+**Zweryfikowane — jak dokładnie:**
+
+- Nowy test w `next-row.test.ts` padał na starym kodzie („Expected: Otwórz E2 obok, Received: Zaczynamy”).
+  Po poprawce panel 427 z 427 na 2.1.355 i 422 z 427 na 2.1.295 (te same pięć znanych porażek), rdzeń panelu 322 z 322,
+  spójność adapterów 2 z 2.
+- Ocena wpływu (subagent): żaden istniejący test nie zmienia wyniku. Po jego uwadze kartę zamyka też odpowiedź z telefonu.
+- Na żywo niesprawdzone: zainstalowany panel 0.26.1 ma tę usterkę do wydania 2.
+
+**Świadomie odłożone:**
+
+- Pytanie do karty („a co to zmienia?”) też ją zamyka: zgodę daje się wtedy słowem albo nową kartą.
+- Inna komenda albo fraza wysłana z panelu karty nie zamyka.
+
+**Do zrobienia przez człowieka:**
+
+- Brak.

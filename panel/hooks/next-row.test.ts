@@ -389,6 +389,34 @@ describe('"Zaczynamy"', () => {
     await ui.unmount()
   })
 
+  // Łukasz, 2026-12-23: "zamiast mieć teraz przycisk zaczynamy na pasku powinienem mieć przycisk do startu w nowej sesji"
+  test('a card the person answered with anything else no longer waits: the stage opens beside again', async ($, on) => {
+    const w = world(on)
+    await start($, w)
+    await typed($, 'PANEL_X E2')
+    await turn($, w)
+    const ui = await mount($)
+    expect(await buttons(ui)).toEqual(['Zaczynamy'])
+    // Not the person's words: the card still waits
+    await $.prompt.submit({ text: 'zadanie w tle skończone', origin: { kind: 'task-notification' } } as never)
+    await turn($, w)
+    expect(await buttons(ui)).toEqual(['Zaczynamy'])
+    await $.prompt.submit({ text: '/relai:relai-help', origin: { kind: 'composer' } } as never)
+    await turn($, w)
+    expect(await buttons(ui)).toEqual(['Zaczynamy'])
+    await $.prompt.submit({ text: 'nie, popraw najpierw testy', origin: { kind: 'composer' } } as never)
+    await turn($, w)
+    expect(await buttons(ui)).toEqual(['Otwórz E2 obok'])
+    // The card shown again waits again; an answer from the phone counts the same
+    await typed($, 'PANEL_X E2')
+    await turn($, w)
+    expect(await buttons(ui)).toEqual(['Zaczynamy'])
+    await $.prompt.submit({ text: 'jeszcze nie', origin: { kind: 'bridge' } } as never)
+    await turn($, w)
+    expect(await buttons(ui)).toEqual(['Otwórz E2 obok'])
+    await ui.unmount()
+  })
+
   test('the stage command that came as text, in a session opened with it, waits for its card the same', async ($, on) => {
     const w = world(on)
     await start($, w)
