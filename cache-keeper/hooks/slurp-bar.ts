@@ -18,7 +18,7 @@ function drawingOf(m: Measure): string {
   if (m.name === 'cache') return stopwatch(m.fill, tone)
   if (m.name === 'reset') return alarmClock(m.fill === null ? null : m.minutes ?? 0)
   if (m.name === 'cost') return coin()
-  return slurp(m.name, m.fill, tone, m.mark ?? null)
+  return slurp(m.name, m.fill, tone)
 }
 
 /** The bar's drawing: one interactive Svg over the whole width. */

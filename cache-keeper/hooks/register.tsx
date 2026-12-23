@@ -1276,12 +1276,18 @@ export const register: Register = (on) => {
   on('session.compact', async ($, e, next) => {
     const r = await next(e)
     set({ justCompacted: true })
+    // The conversation's own size after it, so the jar does not say "zaraz" until the next message
+    if (!e.agentId && e.trigger !== 'precompute' && r.messages && r.tokensAfter) {
+      set({ ctx: r.tokensAfter })
+      $.ui.invalidate('ui.render')
+    }
     return r
   })
 
   on('session.measure', async ($, e, next) => {
     if (e.context?.tokens) set({ ctx: e.context.tokens })
-    if (e.context?.window) set({ ctxWindow: e.context.window })
+    // Another model's window: its threshold comes with the turn's end, the old one would say a false "zaraz"
+    if (e.context?.window) set({ ctxWindow: e.context.window, ctxCompact: e.context.window === S.ctxWindow ? S.ctxCompact : 0 })
     if (e.cost) set({ costUsd: e.cost.usd })
     if (e.rateLimits?.length) set({ rateLimits: e.rateLimits })
     await loadThreshold($)

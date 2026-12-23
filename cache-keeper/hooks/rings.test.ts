@@ -4,7 +4,7 @@ import type { On, RenderNode, TurnStepResult } from 'claude-code'
 import { drawnWords, wordsOf } from './drawn-fixture'
 import { alarmClock, slurp, stopwatch } from './relai/slurps.mjs'
 import { BAND, BAR } from './relai/theme.mjs'
-import { cacheMeasure, compactThreshold, contextMeasure, limitMeasure } from './rings'
+import { cacheMeasure, compactThreshold, limitMeasure } from './rings'
 import { slurpBar } from './slurp-bar'
 import type { ThresholdSource } from './limit'
 
@@ -255,10 +255,10 @@ describe('the calm cache bar: six drawn objects in one row (USPRAWNIENIA_PANELU 
     expect((await at())?.value).toBe('150k · 15 %')
   })
 
-  // Aneks H (WYGLAD_PANELU): the colour goes by the way left to the auto-compact threshold, and an arrow at the glass
-  // shows the threshold on the scale of what is left
-  for (const [ctx, tone, color] of [[323_000, 'ok', SAGE], [500_000, 'mid', MUSTARD], [600_000, 'bad', CLAY], [700_000, 'bad', CLAY]] as const) {
-    test(`auto-compact at 650k of 1M, the context at ${ctx / 1000}k: the state by the way to it, the arrow at 35 % left, its words only in the tooltip`, async ($, on) => {
+  // The jar holds the way to auto-compact, empty means it runs now (Łukasz 2026-12-23: „teraz zupełnie nie wiadomo, na
+  // jakim etapie jest ustawiony auto compact”; an arrow at a jar of the whole window said it in 4 px)
+  for (const [ctx, value, left, tone, color] of [[323_000, '327k · 50 %', 0.5, 'ok', SAGE], [500_000, '150k · 23 %', 0.23, 'mid', MUSTARD], [600_000, '50.0k · 8 %', 0.08, 'bad', CLAY], [650_000, 'zaraz', 0, 'bad', CLAY], [700_000, 'zaraz', 0, 'bad', CLAY]] as const) {
+    test(`auto-compact at 650k of 1M, the context at ${ctx / 1000}k: "${value}" to it, the jar as full, the threshold in words beside it`, async ($, on) => {
       const { w } = world(on, { ctx, window: 1_000_000, compact: 650_000 })
       await start($)
       await turn($)
@@ -266,15 +266,58 @@ describe('the calm cache bar: six drawn objects in one row (USPRAWNIENIA_PANELU 
       const c = byName(await objectsOf(ui)).ctx
       expect(c?.color).toBe(color)
       expect(c?.b).toContain('auto-compact przy 650k · 65 %')
-      expect(isDrawnAs(c, slurp('ctx', contextMeasure(ctx, 1_000_000, 650_000).fill, tone, 1 - 650_000 / 1_000_000))).toBe(true)
-      expect(await visible(ui)).not.toContain('auto-compact')
+      expect([c?.label, c?.value]).toEqual(['do compactu', value])
+      expect(c?.note).toBe(`zajęte ${ctx / 1000}k z 650k`)
+      expect(isDrawnAs(c, slurp('ctx', left, tone))).toBe(true)
       expect(w.asked.length).toBeGreaterThan(0)
       expect(w.asked.every((x) => x === 'summary')).toBe(true) // the cheap breakdown (Aneks H)
       await ui.unmount()
     })
   }
 
-  test('auto-compact off or no threshold: the state by the window, no arrow, no words of it', async ($, on) => {
+  test('a step before auto-compact the bar still says 1 %, never "0 %" beside tokens that are left', async ($, on) => {
+    world(on, { ctx: 647_000, window: 1_000_000, compact: 650_000 })
+    await start($)
+    await turn($)
+    const ui = await mount($, 'desktop', 160)
+    expect(byName(await objectsOf(ui)).ctx?.value).toBe('3.0k · 1 %')
+    await ui.unmount()
+  })
+
+  test('after a compaction the jar fills at once, before the next message; a precomputed, a vetoed or an agent\'s one changes nothing', async ($, on) => {
+    world(on, { ctx: 700_000, window: 1_000_000, compact: 650_000 })
+    const SUMMARY = [{ role: 'user', text: 'podsumowanie', toolUses: [] }]
+    let answer: Record<string, unknown> = {}
+    on('session.compact', () => answer as never)
+    await start($)
+    await turn($)
+    const value = async () => { const ui = await mount($, 'desktop', 160); const c = byName(await objectsOf(ui)).ctx; await ui.unmount(); return c?.value }
+    const compact = (input: Record<string, unknown>) => ($.session.compact as (e: unknown) => Promise<unknown>)(input)
+    answer = { skip: 'vetoed' }
+    await compact({ trigger: 'manual', messages: SUMMARY })
+    answer = { messages: SUMMARY, tokensAfter: 65_000 }
+    await compact({ trigger: 'precompute', messages: SUMMARY })
+    await compact({ trigger: 'auto', messages: SUMMARY, agentId: 'a1' })
+    expect(await value()).toBe('zaraz')
+    await compact({ trigger: 'manual', messages: SUMMARY })
+    expect(await value()).toBe('585k · 90 %')
+  })
+
+  test('another model\'s window drops the old threshold until the turn reports the new one', async ($, on) => {
+    world(on, { ctx: 150_000, window: 200_000, compact: 160_000 })
+    on('session.measure', ($, e) => ({ changed: e.changed }))
+    await start($)
+    await turn($)
+    const look = async () => { const ui = await mount($, 'desktop', 160); const c = byName(await objectsOf(ui)).ctx; await ui.unmount(); return [c?.label, c?.value] }
+    expect(await look()).toEqual(['do compactu', '10.0k · 6 %'])
+    const measure = (tokens: number, window: number) => $.session.measure({ context: { tokens, window } as never, rateLimits: [], changed: ['context'] } as never)
+    await measure(170_000, 200_000)
+    expect(await look()).toEqual(['do compactu', 'zaraz'])
+    await measure(170_000, 1_000_000)
+    expect(await look()).toEqual(['kontekst', '170k · 17 %'])
+  })
+
+  test('auto-compact off or no threshold: the jar and the state by the window, no words of it', async ($, on) => {
     const { w } = world(on, { ctx: 720_000, window: 1_000_000, compact: null })
     await start($)
     for (const compact of [null, undefined]) {
@@ -283,6 +326,7 @@ describe('the calm cache bar: six drawn objects in one row (USPRAWNIENIA_PANELU 
       const ui = await mount($)
       const c = byName(await objectsOf(ui)).ctx
       expect(c?.color).toBe(MUSTARD)
+      expect([c?.label, c?.value]).toEqual(['kontekst', '720k · 72 %'])
       expect(c?.b).not.toContain('auto-compact')
       expect(isDrawnAs(c, slurp('ctx', 0.28, 'mid'))).toBe(true)
       await ui.unmount()
@@ -300,7 +344,8 @@ describe('the calm cache bar: six drawn objects in one row (USPRAWNIENIA_PANELU 
     const ui = await mount($, 'desktop', 160)
     const c = byName(await objectsOf(ui)).ctx
     expect(c?.b).toContain('auto-compact przy 637k · 64 %')
-    expect(c?.color).toBe(MUSTARD) // 137k of 637k left: 22 %
+    expect(c?.color).toBe(MUSTARD)
+    expect(c?.value).toBe('137k · 22 %') // of 637k, not of the window
     await ui.unmount()
   })
 

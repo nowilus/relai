@@ -1,6 +1,7 @@
 # DESIGN — panel RelAI i paski nad promptem (Claude Code, aplikacja desktopowa)
 
-Wersja: **1.5** · Data: 2026-12-23 (1.5: §3 — trzy paski rysowane od nowa: plan ze szlakiem etapów
+Wersja: **1.7** · Data: 2026-12-23 (1.7: §3.6 — słój kontekstu pokazuje drogę do auto-compactu; 1.6: §3 — drogowskaz w każdym
+stanie, model agenta jako obiekt; 1.5: §3 — trzy paski rysowane od nowa: plan ze szlakiem etapów
 i następnym krokiem, agenci, cache z sześcioma obiektami; plan USPRAWNIENIA_PANELU E8, Aneksy B i C;
 1.4: §3 — przyciski paska postępu jako duchy z odstępem `xs`, krótkie etykiety poniżej 48 kolumn; 1.3: E5 — natywny dymek, siatka baterii, wiersz kontekstu
 z progiem auto-compactu, kształt stanu segmentu; 1.2: odbiór E4 — budżet znaków, rysunek bez tła) · Powstał w planie WYGLAD_PANELU, E3 (Aneks F), na prośbę
@@ -159,9 +160,12 @@ o słabszym modelu stoi przed kliknięciem. Decyduje czysta funkcja `nextStep`
   rysunku na całą szerokość. W wąskim oknie zawijają się całymi obiektami, mniejszymi, żeby drugi rząd
   był niski.
 - Płyn pokazuje, ile **zostało**. Barwa zmienia się przy 30 % i 10 %, a dla limitów od progu
-  z ustawień. Kontekst liczy drogę do progu auto-compactu, który stoi na fiolce jako kreska; próg
-  obejmuje `CLAUDE_AUTOCOMPACT_PCT_OVERRIDE` (rozbicie silnika go pomija — PULAPKI). Okno pochodzi
-  z sesji, nigdy z tabeli modeli.
+  z ustawień.
+- **Kontekst to droga do auto-compactu** (wybór Łukasza z trzech wersji, 2026-12-23): słój „do compactu” jest pełny
+  na początku, a pusty mówi „zaraz”. Liczba to tokeny i procent, które zostały, a mała linia pod nią „zajęte 440k z 510k”.
+  Strzałka progu przy słoju całego okna odpadła, bo miała ok. 4 px, a słój stał w połowie pełny tuż przed kompaktowaniem.
+  Próg obejmuje `CLAUDE_AUTOCOMPACT_PCT_OVERRIDE` (rozbicie silnika go pomija — PULAPKI). Bez progu słój pokazuje wolną
+  część okna i podpis „kontekst”. Okno pochodzi z sesji, nigdy z tabeli modeli.
 - Pełne słowa stoją w natywnym dymku (`<title>`), a liczba zawsze obok obiektu.
 - Wiersz pod obiektami, także podpowiedź o nowej sesji, jest rysowany tym samym krojem: rada i liczby jasno, reszta
   przygaszona. W wąskim oknie łamie się między słowami.

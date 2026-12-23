@@ -4,7 +4,7 @@
 // of glyphs below. Pure: no `$` here (P-023 pkt 10), so the band in register.tsx and the tests reach the same words.
 //
 // A fill is what is LEFT (1 % used → 99 % full), while the value beside it says what the app counts (the percent used,
-// the tokens used); the tooltip says both. A fill comes from the very numbers the words show (the minutes left, the
+// the tokens used), and for the context the way left to auto-compact; the tooltip says both. A fill comes from the very numbers the words show (the minutes left, the
 // rounded percent), so the band's stamp — these words — decides every redraw (Z4).
 
 import { BAND, BAR, KEY, RING, inkOf, leftColor } from './relai/theme.mjs'
@@ -13,9 +13,10 @@ import { DEFAULT_THRESHOLD, SOURCE_WORDS, type ThresholdSource } from './limit'
 
 export type MeasureName = 'cache' | 'five' | 'reset' | 'week' | 'ctx' | 'cost'
 // fill 0..1: the share left; null draws an empty object (never a seeming zero).
-// note: a small line under the value (WYGLAD_PANELU, Aneks D), only on a limit that is not calm
-// minutes: to the reset, for the clock's hands; mark 0..1: the auto-compact threshold on the scale of the fill
-export type Measure = { name: MeasureName, fill: number | null, color: string, label: string, value: string, a: string, b: string, note?: string, minutes?: number, mark?: number }
+// note: a small line under the value: the threshold of a limit that is not calm (WYGLAD_PANELU, Aneks D), and what is
+// used up of the way to auto-compact
+// minutes: to the reset, for the clock's hands
+export type Measure = { name: MeasureName, fill: number | null, color: string, label: string, value: string, a: string, b: string, note?: string, minutes?: number }
 export type Limit = { kind: string, percentUsed: number, resetsAt?: string }
 export type CacheLook = { kind: string, left: number, ttlMin: number, isAssumed: boolean, rewrite: string, keptUntil: number }
 
@@ -105,22 +106,24 @@ export function windowText(n: number): string {
   return tokens(n)
 }
 
-// The context: the value is the tokens used and their share of the window, the fill the share still free. With the
-// engine's auto-compact threshold (`compactAt`, tokens) the colour goes by the way left to it — clay from the threshold
-// on (Aneks H, Łukasz 2026-10-15: „zmienialo kolor z zielonego na zolty a potem czerwony jak sie zbliza kontekst do
-// tego limitu”) — and `mark` sets it on the scale of the fill. No threshold reported: the colour by the window, no mark.
+// The context. With the engine's auto-compact threshold (`compactAt`, tokens) everything is the way left to it: the fill,
+// the value and the colour; empty means it runs now, and the note says how much is used of how much. Łukasz 2026-12-23,
+// choosing among three: a jar of the whole window with an arrow at it stood half full a step before compaction. No
+// threshold reported: the tokens used and their share of the window, the fill the share still free.
 export function contextMeasure(used: number, window: number, compactAt = 0): Measure {
   if (!(used > 0)) return missing('ctx', 'kontekst', 'kontekst')
   const words = tokens(used)
   if (!(window > 0)) return { name: 'ctx', fill: null, color: RING.track, label: 'kontekst', value: words, a: `${words} · kontekst`, b: MISSING }
   const pct = Math.round(Math.min(1, used / window) * 100)
   const free = 100 - pct
-  const at = compactAt > 0 && compactAt <= window ? compactAt : 0
-  const toCompact = at ? Math.max(0, Math.round(((at - used) / at) * 100)) : free
+  const a = `${words} · kontekst`
+  const b = `zużyte ${words} z ${windowText(window)} · wolne ${free} %`
+  if (!(compactAt > 0 && compactAt <= window)) return { name: 'ctx', fill: clamp(free / 100), color: leftColor(free), label: 'kontekst', value: `${words} · ${pct} %`, a, b }
+  const left = Math.max(0, compactAt - used)
+  const share = left > 0 ? Math.max(1, Math.round((left / compactAt) * 100)) : 0
   return {
-    name: 'ctx', fill: clamp(free / 100), color: leftColor(toCompact), label: 'kontekst', value: `${words} · ${pct} %`,
-    a: `${words} · kontekst`, b: `zużyte ${words} z ${windowText(window)} · wolne ${free} %${at ? ` · auto-compact przy ${tokens(at)} · ${Math.round((at / window) * 100)} %` : ''}`,
-    ...(at ? { mark: clamp(1 - at / window) } : {}),
+    name: 'ctx', fill: clamp(share / 100), color: leftColor(share), label: 'do compactu', value: left > 0 ? `${tokens(left)} · ${share} %` : 'zaraz',
+    note: `zajęte ${words} z ${tokens(compactAt)}`, a, b: `${b} · auto-compact przy ${tokens(compactAt)} · ${Math.round((compactAt / window) * 100)} %`,
   }
 }
 
