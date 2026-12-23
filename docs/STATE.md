@@ -1,6 +1,6 @@
 # STATE — RelAI
 
-Stan na: 2026-12-23 (RelAI 3.13.1; USPRAWNIENIA_PANELU E4 zamknięty, niewydany; aktywny NOWY_WYGLAD, E1 gotowy do startu)
+Stan na: 2026-12-23 (RelAI 3.13.1; USPRAWNIENIA_PANELU E4 zamknięty, niewydany; aktywny NOWY_WYGLAD, E2 gotowy do startu)
 
 ## Gdzie jesteśmy
 
@@ -18,7 +18,7 @@ Na maszynie Łukasza `relai` 3.13.1 stoi w zakresie `user` i lokalnie w tym repo
 w PATH to 2.1.355 (od 2.1.354 aliasy `opus` i `sonnet` uruchamiają modele 5.6). Tryb „RelAI tylko
 w projektach” jest dostępny (`relai-scope.js apply`), ale nie jest włączony.
 
-Aktywny plan: NOWY_WYGLAD (E1 i E2), potem E5–E7 planu USPRAWNIENIA_PANELU. Główny model pracy to Opus 5.6, subagentów Sonnet 5.6 (D-95); na 5.6 skille wyzwalają się
+Aktywny plan: NOWY_WYGLAD (teraz E2), potem E5–E7 planu USPRAWNIENIA_PANELU. Główny model pracy to Opus 5.6, subagentów Sonnet 5.6 (D-95); na 5.6 skille wyzwalają się
 14 na 14 ([pomiar](archiwum/pomiary/EVAL_TRIGGERS_2026-12-21.md)), a 12 z 13 zachowań przeszło bez poprawek.
 PANEL_CODEX wstrzymany 2026-10-27 decyzją Łukasza.
 Push do `main` uruchamia testy rdzenia i adapterów (`testy.yml`), chyba że zmienia tylko `docs/` albo `site/`. Opinii spoza projektu nadal nie ma.
@@ -143,9 +143,9 @@ Push do `main` uruchamia testy rdzenia i adapterów (`testy.yml`), chyba że zmi
 
 ## Nad czym pracujemy teraz
 
-- **Aktywny plan: [NOWY_WYGLAD](plany/NOWY_WYGLAD/STATUS.md)** — ZAAKCEPTOWANY 2026-12-23, 7 etapów (16–25 sesji,
-  SZACUNEK), Opus 5.6: styl pasków w całym RelAI. E1 (wzór trzech scen w aplikacji) gotowy do startu; po E2 przerwa na
-  E5–E7 panelu (D-98).
+- **Aktywny plan: [NOWY_WYGLAD](plany/NOWY_WYGLAD/STATUS.md)** — ZAAKCEPTOWANY 2026-12-23, 7 etapów, Opus 5.6: styl pasków
+  w całym RelAI. E1 zamknięty: wybrany „Szlak” i 48 ikon ([WZOR.md](plany/NOWY_WYGLAD/WZOR.md)), w panelu jeszcze go nie
+  ma. E2 (wspólny kod i reszta rysunków) gotowy do startu; po nim przerwa na E5–E7 panelu (D-98).
 - **Przeplata się z nim [USPRAWNIENIA_PANELU](plany/USPRAWNIENIA_PANELU/STATUS.md)** — ZAAKCEPTOWANY 2026-12-22, 8 etapów:
   E1, E2 i E8 wydane, E3 i E4 zamknięte. E4 (2026-12-23, niewydany): pytanie, praca i wynik w jednym pasie pod zakładkami,
   „Panel” na pasku planu, klawisze 1–6, tabela wersji silnika, `register.tsx` podzielony. Zostają E5 („Teraz” i kafle

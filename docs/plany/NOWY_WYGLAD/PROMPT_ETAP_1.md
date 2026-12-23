@@ -106,24 +106,24 @@ Rzecz potrzebna spoza listy → sygnał odchylenia: odnoga, aneks albo „świad
 Każdy punkt Weryfikacji, który przeszedł, odhaczasz w `PROMPT_ETAP_1.md` (`- [ ]` → `- [x]`)
 zaraz po jego sprawdzeniu, nie na końcu etapu; punkt, który nie przeszedł, zostaje pusty.
 
-- [ ] Model sesji ma klasę `strong` albo wyższą, a E4 planu USPRAWNIENIA_PANELU jest `ZREALIZOWANY`.
-- [ ] Trzy sceny pokazują prawdziwe dane projektu: zmiana danych (inny etap, inny koszt, nowy zmieniony plik) zmienia
+- [x] Model sesji ma klasę `strong` albo wyższą, a E4 planu USPRAWNIENIA_PANELU jest `ZREALIZOWANY`.
+- [x] Trzy sceny pokazują prawdziwe dane projektu: zmiana danych (inny etap, inny koszt, nowy zmieniony plik) zmienia
       obraz. Dowód: para zrzutów albo para rysunków na każdą scenę.
-- [ ] Pomiar w aplikacji przy sześciu szerokościach z punktu 4: 0 usterek układu, a przy 31 kolumnach pytanie i pierwszy
+- [x] Pomiar w aplikacji przy sześciu szerokościach z punktu 4: 0 usterek układu, a przy 31 kolumnach pytanie i pierwszy
       przycisk bez przewijania.
-- [ ] Zrzuty w ciemnym i jasnym wyglądzie; kontrast napisów co najmniej 4,5 : 1.
-- [ ] Waga każdej sceny na najgorszych danych poniżej granic ze „Stanu wyjściowego”, liczby w `WZOR.md`.
-- [ ] Ruch: scena bez pracującego agenta i bez etapu w toku stoi; przy „ogranicz ruch” stoi zawsze.
-- [ ] Terminal i 2.1.295: wzór ma wersję tekstową z tymi samymi danymi albo `WZOR.md` mówi, jak ją zrobi E2.
-- [ ] Próba na żywo w dwóch projektach: z planem i bez planu (L-0402). Łukasz wybiera; zdanie zapisane dosłownie.
-- [ ] Dowód negatywny: `git diff --stat` nie pokazuje zmian w `panel/`, `progress/`, `cache-keeper/`, `mods/` ani `core/`.
-- [ ] Mod próbny zdjęty po wyborze: lista pluginów taka jak przed etapem. Listę przed pracą zapisujesz do pliku.
-- [ ] Podstawy bezpieczeństwa na zmianie: `git grep` po wzorcu klucza nic nie zwraca, nazwy plików i tytuły sesji trafiają
+- [x] Zrzuty w ciemnym i jasnym wyglądzie; kontrast napisów co najmniej 4,5 : 1.
+- [x] Waga każdej sceny na najgorszych danych poniżej granic ze „Stanu wyjściowego”, liczby w `WZOR.md`.
+- [x] Ruch: scena bez pracującego agenta i bez etapu w toku stoi; przy „ogranicz ruch” stoi zawsze.
+- [x] Terminal i 2.1.295: wzór ma wersję tekstową z tymi samymi danymi albo `WZOR.md` mówi, jak ją zrobi E2.
+- [x] Próba na żywo w dwóch projektach: z planem i bez planu (L-0402). Łukasz wybiera; zdanie zapisane dosłownie.
+- [x] Dowód negatywny: `git diff --stat` nie pokazuje zmian w `panel/`, `progress/`, `cache-keeper/`, `mods/` ani `core/`.
+- [x] Mod próbny zdjęty po wyborze: lista pluginów taka jak przed etapem. Listę przed pracą zapisujesz do pliku.
+- [x] Podstawy bezpieczeństwa na zmianie: `git grep` po wzorcu klucza nic nie zwraca, nazwy plików i tytuły sesji trafiają
       do rysunku jako tekst. Zależności etap nie dodaje.
-- [ ] Wpis w `docs/DZIENNIK.md` na końcu sekcji „Wpisy”, z podpisem.
-- [ ] Testy przed commitem: `test-scope.js plan --zamkniecie`, komendy z wyniku z `record`. Film i strona pominięte (D-97).
+- [x] Wpis w `docs/DZIENNIK.md` na końcu sekcji „Wpisy”, z podpisem.
+- [x] Testy przed commitem: `test-scope.js plan --zamkniecie`, komendy z wyniku z `record`. Film i strona pominięte (D-97).
       Nowa porażka nie przechodzi.
-- [ ] Katalog roboczy `.claude/relai/work/NOWY_WYGLAD/E1/` przejrzany raportem
+- [x] Katalog roboczy `.claude/relai/work/NOWY_WYGLAD/E1/` przejrzany raportem
       (`node .claude/relai/tools/clean-work.js raport`; katalog otwartego etapu raport pomija — wtedy `find`/`du`)
       i skasowany po „tak”; liczby przed i po we wpisie. Artefakty spoza katalogu wypisane z nazwy.
 

@@ -168,7 +168,9 @@ w wyzwalacz, przed pracą doczytujesz pełne brzmienie zasady z sekcji „Pełne
      sprzed oboczności (`piętna[sś]`) i ma kontrolę na każdej formie z repo (L-0261); porównanie
      dwóch wyników drukuje liczności obu stron, „0/0” przy niepustym wejściu to instrument (L-0345);
      skrypt wykonujący listę z cudzego wyniku kończy kodem ≠ 0, gdy wykonał mniej pozycji, niż
-     wynik zapowiada (L-0380);
+     wynik zapowiada (L-0380); pomiar na danych granicznych zaczynasz od asercji, że program je widzi
+     (L-0406); stałą zależną od wersji programu mierzysz na tej wersji, a podgląd liczący tą samą stałą
+     jej nie dowodzi (L-0407); polecenie czytające wejście dostaje `< /dev/null` (L-0408);
      linie `git diff` wybierasz wykluczeniem nagłówków `---`/`+++`, nie `^-[^-]` (L-0346).
    - **Parsowanie:** separator niepoprzedzony znakiem ucieczki i liczba pól po podmianie; zbiór
      znaków zachowywanych wypisany raz; filtr „to nie przypadek” ma wyjątek dla linii o rzeczy
@@ -760,6 +762,28 @@ w wyzwalacz, przed pracą doczytujesz pełne brzmienie zasady z sekcji „Pełne
   silnik odrzuca już po oddaniu rysunku, więc mod nie ma czego złapać. Na bieżącej wersji test przechodził.
 - **Zasada (zasada 4):** drogę zapasową dowodzisz na tym środowisku, dla którego powstała, zanim zbudujesz na niej resztę.
   Na nowym silniku zapas nigdy się nie uruchamia, więc jego zielony test nic o nim nie mówi.
+
+### L-0406 — „Najcięższe dane” do pomiaru wagi nie zawierały tego, co miały obciążać · 2026-12-23 · AKTYWNA
+
+- **Trigger:** NOWY_WYGLAD E1. Zestaw miał 40 zmienionych dokumentów, a regał szuka ścieżek zapisanych małymi literami, więc
+  widział zero. Pomiar przeszedł z zaniżoną wagą. Błąd wyszedł dopiero przy teście, który nie znalazł przycisku listy.
+- **Zasada (zasada 5):** pomiar na danych granicznych zaczyna się od asercji, że program je widzi: liczba pozycji w wyniku,
+  nie w zestawie wejściowym. Dopiero potem mierzysz wagę, czas albo wysokość.
+
+### L-0407 — Stała z notatki użyta zamiast pomiaru; aplikacja ukryła błąd na pojedynczych rysunkach · 2026-12-23 · AKTYWNA
+
+- **Trigger:** NOWY_WYGLAD E1. Szerokość kolumny 8,2 px wzięta z P-024 była o 9 % za duża. Aplikacja po cichu zmniejsza jeden
+  rysunek do szerokości panelu, więc listy i sceny wyglądały dobrze, a dwa kafle w rzędzie wychodziły za krawędź. Testy
+  drzewa i podgląd poza aplikacją liczyły tą samą stałą, więc błędu nie mogły pokazać.
+- **Zasada (zasada 5):** stałą zależną od wersji programu mierzysz przed użyciem na wersji, na której pracujesz. Podgląd,
+  który korzysta z tej samej stałej co kod, nie jest jej dowodem.
+
+### L-0408 — Podmiana w powłoce znów wstawiła znak w złe miejsce, a `cat` bez wejścia zawiesił polecenie · 2026-12-23 · AKTYWNA
+
+- **Trigger:** NOWY_WYGLAD E1, skrypty robocze. `sed -i` trafił w pierwszy apostrof wiersza zamiast w minus, a polecenie z
+  samym `cat > /dev/null` czekało na wejście, aż minął limit 2 minut. Powtórka L-0276 i L-0327 na plikach poza repozytorium.
+- **Zasada (zasada 5):** podmianę w skrypcie roboczym też robisz przez Edit albo plik z asercją „dokładnie jedno trafienie”.
+  Polecenie, które czyta wejście, dostaje `< /dev/null`.
 
 ## Lekcje zwinięte
 

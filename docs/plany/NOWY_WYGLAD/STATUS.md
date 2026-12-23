@@ -6,8 +6,8 @@ Plan: [PLAN.html](PLAN.html) · Utworzony: 2026-12-23 · Status planu: **ZAAKCEP
 
 | Etap | Nazwa | Status | Prompt | Uwagi |
 |---|---|---|---|---|
-| E1 | Wzór w aplikacji | GOTOWY DO STARTU | [PROMPT_ETAP_1.md](PROMPT_ETAP_1.md) | rusza po E4 planu [USPRAWNIENIA_PANELU](../USPRAWNIENIA_PANELU/STATUS.md); kończy się wyborem Łukasza |
-| E2 | Rysunki i wspólny kod | OCZEKUJE | — | po nim przerwa na E5, E6 i E7 planu USPRAWNIENIA_PANELU |
+| E1 | Wzór w aplikacji | ZREALIZOWANY 2026-12-23 | [PROMPT_ETAP_1.md](PROMPT_ETAP_1.md) | wybrany „Szlak”: [WZOR.md](WZOR.md); Aneks A |
+| E2 | Rysunki i wspólny kod | GOTOWY DO STARTU | [PROMPT_ETAP_2.md](PROMPT_ETAP_2.md) | według [WZOR.md](WZOR.md); po nim przerwa na E5, E6 i E7 planu USPRAWNIENIA_PANELU |
 | E3 | Plany HTML | OCZEKUJE | — | ten sam szablon dla pakietu przekazania |
 | E4 | Pozostałe mody | OCZEKUJE | — | panel agentów, kokpit, pięć modów oszczędzania |
 | E5 | Logo, README i wydanie | OCZEKUJE | — | wydanie 1 |
@@ -23,3 +23,8 @@ Plan: [PLAN.html](PLAN.html) · Utworzony: 2026-12-23 · Status planu: **ZAAKCEP
   na zamknięcie E4 planu USPRAWNIENIA_PANELU (Aneks D tamtego planu).
 - 2026-12-23 — E4 planu USPRAWNIENIA_PANELU zamknięty, bramka kolejności spełniona. „Stan wyjściowy” w `PROMPT_ETAP_1.md`
   uzgodniony z repo; E1 można uruchomić.
+- 2026-12-23 — E1 rozpoczęty.
+- 2026-12-23 — E1, runda 1: Łukasz przyjął sceny i przyciski, odrzucił kafle, listy i sekcje. Aneks A w `PLAN.html`
+  poszerza E1 o pięć odmian z przełącznikiem i 48 ikon funkcji panelu. Uwagi dosłownie w [WZOR.md](WZOR.md).
+- 2026-12-23 — E1 zamknięty: Łukasz wybrał „szlak”. 28 układów w aplikacji i dwa inne projekty bez usterek, 48 ikon
+  w kształtach, próbny mod zdjęty. `PROMPT_ETAP_2.md` wygenerowany.

@@ -8,6 +8,19 @@ Specyfikacja: `SPEC_PULAPKI.md`.
 
 ## Pułapki
 
+### P-094 — Pod kursorem można odsłaniać tylko poza przyciskiem; za szeroki rząd rysunków wychodzi za panel · 2026-12-23 · AKTYWNA
+
+- **Objaw 1:** panel znika z odmową „Box hover prop "display" inside Button…”, gdy przycisk ma w środku element odsłaniany
+  pod kursorem. Druga odmowa, „scoped to a keyed Box drawn display "none"”, pada, gdy odsłaniany `Box` ma własny `key`.
+  **Obejście:** `Box` z kluczem niesie rysunek i odsłaniane światło bez klucza, a na wierzchu leży `Box` absolutny z
+  przezroczystym `Button` (pusty `Svg` o rozmiarze pola). Rysunek spoczynkowy usuwa spod kursora `hover={{ left: -400 }}`
+  przy `overflow="hidden"`.
+- **Objaw 2:** jeden `Svg` szerszy od panelu aplikacja zmniejsza bez śladu, a dwa w rzędzie ucina na prawej krawędzi.
+  **Obejście:** szerokość licz z 7,5 px na kolumnę i sprawdzaj prostokątami (P-024 pkt 3, sprostowanie z 2026-12-23).
+- **Objaw 3:** zrzut z Edge bez okna zatrzymuje ruch w pierwszej klatce, więc paski rosnące od zera są puste.
+  **Obejście:** `--force-prefers-reduced-motion` do zrzutów, ruch sprawdzany w aplikacji.
+- **Zasięg:** Claude Code 2.1.355, aplikacja desktopowa, Windows.
+
 ### P-091 — Stary silnik odrzuca cechę tekstu dopiero po oddaniu rysunku; mod się o tym nie dowiaduje · 2026-12-23 · AKTYWNA
 
 - **Objaw:** na 2.1.295 panel z `Text weight` albo `Text size` znika, a `try`/`catch` wokół rysowania niczego nie łapie.
@@ -29,7 +42,8 @@ Specyfikacja: `SPEC_PULAPKI.md`.
 
 - **Klawisze:** `Button hotkey` i `autoFocus` działają, gdy człowiek wcześniej kliknie w panel; aplikacja sama dorysowuje
   na przycisku plakietkę z klawiszem. Cyfra wpisana w `Input` trafia do pola, nie do przycisku.
-- **Otwieranie:** `$.ui.open` wołane z `session.start`, bez akcji człowieka, nie otwiera panelu.
+- **Otwieranie:** `$.ui.open` wołane z `session.start`, bez akcji człowieka, nie otwiera panelu. Wołane 1,5 s później
+  (`$.clock.after`) po przeładowaniu moda otworzyło panel, który człowiek wcześniej w tej sesji otwierał (2026-12-23).
 - **Prompt:** pierwsza wiadomość takiej sesji to „Background (from the session…) … Task: /relai:relai-stage …”. Wzorzec
   dopasowany do całej wiadomości jej nie pozna; etap rozpoznaje dopiero wywołanie skilla w `turn.step`.
 - **Zasięg:** aplikacja z Claude Code 2.1.355, Windows.
@@ -1151,6 +1165,8 @@ Specyfikacja: `SPEC_PULAPKI.md`.
      komórkę i wdrożenie Z11 przyjęło `CELL_PX = 9.8` — wiersz baterii łamał się za późno,
      piąta bateria i jej dymek ucinały się przy prawej krawędzi. Pomiar z obrazu przeliczaj na
      piksele CSS znanym punktem rysunku, zanim wpiszesz go do kodu.
+     **Sprostowanie 2026-12-23 (2.1.355):** kolumna ma 7,5 px CSS, w paśmie nad polem (P-088) i w panelu
+     (438 px przy 58 kolumnach, prostokąty z UI Automation). Wartość 8,2 px dotyczy 2.1.295.
   4. **`claude` na PATH (`~/.local/bin/claude`) to 2.1.280**, a aplikacja wykonuje 2.1.295.
      Walidator 2.1.280 odrzuca `read($, atom)` / `update($, atom, …)` („$ is passed to "read",
      imported from "claude-code"") — także w wydanym `relai-progress`. Walidacja i testy modów:

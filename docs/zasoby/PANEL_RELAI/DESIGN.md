@@ -1,6 +1,6 @@
 # DESIGN — panel RelAI i paski nad promptem (Claude Code, aplikacja desktopowa)
 
-Wersja: **1.8** · Data: 2026-12-23 (1.8: §4.1a — pas pod zakładkami, słowa i klawisze, §3.4 — „Panel” na pasku planu; 1.7: §3.6 — słój kontekstu pokazuje drogę do auto-compactu; 1.6: §3 — drogowskaz w każdym
+Wersja: **1.9** · Data: 2026-12-23 (1.9: §4.1b — Szlak, wygląd wybrany w NOWY_WYGLAD E1; 1.8: §4.1a — pas pod zakładkami, słowa i klawisze, §3.4 — „Panel” na pasku planu; 1.7: §3.6 — słój kontekstu pokazuje drogę do auto-compactu; 1.6: §3 — drogowskaz w każdym
 stanie, model agenta jako obiekt; 1.5: §3 — trzy paski rysowane od nowa: plan ze szlakiem etapów
 i następnym krokiem, agenci, cache z sześcioma obiektami; plan USPRAWNIENIA_PANELU E8, Aneksy B i C;
 1.4: §3 — przyciski paska postępu jako duchy z odstępem `xs`, krótkie etykiety poniżej 48 kolumn; 1.3: E5 — natywny dymek, siatka baterii, wiersz kontekstu
@@ -232,11 +232,28 @@ Wzór i pomiary: [D_proba_E3.md](../../plany/USPRAWNIENIA_PANELU/ROZPOZNANIE/D_p
   etapu ma jeden zapis (`statusWords`), a miejsce rozmowy nazywa się „sesja”; „czat” to pole, do którego idzie wiadomość.
 - **Klawisze 1–6** przełączają zakładki po kliknięciu w panel. „Tak” celowo nie ma klawisza.
 - **Nowsza cecha silnika** wchodzi tylko przez tabelę `panel/hooks/since.ts`, z rysunkiem bez niej (P-091).
-- Obraz sceny z planu NOWY_WYGLAD stanie pod pasem, nad treścią zakładki.
+- Obraz sceny z planu NOWY_WYGLAD stanie pod pasem, nad treścią zakładki (4.1b).
 - **Kafle „Teraz” i Komend mają ramkę** (`promptBorder`) i są klikalne w całości. To wyjątek od „bez ramek” z 4.1
   i od „kliknięcie tylko na `Button`” z 7: kafel jest `Button` z `Box` w środku, od Claude Code 2.1.337.
 - Przycisk ani kafel nie podmienia sesji, na którą człowiek patrzy. Nową sesję otwiera „Otwórz obok”.
 - Układ sprawdza pomiar prostokątów w aplikacji (`D_wzor/uklad.ps1`), także przy szerokościach pośrednich.
+
+### 4.1b Szlak — wygląd wybrany w NOWY_WYGLAD E1 (2026-12-23), wchodzi z E2 i z E5–E6 panelu
+
+Dzisiejszy panel wygląda jeszcze według 4.1 i 4.2. Wzór, uwagi Łukasza, progi i kod: [WZOR.md](../../plany/NOWY_WYGLAD/WZOR.md).
+
+- **Kolejność zakładki:** zakładki z ikoną, pytanie, scena, karta tego, co trwa, kafle, listy. Barwy spokojne, ikony mniejsze.
+- **Scena** ma 100 px od 420 px szerokości, 84 px od 300 i 66 px od 200; niżej jej nie ma. Pokazuje tylko dane, które
+  zakładka już ma, i ustępuje pierwsza.
+- **Element to przystanek:** ikona w kole, obok słowa. Droga łączy przystanki jednej grupy, zaczyna się na pierwszym
+  i kończy na ostatnim. Bez ramek i kart w kartach.
+- **Lista jest wykresem:** przebyta droga z chorągiewką pokazuje udział w największej pozycji.
+- **Nagłówek sekcji** to kamień milowy i linia trawy na całą szerokość; liczba po prawej.
+- **Każda funkcja ma własną ikonę** (48, arkusze `GRAFIKI/panel-1.webp` do `panel-4.webp`). Do 34 px i w listach wersja uproszczona.
+- **Pod kursorem** nic nie zmienia miejsca: dochodzi światło, iskry i podskok ikony. Rysunek leży w `Box`, przezroczysty
+  `Button` na nim (P-094).
+- **Słowa** rysowane Nunito najpierw się zmniejszają, dopiero potem dostają wielokropek. Kontrast co najmniej 4,5 : 1.
+- **Szerokość liczysz z 7,5 px na kolumnę** (P-024, sprostowanie 2026-12-23) i sprawdzasz prostokątami w aplikacji.
 
 ### 4.2 Kartka z wypełnieniem („kanapka”, P-044) — wersja 1.1
 
