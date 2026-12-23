@@ -12,7 +12,7 @@
     {
       "name": "relai",
       "source": "./",
-      "version": "3.12.1",
+      "version": "3.13.0",
       "description": "Your project remembers everything — documentation-first process framework for Claude Code, Cursor and Codex",
       "category": "productivity",
       "homepage": "https://github.com/nowilus/relai",
@@ -31,7 +31,7 @@
     {
       "name": "relai-panel",
       "source": "./panel",
-      "version": "0.25.1",
+      "version": "0.26.0",
       "description": "Early access — needs Claude Code with mods (measured on 2.1.295). RelAI panel: a bar above the prompt with a signpost (the folder and its git branch) and the plan as a winding road of its stages (any number of them; press a stage for its card with the state and the items) or a thread with its packets, and on the card the next step only while there is one: a decision card, Wybierz pracę…, Zaczynamy for a start card, Otwórz E… obok (the ready stage in a new session beside this one, on the plan's model), Commit i push (a message to the chat, never git by itself), or another session that waits for an answer; /relai-panel opens a pane with Teraz (the work, a bar whose marks tell each item's state by shape, the whole item in the app's tooltip, the item in progress on one line, Zmień to pick the work), forms for the 16 RelAI commands and the 10 commands of the RelAI mods (a mod missing from the session is a grey entry with its install line), a map that starts with Ta sesja (the focus with its packets and cost) over folded sections of plans, crew runs and the archive, the project documents and the session's measured costs in folded sections, with the plan-limit thresholds as rulers (used now, the threshold, the room left) and value buttons. Every change goes through a confirmation card; on the desktop a stage starts in a new session of the app, the old conversation kept. One network request only: the Anthropic pricing page, read after \"Tak\" on a card.",
       "category": "productivity",
       "homepage": "https://github.com/nowilus/relai",
@@ -47,7 +47,7 @@
     {
       "name": "relai-progress",
       "source": "./progress",
-      "version": "0.8.2",
+      "version": "0.9.0",
       "description": "Early access — needs Claude Code with mods (measured on 2.1.293). RelAI Agents: the session's subagents in their own bar above the prompt, each a drawn character by role (owl reviewer, beaver developer, fox analyst and six more). Closed, the bar says how many work, finished or stopped; open, it stands in sections with one card for the chosen agent: model, steps, context, time and cost. A long list ends in +N, which opens the pane of /relai-agents: the same figures with the task, what the agent does now and every tool step one press away. Drawn on the desktop app (measured on 2.1.355), in words elsewhere. Reads files only: no model call, no network. Based on savvy-progress by johnnyvizz (MIT); the agents pane inspired by Helper Desk by Ben AI (idea only, no code).",
       "category": "productivity",
       "homepage": "https://github.com/nowilus/relai",
@@ -62,7 +62,7 @@
     {
       "name": "relai-cache-keeper",
       "source": "./cache-keeper",
-      "version": "0.14.2",
+      "version": "0.15.0",
       "description": "Early access — needs Claude Code with mods (measured on 2.1.295). Six drawn objects above the prompt: a stopwatch with the prompt cache's time left, vials for the 5-hour limit, the weekly limit and the context window, an alarm clock with the time to the reset and a coin with the session's cost. The liquid shows what is left, the figure stands beside it, the full words are in the app's tooltip, and the context vial has a notch at the auto-compact threshold (CLAUDE_AUTOCOMPACT_PCT_OVERRIDE included). Drawn on the desktop app (measured on 2.1.355), in words elsewhere. The mod asks before a cold send of a big context and says when a fresh session pays off (/cache shows the reckoning). Plan limits: a 5-hour threshold (90 %) and a weekly one (98 %), each set per session, project or everywhere; past a threshold a card after the turn offers to save the work (tests, a local commit, the docs, a resume file) and, after the reset, Wznów pracę starts a fresh chat from that file. Calls the model only on the person's request (keep-warm pings, hand-off, save and resume).",
       "category": "productivity",
       "homepage": "https://github.com/nowilus/relai",
@@ -77,7 +77,7 @@
     {
       "name": "relai-mods",
       "source": "./mods",
-      "version": "0.4.0",
+      "version": "0.5.0",
       "description": "Needs Claude Code with mods (measured on 2.1.308). RelAI Mods: /relai-mods opens a cockpit of the mods, plugins and settings.json hooks on this machine, read from disk in folded groups, each with its scope, version, state and details. A switch turns one plugin on or off through the claude CLI on PATH; Reload reloads the plugins in the terminal and on the desktop asks you to type /reload-plugins. Hooks, policy-managed plugins and the cockpit itself are locked. The row 'RelAI w tym projekcie' above the list turns RelAI and its three add-ons on or off in the session folder (claude plugin --scope local, after a Yes/No card) and adds .claude/settings.local.json to .worktreeinclude, the only file the cockpit writes itself. Never writes settings.json or installed_plugins.json; no model call, no network of its own.",
       "category": "productivity",
       "homepage": "https://github.com/nowilus/relai",
@@ -108,7 +108,7 @@
     {
       "name": "relai-input-router",
       "source": "./input-router",
-      "version": "0.2.2",
+      "version": "0.3.0",
       "description": "Needs Claude Code with mods (measured on 2.1.325). RelAI Input Router: a large file (2000 tokens or more), a PDF over 5 pages or the large output of a reader command (cat, head, tail...) is read first by a helper model (claude-haiku-5-5 by default); Claude gets its notes with line numbers and a path to the full text. Picture files (png, jpg, jpeg, gif, webp, bmp) always reach Claude whole. RelAI process files (docs/, PROMPT_ETAP_*, STATUS.md, PLAN.*, .claude/relai/), instruction files (CLAUDE.md, AGENTS.md, SKILL.md, settings), secret files, small ranges, grep/ls/find, builds, tests, git and errors always reach Claude whole. Markdown files in commands/ and agents/ folders (project, ~/.claude, plugin cache) and under .claude/rules/ reach Claude whole too, with no size limit, behind the instructions switch (on by default); code and data in those folders still get notes. A large MCP connector result (16 000 characters or more) loses its empty fields and short text cuts first; what is still over 8000 characters goes to the helper in chunks. Connectors that drive the app, the browser, sessions, terminals or mods (ccd_*, Claude_Browser, playwright, computer-use, terminal, visualize, scheduled-tasks, mcp-registry, mods) and RelAI's own are never touched. Text with a secret found by the RelAI secret scanner never goes to the helper. Asks once per RelAI project (row 'Mody oszczędzania' in docs/USTAWIENIA.md) and stays passive in a session with no person before that answer. Sleeps while the BenAI 'input-router' mod is on. The hand-off pane (/relai-input-router pane) shows a card per hand-off with tokens before and after, the helper's cost, its notes and the full result, and buttons for the next read whole and the file, connector and instructions switches; the command does the same: stats, full, off|on file, off|on connector, off|on instructions, model <id>. Notes are remembered by path, time, size and the ask (~/.claude/relai/oszczednosci/input-router/), and every hand-off goes to the RelAI savings ledger.",
       "category": "productivity",
       "homepage": "https://github.com/nowilus/relai",
@@ -124,7 +124,7 @@
     {
       "name": "relai-model-router",
       "source": "./model-router",
-      "version": "0.1.3",
+      "version": "0.2.0",
       "description": "Needs Claude Code with mods (measured on 2.1.325). RelAI Model Router: before a subagent starts, a helper model (the judge, haiku, 200 tokens, 8 s at most) reads its task and names the cheapest tier that will do it well — fast, balanced or deep, mapped to the project's RelAI model list (haiku, sonnet, opus by default). Lowering needs confidence 0.6 or more, raising 0.3; a task that may change production, move money or destroy data goes deep. A model the caller named is protected: a different suggestion asks the person by a card (suggestion, mine, always suggestion or always mine in this session); with no person in the session the suggestion applies. Only one card is open at a time: a subagent started while a card is open keeps its named model at once. For /relai-crew, one card before the crew starts: the tool crew_models judges every task and shows a table (task, your model, suggestion, reason) in the pane 'RelAI crew models' with a pick per row, closed by one card (start with the picks, accept all suggestions, mine for all); a member decided there runs on that model with no second card. The main chat's model is never changed; forks, resumed agents and a mod's own subagents are left alone. A task with a secret found by the RelAI secret scanner never goes to the judge; a judge that fails, times out or answers badly leaves the model as it was and writes why to a file. Asks once per RelAI project (row 'Mody oszczędzania' in docs/USTAWIENIA.md) and stays passive in a session with no person before that answer. Sleeps while the BenAI 'model-router' mod is on. The pane (/relai-model-router pane) shows each choice with its reason and the judge's cost, and the switches; the command does the same: stats, on, off, pane, mine, suggestion, session, ask. The judge's cost goes to the RelAI savings ledger and is subtracted; the subagent's cache reads and writes are kept apart, so the panel prices them at cache rates, and records from before that show no price.",
       "category": "productivity",
       "homepage": "https://github.com/nowilus/relai",
@@ -140,7 +140,7 @@
     {
       "name": "relai-effort",
       "source": "./effort",
-      "version": "0.3.1",
+      "version": "0.4.0",
       "description": "Needs Claude Code with mods (measured on 2.1.353 and 2.1.354). RelAI Effort suggests a reasoning effort for long messages (600 characters or more) and once when a RelAI plan stage starts, using a helper model (the balanced model of the project's list); short messages are never judged. The card offers this answer, the whole session, keep, or don't ask in this session, takes free text too, and disappears after 3 minutes with nothing changed; auto mode switches without asking and protects an explicit stage effort. The secret scanner and project consent gate the helper, and an enabled BenAI effort optimizer puts this mod to sleep. Commands: stats, on, off, ask, auto, mute, unmute, back, threshold, timeout, pane.",
       "category": "productivity",
       "homepage": "https://github.com/nowilus/relai",

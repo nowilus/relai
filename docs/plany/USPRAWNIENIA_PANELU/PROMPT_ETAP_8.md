@@ -163,7 +163,7 @@ zaraz po jego sprawdzeniu, nie na końcu etapu; punkt, który nie przeszedł, zo
 - [ ] Wydanie: raport `release-check.js` czysty, wersje potwierdzone plikiem instalacji (zasada 10), po aktualizacji Łukasz
       widzi nowe paski w zainstalowanej wersji.
 - [x] Wpis w `docs/DZIENNIK.md` na końcu sekcji „Wpisy”, z podpisem.
-- [ ] Pełny zestaw jednostkowy raz, przed commitem wydania: `test-scope.js plan --zamkniecie`, komendy z wyniku z `record`.
+- [x] Pełny zestaw jednostkowy raz, przed commitem wydania: `test-scope.js plan --zamkniecie`, komendy z wyniku z `record`.
       Film pominięty za zgodą Łukasza z 2026-12-22 (BZ1). Nowa porażka nie przechodzi.
 - [ ] Katalog roboczy `.claude/relai/work/USPRAWNIENIA_PANELU/E8/` przejrzany raportem
       (`node .claude/relai/tools/clean-work.js raport`; katalog otwartego etapu raport pomija — wtedy `find`/`du`)

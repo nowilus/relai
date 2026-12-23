@@ -1,6 +1,6 @@
 {
   "name": "relai-progress",
-  "version": "0.8.2",
+  "version": "0.9.0",
   "author": { "name": "nowilus", "url": "https://github.com/nowilus" },
   "description": "Early access — needs Claude Code with mods (measured on 2.1.293). RelAI Agents: the session's subagents in their own bar above the prompt, each a drawn character by role (owl reviewer, beaver developer, fox analyst and six more). Closed, the bar says how many work, finished or stopped; open, it stands in sections with one card for the chosen agent: model, steps, context, time and cost. A long list ends in +N, which opens the pane of /relai-agents: the same figures with the task, what the agent does now and every tool step one press away. Drawn on the desktop app (measured on 2.1.355), in words elsewhere. Reads files only: no model call, no network. Based on savvy-progress by johnnyvizz (MIT); the agents pane inspired by Helper Desk by Ben AI (idea only, no code).",
   "homepage": "https://github.com/nowilus/relai",
