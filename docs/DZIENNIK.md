@@ -1257,5 +1257,6 @@ Autor: RelAI (Opus 5.6) + Lukasz
 - Akceptacja planu NOWY_WYGLAD. Po niej Aneks D w USPRAWNIENIA_PANELU i poprawiony prompt E4 (bez nagłówków Kalam).
   ROZSTRZYGNIĘTE 2026-12-23 — „Akceptuję plan”, bez poprawek. Aneks D dopisany, prompt E4 poprawiony, `PROMPT_ETAP_1.md`
   planu NOWY_WYGLAD wygenerowany, decyzja D-98, ryzyko NW1.
-- Wydanie `relai-cache-keeper` z nową ikoną jako 0.15.2 (zgoda Łukasza na commit, tag, `main` i instalację 2026-12-23;
-  rdzeń zostaje przy 3.13.1, bo zmienił się w nim tylko opis moda), potem `/reload-plugins` i spojrzenie na słój.
+- Wydanie `relai-cache-keeper` z nową ikoną jako 0.16.0 (zgoda Łukasza na commit, tag, wydanie, `main` i instalację
+  2026-12-23), potem `/reload-plugins` i spojrzenie na słój. Tag 0.15.2 zatrzymał `pre-push`: commit `feat` wymaga
+  środkowego numeru; tag nigdy nie wyszedł z tej maszyny. Rdzeń zostaje przy 3.13.1, bo zmienił się w nim tylko opis moda.

@@ -10,7 +10,7 @@ przydział modeli subagentom, kolizje z otoczeniem w `/relai-audit`), 3.11.1 (mo
 i 3.11.0 z 2026-12-20 (testy zakresowe i pierwszeństwo RelAI).
 Plugin `relai` działa w trzech narzędziach — Claude Code, Cursorze i Codeksie — na jednym rdzeniu
 procesu, z szesnastoma komendami i piętnastoma hookami w Claude Code. Marketplace tego repozytorium
-niesie też dziewięć modów: `relai-panel` 0.26.1, `relai-progress` 0.9.1, `relai-cache-keeper` 0.15.2
+niesie też dziewięć modów: `relai-panel` 0.26.1, `relai-progress` 0.9.1, `relai-cache-keeper` 0.16.0
 (te trzy „early access”), kokpit `relai-mods` 0.5.0 oraz pięć modów
 oszczędzania: `relai-input-router` 0.3.0, `relai-model-router` 0.2.0, `relai-browser` 0.1.1,
 `relai-effort` 0.4.0, `relai-research` 0.1.2. Wydanie: fraza „gotowi do wydania?” (`/relai-release`).
