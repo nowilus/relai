@@ -10,7 +10,7 @@ przydział modeli subagentom, kolizje z otoczeniem w `/relai-audit`), 3.11.1 (mo
 i 3.11.0 z 2026-12-20 (testy zakresowe i pierwszeństwo RelAI).
 Plugin `relai` działa w trzech narzędziach — Claude Code, Cursorze i Codeksie — na jednym rdzeniu
 procesu, z szesnastoma komendami i piętnastoma hookami w Claude Code. Marketplace tego repozytorium
-niesie też dziewięć modów: `relai-panel` 0.26.1, `relai-progress` 0.9.1, `relai-cache-keeper` 0.15.1
+niesie też dziewięć modów: `relai-panel` 0.26.1, `relai-progress` 0.9.1, `relai-cache-keeper` 0.15.2
 (te trzy „early access”), kokpit `relai-mods` 0.5.0 oraz pięć modów
 oszczędzania: `relai-input-router` 0.3.0, `relai-model-router` 0.2.0, `relai-browser` 0.1.1,
 `relai-effort` 0.4.0, `relai-research` 0.1.2. Wydanie: fraza „gotowi do wydania?” (`/relai-release`).
@@ -18,11 +18,11 @@ Na maszynie Łukasza `relai` 3.13.1 stoi w zakresie `user` i lokalnie w tym repo
 w PATH to 2.1.355 (od 2.1.354 aliasy `opus` i `sonnet` uruchamiają modele 5.6). Tryb „RelAI tylko
 w projektach” jest dostępny (`relai-scope.js apply`), ale nie jest włączony.
 
-Aktywny plan: USPRAWNIENIA_PANELU, E1 i E2 wydane w 3.12.1, E3 zamknięte, E8 wydane w 3.13.0; dalej E4, po planie LEKKA_INSTALACJA. TESTY_I_SPOJNOSC zamknięty
+Aktywny plan: USPRAWNIENIA_PANELU, E1 i E2 wydane w 3.12.1, E3 zamknięte, E8 wydane w 3.13.0; dalej E4, potem E1 i E2 planu NOWY_WYGLAD. TESTY_I_SPOJNOSC zamknięty
 2026-12-22. Główny model pracy to Opus 5.6, subagentów Sonnet 5.6 (D-95); na 5.6 skille wyzwalają się
 14 na 14 ([pomiar](archiwum/pomiary/EVAL_TRIGGERS_2026-12-21.md)), a 12 z 13 zachowań przeszło bez poprawek.
 PANEL_CODEX wstrzymany 2026-10-27 decyzją Łukasza.
-Każdy push do `main` uruchamia testy rdzenia i adapterów (`testy.yml`). Opinii spoza projektu nadal nie ma.
+Push do `main` uruchamia testy rdzenia i adapterów (`testy.yml`), chyba że zmienia tylko `docs/` albo `site/`. Opinii spoza projektu nadal nie ma.
 
 ## Co działa
 
@@ -149,9 +149,10 @@ Każdy push do `main` uruchamia testy rdzenia i adapterów (`testy.yml`). Opinii
   przycisk następnego kroku, drogowskaz z folderem i gałęzią, bez paska postępu). Łukasz wybrał nowy układ: odmianę A „kafle z opisem”
   ([próba i wzór](plany/USPRAWNIENIA_PANELU/ROZPOZNANIE/D_proba_E3.md)). Karty, która w E2 została po „Tak”, nie udało
   się odtworzyć (UP3 otwarte); klik na nieaktualnej karcie odświeża panel i mówi, że nic nie wysłał
-  (od panelu 0.26.0). Nagłówki Kalam nie rysują się w dzisiejszej aplikacji (P-086), naprawia je E4. Plan: 8 etapów, 14–18 sesji (SZACUNEK), Opus 5.6, cztery wydania: E1–E2 poprawki 24 błędów, E3 próba na żywo i wzór, E8 paski, E4–E6 nowy układ (zakładka „Teraz”, kafle komend, jedno miejsce na karty i wyniki), E7 angielski.
-- **Następny w kolejce: [LEKKA_INSTALACJA](plany/LEKKA_INSTALACJA/STATUS.md)** (kolejność: decyzja Łukasza
-  2026-12-22; przed startem aneks z nową bazą) — ZAAKCEPTOWANY 2026-12-03, 5 etapów, Opus 5.6, baza
+  (od panelu 0.26.0). Nagłówki Kalam nie rysują się w dzisiejszej aplikacji (P-086), zastąpi je Nunito w E2 planu NOWY_WYGLAD. Plan: 8 etapów, 14–18 sesji (SZACUNEK), Opus 5.6, cztery wydania: E1–E2 poprawki 24 błędów, E3 próba na żywo i wzór, E8 paski, E4–E6 nowy układ (zakładka „Teraz”, kafle komend, jedno miejsce na karty i wyniki), E7 angielski.
+- **Po E4 panelu: [NOWY_WYGLAD](plany/NOWY_WYGLAD/STATUS.md)** — ZAAKCEPTOWANY 2026-12-23, 7 etapów (16–25 sesji, SZACUNEK): styl pasków w całym RelAI; jego E1 i E2 przed E5 panelu (D-98).
+- **Po całej przebudowie: [LEKKA_INSTALACJA](plany/LEKKA_INSTALACJA/STATUS.md)** (kolejność: decyzja Łukasza
+  2026-12-23; przed startem aneks z nową bazą) — ZAAKCEPTOWANY 2026-12-03, 5 etapów, Opus 5.6, baza
   `v3.12.0` (Aneks A): dystrybucja G1 wariantem B — plugin `relai` instaluje się z podkatalogu `plugin/` (ok. 4,8 MB zamiast 123 MB na wersję), narzędzie sprzątania
   starych wersji w cache (grupa w `/relai-clean` i przycisk w kokpicie `relai-mods`); E1 to pomiar
   przejścia aktualizacji, który może plan zatrzymać.

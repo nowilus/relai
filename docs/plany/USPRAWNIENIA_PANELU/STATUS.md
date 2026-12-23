@@ -3,7 +3,7 @@
 Plan: [PLAN.html](PLAN.html) · Utworzony: 2026-12-22 · Status planu: **ZAAKCEPTOWANY 2026-12-22** · Model
 wykonawczy etapów: **Opus 5.6 w Claude Code** (klasa `strong`), świeże sesje wg `PROMPT_ETAP_N.md`
 · Baza: tag `relai-panel-v0.25.0`, commit `73be2af` · Wydania: cztery, w E2, E8, E6 i E7 · Kolejność po E3: E8, E4,
-E5, E6, E7 (Aneks B).
+E1 i E2 planu [NOWY_WYGLAD](../NOWY_WYGLAD/STATUS.md), potem E5, E6, E7 (Aneksy B i D).
 
 ## Tabela etapów
 
@@ -13,8 +13,8 @@ E5, E6, E7 (Aneks B).
 | E2 | Dane, cennik i szybkość | ZREALIZOWANY 2026-12-22 | [PROMPT_ETAP_2.md](PROMPT_ETAP_2.md) | wydanie 1: `relai` 3.12.1, panel 0.25.1 i pięć modów; próba na żywo nie przeszła, usterka karty w E3 (Aneks A) |
 | E3 | Próba na żywo i wzór | ZREALIZOWANY 2026-12-22 | [PROMPT_ETAP_3.md](PROMPT_ETAP_3.md) | wybrana odmiana A „kafle z opisem”; przyczyny karty z E2 nie znaleziono, zabezpieczenie wydane z E8 w panelu 0.26.0 |
 | E8 | Paski nad polem | ZREALIZOWANY 2026-12-23 | [PROMPT_ETAP_8.md](PROMPT_ETAP_8.md) | dodany Aneksem B, rozszerzony Aneksem C (trzy paski rysowane od nowa); przed E4; wydanie dodatkowe: `relai` 3.13.0, panel 0.26.0 i sześć modów; poprawki 3.13.1, panel 0.26.1 |
-| E4 | Rama panelu | GOTOWY DO STARTU | [PROMPT_ETAP_4.md](PROMPT_ETAP_4.md) | po E8; podział `register.tsx` osobnym commitem, nagłówki Kalam |
-| E5 | „Teraz” i Komendy | OCZEKUJE | — | — |
+| E4 | Rama panelu | GOTOWY DO STARTU | [PROMPT_ETAP_4.md](PROMPT_ETAP_4.md) | po E8; podział `register.tsx` osobnym commitem; bez nagłówków Kalam (Aneks D) |
+| E5 | „Teraz” i Komendy | OCZEKUJE | — | dopiero po E2 planu NOWY_WYGLAD, według jego wzoru (Aneks D) |
 | E6 | Koszty, Dokumenty, Mapa, Pomoc | OCZEKUJE | — | wydanie 2 |
 | E7 | Angielski i zamknięcie | OCZEKUJE | — | wydanie 3 |
 
@@ -32,9 +32,11 @@ Materiał źródłowy: [możliwości aplikacji](ROZPOZNANIE/A_mozliwosci.md), [w
 - **Zamknięcie testowej sesji „USPRAWNIENIA_PANELU E2”** · źródło: wpis dziennika 2026-12-22 (E2) ·
   **ROZSTRZYGNIĘTA 2026-12-22 — sesji już nie ma na liście**
 - **Nagłówki Kalam, których aplikacja nie rysuje (P-086): naprawa w E4 aneksem czy osobno** · źródło: wpis dziennika
-  2026-12-22 (E3) · **ROZSTRZYGNIĘTA 2026-12-22 — naprawa w E4 (Aneks B)**
+  2026-12-22 (E3) · **ROZSTRZYGNIĘTA 2026-12-22 — naprawa w E4 (Aneks B)**; od 2026-12-23
+  nagłówki idą literami Nunito w E2 planu NOWY_WYGLAD (Aneks D)
 - **Zakres przebudowy wyglądu całego RelAI w stylu pasków: aneks do E4–E7 czy osobny plan** · źródło: Aneks C, wpis
-  dziennika 2026-12-23 (E8) · **OTWARTA**, do rozstrzygnięcia przed startem E4
+  dziennika 2026-12-23 (E8) · **ROZSTRZYGNIĘTA 2026-12-23 — „Osobny plan”**: [NOWY_WYGLAD](../NOWY_WYGLAD/STATUS.md);
+  kolejność i skutki dla E4–E6 w Aneksie D
 - **Przycisk „Zaczynamy” na pasku w wydanej wersji** · źródło: weryfikacja E8, punkt „Próba na żywo” (reszta drogi
   sprawdzona) · **OTWARTA**, sprawdza ją start E4
 
@@ -64,3 +66,5 @@ Materiał źródłowy: [możliwości aplikacji](ROZPOZNANIE/A_mozliwosci.md), [w
   i porządki w katalogu roboczym.
 - 2026-12-23 — E8 zamknięty: wydania 3.13.0 i 3.13.1, Łukasz obejrzał zainstalowane paski („ok”), katalog roboczy
   skasowany. Otwarty został jeden punkt, „Zaczynamy” w wydanej wersji: sprawdza go start E4.
+- 2026-12-23 — Aneks D („Osobny plan”, „Akceptuję plan”): wygląd całego RelAI w planie NOWY_WYGLAD, jego E1 i E2 między E4
+  i E5; z E4 wypadają nagłówki Kalam, E5 i E6 budują zakładki według wzoru. E4 gotowy do startu.

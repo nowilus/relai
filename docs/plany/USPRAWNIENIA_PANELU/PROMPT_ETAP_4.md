@@ -41,8 +41,10 @@ W trakcie etapu doczytujesz to, czego zadanie wymaga; lista wyżej to lektura st
 - „Tak” wykonuje akcję raz, a klik na nieaktualnej karcie nie jest niemy (E3). Oba zachowania zostają.
 - Pasek nad promptem: karta z ostrzeżeniem ma „Zobacz” zamiast „Tak”.
 - Wygląd trzech pasków i cienka kreska między nimi są przyjęte (Łukasz, 2026-12-23). E4 ich nie przerysowuje.
-- Styl pasków obejmie cały RelAI osobną przebudową; o jej zakresie decyduje Łukasz przed startem E4 (bramka w `STATUS.md`).
-  Strona i film czekają do jej końca (D-97).
+- Styl pasków obejmie cały RelAI osobnym planem NOWY_WYGLAD (D-98). Jego E1 i E2 idą zaraz po tym etapie, przed E5
+  (Aneks D). Strona i film czekają do jego końca (D-97).
+- Nagłówków Kalam nie naprawiasz (Aneks D): E2 planu NOWY_WYGLAD rysuje je literami Nunito. Pas pisz tak, żeby niski obraz
+  mógł stanąć pod nim, u góry każdej zakładki.
 - **Granica:** zakładka „Teraz” i kafle Komend to E5; Koszty, Dokumenty, Mapa, Pomoc i wydanie 2 to E6; angielski E7.
   Wydania w tym etapie nie ma.
 
@@ -76,9 +78,7 @@ Dziś karta stoi na górze kartki (`top` w rysowaniu panelu), a wynik (`sentLine
 **Czego jeszcze nie ma (zakres tego etapu):** pasa, tabeli wersji, podziału `register.tsx`, jednego słownictwa,
 przycisku „Panel” na pasku planu.
 
-**Rozstrzygnięte Aneksem B (2026-12-22):** nagłówki Kalam, których aplikacja nie rysuje (P-086), naprawia ten etap
-(punkt 9 zakresu). Pytania na starcie nie ma. E8 dowiózł otwieranie sesji obok i wybór modelu; sprawdź w kodzie, zanim
-zaczniesz punkt 3 (`launch` w `register.tsx`, `beside.ts`).
+**Dowiezione przez E8:** otwieranie sesji obok i wybór modelu; sprawdź w kodzie, zanim zaczniesz punkt 3 (`launch` w `register.tsx`, `beside.ts`).
 
 **Zasady do doczytania z `docs/LEKCJE.md` (pełne brzmienie):** 3, 4, 5, 13, 15.
 **Ryzyka etapu:** UP1, UP3 i C1 (tabela w dzienniku); R1, R5 i R9 z sekcji 7 planu.
@@ -111,9 +111,6 @@ zaczniesz punkt 3 (`launch` w `register.tsx`, `beside.ts`).
 7. **Klawisze** (U23) — najpierw sonda, czy desktop je honoruje. Nie → wpis „świadomie odłożone”, bez kodu.
 8. **Zapisane wartości** (R5) — wartość `$.state`, która zmienia kształt, dostaje znacznik `shape`; test startuje ze
    stanem z 0.25.1 i z wersji wydanej w E8, także z wynikiem i kartą zostawionymi w sesji.
-9. **Nagłówki Kalam** (P-086, Aneks B) — `core/tools/panel-headings.py` i pliki, które generuje (`core/panel/heading-art.mjs`,
-   `headings-mods.mjs`, `headings-progress.mjs`), oraz ich kopie w modach: aplikacja nie rysuje kroju osadzonego w `Svg`,
-   więc litery idą jako ścieżki. Wzór: `ROZPOZNANIE/D_wzor/naglowki.py`. `core/panel/charts.mjs` też ma `font-face`: sprawdź.
 
 Rzecz potrzebna spoza listy → sygnał odchylenia: odnoga, aneks albo „świadomie odłożone”. Nigdy „przy okazji”.
 
@@ -135,8 +132,6 @@ zaraz po jego sprawdzeniu, nie na końcu etapu; punkt, który nie przeszedł, zo
       warunki próby sprawdzasz sam (L-0397).
 - [ ] Układ: `uklad.ps1` przy 31, 46, 54, 60 i 67 kolumnach zgłasza 0 usterek na pasie w każdym stanie; ciemny i jasny
       wygląd na zrzutach.
-- [ ] Nagłówki: zrzut z aplikacji pokazuje tekst nagłówka w piśmie Kalam w panelu i w każdym modzie z jego kopią, w jasnym
-      i ciemnym wyglądzie; test pilnuje, że w `Svg` nie ma `@font-face`.
 - [ ] Testy: sekcje wskazane przez `test-scope.js plan` („Mod panel”, „Panel rdzenia”, przy zmianie generatora
       nagłówków także mody z jego kopią); zdanie „Zakres testów: …” przed pierwszą komendą, każdy przebieg z `record`.
 - [ ] Mody próbne zdjęte: lista pluginów i ustawienia takie jak przed etapem. Listę przed pracą zapisujesz do pliku.
@@ -151,8 +146,8 @@ zaraz po jego sprawdzeniu, nie na końcu etapu; punkt, który nie przeszedł, zo
 
 ## Na koniec (rytuał obowiązkowy — bez tego rytuału etap nie jest ukończony)
 
-1. `docs/plany/USPRAWNIENIA_PANELU/STATUS.md`: E4 → `ZREALIZOWANY <data>`, E5 → `GOTOWY DO STARTU`, linia w dzienniku
-   wdrożenia; link do `PROMPT_ETAP_5.md` w kolumnie `Prompt` po kroku 5.
+1. `docs/plany/USPRAWNIENIA_PANELU/STATUS.md`: E4 → `ZREALIZOWANY <data>`, linia w dzienniku wdrożenia. E5 zostaje
+   `OCZEKUJE`: rusza po E2 planu NOWY_WYGLAD (Aneks D).
 1a. Katalog roboczy `.claude/relai/work/USPRAWNIENIA_PANELU/E4/` — raport, „tak”, kasowanie; liczby przed i po do wpisu
    z kroku 2, artefakty spoza katalogu z nazwy.
 2. `docs/DZIENNIK.md`: wpis (Zrobione / Zweryfikowane — jak dokładnie / Świadomie odłożone / Do zrobienia przez
@@ -161,6 +156,7 @@ zaraz po jego sprawdzeniu, nie na końcu etapu; punkt, który nie przeszedł, zo
 3. Bramki manualne w `STATUS.md`: rozstrzygnięte zamykasz, nowe pozycje „Do zrobienia przez człowieka” dopisujesz.
 4. `docs/STATE.md` i pozostałe dokumenty, których dotknął etap (`docs/zasoby/PANEL_RELAI/DESIGN.md`: opis pasa z 4.1a
    uzgodniony z kodem).
-5. **Wygeneruj `PROMPT_ETAP_5.md`** wg `.claude/relai/templates/SPEC_PROMPT_ETAPU.md`: z `PLAN.html` (wiersz E5 w sekcji
-   5 i 6), `D_proba_E3.md` (sekcja 6, budżet kafli), realnego stanu po tym etapie i jego lekcji.
+5. **Następny jest E1 planu NOWY_WYGLAD.** Uzgodnij z repo sekcję „Stan wyjściowy” w `docs/plany/NOWY_WYGLAD/PROMPT_ETAP_1.md`
+   (pliki po podziale, pas, liczby testów) i przestaw linię „Aktywny plan” w `CLAUDE.md` i `AGENTS.md` na NOWY_WYGLAD.
+   `PROMPT_ETAP_5.md` powstaje przy zamknięciu E2 tamtego planu, bo opisuje stan po nim.
 6. Commit — propozycja, conventional po angielsku.

@@ -38,6 +38,7 @@
 | UP1 | Nowy element silnika trafia do starszej aplikacji i znika cały panel (plan USPRAWNIENIA_PANELU, ryzyko R1) | **Wysoki** (2026-12-22, przy akceptacji planu) | **OTWARTE** | Tabela wersji i drugi rysunek bez nowości (E4); testy panelu na 2.1.295 i na bieżącej wersji przed każdym wydaniem. E1 (2026-12-22): CLI 2.1.295 w katalogu planu; 281 z 283 testów, dwie porażki zastane, bo stary silnik nie zna `AbovePromptList`. E2 (2026-12-22): 311 z 313, te same dwie. E3 (2026-12-22): 313 z 315, te same dwie; stary silnik odrzuca `Text size` i `Button` z `Box`, tabela wersji w `D_proba_E3.md`. Otwarte: jak pasek z tym elementem wygląda na prawdziwej starszej aplikacji (E4). E8 (2026-12-23): panel 391 z 396, `relai-progress` 29 z 30, `relai-cache-keeper` 217 z 217; nowe porażki to testy `AbovePromptList` i rysunku w `Button`, których 2.1.295 nie zna, a tam paski schodzą do wersji słownej. |
 | UP2 | Poprawka cennika zmienia dawne koszty projektu (plan USPRAWNIENIA_PANELU, ryzyko R2) | **Wysoki** (2026-12-22, przy akceptacji planu) | **ZAMKNIĘTE 2026-12-22** | E2: porównanie sum przed i po na 245 plikach pomiarów repo; różnią się wyłącznie modele, które nie miały ceny, innych różnic 0. |
 | UP3 | Karta w `relai-panel` 0.25.1 zostaje na ekranie po „Tak”, a wynik kliknięcia jest niewidoczny; wydane w 3.12.1 (sprawdzenie Łukasza, USPRAWNIENIA_PANELU E2) | **Wysoki** (2026-12-22) | **OTWARTE** | Log aplikacji pokazuje jedną otwartą sesję, więc akcja nie wykonała się drugi raz. Test tego nie odtwarza, przyczyna nieznana. E3 (2026-12-22): cztery próby na żywo zdjęły kartę od razu, trzy podejrzenia odrzucone sondą, pełnego restartu aplikacji nie sprawdzono. Decyzja Łukasza „Zabezpiecz teraz (Rekomendowane)”: klik na nieaktualnej karcie odświeża panel i mówi, że nic nie wysłał (niewydane, wyjdzie z wydaniem 2). Otwarte: przyczyna, do obserwacji; stałe miejsce na kartę i wynik w E4. E8 (2026-12-23): zabezpieczenie wychodzi z wydaniem E8; karta nie została na ekranie w żadnej próbie tego etapu. |
+| NW1 | Obraz u góry zakładki odsuwa treść, po którą człowiek przyszedł (plan NOWY_WYGLAD, ryzyko R1) | **Wysoki** (2026-12-23, przy akceptacji planu) | **OTWARTE** | Limit wysokości i progi ustalone na wzorze w E1; w E2 test, że przy 31 kolumnach pytanie i pierwszy przycisk widać bez przewijania. Obraz ustępuje pierwszy. |
 
 > Ryzyka zamknięte TS13 (1 pozycja) są w
 > [docs/archiwum/ryzyka/RYZYKA_2026-12-21.md](archiwum/ryzyka/RYZYKA_2026-12-21.md)
@@ -1214,4 +1215,47 @@ Autor: RelAI (Opus 5.6) + Lukasz
 **Do zrobienia przez człowieka:**
 
 - Zakres przebudowy wyglądu całego RelAI w stylu pasków, przed startem E4: aneks do E4–E7 czy osobny plan.
+  ROZSTRZYGNIĘTE 2026-12-23 — „Osobny plan”: NOWY_WYGLAD.
 - Start E4 przyciskiem „Zaczynamy” na pasku: sprawdza ostatni punkt weryfikacji E8.
+
+### 2026-12-23 — Plan NOWY_WYGLAD do akceptacji i nowa ikona kontekstu
+
+Autor: RelAI (Opus 5.6) + Lukasz
+
+**Zrobione:**
+
+- Plan `docs/plany/NOWY_WYGLAD/` (HTML i STATUS), 7 etapów, po dwóch rundach wywiadu. Wybory Łukasza: osobny plan spleciony
+  z E4–E7 panelu (E4, potem wzór i rysunki, potem E5), niski obraz u góry każdej zakładki, wszędzie Nunito, ruch tylko gdy
+  coś się dzieje, rysunki z Codeksa po jednym arkuszu, wykonawca Opus 5.6, LEKKA_INSTALACJA po całej przebudowie. W zakresie
+  są też plany HTML, małe mody, ikony z logo oraz strona i film.
+- Ikona kontekstu w `relai-cache-keeper`. Uwaga Łukasza: „teraz zupełnie nie wiadomo, na jakim etapie jest ustawiony auto
+  compact”. Przyczyna: słój pokazywał wolną część całego okna 1M, a próg (u Łukasza 52 %, ok. 510k) stał przy nim strzałką
+  ok. 4 px, więc tuż przed kompaktowaniem słój był w połowie pełny. Z trzech wersji Łukasz wybrał A: słój to droga do
+  auto-compactu, podpis „do compactu”, liczba pozostałych tokenów z procentem i linia „zajęte … z …”.
+- `DESIGN.md` 1.7, README i opis moda uzgodnione. W `STATE.md` poprawione zdanie o testach na GitHubie: pomijają zmiany
+  tylko w `docs/` i `site/`.
+
+**Zweryfikowane — jak dokładnie:**
+
+- Plan: zrzut całej strony przy 1240 i 480 px, bez przewijania w bok, szkic sceny i zwijane sekcje działają, zero adresów
+  sieciowych.
+- Niezależna ocena wpływu ikony znalazła trzy rzeczy, poprawione z testami: „3.0k · 0 %” tuż przed progiem (teraz najmniej
+  1 %), „zaraz” stojące po `/compact` do następnej wiadomości i próg z poprzedniego modelu po zmianie okna. W terminalu
+  podpis mówi tylko, ile zostało; zajęte tokeny są tam w `/cache`.
+- Ikona: nowe sprawdzenia padają na starym kodzie, przechodzą na nowym. Mod 222 z 222 na 2.1.355 i na 2.1.295, rdzeń
+  panelu 322 z 322, spójność adapterów 2 z 2. Zrzuty przy 760, 610, 420 i 300 px w ciemnym i jasnym wyglądzie. Jeden rząd
+  wymaga 589 px zamiast 578.
+- W samej aplikacji ikony jeszcze nie widziano: wymaga wydania moda.
+
+**Świadomie odłożone:**
+
+- Parametr strzałki w `slurp()` (`core/panel/slurps.mjs`) nie ma już użytkownika. Usunięcie zmienia kopie w dwóch modach,
+  więc idzie z E2 planu NOWY_WYGLAD.
+
+**Do zrobienia przez człowieka:**
+
+- Akceptacja planu NOWY_WYGLAD. Po niej Aneks D w USPRAWNIENIA_PANELU i poprawiony prompt E4 (bez nagłówków Kalam).
+  ROZSTRZYGNIĘTE 2026-12-23 — „Akceptuję plan”, bez poprawek. Aneks D dopisany, prompt E4 poprawiony, `PROMPT_ETAP_1.md`
+  planu NOWY_WYGLAD wygenerowany, decyzja D-98, ryzyko NW1.
+- Wydanie `relai-cache-keeper` z nową ikoną jako 0.15.2 (zgoda Łukasza na commit, tag, `main` i instalację 2026-12-23;
+  rdzeń zostaje przy 3.13.1, bo zmienił się w nim tylko opis moda), potem `/reload-plugins` i spojrzenie na słój.

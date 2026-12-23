@@ -29,3 +29,4 @@ jedno, w E5.
   E1 gotowy do startu.
 - 2026-12-22 — kolejność ustalona przez Łukasza: najpierw USPRAWNIENIA_PANELU, bo oba plany zmieniają `core/panel/`.
   Przed startem E1 potrzebny aneks z nową bazą.
+- 2026-12-23 — kolejność zmieniona przez Łukasza: plan rusza dopiero po całym planie NOWY_WYGLAD, ze stroną i filmem.

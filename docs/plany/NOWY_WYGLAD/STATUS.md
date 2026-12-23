@@ -1,0 +1,23 @@
+# STATUS — plan NOWY_WYGLAD
+
+Plan: [PLAN.html](PLAN.html) · Utworzony: 2026-12-23 · Status planu: **ZAAKCEPTOWANY 2026-12-23** · Model wykonawczy etapów: **Opus 5.6 w Claude Code** (klasa `strong`), świeże sesje wg `PROMPT_ETAP_N.md` · Baza: tag `v3.13.1`, commit `9b175f8` · Wydania: dwa, w E5 i E7
+
+## Tabela etapów
+
+| Etap | Nazwa | Status | Prompt | Uwagi |
+|---|---|---|---|---|
+| E1 | Wzór w aplikacji | GOTOWY DO STARTU | [PROMPT_ETAP_1.md](PROMPT_ETAP_1.md) | rusza po E4 planu [USPRAWNIENIA_PANELU](../USPRAWNIENIA_PANELU/STATUS.md); kończy się wyborem Łukasza |
+| E2 | Rysunki i wspólny kod | OCZEKUJE | — | po nim przerwa na E5, E6 i E7 planu USPRAWNIENIA_PANELU |
+| E3 | Plany HTML | OCZEKUJE | — | ten sam szablon dla pakietu przekazania |
+| E4 | Pozostałe mody | OCZEKUJE | — | panel agentów, kokpit, pięć modów oszczędzania |
+| E5 | Logo, README i wydanie | OCZEKUJE | — | wydanie 1 |
+| E6 | Strona | OCZEKUJE | — | kontrole strony wracają (D-97) |
+| E7 | Film i zamknięcie | OCZEKUJE | — | wydanie 2; po nim plan LEKKA_INSTALACJA |
+
+## Dziennik wdrożenia
+
+- 2026-12-23 — plan utworzony po dwóch rundach wywiadu z Łukaszem: osobny plan spleciony z USPRAWNIENIA_PANELU, niski
+  obraz u góry każdej zakładki, wszędzie Nunito, ruch tylko gdy coś się dzieje, rysunki z Codeksa, LEKKA_INSTALACJA
+  po całej przebudowie. Czeka na akceptację.
+- 2026-12-23 — plan zaakceptowany przez Łukasza („Akceptuję plan”) bez poprawek; `PROMPT_ETAP_1.md` wygenerowany. E1 czeka
+  na zamknięcie E4 planu USPRAWNIENIA_PANELU (Aneks D tamtego planu).
