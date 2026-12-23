@@ -157,15 +157,15 @@ zaraz po jego sprawdzeniu, nie na końcu etapu; punkt, który nie przeszedł, zo
       „Spójność adapterów”, „Strona” i zależne); zdanie „Zakres testów: …” przed pierwszą komendą, każdy przebieg z `record`.
 - [x] `node core/tools/sync-panel-core.js --check` i walidator adapterów bez uwag; `git grep` nie znajduje w dokumentach
       użytkownika zdania o pasku postępu jako o czymś, co działa.
-- [ ] Mody próbne zdjęte: lista pluginów i ustawienia takie jak przed etapem. Listę przed pracą zapisujesz do pliku.
+- [x] Mody próbne zdjęte: lista pluginów i ustawienia takie jak przed etapem. Listę przed pracą zapisujesz do pliku.
 - [x] Podstawy bezpieczeństwa na zmianie: `git grep` po wzorcu klucza nic nie zwraca; tytuły sesji i nazwy plików trafiają
       do rysunku jako tekst; argumenty komend nie idą przez powłokę. Zależności etap nie dodaje.
-- [ ] Wydanie: raport `release-check.js` czysty, wersje potwierdzone plikiem instalacji (zasada 10), po aktualizacji Łukasz
+- [x] Wydanie: raport `release-check.js` czysty, wersje potwierdzone plikiem instalacji (zasada 10), po aktualizacji Łukasz
       widzi nowe paski w zainstalowanej wersji.
 - [x] Wpis w `docs/DZIENNIK.md` na końcu sekcji „Wpisy”, z podpisem.
 - [x] Pełny zestaw jednostkowy raz, przed commitem wydania: `test-scope.js plan --zamkniecie`, komendy z wyniku z `record`.
       Film pominięty za zgodą Łukasza z 2026-12-22 (BZ1). Nowa porażka nie przechodzi.
-- [ ] Katalog roboczy `.claude/relai/work/USPRAWNIENIA_PANELU/E8/` przejrzany raportem
+- [x] Katalog roboczy `.claude/relai/work/USPRAWNIENIA_PANELU/E8/` przejrzany raportem
       (`node .claude/relai/tools/clean-work.js raport`; katalog otwartego etapu raport pomija — wtedy `find`/`du`)
       i skasowany po „tak”; liczby przed i po we wpisie. Artefakty spoza katalogu wypisane z nazwy.
 

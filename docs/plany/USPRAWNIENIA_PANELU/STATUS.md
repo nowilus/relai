@@ -35,6 +35,8 @@ Materiał źródłowy: [możliwości aplikacji](ROZPOZNANIE/A_mozliwosci.md), [w
   2026-12-22 (E3) · **ROZSTRZYGNIĘTA 2026-12-22 — naprawa w E4 (Aneks B)**
 - **Zakres przebudowy wyglądu całego RelAI w stylu pasków: aneks do E4–E7 czy osobny plan** · źródło: Aneks C, wpis
   dziennika 2026-12-23 (E8) · **OTWARTA**, do rozstrzygnięcia przed startem E4
+- **Przycisk „Zaczynamy” na pasku w wydanej wersji** · źródło: weryfikacja E8, punkt „Próba na żywo” (reszta drogi
+  sprawdzona) · **OTWARTA**, sprawdza ją start E4
 
 ## Dziennik wdrożenia
 
@@ -60,3 +62,5 @@ Materiał źródłowy: [możliwości aplikacji](ROZPOZNANIE/A_mozliwosci.md), [w
 - 2026-12-23 — E8: praca gotowa i sprawdzona przez Łukasza na żywo („zadziałały oba przyciski ze startem etapu i commitem
   i pushem”); cienka kreska między paskami, drogowskaz z folderem i gałęzią. Zostają wydanie, „Zaczynamy” w nowej wersji
   i porządki w katalogu roboczym.
+- 2026-12-23 — E8 zamknięty: wydania 3.13.0 i 3.13.1, Łukasz obejrzał zainstalowane paski („ok”), katalog roboczy
+  skasowany. Otwarty został jeden punkt, „Zaczynamy” w wydanej wersji: sprawdza go start E4.

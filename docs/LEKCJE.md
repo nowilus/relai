@@ -728,6 +728,22 @@ w wyzwalacz, przed pracą doczytujesz pełne brzmienie zasady z sekcji „Pełne
 - **Zasada (zasada 4):** akceptacja wyglądu nie zamyka punktu „próba na żywo”. Próbę działania robisz na kopii
   prawdziwego moda, a prośba mówi, które przyciski naprawdę coś robią.
 
+### L-0402 — Paski sprawdzone w jednej sesji i jednym projekcie, usterki wyszły po wydaniu w innych oknach · 2026-12-23 · AKTYWNA
+
+- **Trigger:** USPRAWNIENIA_PANELU E8. Próba na żywo szła w sesji RelAI z planem i szlakiem. Po wydaniu 3.13.0 Łukasz
+  zobaczył w oknach innych projektów pasek bez drogowskazu, bo rysunek powstawał tylko razem ze szlakiem. Potrzebne było
+  wydanie 3.13.1.
+- **Zasada (zasada 4):** element, który widać w każdym projekcie, oglądasz przed wydaniem w co najmniej dwóch projektach
+  i w każdym stanie: z planem, bez planu, z planem innego narzędzia, bez gita. Nie da się na żywo → rysunek każdego
+  stanu w teście szerokości.
+
+### L-0403 — Narzędzie planu rozpoznane po słowie, które stało w linii z innego powodu · 2026-12-23 · AKTYWNA
+
+- **Trigger:** USPRAWNIENIA_PANELU E8. Linia modelu w planie ExpensesManager kończy się słowami „grafiki Codex”. Panel
+  szukał w niej słowa „Codex”, uznał cały plan za prowadzony w Codeksie i zabrał szlak etapów.
+- **Zasada (zasada 4):** linię pisaną przez człowieka czytasz według miejsca, nie samej obecności słowa: o wykonawcy
+  decyduje pierwszy wymieniony. Test bierze prawdziwe linie z co najmniej dwóch projektów.
+
 ## Lekcje zwinięte
 
 Pełne wpisy lekcji, których zasady żyją w destylacie „Zasady aktywne" (kompresja 2026-08-20).

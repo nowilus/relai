@@ -48,9 +48,12 @@ W trakcie etapu doczytujesz to, czego zadanie wymaga; lista wyżej to lektura st
 
 ## Stan wyjściowy (co realnie zastajesz po E8)
 
-Wydane i zainstalowane: wersje z wydania E8 (numery w `docs/STATE.md`). Testy panelu na 2.1.355: 396 z 396. Na 2.1.295
-391 z 396: pięć porażek to testy rzeczy, których tamten silnik nie zna (trzy o kolejności i kresce z `AbovePromptList`,
+Wydane i zainstalowane: wersje z wydania E8 (numery w `docs/STATE.md`). Testy panelu na 2.1.355: 397 z 397. Na 2.1.295
+392 z 397: pięć porażek to testy rzeczy, których tamten silnik nie zna (trzy o kolejności i kresce z `AbovePromptList`,
 jedna o szlaku z rysunkiem w `Button`, jedna zastana „no raw color on a Box or a Text…”).
+
+**Punkt przejęty z E8:** przycisk „Zaczynamy” na pasku planu nie był klikany w wydanej wersji. Start tego etapu jest jego
+próbą: zapisz we wpisie, czy etap ruszył z przycisku i czy zgoda padła raz, i zamknij bramkę w `STATUS.md`.
 
 ```
 panel/hooks/register.tsx        # 1550 linii: stan, kolektor, akcje, rysowanie panelu i paska
@@ -121,7 +124,7 @@ zaraz po jego sprawdzeniu, nie na końcu etapu; punkt, który nie przeszedł, zo
 
 - [ ] Model sesji ma klasę `strong` albo wyższą; `git status --short` przed pracą pokazuje najwyżej
       `.claude/launch.json` albo niezacommitowane zamknięcie E8 (inaczej zatrzymaj się i zapytaj).
-- [ ] Podział: osobny commit; `git diff` testów w nim pusty, 396 z 396 na bieżącej wersji, a na 2.1.295 te same porażki co w stanie wyjściowym.
+- [ ] Podział: osobny commit; `git diff` testów w nim pusty, 397 z 397 na bieżącej wersji, a na 2.1.295 te same porażki co w stanie wyjściowym.
 - [ ] Pas: test na każdej zakładce potwierdza, że karta, praca i wynik stoją pod zakładkami, a pod kartką nic się nie
       pojawia. Test pada na kodzie sprzed zmiany.
 - [ ] Wynik nie znika sam: test po 60 s zegara nadal go widzi, a „Schowaj” go zdejmuje.

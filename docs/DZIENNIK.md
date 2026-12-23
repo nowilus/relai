@@ -1141,6 +1141,7 @@ Autor: RelAI (Opus 5.6) + Lukasz
 **Do zrobienia przez człowieka:**
 
 - Wydanie E8: numery wersji i osobne „tak” na każdy krok `/relai-release`.
+  ROZSTRZYGNIĘTE 2026-12-23 — wydane 3.13.0 i 3.13.1.
 - „Zaczynamy” w sesji nowej wersji: sprawdzić przy starcie E4. Próba działała tylko w jednej sesji, więc nowa sesja
   pokazywała jeszcze stare paski.
 - Zamknąć sesję „Sonda E8 — do zamknięcia”, jeśli jeszcze jest na liście.
@@ -1179,3 +1180,38 @@ Autor: RelAI (Opus 5.6) + Lukasz
 **Do zrobienia przez człowieka:**
 
 - Po wydaniu poprawek: `/reload-plugins` w otwartych sesjach i obejrzenie drogowskazu, robota i podpowiedzi.
+  ROZSTRZYGNIĘTE 2026-12-23 — Łukasz: „ok”.
+
+### 2026-12-23 — USPRAWNIENIA_PANELU E8 zamknięty
+
+Autor: RelAI (Opus 5.6) + Lukasz
+
+**Zrobione:**
+
+- Łukasz obejrzał paski z zainstalowanego 3.13.1 i napisał „ok”. E8 zamknięty, E4 gotowy do startu.
+- Katalogi robocze skasowane za zgodą Łukasza („Skasuj wszystko (Rekomendowane)”): `USPRAWNIENIA_PANELU/E8` 3932 pliki,
+  291,4 MB; `WYDANIE/3.13.0` 9 plików; `WYDANIE/3.13.1` 5 plików. Po kasowaniu żaden nie istnieje.
+- Artefakty spoza katalogu, też skasowane: `%TEMP%/e8t` (243 pliki, 5,6 MB) i trzy mody próbne `relai-wzor-1-plan`,
+  `relai-wzor-2-agenci`, `relai-wzor-cache`.
+- Zostają `cli-2.1.295` (248 MB, do końca planu), `E3` i `ROZPOZNANIE`. Wybrane rysunki, krój i skrypty są
+  w `docs/zasoby/PANEL_RELAI/GRAFIKI/`.
+- Lekcje L-0402 i L-0403.
+
+**Zweryfikowane — jak dokładnie:**
+
+- Zrzut trzech okien po aktualizacji: w RelAI i TargiKielce rysowany drogowskaz, szlak, postacie agentów i cache. Okno
+  ExpensesManager miało jeszcze stary wygląd, bo `/reload-plugins` czekał tam w kolejce na koniec tury.
+- Lista pluginów wobec listy sprzed etapu, obie z korzenia repo: różnią się numery wydanych wersji i wyłączony
+  `project-badge@local-mods`, nic więcej. W `settings.json` użytkownika z włączonych pluginów zmienił się tylko ten mod.
+- „Otwórz obok” z paska: sesja „E4 · USPRAWNIENIA_PANELU — Rama panelu” pokazała kartę startu i zapytała o zgodę, zamiast
+  ruszyć sama. Transkrypt przeczytany.
+- Punkt „Próba na żywo” zostaje nieodhaczony: „Zaczynamy” w wydanej wersji nikt jeszcze nie kliknął.
+
+**Świadomie odłożone:**
+
+- Rotacja ryzyk zamkniętych (sekcja ma 31,9 KB przy progu 12 KB): przy najbliższym „kończymy na dziś”.
+
+**Do zrobienia przez człowieka:**
+
+- Zakres przebudowy wyglądu całego RelAI w stylu pasków, przed startem E4: aneks do E4–E7 czy osobny plan.
+- Start E4 przyciskiem „Zaczynamy” na pasku: sprawdza ostatni punkt weryfikacji E8.

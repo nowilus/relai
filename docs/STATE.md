@@ -1,6 +1,6 @@
 # STATE — RelAI
 
-Stan na: 2026-12-23 (RelAI 3.13.1; aktywny USPRAWNIENIA_PANELU, E8 wydany, E4 gotowy do startu)
+Stan na: 2026-12-23 (RelAI 3.13.1; aktywny USPRAWNIENIA_PANELU, E8 zamknięty, E4 gotowy do startu)
 
 ## Gdzie jesteśmy
 
@@ -22,8 +22,7 @@ Aktywny plan: USPRAWNIENIA_PANELU, E1 i E2 wydane w 3.12.1, E3 zamknięte, E8 wy
 2026-12-22. Główny model pracy to Opus 5.6, subagentów Sonnet 5.6 (D-95); na 5.6 skille wyzwalają się
 14 na 14 ([pomiar](archiwum/pomiary/EVAL_TRIGGERS_2026-12-21.md)), a 12 z 13 zachowań przeszło bez poprawek.
 PANEL_CODEX wstrzymany 2026-10-27 decyzją Łukasza.
-Każdy push do `main` uruchamia testy rdzenia i adapterów (`testy.yml`). Opinii spoza projektu nadal
-nie ma.
+Każdy push do `main` uruchamia testy rdzenia i adapterów (`testy.yml`). Opinii spoza projektu nadal nie ma.
 
 ## Co działa
 
@@ -146,7 +145,7 @@ nie ma.
 ## Nad czym pracujemy teraz
 
 - **Aktywny plan: [USPRAWNIENIA_PANELU](plany/USPRAWNIENIA_PANELU/STATUS.md)** — ZAAKCEPTOWANY 2026-12-22, E1 i E2
-  wydane w panelu 0.25.1, E3 zamknięte, E8 wydane 2026-12-23 w 3.13.0 (Aneksy B i C: rysowane paski planu, agentów i cache,
+  wydane w panelu 0.25.1, E3 zamknięte, E8 wydane 2026-12-23 w 3.13.0 i 3.13.1 (Aneksy B i C: rysowane paski planu, agentów i cache,
   przycisk następnego kroku, drogowskaz z folderem i gałęzią, bez paska postępu). Łukasz wybrał nowy układ: odmianę A „kafle z opisem”
   ([próba i wzór](plany/USPRAWNIENIA_PANELU/ROZPOZNANIE/D_proba_E3.md)). Karty, która w E2 została po „Tak”, nie udało
   się odtworzyć (UP3 otwarte); klik na nieaktualnej karcie odświeża panel i mówi, że nic nie wysłał
