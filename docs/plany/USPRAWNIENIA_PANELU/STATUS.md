@@ -12,7 +12,7 @@ E5, E6, E7 (Aneks B).
 | E1 | Klikanie i komunikaty | ZREALIZOWANY 2026-12-22 | [PROMPT_ETAP_1.md](PROMPT_ETAP_1.md) | wydany z E2 w 3.12.1 |
 | E2 | Dane, cennik i szybkość | ZREALIZOWANY 2026-12-22 | [PROMPT_ETAP_2.md](PROMPT_ETAP_2.md) | wydanie 1: `relai` 3.12.1, panel 0.25.1 i pięć modów; próba na żywo nie przeszła, usterka karty w E3 (Aneks A) |
 | E3 | Próba na żywo i wzór | ZREALIZOWANY 2026-12-22 | [PROMPT_ETAP_3.md](PROMPT_ETAP_3.md) | wybrana odmiana A „kafle z opisem”; przyczyny karty z E2 nie znaleziono, zabezpieczenie wydane z E8 w panelu 0.26.0 |
-| E8 | Paski nad polem | ZREALIZOWANY 2026-12-23 | [PROMPT_ETAP_8.md](PROMPT_ETAP_8.md) | dodany Aneksem B, rozszerzony Aneksem C (trzy paski rysowane od nowa); przed E4; wydanie dodatkowe: `relai` 3.13.0, panel 0.26.0 i sześć modów |
+| E8 | Paski nad polem | ZREALIZOWANY 2026-12-23 | [PROMPT_ETAP_8.md](PROMPT_ETAP_8.md) | dodany Aneksem B, rozszerzony Aneksem C (trzy paski rysowane od nowa); przed E4; wydanie dodatkowe: `relai` 3.13.0, panel 0.26.0 i sześć modów; poprawki 3.13.1, panel 0.26.1 |
 | E4 | Rama panelu | GOTOWY DO STARTU | [PROMPT_ETAP_4.md](PROMPT_ETAP_4.md) | po E8; podział `register.tsx` osobnym commitem, nagłówki Kalam |
 | E5 | „Teraz” i Komendy | OCZEKUJE | — | — |
 | E6 | Koszty, Dokumenty, Mapa, Pomoc | OCZEKUJE | — | wydanie 2 |

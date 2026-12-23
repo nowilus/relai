@@ -1144,3 +1144,38 @@ Autor: RelAI (Opus 5.6) + Lukasz
 - „Zaczynamy” w sesji nowej wersji: sprawdzić przy starcie E4. Próba działała tylko w jednej sesji, więc nowa sesja
   pokazywała jeszcze stare paski.
 - Zamknąć sesję „Sonda E8 — do zamknięcia”, jeśli jeszcze jest na liście.
+
+### 2026-12-23 — USPRAWNIENIA_PANELU E8: wydanie 3.13.0 i poprawki po pierwszym obejrzeniu
+
+Autor: RelAI (Opus 5.6) + Lukasz
+
+**Zrobione:**
+
+- Wydanie RelAI 3.13.0 z `relai-panel` 0.26.0, `relai-progress` 0.9.0, `relai-cache-keeper` 0.15.0, `relai-mods` 0.5.0,
+  `relai-input-router` 0.3.0, `relai-model-router` 0.2.0 i `relai-effort` 0.4.0. Każdy krok po osobnej zgodzie Łukasza.
+- Uwagi Łukasza po obejrzeniu wydanych pasków w trzech oknach obok siebie:
+  - Drogowskaz znikał, gdy pasek nie rysował szlaku. Stoi teraz zawsze, a długa nazwa maleje, zanim się utnie.
+  - Sesja ExpensesManager straciła szlak, bo linia modelu w jej planie kończy się słowami „grafiki Codex” i panel uznał cały
+    plan za prowadzony w Codeksie. O narzędziu decyduje teraz to, kto jest w tej linii wymieniony pierwszy.
+  - Podpowiedź „przejdź do nowej sesji” na pasku cache była pisana krojem aplikacji. Jest rysowana jak reszta paska.
+  - Model agenta stał drobnym słowem przy roli. Wrócił jako obiekt z robotem, jak na próbie.
+- Stara plakietka z nazwą projektu: mod `project-badge@local-mods` Łukasza wyłączony na prośbę
+  (`claude plugin disable`, zakres użytkownika). Plik moda został, włączenie: `claude plugin enable project-badge@local-mods`.
+
+**Zweryfikowane — jak dokładnie:**
+
+- Wydanie: raport w trybie wydania 0 czerwonych, 2647 testów bez porażek, `release-verify.js --sesja` zgodne dla ośmiu
+  pluginów (`relai` 1932 z 1932 plików), testy i strona na GitHubie zielone.
+- Poprawki: testy panelu 397, progress 30, cache-keeper 218, rdzeń panelu 322, bez porażek na 2.1.355. Na 2.1.295 te same
+  porażki co w wydaniu.
+- Rysunki w przeglądarce: 336 pasków ze szlakiem i 420 pasków agentów bez uwag; 231 pasków bez szlaku, dwa o 2 px wyższe od
+  przyjętego progu. „ExpensesManager” stoi cały od 82 kolumn i poniżej 76.
+- Poprawek nie sprawdzono na żywo w aplikacji przed wydaniem.
+
+**Świadomie odłożone:**
+
+- Między 76 a 81 kolumnami długa nazwa dalej się ucina. Pełna wymagałaby wyższego paska.
+
+**Do zrobienia przez człowieka:**
+
+- Po wydaniu poprawek: `/reload-plugins` w otwartych sesjach i obejrzenie drogowskazu, robota i podpowiedzi.

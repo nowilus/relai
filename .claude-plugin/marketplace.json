@@ -12,7 +12,7 @@
     {
       "name": "relai",
       "source": "./",
-      "version": "3.13.0",
+      "version": "3.13.1",
       "description": "Your project remembers everything — documentation-first process framework for Claude Code, Cursor and Codex",
       "category": "productivity",
       "homepage": "https://github.com/nowilus/relai",
@@ -31,7 +31,7 @@
     {
       "name": "relai-panel",
       "source": "./panel",
-      "version": "0.26.0",
+      "version": "0.26.1",
       "description": "Early access — needs Claude Code with mods (measured on 2.1.295). RelAI panel: a bar above the prompt with a signpost (the folder and its git branch) and the plan as a winding road of its stages (any number of them; press a stage for its card with the state and the items) or a thread with its packets, and on the card the next step only while there is one: a decision card, Wybierz pracę…, Zaczynamy for a start card, Otwórz E… obok (the ready stage in a new session beside this one, on the plan's model), Commit i push (a message to the chat, never git by itself), or another session that waits for an answer; /relai-panel opens a pane with Teraz (the work, a bar whose marks tell each item's state by shape, the whole item in the app's tooltip, the item in progress on one line, Zmień to pick the work), forms for the 16 RelAI commands and the 10 commands of the RelAI mods (a mod missing from the session is a grey entry with its install line), a map that starts with Ta sesja (the focus with its packets and cost) over folded sections of plans, crew runs and the archive, the project documents and the session's measured costs in folded sections, with the plan-limit thresholds as rulers (used now, the threshold, the room left) and value buttons. Every change goes through a confirmation card; on the desktop a stage starts in a new session of the app, the old conversation kept. One network request only: the Anthropic pricing page, read after \"Tak\" on a card.",
       "category": "productivity",
       "homepage": "https://github.com/nowilus/relai",
@@ -47,7 +47,7 @@
     {
       "name": "relai-progress",
       "source": "./progress",
-      "version": "0.9.0",
+      "version": "0.9.1",
       "description": "Early access — needs Claude Code with mods (measured on 2.1.293). RelAI Agents: the session's subagents in their own bar above the prompt, each a drawn character by role (owl reviewer, beaver developer, fox analyst and six more). Closed, the bar says how many work, finished or stopped; open, it stands in sections with one card for the chosen agent: model, steps, context, time and cost. A long list ends in +N, which opens the pane of /relai-agents: the same figures with the task, what the agent does now and every tool step one press away. Drawn on the desktop app (measured on 2.1.355), in words elsewhere. Reads files only: no model call, no network. Based on savvy-progress by johnnyvizz (MIT); the agents pane inspired by Helper Desk by Ben AI (idea only, no code).",
       "category": "productivity",
       "homepage": "https://github.com/nowilus/relai",
@@ -62,7 +62,7 @@
     {
       "name": "relai-cache-keeper",
       "source": "./cache-keeper",
-      "version": "0.15.0",
+      "version": "0.15.1",
       "description": "Early access — needs Claude Code with mods (measured on 2.1.295). Six drawn objects above the prompt: a stopwatch with the prompt cache's time left, vials for the 5-hour limit, the weekly limit and the context window, an alarm clock with the time to the reset and a coin with the session's cost. The liquid shows what is left, the figure stands beside it, the full words are in the app's tooltip, and the context vial has a notch at the auto-compact threshold (CLAUDE_AUTOCOMPACT_PCT_OVERRIDE included). Drawn on the desktop app (measured on 2.1.355), in words elsewhere. The mod asks before a cold send of a big context and says when a fresh session pays off (/cache shows the reckoning). Plan limits: a 5-hour threshold (90 %) and a weekly one (98 %), each set per session, project or everywhere; past a threshold a card after the turn offers to save the work (tests, a local commit, the docs, a resume file) and, after the reset, Wznów pracę starts a fresh chat from that file. Calls the model only on the person's request (keep-warm pings, hand-off, save and resume).",
       "category": "productivity",
       "homepage": "https://github.com/nowilus/relai",

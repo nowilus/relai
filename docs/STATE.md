@@ -1,20 +1,20 @@
 # STATE — RelAI
 
-Stan na: 2026-12-23 (RelAI 3.13.0; aktywny USPRAWNIENIA_PANELU, E8 wydany, E4 gotowy do startu)
+Stan na: 2026-12-23 (RelAI 3.13.1; aktywny USPRAWNIENIA_PANELU, E8 wydany, E4 gotowy do startu)
 
 ## Gdzie jesteśmy
 
-RelAI **3.13.0** z 2026-12-23 niesie rysowane paski nad polem (USPRAWNIENIA_PANELU E8), przed nim 3.12.1
+RelAI **3.13.1** z 2026-12-23 niesie rysowane paski nad polem (USPRAWNIENIA_PANELU E8; 3.13.0 i poprawki), przed nim 3.12.1
 z 2026-12-22 (E1–E2: poprawki panelu i cennika) i 3.12.0 z tego samego dnia (effort na liście modeli,
 przydział modeli subagentom, kolizje z otoczeniem w `/relai-audit`), 3.11.1 (modele 5.6)
 i 3.11.0 z 2026-12-20 (testy zakresowe i pierwszeństwo RelAI).
 Plugin `relai` działa w trzech narzędziach — Claude Code, Cursorze i Codeksie — na jednym rdzeniu
 procesu, z szesnastoma komendami i piętnastoma hookami w Claude Code. Marketplace tego repozytorium
-niesie też dziewięć modów: `relai-panel` 0.26.0, `relai-progress` 0.9.0, `relai-cache-keeper` 0.15.0
+niesie też dziewięć modów: `relai-panel` 0.26.1, `relai-progress` 0.9.1, `relai-cache-keeper` 0.15.1
 (te trzy „early access”), kokpit `relai-mods` 0.5.0 oraz pięć modów
 oszczędzania: `relai-input-router` 0.3.0, `relai-model-router` 0.2.0, `relai-browser` 0.1.1,
 `relai-effort` 0.4.0, `relai-research` 0.1.2. Wydanie: fraza „gotowi do wydania?” (`/relai-release`).
-Na maszynie Łukasza `relai` 3.13.0 stoi w zakresie `user` i lokalnie w tym repo (P-062), a Claude Code
+Na maszynie Łukasza `relai` 3.13.1 stoi w zakresie `user` i lokalnie w tym repo (P-062), a Claude Code
 w PATH to 2.1.355 (od 2.1.354 aliasy `opus` i `sonnet` uruchamiają modele 5.6). Tryb „RelAI tylko
 w projektach” jest dostępny (`relai-scope.js apply`), ale nie jest włączony.
 
@@ -239,7 +239,7 @@ nie ma.
 
 ### Wersja i instalacja
 
-Repo **3.13.0** (tag `v3.13.0`); marketplace w tym repozytorium (scope `user`)
+Repo **3.13.1** (tag `v3.13.1`); marketplace w tym repozytorium (scope `user`)
 niesie dziesięć pluginów: `relai` i dziewięć modów, każdy z własną wersją, tagiem i wydaniem GitHub
 (wersje: „Gdzie jesteśmy”). CI: `.github/workflows/testy.yml` — zestawy `node --test`
 i `validate-adapters.js` przy pushu do `main` i w PR (bez testów modów, które wymagają binarki Claude
@@ -283,7 +283,7 @@ mają status pełny, nie „early access” (decyzja Łukasza 2026-11-17), wspó
 
 ### Wymagania i linki
 
-Claude Code, Cursor albo Codex • Node.js 14+ w `PATH` • git (opcjonalnie) • Repo: github.com/nowilus/relai • Wydanie: github.com/nowilus/relai/releases/tag/v3.13.0 • Plany
+Claude Code, Cursor albo Codex • Node.js 14+ w `PATH` • git (opcjonalnie) • Repo: github.com/nowilus/relai • Wydanie: github.com/nowilus/relai/releases/tag/v3.13.1 • Plany
 zamknięte: [docs/archiwum/plany/](archiwum/plany/) • Backupy: `C:\Users\Lukasz\Backupy\RelAI` •
 [PRZENOSNOSC.md](PRZENOSNOSC.md) • [PULAPKI.md](PULAPKI.md) • [KOMENDY.md](KOMENDY.md)
 
@@ -294,7 +294,7 @@ tokenów, zadanie z wyzwalaczem 24 732 — wobec ok. 72 tys. przed planem
 ([archiwum planu](archiwum/plany/KONTEKST_STARTU/STATUS.md)) •
 Plany zamknięte: 25 (ostatni TESTY_I_SPOJNOSC, 2026-12-22) • Aktywny: USPRAWNIENIA_PANELU • W kolejce: LEKKA_INSTALACJA • Wstrzymany:
 PANEL_CODEX • Ostatnia rotacja 2026-12-21; dziennik i lekcje znów blisko progów (150 KB, 40 lekcji) •
-Adaptery: 3 • Komendy: 16 • Hooki Claude Code: 15 • Testy (2026-12-23, wydanie 3.13.0): 2647 bez
-filmu, w tym rdzeń 1033 i strona 392 • Projekty z markerem RelAI na tej maszynie: 15 (status
+Adaptery: 3 • Komendy: 16 • Hooki Claude Code: 15 • Testy (2026-12-23, wydanie 3.13.1): 2650 bez
+filmu, w tym rdzeń 1034 i strona 392 • Projekty z markerem RelAI na tej maszynie: 15 (status
 `relai-scope` 2026-10-28) • Modele, na których zmierzono proces: Fable, Opus, Sonnet, Haiku,
 Composer/auto, Grok 4.6.

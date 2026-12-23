@@ -1,6 +1,6 @@
 {
   "name": "relai-cache-keeper",
-  "version": "0.15.0",
+  "version": "0.15.1",
   "author": { "name": "nowilus", "url": "https://github.com/nowilus" },
   "description": "Early access — needs Claude Code with mods (measured on 2.1.295). Six drawn objects above the prompt: a stopwatch with the prompt cache's time left, vials for the 5-hour limit, the weekly limit and the context window, an alarm clock with the time to the reset and a coin with the session's cost. The liquid shows what is left, the figure stands beside it, the full words are in the app's tooltip, and the context vial has a notch at the auto-compact threshold (CLAUDE_AUTOCOMPACT_PCT_OVERRIDE included). Drawn on the desktop app (measured on 2.1.355), in words elsewhere. The mod asks before a cold send of a big context and says when a fresh session pays off (/cache shows the reckoning). Plan limits: a 5-hour threshold (90 %) and a weekly one (98 %), each set per session, project or everywhere; past a threshold a card after the turn offers to save the work (tests, a local commit, the docs, a resume file) and, after the reset, Wznów pracę starts a fresh chat from that file. Calls the model only on the person's request (keep-warm pings, hand-off, save and resume).",
   "homepage": "https://github.com/nowilus/relai",
