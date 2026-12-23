@@ -2,6 +2,7 @@ import { wordsOf } from './drawn-fixture'
 import { describe, expect, mock, test, type TestBody } from 'claude-code/testing'
 import type { On } from 'claude-code'
 import { FORMS } from './core/commands.mjs'
+import { TABS } from './pane-parts'
 import { fileName, serializeRecords, stepRecord } from './core/measure.mjs'
 
 // Clicks and what the pane says of them (plan USPRAWNIENIA_PANELU, E1): a press does its work once,
@@ -159,13 +160,15 @@ describe('C1-1: the sign of a sentence comes from what happened, not from its fi
     ['a phrase', {}, async (ui) => { await ui.press({ key: 'tab-help' }); await ui.press({ key: 'phrase-0' }) }, 'Wysłano do czatu: sprawdź status'],
     ['a crew approved', {}, async (ui) => { await openCrew(ui); await ui.press({ key: `crew-ok-${RUN}` }); await ui.press({ key: 'confirm-yes' }) }, `Wysłano do czatu: Załoga ${RUN}`],
   ]
-  for (const [what, host, act, words] of SUCCESSES) test(`${what}: ✓, and the line goes by itself`, async ($, on) => {
+  for (const [what, host, act, words] of SUCCESSES) test(`${what}: ✓, and the line stays until "Schowaj"`, async ($, on) => {
     const { clock } = world(on, { ...FILES, [TASKS_FILE]: TASKS }, host)
     const ui = await open($)
     await act(ui)
     expect(await said(ui)).toContain(words)
     expect(await said(ui)).toStartWith('✓ ')
-    await clock.advance(10_100)
+    await clock.advance(60_000)
+    expect(await said(ui)).toContain(words)
+    await ui.press({ key: 'strip-hide' })
     expect(await said(ui)).toBe('')
     await ui.unmount()
   })
@@ -222,7 +225,8 @@ describe('C1-2: one card, one "Tak"', () => {
     const before = n.invalidate
     await Promise.all([ui.press({ key: 'confirm-yes' }), ui.press({ key: again })])
     expect(calls.commands.filter((c) => c === 'relai:relai-update')).toEqual(['relai:relai-update'])
-    expect(await said(ui)).toContain('jest już nieaktualna')
+    // The first press is still at work: that stays in sight, and the second press has its answer under it
+    expect((await ui.find({ key: 'strip-words' }))?.text).toContain('jest już nieaktualna')
     expect(n.invalidate).toBeGreaterThan(before)
     release()
     await ui.press({ key: 'tab-commands' }) // any press: lets the released command end
@@ -556,7 +560,7 @@ test('A1b: /relai-panel is registered to run mid-turn, names what the pane holds
   await $.session.start({ cwd: CWD, surface: 'desktop', isInteractive: true })
   const spec = calls.registered.find((c) => c.name === 'relai-panel')
   expect(spec?.immediate).toBe(true)
-  for (const word of ['koszty', 'dokumenty', 'mapa']) expect(String(spec?.description)).toContain(word)
+  for (const [, label] of TABS) expect(String(spec?.description)).toContain(label) // every tab by its own name
   const r = await $.command.run({ command: 'relai-panel' })
   expect(calls.opens).toEqual(['relai-panel'])
   expect(r.text).toBeUndefined()

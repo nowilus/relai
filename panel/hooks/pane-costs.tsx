@@ -128,7 +128,7 @@ export function costsView(c: Ctx, p: Parts, cd: CostData, s: CostsCtx) {
     const isLate = S.startedAt > 0 && S.loadedAt - S.startedAt > LATE_MS && (since ?? S.loadedAt) - S.startedAt > LATE_MS
     return tile('cost-engine', usd(engine), THEME.title, 'licznik Claude Code', isLate
       ? `Cała sesja (jak /cost). Kolektor działa od ${clock(since ?? S.loadedAt)}; ${usd(rest)} to tury sprzed tej chwili — bez rozbicia.`
-      : `Cała sesja (jak /cost). ${usd(rest)} to wywołania poza rozmową (tytuł sesji, inne pluginy) — bez rozbicia.`)
+      : `Cała sesja (jak /cost). ${usd(rest)} to wywołania poza pracą sesji (jej tytuł, inne pluginy) — bez rozbicia.`)
   }
   const cacheTile = (fx: ReturnType<typeof cacheEffect>) =>
     tile('cost-cache', pct(fx.fromCache, 1), COST_COLORS.cacheRead, 'wejścia z cache',

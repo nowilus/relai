@@ -232,7 +232,7 @@ describe('the cost report', () => {
       const engine = textOf(await ui.find({ key: 'cost-engine' }))
       expect(engine).toContain('Cała sesja (jak /cost)')
       // the collector began with the session: the rest is outside the conversation, not "earlier"
-      expect(engine).toMatch(/\$7\.\d\d to wywołania poza rozmową \(tytuł sesji, inne pluginy\) — bez rozbicia/)
+      expect(engine).toMatch(/\$7\.\d\d to wywołania poza pracą sesji \(jej tytuł, inne pluginy\) — bez rozbicia/)
       expect(engine).not.toContain('sprzed')
       const cache = textOf(await ui.find({ key: 'cost-cache' }))
       expect(cache).toMatch(/Zapłacone \$\d\.\d\d zamiast \$\d\.\d\d bez cache — oszczędność \$/)

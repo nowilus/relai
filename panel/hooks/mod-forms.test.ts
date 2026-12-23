@@ -134,7 +134,8 @@ describe('the "Mody" section of Pomoc', () => {
     expect((await ui.find({ key: 'mod-relai-cache-keeper' }))?.text).toContain('/relai-cache-keeper-handoff')
     await ui.press({ key: 'open-relai-cache-keeper-handoff' })
     expect((await ui.find({ key: 'preview' }))?.text).toContain('/relai-cache-keeper-handoff')
-    expect(await ui.find({ key: 'group-mods-card' })).toBeDefined() // the folded group opened by itself
+    expect((await ui.find({ key: 'form-top' }))?.text).toContain('/relai-cache-keeper-handoff') // on top of the list, its group left folded (U3)
+    expect(await ui.find({ key: 'group-mods-card' })).toBeUndefined()
     expect(mods(sent)).toEqual([])
     await ui.unmount()
   })

@@ -220,7 +220,7 @@ test('karta etapu na realnym STATUS.md i PROMPT_ETAP_5.md', () => {
   assert.match(f.Model.value, /zgodny z planem \(Opus\)/);
   assert.equal(f.Model.tone, 'ok');
   assert.equal(f.Plan.value, 'PANEL_CLAUDE · ZREALIZOWANY');
-  assert.equal(f.Etap.value, 'E5 z E9 · Decyzje w panelu · GOTOWY DO STARTU');
+  assert.equal(f.Etap.value, 'E5 z E9 · Decyzje w panelu · gotowy do startu');
   assert.equal(f['Katalog roboczy'].value, '.claude/relai/work/PANEL_CLAUDE/E5/');
   // The count on the material: boxes between "## Weryfikacja" and the next "## "
   const sect = REAL_PROMPT.split('## Weryfikacja')[1].split(/\r?\n## /)[0];
@@ -270,8 +270,8 @@ test('karta etapu w nowej sesji: dokladnie jeden krok newSession, bez /clear i b
     assert.deepEqual(r.card.actions.map((a) => a.kind), ['newSession']);
     assert.deepEqual(r.card.actions[0], { kind: 'newSession', command: 'relai-stage', args: 'PANEL_CLAUDE E5', topic: 'PANEL_CLAUDE', stage: 'E5', name: 'Decyzje w panelu', card: ID });
     assert.equal(d.hasConsent(r.card.actions[0].args), false);
-    const chat = r.card.facts.find((x) => x.label === 'Czat').value;
-    assert.match(chat, via === 'app' ? /aplikacja pokaże swoją kartę zgody/ : /Enter tam; ta rozmowa zostaje; zgoda ważna 10 min/);
+    const chat = r.card.facts.find((x) => x.label === 'Sesja').value;
+    assert.match(chat, via === 'app' ? /zapyta tam o start; ta sesja zostaje/ : /Enter tam; ta sesja zostaje; zgoda ważna 10 min/);
     assert.deepEqual(d.stepsToRun(r.card), [], 'R4: nic przed "tak"');
   }
 });
@@ -280,7 +280,7 @@ test('karta etapu w nowej sesji: temat, ktorego plik zgody nie uniesie, blokuje 
   const x = { id: ID, statusMd: statusWithE5('GOTOWY DO STARTU'), statusPath: 'docs/plany/PLAN.X/STATUS.md', stage: 'E5', promptText: null, sessionModel: null, isFresh: false };
   const r = d.stageCard({ ...x, isNew: true });
   assert.equal(r.kind, 'blocked');
-  assert.match(r.reason, /wybierz czat „świeży”/);
+  assert.match(r.reason, /wybierz sesję „świeża”/);
   assert.equal(d.stageCard(x).kind, 'card', 'kontrola: ten sam plan bez nowej sesji daje karte');
 });
 

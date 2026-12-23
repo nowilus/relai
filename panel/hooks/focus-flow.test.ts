@@ -121,7 +121,7 @@ describe('the session focus, end to end (Z12)', () => {
     expect(stagesIn(disk)).toEqual(['AUDYT_MODOW/Z4'])
     const band = await $.ui.mount({ plugin: 'relai-panel', surface: 'desktop', ...BAND })
     const plan = wordsOf(await band.find({ key: 'relai-band-frame' }))
-    if (await isBarOfWords(band)) expect(plan).toContain('AUDYT_MODOW · Z4 ODNOGA')
+    if (await isBarOfWords(band)) expect(plan).toContain('AUDYT_MODOW · Z4 odnoga')
     else {
       expect(plan).toContain('1 z 2 AUDYT_MODOW · odnoga')
       expect(await band.find({ key: 'about-Z4' })).toBeDefined()

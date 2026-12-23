@@ -197,7 +197,7 @@ describe('the map tab', () => {
       const ui = await openMap($, surface)
       await unfold(ui, 'active', 'archive')
       const plan = textOf(await ui.find({ key: 'plan-PANEL_X' }))
-      expect(plan).toContain('ZAAKCEPTOWANY 2026-10-08 · zamknięte 1 z 3 etapów')
+      expect(plan).toContain('zaakceptowany 2026-10-08 · zamknięte 1 z 3 etapów')
       const now = textOf(await ui.find({ key: 'st-PANEL_X/E2' }))
       expect(now).toContain('●')
       expect(now).toContain('E2 · Mapa przepływu')
@@ -225,7 +225,7 @@ describe('the map tab', () => {
       expect((cell?.props as { flexShrink?: number } | undefined)?.flexShrink).toBe(0)
       // The bar of stages: an Svg to hover on a desktop, segments of text on the terminal
       const svgs = [...walk(await ui.drawn())].filter((n) => n.type === 'Svg').map((n) => String((n.props as { alt?: string }).alt ?? ''))
-      if (surface === 'desktop') expect(svgs.some((a) => a.includes('● E2 W TOKU'))).toBe(true)
+      if (surface === 'desktop') expect(svgs.some((a) => a.includes('● E2 w toku'))).toBe(true)
       else {
         expect(svgs).toEqual([])
         expect(textOf(await ui.find({ key: 'strip-PANEL_X' }))).toContain('█')
@@ -416,7 +416,7 @@ describe('the map tab, focused (Z14)', () => {
     expect(await firstOfBody(ui)).toBe('map-session')
     const card = textOf(await ui.find({ key: 'map-session' }))
     expect(card).toContain('PANEL_X · E2')
-    expect(card).toContain('W TOKU · Mapa przepływu')
+    expect(card).toContain('w toku · Mapa przepływu')
     expect(card).toContain(usd(sumOf(own)))
     expect(card).not.toContain('E1 · Szkielet') // the plan's stages stay in its own card, folded below
   })
@@ -441,7 +441,7 @@ describe('the map tab, focused (Z14)', () => {
       expect(await ui.find({ key: inside })).toBeUndefined()
       expect([...walk(await ui.find({ key: `map-${id}-row` }))].some((n) => n.type === 'Svg')).toBe(true) // the Kalam heading
     }
-    expect(textOf(await ui.find({ key: 'map-active-sum' }))).toContain('PANEL_X · W TOKU · zamknięte 1 z 3 etapów')
+    expect(textOf(await ui.find({ key: 'map-active-sum' }))).toContain('PANEL_X · w toku · zamknięte 1 z 3 etapów')
     expect(textOf(await ui.find({ key: 'map-open-sum' }))).toContain('1 plan')
     expect(textOf(await ui.find({ key: 'map-crew-sum' }))).toBe('1 przebieg')
     expect(textOf(await ui.find({ key: 'map-outside-sum' }))).toContain('1 wywołanie')

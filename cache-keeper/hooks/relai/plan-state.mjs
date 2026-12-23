@@ -145,3 +145,16 @@ export async function planState(claudeMd, readStatus) {
   const closed = stages.filter((s) => s.status === 'ZREALIZOWANY' || s.status === 'POMINIĘTY').length;
   return { kind: 'ok', plan: active.plan, statusPath: active.statusPath, planStatus, stage, stages: stages.length, closed, list: stages };
 }
+
+// The one way to show a stage's status (U20): STATUS.md keeps it in capitals, every surface says it in these words.
+/** @type {Readonly<Record<string, string>>} */
+const STATUS_WORDS = {
+  ZREALIZOWANY: 'zamknięty', POMINIĘTY: 'pominięty', 'W TOKU': 'w toku', 'GOTOWY DO STARTU': 'gotowy do startu', OCZEKUJE: 'czeka',
+};
+
+/**
+ * A status outside the list, and a plan's own, in small letters as it stands.
+ * @param {string} status
+ * @returns {string}
+ */
+export const statusWords = (status) => STATUS_WORDS[status] ?? status.toLowerCase();

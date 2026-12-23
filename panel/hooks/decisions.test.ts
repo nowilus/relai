@@ -137,7 +137,7 @@ describe('decisions in the RelAI panel', () => {
     await ui.press({ key: 'prepare' })
     const card = await ui.find({ key: 'confirm-card' })
     expect(card?.text).toContain('Start etapu E2')
-    expect(card?.text).toContain('E2 z E2 · Decyzje · GOTOWY DO STARTU')
+    expect(card?.text).toContain('E2 z E2 · Decyzje · gotowy do startu')
     expect(card?.text).toContain('.claude/relai/work/PANEL_X/E2/')
     expect(card?.text).toContain('3 punkty')
     expect(card?.text).toContain('zgodny z planem (Opus)')
@@ -305,7 +305,7 @@ describe('decisions in the RelAI panel', () => {
     const found = [] as string[]
     const visit = (n: RenderNode) => {
       if (typeof n === 'string') return
-      if (n.type === 'Select' && (n.props as { label?: string }).label === 'Czat: ') {
+      if (n.type === 'Select' && (n.props as { label?: string }).label === 'Sesja: ') {
         const p = n.props as { value: string, options: { value: string }[] }
         found.push(`${p.value}|${p.options.map((o) => o.value).join(',')}`)
       }
@@ -329,7 +329,7 @@ describe('decisions in the RelAI panel', () => {
     await ui.press({ key: 'cmd-relai-stage' })
     await ui.press({ key: 'prepare' })
     const card = await ui.find({ key: 'confirm-card' })
-    expect(card?.text).toContain('komenda czeka w polu, Enter tam; ta rozmowa zostaje; zgoda ważna 10 min')
+    expect(card?.text).toContain('komenda czeka w polu, Enter tam; ta sesja zostaje; zgoda ważna 10 min')
     expect(calls.processes).toEqual([]) // positive control: nothing opened before "Tak"
     expect(calls.writes[CONSENT]).toBeUndefined()
     await ui.press({ key: 'confirm-yes' })
@@ -381,7 +381,7 @@ describe('decisions in the RelAI panel', () => {
     const ui = await open($)
     await ui.press({ key: 'cmd-relai-stage' })
     await ui.press({ key: 'prepare' })
-    expect((await ui.find({ key: 'confirm-card' }))?.text).toContain('aplikacja pokaże swoją kartę zgody')
+    expect((await ui.find({ key: 'confirm-card' }))?.text).toContain('nowa, obok tej — zapyta tam o start')
     await ui.press({ key: 'confirm-yes' })
     expect(calls.processes).toEqual([])
     expect(calls.mcp.map((c) => `${c.server}/${c.tool}`)).toEqual(['ccd_session/start_session'])

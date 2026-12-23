@@ -6,7 +6,7 @@ import type { Action } from './core/decisions.mjs'
 import { promptLink } from './core/progress.mjs'
 import { readNext } from './bar-acts'
 import type { BarIo } from './bar-acts'
-import { DETACH_TOOL, OPENED_PATH, OPEN_TOOL, SESSIONS_SERVER, SINCE_CONSENT, WINDOW_SERVER, answerText, effortOf, isAtLeast, modelIdOf, openedFile, openedOf, sessionIdOf } from './beside'
+import { DETACH_TOOL, OPENED_PATH, OPEN_TOOL, SESSIONS_SERVER, WINDOW_SERVER, answerText, effortOf, hasTool, modelIdOf, openedFile, openedOf, sessionIdOf } from './beside'
 import { basename, join } from './fmt'
 import { focusPath, parseFocus, serializeFocus, statusPathOf } from './focus'
 import type { Host } from './host'
@@ -14,6 +14,7 @@ import { HANDOFF_PATH, START_SERVER, START_TOOL, deepLink, handoffFile, handoffO
 import type { ChatMode, StartOptions, Started } from './launch'
 import { readWork, relaiRoot } from './pane-io'
 import { failure } from './pane-parts'
+import { canOf } from './since'
 
 // ---------- a stage in a new session (NOWA_SESJA) ----------
 // The card's one step: the consent file and the focus handoff first (the new session's panel reads
@@ -97,6 +98,18 @@ async function placeBeside(h: Host, session: string): Promise<boolean> {
   return isBeside
 }
 
+// "Otwórz obok" in the strip: the session the card opened, brought beside this one, which stays (P-087)
+export async function showSession(h: Host, session: string): Promise<boolean> {
+  try {
+    answerText(await h.call(WINDOW_SERVER, OPEN_TOOL, { session_id: session, target: 'split' }), 'aplikacja odmówiła')
+    await h.say('Nowa sesja stoi obok.', 'ok', { next: 'Ta sesja zostaje bez zmian.', session })
+    return true
+  } catch (err) {
+    await h.say(failure('Znajdziesz ją na liście sesji po lewej.', 'Nie otwarto sesji obok', err), 'error', { session })
+    return false
+  }
+}
+
 async function launch(h: Host, a: StageOf, text: string, options: StartOptions): Promise<Started> {
   if (await offersStart(h)) {
     let r: Awaited<ReturnType<Host['call']>> | null = null
@@ -108,7 +121,8 @@ async function launch(h: Host, a: StageOf, text: string, options: StartOptions):
     }
     if (r !== null) {
       const session = sessionIdOf(answerText(r, 'aplikacja odmówiła startu sesji'))
-      return { via: 'app', session, isBeside: session !== null && (await placeBeside(h, session)) }
+      const canShow = hasTool((await h.tools().catch(() => [])).map((t) => t.name), WINDOW_SERVER, OPEN_TOOL)
+      return { via: 'app', session, isBeside: session !== null && (await placeBeside(h, session)), canShow }
     }
   }
   const os = await platform(h)
@@ -141,7 +155,7 @@ export function barIo(h: Host): BarIo {
     tools: () => h.tools().then((l) => l.map((t) => t.name), () => []),
     call: (server, tool, args) => h.call(server, tool, args),
     submit: async (text, consent) => {
-      const r = await h.submit({ text, asUser: true, ...(isAtLeast(h.engine(), SINCE_CONSENT) ? { consent } : {}) })
+      const r = await h.submit({ text, asUser: true, ...(canOf(h.engine()).consentedSubmit ? { consent } : {}) })
       // Another plugin's hook may drop the words: that is an answer, not a rejection
       if (r && 'drop' in r && r.drop) throw new Error(String(r.drop))
     },
@@ -221,7 +235,8 @@ export async function takeHandoff(h: Host) {
 // names it: then the card is for the plan's next ready one, as before 0.26
 export async function prepareStage(h: Host, topic: string, asked: string, chat: ChatMode, shown = '') {
   const isActive = !topic
-  const statusPath = topic ? `docs/plany/${topic}/STATUS.md` : h.session().plan.kind === 'ok' ? h.session().plan.statusPath : null
+  const { plan } = h.session()
+  const statusPath = topic ? `docs/plany/${topic}/STATUS.md` : plan.kind === 'ok' ? plan.statusPath : null
   if (statusPath === null) return h.offer({ kind: 'blocked', reason: 'brak aktywnego planu — wpisz TEMAT planu' })
   const statusMd = await h.read(join(h.session().cwd, statusPath))
   if (statusMd === null) return h.offer({ kind: 'blocked', reason: `nie można odczytać ${statusPath}` })

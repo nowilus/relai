@@ -76,7 +76,7 @@ describe('the RelAI band', () => {
       const frame = wordsOf(await ui.find({ key: 'relai-band-frame' }))
       if (await isBarOfWords(ui)) {
         expect((await ui.find({ key: 'plan' }))?.text).toContain('PANEL_CLAUDE · E1')
-        expect((await ui.find({ key: 'plan' }))?.text).toContain('W TOKU')
+        expect((await ui.find({ key: 'plan' }))?.text).toContain('w toku')
         expect((await ui.find({ key: 'figure' }))?.text).toBe('0/2 etapów')
         expect((await ui.find({ key: 'label' }))?.text).toBe('plan')
       } else {
@@ -129,6 +129,31 @@ describe('the RelAI band', () => {
     await start($)
     const ui = await $.ui.mount({ plugin: 'relai-panel', surface: 'terminal', ...BAND() })
     expect((await ui.find({ key: 'plan' }))?.text).toContain('plan nieznany')
+    await ui.unmount()
+  })
+})
+
+// USPRAWNIENIA_PANELU E4: a local `h` hid the JSX factory, and these two ways out failed (P-064)
+describe('the pane where it has nothing to show', () => {
+  const pane = (surface: 'desktop' | 'terminal' | 'mobile') => ({
+    plugin: 'relai-panel', surface, component: 'Pane', requestId: 'relai-panel',
+    props: { title: 'RelAI', isFocused: true, bodyColumns: 60, placement: 'dock', scroll: { offset: 0, bodyRows: 40 }, view: {} },
+  }) as never
+  test('outside a RelAI project it says what to write, on a desktop and on the terminal', async ($, on) => {
+    world(on, {})
+    await start($)
+    for (const surface of ['desktop', 'terminal'] as const) {
+      const ui = await $.ui.mount(pane(surface))
+      expect((await ui.find({ key: 'not-relai' }))?.text).toContain('zacznijmy projekt')
+      await ui.unmount()
+    }
+  })
+
+  test('a mobile app is told where the forms are', async ($, on) => {
+    world(on, RELAI_FILES)
+    await start($)
+    const ui = await $.ui.mount(pane('mobile'))
+    expect(JSON.stringify(await ui.drawn())).toContain('wymagają terminala albo aplikacji desktopowej')
     await ui.unmount()
   })
 })

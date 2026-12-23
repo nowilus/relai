@@ -13,7 +13,7 @@
 // Pure logic only; the mod draws the card and runs the steps. Same ESM rule and same copy as
 // plan-state.mjs (source here, synced copies in the plugins' hooks/core/).
 
-import { parseStatus } from './plan-state.mjs';
+import { parseStatus, statusWords } from './plan-state.mjs';
 import { checklistItems, promptLink } from './progress.mjs';
 import { crewWaves } from './flow.mjs';
 
@@ -426,10 +426,10 @@ export function verificationCount(promptText) {
 function chatWords(isFresh, isNew, via) {
   if (isNew) {
     return via === 'app'
-      ? 'nowa sesja w aplikacji — aplikacja pokaże swoją kartę zgody; ta rozmowa zostaje'
-      : 'nowa sesja w aplikacji — komenda czeka w polu, Enter tam; ta rozmowa zostaje; zgoda ważna 10 min';
+      ? 'nowa, obok tej — zapyta tam o start; ta sesja zostaje'
+      : 'nowa, w osobnym oknie — komenda czeka w polu, Enter tam; ta sesja zostaje; zgoda ważna 10 min';
   }
-  return isFresh ? 'świeży — /clear, potem komenda etapu' : 'bieżący — komenda w tej rozmowie';
+  return isFresh ? 'świeża — /clear, potem komenda etapu' : 'ta — komenda idzie do czatu tej sesji';
 }
 
 /**
@@ -449,7 +449,7 @@ export function stageCard(x) {
   const s = stageOf(stages, x.stage ?? null);
   if (!s) return { kind: 'blocked', reason: x.stage ? `w planie ${topic} nie ma etapu ${x.stage}` : `plan ${topic} nie ma etapu do startu` };
   // The consent file is named by them: a name it cannot carry is said now, not after "Tak" (review)
-  if (x.isNew === true && !(TOPIC.test(topic) && STAGE.test(s.id))) return { kind: 'blocked', reason: `nowa sesja nie przyjmie ${topic} ${s.id} — wybierz czat „świeży”` };
+  if (x.isNew === true && !(TOPIC.test(topic) && STAGE.test(s.id))) return { kind: 'blocked', reason: `nowa sesja nie przyjmie ${topic} ${s.id} — wybierz sesję „świeża”` };
   const dir = workDir(x.promptText, topic, s.id);
   const checks = verificationCount(x.promptText);
   const prompt = promptLink(x.statusMd, s.id, x.statusPath);
@@ -457,10 +457,10 @@ export function stageCard(x) {
   const facts = [
     modelFact(requiredModel(x.statusMd), x.sessionModel, x.modelsMd ?? null),
     { label: 'Plan', value: `${topic} · ${planStatus ?? 'status nierozpoznany'}` },
-    { label: 'Etap', value: `${ofAll(stages, s.id)} · ${s.name} · ${s.status}`, ...(s.status === 'GOTOWY DO STARTU' ? {} : { tone: /** @type {const} */ ('warn') }) },
+    { label: 'Etap', value: `${ofAll(stages, s.id)} · ${s.name} · ${statusWords(s.status)}`, ...(s.status === 'GOTOWY DO STARTU' ? {} : { tone: /** @type {const} */ ('warn') }) },
     { label: 'Katalog roboczy', value: dir.isDerived ? `${dir.path} (prompt go nie podaje)` : dir.path },
     { label: 'Weryfikacja', value: checks === null ? 'brak promptu etapu — komenda go wygeneruje' : count(checks, 'punkt', 'punkty', 'punktów') },
-    { label: 'Czat', value: chatWords(x.isFresh, x.isNew === true, x.via ?? 'link') },
+    { label: 'Sesja', value: chatWords(x.isFresh, x.isNew === true, x.via ?? 'link') },
   ];
   if (s.status === 'W TOKU') facts.push({ label: 'Uwaga', value: 'etap w toku — komenda zapyta: dokończyć czy od nowa', tone: 'warn' });
   const args = withConsent(`${topic} ${s.id}`, x.id);
@@ -508,7 +508,7 @@ export function staleStage(ref, statusMd, active) {
   if (statusMd === null) return `nie można odczytać ${ref.statusPath} — plan mógł trafić do archiwum`;
   const now = parseStatus(statusMd).stages.find((s) => s.id === ref.stage);
   if (!now) return `w planie ${ref.topic} nie ma już etapu ${ref.stage}`;
-  if (CLOSED_STAGE.includes(now.status) && now.status !== ref.status) return `etap ${ref.stage} jest już zamknięty (${now.status})`;
+  if (CLOSED_STAGE.includes(now.status) && now.status !== ref.status) return `etap ${ref.stage} jest już ${statusWords(now.status)}`;
   return '';
 }
 

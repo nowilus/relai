@@ -226,14 +226,14 @@ export function docsView(c: Ctx, p: Parts, dd: DocsData, s: DocsCtx) {
       </Box>
     )
   }
-  // A folded section's head: its name, how many documents and how many edited, "Pokaż" / "Zwiń"
+  // A folded section's head: its name, how many documents and how many edited, "Rozwiń" / "Zwiń"
   const foldHead = (key: string, title: string, list: Doc[], isOpen: boolean, byDefault: boolean, indent = 0) => {
     const nEdited = list.filter(isEdited).length
     return (
       <Box key={`${key}-head`} flexDirection="row" flexWrap="wrap" alignItems="center" columnGap={2} paddingLeft={indent}>
         <Text bold color={THEME.mark} wrap="truncate-middle">{title}</Text>
         <Text color={THEME.body}>{`${list.length} ${plural(list.length, 'dokument', 'dokumenty', 'dokumentów')}${nEdited ? ` · ${nEdited} ze zmianami` : ''}`}</Text>
-        {btn(`fold-${key}`, isOpen ? 'Zwiń' : 'Pokaż', 'secondary', () => fold(key, byDefault))}
+        {btn(`fold-${key}`, isOpen ? '▾ Zwiń' : '▸ Rozwiń', 'secondary', () => fold(key, byDefault))}
       </Box>
     )
   }

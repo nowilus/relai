@@ -12,6 +12,7 @@ import { samePath } from './core/decisions.mjs'
 import { titleOf } from './core/session-title.mjs'
 import { FOCUS_DIR, parseFocus } from './focus'
 import type { FocusTarget } from './focus'
+import type { Said } from './pane-parts'
 
 export type Platform = 'win32' | 'darwin' | 'linux'
 
@@ -146,7 +147,8 @@ export function linkedStage(text: string): string | null {
 
 // How a new session came to be: by the app, which can place it beside this one and gives its id, or by
 // the link, where the person's Enter sends the command
-export type Started = { via: 'link' | 'app', session: string | null, isBeside: boolean }
+// canShow: the app can place a session beside this one, so the strip offers "Otwórz obok"
+export type Started = { via: 'link' | 'app', session: string | null, isBeside: boolean, canShow?: boolean }
 
 const WHERE_LISTED = 'znajdziesz ją na liście sesji po lewej'
 
@@ -156,6 +158,13 @@ export function openedWords(text: string, s: Started): string {
   return s.isBeside
     ? `Nowa sesja z ${text} stoi obok. Zapyta tam jeszcze raz, czy zaczynać.`
     : `Nowa sesja z ${text} ruszyła, ale nie stanęła obok: ${WHERE_LISTED}. Zapyta jeszcze raz, czy zaczynać.`
+}
+
+/** The same as the strip says it: with what to do next, and the session when the app can show it. */
+export function openedSaid(text: string, s: Started): Said {
+  const next = s.via === 'link' ? 'Okno z nową sesją otworzyła aplikacja. Ta sesja zostaje bez zmian.'
+    : 'Potwierdź tam start przyciskiem „Zaczynamy” na pasku albo jednym słowem. Ta sesja zostaje bez zmian.'
+  return { kind: 'ok', text: openedWords(text, s), next, ...(s.canShow && s.session ? { session: s.session } : {}) }
 }
 
 // The same for the plan bar's "Otwórz E… obok", which gives no consent

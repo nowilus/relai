@@ -135,7 +135,7 @@ export function helpView(c: Ctx, parts: Parts, s: HelpCtx) {
   }
   const mods = searchMods(q)
   const modsSection = mods.length
-    ? [section('mods-mod', 'mods-mod', 'Komendy modów — „Formularz” otwiera ją w zakładce Komendy.', [
+    ? [section('mods-mod', 'mods-mod', 'Komendy modów — „Formularz” otwiera formularz na górze zakładki Komendy.', [
         <Box key="mod-rows" flexDirection="column" gap={isGui ? 1 : 0}>{mods.map(modRow)}</Box>])]
     : []
 
@@ -151,12 +151,13 @@ export function helpView(c: Ctx, parts: Parts, s: HelpCtx) {
     <Box key="help-search" flexDirection="column">
       <Input key="search" label="Szukaj: " value={q} placeholder="np. backup albo status"
         onInput={(v) => s.setQuery(v)} onSubmit={(v) => s.setQuery(v)} />
+      <Text key="help-keys" color={THEME.body}>{'Klawisze 1–6 przełączają zakładki, gdy wcześniej klikniesz w panel.'}</Text>
     </Box>,
     ...(ready.length ? [section('phrases-ready', 'phrases-ready', 'Fraza, która tylko czyta projekt, idzie do czatu od razu. Każda inna czeka na „Tak” na karcie.', ready)] : []),
     ...(toFill.length ? [section('phrases-fill', 'phrases-fill', 'Wpisz brakującą część, sprawdź podgląd i przygotuj kartę.', toFill)] : []),
     // The sheet folded by default (Łukasz 2026-10-15: "Zwinięta domyślnie"): the commands are the
     // commands tab's; a search unfolds it by itself
-    ...(hit.commands.length ? [parts.folded('help', 'sheet', `${hit.commands.length} ${plural(hit.commands.length, 'komenda', 'komendy', 'komend')} z docs/KOMENDY.md — „Formularz” otwiera ją w zakładce Komendy`,
+    ...(hit.commands.length ? [parts.folded('help', 'sheet', `${hit.commands.length} ${plural(hit.commands.length, 'komenda', 'komendy', 'komend')} z docs/KOMENDY.md — „Formularz” otwiera formularz na górze zakładki Komendy`,
       () => [<Box key="sheet-rows" flexDirection="column" gap={isGui ? 1 : 0}>{hit.commands.map(commandRow)}</Box>], false, 'sheet', q !== '')] : []),
     ...modsSection,
     ...none,

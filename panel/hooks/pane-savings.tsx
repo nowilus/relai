@@ -29,8 +29,8 @@ export type SavingsCtx = {
   setFilter: (f: SavingsFilter) => void
 }
 
-const FILTER_LABEL: Readonly<Record<SavingsFilter, string>> = { chat: 'Ten czat', today: 'Dziś', all: 'Wszystko' }
-const FILTER_WORDS: Readonly<Record<SavingsFilter, string>> = { chat: 'w tym czacie', today: 'dziś, we wszystkich czatach', all: 'w całym rejestrze (14 dni)' }
+const FILTER_LABEL: Readonly<Record<SavingsFilter, string>> = { chat: 'Ta sesja', today: 'Dziś', all: 'Wszystko' }
+const FILTER_WORDS: Readonly<Record<SavingsFilter, string>> = { chat: 'w tej sesji', today: 'dziś, we wszystkich sesjach', all: 'w całym rejestrze (14 dni)' }
 const ACTION_WORDS: Readonly<Record<string, string>> = { shrink: 'zmniejszone obrazy', describe: 'obrazy opisane słowami' }
 
 /** Every digit shown: the tab's sum is checked against the ledger to the token (R6). */

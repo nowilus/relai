@@ -23,13 +23,18 @@ export function placeBar(stages: number, whole: number, z: BarSize): BarPlace {
   const road = tilesWide(stages, z)
   const extra = whole - road - z.gap - z.stage.least - z.gap - z.step.least
   if (extra >= 0) {
-    const step = Math.min(z.step.most, z.step.least + Math.floor(extra / 2))
+    // The step may take all the slack: the stage has its least, and gets back what the step leaves free (plan-bar.tsx)
+    const step = Math.min(z.step.most, z.step.least + extra)
     return { kind: 'apart', tiles: stages, road, stage: Math.min(z.stage.most, whole - road - 2 * z.gap - step), step }
   }
   const tiles = Math.min(stages, Math.floor((whole - z.gap - z.both) / z.tile))
   if (tiles >= Math.min(stages, z.few)) return { kind: 'beside', tiles, road: tilesWide(tiles, z), stage: whole - z.gap - tilesWide(tiles, z), step: 0 }
-  return { kind: 'under', tiles: Math.min(stages, Math.floor(whole / z.tile)), road: whole, stage: whole, step: 0 }
+  return placeUnder(stages, whole, z)
 }
+
+/** The words under the road, each with the whole width. */
+export const placeUnder = (stages: number, whole: number, z: BarSize): BarPlace =>
+  ({ kind: 'under', tiles: Math.min(stages, Math.floor(whole / z.tile)), road: whole, stage: whole, step: 0 })
 
 /** A tile and what a press on it chooses: its stage, or the nearest one out of sight. */
 export type RoadTile = StageTile & { key: string, picks: string }

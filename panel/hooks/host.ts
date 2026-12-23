@@ -13,6 +13,9 @@ import type { Said } from './pane-parts'
 // One value of $.state: read, and changed from the value kept there now
 export type Cell<T> = { read: () => Promise<T>, update: (change: (kept: T) => T) => Promise<unknown> }
 
+// Beside the words of a result: what to do next, the session "Otwórz obok" shows
+export type SaidMore = Pick<Said, 'next' | 'session'>
+
 export type Host = PaneIo & {
   set: (patch: Partial<Session>) => void // the module's session, replaced and never mutated
   engine: () => string | null // the engine's version, read at session.start
@@ -40,7 +43,8 @@ export type Host = PaneIo & {
   os: () => Promise<string | undefined>
   home: () => Promise<string>
   // the pane
-  say: (text: string, kind: Said['kind']) => Promise<void>
+  say: (text: string, kind: Said['kind'], more?: SaidMore) => Promise<void>
+  work: (text: string) => Promise<void> // "Pracuję nad tym" in the strip, until something is said
   unsay: () => Promise<unknown>
   cardId: () => Promise<string>
   offer: (r: CardResult) => Promise<unknown>

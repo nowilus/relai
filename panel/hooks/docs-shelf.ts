@@ -26,7 +26,8 @@ async function docsShelf(h: Host, changed: readonly string[]): Promise<Shelf> {
     .map((x) => ({ path: x.name, bytes: x.size, mtimeMs: x.mtimeMs }))
   const files = [...root, ...(await walkDocs(h, 'docs', 1))]
   const [counts, untracked] = await Promise.all([h.git(NUMSTAT_ARGV), h.git(UNTRACKED_ARGV)])
-  const planDir = h.session().plan.kind === 'ok' && h.session().plan.statusPath.includes('/') ? h.session().plan.statusPath.slice(0, h.session().plan.statusPath.lastIndexOf('/')) : null
+  const { plan } = h.session()
+  const planDir = plan.kind === 'ok' && plan.statusPath.includes('/') ? plan.statusPath.slice(0, plan.statusPath.lastIndexOf('/')) : null
   return { ...shelf(files, { planDir, changed: [...changed], counts: parseNumstat(counts.text), untracked: parseUntracked(untracked.text) }), gitError: counts.error || untracked.error }
 }
 
@@ -34,4 +35,15 @@ export async function docsData(h: Host, key: string, pick: string, mode: 'diff' 
   const s = await remember('docs', key, () => docsShelf(h, changed))
   const open = pick ? await remember('doc', `${key}|${pick}|${mode}`, () => docOpen(h, s, pick, mode)) : null
   return { ...s, now: await h.now(), open }
+}
+
+/** The files a turn's tools named, for the shelf's "w tej turze". */
+export type TurnPaths = { turn: string, paths: string[] }
+export const NO_PATHS: TurnPaths = { turn: '', paths: [] }
+
+/** The set with one step's paths: a main turn's first step starts it over; the same object when nothing changed. */
+export function turnPaths(was: TurnPaths, turn: string, isMain: boolean, named: readonly string[]): TurnPaths {
+  const base = isMain && was.turn !== turn ? { turn, paths: [] } : was
+  const added = named.filter((p) => !base.paths.includes(p))
+  return base === was && !added.length ? was : { ...base, paths: [...base.paths, ...added] }
 }

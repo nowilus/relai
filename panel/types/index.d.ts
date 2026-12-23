@@ -6,8 +6,10 @@ export type PanelAction = { kind: 'clear' } | { kind: 'command', command: string
   | { kind: 'write', path: string, text: string, expected?: string }
 /** The stage a card starts, as it stood when the card was made (USPRAWNIENIA_PANELU E1). */
 export type PanelStageRef = { topic: string, stage: string, statusPath: string, status: string, isActive: boolean }
-/** What the pane said last: its kind decides the sign and whether it goes by itself — never its words. */
-export type PanelSaid = { text: string, kind: 'ok' | 'info' | 'error' }
+/** What the strip under the tabs says (USPRAWNIENIA_PANELU E4): its kind decides the sign, never its
+ * words. 'work' stands until the result takes its place. next: what to do now; session: the app's
+ * session "Otwórz obok" brings beside this one. */
+export type PanelSaid = { text: string, kind: 'work' | 'ok' | 'info' | 'error', next?: string, session?: string }
 export type PanelCard = { id: string, title: string, facts: PanelFact[], question: string,
   second: { question: string, facts: PanelFact[] } | null, actions: PanelAction[], state: 'open' | 'second' | 'confirmed' | 'cancelled',
   /** E6: the page the first "Tak" reads to build the second step (only the Anthropic pricing page); null for any other card. */
@@ -39,9 +41,8 @@ declare module 'claude-code' {
       query: string
       /** What the person typed into a phrase template, keyed by the phrase. */
       fills: Record<string, string>
-      /** The last thing the pane said, with its kind: shown under the forms. All but an error goes
-       * after 10 s, anything goes on a tab change or a form opened or closed (AUDYT_MODOW Z2). A
-       * bare string kept by 0.25.0 carries no tag and reads as nothing said. */
+      /** The last thing the panel said, in the strip under the tabs, until "Schowaj" or the next action.
+       * A line kept by an older panel carries another tag, or none, and reads as nothing said. */
       sent: Shaped<PanelSaid>
 
       /** The control pressed in the last moment (FLASH_MS): its card flashes; '' for none. */

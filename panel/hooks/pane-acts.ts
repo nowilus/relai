@@ -9,6 +9,8 @@ import type { Merges } from './core/flow.mjs'
 import { CLEAN_ARGV, cleanChoices, crewCard, crewDraft, crewTasksPath, phraseCard, runOfTasks, setTask } from './core/decisions.mjs'
 import type { Action, Card } from './core/decisions.mjs'
 import { noteStage } from './bar-acts'
+import { IN_CHAT } from './card-answer'
+import { plural } from './core/measure.mjs'
 import { UNREADABLE, onDisk } from './files'
 import { join } from './fmt'
 import type { Host } from './host'
@@ -37,6 +39,7 @@ export async function saveMerges(h: Host, drawn: Merges, next: Merges) {
 }
 
 export async function preparePricing(h: Host) {
+  await h.work('Sprawdzam, których modeli brakuje w cenniku…')
   const { prices, unpriced } = await pricingState(h)
   return h.offer(pricingCard(await h.cardId(), { unpriced, date: prices.date, warning: prices.warning }))
 }
@@ -53,29 +56,35 @@ export async function mutePricing(h: Host, card: Card) {
   h.redraw()
 }
 
-export async function sendCommand(h: Host, name: string, args: string, text: string) {
+/** True once it went out; what failed is said. */
+export async function sendCommand(h: Host, name: string, args: string, text: string): Promise<boolean> {
   try {
     if (name.endsWith('relai-stage')) await noteStage(barIo(h), args)
     await h.command({ command: name, args })
-    await h.say(`Wysłano do czatu: ${text}`, 'ok')
+    await h.say(`Wysłano do czatu: ${text}`, 'ok', { next: IN_CHAT })
+    return true
   } catch (err) {
     await h.say(failure('Spróbuj ponownie albo wpisz komendę w czacie.', `Nie wysłano ${text}`, err), 'error')
+    return false
   }
 }
 
-async function sendPhrase(h: Host, text: string) {
+async function sendPhrase(h: Host, text: string): Promise<boolean> {
   try {
     await h.submit({ text, asUser: true })
-    await h.say(`Wysłano do czatu: ${text}`, 'ok')
+    await h.say(`Wysłano do czatu: ${text}`, 'ok', { next: IN_CHAT })
+    return true
   } catch (err) {
     await h.say(failure('Spróbuj ponownie albo napisz frazę w czacie.', `Nie wysłano „${text}”`, err), 'error')
+    return false
   }
 }
 
-// A phrase pressed: one that only reads goes at once, any other through a card (B3 nr 13)
-export async function pressPhrase(h: Host, phrase: string, text: string, effect: string) {
+// A phrase pressed: one that only reads goes at once, any other through a card (B3 nr 13). True: sent
+export async function pressPhrase(h: Host, phrase: string, text: string, effect: string): Promise<boolean> {
   if (isReadOnlyPhrase(phrase)) return sendPhrase(h, text)
-  return h.offer(phraseCard(await h.cardId(), text, effect))
+  await h.offer(phraseCard(await h.cardId(), text, effect))
+  return false
 }
 
 // One step of a confirmed card; a command goes by the name the session knows it under
@@ -95,12 +104,13 @@ const CLEAN_TODO = 'Spróbuj „Wczytaj ponownie” albo wpisz /relai-clean w cz
 
 // The clean report through the one fixed argv (CLEAN_ARGV); nothing from a form enters it
 export async function loadClean(h: Host) {
+  await h.work('Wczytuję listę rzeczy do sprzątania…')
   try {
     const r = await h.run([...CLEAN_ARGV], { cwd: h.session().cwd, timeoutMs: 120_000 })
     const list = cleanChoices(r.exitCode === 0 ? r.stdout : null)
     await h.cleanList.update(() => list)
     if (list.error) await h.say(failure(CLEAN_TODO, `Nie wczytano listy: ${list.error}${r.stderr ? ' — ' + r.stderr.slice(0, 120) : ''}`), 'error')
-    else await h.unsay()
+    else await h.say(list.groups.length ? `Lista wczytana: ${list.groups.length} ${plural(list.groups.length, 'grupa', 'grupy', 'grup')} do wyboru` : 'Lista wczytana: nie ma czego sprzątać', 'ok', list.groups.length ? { next: 'Zaznacz grupy w formularzu sprzątania i naciśnij „Przygotuj sprzątanie”.' } : {})
   } catch (err) {
     // The list kept from before would read as today's: the failure takes its place (C1-10)
     await h.cleanList.update(() => ({ groups: [], kept: [], error: err instanceof Error ? err.message : String(err) }))

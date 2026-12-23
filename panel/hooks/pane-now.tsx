@@ -10,8 +10,10 @@ import { segmentText, segments } from './core/charts.mjs'
 import type { Item } from './core/progress.mjs'
 import type { FocusChoice, NowData } from './data'
 import type { FocusTarget } from './focus'
+import type { Session } from './pane-io'
 import type { Ctx, Parts } from './pane-parts'
 import { nowArt } from './now-art'
+import { statusWords } from './core/plan-state.mjs'
 
 const SEG_PX = 8 // the segments' height on a desktop (brief v2 §3)
 const SEG_CELLS = 24 // the most cells the terminal's segments take
@@ -71,7 +73,7 @@ function nowGui(c: Ctx, p: Parts, n: NowData, start: (() => void) | null, f: Foc
   const plan = n.plan
   const pr = n.progress
   const title = plan.kind !== 'ok' ? '' : plan.stage ? `${plan.plan} · ${plan.stage.id}` : plan.plan
-  const status = plan.kind !== 'ok' ? '' : plan.stage ? plan.stage.status : (plan.planStatus ?? '')
+  const status = plan.kind !== 'ok' ? '' : statusWords(plan.stage ? plan.stage.status : (plan.planStatus ?? ''))
   const words = plan.kind === 'none' ? (n.work.focus?.kind === 'outside' || n.work.isAsking ? 'ta sesja nie liczy się do żadnego planu' : 'brak aktywnego planu')
     : plan.kind !== 'ok' ? `plan nieznany: ${plan.reason}` : pr.items.length ? `${pr.kind === 'crew' ? pr.title + ' · ' : ''}${nowWords(pr.items)}` : pr.words
   const art = Svg ? nowArt(pr.items) : null
@@ -106,7 +108,7 @@ export function nowBar(c: Ctx, p: Parts, n: NowData, start: (() => void) | null,
   const plan = n.plan
   const pr = n.progress
   const title = plan.kind !== 'ok' ? '' : plan.stage ? `${plan.plan} · ${plan.stage.id}` : plan.plan
-  const status = plan.kind !== 'ok' ? '' : plan.stage ? plan.stage.status : (plan.planStatus ?? '')
+  const status = plan.kind !== 'ok' ? '' : statusWords(plan.stage ? plan.stage.status : (plan.planStatus ?? ''))
   const words = plan.kind === 'none' ? (n.work.focus?.kind === 'outside' || n.work.isAsking ? 'ta sesja nie liczy się do żadnego planu' : 'brak aktywnego planu')
     : plan.kind !== 'ok' ? `plan nieznany: ${plan.reason}`
       : pr.items.length ? `${pr.kind === 'crew' ? pr.title + ' · ' : ''}${nextWords(pr.items)}` : pr.words
@@ -144,4 +146,10 @@ export function nowBar(c: Ctx, p: Parts, n: NowData, start: (() => void) | null,
       {start && !isGui ? [<Box key="now-act" flexShrink={0}>{p.btn('now-start', 'Start etapu…', 'primary', start)}</Box>] : []}
     </Box>
   )
+}
+
+/** "Start etapu…" only for the active plan's own work: not while this session counts elsewhere (Z12). */
+export function canStartStage({ plan, work }: Pick<Session, 'plan' | 'work'>): boolean {
+  if (plan.kind !== 'ok' || plan.stage === null || work.isAsking) return false
+  return work.focus === null || (work.focus.kind === 'plan' && work.focus.plan === plan.plan)
 }

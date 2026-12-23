@@ -82,7 +82,7 @@ describe('the savings tab', () => {
       const ui = await savings($, surface)
       // this chat: 382 + 1152 + 1544 = 3078; the a2 duplicate in the second file counted once
       let all = textOf(await ui.drawn())
-      expect(all).toContain('3 rekordy w sumie, 3 078 tokenów mniej (szacunek) w tym czacie.')
+      expect(all).toContain('3 rekordy w sumie, 3 078 tokenów mniej (szacunek) w tej sesji.')
       expect(all).toContain('LEFT OUT): 1 rekord, 599 700 tokenów — poza sumą.')
       expect(all).toContain('1 zła linia w rejestrze pominięte.')
       expect(all).toContain('szacowane')

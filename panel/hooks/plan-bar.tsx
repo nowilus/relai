@@ -17,7 +17,7 @@ import { hasWarning } from './core/decisions.mjs'
 import { drawnButton, type ButtonIcon } from './core/drawnbutton.mjs'
 import { fit, isDrawable, measure, wordsSvg, wrap } from './core/drawntext.mjs'
 import type { Stage } from './core/plan-state.mjs'
-import { placeBar, roadTiles, type BarSize } from './plan-road'
+import { placeBar, placeUnder, roadTiles, type BarSize } from './plan-road'
 import { signpost } from './core/signpost.mjs'
 import { STAGE_TILE, pointsPipe, stageTileSvg, type StageState } from './core/stageart.mjs'
 import { KEY } from './core/theme.mjs'
@@ -34,6 +34,7 @@ export type PlanBar = {
   chosen: string // the pressed stage; '' the one the session is at
   project: { name: string, branch: string | null } | null // the folder this window is in; null before it is read
   onStage: (id: string) => unknown
+  onPane: () => unknown // "Panel": the pane, as it was left (E4, U11)
 }
 
 const PX_PER_COLUMN = 7.5
@@ -95,7 +96,18 @@ export function planBar(el: AnyTable, p: PlanBar): RenderElement {
   const { Box, Button } = el
   const { say, button, Svg } = barDraw(el, true, { wordsSvg, isDrawable, drawnButton, key: KEY })
   const { work: w, waiting, next } = p
-  const whole = p.columns - 2
+  // "Panel" keeps the bar's right end at any width and in any state; where the words stand under the road it has no
+  // column of its own and ends the line of the plan's title, else of the stage, else the step's buttons: no line more
+  const pane: BarButton<ButtonIcon> = { key: 'band-pane', label: 'Panel', icon: 'pane', role: 'calm', title: 'Otwórz panel RelAI', onPress: p.onPane }
+  const paneCells = Math.ceil(drawnButton(pane).width / PX_PER_COLUMN)
+  const full = p.columns - 2
+  const whole = full - paneCells - PLACE.gap
+  const atEnd = (content: RenderChildren) => (
+    <Box key="relai-band-frame" flexDirection="row" alignItems="center" justifyContent="space-between" columnGap={PLACE.gap} paddingX={1}>
+      {content}
+      <Box key="to-pane" flexShrink={0}>{button(pane)}</Box>
+    </Box>
+  )
   const step = stepView(waiting, next)
   const isPicking = !waiting && next?.step.kind === 'pick'
 
@@ -133,8 +145,8 @@ export function planBar(el: AnyTable, p: PlanBar): RenderElement {
     if (post && Svg) {
       const roomCells = whole - Math.ceil(post.width / PX_PER_COLUMN) - PLACE.gap
       const roomPx = Math.floor(roomCells * PX_PER_COLUMN)
-      return (
-        <Box key="relai-band-frame" flexDirection="row" alignItems="center" columnGap={PLACE.gap} paddingX={1}>
+      return atEnd(
+        <Box key="plan" flexDirection="row" alignItems="center" columnGap={PLACE.gap} flexShrink={0}>
           <Box key="project" flexShrink={0}><Svg source={post.svg} alt={post.alt} width={post.width} height={post.height} /></Box>
           <Box key="beside" flexDirection="row" flexWrap="wrap" alignItems="center" justifyContent="space-between" columnGap={PLACE.gap} rowGap={0.1} width={roomCells} flexShrink={0}>
             {words || w.mention
@@ -145,17 +157,17 @@ export function planBar(el: AnyTable, p: PlanBar): RenderElement {
               : null}
             {step ? drawStep(step, roomPx, isOneLine(step, roomPx)) : null}
           </Box>
-        </Box>
+        </Box>,
       )
     }
     const where = p.project ? [{ words: p.project.name, tone: 'here' as const }, ...(p.project.branch ? [{ words: p.project.branch, tone: 'm' as const }] : [])] : []
     const line: Words = [...where, ...(words ? [{ words, tone: 't' as const }] : []), ...(w.mention ? [{ words: w.mention, tone: 'm' as const }] : [])]
     const maxPx = whole * PX_PER_COLUMN
-    return (
-      <Box key="relai-band-frame" flexDirection="row" flexWrap="wrap" alignItems="center" justifyContent="space-between" columnGap={PLACE.gap} rowGap={0.1} paddingX={1}>
+    return atEnd(
+      <Box key="plan" flexDirection="row" flexWrap="wrap" alignItems="center" justifyContent="space-between" columnGap={PLACE.gap} rowGap={0.1} width={whole} flexShrink={0}>
         {line.length ? say('words', line, SIZE.words, maxPx) : null}
         {step ? drawStep(step, maxPx, isOneLine(step, maxPx)) : null}
-      </Box>
+      </Box>,
     )
   }
 
@@ -168,7 +180,9 @@ export function planBar(el: AnyTable, p: PlanBar): RenderElement {
   // asked most where several narrow ones stand side by side
   const sign = p.project && Svg && stages.length ? signpost(p.project.name, p.project.branch, signPx(whole, stages.length)) : null
   const signCells = sign ? Math.ceil(sign.width / PX_PER_COLUMN) + 1 : 0
-  const place = placeBar(stages.length, whole - signCells, sign ? { ...PLACE, few: PLACE.few - 1 } : PLACE)
+  const size = sign ? { ...PLACE, few: PLACE.few - 1 } : PLACE
+  const beside = placeBar(stages.length, whole - signCells, size)
+  const place = beside.kind === 'under' ? placeUnder(stages.length, full - signCells, size) : beside
   const road = (
     <Box key="road" flexDirection="row" flexShrink={0} width={Math.min(place.road, Math.ceil(place.tiles * TILE_CELLS))}>
       {roadTiles(states, chosen?.id ?? '', current?.id ?? '', place.tiles).map((t) => {
@@ -219,7 +233,11 @@ export function planBar(el: AnyTable, p: PlanBar): RenderElement {
   // with every stage closed has no stage of the session: the step stands with whichever is looked at
   const isAnswer = next !== null && (next.step.tone !== 'info' || !next.step.actions.length || next.step.actions.some((a) => a.key === 'start'))
   const isStepShown = waiting !== null || isPicking || isAnswer || chosen === null || current === null || chosen.id === current.id || state === 'ready'
-  const shown = isStepShown ? step : null
+  const isUnder = place.kind === 'under'
+  const panePx = drawnButton(pane).width + GAP_PX
+  const stagePx = measure(`${chosen?.id ?? ''} ${chosen?.name ?? plan.plan}`, SIZE.name) + 2 * GAP_PX + measure(points ? `${points.done} z ${points.total}` : note, SIZE.words)
+  const isByStage = isUnder && stagePx + panePx <= full * PX_PER_COLUMN
+  const shown = !isStepShown || !step ? null : isUnder && !isByStage ? { ...step, buttons: [...step.buttons, pane] } : step
   const px = (cells: number) => Math.floor(cells * PX_PER_COLUMN)
   const drawTitle = (maxPx: number) => say('plan-title', title, SIZE.title, maxPx)
   const body = (): RenderChildren => {
@@ -241,28 +259,27 @@ export function planBar(el: AnyTable, p: PlanBar): RenderElement {
         </Box>,
       ]
     }
-    const room = place.kind === 'under' ? whole : place.stage
+    const room = isUnder ? full : place.stage
     const roomPx = px(room)
     const isJoined = shown !== null && isOneLine(shown, roomPx)
     // Three lines beside the road: the plan's name is the first to go when the step needs two of them. Under it two will do
-    const isUnder = place.kind === 'under'
+    const withPane = (line: RenderChildren) => <Box key="plan-line" flexDirection="row" alignItems="center" justifyContent="space-between" columnGap={1}>{line}{button(pane)}</Box>
     return (
       <Box key="stage" flexDirection="column" flexShrink={0} width={room} rowGap={0.1}>
-        {!shown || (isJoined && !isUnder) ? drawTitle(roomPx) : null}
-        {about(roomPx, isUnder || shown !== null)}
+        {!shown || (isJoined && !isUnder)
+          ? isUnder ? withPane(drawTitle(roomPx - panePx)) : drawTitle(roomPx)
+          : null}
+        {shown && isByStage ? withPane(about(roomPx - panePx, true)) : about(roomPx, isUnder || shown !== null)}
         {shown ? drawStep(shown, roomPx, isJoined) : null}
       </Box>
     )
   }
-  return (
-    <Box key="relai-band-frame" flexDirection={place.kind === 'under' ? 'column' : 'row'} alignItems={place.kind === 'under' ? 'flex-start' : 'center'} columnGap={PLACE.gap} rowGap={0.1} paddingX={1}>
-      {sign && Svg
-        ? <Box key="way" flexDirection="row" alignItems="center" columnGap={1} flexShrink={0}>
-            <Box key="project" flexShrink={0}><Svg source={sign.svg} alt={sign.alt} width={sign.width} height={sign.height} /></Box>
-            {road}
-          </Box>
-        : stages.length ? road : null}
-      {body()}
-    </Box>
-  )
+  const way = sign && Svg
+    ? <Box key="way" flexDirection="row" alignItems="center" columnGap={1} flexShrink={0}>
+        <Box key="project" flexShrink={0}><Svg source={sign.svg} alt={sign.alt} width={sign.width} height={sign.height} /></Box>
+        {road}
+      </Box>
+    : stages.length ? road : null
+  if (isUnder) return <Box key="relai-band-frame" flexDirection="column" alignItems="flex-start" rowGap={0.1} paddingX={1}>{way}{body()}</Box>
+  return atEnd(<Box key="plan" flexDirection="row" alignItems="center" columnGap={PLACE.gap} width={whole} flexShrink={0}>{way}{body()}</Box>)
 }

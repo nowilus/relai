@@ -178,7 +178,7 @@ describe('the plan bar, calm', () => {
     const ui = await $.ui.mount({ plugin: 'relai-panel', surface: 'terminal', ...bar() })
     const row = await ui.find({ key: 'plan' })
     expect(row?.text).toContain('PANEL_X · E2')
-    expect(row?.text).toContain('W TOKU')
+    expect(row?.text).toContain('w toku')
     expect(row?.text).toContain(STAGE_NAME)
     const props = row?.props as { flexDirection?: string, flexWrap?: string } | undefined
     expect(props?.flexDirection).toBe('row')
@@ -187,11 +187,11 @@ describe('the plan bar, calm', () => {
     expect((await ui.find({ key: 'figure' }))?.text).toBe('1/3 etapów')
     expect((await ui.find({ key: 'label' }))?.text).toBe('plan')
     expect(textOf(await ui.find({ key: 'relai-band-frame' }))).not.toContain('$3.50')
-    expect(JSON.stringify(await ui.drawn())).not.toContain('"Button"') // no button at rest
+    expect((await ui.findAll({ type: 'Button' })).map((b) => String(b.props.label))).toEqual(['Panel']) // at rest the way to the pane alone
     await ui.unmount()
   })
 
-  test('the desktop: every stage a tile of the road, the one in progress in words, no other button', async ($, on) => {
+  test('the desktop: every stage a tile of the road, the one in progress in words; besides them "Panel" alone', async ($, on) => {
     world(on, { ...FILES, [`${CWD}/docs/plany/PANEL_X/STATUS.md`]: STATUS.replace('GOTOWY DO STARTU', 'W TOKU') })
     await start($)
     const ui = await $.ui.mount({ plugin: 'relai-panel', surface: 'desktop', ...bar() })
@@ -199,11 +199,52 @@ describe('the plan bar, calm', () => {
     expect(wordsOf(await ui.find({ key: 'road' }))).toBe('E1 E2 E3')
     expect(wordsOf(await ui.find({ key: 'about-E2' }))).toContain(`E2 ${STAGE_NAME}`)
     const buttons = await ui.findAll({ type: 'Button' })
-    expect(buttons.map((b) => String(b.props.label))).toEqual([expect.stringContaining('zamknięty'), expect.stringContaining('w toku'), expect.stringContaining('czeka')])
+    expect(buttons.map((b) => String(b.props.label))).toEqual([expect.stringContaining('zamknięty'), expect.stringContaining('w toku'), expect.stringContaining('czeka'), 'Otwórz panel RelAI'])
     expect(await ui.find({ key: 'band-confirm' })).toBeUndefined()
     expect(wordsOf(await ui.drawn())).not.toContain('$3.50')
     await ui.unmount()
   })
+})
+
+// USPRAWNIENIA_PANELU E4 (U11): the way to the pane stands on the bar at any width and in any state
+describe('the plan bar, "Panel"', () => {
+  const NO_PLAN = { ...FILES, [`${CWD}/CLAUDE.md`]: '# CLAUDE\n' }
+  for (const [state, files] of [['a stage that waits', FILES], ['no active plan', NO_PLAN], ['the work not chosen', null]] as const) {
+    test(`${state}: one at every width, inside the bar; the press opens the pane`, async ($, on) => {
+      const calls = world(on, files ?? ASKING)
+      await start($)
+      const wrong: string[] = []
+      for (const surface of ['terminal', 'desktop'] as const) for (const columns of [31, 40, 46, 54, 60, 67, 90, 140]) {
+        const ui = await $.ui.mount({ plugin: 'relai-panel', surface, ...bar(columns) })
+        const count = (await ui.findAll({ key: 'band-pane' })).length
+        const width = minWidth(await ui.drawn())
+        // Two rows of a road are the bar's height; a wider tree would be cut by the window
+        if (count !== 1 || (columns >= 40 && width > columns)) wrong.push(`${surface} ${columns}: ${count} buttons, ${width} wide`)
+        await ui.unmount()
+      }
+      expect(wrong).toEqual([])
+      const ui = await $.ui.mount({ plugin: 'relai-panel', surface: 'desktop', ...bar(60) })
+      const before = calls.opens.length
+      await ui.press({ key: 'band-pane' })
+      expect(calls.opens.slice(before)).toEqual(['relai-panel'])
+      expect(sent(calls)).toEqual([])
+      await ui.unmount()
+    })
+  }
+})
+
+test('"Panel" stands on the bar beside a waiting card too, at every width', async ($, on) => {
+  world(on)
+  await start($)
+  const paneUi = await prepareStage($)
+  const counts: string[] = []
+  for (const surface of ['terminal', 'desktop'] as const) for (const columns of [31, 46, 60, 90, 140]) {
+    const ui = await $.ui.mount({ plugin: 'relai-panel', surface, ...bar(columns) })
+    counts.push(`${surface} ${columns}: ${(await ui.findAll({ key: 'band-yes' })).length} ${(await ui.findAll({ key: 'band-pane' })).length}`)
+    await ui.unmount()
+  }
+  await paneUi.unmount()
+  expect(counts.filter((c) => !c.endsWith(': 1 1'))).toEqual([])
 })
 
 describe('the plan bar, a card waiting for "Tak"', () => {

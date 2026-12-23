@@ -58,16 +58,22 @@ export type CommandsCtx = {
   prepareClean: (list: CleanChoices) => void
 }
 
+/** The fold that keeps where the open form stands: set by Pomoc, taken back by a row's press. */
+export const FORM_ON_TOP = 'commands:form-on-top'
+
 export function commandTabs(c: Ctx, parts: Parts, s: CommandsCtx) {
   const { el, isGui } = c
   const { Box, Text, Input, Select } = el
-  const { heading, icon, btn, textAndAct, flashBorder, frame, well, sentLine, ruled } = parts
+  const { heading, icon, btn, textAndAct, flashBorder, frame, well, ruled } = parts
   const { data: d, picked, values: all, chat, canNew, clean, pick } = s
+  // A form opened from Pomoc stands above the list, seen without scrolling (USPRAWNIENIA_PANELU E4, U3);
+  // one opened by its row stands under it
+  const isOnTop = c.isUnfolded(FORM_ON_TOP, false)
   // UX accepted 2026-10-12: the new session first and the default on the desktop
   const chats: { value: ChatMode, label: string }[] = [
-    ...(canNew ? [{ value: 'new' as const, label: 'nowa sesja — otwiera się obok, Enter tam startuje etap' }] : []),
-    { value: 'fresh', label: 'świeży — /clear po „Tak”, potem etap' },
-    { value: 'current', label: 'bieżący — etap w tej rozmowie' },
+    ...(canNew ? [{ value: 'new' as const, label: 'nowa — otwiera się obok i tam pyta o start' }] : []),
+    { value: 'fresh', label: 'świeża — /clear po „Tak”, potem etap' },
+    { value: 'current', label: 'ta — etap w tej sesji' },
   ]
 
   const fieldEl = (form: Form, f: Field, current: Record<string, string>) => {
@@ -104,15 +110,15 @@ export function commandTabs(c: Ctx, parts: Parts, s: CommandsCtx) {
     const isCarded = isStage || c === 'relai-update' || c === 'relai-models'
     // An empty form starts the stage the card recommends: a plan run here before the active one
     // when that runs in another tool
-    const pick = s.stagePick
-    const isPicked = isStage && !current.topic && !current.stage && pick.kind === 'plan'
-    const topic = isPicked && pick.kind === 'plan' ? pick.plan : current.topic ?? ''
-    const stage = isPicked && pick.kind === 'plan' ? pick.stage.id : current.stage ?? ''
-    const copyWhat = isPicked && pick.kind === 'plan' ? copyText(`docs/plany/${pick.plan}/STATUS.md`, pick.stage.id)
+    const ready = s.stagePick
+    const isPicked = isStage && !current.topic && !current.stage && ready.kind === 'plan'
+    const topic = isPicked && ready.kind === 'plan' ? ready.plan : current.topic ?? ''
+    const stage = isPicked && ready.kind === 'plan' ? ready.stage.id : current.stage ?? ''
+    const copyWhat = isPicked && ready.kind === 'plan' ? copyText(`docs/plany/${ready.plan}/STATUS.md`, ready.stage.id)
       : isStage && !current.topic && !current.stage && s.plan.kind === 'ok' && s.plan.stage ? copyText(s.plan.statusPath, s.plan.stage.id) : built.text
     const actions = isStage
       ? [btn('prepare', 'Przygotuj start', 'primary', () => s.prepareStage(topic, stage, chat), undefined, true),
-          btn('copy', 'Kopiuj prompt', 'secondary', () => s.copy(copyWhat))] // no "✓" on the label: the sent line knows whether the clipboard took it
+          btn('copy', 'Kopiuj prompt', 'secondary', () => s.copy(copyWhat))] // no "✓" on the label: the strip knows whether the clipboard took it
       : isCarded
         ? [btn('prepare', 'Przygotuj', 'primary', () => s.prepareCommand(c as 'relai-update' | 'relai-models'), undefined, true)]
         : [btn('send', 'Wyślij do czatu', 'primary', () => s.sendCommand(name ?? c, built.args, built.text), '✓ Wysłano')]
@@ -121,7 +127,7 @@ export function commandTabs(c: Ctx, parts: Parts, s: CommandsCtx) {
         borderStyle="round" borderColor={flashBorder(isCarded ? 'prepare' : 'send', THEME.accent)} backgroundColor={THEME.cardOn}>
         {modTitle(c) ? <Text key="mod-title" bold color={THEME.accentText}>{modTitle(c)}</Text> : heading(`name-${c}`, THEME.accentText)}
         {fields.length ? fields : [<Text key="no-options" color={THEME.body}>{isCarded ? 'Ta komenda nie ma opcji — przygotuj kartę i potwierdź.' : 'Ta komenda nie ma opcji — wystarczy ją wysłać.'}</Text>]}
-        {isStage ? [<Select key="f-chat" label="Czat: " value={chat} options={chats}
+        {isStage ? [<Select key="f-chat" label="Sesja: " value={chat} options={chats}
           onSelect={(v) => s.setChat(chats.find((o) => o.value === v)?.value ?? 'fresh')} />] : []}
         <Box key="preview" flexDirection="column">{well('preview-well', isCarded ? `${built.text} — po „Tak” na karcie` : built.text, true)}</Box>
         {built.errors.length ? [<Box key="errors"><Text color={THEME.accentText}>{'⚠ ' + built.errors.join(' · ')}</Text></Box>] : []}
@@ -130,9 +136,11 @@ export function commandTabs(c: Ctx, parts: Parts, s: CommandsCtx) {
               {actions}
               {btn('close', 'Zamknij', 'secondary', () => pick(c))}
             </Box>
-          : <Box key="no-send"><Text color={THEME.body}>{name === null ? 'Komenda niedostępna w tej sesji — nic nie zostanie wysłane.' : 'Popraw opcje, żeby wysłać.'}</Text></Box>}
+          : <Box key="no-send" flexDirection="column" alignItems="flex-start" rowGap={isGui ? 0.5 : 0}>
+              <Text color={THEME.body}>{name === null ? 'Komenda niedostępna w tej sesji — nic nie zostanie wysłane.' : 'Popraw opcje, żeby wysłać.'}</Text>
+              {btn('close', 'Zamknij', 'secondary', () => pick(c))}
+            </Box>}
         {c === 'relai-clean' && name !== null ? [cleanBlock()] : []}
-        {sentLine ? [sentLine] : []}
       </Box>
     )
   }
@@ -191,7 +199,7 @@ export function commandTabs(c: Ctx, parts: Parts, s: CommandsCtx) {
     const isOff = name === null
     const [title, purpose] = NAMES[c] ?? [c, '']
     const hint = isFeatured && c === 'relai-stage' ? stageHint(s.plan, s.stagePick) : ''
-    const form = isOn ? formOf(c) : undefined
+    const form = isOn && !isOnTop ? formOf(c) : undefined
     const what = isOff ? 'niedostępna w tej sesji' : purpose
     // The name, the command and the purpose are pieces of a wrapping row, a cell apart: a desktop
     // keeps a space that opens a text piece unbreakable, so "przekazania /relai-handover" stood as
@@ -266,7 +274,7 @@ export function commandTabs(c: Ctx, parts: Parts, s: CommandsCtx) {
           {icon(c, 24)}
           {isOff ? text : textAndAct(`main-${c}`, text, btn(`cmd-${c}`, isOn ? 'Zamknij' : 'Otwórz', 'secondary', () => pick(c)))}
         </Box>
-        {isOn && !isOff ? [drawer(f)] : []}
+        {isOn && !isOff && !isOnTop ? [drawer(f)] : []}
       </Box>
     )
   }
@@ -274,7 +282,7 @@ export function commandTabs(c: Ctx, parts: Parts, s: CommandsCtx) {
   // form opened from Pomoc unfolds it by itself
   const modGroup = () => {
     const listed = MOD_FORMS.filter((f) => (d.names[f.command] ?? null) !== null).length
-    const isModPicked = MOD_FORMS.some((f) => f.command === picked)
+    const isModPicked = !isOnTop && MOD_FORMS.some((f) => f.command === picked)
     return (
       <Box key="group-mods" flexDirection="column">
         {parts.folded('commands', 'mods', `${MOD_FORMS.length} komend modów · ${listed} w tej sesji`,
@@ -289,7 +297,9 @@ export function commandTabs(c: Ctx, parts: Parts, s: CommandsCtx) {
   const groups = GROUPS.map((g, i) => (i === 0 ? { ...g, commands: [...g.commands, ...FEATURED.slice(2)] } : g))
   // HUMANIZACJA E4 (decision 2026-10-14): "Polecane teraz" spaced like the groups below it, without
   // the gaps of section(), so the 15 commands, "Teraz" and the header fit 900 px of a desktop
+  const topForm = isOnTop ? formOf(picked) : undefined
   const commandsView = () => ruled('commands', [
+    ...(topForm ? [<Box key="form-top" flexDirection="column">{drawer(topForm)}</Box>] : []),
     group('featured', 'featured', featured, true),
     ...groups.map((g) => group(`group-${g.id}`, `group-${g.id}`, g.commands, false)),
     modGroup(),

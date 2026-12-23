@@ -18,16 +18,17 @@ import { blocks, figureArt, stackBar } from './core/charts.mjs'
 import { shown } from './core/decisions.mjs'
 import type { Card, Fact } from './core/decisions.mjs'
 import type { PanelSaid, PanelView } from '../types'
+import type { Can } from './since'
 
 // The pane's tables: every surface but mobile (the pane answers mobile in one sentence)
 export type Table = Elements['terminal'] | Elements['desktop'] | Elements['vscode']
 export type SvgTag = Elements['desktop']['Svg']
 
-// What a tab is drawn with: the table, Svg on a desktop only, the pane's width, the control that
-// flashes now and the last sent line, the one call a press makes on every control, and the folds
+// What a tab is drawn with: the table, Svg on a desktop only, what this engine's version can draw
+// (since.ts), the pane's width, the control that flashes now, the one call a press makes on every control, and the folds
 // kept in $.state (`unfolded`) with the press that turns one (AUDYT_MODOW Z14: the folded sections)
 export type Ctx = {
-  el: Table, Svg: SvgTag | null, isGui: boolean, width: number, flashed: string, last: Said, flash: (key: string) => void
+  el: Table, Svg: SvgTag | null, can: Can, isGui: boolean, width: number, flashed: string, flash: (key: string) => void
   isUnfolded: (key: string, byDefault: boolean) => boolean
   fold: (key: string, byDefault: boolean) => void
 }
@@ -71,14 +72,11 @@ export function tabOf(v: string): PanelView {
   return TABS.some(([t]) => t === v) ? v as PanelView : v === 'sheet' || v === 'phrases' ? 'help' : 'commands'
 }
 
-// The sent line (UX-16): a success or a cancel says what happened and goes after a while; a failure
-// starts with what to do, keeps the engine's words after it and stays. Its sign, color and life come
-// from the kind said with it, never from its first word (USPRAWNIENIA_PANELU E1, C1-1)
+// What the strip under the tabs says (pane-strip.tsx): a failure starts with what to do and keeps the
+// engine's words after it. Its sign and color come from the kind said with it, never from its first
+// word (USPRAWNIENIA_PANELU E1, C1-1)
 export type Said = PanelSaid
 export const QUIET: Said = { text: '', kind: 'info' }
-export const isPassing = (said: Said) => said.kind !== 'error'
-const SAID_SIGN = { ok: '✓ ', info: '', error: '✗ ' } as const
-const SAID_COLOR = { ok: THEME.ok, info: THEME.body, error: THEME.accentText } as const
 export function failure(todo: string, what: string, err?: unknown): string {
   const why = err === undefined ? '' : `: ${err instanceof Error ? err.message : String(err)}`
   return `${todo} ${what}${why}`
@@ -90,9 +88,22 @@ export const CATS = [
   ['cacheWrite', 'zapis cache', COST_COLORS.cacheWrite], ['output', 'wyjście', COST_COLORS.output],
 ] as const
 
+/** A path longer than `room` letters, in lines cut after a slash; anything else stays one line. */
+export function pathLines(value: string, room: number): string[] {
+  const path = value.split(' ')[0] ?? ''
+  if (path.length <= room || !path.includes('/')) return [value]
+  const lines = (path.match(/[^/]*\/|[^/]+$/g) ?? [path]).reduce<string[]>((all, part) => {
+    const last = all.at(-1)
+    return last !== undefined && last.length + part.length <= room ? [...all.slice(0, -1), last + part] : [...all, part]
+  }, [])
+  return lines.map((line, i) => (i === lines.length - 1 ? line + value.slice(path.length) : line))
+}
+
 export function parts(c: Ctx) {
-  const { el, Svg, isGui, width, flashed, last } = c
+  const { el, Svg, can, isGui, width, flashed } = c
   const { Box, Text, Button } = el
+  // Words that lead: by size and weight where the engine draws them, bold before that
+  const look = (what: 'title' | 'strong') => (can.textLook ? { weight: 'semibold' as const, ...(what === 'title' ? { size: 'heading' as const } : {}) } : { bold: true })
 
   // ---------- the pane's parts: one look for every tab and every later section ----------
   // A heading in HEADINGS whose Kalam art is not generated yet reads as its words, never its key
@@ -190,20 +201,21 @@ export function parts(c: Ctx) {
       <Text color={isOk ? THEME.title : THEME.accentText}>{isOk ? [<Text key={`${key}-l`} color={THEME.mark} bold>{'Do czatu pójdzie: '}</Text>, text] : text}</Text>
     </Box>
   )
-  const sentLine = last.text
-    ? <Box key="sent"><Text color={SAID_COLOR[last.kind]}>{SAID_SIGN[last.kind] + last.text}</Text></Box>
-    : null
 
   // ---------- the confirmation card (E5, R4) ----------
-  // Above every tab while it waits: what will happen, in rows of facts, the question, "Tak" and
+  // In the strip under the tabs while it waits: what will happen, in rows of facts, the question, "Tak" and
   // "Nie". A warning row reads in the accent color; nothing goes out before "Tak".
-  const factRow = (key: string, f: Fact) => (
+  const factRow = (key: string, f: Fact) => {
+    const color = f.tone === 'warn' ? THEME.accentText : f.tone === 'ok' ? THEME.ok : THEME.title
+    const lines = pathLines((f.tone === 'warn' ? '⚠ ' : '') + f.value, width - 6) // the frame, its padding and a wide letter or two
     // Wraps: a long value (a working folder's path) drops under its label in a narrow pane
-    <Box key={key} flexDirection="row" flexWrap="wrap" columnGap={1}>
-      <Box key={`${key}-l`} flexShrink={0} width={16}><Text bold color={THEME.mark}>{f.label}</Text></Box>
-      <Box key={`${key}-v`} flexGrow={1} flexShrink={1}><Text color={f.tone === 'warn' ? THEME.accentText : f.tone === 'ok' ? THEME.ok : THEME.title}>{(f.tone === 'warn' ? '⚠ ' : '') + f.value}</Text></Box>
-    </Box>
-  )
+    return (
+      <Box key={key} flexDirection="row" flexWrap="wrap" columnGap={1}>
+        <Box key={`${key}-l`} flexShrink={0} width={16}><Text bold color={THEME.mark}>{f.label}</Text></Box>
+        <Box key={`${key}-v`} flexGrow={1} flexShrink={1} flexDirection="column">{lines.map((line, i) => <Text key={`${key}-${i}`} color={color}>{line}</Text>)}</Box>
+      </Box>
+    )
+  }
   const confirmCard = (card: Card, decide: (said: 'tak' | 'nie') => void) => {
     const step = shown(card)
     return section('confirm', 'confirm', card.state === 'second' ? 'Drugi krok — zapis dopiero po tym potwierdzeniu.' : 'Nic nie pójdzie do czatu bez „Tak”.', [
@@ -220,9 +232,11 @@ export function parts(c: Ctx) {
     ])
   }
 
+  // Digits 1–6 while the pane holds the focus (U23, live 2026-12-23). "Tak" has no key on purpose: after a click in
+  // the pane the person's next words would go here, and their first letter would confirm the card
   const tabs = (tab: PanelView, choose: (v: PanelView) => void) => (
     <Box key="tabs" flexDirection="row" flexWrap="wrap" gap={1}>
-      {TABS.map(([v, label]) => btn(`tab-${v}`, label, v === tab ? 'primary' : 'secondary', () => choose(v)))}
+      {TABS.map(([v, label], i) => fixed(<Button key={`tab-${v}`} hotkey={String(i + 1)} variant={v === tab ? 'primary' : 'secondary'} onPress={() => choose(v)}>{label}</Button>))}
     </Box>
   )
 
@@ -310,7 +324,7 @@ export function parts(c: Ctx) {
     </Box>,
   ]
 
-  return { sheet, rule, ruled, heading, fixed, isStacked, textAndAct, icon, mark, isFlash, btn, flashBorder, section, frame, folded, well, sentLine, factRow, confirmCard, tabs, barCols, figure, bar, costBox, line, money, nCalls, legend }
+  return { sheet, rule, ruled, heading, fixed, isStacked, textAndAct, icon, mark, isFlash, btn, flashBorder, section, frame, folded, look, well, factRow, confirmCard, tabs, barCols, figure, bar, costBox, line, money, nCalls, legend }
 }
 
 export type Parts = ReturnType<typeof parts>

@@ -17,22 +17,6 @@ export const LIST_TOOL = 'list_sessions'
 
 export const hasTool = (names: readonly string[], server: string, tool: string) => names.includes(`mcp__${server}__${tool}`)
 
-// ---------- the engine's version ----------
-
-/** `$.prompt.submit({ consent })` */
-export const SINCE_CONSENT = [2, 1, 333] as const
-
-/** Is the engine at least that version? An unread one is not: the older way works everywhere. */
-export function isAtLeast(version: string | null, wanted: readonly number[]): boolean {
-  const m = /^(\d+)\.(\d+)\.(\d+)/.exec(version ?? '')
-  if (!m) return false
-  for (let i = 0; i < wanted.length; i++) {
-    const d = Number(m[i + 1]) - (wanted[i] ?? 0)
-    if (d !== 0) return d > 0
-  }
-  return true
-}
-
 // ---------- the model and the effort ----------
 
 /** The id start_session takes for the plan's model, by the project's list; null when the list has none. */

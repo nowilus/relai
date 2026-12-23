@@ -1,0 +1,70 @@
+// relai-panel: the strip under the tabs (USPRAWNIENIA_PANELU E4) — the one place for a question, the work
+// that follows it and its result, the same on every tab. Łukasz, 2026-12-22, about the line that stood
+// under the sheet: "gdybym nie wiedział, że tam się ma coś pojawić, to bym tam nigdy nie zajrzał".
+// It cannot be pinned (a Box scrolls by itself in the terminal only), so what is said here also
+// scrolls the pane to its start (register.tsx). A result stays until "Schowaj" or the next action.
+//
+// No `$` here (P-023 pkt 10): register.tsx passes the element table, the values and what a press does.
+
+import type { RenderChildren } from 'claude-code'
+import type { Card } from './core/decisions.mjs'
+import { THEME } from './core/theme.mjs'
+import type { Ctx, Parts, Said } from './pane-parts'
+
+export type StripState = {
+  card: Card | null // waiting for "Tak" or "Nie"
+  decide: (said: 'tak' | 'nie') => void
+  said: Said
+  dismiss: () => void
+  showSession: (session: string) => void
+}
+
+const IDLE = 'Tu zobaczysz pytanie przed zmianą i wynik każdego kliknięcia.'
+const HEAD = { work: 'Pracuję nad tym', ok: 'Zrobione', info: 'Informacja', error: 'Nie udało się' } as const
+const SIGN = { work: '', ok: '✓ ', info: '', error: '✗ ' } as const
+const COLOR = { work: THEME.title, ok: THEME.ok, info: THEME.title, error: THEME.accentText } as const
+const EDGE = { work: THEME.line, ok: THEME.ok, info: THEME.line, error: THEME.accentText } as const
+
+const CUT: Said = {
+  kind: 'error', text: 'Nie wiem, czy się udało: panel przeładował się w trakcie pracy.',
+  next: 'Sprawdź czat i listę sesji, zanim naciśniesz jeszcze raz.',
+}
+
+/** The said line as it is drawn: work this module is not doing was cut off by a reload, and would stand for ever. */
+export const asSaid = (kept: Said, working: string): Said => (kept.kind === 'work' && kept.text !== working ? CUT : kept)
+
+export function strip(c: Ctx, p: Parts, s: StripState): RenderChildren {
+  const { Box, Text } = c.el
+  const { said } = s
+  const saidBox = () => (
+    <Box key="strip-said" flexDirection="column" gap={c.isGui ? 1 : 0} paddingX={c.isGui && !p.isStacked ? 2 : 1} paddingY={c.isGui ? 1 : 0}
+      borderStyle="round" borderColor={EDGE[said.kind]}>
+      <Text key="strip-head" {...p.look('title')} color={THEME.mark}>{HEAD[said.kind]}</Text>
+      <Box key="strip-words" flexDirection="column">
+        <Box key="sent"><Text {...p.look('strong')} color={COLOR[said.kind]}>{SIGN[said.kind] + said.text}</Text></Box>
+        {said.next ? [<Box key="sent-next"><Text color={THEME.title}>{said.next}</Text></Box>] : []}
+      </Box>
+      {said.kind === 'work' ? [] : [
+        <Box key="strip-act" flexDirection="row" flexWrap="wrap" gap={1}>
+          {said.session ? p.btn('strip-session', 'Otwórz obok', 'primary', () => s.showSession(said.session ?? '')) : []}
+          {p.btn('strip-hide', 'Schowaj', 'secondary', s.dismiss)}
+        </Box>,
+      ]}
+    </Box>
+  )
+  const isIdle = s.card === null && !said.text
+  return (
+    <Box key="strip" flexDirection="column" gap={c.isGui ? 1 : 0} {...(isIdle ? { paddingX: 1 } : {})}>
+      {isIdle ? [<Text key="strip-idle" color={THEME.body}>{IDLE}</Text>] : []}
+      {s.card ? [p.confirmCard(s.card, s.decide)] : []}
+      {said.text ? [saidBox()] : []}
+    </Box>
+  )
+}
+
+/** What a press on a card that no longer waits leaves (UP3): a line already there matters more; under the work still
+ *  going it is the second line. */
+export function answered(s: Said): Said {
+  const text = 'Ta karta jest już nieaktualna, to kliknięcie nic nie wysłało.'
+  return s.kind === 'work' ? { ...s, next: text } : s.text ? s : { text, kind: 'info' }
+}

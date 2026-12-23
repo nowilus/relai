@@ -21,6 +21,7 @@ import { sumCost } from './data'
 import type { Packet } from './focus'
 import { CATS, NONE } from './pane-parts'
 import type { Ctx, Parts } from './pane-parts'
+import { statusWords } from './core/plan-state.mjs'
 
 // What the tab needs beyond its data: the folds, the picked crew tasks, the crew drafts, and the
 // presses that change them (register.tsx holds `$` and does each)
@@ -45,7 +46,7 @@ const ASKING = 'Praca tej sesji nie wybrana — „Wybierz pracę…” na pasku
 // in progress; a stage's status and name; outside, where its calls are counted
 function sessionFacts(ms: Exclude<MapSession, { kind: 'asking' | 'unknown' }>): string {
   if (ms.kind === 'outside') return 'praca spoza planu — jej wywołania są w sekcji „Poza etapem”'
-  if (ms.kind === 'plan') return ms.stage ? [ms.stage.status, ms.stage.name].filter(Boolean).join(' · ') : 'bez etapu w toku'
+  if (ms.kind === 'plan') return ms.stage ? [statusWords(ms.stage.status), ms.stage.name].filter(Boolean).join(' · ') : 'bez etapu w toku'
   const done = ms.packets.filter((pk) => pk.isDone).length
   const count = ms.packets.length ? `zamknięte ${done} z ${ms.packets.length} paczek` : 'karta bez paczek do odhaczenia'
   const now = ms.now ? `w toku: ${ms.now.id}${ms.now.name ? ` · ${ms.now.name}` : ''}` : ''
@@ -108,7 +109,7 @@ export function mapView(c: Ctx, p: Parts, md: MapData, s: MapCtx) {
     const caption = now ? `Teraz: ${now.id} · ${now.name}` : `${n} ${plural(n, 'etap', 'etapy', 'etapów')}`
     return segBar(key, node.stages.map((s) => {
       const look = stageLook(s.status)
-      return { item: look.item, head: `${look.mark} ${s.id} · ${s.status}`, alt: `${look.mark} ${s.id} ${s.status}`, detail: s.name }
+      return { item: look.item, head: `${look.mark} ${s.id} · ${statusWords(s.status)}`, alt: `${look.mark} ${s.id} ${statusWords(s.status)}`, detail: s.name }
     }), caption, ['najedź na segment,', 'żeby zobaczyć etap'], bg)
   }
 
@@ -163,7 +164,7 @@ export function mapView(c: Ctx, p: Parts, md: MapData, s: MapCtx) {
     const g = md.cost.rows.find((r) => r.tag === tag)?.group
     const branches = node.branches.filter((b) => b.source === s.id)
     const tasks = md.runs.flatMap((r) => r.waves.flatMap((w) => w.tasks.filter((t) => t.stage === tag).map((t) => ({ run: r.run, t }))))
-    const facts = [s.status.toLowerCase(), branches.length ? `${branches.length} ${plural(branches.length, 'odnoga', 'odnogi', 'odnóg')}` : '', tasks.length ? `${nTasks(tasks.length)} załogi` : ''].filter(Boolean).join(' · ')
+    const facts = [statusWords(s.status), branches.length ? `${branches.length} ${plural(branches.length, 'odnoga', 'odnogi', 'odnóg')}` : '', tasks.length ? `${nTasks(tasks.length)} załogi` : ''].filter(Boolean).join(' · ')
     const more = isOpen ? costBox(`st-more-${tag}`, [
       ...(g ? [
         line(`st-c-${tag}`, `Koszt etapu · ${nCalls(g.records)}${g.isPartial ? ' · częściowo — część wywołań bez ceny' : ''}`, THEME.title, true),
@@ -192,7 +193,7 @@ export function mapView(c: Ctx, p: Parts, md: MapData, s: MapCtx) {
             // The cost never shrinks (terminal, 2026-10-09: "$4.5" over "4")
             <Box key={`st-act-${tag}`} flexDirection="row" flexWrap="wrap" alignItems="center" columnGap={isGui ? 2 : 1} flexShrink={isStacked ? 1 : 0}>
               <Box key={`st-fig-${tag}`} flexShrink={0}>{costFig(`st-cost-${tag}`, g, 20, isPreTag(md, s) ? 'sprzed znacznika' : 'bez pomiaru')}</Box>
-              {btn(`fold-${key}`, isOpen ? 'Zwiń' : 'Szczegóły', 'secondary', () => fold(key, false))}
+              {btn(`fold-${key}`, isOpen ? '▾ Zwiń' : '▸ Rozwiń', 'secondary', () => fold(key, false))}
             </Box>)}
         </Box>
         {more ? [more] : []}
@@ -210,7 +211,7 @@ export function mapView(c: Ctx, p: Parts, md: MapData, s: MapCtx) {
     const c = sumCost(md.cost.rows.filter((r) => splitStage(r.tag)?.plan === node.name).map((r) => r.group))
     const bg = isMain ? THEME.cardFeatured : THEME.card
     const loose = node.branches.filter((b) => !node.stages.some((s) => s.id === b.source))
-    const status = [node.planStatus ?? 'status nieznany', node.closedOn ?? ''].filter(Boolean).join(' ')
+    const status = [statusWords(node.planStatus ?? 'status nieznany'), node.closedOn ?? ''].filter(Boolean).join(' ')
     return (
       <Box key={`plan-${node.name}`} flexDirection="column" gap={isGui ? 1 : 0} paddingX={1}
         {...frame(isMain)} borderColor={flashBorder(`fold-${key}`, isMain ? THEME.mark : THEME.line)} backgroundColor={bg}>
@@ -220,7 +221,7 @@ export function mapView(c: Ctx, p: Parts, md: MapData, s: MapCtx) {
             <Text color={THEME.body}>{`${status} · zamknięte ${closed} z ${node.stages.length} etapów`}</Text>
           </Box>
           {c.records > 0 ? costFig(`plan-cost-${node.name}`, c, isMain ? 26 : 20) : []}
-          {btn(`fold-${key}`, isOpen ? 'Zwiń' : 'Rozwiń', 'secondary', () => fold(key, isMain))}
+          {btn(`fold-${key}`, isOpen ? '▾ Zwiń' : '▸ Rozwiń', 'secondary', () => fold(key, isMain))}
         </Box>
         {/* The drawing lays no ground: a plan's tint made a box round it (Łukasz, light 2026-10-15:
             "te dziwne podświetlenia"), the sheet's color a band where the tab stands in its frame (E4) */}
@@ -345,7 +346,7 @@ export function mapView(c: Ctx, p: Parts, md: MapData, s: MapCtx) {
   const withCost = (words: string, c: Cost) => `${words} · ${c.records > 0 ? moneyOf(c) : 'bez pomiaru'}`
   const activeWords = (node: PlanNode) => {
     const now = node.stages.find((s) => s.status === 'W TOKU') ?? node.stages.find((s) => s.status === 'GOTOWY DO STARTU')
-    return withCost(`${node.name} · ${now ? now.status : (node.planStatus ?? 'status nieznany')} · zamknięte ${closedOf(node)} z ${node.stages.length} etapów`, plansCost([node]))
+    return withCost(`${node.name} · ${statusWords(now ? now.status : (node.planStatus ?? 'status nieznany'))} · zamknięte ${closedOf(node)} z ${node.stages.length} etapów`, plansCost([node]))
   }
   const outsideBox = (b: { group: Cost, words: string }, i: number) => costBox(`out-${i}`, [
     <Box key={`out-row-${i}`} flexDirection="row" flexWrap="wrap" alignItems="center" columnGap={2}>

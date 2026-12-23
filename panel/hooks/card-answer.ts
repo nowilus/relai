@@ -14,11 +14,12 @@ import { answer, crewWriteBlock, isSameCard, runOfTasks, staleStage, stageRef, s
 import type { Action, Card } from './core/decisions.mjs'
 import { parseActivePlan } from './core/plan-state.mjs'
 import { join } from './fmt'
-import { openedWords } from './launch'
+import { openedSaid } from './launch'
 import type { Started } from './launch'
 import { bump } from './memo'
 import { failure } from './pane-parts'
 import type { Said } from './pane-parts'
+import type { SaidMore } from './host'
 import { CREW_DIR, localDay, readRel } from './pane-io'
 import type { PaneIo } from './pane-io'
 import { pricingState } from './tab-data'
@@ -27,7 +28,8 @@ export type Acts = {
   io: PaneIo
   // One update of the card waiting in $.state: the change is given the card kept there now
   changeCard: (change: (kept: Card | null) => Card | null) => Promise<unknown>
-  say: (text: string, kind: Said['kind']) => Promise<void>
+  say: (text: string, kind: Said['kind'], more?: SaidMore) => Promise<void>
+  work: (text: string) => Promise<void> // "Pracuję nad tym" until something is said
   sayAnswered: () => Promise<void> // the drawn card is an old picture: draw again and say so
   mutePricing: (card: Card) => Promise<void> // the models that card named, and no other
   fetchPricingPage: () => Promise<{ ok: boolean, status: number, text: string } | { error: string }>
@@ -67,6 +69,9 @@ export function asDrawn(card: Card): Card {
   if (!isInterrupted(card) || !card.second) return card
   return { ...card, second: { ...card.second, question: 'Odczyt strony cennika przerwano. Przeczytać ją jeszcze raz?' } }
 }
+
+/** What follows a send: the answer comes where the words went. */
+export const IN_CHAT = 'Odpowiedź Claude pojawi się w czacie tej sesji.'
 
 const TODO_PRICING = 'Spróbuj później przyciskiem w sekcji Cennik.'
 
@@ -124,24 +129,33 @@ async function refusal(acts: Acts, card: Card): Promise<string> {
   return ''
 }
 
+// What the strip says while the steps run
+function workWords(card: Card): string {
+  const started = card.actions.find((a) => a.kind === 'newSession')
+  if (started?.kind === 'newSession') return `Otwieram nową sesję z etapem ${started.stage}…`
+  return card.actions.every((a) => a.kind === 'write') ? 'Zapisuję plik…' : `Wysyłam do czatu: ${card.title}…`
+}
+
 // The steps in order, stopped at the first that fails, saying which; the last words when all ran
 async function runSteps(acts: Acts, card: Card, names: Record<string, string | null>) {
-  let opened = '' // NOWA_SESJA: what the new session's step says, when the card had one
+  let opened: Said | null = null // NOWA_SESJA: what the new session's step says, when the card had one
   for (const a of stepsToRun(card)) {
     try {
       const r = await acts.runStep(a, names)
-      if (a.kind === 'newSession') opened = openedWords(`/${names[a.command] ?? a.command} ${a.args}`, r as Started)
+      if (a.kind === 'newSession') opened = openedSaid(`/${names[a.command] ?? a.command} ${a.args}`, r as Started)
       const run = a.kind === 'write' ? runOfTasks(a.path) : null
       if (run !== null) await acts.dropDraft(run) // the editor closes: its file is written
     } catch (err) {
-      await acts.say(failure(a.kind === 'newSession' ? 'Skopiuj prompt i otwórz nową sesję ręcznie albo wybierz czat „świeży”.' : 'Sprawdź stan projektu i przygotuj kartę ponownie.',
+      await acts.say(failure(a.kind === 'newSession' ? 'Skopiuj prompt i otwórz nową sesję ręcznie albo wybierz sesję „świeża”.' : 'Sprawdź stan projektu i przygotuj kartę ponownie.',
         `Nie wysłano (${card.title}, krok ${a.kind})`, err), 'error')
       return
     }
   }
   const writes = card.actions.filter((a) => a.kind === 'write')
   if (writes.length) bump() // a saved price list, a crew's tasks: the tabs read them again
-  await acts.say(opened || (writes.length === card.actions.length ? `Zapisano: ${writes.map((a) => a.path).join(', ')}` : `Wysłano do czatu: ${card.title}`), 'ok')
+  if (opened) return acts.say(opened.text, opened.kind, opened)
+  if (writes.length === card.actions.length) return acts.say(`Zapisano: ${writes.map((a) => a.path).join(', ')}`, 'ok', { next: 'Zakładki panelu liczą już z tego pliku.' })
+  return acts.say(`Wysłano do czatu: ${card.title}`, 'ok', { next: IN_CHAT })
 }
 
 // The answer to the card: "nie" sends nothing; "tak" moves to the second step or runs the steps.
@@ -174,6 +188,7 @@ export async function answerCard(acts: Acts, card: Card, said: 'tak' | 'nie', na
     return
   }
   if (!await claimPress(acts, card, null)) return
+  await acts.work(workWords(card))
   const why = await refusal(acts, card)
   if (why) {
     await acts.say(why, 'error')

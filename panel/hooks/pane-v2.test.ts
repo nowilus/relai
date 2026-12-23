@@ -150,6 +150,7 @@ describe('the header and the "Teraz" bar (brief v2 §6.1–6.2)', () => {
       expect(props(head).flexDirection).toBe('row')
       const tabs = [...walk(head)].filter((n) => n.type === 'Button').map((n) => String(props(n).label ?? textOf(n)))
       expect(tabs).toEqual(['Komendy', 'Koszty', 'Oszczędności', 'Dokumenty', 'Mapa', 'Pomoc']) // Oszczędności: MODY_OSZCZEDZANIA E2
+      expect([...walk(head)].filter((n) => n.type === 'Button').map((n) => props(n).hotkey)).toEqual(['1', '2', '3', '4', '5', '6']) // U23
       if (surface === 'desktop') expect([...walk(head)].some((n) => n.type === 'Svg' && props(n).alt === 'Panel RelAI')).toBe(true)
       else expect(textOf(head)).toContain('Panel RelAI')
       expect(textOf(await ui.drawn())).not.toContain('komend RelAI')
@@ -170,7 +171,7 @@ describe('the header and the "Teraz" bar (brief v2 §6.1–6.2)', () => {
       expect(props(now).backgroundColor).toBeUndefined()
       const text = textOf(now)
       expect(text).toContain('PANEL_X · E2')
-      expect(text).toContain('W TOKU')
+      expect(text).toContain('w toku')
       expect(text).toContain('1/3')
       expect(text).toContain('następny: Sonda mostka w gospodarzu')
       // Only what this plugin knows: the cache and the agents are other mods' to say
@@ -201,15 +202,16 @@ describe('the header and the "Teraz" bar (brief v2 §6.1–6.2)', () => {
     }
   })
 
-  test('"Start etapu…" opens the stage card in the bar\'s place; "Nie" brings the bar back, nothing sent', async ($, on) => {
+  test('"Start etapu…" opens the stage card in the strip and gives its button up; "Nie" brings the button back, nothing sent', async ($, on) => {
     const { calls } = world(on)
     const ui = await open($)
     await ui.press({ key: 'now-start' })
-    expect(await ui.find({ key: 'now' })).toBeUndefined()
+    expect(await ui.find({ key: 'now' })).toBeDefined()
+    expect(await ui.find({ key: 'now-start' })).toBeUndefined() // one main button at a time
     expect(textOf(await ui.find({ key: 'confirm-card' }))).toContain('Start etapu')
     await ui.press({ key: 'confirm-no' })
     expect(await ui.find({ key: 'confirm-card' })).toBeUndefined()
-    expect(await ui.find({ key: 'now' })).toBeDefined()
+    expect(await ui.find({ key: 'now-start' })).toBeDefined()
     expect(calls.commands.filter((c) => c.command !== 'relai-panel')).toEqual([])
     await ui.unmount()
   })
@@ -365,7 +367,7 @@ describe('the commands tab (brief v2 §6.3–6.5, P1)', () => {
     await ui.unmount()
   })
 
-  test('the 16 commands, the folded mods, "Teraz" and the header fit 1273 px of a desktop', async ($, on) => {
+  test('the 16 commands, the folded mods, "Teraz", the strip and the header fit 1313 px of a desktop', async ($, on) => {
     world(on)
     const ui = await open($)
     const tree = await ui.drawn() // the sheet's hidden copy in flow sizes it (E3, P-044)
@@ -381,7 +383,8 @@ describe('the commands tab (brief v2 §6.3–6.5, P1)', () => {
     // BEZPIECZENSTWO E1 added the 16th command (/relai-security): one row and its gap, 28 px: 1213.
     // POPRAWKI_MODOW E6: the mods' commands in a group folded by default (Łukasz 2026-12-03,
     // instead of 10 open rows, ~1853 px): its fold row and the rule above it, 60 px: 1273.
-    expect(`${px} px`).toBe(`${Math.min(px, 1273)} px`)
+    // USPRAWNIENIA_PANELU E4: the strip under the tabs, its one sentence at rest and a gap, 40 px: 1313.
+    expect(`${px} px`).toBe(`${Math.min(px, 1313)} px`)
     expect(props(await ui.find({ key: 'featured' })).gap).toBeUndefined()
     for (const c of ROWS) expect(height((await ui.find({ key: `row-${c}` })) as RenderNode)).toBeLessThanOrEqual(PX.button + 2 * PX.border)
     await ui.unmount()
@@ -462,17 +465,17 @@ describe('the costs tab (brief v2 §7, P3)', () => {
 })
 
 describe('the sent line (UX-16)', () => {
-  test('a success goes after 10 s; a newer one is not cleared by the older timer', async ($, on) => {
+  test('a success stays, an hour too, until "Schowaj"', async ($, on) => {
     const { clock } = world(on)
     const ui = await open($)
     await ui.press({ key: 'cmd-relai-tour' })
     await ui.press({ key: 'send' })
     expect(textOf(await ui.find({ key: 'sent' }))).toContain('Wysłano do czatu: /relai:relai-tour')
-    await clock.advance(6_000)
-    await ui.press({ key: 'send' }) // the same words again, six seconds later
-    await clock.advance(5_000) // the first one's ten seconds are over
+    await clock.advance(60_000)
     expect(await ui.find({ key: 'sent' })).toBeDefined()
-    await clock.advance(5_000)
+    await clock.advance(3_600_000)
+    expect(await ui.find({ key: 'sent' })).toBeDefined()
+    await ui.press({ key: 'strip-hide' })
     expect(await ui.find({ key: 'sent' })).toBeUndefined()
     await ui.unmount()
   })
@@ -494,21 +497,24 @@ describe('the sent line (UX-16)', () => {
     await ui.unmount()
   })
 
-  test('cleared on a tab change and on opening or closing a form', async ($, on) => {
+  test('it stays on a tab change and on opening or closing a form; the next action takes its place', async ($, on) => {
     world(on)
     const ui = await open($)
     await ui.press({ key: 'cmd-relai-tour' })
     await ui.press({ key: 'send' })
-    await ui.press({ key: 'cmd-relai-backup' }) // another form: the tour's line is not its own
-    expect(await ui.find({ key: 'sent' })).toBeUndefined()
-    await ui.press({ key: 'send' })
-    expect(await ui.find({ key: 'sent' })).toBeDefined()
-    await ui.press({ key: 'cmd-relai-backup' }) // closed
-    expect(await ui.find({ key: 'sent' })).toBeUndefined()
-    await ui.press({ key: 'cmd-relai-backup' })
-    await ui.press({ key: 'send' })
+    const said = async () => textOf(await ui.find({ key: 'sent' }))
+    await ui.press({ key: 'cmd-relai-backup' }) // another form
+    expect(await said()).toContain('/relai:relai-tour')
     await ui.press({ key: 'tab-help' })
-    expect(await ui.find({ key: 'sent' })).toBeUndefined()
+    expect(await said()).toContain('/relai:relai-tour')
+    await ui.press({ key: 'tab-commands' })
+    await ui.press({ key: 'send' }) // the next action
+    expect(await said()).toContain('/relai:relai-backup')
+    await ui.press({ key: 'cmd-relai-update' })
+    await ui.press({ key: 'prepare' }) // a card: the old result makes room for the question
+    expect(await said()).toBe('')
+    expect(await ui.find({ key: 'confirm-card' })).toBeDefined()
+    await ui.press({ key: 'confirm-no' })
     await ui.unmount()
   })
 })

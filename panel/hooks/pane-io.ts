@@ -1,5 +1,5 @@
 // relai-panel: what the panel reads through, moved out of register.tsx in Z6 (AUDYT_MODOW) without
-// a change of behavior. PaneIo is a set of plain closures over `$` that register.tsx makes (ioOf):
+// a change of behavior. PaneIo is a set of plain closures over `$` that register.tsx makes (hostOf):
 // the functions here and in tab-data.ts call them and never receive `$` itself (P-023 pkt 10).
 // The session, the project root and the active plan's reads live here; the tabs' data in tab-data.ts.
 

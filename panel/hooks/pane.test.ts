@@ -43,11 +43,11 @@ const PANE = {
   props: { title: 'RelAI', isFocused: true, bodyColumns: 100, placement: 'dock' as const, scroll: { offset: 0, bodyRows: 40 }, view: {} },
 }
 
-type Calls = { commands: { command: string, args: string }[], prompts: string[], opened: string[] }
+type Calls = { commands: { command: string, args: string }[], prompts: string[], opened: string[], clock: ReturnType<typeof mock.clock> }
 
 function world(on: On, files: Record<string, string>, commands: string[]): Calls {
-  const calls: Calls = { commands: [], prompts: [], opened: [] }
-  mock.clock(on, { now: 1_000_000 })
+  const calls: Calls = { commands: [], prompts: [], opened: [], clock: mock.clock(on, { now: 1_000_000 }) }
+  // The clock is in the calls: a test that sends the same words twice moves it past the guard
   mock.store(on, {})
   on('session.start', ($, e) => ({ cwd: e.cwd }))
   on('session.cwd', () => ({ value: CWD }))
@@ -157,6 +157,7 @@ describe('the /relai-panel pane', () => {
       expect(calls.prompts.at(-1)).toBe('coś nie działa — npm test pada')
       await ui.input({ key: 'fill-2', text: '' })
       await ui.press({ key: 'tab-commands' })
+      await calls.clock.advance(1_000) // the same phrase again only after the double-click guard
       await ui.unmount()
     }
     expect(calls.prompts).toEqual(['sprawdź status', 'coś nie działa — npm test pada', 'sprawdź status', 'coś nie działa — npm test pada'])

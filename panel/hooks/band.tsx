@@ -6,7 +6,7 @@
 // confirmation card with the answer that runs it (AUDYT_MODOW Z1, brief v2); while the session's
 // work is not chosen, the press that opens the pane on that choice (Z13).
 
-import type { Elements } from 'claude-code'
+import type { Elements, RenderChildren } from 'claude-code'
 import type { Work } from './focus'
 import type { Card } from './core/decisions.mjs'
 import { hasWarning } from './core/decisions.mjs'
@@ -14,6 +14,7 @@ import { BAND, BAR_LOOK, CHIP_KEY, KEY } from './core/theme.mjs'
 import { barCard } from './bar-card'
 import { ASKING } from './next-step'
 import type { ActionKey, Step } from './next-step'
+import { statusWords } from './core/plan-state.mjs'
 
 // Every surface's table carries Box, Text and Button, which is all a bar draws with
 type AnyTable = Elements[keyof Elements]
@@ -42,22 +43,26 @@ export type Waiting = { card: Card, decide: (said: 'tak' | 'nie') => void, see: 
 // bar of their own, relai-progress's.
 export type NextRow = { step: Step, press: (key: ActionKey) => unknown }
 
-export function band(el: AnyTable, isGui: boolean, columns: number, w: Work, waiting: Waiting | null = null, next: NextRow | null = null) {
-  const { Box, Text } = el
+// "Panel" (E4, U11) closes the second row, or the first when there is no other: a native button is taller than a line
+// of text, so it never makes a row of its own.
+export function band(el: AnyTable, isGui: boolean, columns: number, w: Work, onPane: () => unknown, waiting: Waiting | null = null, next: NextRow | null = null) {
+  const { Box, Text, Button } = el
+  const pane = <Box key="to-pane" flexShrink={0}><Button key="band-pane" label="Panel" variant="primary" onPress={onPane} /></Box>
   const p = w.plan
   const isPicking = !waiting && next?.step.kind === 'pick'
-  const second = waiting ? [cardRow(el, isGui, waiting)] : next ? [nextRow(el, isGui, next)] : []
+  const second = waiting ? [cardRow(el, isGui, waiting, pane)] : next ? [nextRow(el, isGui, next, pane)] : []
+  const last = second.length ? [] : [pane]
   const mention = w.mention ? [<Text key="mention" color={KEY.muted} wrap="truncate">{w.mention}</Text>] : []
   if (p.kind !== 'ok') {
     const words = w.isAsking ? askingWords(w, isPicking)
       : w.focus?.kind === 'outside' ? 'ta sesja: poza planem'
         : p.kind === 'none' ? 'brak aktywnego planu' : `plan nieznany: ${p.reason}`
     const said = words ? [<Text key="words" bold color={KEY.text} wrap="truncate">{words}</Text>] : []
-    return barCard(el, BAR_LOOK, isGui, columns, 'relai-band-frame', BAND.panel, [<Box key="plan" flexDirection="row" alignItems="center" columnGap={2}>{said}{mention}</Box>, ...second], null)
+    return barCard(el, BAR_LOOK, isGui, columns, 'relai-band-frame', BAND.panel, [<Box key="plan" flexDirection="row" alignItems="center" columnGap={2}>{said}{mention}{last}</Box>, ...second], null)
   }
   const isBranch = w.unit === 'paczek'
   const title = p.stage ? `${p.plan} · ${p.stage.id}` : p.plan
-  const status = isBranch ? 'ODNOGA' : p.stage ? p.stage.status : (p.planStatus ?? 'status nieznany')
+  const status = isBranch ? 'odnoga' : statusWords(p.stage ? p.stage.status : (p.planStatus ?? 'status nieznany'))
   const middle = [
     <Box key="plan" flexDirection="row" alignItems="center" columnGap={2}>
       {/* The plan and its status never break inside (E4, live 2026-10-15: "W / TOKU" in a narrow
@@ -66,6 +71,7 @@ export function band(el: AnyTable, isGui: boolean, columns: number, w: Work, wai
       <Box key="plan-status" flexShrink={0}><Text bold color={KEY.running}>{status}</Text></Box>
       {p.stage ? [<Box key="plan-stage" width={0} flexGrow={1}><Text key="stage" color={KEY.muted} wrap="truncate">{p.stage.name}</Text></Box>] : []}
       {mention}
+      {last}
     </Box>,
     ...second,
   ]
@@ -88,7 +94,7 @@ const TONE = { info: KEY.text, ok: KEY.done, error: KEY.failed } as const
 // than overflow — the words by the word, a truncated line would push the row out (P-043 pkt 6) — and
 // keeps one cell off the row above on the desktop, as the card's row does (P-021 pkt 6). Gaps are
 // numbers: 2.1.295 refuses the whole bar over a named one ("xs")
-function nextRow(el: AnyTable, isGui: boolean, n: NextRow) {
+function nextRow(el: AnyTable, isGui: boolean, n: NextRow, pane: RenderChildren) {
   const { Box, Text, Button } = el
   const isPick = n.step.kind === 'pick'
   const color = isPick && n.step.tone === 'info' ? CHIP_KEY.info : TONE[n.step.tone]
@@ -98,6 +104,7 @@ function nextRow(el: AnyTable, isGui: boolean, n: NextRow) {
         <Text bold={isPick || n.step.tone !== 'info'} color={color}>{n.step.words}</Text>
       </Box>
       {n.step.actions.map((a) => <Box key={`band-${a.key}-box`} flexShrink={0}><Button key={`band-${a.key}`} label={a.label} variant="primary" onPress={() => n.press(a.key)} /></Box>)}
+      {pane}
     </Box>
   )
 }
@@ -115,7 +122,7 @@ export function hintOf(card: Card): string {
   return card.state === 'second' ? 'drugi krok — nic nie idzie dalej bez „Tak”' : 'nic nie idzie do czatu bez „Tak”'
 }
 
-function cardRow(el: AnyTable, isGui: boolean, w: Waiting) {
+function cardRow(el: AnyTable, isGui: boolean, w: Waiting, pane: RenderChildren) {
   const { Box, Text, Button } = el
   const isWarned = hasWarning(w.card)
   const hint = hintOf(w.card)
@@ -129,6 +136,7 @@ function cardRow(el: AnyTable, isGui: boolean, w: Waiting) {
         : <Button key="band-yes" label="Tak" variant="primary" onPress={() => w.decide('tak')} />}
       <Button key="band-no" label="Nie" variant="primary" onPress={() => w.decide('nie')} />
       <Text color={KEY.muted} wrap="truncate">{hint}</Text>
+      {pane}
     </Box>
   )
 }
