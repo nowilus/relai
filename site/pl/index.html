@@ -147,7 +147,7 @@
     <div class="panel__scena">
       <div class="panel__tekst">
         <h2 id="t-panel">Wszystko widać nad promptem.</h2>
-        <p>Paski w oknie Claude Code pokazują plan, postęp etapu, limity i koszt sesji. Kokpit /relai-mods pokazuje pluginy i hooki i włącza je jednym przyciskiem.</p>
+        <p>Paski w oknie Claude Code pokazują etapy planu, następny krok, agentów, limity i koszt sesji. Kokpit /relai-mods pokazuje pluginy i hooki i włącza je jednym przyciskiem.</p>
       </div>
       <div class="panel__uklad">
         <div class="okno panel__okno" data-okno-panelu style="--m-tekst:#f0efec;--m-wyciszony:#c3c2b8;--m-linia:#636260;--m-tor:#484847;--m-w-toku:#ce932a;--m-karta:#212121;--m-okno:#151515;--m-prompt:#20201f">
@@ -156,35 +156,30 @@
             <p class="panel__ja">kontynuujemy pracę</p>
             <p class="panel__odpowiedz">Wracam do etapu E3: testy płatności odrzuconych. Zostały 3 punkty weryfikacji.</p>
           </div>
-          <div class="paski" role="img" aria-label="Makieta trzech pasków RelAI nad promptem na danych przykładowych: plan, postęp etapu i cache z limitami.">
+          <div class="paski" role="img" aria-label="Makieta trzech pasków RelAI nad promptem na danych przykładowych: szlak etapów planu, agenci sesji oraz cache, limity, kontekst i koszt.">
             <div class="pasek-makieta" data-pasek="plan">
               <span class="pasek-makieta__etykieta">plan</span>
               <span class="pasek-makieta__tresc">
-                <span class="pm-wiersz"><b>PLATNOSCI · E3</b><span class="pm-status">W TOKU</span><span class="pm-cichy">Płatności kartą</span></span>
+                <span class="pm-plan"><img src="../grafika/paski/szlak.svg" alt="" width="200" height="66" loading="lazy"><span class="pm-karta"><b>E3 · Płatności kartą</b><span class="pm-status">w toku</span><span class="pm-cichy">PLATNOSCI</span></span></span>
               </span>
               <span class="pasek-makieta__liczba"><b>2/5</b> etapów</span>
             </div>
-            <div class="pasek-makieta" data-pasek="postep">
-              <span class="pasek-makieta__etykieta">postęp</span>
+            <div class="pasek-makieta" data-pasek="agenci">
+              <span class="pasek-makieta__etykieta">agenci</span>
               <span class="pasek-makieta__tresc">
-                <span class="pm-segmenty"><i style="--seg:#4ca129"></i><i style="--seg:#4ca129"></i><i style="--seg:#ce932a"></i><i style="--seg:#484847"></i><i style="--seg:#484847"></i></span>
-                <span class="pm-wiersz"><i class="pm-kolko"></i><b class="pm-utnij">Testy płatności odrzuconych</b><span class="pm-cichy pm-utnij">następny: Zwrot środków po anulowaniu</span><span class="pm-rozwin">Rozwiń</span></span>
+                <span class="pm-agenci">
+                  <img src="../grafika/paski/agent-developer.svg" alt="" width="54" height="56" loading="lazy">
+                  <img src="../grafika/paski/agent-reviewer.svg" alt="" width="54" height="56" loading="lazy">
+                  <img src="../grafika/paski/agent-tester.svg" alt="" width="54" height="56" loading="lazy">
+                </span>
               </span>
-              <span class="pasek-makieta__liczba"><b>2/5</b> punktów</span>
+              <span class="pasek-makieta__liczba"><b>2</b> pracują</span>
             </div>
             <div class="pasek-makieta" data-pasek="cache">
               <span class="pasek-makieta__etykieta">cache</span>
               <span class="pasek-makieta__tresc">
-                <span class="pm-baterie">
-                  <span class="bateria" style="--zostalo:87;--bateria-kolor:#4ca129"><i class="bateria__ikona"></i><span>cache</span><b>52 min</b><small class="bateria__dopisek"></small></span>
-                  <span class="bateria" style="--zostalo:81;--bateria-kolor:#4ca129"><i class="bateria__ikona"></i><span>limit 5 h</span><b>19 %</b><small class="bateria__dopisek"></small></span>
-                  <span class="bateria" style="--zostalo:64;--bateria-kolor:#4ca129"><i class="bateria__ikona"></i><span>reset za</span><b>3 h 12 min</b><small class="bateria__dopisek"></small></span>
-                  <span class="bateria" style="--zostalo:26;--bateria-kolor:#ce932a"><i class="bateria__ikona"></i><span>limit tygodnia</span><b>74 %</b><small class="bateria__dopisek">próg 98 % · domyślny</small></span>
-                  <span class="pm-kontekst" style="--uzyte:48;--prog:64;--k-kolor:#ce932a"><i class="pm-kontekst__tor"></i></span>
-                  <span class="pm-kontekst__tekst">kontekst<b>480k / 1M · 48 %</b></span>
-                </span>
+                <picture class="pm-cache"><source media="(max-width: 860px)" srcset="../grafika/paski/cache-waski.svg" width="340" height="103"><img src="../grafika/paski/cache.svg" alt="" width="720" height="40" loading="lazy"></picture>
               </span>
-              <span class="pasek-makieta__liczba"><b>$1.84</b> sesja</span>
             </div>
           </div>
           <div class="okno__prompt"><i class="okno__kursor"></i></div>
@@ -335,8 +330,8 @@
             <legend>Składniki</legend>
             <label><input type="checkbox" name="skladnik" value="relai" checked> RelAI, pamięć projektu</label>
             <label><input type="checkbox" name="skladnik" value="panel" checked> Panel <small>wczesny dostęp</small></label>
-            <label><input type="checkbox" name="skladnik" value="postep"> Pasek postępu <small>wczesny dostęp</small></label>
-            <label><input type="checkbox" name="skladnik" value="cache" checked> Baterie i limity <small>wczesny dostęp</small></label>
+            <label><input type="checkbox" name="skladnik" value="postep"> Agenci sesji <small>wczesny dostęp</small></label>
+            <label><input type="checkbox" name="skladnik" value="cache" checked> Cache i limity <small>wczesny dostęp</small></label>
           </fieldset>
           </div>
           <div class="konfigurator__wynik">
@@ -349,7 +344,7 @@ claude plugin install relai-cache-keeper@relai</pre>
           </ul>
           <template data-uwagi-teksty>
             <p data-klucz="brakWyboru">Wybierz co najmniej jeden składnik.</p>
-            <p data-klucz="panelTylkoClaude">Panel, pasek postępu i baterie działają tylko w Claude Code.</p>
+            <p data-klucz="panelTylkoClaude">Panele i paski nad promptem działają tylko w Claude Code.</p>
             <p data-klucz="panelBezRelai">Bez RelAI paski milczą: pokazują się tylko w projekcie RelAI.</p>
             <p data-klucz="restart">Po instalacji albo aktualizacji zamknij i otwórz całą aplikację.</p>
             <p data-klucz="sciezkaWindows">Na Windows zamiast ~/narzedzia/relai użyj C:/Narzedzia/relai.</p>

@@ -750,29 +750,19 @@ html:not(.tryb-3d) .szuflada__karta { max-height: none; overflow: visible; }
 }
 .szuflada .pasek-makieta + .pasek-makieta { margin-top: 8px; }
 .szuflada .pasek-makieta[hidden] { display: none; }
-.szuflada .pasek-makieta[data-panel="cache"] { align-items: center; }
+.szuflada .pasek-makieta { align-items: center; }
 .szuflada .pasek-makieta__etykieta { color: var(--m-wyciszony); }
 .szuflada .pasek-makieta__tresc { display: grid; gap: 4px; min-width: 0; }
 .szuflada .pasek-makieta__liczba { color: var(--m-wyciszony); white-space: nowrap; }
 .szuflada .pasek-makieta__liczba b { color: var(--m-tekst); font-weight: 700; }
-.szuflada .pm-wiersz { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; min-width: 0; }
-.szuflada .pm-wiersz b { font-weight: 700; }
+.szuflada .pm-plan { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; min-width: 0; }
+.szuflada .pm-karta { display: grid; gap: 2px; min-width: 0; }
+.szuflada .pm-karta b { font-weight: 700; }
 .szuflada .pm-status { color: var(--m-w-toku); font-weight: 600; }
 .szuflada .pm-cichy { color: var(--m-wyciszony); }
-.szuflada .pm-segmenty { display: flex; gap: 3px; padding-top: 4px; }
-.szuflada .pm-segmenty i { flex: 1; height: 3px; border-radius: 2px; background: var(--seg); }
-.szuflada .pm-kolko { flex: none; width: 11px; height: 11px; border-radius: 50%; border: 1.5px solid var(--m-tor); border-top-color: var(--m-w-toku); }
-.szuflada .pm-baterie { display: grid; grid-template-columns: repeat(auto-fit, minmax(8.5rem, max-content)); column-gap: 22px; row-gap: 14px; align-items: center; }
-.szuflada .bateria { display: inline-flex; align-items: center; gap: 6px; color: var(--m-wyciszony); white-space: nowrap; }
-.szuflada .bateria b { color: var(--m-tekst); font-weight: 700; }
-.szuflada .bateria__ikona { position: relative; flex: none; width: 22px; height: 10px; border-radius: 3px; border: 1.5px solid var(--m-wyciszony); }
-.szuflada .bateria__ikona::before { content: ""; position: absolute; inset: 1px; right: auto; width: calc((100% - 2px) * var(--zostalo) / 100); border-radius: 1px; background: var(--bateria-kolor); }
-.szuflada .bateria__ikona::after { content: ""; position: absolute; right: -4px; top: 2px; width: 2px; height: 3px; border-radius: 0 1px 1px 0; background: var(--m-wyciszony); }
-.szuflada .pm-kontekst { grid-column: 1 / -1; position: relative; height: 5px; border-radius: 3px; background: var(--m-tor); }
-.szuflada .pm-kontekst__tor { position: absolute; inset: 0 auto 0 0; width: calc(var(--uzyte) * 1%); border-radius: 3px; background: var(--k-kolor); }
-.szuflada .pm-kontekst::after { content: ""; position: absolute; left: calc(var(--prog) * 1%); top: -4px; width: 2px; height: 13px; border-radius: 1px; background: var(--m-tekst); }
-.szuflada .pm-kontekst__tekst { grid-column: 1 / -1; color: var(--m-wyciszony); }
-.szuflada .pm-kontekst__tekst b { margin-left: 6px; color: var(--m-tekst); font-weight: 700; }
+.szuflada .pm-agenci { display: flex; flex-wrap: wrap; gap: 6px 12px; }
+.szuflada .pm-cache { display: block; }
+.szuflada .pasek-makieta__tresc img { display: block; max-width: 100%; height: auto; }
 
 /* the card box: one index card per command */
 .szuflada__fiszki { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 14px; list-style: none; margin: 0; padding: 0; }

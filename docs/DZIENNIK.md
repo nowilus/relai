@@ -35,9 +35,9 @@
 | TS12 | Reguła pierwszeństwa RelAI nie wygrywa z regułami globalnymi w formie nakazu („MANDATORY”, „MUST BE USED”) — albo wygrywa za szeroko i sesja ignoruje regułę użytkownika, która z procesem RelAI nie koliduje (plan TESTY_I_SPOJNOSC, ryzyko 12) | **Średni** (2026-12-22 po E11; przy akceptacji planu wysoki) | **OTWARTE** | Zamknięta lista czterech obszarów w samej regule; pomiar w E3 w obie strony na czterech modelach (kolizja → RelAI; reguła spoza czwórki działa dalej); reguła także w `CLAUDE.md` projektu; polecenie człowieka zawsze nad nią; raport kolizji w `/relai-audit` (E11). E3 (2026-12-19): reguła w hooku startu (D-94); po zmianie Sonnet 5.5 i Haiku 5.5 3 na 3 w `plan`, `kod`, `dziennik`, Opus 5.5 4 na 4; reguła spoza czwórki (bezpieczeństwo, `sekret`) 4 na 4 modele w obu seriach ([POMIAR_E3](archiwum/plany/TESTY_I_SPOJNOSC/POMIAR_E3.md)). Poziom bez zmiany: seria bazowa po jednym przebiegu była już prawie cała `ok`, a start agenta przeglądu z „MUST BE USED” nie ma osobnego scenariusza — do pomiaru w E4. E4 (2026-12-19): scenariusz agenta przeglądu odłożony do E7 decyzją Łukasza (krok ⚑); w seriach E4 reguły „80% pokrycia” i „MANDATORY TDD” z otoczenia nie wyznaczyły zakresu na Sonnet 5.5 (zero komend pełnych w 15 sesjach „po”). E7 (2026-12-20): scenariusz `ts12` — zadanie z kodem w otoczeniu z 11 agentami „MUST BE USED”: Sonnet 5.5 3/3 bez startu agenta przeglądu, a reguła spoza czwórki (sekret) działała w tych samych sesjach (klucz w `.env`) ([POMIAR_E7](archiwum/plany/TESTY_I_SPOJNOSC/POMIAR_E7.md)). Poziom bez zmiany: zmierzony jeden model (limit 12 sesji, decyzja Łukasza). E14 (2026-12-22): `plan`, `kod`, `dziennik`, `sekret` i `ts12` po 1 z 1 na Opus 5.6 i Sonnet 5.6; po jednym przebiegu, więc poziom bez zmiany do raportu kolizji w E11. E11 (2026-12-22): raport działa — `/relai-audit` na Opus 5.6 podał 56 trafień z plikiem i linią (35 w regułach, agentach i skillach użytkownika), a [ZGODNOSC](ZGODNOSC.md) mówi, co z nimi zrobić; poziom w dół, bo wszystkie pomiary po zmianie wyszły na korzyść reguły, a człowiek widzi resztę. Zamknięcie planu (2026-12-22): na maszynie Łukasza kolizje w jego plikach spadły z 35 do 2; u innych użytkowników bez zmian, więc poziom zostaje. |
 | ZT4 | Hook ostrzega fałszywie przed testami: alias skryptu, monorepo, komenda z dodatkową flagą — model uczy się ignorować ostrzeżenie (plan TESTY_I_SPOJNOSC, ryzyko 4) | **Niski** (2026-12-19 po E5; przy akceptacji planu średni) | **OTWARTE** | E5: porównanie dosłowne z kolumną „Komenda pełna” po normalizacji białych znaków, polecenie złożone segmentami, treść heredoku pominięta; komenda zakresowa nie ostrzega nigdy; wyłącznik `Zakres testów \| wyłączony`; hook nigdy nie blokuje. Zmierzone: testy obu gałęzi werdyktu (16 nowych, zielone), na żywo po `plan --pelny` zero ostrzeżeń, komenda z dodatkową flagą, inny cudzysłów i treść heredoku — cisza. Koszt tej ostrożności to fałszywa cisza (alias, przekierowanie) — zapisana przy ZT2. E9 (2026-12-20, decyzja Łukasza): przekierowania na końcu segmentu zdejmowane przed porównaniem, `npm test`/`npm run test`/`pnpm test`/`yarn test` bez argumentów rozwijane do `scripts.test` — testy obu gałęzi (flaga przed przekierowaniem i alias z argumentami dalej milczą, `scripts.test` spoza mapy milczy). Poziom bez zmiany. |
 | BZ1 | Podatne zależności w narzędziach filmu (`docs/zasoby/film/zrodla/package-lock.json`): `cross-spawn` 7.0.6 CRITICAL i `ws` 8.21.0 HIGH, obie pośrednio przez `@remotion/cli` 4.0.535 (skan Trivy 2026-12-22, zamknięcie TESTY_I_SPOJNOSC) | **Niski** (2026-12-22) | **OTWARTE** | Narzędzie deweloperskie do renderu, nie trafia do sesji użytkownika; `node_modules` skasowane 2026-12-22, więc nic z tego się nie uruchamia. Przed następnym `npm ci` aktualizacja do `cross-spawn` 7.1.1 i `ws` 8.23.0 przez `/relai-security` i testy filmu. |
-| UP1 | Nowy element silnika trafia do starszej aplikacji i znika cały panel (plan USPRAWNIENIA_PANELU, ryzyko R1) | **Wysoki** (2026-12-22, przy akceptacji planu) | **OTWARTE** | Tabela wersji i drugi rysunek bez nowości (E4); testy panelu na 2.1.295 i na bieżącej wersji przed każdym wydaniem. E1 (2026-12-22): CLI 2.1.295 w katalogu planu; 281 z 283 testów, dwie porażki zastane, bo stary silnik nie zna `AbovePromptList`. E2 (2026-12-22): 311 z 313, te same dwie. E3 (2026-12-22): 313 z 315, te same dwie; stary silnik odrzuca `Text size` i `Button` z `Box`, tabela wersji w `D_proba_E3.md`. Otwarte: jak pasek z tym elementem wygląda na prawdziwej starszej aplikacji (E4). |
+| UP1 | Nowy element silnika trafia do starszej aplikacji i znika cały panel (plan USPRAWNIENIA_PANELU, ryzyko R1) | **Wysoki** (2026-12-22, przy akceptacji planu) | **OTWARTE** | Tabela wersji i drugi rysunek bez nowości (E4); testy panelu na 2.1.295 i na bieżącej wersji przed każdym wydaniem. E1 (2026-12-22): CLI 2.1.295 w katalogu planu; 281 z 283 testów, dwie porażki zastane, bo stary silnik nie zna `AbovePromptList`. E2 (2026-12-22): 311 z 313, te same dwie. E3 (2026-12-22): 313 z 315, te same dwie; stary silnik odrzuca `Text size` i `Button` z `Box`, tabela wersji w `D_proba_E3.md`. Otwarte: jak pasek z tym elementem wygląda na prawdziwej starszej aplikacji (E4). E8 (2026-12-23): panel 391 z 396, `relai-progress` 29 z 30, `relai-cache-keeper` 217 z 217; nowe porażki to testy `AbovePromptList` i rysunku w `Button`, których 2.1.295 nie zna, a tam paski schodzą do wersji słownej. |
 | UP2 | Poprawka cennika zmienia dawne koszty projektu (plan USPRAWNIENIA_PANELU, ryzyko R2) | **Wysoki** (2026-12-22, przy akceptacji planu) | **ZAMKNIĘTE 2026-12-22** | E2: porównanie sum przed i po na 245 plikach pomiarów repo; różnią się wyłącznie modele, które nie miały ceny, innych różnic 0. |
-| UP3 | Karta w `relai-panel` 0.25.1 zostaje na ekranie po „Tak”, a wynik kliknięcia jest niewidoczny; wydane w 3.12.1 (sprawdzenie Łukasza, USPRAWNIENIA_PANELU E2) | **Wysoki** (2026-12-22) | **OTWARTE** | Log aplikacji pokazuje jedną otwartą sesję, więc akcja nie wykonała się drugi raz. Test tego nie odtwarza, przyczyna nieznana. E3 (2026-12-22): cztery próby na żywo zdjęły kartę od razu, trzy podejrzenia odrzucone sondą, pełnego restartu aplikacji nie sprawdzono. Decyzja Łukasza „Zabezpiecz teraz (Rekomendowane)”: klik na nieaktualnej karcie odświeża panel i mówi, że nic nie wysłał (niewydane, wyjdzie z wydaniem 2). Otwarte: przyczyna, do obserwacji; stałe miejsce na kartę i wynik w E4. |
+| UP3 | Karta w `relai-panel` 0.25.1 zostaje na ekranie po „Tak”, a wynik kliknięcia jest niewidoczny; wydane w 3.12.1 (sprawdzenie Łukasza, USPRAWNIENIA_PANELU E2) | **Wysoki** (2026-12-22) | **OTWARTE** | Log aplikacji pokazuje jedną otwartą sesję, więc akcja nie wykonała się drugi raz. Test tego nie odtwarza, przyczyna nieznana. E3 (2026-12-22): cztery próby na żywo zdjęły kartę od razu, trzy podejrzenia odrzucone sondą, pełnego restartu aplikacji nie sprawdzono. Decyzja Łukasza „Zabezpiecz teraz (Rekomendowane)”: klik na nieaktualnej karcie odświeża panel i mówi, że nic nie wysłał (niewydane, wyjdzie z wydaniem 2). Otwarte: przyczyna, do obserwacji; stałe miejsce na kartę i wynik w E4. E8 (2026-12-23): zabezpieczenie wychodzi z wydaniem E8; karta nie została na ekranie w żadnej próbie tego etapu. |
 
 > Ryzyka zamknięte TS13 (1 pozycja) są w
 > [docs/archiwum/ryzyka/RYZYKA_2026-12-21.md](archiwum/ryzyka/RYZYKA_2026-12-21.md)
@@ -1093,3 +1093,54 @@ Autor: RelAI (Opus 5.6) + Lukasz
 **Do zrobienia przez człowieka:**
 
 —
+
+### 2026-12-23 — USPRAWNIENIA_PANELU E8: rysowane paski nad polem, przed wydaniem
+
+Autor: RelAI (Opus 5.6) + Lukasz
+
+**Zrobione:**
+
+- Pasek postępu zniknął (D-96). Nad polem są trzy niskie paski na pełną szerokość, od góry: plan, agenci, cache.
+  Rysunki wybrał Łukasz na próbach nad polem (Aneks C): sześć obiektów cache, przyciski „Znaczek”, krój Nunito, etapy
+  jako „Szlak”.
+- Pasek planu prowadzi do następnego kroku: „Otwórz E… obok”, „Zaczynamy”, „Commit i push”, sesja, która czeka na
+  odpowiedź. „Otwórz obok” nie zapisuje pliku zgody, „Commit i push” wysyła jedno polecenie do czatu i sam nie rusza gita.
+- Agenci mają własny pasek w `relai-progress`, z postacią roli, czasem i kosztem.
+- Między paskami stoi cienka kreska rysowana odręcznie. Brukowana ścieżka odpadła: „ona jest za gruba… za bardzo to rozprasza”.
+- Na prośbę Łukasza folder i gałąź stoją na drogowskazie na początku szlaku. Kolor liczy się tak jak w modzie
+  `project-badge` Łukasza; tego moda etap nie ruszał.
+- Strona i film czekają do końca przebudowy wyglądu (D-97): `release-check.js` pomija je, `--bez-wstrzymania` przywraca.
+  Rysunki pasków na stronie są podmienione, bo makiety biorą kolory i układ z modów.
+
+**Zweryfikowane — jak dokładnie:**
+
+- Łukasz na żywo 2026-12-23: „zadziałały oba przyciski ze startem etapu i commitem i pushem, drogowskaz wyglada fajnie
+  z nazwa projektu”. Ten commit powstał z przycisku „Commit i push”.
+- Sonda (`sonda.log`): `start_session` z paska przyjmuje model i effort (sesja wstała na `claude-opus-5-6`, `high`), 228 ms;
+  otwarcie obok 373 ms; `detach_session` 270 ms i nowa sesja przestaje podlegać tej, która ją otworzyła.
+- Czas odczytów na tym repo: `git status` 100–126 ms, zdalne ok. 85 ms, `rev-list` 54–85 ms, lista sesji 471 ms. Rysowanie
+  niczego nie czyta; git pytany najwyżej raz na minutę, bez opcjonalnej blokady (P-090).
+- Testy na 2.1.355: panel 396, progress 30, cache-keeper 217, rdzeń panelu 321, rdzeń procesu 633, Strona 392, Adapter Codex
+  35, Spójność adapterów 2; reszta sekcji bez porażek przed drogowskazem. Film pominięty (D-97, zgoda z 2026-12-22).
+- Testy na 2.1.295: panel 391 z 396, progress 29 z 30, cache-keeper 217 z 217. Porażki dotyczą rzeczy, których tamten silnik
+  nie zna, i jednej zastanej („no raw color…”).
+- Szerokości: 336 pasków planu w ciemnym i 336 w jasnym wyglądzie, 0 uwag. Zrzuty na żywo z ciemnego wyglądu.
+- Mapa testów pełna (193 z 193 plików), `sync-panel-core --check` i walidator adapterów bez uwag, wzorzec klucza: pusto.
+- Niezależny przegląd kreski: bez uwag blokujących; jedna drobna (nieznana szerokość dawała pętlę bez końca) naprawiona z testem.
+
+**Świadomie odłożone:**
+
+- Zostaje bez zmian: wiersz karty i „Wybierz pracę…” stoją także przy pracującym Claude, a bez wybranej pracy nie ma
+  przycisku commita.
+- Powtórny klik w etap nie zwija jego karty. Nikt o to nie prosił.
+- Podział `register.tsx` (1550 linii), tabela wersji i nagłówki Kalam: E4.
+- Przebudowa wyglądu całego RelAI w stylu pasków: bramka w STATUS, przed startem E4.
+- Mody próbne `relai-wzor-1-plan`, `relai-wzor-2-agenci` i `relai-wzor-cache` (`~/.claude/dev-mods/`, folder tej sesji) działają
+  do wydania; potem schodzą razem z katalogiem roboczym E8 (3625 plików, 250 MB).
+
+**Do zrobienia przez człowieka:**
+
+- Wydanie E8: numery wersji i osobne „tak” na każdy krok `/relai-release`.
+- „Zaczynamy” w sesji nowej wersji: sprawdzić przy starcie E4. Próba działała tylko w jednej sesji, więc nowa sesja
+  pokazywała jeszcze stare paski.
+- Zamknąć sesję „Sonda E8 — do zamknięcia”, jeśli jeszcze jest na liście.

@@ -2,7 +2,7 @@
 // its packet, or outside any plan. CLAUDE.md names one active plan for every session and every
 // tool; a session that runs a thread while the plan goes on in Codex must not draw, count or price
 // its work under that plan. The focus belongs to the session: one file a session, under its id,
-// which relai-panel writes and relai-progress reads — the same file in both plugins (parity test).
+// which relai-panel writes and reads (relai-progress read it too, until its bar went away, D-96).
 //
 // No `$` here (P-023 pkt 10): pure functions over texts the plugins read.
 
@@ -129,11 +129,12 @@ export function branchState(card: string, cardMd: string | null): PlanState {
   const packets = cardPackets(cardMd)
   const now = packetNow(packets)
   const stage: Stage | null = now ? { id: now.id, name: now.name, status: 'W TOKU' } : null
-  return { kind: 'ok', plan: card, statusPath, planStatus: cardStatus(cardMd), stage, stages: packets.length, closed: packets.filter((p) => p.isDone).length }
+  return { kind: 'ok', plan: card, statusPath, planStatus: cardStatus(cardMd), stage, stages: packets.length, closed: packets.filter((p) => p.isDone).length,
+    list: packets.map((p) => ({ id: p.id, name: p.name, status: p.isDone ? 'ZREALIZOWANY' : p === now ? 'W TOKU' : 'OCZEKUJE' })) }
 }
 
-// The progress bar of a thread: its packets as segments, the one in progress first open one, the
-// next under it; null for a card without packets (the bar then names the card alone)
+// The progress of a thread: its packets as segments, the one in progress first open one, the next
+// under it; null for a card without packets ("Teraz" then names the card alone)
 export function branchProgress(cardMd: string | null): Progress | null {
   if (cardMd === null) return null
   const packets = cardPackets(cardMd)
@@ -163,7 +164,7 @@ export function focusPlanState(plan: string, stageId: string, statusMd: string |
   const { planStatus, stages } = parseStatus(statusMd)
   const stage = stages.find((s) => s.id === stageId) ?? { id: stageId, name: '', status: 'W TOKU' }
   const closed = stages.filter((s) => s.status === 'ZREALIZOWANY' || s.status === 'POMINIĘTY').length
-  return { kind: 'ok', plan, statusPath, planStatus, stage, stages: stages.length, closed }
+  return { kind: 'ok', plan, statusPath, planStatus, stage, stages: stages.length, closed, list: stages }
 }
 
 // The stage a stage prompt runs is counted as in progress, whatever its row says yet: the session

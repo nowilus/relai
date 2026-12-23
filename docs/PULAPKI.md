@@ -8,6 +8,36 @@ Specyfikacja: `SPEC_PULAPKI.md`.
 
 ## Pułapki
 
+### P-088 — Aplikacja sama rysuje linię i odstęp między modami nad polem; własny separator w stopce paska stoi obok niej · 2026-12-23 · AKTYWNA
+
+- **Objaw:** separator narysowany pod paskiem jednego moda stoi krzywo: jest bliżej własnego paska, a tuż pod nim biegnie
+  druga, cienka linia aplikacji.
+- **Przyczyna:** wiersze modów z `AbovePrompt` układa aplikacja i sama daje między nie odstęp i linię.
+- **Obejście:** hook `AbovePromptList` woła `next` osobno dla każdej części wierszy, a separator kładzie między częściami
+  (`stackBars` w `bar-card.tsx`). Linia aplikacji znika tam, gdzie wiersze dzieli mod. Rysunek separatora ma prawdziwą
+  szerokość paska (kolumna to 7,5 px); rozciągnięty `viewBox` rozmywa kreskę.
+- **Zasięg:** aplikacja z Claude Code 2.1.355, Windows; `AbovePromptList` jest od 2.1.323.
+
+### P-089 — Rysunek w `Button` działa tylko w aplikacji i dopiero od wersji nowszej niż 2.1.295; jeden `Svg` ma granicę 131 072 znaków · 2026-12-23 · AKTYWNA
+
+- **Objaw 1:** na 2.1.295 pasek z obrazkowymi przyciskami nie rysuje się wcale: silnik odrzuca całe drzewo.
+  VS Code i telefon pokazują sam opis przycisku, a tabela terminala też ma klucz `Svg`, więc sprawdzenie „czy jest Svg” nie
+  wystarcza.
+- **Obejście 1:** rysunek tylko przy `e.surface === 'desktop' && holdsDrawing(el)`, w pozostałych miejscach pasek z tekstu.
+- **Objaw 2:** `Svg` dłuższy niż 131 072 znaki zamienia się w opis. Obrazek `data:` w `Svg isInteractive` się nie rysuje.
+- **Obejście 2:** kształty wektorowe, jeden `Svg` na element, test wagi na najgorszych danych (`bars-art.test.js`).
+- **Zasięg:** testy na 2.1.295 i 2.1.355, aplikacja 2.1.355, Windows.
+
+### P-090 — Odczyt gita z moda blokuje repozytorium człowieka, a wysyłka do czatu może wrócić jako `drop` · 2026-12-23 · AKTYWNA
+
+- **Objaw 1:** `git status` w tle odświeża indeks i zakłada blokadę; równoległy commit człowieka może paść na `index.lock`.
+  **Obejście:** `git --no-optional-locks status …` (`STATUS_ARGV` w `panel/hooks/repo-state.ts`).
+- **Objaw 2:** `$.prompt.submit` nie rzuca wyjątku, gdy inny plugin zatrzyma wiadomość: oddaje `{ drop: powód }`, a przycisk
+  wygląda na wykonany. **Obejście:** sprawdzić `drop` i pokazać go jak błąd.
+- **Koszt odczytu na tym repo:** `git status` 100–126 ms, zdalne repozytorium ok. 85 ms, `rev-list` 54–85 ms, lista sesji
+  471 ms. Dlatego odczyt idzie po turze i najwyżej raz na minutę, nigdy w rysowaniu.
+- **Zasięg:** Claude Code 2.1.355, Windows.
+
 ### P-085 — Aplikacja po 10 minutach bez myszy i klawiatury przestaje odświeżać panel, pasek i rozmowę · 2026-12-22 · AKTYWNA
 
 - **Objaw:** naciśnięcia przez UI Automation nie zmieniają obrazu, pasek pokazuje stary rysunek, a zrzut okna pokazuje
@@ -45,7 +75,8 @@ Specyfikacja: `SPEC_PULAPKI.md`.
   zgody został nietknięty. Zagnieżdżenie robi aplikacja: tak pokazuje każdą sesję otwartą przez `start_session`. Nowa
   sesja rusza na modelu domyślnym (Sonnet 5.6), także gdy etap wymaga Opus 5.6.
 - **Skutek:** jedno pytanie więcej; żaden etap nie rusza bez zgody.
-- **Obejście:** brak w kodzie. Miejsce nowej sesji ma podać zdanie wyniku i przycisk „Otwórz obok” (E4, P-087). Potwierdź start w nowej sesji albo wybierz czat „świeży”.
+- **Od E8 (2026-12-23, wydanie tego etapu):** start z paska i z karty podaje model i effort z planu, otwiera sesję obok i odłącza ją od starej (`detach_session`). Pytanie „Zaczynamy?” zostaje, a pasek nowej sesji ma na nie przycisk.
+- **Obejście w starszej wersji:** potwierdź start w nowej sesji albo wybierz czat „świeży”.
 - **Zasięg:** `relai-panel` do 0.25.1 w aplikacji, która daje `start_session`. Deep link (Enter człowieka) działa.
 
 ### P-083 — Atrapy `claude plugin test`: `ui.input` domyślnie naciska Enter, a podłożona wartość `$.state` wymaga własnej wersji · 2026-12-22 · AKTYWNA

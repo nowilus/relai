@@ -1,4 +1,5 @@
 import { mockCacheConfig } from './config-fixture'
+import { wordsOf } from './drawn-fixture'
 import { describe, expect, mock, test, type TestBody } from 'claude-code/testing'
 import type { On, TurnStepResult } from 'claude-code'
 
@@ -61,13 +62,12 @@ describe('the cache keeper idles quietly (Z4)', () => {
     await $.session.start({ cwd: 'C:/proj', surface: 'desktop', isInteractive: true })
     await mainTurn($)
     const ui = await $.ui.mount({ plugin: 'relai-cache-keeper', surface: 'desktop', ...BAND(140) })
-    // The batteries' drawing (Aneks Z11): the cache time stands there, the figure on the right is the cost
-    const drawing = async () => (await ui.findAll({ type: 'Svg' })).map((s) => String((s.props as { source?: string }).source ?? '')).join('')
-    expect(await drawing()).toContain('>~60 min<')
+    const drawing = async () => wordsOf(await ui.drawn())
+    expect(await drawing()).toContain('~60 min')
     const before = { ...n }
     await clock.advance(5 * MIN)
-    // ~60 → ~55: the cache battery's value turned five times, the band was drawn five times, nothing was saved
-    expect(await drawing()).toContain('>~55 min<')
+    // ~60 → ~55: the cache's value turned five times, the band was drawn five times, nothing was saved
+    expect(await drawing()).toContain('~55 min')
     expect(n.invalidate - before.invalidate).toBe(5)
     expect(n.store - before.store).toBe(0)
     await ui.unmount()

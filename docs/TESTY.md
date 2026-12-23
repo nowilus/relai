@@ -40,6 +40,11 @@ kopiuje całe drzewo robocze, ma własną sekcję zależną od wszystkich pozost
 | jednostkowe | `node --test "core/evals/fixtures/zakres/test/*.test.js"` | `node --test {pliki}` | Fixtura stanowiska pomiaru |
 | jednostkowe | `npm --prefix docs/zasoby/film/zrodla test` — od TESTY_I_SPOJNOSC E9 zakładki sceny 3 i fakt testów rdzenia sprawdzane wobec kotwicy (`d917011`; zmierzone 2026-12-20: 37 z 37); wymaga `node_modules` filmu i pliku muzyki spoza gita (`npm --prefix docs/zasoby/film/zrodla run muzyka`) | — | Film |
 
+**Strona i Film są wstrzymane (D-97, 2026-12-23)** do końca przebudowy wyglądu RelAI: ich źródła w
+mapie zawężone do `site/**` i `docs/zasoby/film/**`, więc zmiana panelu ich nie woła; w pełnym
+zestawie przy zamknięciu etapu pomijasz obie sekcje i piszesz o tym w zdaniu o zakresie. Koniec
+wstrzymania przywraca źródła z historii tego pliku.
+
 ## Mapa sekcji
 
 | Sekcja | Źródła | Testy jednostkowe | Testy e2e | Skrypty pomiaru | Zależy od |
@@ -51,8 +56,8 @@ kopiuje całe drzewo robocze, ma własną sekcję zależną od wszystkich pozost
 | Spójność adapterów | `core/tools/validate-adapters.js`, `core/tools/skill-metadata.js` | `adapters/codex/tests/validate-adapters.test.js` | — | — | Rdzeń procesu, Guardrails, Panel rdzenia, Adapter Codex, Adapter Cursor, Skill security-audit, Strona, Film, Mod panel, Mod progress, Mod cache-keeper, Mod cache-keeper — kontrakt, Mod mods, Mod browser, Mod input-router, Mod model-router, Mod effort, Mod research, Mod research — node:test, Metadane repozytorium |
 | Adapter Cursor | `adapters/cursor/**`, `adapters/claude-code/commands/**`, `adapters/claude-code/agents/**`, `adapters/claude-code/skills/**`, `core/MANIFEST.json`, `core/templates/**`, `core/process/bundled-skills.js`, `core/process/session-signals.js` | `adapters/cursor/tests/*.test.js` | — | — | — |
 | Skill security-audit | `adapters/claude-code/skills/security-audit/**`, `adapters/codex/skills/security-audit/**` | `adapters/*/skills/security-audit/*.test.cjs` | — | — | — |
-| Strona | `site/**`, `core/panel/*.mjs`, `adapters/**`, `.claude-plugin/**`, `*/.claude-plugin/plugin.json`, `.github/workflows/strona.yml` | `site/**/*.test.mjs` | — | — | — |
-| Film | `docs/zasoby/film/**`, `core/panel/theme.mjs`, `core/panel/commands.mjs`, `core/panel/decisions.mjs`, `panel/hooks/pane-parts.tsx`, `panel/hooks/pane-commands.tsx`, `panel/hooks/launch.ts`, `panel/hooks/register.tsx`, `cache-keeper/hooks/limit.ts`, `cache-keeper/hooks/handoff.ts`, `adapters/claude-code/skills/relai-core/limit-checkpoint.md`, `adapters/claude-code/commands/relai-backup.md`, `adapters/claude-code/commands/relai-security.md`, `docs/zasoby/branding/ikony/**`, `docs/fixy/AUDYT_MODOW/zrzuty/**` | `docs/zasoby/film/zrodla/testy/*.test.mjs` | — | — | — |
+| Strona | `site/**` | `site/**/*.test.mjs` | — | — | — |
+| Film | `docs/zasoby/film/**` | `docs/zasoby/film/zrodla/testy/*.test.mjs` | — | — | — |
 | Mod panel | `panel/**` | `panel/**/*.test.ts*` | — | — | — |
 | Mod progress | `progress/**` | `progress/**/*.test.ts*` | — | — | — |
 | Mod cache-keeper | `cache-keeper/**` | `cache-keeper/**/*.test.ts*` | — | — | — |
@@ -65,7 +70,7 @@ kopiuje całe drzewo robocze, ma własną sekcję zależną od wszystkich pozost
 | Mod research | `research/**` | `research/**/*.test.ts*` | — | — | — |
 | Mod research — node:test | `research/**`, `.claude-plugin/marketplace.json` | `research/hooks/*.test.mjs` | — | — | — |
 | Fixtura stanowiska pomiaru | `core/evals/fixtures/zakres/**` | `core/evals/fixtures/zakres/test/*.test.js` | — | — | — |
-| Metadane repozytorium | `.claude/**`, `.gitignore`, `.worktreeinclude`, `.scrollcraft.json`, `LICENSE`, `.github/**` | — | — | — | — |
+| Metadane repozytorium | `.claude/**`, `.claude-plugin/**`, `.gitignore`, `.worktreeinclude`, `.scrollcraft.json`, `LICENSE`, `.github/**` | — | — | — | — |
 
 ## Zawsze pełny zestaw
 

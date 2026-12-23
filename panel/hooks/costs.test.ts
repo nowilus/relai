@@ -1,7 +1,9 @@
+import { wordsOf } from './drawn-fixture'
 import { describe, expect, mock, test, type TestBody } from 'claude-code/testing'
 import type { On, RenderElement, RenderNode, TurnStepResult } from 'claude-code'
 import { RECORD_FIELDS } from './core/measure.mjs'
 import { BAND, THEME } from './core/theme.mjs'
+import { barRule } from './bar-card'
 
 // The collector and the cost report of the RelAI panel (plan PANEL_CLAUDE, E3): every request of
 // the main loop and of subagents and each compaction to a file per session; sums without
@@ -338,23 +340,17 @@ describe('the cost report', () => {
 
 describe('the band among the other mods above the prompt', () => {
   // WYGLAD_PANELU E1 (variant 3b, accepted 2026-10-14; was a soft background of its own): no
-  // surface and no frame, every color a theme key; on the desktop a fading hairline between two
+  // surface and no frame, every color a theme key; on the desktop a drawn path between two
   // RelAI bars, none above the engine's own row (Łukasz, 2026-10-14)
-  test('a RelAI bar beneath: a rule between them on the desktop, none in the terminal', async ($, on) => {
-    world(on, BASE, {}, 0, NOW, 'relai-cache-card')
-    await start($)
-    for (const surface of ['terminal', 'desktop'] as const) {
-      // 2.1.323+: the band's arrangement names the row beneath (Aneks E.10); next(e) is the engine's
-      // handle. The harness renders the rows itself (ours, then the stub beneath) for the list
-      const list = await $.ui.mount({ plugin: 'relai-panel', surface, component: 'AbovePromptList', props: { rows: [], hasSurvey: false, isCollapsed: false, isWorking: false, maxRows: 10, bodyColumns: 140, scroll: { offset: 0, bodyRows: 9 }, view: {} } } as never)
-      await list.unmount()
-      const ui = await $.ui.mount({ plugin: 'relai-panel', surface, component: 'AbovePrompt', props: { hasSurvey: false, isWorking: false, maxRows: 10, bodyColumns: 140, scroll: { offset: 0, bodyRows: 9 }, view: {} } })
-      const rule = await ui.find({ key: 'rule' })
-      if (surface === 'desktop') expect(JSON.stringify(rule)).toContain('prefers-color-scheme: light')
-      else expect(rule).toBeUndefined() // the terminal's rows count: no rule there
-      expect(await ui.find({ key: 'relai-cache-card' })).toBeDefined()
-      await ui.unmount()
-    }
+  test('before 2.1.323 a bar sees the bar beneath it: a path under this one where drawings go, none under the last or in words', () => {
+    const el = { Box: 'Box', Svg: 'Svg' } as never
+    const node = (key: string) => ({ type: 'Box', props: { key } }) as never
+    const drawn: number[] = []
+    const draw = (px: number, seed: number) => { drawn.push(px, seed); return { width: px, height: 28, alt: 'x', svg: '<svg/>' } }
+    expect(barRule(el, true, 140, draw, node('relai-cache-card'), 1)).not.toBeNull()
+    expect(drawn).toEqual([138 * 7.5, 1])
+    expect(barRule(el, true, 140, draw, node('engine'), 1)).toBeNull()
+    expect(barRule(el, false, 140, draw, node('relai-cache-card'), 1)).toBeNull()
   })
 
   test('only the engine beneath: no rule under the bar, no surface or frame', async ($, on) => {
@@ -367,8 +363,8 @@ describe('the band among the other mods above the prompt', () => {
       expect(props?.backgroundColor).toBeUndefined()
       expect(props?.borderStyle).toBeUndefined()
       expect(await ui.find({ key: 'rule' })).toBeUndefined()
-      expect(textOf(frame)).toMatch(/^plan/) // the label, without "RelAI ·" since brief v2
-      expect(textOf(frame)).not.toContain('engine') // the mods beneath stay outside the frame
+      expect(wordsOf(frame)).toMatch(surface === 'desktop' ? /^(plan )?brak aktywnego planu/ : /^plan/) // drawn, the bar needs no label
+      expect(wordsOf(frame)).not.toContain('engine') // the mods beneath stay outside the frame
       expect(await ui.find({ key: 'engine' })).toBeDefined()
       await ui.unmount()
     }

@@ -15,7 +15,8 @@
 import type { Elements, RenderChildren } from 'claude-code'
 import type { AgentRun, ToolStep } from './core/agents.mjs'
 import { TOOL_KIND_WORD } from './core/agents.mjs'
-import { AGENT_HUES, CARD_BAR, MASCOT, ROLES, STILL_FRAME, cardBarSvg, mascotGlyph, mascotSvg } from './core/mascots.mjs'
+import { AGENT_HUES, CARD_BAR, GLYPH_WIDTH, ROLES, cardBarSvg, mascotGlyph } from './core/mascots.mjs'
+import { agentFigureSvg } from './core/agentfigure.mjs'
 import { CARD_FRAME, cardFrameEndSvg, cardFrameMiddleSvg, cardFrameTopSvg, contextWords, modelName, nameSvg } from './core/agentcard.mjs'
 import { HEADING_ART } from './core/headings-progress.mjs'
 import { THEME } from './core/theme.mjs'
@@ -44,10 +45,8 @@ export type AgentsPane = {
 
 /** How many cards a group draws; the rest is one line (DESIGN.md 9: lists with a limit). */
 export const GROUP_LIMIT = 12
-/** Columns the character takes beside a card's text. */
-const PET_COLUMNS = 10
 /** The terminal glyph's columns. */
-const GLYPH_COLUMNS = MASCOT.terminalWidth + 1
+const GLYPH_COLUMNS = GLYPH_WIDTH + 1
 /** Steps under the live line while the full list is closed. */
 const HISTORY = 3
 /** CSS pixels a column of the pane, the estimate the card's drawings are sized by (DESIGN.md §6). */
@@ -55,13 +54,13 @@ const COLUMN_PX = 7
 /** CSS pixels a column of the desktop pane, measured live 2026-10-23 (~9.8: a card sized by 7 left a hole). */
 const CARD_COLUMN_PX = 9.5
 /** The drawn character beside the name on the desktop card. */
-const PET_PX = { width: 44, height: 38 }
+const PET_PX = 44
 /** Columns from which the cards stand two in a row. */
 const TWO_COLUMNS = 110
 /** Cards drawn with their frame under them; more and every card takes a Box frame (DESIGN.md §9). */
 const DRAWN_FRAMES = 8
-/** Cards with their character, name and frame drawn, the newest first; older ones stand as text (~13K characters a card: DESIGN.md §9). */
-const DRAWN_CARDS = 16
+/** Cards with their character, name and frame drawn, the newest first; older ones stand as text (~20K characters a card: DESIGN.md §9). */
+const DRAWN_CARDS = 10
 /** Keys of the hidden copy under a drawn frame. */
 const HIDDEN = '~u'
 
@@ -94,7 +93,7 @@ export function agentsPane(el: AnyTable, isGui: boolean, p: AgentsPane): RenderC
   const { Box, Text, Button } = el
   const Svg = isGui && 'Svg' in el ? el.Svg : null
   const frame = isGui ? { borderStyle: 'round' as const } : {}
-  const textColumns = Math.max(16, p.columns - (isGui ? 6 : 4) - (Svg ? PET_COLUMNS : GLYPH_COLUMNS))
+  const textColumns = Math.max(16, p.columns - (isGui ? 6 : 4) - (Svg ? 0 : GLYPH_COLUMNS))
   // About 7 CSS pixels a column on the desktop; the Box holds the drawing to its width
   const barPx = Math.max(60, Math.min(640, textColumns * 7))
 
@@ -125,19 +124,11 @@ export function agentsPane(el: AnyTable, isGui: boolean, p: AgentsPane): RenderC
       </Box>
     : null
 
+  /** The character of a card that stands as text: the terminal's glyph; a desktop card past the drawn ones has none. */
   const pet = (a: AgentRun) => {
+    if (Svg) return null
     const hue = AGENT_HUES[a.hue % AGENT_HUES.length]
-    const role = ROLES[a.role] ?? ROLES.worker
-    if (Svg) {
-      const isWalking = a.status === 'running'
-      const still = a.status === 'done' ? STILL_FRAME.done : STILL_FRAME.failed
-      // Two agents in step would look like one animation: each starts at its own place in the round
-      const phase = (a.at % 997) / 997
-      return <Box key="pet" width={PET_COLUMNS} flexShrink={0}>
-        <Svg source={mascotSvg(a.role, a.hue, { isWalking, phase, still })} alt={`${a.name}, ${role.animal} — ${role.role}, kolor ${hue?.name ?? ''}`} width={MASCOT.width} height={MASCOT.height} />
-      </Box>
-    }
-    const [top, bottom] = mascotGlyph(0)
+    const [top, bottom] = mascotGlyph(a.status === 'running')
     return <Box key="pet" width={GLYPH_COLUMNS} flexShrink={0} flexDirection="column">
       <Text key="g1" color={hue?.color}>{top}</Text>
       <Text key="g2" color={hue?.color}>{bottom}</Text>
@@ -238,9 +229,9 @@ export function agentsPane(el: AnyTable, isGui: boolean, p: AgentsPane): RenderC
         <S source={isHollow ? `<svg xmlns="http://www.w3.org/2000/svg" width="${d.width}" height="${d.height}"/>` : d.svg} alt={alt} width={d.width} height={d.height} />
       </Box>
     )
-    const still = a.status === 'done' ? STILL_FRAME.done : STILL_FRAME.failed
-    const pet = { svg: isHollow ? '' : mascotSvg(a.role, a.hue, { isWalking: isRunning, phase: (a.at % 997) / 997, still }), ...PET_PX }
-    const name = nameSvg(a.name, Math.max(80, cardPx - PET_PX.width - 70))
+    // Two agents in step would look like one animation: each starts at its own place in the round
+    const pet = { svg: isHollow ? '' : agentFigureSvg(a.role, a.hue, { status: a.status, phase: (a.at % 997) / 997, px: PET_PX }), width: PET_PX, height: PET_PX }
+    const name = nameSvg(a.name, Math.max(80, cardPx - PET_PX - 70))
     // The figures as a grid across the card: each a label and its value, side by side while they
     // fit, wrapping cell by cell in a narrow pane (live 2026-10-23: "w jednej linii, na pełną
     // szerokość kafelka"). No-break spaces keep a value whole when a cell wraps

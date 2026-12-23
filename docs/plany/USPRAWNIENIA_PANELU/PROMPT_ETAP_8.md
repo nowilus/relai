@@ -134,35 +134,35 @@ Rzecz potrzebna spoza listy → sygnał odchylenia: odnoga, aneks albo „świad
 Każdy punkt Weryfikacji, który przeszedł, odhaczasz w `PROMPT_ETAP_8.md` (`- [ ]` → `- [x]`)
 zaraz po jego sprawdzeniu, nie na końcu etapu; punkt, który nie przeszedł, zostaje pusty.
 
-- [ ] Model sesji ma klasę `strong` albo wyższą; `git status --short` przed pracą pokazuje najwyżej
+- [x] Model sesji ma klasę `strong` albo wyższą; `git status --short` przed pracą pokazuje najwyżej
       `.claude/launch.json` albo niezacommitowany Aneks B (inaczej zatrzymaj się i zapytaj).
-- [ ] Sonda: trzy odpowiedzi z dowodem (log sondy, model nowej sesji, zdanie Łukasza), zapisane we wpisie.
-- [ ] Testy wiersza: każda pozycja kolejności z 2a i 2b, brak wiersza przy `isWorking` i gdy nie ma nic do zrobienia. Każdy
+- [x] Sonda: trzy odpowiedzi z dowodem (log sondy, model nowej sesji, zdanie Łukasza), zapisane we wpisie.
+- [x] Testy wiersza: każda pozycja kolejności z 2a i 2b, brak wiersza przy `isWorking` i gdy nie ma nic do zrobienia. Każdy
       nowy test pada na kodzie sprzed zmiany.
-- [ ] Podwójny klik: „Otwórz E… obok”, „Zaczynamy” i „Commit i push” wysyłają raz; druga sesja nie powstaje także z drugiego
+- [x] Podwójny klik: „Otwórz E… obok”, „Zaczynamy” i „Commit i push” wysyłają raz; druga sesja nie powstaje także z drugiego
       okna.
-- [ ] Dowód negatywny: test potwierdza, że „Otwórz obok” nie zapisuje pliku zgody, a „Commit i push” nie uruchamia
+- [x] Dowód negatywny: test potwierdza, że „Otwórz obok” nie zapisuje pliku zgody, a „Commit i push” nie uruchamia
       `git commit` ani `git push`.
-- [ ] Git: testy na folderze bez gita, bez zdalnego repozytorium, ze starym plikiem poza gitem i z niewysłanym commitem.
-- [ ] Agenci: licznik jest przy pracy i po niej, znika w sesji bez agentów i bez moda `relai-progress`; panel agentów i koszt
-      działają jak przed zmianą (testy, których zmiana nie dotyczy, bez zmian treści).
-- [ ] Czas odczytu gita i listy sesji zmierzony na tym repo; liczby we wpisie, a w rysowaniu nie ma żadnego odczytu.
-- [ ] Zgodność: testy panelu, `relai-progress` i `relai-cache-keeper` na 2.1.295 bez nowych porażek wobec stanu sprzed etapu
+- [x] Git: testy na folderze bez gita, bez zdalnego repozytorium, ze starym plikiem poza gitem i z niewysłanym commitem.
+- [x] Agenci (Aneks C: własny pasek `relai-progress` zamiast licznika): pasek jest przy pracy i po niej, znika w sesji bez
+      agentów; panel agentów i koszt działają jak przed zmianą (testy, których zmiana nie dotyczy, bez zmian treści).
+- [x] Czas odczytu gita i listy sesji zmierzony na tym repo; liczby we wpisie, a w rysowaniu nie ma żadnego odczytu.
+- [x] Zgodność: testy panelu, `relai-progress` i `relai-cache-keeper` na 2.1.295 bez nowych porażek wobec stanu sprzed etapu
       (stan zapisujesz przed pierwszą zmianą).
 - [ ] Próba na żywo przed wydaniem: Łukasz przechodzi drogę koniec etapu → „Otwórz obok” → „Zaczynamy” → agenci → „Commit
       i push”. Prośba mówi, co kliknąć i gdzie patrzeć (L-0395), warunki sprawdzasz sam (L-0397), a tura kończy się bez
       ramki z przyciskami (P-041).
-- [ ] Wygląd: zrzuty pasków w jasnym i ciemnym wyglądzie oraz w wąskim oknie; nic nie wychodzi poza ramkę.
-- [ ] Testy: sekcje wskazane przez `test-scope.js plan` („Mod panel”, „Mod progress”, „Mod cache-keeper”, „Panel rdzenia”,
+- [x] Wygląd: zrzuty pasków w jasnym i ciemnym wyglądzie oraz w wąskim oknie; nic nie wychodzi poza ramkę.
+- [x] Testy: sekcje wskazane przez `test-scope.js plan` („Mod panel”, „Mod progress”, „Mod cache-keeper”, „Panel rdzenia”,
       „Spójność adapterów”, „Strona” i zależne); zdanie „Zakres testów: …” przed pierwszą komendą, każdy przebieg z `record`.
-- [ ] `node core/tools/sync-panel-core.js --check` i walidator adapterów bez uwag; `git grep` nie znajduje w dokumentach
+- [x] `node core/tools/sync-panel-core.js --check` i walidator adapterów bez uwag; `git grep` nie znajduje w dokumentach
       użytkownika zdania o pasku postępu jako o czymś, co działa.
 - [ ] Mody próbne zdjęte: lista pluginów i ustawienia takie jak przed etapem. Listę przed pracą zapisujesz do pliku.
-- [ ] Podstawy bezpieczeństwa na zmianie: `git grep` po wzorcu klucza nic nie zwraca; tytuły sesji i nazwy plików trafiają
+- [x] Podstawy bezpieczeństwa na zmianie: `git grep` po wzorcu klucza nic nie zwraca; tytuły sesji i nazwy plików trafiają
       do rysunku jako tekst; argumenty komend nie idą przez powłokę. Zależności etap nie dodaje.
 - [ ] Wydanie: raport `release-check.js` czysty, wersje potwierdzone plikiem instalacji (zasada 10), po aktualizacji Łukasz
       widzi nowe paski w zainstalowanej wersji.
-- [ ] Wpis w `docs/DZIENNIK.md` na końcu sekcji „Wpisy”, z podpisem.
+- [x] Wpis w `docs/DZIENNIK.md` na końcu sekcji „Wpisy”, z podpisem.
 - [ ] Pełny zestaw jednostkowy raz, przed commitem wydania: `test-scope.js plan --zamkniecie`, komendy z wyniku z `record`.
       Film pominięty za zgodą Łukasza z 2026-12-22 (BZ1). Nowa porażka nie przechodzi.
 - [ ] Katalog roboczy `.claude/relai/work/USPRAWNIENIA_PANELU/E8/` przejrzany raportem

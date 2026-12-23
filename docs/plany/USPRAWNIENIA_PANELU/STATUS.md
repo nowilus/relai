@@ -12,8 +12,8 @@ E5, E6, E7 (Aneks B).
 | E1 | Klikanie i komunikaty | ZREALIZOWANY 2026-12-22 | [PROMPT_ETAP_1.md](PROMPT_ETAP_1.md) | wydany z E2 w 3.12.1 |
 | E2 | Dane, cennik i szybkość | ZREALIZOWANY 2026-12-22 | [PROMPT_ETAP_2.md](PROMPT_ETAP_2.md) | wydanie 1: `relai` 3.12.1, panel 0.25.1 i pięć modów; próba na żywo nie przeszła, usterka karty w E3 (Aneks A) |
 | E3 | Próba na żywo i wzór | ZREALIZOWANY 2026-12-22 | [PROMPT_ETAP_3.md](PROMPT_ETAP_3.md) | wybrana odmiana A „kafle z opisem”; przyczyny karty z E2 nie znaleziono, zabezpieczenie w kodzie (wychodzi z wydaniem E8) |
-| E8 | Paski nad polem | GOTOWY DO STARTU | [PROMPT_ETAP_8.md](PROMPT_ETAP_8.md) | dodany Aneksem B, wykonywany przed E4; wydanie dodatkowe |
-| E4 | Rama panelu | OCZEKUJE | [PROMPT_ETAP_4.md](PROMPT_ETAP_4.md) | po E8; podział `register.tsx` osobnym commitem, nagłówki Kalam |
+| E8 | Paski nad polem | ZREALIZOWANY 2026-12-23 | [PROMPT_ETAP_8.md](PROMPT_ETAP_8.md) | dodany Aneksem B, rozszerzony Aneksem C (trzy paski rysowane od nowa); przed E4; wydanie dodatkowe w toku, po próbie na żywo |
+| E4 | Rama panelu | GOTOWY DO STARTU | [PROMPT_ETAP_4.md](PROMPT_ETAP_4.md) | po E8; podział `register.tsx` osobnym commitem, nagłówki Kalam |
 | E5 | „Teraz” i Komendy | OCZEKUJE | — | — |
 | E6 | Koszty, Dokumenty, Mapa, Pomoc | OCZEKUJE | — | wydanie 2 |
 | E7 | Angielski i zamknięcie | OCZEKUJE | — | wydanie 3 |
@@ -33,6 +33,8 @@ Materiał źródłowy: [możliwości aplikacji](ROZPOZNANIE/A_mozliwosci.md), [w
   **ROZSTRZYGNIĘTA 2026-12-22 — sesji już nie ma na liście**
 - **Nagłówki Kalam, których aplikacja nie rysuje (P-086): naprawa w E4 aneksem czy osobno** · źródło: wpis dziennika
   2026-12-22 (E3) · **ROZSTRZYGNIĘTA 2026-12-22 — naprawa w E4 (Aneks B)**
+- **Zakres przebudowy wyglądu całego RelAI w stylu pasków: aneks do E4–E7 czy osobny plan** · źródło: Aneks C, wpis
+  dziennika 2026-12-23 (E8) · **OTWARTA**, do rozstrzygnięcia przed startem E4
 
 ## Dziennik wdrożenia
 
@@ -52,3 +54,9 @@ Materiał źródłowy: [możliwości aplikacji](ROZPOZNANIE/A_mozliwosci.md), [w
   niemy. Karty z E2 nie odtworzono, UP3 zostaje otwarte. E4 gotowy do startu.
 - 2026-12-22 — Aneks B („Tak, dopisz”): nowy etap E8 „Paski nad polem” przed E4, wydanie dodatkowe, nagłówki Kalam w E4.
   E8 gotowy do startu, E4 wraca do OCZEKUJE.
+- 2026-12-23 — E8 rozpoczęty.
+- 2026-12-23 — Aneks C („robimy to teraz”): pasek cache z obiektów, własny pasek agentów w `relai-progress`, szlak etapów
+  na pasku planu, przyciski „Znaczek” i napisy krojem Nunito, wybrane przez Łukasza na próbie nad polem.
+- 2026-12-23 — E8: praca gotowa i sprawdzona przez Łukasza na żywo („zadziałały oba przyciski ze startem etapu i commitem
+  i pushem”); cienka kreska między paskami, drogowskaz z folderem i gałęzią. Zostają wydanie, „Zaczynamy” w nowej wersji
+  i porządki w katalogu roboczym.

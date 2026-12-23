@@ -51,6 +51,14 @@ Na koniec E<N>: [ ] 1 STATUS  [ ] 1a katalog roboczy  [ ] 2 dziennik  [ ] 3 bram
 6. **Commit** — propozycja, conventional message. Pytasz w tym rytuale tylko o dwie rzeczy:
    skasowanie grup katalogu roboczego (punkt 1a) i commit (ten punkt).
 
+**Aplikacja z paskami RelAI** (aplikacja desktopowa Claude Code i włączony plugin `relai-panel` —
+wpis `relai-panel@relai` w `enabledPlugins`). Commit i następny etap mają tam przyciski na pasku nad
+polem, a ramka pytania z przyciskami ten pasek zasłania. Dlatego propozycja commita jest zdaniem
+w wiadomości końcowej, z gotowym conventional message, a ostatnia tura kończy się bez pytania
+z przyciskami — ani AskUserQuestion, ani pola następnego kroku. Zgoda dalej jest wymagana: na commit
+(słowo człowieka albo jego przycisk „Commit i push”) i na skasowanie katalogu roboczego, o które
+pytasz wcześniej, w punkcie 1a. Bez pasków (terminal, Codex, Cursor) pytasz jak dotąd.
+
 **Ostatni etap planu.** Zamykany etap był ostatnim w planie → z tej listy wykonujesz punkty 1
 i 1a, a w miejsce punktów 2–5 sekwencję z `plan-closing.md`; commit (punkt 6) proponujesz raz,
 na końcu całości. Wpis dziennika i `STATE.md` powstają **raz** — w punktach 3 i 4 zamknięcia

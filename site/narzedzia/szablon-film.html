@@ -136,23 +136,22 @@
               <span class="pasek-makieta__etykieta">{{etykieta}}</span>
               <span class="pasek-makieta__tresc">
 {{#plan}}
-                <span class="pm-wiersz"><b>{{nazwa}}</b><span class="pm-status">{{status}}</span><span class="pm-cichy">{{etap}}</span></span>
+                <span class="pm-plan"><img src="{{baza}}grafika/paski/{{szlak.plik}}" alt="" width="{{szlak.szer}}" height="{{szlak.wys}}" loading="lazy"><span class="pm-karta"><b>{{nazwa}}</b><span class="pm-status">{{status}}</span><span class="pm-cichy">{{temat}}</span></span></span>
 {{/plan}}
-{{#postep}}
-                <span class="pm-segmenty">{{#segmenty}}<i style="--seg:{{kolor}}"></i>{{/segmenty}}</span>
-                <span class="pm-wiersz"><i class="pm-kolko"></i><b class="pm-utnij">{{biezacy}}</b><span class="pm-cichy pm-utnij">{{nastepny}}</span><span class="pm-rozwin">{{przycisk}}</span></span>
-{{/postep}}
-{{#cache}}
-                <span class="pm-baterie">
-{{#baterie}}
-                  <span class="bateria" style="--zostalo:{{zostalo}};--bateria-kolor:{{kolor}}"><i class="bateria__ikona"></i><span>{{etykieta}}</span><b>{{wartosc}}</b><small class="bateria__dopisek">{{dopisek}}</small></span>
-{{/baterie}}
-                  <span class="pm-kontekst" style="--uzyte:{{kontekst.uzyte}};--prog:{{kontekst.prog}};--k-kolor:{{kontekst.kolor}}"><i class="pm-kontekst__tor"></i></span>
-                  <span class="pm-kontekst__tekst">{{kontekst.etykieta}}<b>{{kontekst.tekst}}</b></span>
+{{#agenci}}
+                <span class="pm-agenci">
+{{#postacie}}
+                  <img src="{{baza}}grafika/paski/{{plik}}" alt="" width="{{szer}}" height="{{wys}}" loading="lazy">
+{{/postacie}}
                 </span>
+{{/agenci}}
+{{#cache}}
+                <picture class="pm-cache"><source media="(max-width: 860px)" srcset="{{baza}}grafika/paski/{{waski.plik}}" width="{{waski.szer}}" height="{{waski.wys}}"><img src="{{baza}}grafika/paski/{{szeroki.plik}}" alt="" width="{{szeroki.szer}}" height="{{szeroki.wys}}" loading="lazy"></picture>
 {{/cache}}
               </span>
+{{#licznik}}
               <span class="pasek-makieta__liczba"><b>{{liczba}}</b> {{jednostka}}</span>
+{{/licznik}}
             </div>
 {{/makiety.paski}}
           </div>

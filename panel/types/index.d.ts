@@ -83,6 +83,13 @@ declare module 'claude-code' {
       /** AUDYT_MODOW Z4: the paths the writing tools of the main turn named (subagents' too), with
        * the turn they belong to; only the documents tab reads it. */
       turnChanged: { turn: string, paths: string[] }
+      /** USPRAWNIENIA_PANELU E8: the /relai-stage this session ran last, until "Zaczynamy" is sent; ''
+       * for a topic or a stage it did not name. */
+      stageAsk: { session: string, topic: string, stage: string, isSent: boolean } | null
+      /** E8: the files outside git when the session began: only newer ones count as unsaved. */
+      repoBase: { session: string, untracked: string[] } | null
+      /** E8: the stage pressed on the plan bar, and the stage the session stood at then; '' for none. */
+      barStage: { at: string, id: string }
     }
   }
 }

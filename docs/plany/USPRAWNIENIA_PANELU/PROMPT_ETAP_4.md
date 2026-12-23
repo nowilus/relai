@@ -1,6 +1,6 @@
 # PROMPT_ETAP_4 — Rama panelu: jedno miejsce na pytanie i wynik, tabela wersji, podział głównego pliku
 
-Plan: USPRAWNIENIA_PANELU • Etap: **E4 z E8, po E8** (Aneks B) • Wygenerowano: 2026-12-22 (autor: Opus 5.6, w rytuale „Na koniec” E3; poprawiony tego dnia po Aneksie B, stan wyjściowy uzgadnia zamknięcie E8) • Wykonawca: **Opus 5.6 w Claude Code** (klasa `strong`), świeże sesje — `/effort high`
+Plan: USPRAWNIENIA_PANELU • Etap: **E4 z E8, po E8** (Aneks B) • Wygenerowano: 2026-12-22 (autor: Opus 5.6, w rytuale „Na koniec” E3; poprawiony tego dnia po Aneksie B, stan wyjściowy uzgodniony z repo 2026-12-23, przy zamknięciu E8) • Wykonawca: **Opus 5.6 w Claude Code** (klasa `strong`), świeże sesje — `/effort high`
 
 > **Kontrola modelu:** ten etap wymaga modelu klasy **strong**; w tym narzędziu: **Opus 5.6** (lista
 > modeli z dnia `2026-12-21`). Zanim cokolwiek zapiszesz, sprawdź klasę modelu tej sesji na liście
@@ -8,7 +8,7 @@ Plan: USPRAWNIENIA_PANELU • Etap: **E4 z E8, po E8** (Aneks B) • Wygenerowan
 > słabszej klasy → zatrzymaj się przed pierwszym zapisem i poproś użytkownika o przełączenie; ta sama
 > albo wyższa klasa → pracuj i powiedz o różnicy jednym zdaniem; modelu nie ma na liście → napisz
 > jego nazwę, wymaganą klasę i datę listy, bez blokady — decyzja należy do użytkownika. Zalecany
-> poziom `/effort`: `high` (podział pliku 1418 linii bez zmiany zachowania i zgodność z dwiema wersjami silnika).
+> poziom `/effort`: `high` (podział pliku 1550 linii bez zmiany zachowania i zgodność z dwiema wersjami silnika).
 
 ## Co przeczytać na start (w tej kolejności)
 
@@ -17,14 +17,15 @@ Plan: USPRAWNIENIA_PANELU • Etap: **E4 z E8, po E8** (Aneks B) • Wygenerowan
 | `CLAUDE.md` i wyjście `node .claude/relai/tools/start-digest.js` | reguły procesu, stan, ryzyka, indeks „Zasad aktywnych” |
 | `docs/plany/USPRAWNIENIA_PANELU/ROZPOZNANIE/D_proba_E3.md` | całość: wybór i uwagi Łukasza, pomiary, materiał dla E4 (sekcja 5), usterka UP3 (sekcja 2) |
 | `docs/plany/USPRAWNIENIA_PANELU/ROZPOZNANIE/D_wzor/view.tsx` | `strip()`: stany pasa i słowa; `odmiana-A.png` obok pokazuje, jak to wygląda |
-| `docs/DZIENNIK.md` | wyłącznie wpis „USPRAWNIENIA_PANELU E3” |
+| `docs/DZIENNIK.md` | wyłącznie wpisy „USPRAWNIENIA_PANELU E3” i „USPRAWNIENIA_PANELU E8” |
 | `docs/plany/USPRAWNIENIA_PANELU/PLAN.html` | sekcje 5, 6 (wiersz E4), 7 (R1, R5, R9). Pierwsze linie to osadzone fonty: szukaj `id="s5"` i czytaj zakresami |
 | `docs/plany/USPRAWNIENIA_PANELU/ROZPOZNANIE/B_ux.md` | B3, numery 1, 2, 3, 9, 11, 15, 18, 20, 23 |
-| `docs/zasoby/PANEL_RELAI/DESIGN.md` | 4.1a (nowy układ), 5, 7, 9, 12 |
+| `docs/zasoby/PANEL_RELAI/DESIGN.md` | 3 (paski po E8), 4.1a (nowy układ), 5, 7, 9, 12 |
 | `panel/hooks/register.tsx` | całość, zakresami: to plik do podziału |
-| `panel/hooks/{card-answer.ts,pane-parts.tsx,band.tsx,launch.ts,pane-help.tsx}` | odpowiedź na kartę, rysunek karty i linii wyniku, pasek, start sesji, „Formularz” w Pomocy |
-| `docs/LEKCJE.md` | pełne brzmienie zasad 3, 4, 5, 13 i 15 oraz L-0394, L-0395, L-0397, L-0398 |
-| `docs/PULAPKI.md` | P-017, P-018, P-023, P-041, P-043, P-044, P-068, P-083, P-084, P-085, P-086, P-087 |
+| `panel/hooks/{card-answer.ts,pane-parts.tsx,launch.ts,pane-help.tsx}` | odpowiedź na kartę, rysunek karty i linii wyniku, start sesji, „Formularz” w Pomocy |
+| `panel/hooks/{plan-bar.tsx,bar-draw.tsx,band.tsx,next-step.ts,bar-acts.ts,beside.ts}` | pasek planu po E8: rysunek, napisy i przyciski, wersja tekstowa, następny krok, akcje, otwieranie obok i porównanie wersji (`isAtLeast`) |
+| `docs/LEKCJE.md` | pełne brzmienie zasad 3, 4, 5, 13 i 15 oraz L-0394, L-0395, L-0397, L-0398, L-0400, L-0401 |
+| `docs/PULAPKI.md` | P-017, P-018, P-023, P-041, P-043, P-044, P-068, P-083, P-084, P-085, P-086, P-087, P-088, P-089, P-090 |
 
 W trakcie etapu doczytujesz to, czego zadanie wymaga; lista wyżej to lektura startowa.
 
@@ -39,21 +40,28 @@ W trakcie etapu doczytujesz to, czego zadanie wymaga; lista wyżej to lektura st
   funkcji z innego pliku: aplikacja sprzed 2.1.299 nie załadowałaby panelu.
 - „Tak” wykonuje akcję raz, a klik na nieaktualnej karcie nie jest niemy (E3). Oba zachowania zostają.
 - Pasek nad promptem: karta z ostrzeżeniem ma „Zobacz” zamiast „Tak”.
+- Wygląd trzech pasków i cienka kreska między nimi są przyjęte (Łukasz, 2026-12-23). E4 ich nie przerysowuje.
+- Styl pasków obejmie cały RelAI osobną przebudową; o jej zakresie decyduje Łukasz przed startem E4 (bramka w `STATUS.md`).
+  Strona i film czekają do jej końca (D-97).
 - **Granica:** zakładka „Teraz” i kafle Komend to E5; Koszty, Dokumenty, Mapa, Pomoc i wydanie 2 to E6; angielski E7.
   Wydania w tym etapie nie ma.
 
-## Stan wyjściowy (co realnie zastajesz po E3)
+## Stan wyjściowy (co realnie zastajesz po E8)
 
-Wydane i zainstalowane: RelAI 3.12.1, `relai-panel` 0.25.1. Repo jest o jedną poprawkę dalej: `claimPress`
-i `sayAnswered`. Testy panelu: 315 z 315 na 2.1.353, 313 z 315 na 2.1.295. Dwie porażki zastane: „no raw color on
-a Box or a Text…” i „a RelAI bar beneath: a rule between them…”.
+Wydane i zainstalowane: wersje z wydania E8 (numery w `docs/STATE.md`). Testy panelu na 2.1.355: 396 z 396. Na 2.1.295
+391 z 396: pięć porażek to testy rzeczy, których tamten silnik nie zna (trzy o kolejności i kresce z `AbovePromptList`,
+jedna o szlaku z rysunkiem w `Button`, jedna zastana „no raw color on a Box or a Text…”).
 
 ```
-panel/hooks/register.tsx        # 1418 linii: stan, kolektor, akcje, rysowanie panelu i paska
+panel/hooks/register.tsx        # 1550 linii: stan, kolektor, akcje, rysowanie panelu i paska
 panel/hooks/card-answer.ts      # claim, claimPress → refusal → runSteps → komunikat
 panel/hooks/pane-parts.tsx      # confirmCard, sentLine, zakładki, przyciski, DRAW_LIMIT 1200, DRAW_CHARS 280000
-panel/hooks/band.tsx            # pasek: plan, karta z „Zobacz”/„Tak” i „Nie”
-panel/hooks/launch.ts           # startSessionArgs, openedWords, link zapasowy
+panel/hooks/plan-bar.tsx        # rysowany pasek planu (aplikacja); plan-road.ts liczy układ i szlak
+panel/hooks/bar-draw.tsx        # napisy i przyciski „Znaczek”; holdsDrawing. Trzy równe kopie w trzech modach
+panel/hooks/bar-card.tsx        # wersja tekstowa paska, kolejność pasków i kreska między nimi (stackBars). Trzy kopie
+panel/hooks/band.tsx            # pasek tekstowy: terminal, VS Code, telefon, starsza aplikacja
+panel/hooks/next-step.ts, bar-acts.ts, beside.ts, repo-state.ts   # następny krok, jego akcje, sesja obok, git
+panel/hooks/launch.ts           # startSessionArgs z modelem i effort, openedWords, link zapasowy
 panel/hooks/clicks.test.ts      # testy kliknięć; `world`, `leftBehind`, `hold`
 .claude/relai/work/USPRAWNIENIA_PANELU/cli-2.1.295/   # stare CLI, 248 MB, zostaje do końca planu
 docs/plany/USPRAWNIENIA_PANELU/ROZPOZNANIE/D_wzor/    # wzór, naglowki.py, uklad.ps1 i pomiar.ps1
@@ -67,7 +75,7 @@ przycisku „Panel” na pasku planu.
 
 **Rozstrzygnięte Aneksem B (2026-12-22):** nagłówki Kalam, których aplikacja nie rysuje (P-086), naprawia ten etap
 (punkt 9 zakresu). Pytania na starcie nie ma. E8 dowiózł otwieranie sesji obok i wybór modelu; sprawdź w kodzie, zanim
-zaczniesz punkt 3.
+zaczniesz punkt 3 (`launch` w `register.tsx`, `beside.ts`).
 
 **Zasady do doczytania z `docs/LEKCJE.md` (pełne brzmienie):** 3, 4, 5, 13, 15.
 **Ryzyka etapu:** UP1, UP3 i C1 (tabela w dzienniku); R1, R5 i R9 z sekcji 7 planu.
@@ -83,8 +91,8 @@ zaczniesz punkt 3.
    i rysowanie idą do plików w `panel/hooks/`; wszystko, co używa `$`, zostaje w `register.tsx` jako domknięcia. Pliki
    mają do 800 linii, a gdy reguła `$` na to nie pozwala, mówisz to wprost z liczbą linii. Testy bez zmian treści.
 2. **Tabela wersji** (R1, UP1) — jeden plik w `panel/hooks/`: od której wersji działa `Text size/weight/tabular`
-   (2.1.299), `maxLines` (2.1.326), `Button` z `Box` (2.1.337), `$.ui.toast` z `place` (2.1.333). Wersję czytasz
-   z silnika, nieznana znaczy najstarsza. Rysunek odrzucony mimo tabeli → drugi rysunek bez nowości.
+   (2.1.299), `maxLines` (2.1.326), `Button` z `Box` (2.1.337), `$.ui.toast` z `place` (2.1.333). E8 ma już
+   `isAtLeast` i `SINCE_CONSENT` w `beside.ts` oraz `holdsDrawing` w `bar-draw.tsx`: tabela je zbiera. Wersję czytasz z silnika, nieznana znaczy najstarsza. Rysunek odrzucony mimo tabeli → drugi rysunek bez nowości.
 3. **Pas** (U1, U2, U9, U18) — `register.tsx`, `pane-parts.tsx`, `card-answer.ts`:
    a. stany: pusty, pytanie, „Pracuję nad tym”, wynik, niepowodzenie; na każdej zakładce w tym samym miejscu;
    b. wynik i niepowodzenie zostają do „Schowaj” albo następnej akcji; treść mówi, co się stało, gdzie i co dalej;
@@ -95,8 +103,8 @@ zaczniesz punkt 3.
    f. podwójny klik w „Wyślij do czatu” i we frazę wysyła raz (odłożone z E1).
 4. **Formularz z Pomocy** (U3) — „Formularz” otwiera formularz widoczny od razu, nad listą komend.
 5. **Słownictwo** (U15, U20) — „Rozwiń/Zwiń” dla sekcji, „Otwórz/Zamknij” dla rzeczy, jeden zapis statusu etapu, jedno
-   słowo na sesję, we wszystkich plikach `pane-*.tsx` i `band.tsx`.
-6. **Przycisk „Panel” na pasku planu** (U11) — `band.tsx`; opis komendy `/relai-panel` wymienia wszystkie zakładki.
+   słowo na sesję, we wszystkich plikach `pane-*.tsx`, `band.tsx` i `plan-bar.tsx`.
+6. **Przycisk „Panel” na pasku planu** (U11) — `plan-bar.tsx` (przycisk „Znaczek”, jak „Panel” na pasku agentów) i `band.tsx`; opis komendy `/relai-panel` wymienia wszystkie zakładki.
 7. **Klawisze** (U23) — najpierw sonda, czy desktop je honoruje. Nie → wpis „świadomie odłożone”, bez kodu.
 8. **Zapisane wartości** (R5) — wartość `$.state`, która zmienia kształt, dostaje znacznik `shape`; test startuje ze
    stanem z 0.25.1 i z wersji wydanej w E8, także z wynikiem i kartą zostawionymi w sesji.
@@ -113,7 +121,7 @@ zaraz po jego sprawdzeniu, nie na końcu etapu; punkt, który nie przeszedł, zo
 
 - [ ] Model sesji ma klasę `strong` albo wyższą; `git status --short` przed pracą pokazuje najwyżej
       `.claude/launch.json` albo niezacommitowane zamknięcie E8 (inaczej zatrzymaj się i zapytaj).
-- [ ] Podział: osobny commit; `git diff` testów w nim pusty, 315 z 315 na bieżącej wersji i 313 z 315 na 2.1.295.
+- [ ] Podział: osobny commit; `git diff` testów w nim pusty, 396 z 396 na bieżącej wersji, a na 2.1.295 te same porażki co w stanie wyjściowym.
 - [ ] Pas: test na każdej zakładce potwierdza, że karta, praca i wynik stoją pod zakładkami, a pod kartką nic się nie
       pojawia. Test pada na kodzie sprzed zmiany.
 - [ ] Wynik nie znika sam: test po 60 s zegara nadal go widzi, a „Schowaj” go zdejmuje.

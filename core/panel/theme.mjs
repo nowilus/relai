@@ -158,8 +158,8 @@ export const COST_COLORS = Object.freeze({
 
 /**
  * The bars above the prompt (E9, Aneks C; look: docs/zasoby/PANEL_RELAI/STYL_PASKOW_CLAUDE.md,
- * chosen 2026-10-09): three calm bars, cache → plan → progress, set apart by a soft background of
- * their own, a gap and a shared grid — the label column on the left, the figure on the right —
+ * chosen 2026-10-09): calm bars, plan and cache (the progress bar left in USPRAWNIENIA_PANELU E8,
+ * D-96), set apart by a soft background of their own, a gap and a shared grid — the label column on the left, the figure on the right —
  * instead of a colored frame (each element above the prompt visibly apart, rule of 2026-10-08).
  * Colors are the brief's, verbatim: the dark reference of the accepted mock-ups. relai-panel,
  * relai-progress and relai-cache-keeper read them from their synced copy of this file.
@@ -175,7 +175,7 @@ export const BAND = Object.freeze({
 export const BAR = Object.freeze({
   text: '#eee8dc',
   muted: '#b8b0a3',
-  labelColumn: 14, // cells, the same in all three bars (brief v2 §5; v1: 16 with "RelAI ·")
+  labelColumn: 14, // cells, the same in both bars (brief v2 §5; v1: 16 with "RelAI ·")
   figureColumn: 11, // cells, never shrunk at the figure's cost (brief: ~76–88 px)
   narrow: 90, // below this many columns the label goes above the content
   tile: Object.freeze({
@@ -185,7 +185,7 @@ export const BAR = Object.freeze({
     failed: Object.freeze({ bg: mix('#262c27', '#df987a', 0.25), text: '#eee8dc', mark: '!' }),
     unknown: Object.freeze({ bg: mix('#262c27', '#464239', 0.6), text: '#b8b0a3', mark: '?' }),
   }),
-  // One segment of the progress bar per item, by its state (calibration 2026-10-09: "Pola
+  // One segment of the stage's progress per item, by its state (calibration 2026-10-09: "Pola
   // i segmenty", a bar cut into segments, not named tiles)
   segment: Object.freeze({
     done: mix('#9cbea2', '#262c27', 0.12),
@@ -358,21 +358,7 @@ export function inkOf(color) {
   return 'muted';
 }
 
-/**
- * The light tuning of the progress list (plan WYGLAD_PANELU, E2, round 3 "J3 miękki", Łukasz
- * 2026-10-15): laid over INK.light in the progress bar's own Svg alone — the other bars and the dark
- * palette stay as they are. Classes of the marks: `ring` a waiting item, `sptrack` the spinner's
- * track; CSS wins over their presentation attributes.
- */
-export const STEP_LIGHT_CSS = '.f-track{fill:#e7e4dd}.f-done{fill:#5aa851}.f-running{fill:#d39a33}.s-running{stroke:#c98a1e}'
-  + '.ring{fill:#efede8;stroke:#cdcac2;stroke-dasharray:none;stroke-width:1px;opacity:1}.sptrack{fill:#f7ecd6;stroke:#f2e3c4}';
-
-/** The CSS of the progress list's marks and segments: inkCss() and STEP_LIGHT_CSS in the light appearance. @returns {string} */
-export function stepCss() {
-  return inkCss() + `@media (prefers-color-scheme: light){${STEP_LIGHT_CSS}}`;
-}
-
-/** The rule above each bar (variant 3b): 22 px of air, a 1 px line fading over its first and last 12 %. */
+/** The rule between the sections of a pane (variant 3b): 22 px of air, a 1 px line fading over its first and last 12 %. */
 export const RULE = Object.freeze({
   height: 22,
   alt: 'linia oddzielająca paski RelAI',
@@ -383,14 +369,13 @@ export const RULE = Object.freeze({
     + '<rect x="0" y="11" width="100%" height="1" fill="url(#g)"/></svg>',
 });
 
-/** What bar-card.tsx takes: the grid of BAR, the text in theme keys, the rule above the card. */
+/** What bar-card.tsx takes: the grid of BAR, the text in theme keys. */
 export const BAR_LOOK = Object.freeze({
   labelColumn: BAR.labelColumn,
   figureColumn: BAR.figureColumn,
   narrow: BAR.narrow,
   text: KEY.text,
   muted: KEY.muted,
-  rule: RULE,
 });
 
 /** A chip of a second row in theme keys: its words in the state's color, no surface of its own. */

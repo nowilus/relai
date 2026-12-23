@@ -88,7 +88,7 @@ export function sceny({ readText, statusAtStart, promptAtStart, repoRoot }) {
 
   const parts = readText(PANE_PARTS);
   const hint = one(parts, /card\.state === 'second' \? '[^']+' : '([^']+)'/, PANE_PARTS);
-  const opened = one(readText(LAUNCH), /: `(Otwarto nową sesję z \$\{text\}[^`]+)`/, LAUNCH).replace('${text}', command);
+  const opened = one(readText(LAUNCH), /(?:: |return )`(Otwarto nową sesję z \$\{text\}[^`]+)`/, LAUNCH).replace('${text}', command);
   const heading = HEADINGS.find((h) => h.key === 'confirm')?.text;
   if (!heading) throw new Error('core/panel/theme.mjs HEADINGS has no confirm');
 
@@ -136,7 +136,7 @@ export function sceny({ readText, statusAtStart, promptAtStart, repoRoot }) {
       gotowe: fact(constOf(handoff, 'SAVE_DONE', HANDOFF), `${HANDOFF} SAVE_DONE`),
       zapis: fact(SAVE_ROW, `${SAVE_SHOT} (zapis LIMIT_CHECKPOINT E3, 2026-10-11)`),
       odnowiony: fact(renewed, `${LIMIT} saveRowText(), po resecie z plikiem wznowienia`),
-      przyciski: fact([one(register, /label="(Wznów pracę)"/, REGISTER), one(register, /label="(Odrzuć)"/, REGISTER)], `${REGISTER}, przyciski paska cache`),
+      przyciski: fact([one(register, /label(?:="|: ')(Wznów pracę)["']/, REGISTER), one(register, /label(?:="|: ')(Odrzuć)["']/, REGISTER)], `${REGISTER}, przyciski paska cache`),
       wznow: fact(`${constOf(handoff, 'RELAI_CONTINUE', HANDOFF)} — plik wznowienia: ${resumeFile}`, `${HANDOFF} relaiResumePrompt(), pierwsza linia`),
     },
   };

@@ -15,6 +15,13 @@ nie wstawiasz go do polecenia, mówisz jednym zdaniem, co komenda przyjmuje.
 **Źródło prawdy to raport skryptu.** Nie liczysz kontroli od nowa i nie oceniasz „na oko”, co jest
 gotowe. Zmiana kontroli = zmiana w `core/tools/release-checks.js` z testem, nie w tej komendzie.
 
+**Strona i film są wstrzymane (D-97, 2026-12-23)** do końca przebudowy wyglądu RelAI: wydanie nie
+wymaga nowych zrzutów, renderu filmu ani odświeżenia strony. Braki kontroli `strona-*` i `film-*`
+raport podaje jako ostrzeżenia „wstrzymane (D-97)”, a zestawy `testy-strony` i `testy-filmu` pomija.
+Nie naprawiasz ich i nie pytasz o nie; w werdykcie mówisz o wstrzymaniu jednym zdaniem. Wiersze
+strony i filmu w tabeli Kroku 3 i akapit o MP4 w Kroku 6 wracają, gdy `WSTRZYMANE`
+w `core/tools/release-checks.js` wróci do `null`.
+
 ## Krok 1 — raport
 
 Uruchom (Bash, `timeout: 600000` — pełny przebieg z testami trwa ~2 minuty):

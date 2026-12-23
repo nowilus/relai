@@ -44,7 +44,7 @@
       "id": "panel",
       "nazwa": "Panel",
       "naglowek": "Wszystko widać nad promptem.",
-      "tekst": "Paski w oknie Claude Code pokazują plan, postęp etapu, limity i koszt sesji. Kokpit /relai-mods pokazuje pluginy i hooki i włącza je jednym przyciskiem.",
+      "tekst": "Paski w oknie Claude Code pokazują etapy planu, następny krok, agentów, limity i koszt sesji. Kokpit /relai-mods pokazuje pluginy i hooki i włącza je jednym przyciskiem.",
       "liczbaKomend": false
     },
     {
@@ -69,8 +69,8 @@
     "skladniki": "Składniki",
     "relai": "RelAI, pamięć projektu",
     "panel": "Panel",
-    "postep": "Pasek postępu",
-    "cache": "Baterie i limity",
+    "postep": "Agenci sesji",
+    "cache": "Cache i limity",
     "wczesny": "wczesny dostęp",
     "komendyEtykieta": "Komendy do wklejenia w terminalu",
     "kopiuj": "Kopiuj",
@@ -89,7 +89,7 @@
     },
     "uwagi": {
       "brakWyboru": "Wybierz co najmniej jeden składnik.",
-      "panelTylkoClaude": "Panel, pasek postępu i baterie działają tylko w Claude Code.",
+      "panelTylkoClaude": "Panele i paski nad promptem działają tylko w Claude Code.",
       "panelBezRelai": "Bez RelAI paski milczą: pokazują się tylko w projekcie RelAI.",
       "restart": "Po instalacji albo aktualizacji zamknij i otwórz całą aplikację.",
       "sciezkaWindows": "Na Windows zamiast ~/narzedzia/relai użyj C:/Narzedzia/relai."
@@ -138,7 +138,7 @@
       "id": "szuflada-laptop",
       "nazwa": "Laptop",
       "tytul": "Paski nad promptem",
-      "tekst": "Trzy paski w oknie Claude Code: plan, postęp etapu oraz cache z limitami i kontekstem.",
+      "tekst": "Trzy paski w oknie Claude Code: szlak etapów planu, agenci sesji oraz cache z limitami, kontekstem i kosztem.",
       "zakladki": "Paski panelu"
     },
     "pudelko": {

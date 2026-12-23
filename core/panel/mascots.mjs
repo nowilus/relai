@@ -1,33 +1,16 @@
-// RelAI core / panel: mascots — the character of each subagent in the RelAI Agents pane, and the
-// bar under its card (odnoga AGENTS_KRABY, 2026-10-23).
+// RelAI core / panel: mascots — who each subagent of the session is: its role, the animal of the role, its name and its
+// colour, the glyph the terminal draws, and the bar under its card (odnoga AGENTS_KRABY, 2026-10-23). The figure
+// itself is agentfigure.mjs.
 //
-// Inspired by Helper Desk by Ben AI (benai-mods, no license): one animated pixel character per
-// subagent and a lively bar on its card. Nothing is copied — Helper Desk carries no license, so the
-// characters, frames, palette and bar are drawn here from scratch (review in docs/DZIENNIK.md,
-// 2026-10-23). Łukasz chose (2026-10-23): no crab; every role a different animal picked by how
-// people see it, dressed for the role, with one piece in the agent's own colour (X/x) so two agents
-// of one role tell apart, and a name from the role's pool.
-//
-// A character stands, crouches, stands and blinks; all frames sit in one drawing and CSS steps
-// through them, so a running agent moves with no clock in the plugin and no redraw of the pane. A
-// finished one is a still frame. Both looks of the app live in the drawing: a mod cannot read the
-// app's look (P-042), so the outline is light under the dark look and dark under the light one, by
-// `prefers-color-scheme` (twoTone() leaves such a drawing as it is). Pure functions; same ESM rule
-// and same copy as plan-state.mjs.
+// Inspired by Helper Desk by Ben AI (benai-mods, no license): nothing is copied, the palette, the names and the bar are
+// our own (review in docs/DZIENNIK.md, 2026-10-23). Łukasz chose: no crab; every role a different animal picked by how
+// people see it, a colour that tells two agents of one role apart, and a name from the role's pool. Pure functions;
+// same ESM rule and same copy as plan-state.mjs.
 
 import { ROOT, mix } from './theme.mjs';
 
-/** The grid of every character, the cell size, one cell of outline round it and a row to crouch. */
-export const MASCOT = Object.freeze({
-  cols: 20,
-  rows: 16,
-  scale: 3, // CSS pixels a cell
-  width: (20 + 2) * 3,
-  height: (16 + 3) * 3,
-  frames: 4,
-  cycleMs: 2400,
-  terminalWidth: 4,
-});
+/** Columns of the terminal's glyph. */
+export const GLYPH_WIDTH = 4;
 
 /** Eight agent colours told apart at a glance in both looks; `name` is what the `alt` says. */
 export const AGENT_HUES = Object.freeze([
@@ -41,238 +24,51 @@ export const AGENT_HUES = Object.freeze([
   Object.freeze({ name: 'oliwkowy', color: '#7d8f2e' }),
 ]);
 
-const EYE = ROOT.kartka;
-const PUPIL = '#241f19';
-/** The outline: a soft rim on the dark sheet, a firm line on paper (both ≥ 3:1, mascots.test.js). */
-export const OUTLINE = Object.freeze({ dark: '#8f887d', light: '#2a241d' });
-
 /**
  * @typedef {'reviewer' | 'auditor' | 'developer' | 'manager' | 'architect' | 'analyst' | 'tester' | 'writer' | 'worker'} RoleKey
- * @typedef {{ role: string, animal: string, outfit: string, names: readonly string[], lid: string,
- *   paint: Readonly<Record<string, string>>, grid: readonly string[] }} Role
+ * @typedef {{ role: string, animal: string, names: readonly string[] }} Role
  */
 
 /**
- * The nine roles. Shared marks: `w` eye white, `p` pupil, `X` the agent's colour, `x` its shade,
- * `f` feet (they stay put when the character crouches); the rest from the role's own paint.
+ * The nine roles.
  * @type {Readonly<Record<RoleKey, Role>>}
  */
 export const ROLES = Object.freeze({
   reviewer: {
-    role: 'Code Reviewer', animal: 'sowa', outfit: 'okrągłe okulary, muszka',
+    role: 'Code Reviewer', animal: 'sowa',
     names: ['Sowa Zofia', 'Sowa Sabina', 'Sowa Stefania', 'Sowa Serafin', 'Sowa Sylwester'],
-    lid: '#8a6a4f',
-    paint: { b: '#8a6a4f', d: '#5e4634', l: '#ecdcc0', m: '#c9ad85', k: '#e0a030', f: '#e0a030', G: '#241f19' },
-    grid: [
-      '....................',
-      '..dd............dd..',
-      '..bdd..........ddb..',
-      '..bbbbbbbbbbbbbbbb..',
-      '.bbGGGGGGbbGGGGGGbb.',
-      '.bbGwwwwGGGGwwwwGbb.',
-      '.bbGwppwGbbGwppwGbb.',
-      '.bbGwppwGbbGwppwGbb.',
-      '.bbGGGGGGkkGGGGGGbb.',
-      '.bbblllllkklllllbbb.',
-      '.dbllllllllllllllbd.',
-      '.dbllllXXxxXXllllbd.',
-      '.dbllmllmllmllmllbd.',
-      '..dbllllllllllllbd..',
-      '...ddbbbbbbbbbbdd...',
-      '.....ff......ff.....',
-    ],
   },
   auditor: {
-    role: 'Audytor bezpieczeństwa', animal: 'pies stróż', outfit: 'czapka ochrony z odznaką, obroża',
+    role: 'Audytor bezpieczeństwa', animal: 'pies stróż',
     names: ['Pies Piotr', 'Pies Pola', 'Pies Patryk', 'Pies Pamela', 'Pies Prot'],
-    lid: '#c89a6a',
-    paint: { b: '#c89a6a', e: '#7a5232', l: '#f1dcc0', n: '#241f19', N: '#27365a', o: '#1b2640', A: '#e2b73d', f: '#7a5232' },
-    grid: [
-      '......NNNNNNNN......',
-      '.....NNNNAANNNN.....',
-      '.....NNNAAAANNN.....',
-      '...oooooooooooooo...',
-      '.ee.bbbbbbbbbbbb.ee.',
-      '.eeebbwwbbbbwwbbeee.',
-      '.eeebbwpbbbbpwbbeee.',
-      '.eee.bbbllllbbb.eee.',
-      '.ee..bbllnnllbb..ee.',
-      '.....bbllllllbb.....',
-      '......bbbbbbbb......',
-      '.....bXXXXXXXXb.....',
-      '....bbbbbAAbbbbb....',
-      '....bbbbbbbbbbbb....',
-      '....bbbbbbbbbbbb....',
-      '.....ff......ff.....',
-    ],
   },
   developer: {
-    role: 'Developer', animal: 'bóbr', outfit: 'czapka z daszkiem, laptop',
+    role: 'Developer', animal: 'bóbr',
     names: ['Bóbr Bartek', 'Bóbr Bogna', 'Bóbr Borys', 'Bóbr Beata', 'Bóbr Bruno'],
-    lid: '#8b5e3c',
-    paint: { b: '#8b5e3c', d: '#5a3a24', l: '#d9b48f', n: '#241f19', t: '#fffdf7', L: '#a7b0ba', o: '#eef3f7', M: '#6c747d', f: '#5a3a24' },
-    grid: [
-      '....................',
-      '.......XXXXXX.......',
-      '......XXXXXXXX......',
-      '.....XXXXXXXXXX.....',
-      '...bxxxxxxxxxxxxb...',
-      '..bbbbbbbbbbbbbbbb..',
-      '..bbbwwbbbbbbwwbbb..',
-      '..bbbwpbbbbbbpwbbb..',
-      '..bbbbbbllllbbbbbb..',
-      '..dbbbblnnnnlbbbbd..',
-      '...dbbbllttllbbbd...',
-      '....dbbbbbbbbbbd....',
-      '...LLLLLLLLLLLLLL...',
-      '...LLLLLLooLLLLLL...',
-      '...LLLLLLLLLLLLLL...',
-      '..ffMMMMMMMMMMMMff..',
-    ],
   },
   manager: {
-    role: 'Manager', animal: 'pingwin', outfit: 'frak, kołnierzyk, krawat',
+    role: 'Manager', animal: 'pingwin',
     names: ['Pingwin Paweł', 'Pingwin Patrycja', 'Pingwin Prosper', 'Pingwin Pia', 'Pingwin Placyd'],
-    lid: '#34303c',
-    paint: { b: '#34303c', h: '#5d5868', l: '#f4f1ea', S: '#ffffff', k: '#e8952e', f: '#e8952e' },
-    grid: [
-      '....................',
-      '......bbbhhbbb......',
-      '.....bbbhhbbbbb.....',
-      '....bbbbbbbbbbbb....',
-      '....bbwwbbbbwwbb....',
-      '....bbwpbbbbpwbb....',
-      '...bbbbbkkkkbbbbb...',
-      '...bbbbbbkkbbbbbb...',
-      '..bbbSSllXXllSSbbb..',
-      '..bbbllllXXllllbbb..',
-      '.bbbbllllXXllllbbbb.',
-      '.bbbbllllXXllllbbbb.',
-      '.bbbbllllxxllllbbbb.',
-      '..bbbllllllllllbbb..',
-      '...bbbllllllllbbb...',
-      '.....ff......ff.....',
-    ],
   },
   architect: {
-    role: 'Architekt', animal: 'słoń', outfit: 'kask budowlany, rulon planów',
+    role: 'Architekt', animal: 'słoń',
     names: ['Słoń Stanisław', 'Słoń Sylwia', 'Słoń Szczepan', 'Słoń Sonia', 'Słoń Saturnin'],
-    lid: '#9aa0a8',
-    paint: { g: '#9aa0a8', d: '#6e747c', e: '#8a9098', E: '#d9a0a6', Y: '#f2c230', y: '#c99a16', o: '#e3edf6', f: '#6e747c' },
-    grid: [
-      '.......YYYYYY.......',
-      '......YYYYyYYY......',
-      '.....YYYYYYYYYY.....',
-      '...yyyyyyyyyyyyyy...',
-      '.eeeggggggggggggeee.',
-      'eEEeggwwggggwwggeEEe',
-      'eEEeggwpggggpwggeEEe',
-      'eEEeggggggggggggeEEe',
-      '.eEeggggggggggggeEe.',
-      '..eeggggdddgggggee..',
-      '....gggggddggggg....',
-      '....gggggddggggg....',
-      '..oXXXXXXXXXXXXXXo..',
-      '..oxxxxxxxxxxxxxxo..',
-      '...gggggggggggggg...',
-      '....ffff....ffff....',
-    ],
   },
   analyst: {
-    role: 'Analityk', animal: 'lis', outfit: 'kapelusz odkrywcy',
+    role: 'Analityk', animal: 'lis',
     names: ['Lis Leon', 'Lis Lena', 'Lis Lucjan', 'Lis Laura', 'Lis Lambert'],
-    lid: '#d0703a',
-    paint: { b: '#d0703a', d: '#9c4e24', l: '#fbefe0', n: '#241f19', K: '#c7b48a', f: '#3a2a20' },
-    grid: [
-      '....................',
-      '.b....KKKKKKKK....b.',
-      '.bb...KXXXXXXK...bb.',
-      '.bbKKKKKKKKKKKKKKbb.',
-      '..bbbbbbbbbbbbbbbb..',
-      '.bbbbbbbbbbbbbbbbbb.',
-      '.bbbwwbbbbbbbbwwbbb.',
-      '.bbbwpbbbbbbbbpwbbb.',
-      '.lbbbbbbbbbbbbbbbbl.',
-      '.llllllbbnnbbllllll.',
-      '..llllllllllllllll..',
-      '....llllllllllll....',
-      '...bbbllllllllbbbdd.',
-      '...bbbllllllllbbbddl',
-      '...bbbbbbbbbbbbbbdl.',
-      '....ff......ff......',
-    ],
   },
   tester: {
-    role: 'Tester', animal: 'szop', outfit: 'gogle ochronne, maska szopa',
+    role: 'Tester', animal: 'szop',
     names: ['Szop Szymek', 'Szop Sara', 'Szop Seweryn', 'Szop Stella', 'Szop Sambor'],
-    lid: '#3b3836',
-    paint: { b: '#8d8a86', m: '#3b3836', l: '#e9e4dc', n: '#241f19', Q: '#9fd3e6', q: '#e9f7fc', t: '#3b3836', T: '#c9c4bc', f: '#3b3836' },
-    grid: [
-      '...bb..........bb...',
-      '..bmbb........bbmb..',
-      '..bbbbbbbbbbbbbbbb..',
-      '.XXQQQQXXXXXXQQQQXX.',
-      '.bbQqqQbbbbbbQqqQbb.',
-      '.bmmmmmmbbbbmmmmmmb.',
-      '.bmmwwmmmllmmmwwmmb.',
-      '.bmmwpmllllllmpwmmb.',
-      '.bbmmmllllllllmmmbb.',
-      '..bblllllnnlllllbb..',
-      '...bbllllllllllbb...',
-      '....bbbbbbbbbbbb....',
-      '...bbbllllllllbbbtT.',
-      '...bbbllllllllbbbTt.',
-      '...bbbbbbbbbbbbbtT..',
-      '....ff......ff......',
-    ],
   },
   writer: {
-    role: 'Redaktor dokumentacji', animal: 'kot', outfit: 'beret, szalik',
+    role: 'Redaktor dokumentacji', animal: 'kot',
     names: ['Kot Konrad', 'Kot Klara', 'Kot Kajetan', 'Kot Kalina', 'Kot Kornel'],
-    lid: '#8c8580',
-    paint: { b: '#8c8580', s: '#6c6560', n: '#d98f9a', k: '#e9e4dc', R: '#7a2e3a', r: '#4f1d26', f: '#6c6560' },
-    grid: [
-      '...........r........',
-      '........RRRRRRR.....',
-      '..b...RRRRRRRRRR....',
-      '..bb..RRRRRRRRRRR...',
-      '..bbbbbbbbbbbbbbb...',
-      '..bbbsbbbbbbbbsbbb..',
-      '..bbbwwbbbbbbwwbbb..',
-      '..bbbwpbbbbbbpwbbb..',
-      '..bbbbbbbnnbbbbbbb..',
-      '.kbbbbbbsbbsbbbbbbk.',
-      '..bbbbbbbbbbbbbbbb..',
-      '...XXXXXXXXXXXXXX...',
-      '...xXXXXXXXXXXXXxXX.',
-      '....bbsbbbbbbsbb.XX.',
-      '....bbbbbbbbbbbb.xX.',
-      '.....ff......ff.....',
-    ],
   },
   worker: {
-    role: 'Worker', animal: 'chomik', outfit: 'apaszka',
+    role: 'Worker', animal: 'chomik',
     names: ['Chomik Czesio', 'Chomik Celina', 'Chomik Cyryl', 'Chomik Cecylia', 'Chomik Cezary'],
-    lid: '#d9a25e',
-    paint: { b: '#d9a25e', d: '#a8743a', l: '#f6e6cc', n: '#c4577e', c: '#efa3a3', o: '#fffdf7', f: '#a8743a' },
-    grid: [
-      '....................',
-      '....bb........bb....',
-      '...bXXXXXXXXXXXXb...',
-      '..bXXXoXXXXXXoXXXb..',
-      '..bxxxxxxxxxxxxxxbXX',
-      '.bbbbwwbbbbbbwwbbbbX',
-      '.bbbbwpbbbbbbpwbbbb.',
-      '.bcclllllnnlllllccb.',
-      '.bllllllllllllllllb.',
-      '.bllllllllllllllllb.',
-      '..llllllllllllllll..',
-      '...bbllllllllllbb...',
-      '....bbbbbbbbbbbb....',
-      '....................',
-      '....................',
-      '.....ff......ff.....',
-    ],
   },
 });
 
@@ -339,112 +135,11 @@ export function pickHue(running, next) {
   return hueIndex(next);
 }
 
-/** The frame a character shows in turn: stands, crouches, stands, blinks. */
-const ORDER = Object.freeze([0, 1, 0, 2]);
-/** The still frame of an agent no longer working: standing when done, eyes shut otherwise. */
-export const STILL_FRAME = Object.freeze({ done: 0, stopped: 2, failed: 2 });
+/** The terminal's character, two lines of block glyphs in the agent's colour by the caller: awake, and with its eyes shut. */
+const GLYPHS = Object.freeze({ awake: Object.freeze(['▗▆▆▖', '▝▀▀▘']), asleep: Object.freeze(['▗▬▬▖', '▝▀▀▘']) });
 
-/**
- * The cells of one frame (0 stands, 1 crouches a cell with the feet put, 2 blinks), moved by the
- * outline's cell: a Map "x,y" → colour.
- * @param {RoleKey} key @param {number} hue @param {number} frame @returns {Map<string, string>}
- */
-export function mascotCells(key, hue, frame) {
-  const r = ROLES[key] ?? ROLES.worker;
-  const color = AGENT_HUES[hueIndex(hue)].color;
-  /** @type {Record<string, string>} */
-  const paint = { ...r.paint, w: EYE, p: PUPIL, X: color, x: mix(color, '#000000', 0.3) };
-  const bob = frame === 1 ? 1 : 0;
-  const isEye = (/** @type {number} */ x, /** @type {number} */ y) => 'wp'.includes(r.grid[y]?.[x] ?? '.');
-  /** @type {Map<string, string>} */
-  const cells = new Map();
-  // The feet last: in a crouch the body's lowest row sinks onto them and they stay on top
-  for (const isFoot of [false, true]) {
-    r.grid.forEach((row, y) => [...row].forEach((ch, x) => {
-      if (ch === '.' || (ch === 'f') !== isFoot) return;
-      let c = paint[ch] ?? PUPIL;
-      // A blink: the eye's upper rows take the lid, its last row is a line
-      if (frame === 2 && (ch === 'w' || ch === 'p')) c = isEye(x, y + 1) ? r.lid : PUPIL;
-      cells.set(`${x + 1},${y + 1 + (isFoot ? 0 : bob)}`, c);
-    }));
-  }
-  return cells;
-}
-
-/**
- * Cells as one path of horizontal runs, so a drawing of four frames stays a few kilobytes
- * (DESIGN.md, section 9).
- * @param {readonly (readonly [number, number])[]} cells @returns {string}
- */
-export function runsPath(cells) {
-  /** @type {Map<number, number[]>} */
-  const rows = new Map();
-  for (const [x, y] of cells) rows.set(y, [...(rows.get(y) ?? []), x]);
-  let d = '';
-  for (const y of [...rows.keys()].sort((p, q) => p - q)) {
-    const xs = [...new Set(rows.get(y))].sort((p, q) => p - q);
-    let start = xs[0] ?? 0;
-    let end = start;
-    const close = () => { d += `M${start} ${y}h${end - start + 1}v1h-${end - start + 1}z`; };
-    for (const x of xs.slice(1)) {
-      if (x === end + 1) end = x;
-      else { close(); start = x; end = x; }
-    }
-    if (xs.length) close();
-  }
-  return d;
-}
-
-/** @param {Map<string, string>} cells @returns {string} */
-function frameBody(cells) {
-  /** @type {Map<string, [number, number][]>} */
-  const byColor = new Map();
-  /** @type {Map<string, [number, number]>} */
-  const rim = new Map();
-  for (const [k, c] of cells) {
-    const [x, y] = /** @type {[number, number]} */ (k.split(',').map(Number));
-    byColor.set(c, [...(byColor.get(c) ?? []), [x, y]]);
-    for (const [ax, ay] of /** @type {[number, number][]} */ ([[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]])) {
-      if (!cells.has(`${ax},${ay}`)) rim.set(`${ax},${ay}`, [ax, ay]);
-    }
-  }
-  return `<path class="mascot-o" d="${runsPath([...rim.values()])}"/>`
-    + [...byColor].map(([c, list]) => `<path fill="${c}" d="${runsPath(list)}"/>`).join('');
-}
-
-/**
- * The character as an SVG. `isWalking`: the four frames stepped by CSS from `phase` (0–1 of a round,
- * so two agents do not move in step); otherwise the single `still` frame.
- * @param {RoleKey} key @param {number} hue
- * @param {{ isWalking: boolean, phase?: number, still?: number }} o @returns {string}
- */
-export function mascotSvg(key, hue, o) {
-  const css = `.mascot-o{fill:${OUTLINE.dark}}@media (prefers-color-scheme: light){.mascot-o{fill:${OUTLINE.light}}}`;
-  const head = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${MASCOT.cols + 2} ${MASCOT.rows + 3}" width="${MASCOT.width}" height="${MASCOT.height}" shape-rendering="crispEdges">`;
-  if (!o.isWalking) return `${head}<style>${css}</style>${frameBody(mascotCells(key, hue, o.still ?? 0))}</svg>`;
-  const cycle = MASCOT.cycleMs / 1000;
-  const slot = cycle / MASCOT.frames;
-  const shift = (o.phase ?? 0) * cycle;
-  const walk = `.mascot-f{opacity:0;animation:mascot-step ${cycle}s infinite}`
-    + `@keyframes mascot-step{0%{opacity:1}${100 / MASCOT.frames}%,100%{opacity:0}}`
-    + '@media (prefers-reduced-motion: reduce){.mascot-f{animation:none}.mascot-f0{opacity:1}}';
-  const frames = ORDER.map((f, i) => {
-    // A negative delay starts each slot mid-round, so slot i shows in the i-th quarter
-    const delay = -(((MASCOT.frames - i) * slot + shift) % cycle);
-    return `<g class="mascot-f mascot-f${i}" style="animation-delay:${delay.toFixed(2)}s;animation-timing-function:steps(1,end)">${frameBody(mascotCells(key, hue, f))}</g>`;
-  }).join('');
-  return `${head}<style>${css}${walk}</style>${frames}</svg>`;
-}
-
-/** The terminal's character: two lines of block glyphs, in the agent's colour by the caller. */
-// One per kind of frame: stands, crouches, blinks
-const GLYPHS = Object.freeze([['▗▆▆▖', '▝▀▀▘'], ['▗▄▄▖', '▐▆▆▌'], ['▗▬▬▖', '▝▀▀▘']]);
-
-/** The glyph of slot `slot` of the round (0–3), as the drawing steps through them. @param {number} slot */
-export function mascotGlyph(slot) {
-  const kind = ORDER[((Math.trunc(slot) % ORDER.length) + ORDER.length) % ORDER.length] ?? 0;
-  return /** @type {readonly [string, string]} */ (GLYPHS[kind] ?? GLYPHS[0]);
-}
+/** @param {boolean} isAwake @returns {readonly string[]} */
+export const mascotGlyph = (isAwake) => (isAwake ? GLYPHS.awake : GLYPHS.asleep);
 
 /** The bar under a card. */
 export const CARD_BAR = Object.freeze({ height: 10, wave: 0.38, cycleMs: 2000 });

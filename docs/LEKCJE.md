@@ -712,6 +712,22 @@ w wyzwalacz, przed pracą doczytujesz pełne brzmienie zasady z sekcji „Pełne
 - **Zasada (zasada 5):** po pierwszym ostrzeżeniu skrypt idzie przez Write, a zmiana dokumentu przez Edit, do końca
   sesji.
 
+### L-0400 — „Lepsza jakość” separatora zrozumiana jako więcej rzeczy na rysunku · 2026-12-23 · AKTYWNA
+
+- **Trigger:** USPRAWNIENIA_PANELU E8. Łukasz poprosił, żeby dopracować ścieżkę między paskami: „więcej elementów,
+  dokładniejsza”. Powstała brukowana droga o wysokości 28 px. Odpadła: „za bardzo to rozprasza”, „wygląda jak element
+  panelu, a nie sekcja rozdzielająca”. Przeszła cienka, nierówna kreska z trawką co 150–300 px.
+- **Zasada (zasada 15):** element pomocniczy (separator, tło, ramka) ma być cichszy od treści, którą obsługuje. Jego
+  jakość to ostrość i kształt, nie liczba szczegółów. Przy sprzecznych życzeniach pierwszą próbę robisz w wersji cichszej
+  i pokazujesz ją na prawdziwych paskach.
+
+### L-0401 — Mod próbny z atrapami przycisków przyjęty jako próba na żywo · 2026-12-23 · AKTYWNA
+
+- **Trigger:** USPRAWNIENIA_PANELU E8. Łukasz przyjął wygląd na modach, które rysowały prawdziwe paski, ale przyciski
+  odpowiadały zdaniem „w próbie nic nie robi”. Przed wydaniem trzeba było złożyć drugą próbę, z prawdziwego kodu.
+- **Zasada (zasada 4):** akceptacja wyglądu nie zamyka punktu „próba na żywo”. Próbę działania robisz na kopii
+  prawdziwego moda, a prośba mówi, które przyciski naprawdę coś robią.
+
 ## Lekcje zwinięte
 
 Pełne wpisy lekcji, których zasady żyją w destylacie „Zasady aktywne" (kompresja 2026-08-20).

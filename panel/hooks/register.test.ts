@@ -1,3 +1,4 @@
+import { isBarOfWords, wordsOf } from './drawn-fixture'
 import { describe, expect, mock, test, type TestBody } from 'claude-code/testing'
 import type { On } from 'claude-code'
 
@@ -72,15 +73,18 @@ describe('the RelAI band', () => {
     await start($)
     for (const surface of ['terminal', 'desktop'] as const) {
       const ui = await $.ui.mount({ plugin: 'relai-panel', surface, ...BAND() })
-      const plan = await ui.find({ key: 'plan' })
-      expect(plan?.text).toContain('PANEL_CLAUDE · E1')
-      expect(plan?.text).toContain('W TOKU')
-      expect((await ui.find({ key: 'figure' }))?.text).toContain('0/2')
-      expect((await ui.find({ key: 'figure' }))?.text).toContain('etapów')
-      expect((await ui.find({ key: 'label' }))?.text).toBe('plan')
-      expect(await ui.find({ key: 'cost' })).toBeUndefined()
-      expect((await ui.find({ key: 'relai-band-frame' }))?.text).not.toContain('$1.25')
-      expect((await ui.find({ key: 'relai-band-frame' }))?.text).not.toContain('sesja')
+      const frame = wordsOf(await ui.find({ key: 'relai-band-frame' }))
+      if (await isBarOfWords(ui)) {
+        expect((await ui.find({ key: 'plan' }))?.text).toContain('PANEL_CLAUDE · E1')
+        expect((await ui.find({ key: 'plan' }))?.text).toContain('W TOKU')
+        expect((await ui.find({ key: 'figure' }))?.text).toBe('0/2 etapów')
+        expect((await ui.find({ key: 'label' }))?.text).toBe('plan')
+      } else {
+        expect(frame).toMatch(/^E1 E2 0 z 2 PANEL_CLAUDE /)
+        expect(await ui.find({ key: 'about-E1' })).toBeDefined()
+      }
+      expect(frame).not.toContain('$1.25')
+      expect(frame).not.toContain('sesja')
       expect(await ui.find({ key: 'engine' })).toBeDefined()
       await ui.unmount()
     }
@@ -93,7 +97,7 @@ describe('the RelAI band', () => {
     await start($)
     for (const surface of ['terminal', 'desktop'] as const) {
       const ui = await $.ui.mount({ plugin: 'relai-panel', surface, ...BAND() })
-      expect((await ui.find({ key: 'plan' }))?.text).toContain('PANEL_CLAUDE') // the band is there at all
+      expect(wordsOf(await ui.find({ key: 'relai-band-frame' }))).toContain('PANEL_CLAUDE') // the band is there at all
       expect(await ui.find({ key: 'timer' })).toBeUndefined()
       expect(JSON.stringify(await ui.drawn())).not.toContain('cache ')
       await ui.unmount()

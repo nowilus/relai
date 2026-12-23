@@ -330,8 +330,7 @@ html.ruch .panel.gra .pasek-makieta { transition: clip-path 650ms var(--ease) va
 .panel__ja { justify-self: end; max-width: 70%; padding: 8px 14px; border-radius: 14px; background: var(--m-karta); color: var(--m-tekst);
   font: 500 .9rem/1.4 var(--font-tekst); }
 .panel__odpowiedz { font: 400 .9rem/1.5 var(--font-tekst); color: var(--m-tekst); }
-/* The bars as the app draws them (screenshot of the app 2026-10-16): one card above the prompt,
-   rows plan / postęp / cache split by a hairline, label | content | figure. Colours: INK.dark and the
+/* The bars as the app draws them: one card above the prompt, rows plan / agenci / cache split by a hairline, label | content | figure. Colours: INK.dark and the
    app's surfaces, both from site/dane/makiety.json. */
 .panel__okno { padding: 18px; gap: 12px; }
 .paski { padding: 0 16px; border-radius: 12px; background: var(--m-karta); }
@@ -340,33 +339,19 @@ html.ruch .panel.gra .pasek-makieta { transition: clip-path 650ms var(--ease) va
   padding: 12px 0; font: 500 .88rem/1.4 var(--font-tekst); color: var(--m-tekst); /* the app's .8rem, ~10 % larger for a page (U10) */
 }
 .pasek-makieta + .pasek-makieta { border-top: 1px solid var(--m-linia); }
-.pasek-makieta[data-pasek="cache"] { align-items: center; }
+.pasek-makieta { align-items: center; }
 .pasek-makieta__etykieta { color: var(--m-wyciszony); }
 .pasek-makieta__tresc { display: grid; gap: 4px; min-width: 0; }
 .pasek-makieta__liczba { color: var(--m-wyciszony); white-space: nowrap; }
 .pasek-makieta__liczba b { color: var(--m-tekst); font-weight: 700; }
-.pm-wiersz { display: flex; align-items: center; gap: 10px; min-width: 0; white-space: nowrap; }
-.pm-wiersz b { font-weight: 700; }
+.pm-plan { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; min-width: 0; }
+.pm-karta { display: grid; gap: 2px; min-width: 0; }
+.pm-karta b { font-weight: 700; }
 .pm-status { color: var(--m-w-toku); font-weight: 600; }
 .pm-cichy { color: var(--m-wyciszony); }
-.pm-utnij { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-.pm-segmenty { display: flex; gap: 3px; padding-top: 4px; }
-.pm-segmenty i { flex: 1; height: 3px; border-radius: 2px; background: var(--seg); }
-.pm-kolko { flex: none; width: 11px; height: 11px; border-radius: 50%; border: 1.5px solid var(--m-tor); border-top-color: var(--m-w-toku); }
-.pm-rozwin { flex: none; margin-left: auto; padding: 0 6px; border-radius: 4px; background: #fff; color: #0b0b0b; font-size: .72rem; line-height: 1.5; }
-.pm-baterie { display: grid; grid-template-columns: repeat(3, max-content) minmax(max-content, 1fr); column-gap: 22px; row-gap: 14px; align-items: center; }
-.bateria { position: relative; display: inline-flex; align-items: center; gap: 6px; color: var(--m-wyciszony); white-space: nowrap; }
-.bateria b { color: var(--m-tekst); font-weight: 700; }
-.bateria__dopisek { position: absolute; left: 30px; top: 100%; font-size: .62rem; line-height: 1.2; color: var(--m-wyciszony); }
-.bateria__dopisek:empty { display: none; }
-.bateria__ikona { position: relative; flex: none; width: 22px; height: 10px; border-radius: 3px; border: 1.5px solid var(--m-wyciszony); }
-.bateria__ikona::before { content: ""; position: absolute; inset: 1px; right: auto; width: calc((100% - 2px) * var(--zostalo) / 100); border-radius: 1px; background: var(--bateria-kolor); }
-.bateria__ikona::after { content: ""; position: absolute; right: -4px; top: 2px; width: 2px; height: 3px; border-radius: 0 1px 1px 0; background: var(--m-wyciszony); }
-.pm-kontekst { grid-column: 1 / span 3; position: relative; height: 5px; border-radius: 3px; background: var(--m-tor); }
-.pm-kontekst__tor { position: absolute; inset: 0 auto 0 0; width: calc(var(--uzyte) * 1%); border-radius: 3px; background: var(--k-kolor); }
-.pm-kontekst::after { content: ""; position: absolute; left: calc(var(--prog) * 1%); top: -4px; width: 2px; height: 13px; border-radius: 1px; background: var(--m-tekst); }
-.pm-kontekst__tekst { color: var(--m-wyciszony); white-space: nowrap; }
-.pm-kontekst__tekst b { margin-left: 6px; color: var(--m-tekst); font-weight: 700; }
+.pm-agenci { display: flex; flex-wrap: wrap; gap: 6px 12px; }
+.pm-cache { display: block; }
+.pasek-makieta__tresc img { display: block; max-width: 100%; height: auto; }
 .panel__okno .okno__prompt { height: 44px; border-radius: 12px; background: var(--m-prompt, var(--okno-prompt)); }
 .panel__przyklad { margin-top: 16px; text-align: right; font: 700 1.05rem/1 var(--font-reka); color: var(--txt-3-tekst); }
 
@@ -533,9 +518,6 @@ main { overflow-x: clip; }
   .pasek-makieta__etykieta { grid-column: 1; grid-row: 1; }
   .pasek-makieta__liczba { grid-column: 2; grid-row: 1; }
   .pasek-makieta__tresc { grid-column: 1 / -1; grid-row: 2; }
-  .pm-wiersz { flex-wrap: wrap; white-space: normal; gap: 4px 8px; }
-  .pm-baterie { grid-template-columns: repeat(2, max-content); column-gap: 16px; row-gap: 18px; }
-  .pm-kontekst, .pm-kontekst__tekst { grid-column: 1 / -1; }
   .panel__przyklad { font-size: .9rem; }
   /* the window ends at the prompt, and the prompt has to be in the frame while the section plays
      (Łukasz, 2026-10-19, iPhone: "ten prompt ... jest ucięty"): tighter rows, the reply line goes,
@@ -544,7 +526,6 @@ main { overflow-x: clip; }
   .panel__tekst p { margin-top: 12px; }
   .panel__odpowiedz { display: none; }
   .pasek-makieta { padding: 8px 0; }
-  .pm-baterie { row-gap: 14px; }
 
   /* 5: smaller cards, still half a frame of room on both sides */
   .tasma__wstep { width: auto; margin: 0 var(--margines); }

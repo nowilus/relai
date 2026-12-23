@@ -15,6 +15,7 @@
 //   flagi: --json (raport JSON), --skrot (z --json: skrot dla kroku 2 /relai-release - pelne bledy
 //          i ostrzezenia, bez list plikow i powodow; POPRAWKI_MODOW E4, P-077),
 //          --szybko (bez ciezkich zestawow, raport mowi, co pominieto),
+//          --bez-wstrzymania (kontrole strony i filmu licza sie jak przed D-97),
 //          --tylko <id,id> (wybrane kontrole), --mapa <plik>, --repo <katalog> (fixtury testow),
 //          --wydanie (tryb wydania: komponent ze zmianami i numerem bazy = czerwien "podbicie"),
 //          --komponent <mod> (E3: wydanie samego modu - kontrole z wierszy mapy "mod:<nazwa>",
@@ -36,13 +37,14 @@ const numery = require('./release-version.js');
 class NieDaSie extends Error {}
 
 function argumenty(argv) {
-  const a = { rev: null, json: false, skrot: false, szybko: false, wydanie: false, tylko: null, komponent: null, mapa: path.join(__dirname, 'release-map.json'), repo: path.resolve(__dirname, '..', '..') };
+  const a = { rev: null, json: false, skrot: false, szybko: false, wydanie: false, bezWstrzymania: false, tylko: null, komponent: null, mapa: path.join(__dirname, 'release-map.json'), repo: path.resolve(__dirname, '..', '..') };
   for (let i = 0; i < argv.length; i++) {
     const x = argv[i];
     if (x === '--json') a.json = true;
     else if (x === '--skrot') a.skrot = true;
     else if (x === '--wydanie') a.wydanie = true;
     else if (x === '--szybko') a.szybko = true;
+    else if (x === '--bez-wstrzymania') a.bezWstrzymania = true;
     else if (x === '--rev') a.rev = argv[++i];
     else if (x === '--tylko') a.tylko = String(argv[++i] || '').split(',').filter(Boolean);
     else if (x === '--komponent') a.komponent = argv[++i] || '';
@@ -298,11 +300,12 @@ function zestawPluginTest(korzen, mody) {
   return w;
 }
 
-async function zestawy(ctx, potrzebne, modyZeZmianami, szybko, rev) {
+async function zestawy(ctx, potrzebne, modyZeZmianami, szybko, rev, wstrzymane) {
   const wyniki = [];
   const pominiete = [];
   for (const id of ['testy-rdzenia', 'testy-strony', 'testy-filmu', 'plugin-test']) {
     if (!potrzebne.has(id)) { pominiete.push(id + ': diff nie dotyka obszaru'); continue; }
+    if (kontrole.czyWstrzymana(id, wstrzymane)) { pominiete.push(id + ': wstrzymane (' + wstrzymane.decyzja + ')'); continue; }
     if (szybko) { pominiete.push(id + ': --szybko'); continue; }
     const od = Date.now();
     if (id === 'testy-rdzenia') {
@@ -440,6 +443,7 @@ async function sprawdz(a) {
       if (id === 'pre-push' && a.rev) { pominiete.push(id + ': --rev (hook to stan maszyny, nie rewizji)'); continue; }
       wyniki.push(await fn(ctx));
     }
+    const wstrzymane = a.bezWstrzymania ? null : kontrole.WSTRZYMANE;
     const potrzebne = new Set();
     for (const typ of Object.keys(klas.typy)) {
       const wiersz = mapa.wiersze.find((w) => w.id === typ.split(' / ')[0]);
@@ -453,12 +457,13 @@ async function sprawdz(a) {
       }
       modyTestu = modyTestu.filter((m) => m.nazwa === komp.nazwa);
     }
-    const zest = a.tylko ? { wyniki: [], pominiete: ['ciezkie zestawy: --tylko'] } : await zestawy(ctx, potrzebne, modyTestu, a.szybko, a.rev);
-    const wszystkie = wyniki.concat(zest.wyniki);
+    const zest = a.tylko ? { wyniki: [], pominiete: ['ciezkie zestawy: --tylko'] } : await zestawy(ctx, potrzebne, modyTestu, a.szybko, a.rev, wstrzymane);
+    const surowe = wyniki.concat(zest.wyniki);
     // Kontrola z zerowym licznikiem nic nie sprawdzila — to blad instrumentu, nie zielen.
-    for (const k of wszystkie) {
+    for (const k of surowe) {
       if (!k.sprawdzono && !k.bledy.length && k.id !== 'diff') k.bledy.push('sprawdzono 0 - kontrola nie znalazla, czego pilnuje');
     }
+    const wszystkie = surowe.map((k) => kontrole.poWstrzymaniu(k, wstrzymane));
     const czerwone = wszystkie.filter((k) => k.bledy.length).length;
     return {
       wersjaSkryptu: 1, rewizja: a.rev ? commit.slice(0, 7) + ' (' + a.rev + ')' : 'drzewo robocze (HEAD ' + commit.slice(0, 7) + ')',

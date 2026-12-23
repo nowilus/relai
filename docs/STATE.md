@@ -1,6 +1,6 @@
 # STATE — RelAI
 
-Stan na: 2026-12-22 (RelAI 3.12.1; plan TESTY_I_SPOJNOSC zamknięty, aktywny USPRAWNIENIA_PANELU, E8 gotowy do startu)
+Stan na: 2026-12-23 (RelAI 3.12.1; aktywny USPRAWNIENIA_PANELU, E8 zrobiony i niewydany, E4 gotowy do startu)
 
 ## Gdzie jesteśmy
 
@@ -18,7 +18,7 @@ Na maszynie Łukasza `relai` 3.12.1 stoi w zakresie `user` i lokalnie w tym repo
 w PATH to 2.1.355 (od 2.1.354 aliasy `opus` i `sonnet` uruchamiają modele 5.6). Tryb „RelAI tylko
 w projektach” jest dostępny (`relai-scope.js apply`), ale nie jest włączony.
 
-Aktywny plan: USPRAWNIENIA_PANELU, E1 i E2 wydane w 3.12.1, E3 zamknięte, E8 gotowy do startu (Aneks B, przed E4); po planie LEKKA_INSTALACJA. TESTY_I_SPOJNOSC zamknięty
+Aktywny plan: USPRAWNIENIA_PANELU, E1 i E2 wydane w 3.12.1, E3 zamknięte, E8 zrobiony, czeka na wydanie; dalej E4, po planie LEKKA_INSTALACJA. TESTY_I_SPOJNOSC zamknięty
 2026-12-22. Główny model pracy to Opus 5.6, subagentów Sonnet 5.6 (D-95); na 5.6 skille wyzwalają się
 14 na 14 ([pomiar](archiwum/pomiary/EVAL_TRIGGERS_2026-12-21.md)), a 12 z 13 zachowań przeszło bez poprawek.
 PANEL_CODEX wstrzymany 2026-10-27 decyzją Łukasza.
@@ -97,8 +97,8 @@ nie ma.
   tekst i limit 3 minut.
 - **Panel w Claude Code** (plany [PANEL_CLAUDE](archiwum/plany/PANEL_CLAUDE/STATUS.md),
   [WYGLAD_PANELU](archiwum/plany/WYGLAD_PANELU/STATUS.md),
-  [LIMIT_CHECKPOINT](archiwum/plany/LIMIT_CHECKPOINT/STATUS.md)): nad promptem trzy paski — cache
-  jako pięć baterii z kosztem sesji, plan z fokusem tej sesji, postęp etapu albo paczek odnogi;
+  [LIMIT_CHECKPOINT](archiwum/plany/LIMIT_CHECKPOINT/STATUS.md)): nad promptem trzy paski — plan,
+  postęp i cache (w `main` już rysowane paski E8: plan ze szlakiem etapów, agenci, cache);
   `/relai-panel` z formularzami komend, Mapą, Dokumentami, ściągą i Kosztami z cennikiem;
   `/relai-agents` z postaciami ról. Każda zmiana stanu przez kartę „Tak / Nie”; start etapu
   w nowej sesji aplikacji z karty; zapis pracy przed limitem 5 h i tygodniowym z kartą progu.
@@ -146,8 +146,8 @@ nie ma.
 ## Nad czym pracujemy teraz
 
 - **Aktywny plan: [USPRAWNIENIA_PANELU](plany/USPRAWNIENIA_PANELU/STATUS.md)** — ZAAKCEPTOWANY 2026-12-22, E1 i E2
-  wydane w panelu 0.25.1, E3 zamknięte, E8 gotowy do startu, przed E4 (Aneks B: paski nad polem bez paska postępu,
-  z przyciskiem następnego kroku i licznikiem agentów). Łukasz wybrał nowy układ: odmianę A „kafle z opisem”
+  wydane w panelu 0.25.1, E3 zamknięte, E8 zrobiony 2026-12-23 i niewydany (Aneksy B i C: rysowane paski planu, agentów i cache,
+  przycisk następnego kroku, drogowskaz z folderem i gałęzią, bez paska postępu). Łukasz wybrał nowy układ: odmianę A „kafle z opisem”
   ([próba i wzór](plany/USPRAWNIENIA_PANELU/ROZPOZNANIE/D_proba_E3.md)). Karty, która w E2 została po „Tak”, nie udało
   się odtworzyć (UP3 otwarte); klik na nieaktualnej karcie odświeża teraz panel i mówi, że nic nie wysłał. Ta poprawka
   wychodzi z wydaniem E8. Nagłówki Kalam nie rysują się w dzisiejszej aplikacji (P-086), naprawia je E4. Plan: 8 etapów, 14–18 sesji (SZACUNEK), Opus 5.6, cztery wydania: E1–E2 poprawki 24 błędów, E3 próba na żywo i wzór, E8 paski, E4–E6 nowy układ (zakładka „Teraz”, kafle komend, jedno miejsce na karty i wyniki), E7 angielski.

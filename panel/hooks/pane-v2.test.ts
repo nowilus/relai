@@ -218,12 +218,13 @@ describe('the header and the "Teraz" bar (brief v2 §6.1–6.2)', () => {
     const { calls } = world(on)
     const ui = await open($)
     const prompt = () => calls.reads.filter((p) => p.endsWith('PROMPT_ETAP_2.md')).length
-    expect(prompt()).toBe(1)
+    const opened = prompt() // the tab's read and the plan bar's own (E8: the points of the stage)
+    expect(opened).toBe(2)
     await ui.press({ key: 'cmd-relai-tour' })
     await ui.press({ key: 'cmd-relai-tour' })
-    expect(prompt()).toBe(1)
+    expect(prompt()).toBe(opened)
     await ui.press({ key: 'tab-commands' }) // the tab chosen again is the person's refresh
-    expect(prompt()).toBe(2)
+    expect(prompt()).toBe(opened + 1)
     await ui.unmount()
   })
 

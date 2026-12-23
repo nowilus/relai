@@ -1,4 +1,5 @@
-// relai-panel: the plan bar above the prompt (BAND, E9) in the shared grid of the RelAI bars.
+// relai-panel: the plan bar above the prompt as text (BAND, E9), in the shared grid of the RelAI bars: the terminal's and
+// the mobile apps'. A surface that draws gets plan-bar.tsx since USPRAWNIENIA_PANELU E8 (Aneks C).
 //
 // Split out of register.tsx in E7 without a change of behavior; no `$` here (P-023 pkt 10):
 // register.tsx resolves the element table and passes the plan and, while one waits, the
@@ -11,12 +12,14 @@ import type { Card } from './core/decisions.mjs'
 import { hasWarning } from './core/decisions.mjs'
 import { BAND, BAR_LOOK, CHIP_KEY, KEY } from './core/theme.mjs'
 import { barCard } from './bar-card'
+import { ASKING } from './next-step'
+import type { ActionKey, Step } from './next-step'
 
 // Every surface's table carries Box, Text and Button, which is all a bar draws with
 type AnyTable = Elements[keyof Elements]
 
 // The card itself — label column, middle, figure, soft background — is the shared grid of the
-// three bars (bar-card.tsx, the same file in relai-progress and relai-cache-keeper, Z6).
+// two bars (bar-card.tsx, the same file in relai-cache-keeper, Z6).
 
 // The plan bar (brief v2 §2): one row — the plan and its stage, the stage's status, the stage's
 // name truncated before the figure column — and on the right how many stages are closed. The
@@ -33,26 +36,30 @@ export type Waiting = { card: Card, decide: (said: 'tak' | 'nie') => void, see: 
 // stands last, and a session the active plan does not count as its own (its stages run in another
 // tool) says so instead of borrowing the plan.
 // A session whose work is not chosen (Z13, Aneks B, decided 2026-10-11: always the button) gets the
-// second row with "Wybierz pracę…"; `pick` opens the pane on that choice (register.tsx holds `$`).
+// second row with "Wybierz pracę…"; the press opens the pane on that choice (register.tsx holds `$`).
 // One second row at most: a waiting card keeps it, and the sentence then stands in the first row.
-export function band(el: AnyTable, isGui: boolean, columns: number, w: Work, waiting: Waiting | null = null, pick: (() => void) | null = null) {
+// The row is the one next step (next-step.ts, USPRAWNIENIA_PANELU E8); the session's subagents have a
+// bar of their own, relai-progress's.
+export type NextRow = { step: Step, press: (key: ActionKey) => unknown }
+
+export function band(el: AnyTable, isGui: boolean, columns: number, w: Work, waiting: Waiting | null = null, next: NextRow | null = null) {
   const { Box, Text } = el
   const p = w.plan
-  const isPicking = w.isAsking && !waiting && pick !== null
-  const second = waiting ? [cardRow(el, isGui, waiting)] : isPicking && pick ? [pickRow(el, isGui, pick)] : []
+  const isPicking = !waiting && next?.step.kind === 'pick'
+  const second = waiting ? [cardRow(el, isGui, waiting)] : next ? [nextRow(el, isGui, next)] : []
   const mention = w.mention ? [<Text key="mention" color={KEY.muted} wrap="truncate">{w.mention}</Text>] : []
   if (p.kind !== 'ok') {
     const words = w.isAsking ? askingWords(w, isPicking)
       : w.focus?.kind === 'outside' ? 'ta sesja: poza planem'
         : p.kind === 'none' ? 'brak aktywnego planu' : `plan nieznany: ${p.reason}`
     const said = words ? [<Text key="words" bold color={KEY.text} wrap="truncate">{words}</Text>] : []
-    return barCard(el, BAR_LOOK, isGui, columns, 'relai-band-frame', BAND.panel, [<Box key="plan" flexDirection="row" columnGap={2}>{said}{mention}</Box>, ...second], null)
+    return barCard(el, BAR_LOOK, isGui, columns, 'relai-band-frame', BAND.panel, [<Box key="plan" flexDirection="row" alignItems="center" columnGap={2}>{said}{mention}</Box>, ...second], null)
   }
   const isBranch = w.unit === 'paczek'
   const title = p.stage ? `${p.plan} · ${p.stage.id}` : p.plan
   const status = isBranch ? 'ODNOGA' : p.stage ? p.stage.status : (p.planStatus ?? 'status nieznany')
   const middle = [
-    <Box key="plan" flexDirection="row" columnGap={2}>
+    <Box key="plan" flexDirection="row" alignItems="center" columnGap={2}>
       {/* The plan and its status never break inside (E4, live 2026-10-15: "W / TOKU" in a narrow
           column); the stage name gives way on a base of zero (P-043 pkt 6) */}
       <Box key="plan-title" flexShrink={0}><Text bold color={KEY.text}>{title}</Text></Box>
@@ -65,28 +72,32 @@ export function band(el: AnyTable, isGui: boolean, columns: number, w: Work, wai
   return barCard(el, BAR_LOOK, isGui, columns, 'relai-band-frame', BAND.panel, middle, [`${p.closed}/${p.stages}`, w.unit])
 }
 
-const ASKING = 'ta sesja: praca nie wybrana'
-
 // The first row of a session asking for its work: the sentence when no second row says it (a card
 // waiting holds the row); else a focus that ended (a closed or missing card) in its own words, the
 // mention of the active plan after it — or the mention alone. Never the same sentence twice in one
 // bar: the chip beneath says it.
-function askingWords(w: Work, isPicking: boolean): string {
+export function askingWords(w: Work, isPicking: boolean): string {
   if (!isPicking) return ASKING
   return w.focus ? w.label : ''
 }
 
-// The work's row (Z13): the sentence on an info chip and the native "Wybierz pracę…", which opens
-// the pane with the choice unfolded; it wraps rather than overflow, and keeps one cell off the row
-// above on the desktop, as the card's row does (P-021 pkt 6)
-function pickRow(el: AnyTable, isGui: boolean, pick: () => void) {
+const TONE = { info: KEY.text, ok: KEY.done, error: KEY.failed } as const
+
+// The next step's row (Z13, E8): its words and the native buttons, "Wybierz pracę…" first while the
+// work is not chosen. What a press came to stands here too, never at the pane's end. It wraps rather
+// than overflow — the words by the word, a truncated line would push the row out (P-043 pkt 6) — and
+// keeps one cell off the row above on the desktop, as the card's row does (P-021 pkt 6). Gaps are
+// numbers: 2.1.295 refuses the whole bar over a named one ("xs")
+function nextRow(el: AnyTable, isGui: boolean, n: NextRow) {
   const { Box, Text, Button } = el
+  const isPick = n.step.kind === 'pick'
+  const color = isPick && n.step.tone === 'info' ? CHIP_KEY.info : TONE[n.step.tone]
   return (
-    <Box key="band-focus" flexDirection="row" flexWrap="wrap" alignItems="center" columnGap={2} {...(isGui ? { marginTop: 1 } : {})}>
-      <Box key="band-focus-chip" flexShrink={1}>
-        <Text bold color={CHIP_KEY.info} wrap="truncate">{ASKING}</Text>
+    <Box key={isPick ? 'band-focus' : 'band-next'} flexDirection="row" flexWrap="wrap" alignItems="center" columnGap={2} {...(isGui ? { marginTop: 1, rowGap: 0.5 } : {})}>
+      <Box key={isPick ? 'band-focus-chip' : 'band-next-words'} flexShrink={1}>
+        <Text bold={isPick || n.step.tone !== 'info'} color={color}>{n.step.words}</Text>
       </Box>
-      <Button key="band-pick" label="Wybierz pracę…" variant="primary" onPress={pick} />
+      {n.step.actions.map((a) => <Box key={`band-${a.key}-box`} flexShrink={0}><Button key={`band-${a.key}`} label={a.label} variant="primary" onPress={() => n.press(a.key)} /></Box>)}
     </Box>
   )
 }
@@ -98,10 +109,16 @@ function pickRow(el: AnyTable, isGui: boolean, pick: () => void) {
 // The card's row: a chip with its title, "Tak" (primary) and "Nie", the one sentence of R4. It
 // wraps rather than overflow a narrow bar; the native Button is taller than a line of text, so on
 // the desktop the row keeps one cell off the row above (P-021 pkt 6).
+/** What stands beside a waiting card's answers. */
+export function hintOf(card: Card): string {
+  if (hasWarning(card)) return 'karta ma ostrzeżenie — „Tak” jest w panelu'
+  return card.state === 'second' ? 'drugi krok — nic nie idzie dalej bez „Tak”' : 'nic nie idzie do czatu bez „Tak”'
+}
+
 function cardRow(el: AnyTable, isGui: boolean, w: Waiting) {
   const { Box, Text, Button } = el
   const isWarned = hasWarning(w.card)
-  const hint = isWarned ? 'karta ma ostrzeżenie — „Tak” jest w panelu' : w.card.state === 'second' ? 'drugi krok — nic nie idzie dalej bez „Tak”' : 'nic nie idzie do czatu bez „Tak”'
+  const hint = hintOf(w.card)
   return (
     <Box key="band-confirm" flexDirection="row" flexWrap="wrap" alignItems="center" columnGap={2} {...(isGui ? { marginTop: 1 } : {})}>
       <Box key="band-chip" flexShrink={1}>

@@ -309,7 +309,7 @@ test('twoTone: a drawing in the dark palette gets the light one under the media 
   assert.ok(out.includes(`[fill="${theme.THEME.title}"]`));
   assert.ok(out.startsWith('<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"><style>'));
   // a drawing that already carries both palettes (the bars) stays as it is; one with no color of ours too
-  const both = theme.stepCss ? `<svg><style>${theme.stepCss()}</style></svg>` : '';
+  const both = `<svg><style>${theme.inkCss()}</style></svg>`;
   assert.equal(theme.twoTone(both), both);
   const foreign = '<svg><rect fill="#123456"/></svg>';
   assert.equal(theme.twoTone(foreign), foreign);

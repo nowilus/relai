@@ -1,0 +1,44 @@
+// Test-only: reads the words back out of a drawing. The bars draw their words as outlines of letters (drawntext.mjs), so
+// a test that asks "what does the person read" has to turn the outlines into letters again.
+import { CAP, LETTERS } from './core/letters.mjs'
+
+const CAP_SHARE = 0.7
+/** What a word's group carries (a class, a fill), its words, and its size in CSS px. */
+export type Drawn = { attrs: string, words: string, px: number }
+
+const FACE = LETTERS as Readonly<Record<string, readonly [string, number]>>
+const CHAR_OF = new Map(Object.entries(FACE).filter(([, [outline]]) => outline).map(([c, [outline]]) => [outline, c] as const).reverse())
+const SPACE = FACE[' ']![1]
+
+/** Every run of words of a drawing, in its order. */
+export function drawnWords(svg: string): Drawn[] {
+  return [...svg.matchAll(/<g ([^>]*?) ?transform="translate\([^)]*\) scale\(([\d.]+) -[\d.]+\)">((?:<path transform="translate\([\d.]+\)" d="[^"]*"\/>)*)<\/g>/g)].map(([, attrs = '', scale, body = '']) => {
+    let at = 0
+    let words = ''
+    for (const [, x, outline = ''] of body.matchAll(/translate\(([\d.]+)\)" d="([^"]*)"/g)) {
+      const c = CHAR_OF.get(outline) ?? '?'
+      words += ' '.repeat(Math.max(0, Math.round((Number(x) - at) / SPACE))) + c
+      at = Number(x) + (FACE[c]?.[1] ?? 0)
+    }
+    return { attrs, words, px: Math.round(((Number(scale) * CAP) / CAP_SHARE) * 10) / 10 }
+  })
+}
+
+/**
+ * An older app (2.1.295) refuses a drawing in a button, so its desktop keeps the bar of words: a test of the road has
+ * nothing to read there. The strict test of the road ("the plan bar, calm", band.test.ts) does not ask this.
+ */
+export async function isBarOfWords(ui: { find: (q: { key: string }) => Promise<unknown> }): Promise<boolean> {
+  return (await ui.find({ key: 'plan-status' })) !== undefined && (await ui.find({ key: 'road' })) === undefined && (await ui.find({ key: 'plan' })) !== undefined
+}
+
+type Tree = string | { type?: string, props?: Record<string, unknown>, children?: readonly unknown[] }
+/** What the person reads in a tree without pointing: its texts and the words of its drawings; never an alt or a title. */
+export function wordsOf(node: unknown): string {
+  if (node === undefined || node === null) return ''
+  if (typeof node === 'string') return node
+  const n = node as Exclude<Tree, string>
+  if (n.type === 'Svg') return drawnWords(String(n.props?.source ?? '')).map((d) => d.words).join(' ')
+  const inside = (n.children ?? []).map(wordsOf)
+  return n.type === 'Text' ? inside.join('') : inside.filter(Boolean).join(' ')
+}

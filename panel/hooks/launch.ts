@@ -75,16 +75,24 @@ export function isClassifierRefusal(message: string): boolean {
 
 // The arguments of start_session (schema of the app 2.31226.1.0): started now at the person's
 // "Tak", a fresh context, this project's folder as it is; background is required, 80+ characters.
-// The title has the shape the plugin's hook gives a continued session (ZGLOSZENIA E4, #1)
-export function startSessionArgs(topic: string, stage: string, text: string, name = ''): Record<string, unknown> {
+// The title has the shape the plugin's hook gives a continued session (ZGLOSZENIA E4, #1).
+// The model and the effort are the plan's (E8): without them the app starts its default model (P-084).
+export type StartOptions = { model?: string | null, effort?: string | null, isConsented: boolean }
+
+export function startSessionArgs(topic: string, stage: string, text: string, name: string, o: StartOptions): Record<string, unknown> {
   return {
     initiation: 'user_asked',
     title: titleOf({ kind: 'plan', plan: topic, stage, name }) ?? `Etap ${stage} planu ${topic}`,
     prompt: text,
     context: 'fresh',
     use_worktree: false,
-    background: `Panel RelAI: człowiek potwierdził na karcie start etapu ${stage} planu ${topic} w nowej sesji. `
-      + 'Zgoda z karty leży w pliku .claude/relai/zgoda-etapu/ i jest ważna 10 minut; komenda etapu jest w prompcie.',
+    ...(o.model ? { model: o.model } : {}),
+    ...(o.effort ? { effort: o.effort } : {}),
+    background: o.isConsented
+      ? `Panel RelAI: człowiek potwierdził na karcie start etapu ${stage} planu ${topic} w nowej sesji. `
+        + 'Zgoda z karty leży w pliku .claude/relai/zgoda-etapu/ i jest ważna 10 minut; komenda etapu jest w prompcie.'
+      : `Pasek RelAI: człowiek otworzył tę sesję przyciskiem „Otwórz ${stage} obok” dla planu ${topic}. `
+        + 'To nie jest zgoda na start etapu: pokaż kartę startu i poczekaj na odpowiedź człowieka. Komenda etapu jest w prompcie.',
   }
 }
 
@@ -92,7 +100,6 @@ export function startSessionArgs(topic: string, stage: string, text: string, nam
 // /clear keeps the process, so its focus goes in module memory (register.tsx, `carried`); a new
 // desktop session is another process, so the focus goes by one file the panel there reads at its
 // session.start: valid ten minutes, in this folder, never to the session that wrote it, and once.
-// Kept here, not in focus.ts, which relai-progress shares byte for byte (mods-parity test).
 
 export const HANDOFF_PATH = `${FOCUS_DIR}/przekazanie.json`
 export const HANDOFF_TTL_MS = 10 * 60_000
@@ -137,9 +144,22 @@ export function linkedStage(text: string): string | null {
   return m ? `${m[1]} ${m[2]}` : null
 }
 
-// What the panel says after the session opened (UX accepted 2026-10-12)
-export function openedWords(text: string, via: 'link' | 'app'): string {
-  return via === 'app'
-    ? `Aplikacja otwiera nową sesję z ${text} — potwierdź na jej karcie.`
-    : `Otwarto nową sesję z ${text} — naciśnij w niej Enter (zgoda ważna 10 min).`
+// How a new session came to be: by the app, which can place it beside this one and gives its id, or by
+// the link, where the person's Enter sends the command
+export type Started = { via: 'link' | 'app', session: string | null, isBeside: boolean }
+
+const WHERE_LISTED = 'znajdziesz ją na liście sesji po lewej'
+
+// What the panel says after the session opened (UX accepted 2026-10-12; beside this one since E8)
+export function openedWords(text: string, s: Started): string {
+  if (s.via === 'link') return `Otwarto nową sesję z ${text} — naciśnij w niej Enter (zgoda ważna 10 min).`
+  return s.isBeside
+    ? `Nowa sesja z ${text} stoi obok. Zapyta tam jeszcze raz, czy zaczynać.`
+    : `Nowa sesja z ${text} ruszyła, ale nie stanęła obok: ${WHERE_LISTED}. Zapyta jeszcze raz, czy zaczynać.`
+}
+
+// The same for the plan bar's "Otwórz E… obok", which gives no consent
+export function besideWords(stage: string, s: Started): string {
+  if (s.via === 'link') return `Otwarto okno nowej sesji z ${stage}: naciśnij w nim Enter, a potem potwierdź start`
+  return s.isBeside ? `${stage} stoi obok i zapyta tam o zgodę na start` : `Sesja z ${stage} ruszyła, ale nie stanęła obok: ${WHERE_LISTED}`
 }

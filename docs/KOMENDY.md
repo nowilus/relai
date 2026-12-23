@@ -88,15 +88,24 @@ instalowane każdy własną komendą: `claude plugin install relai-panel@relai`,
 potem ponowne uruchomienie aplikacji. Czwarty plugin, kokpit pluginów i hooków (bez etykiety
 „early access”, od `relai-mods` 0.1.0, zmierzony na 2.1.308): `claude plugin install relai-mods@relai`.
 
-- **Nad promptem** — trzy spokojne paski bez przycisków: plan (aktywny plan, etap, status),
-  postęp (segmenty etapu albo przebiegu załogi, pod nimi następny punkt; chip agentów z kosztem)
-  i cache (pięć baterii: czas cache, limit 5 h, reset za, limit tygodnia, kontekst — bateria
-  pokazuje, ile zostało, pełny opis w dymku po najechaniu na ikonę; koszt sesji po prawej).
-  Bateria limitu 5 h czerwienieje od progu limitu (domyślnie 90 %), bateria tygodnia od progu
-  tygodnia (domyślnie 98 %); gdy nie jest spokojna, pod nią stoi „próg N % · skąd ten próg”.
+- **Nad promptem** — do trzech rysowanych pasków:
+  - **plan** — drogowskaz z nazwą folderu i gałęzią, za nim kręty szlak etapów; kliknięcie etapu pokazuje obok jego nazwę, stan i punkty,
+  - **agenci** — gdy agenci pracują albo pracowali w tej sesji: postacie według roli; „Rozwiń”
+    pokazuje sekcje, a obok wybranego agenta słowami i liczbami, a „+N” otwiera panel z całą listą,
+  - **cache** — stoper z czasem cache, fiolki limitu 5 h, limitu tygodnia i kontekstu, budzik z czasem
+    do resetu, moneta z kosztem sesji. Płyn pokazuje, ile zostało, a pełny opis stoi w dymku.
+
+  Terminal i telefon pokazują te same dane słowami, a VS Code i starsza aplikacja desktopowa rysują
+  tylko pasek cache.
+  Fiolka limitu 5 h czerwienieje od progu limitu (domyślnie 90 %), fiolka tygodnia od progu
+  tygodnia (domyślnie 98 %); gdy nie jest spokojna, stoi przy niej „próg N % · skąd ten próg”.
   Po turze ponad progiem, przy pracy w toku, przychodzi karta: pracuję dalej / zapisz pracę.
-  Drugi wiersz pod paskiem pojawia się tylko z powodu: karta decyzji czeka, punkt właśnie
-  odhaczony, cache stygnie, przekazanie gotowe albo przejście do nowej sesji się opłaca (pasek
+  Na karcie etapu stoi **następny krok**, gdy jest co zrobić, a Claude nie pracuje: „Zaczynamy”
+  (karta startu czeka na zgodę), „Otwórz E… obok” (gotowy etap w nowej sesji w podzielonym widoku,
+  na modelu z planu), „Commit i push” (z liczbą niezapisanych plików w folderze i niewysłanych
+  commitów; wysyła polecenie do czatu, sam niczego nie zapisuje) albo „Otwórz obok”, gdy na
+  odpowiedź czeka inna sesja. Drugi wiersz pod paskiem cache pojawia się tylko z powodu:
+  cache stygnie, przekazanie gotowe albo przejście do nowej sesji się opłaca (pasek
   mówi, ile kosztuje wiadomość tu i tam, i po ilu wiadomościach odrobisz przekazanie; przycisk
   „Nowa sesja”).
 - **`/relai-panel`** — panel z paskiem „Teraz” (etap i następny punkt, jedna akcja główna)
@@ -110,7 +119,8 @@ potem ponowne uruchomienie aplikacji. Czwarty plugin, kokpit pluginów i hooków
 - **`/cache`** — stan cache, ustawienia i rachunek „kontynuować czy nowa sesja”; `/cache zwrot N`
   ustawia próg w wiadomościach (domyślnie 20, od 1 do 50); `/cache limit-warn [N]` i `/cache limit-warn-week [N]` to
   zapasowa droga do tych samych kart progu co przyciski w Kosztach.
-- **`/relai-agents`** — subagenci sesji: model, kontekst i koszt.
+- **`/relai-agents`** — subagenci sesji: zadanie, model, kroki, kontekst i koszt; ten sam panel otwiera
+  przycisk na pasku agentów.
 - **`/relai-mods`** — kokpit modów, pluginów i hooków z `settings.json` tej maszyny, czytany
   z dysku, w zwiniętych grupach ze szczegółami pod wierszem. Przełącznik włącza albo wyłącza
   jeden plugin przez `claude plugin enable/disable` z PATH; zmiana działa po przeładowaniu.

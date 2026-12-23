@@ -422,7 +422,7 @@ footer .pis{font-family:var(--pis); font-size:1.2rem; color:var(--glina); margin
 
 <section id="s10">
   <svg class="pinezka" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="7" fill="#5f8a68"/><circle cx="9.5" cy="6.5" r="2.2" fill="rgba(255,255,255,.5)"/><path d="M12 16v6" stroke="#456338" stroke-width="2" stroke-linecap="round"/></svg>
-  <div class="tyt-sek"><span class="nr">10</span><h2>Aneksy</h2><span class="szept">dwa</span></div>
+  <div class="tyt-sek"><span class="nr">10</span><h2>Aneksy</h2><span class="szept">trzy</span></div>
   <p>Po akceptacji sekcje 1–9 są zamrożone. Zmiany trafiają wyłącznie tutaj, jako datowane aneksy. Zmiana celu albo wybranego wariantu oznacza nowy plan z linkiem do tego.</p>
   <h3>Aneks A — 2026-12-22: E3 zaczyna się od karty, która zostaje po „Tak”</h3>
   <p><b>Powód.</b> Łukasz sprawdził wydany panel 0.25.1 na żywo. „Tak” na karcie etapu otworzyło jedną nową sesję, ale karta została w panelu i na pasku, a wyniku nie było widać. W testach ten sam przebieg działa, więc usterkę widać tylko w aplikacji.</p>
@@ -451,6 +451,24 @@ footer .pis{font-family:var(--pis); font-size:1.2rem; color:var(--glina); margin
   <p><b>Dalsze etapy.</b> E4 startuje po E8 i korzysta z gotowego otwierania obok oraz wyboru modelu. E4 naprawia też nagłówki pismem Kalam, których aplikacja dziś nie rysuje (P-086); to zamyka otwartą bramkę. E7 tłumaczy również nowe napisy na paskach.</p>
   <p><b>Bez zmian.</b> Cel planu, wybrany wariant i odmiana A. Etapów jest osiem zamiast siedmiu, wydań cztery zamiast trzech. Szacunek E8 to 2–3 sesje, a całego planu 14–18, licząc od 12–15 z sekcji 6 <span class="et et-s">SZACUNEK</span>.</p>
   <p><b>Zgoda:</b> „Tak, dopisz” (Łukasz, 2026-12-22); zakres wybrany wcześniej słowami „Cały zestaw”.</p>
+  <h3>Aneks C — 2026-12-23: trzy paski rysowane od nowa, agenci we własnym pasku</h3>
+  <p><b>Powód.</b> Łukasz obejrzał wzory paska cache i uznał, że poprawa cyfr to za mało. Chciał obiektów zamiast wskaźników, agentów widocznych w miejscu dawnego postępu i przycisków pasujących do rysunków. Każdy element wybrał na działającej próbie nad polem.</p>
+  <p><b>Zmiana zakresu E8.</b></p>
+  <ol>
+  <li><b>Pasek cache.</b> Zamiast baterii sześć obiektów: stoper, kolba, budzik, dwa słoje i moneta. Poziom płynu i kolor mówią to samo co wcześniej baterie. Liczby i progi bez zmian.</li>
+  <li><b>Własny pasek agentów.</b> Rysuje go <code>relai-progress</code>, tylko w sesji, która ma agentów. Zwinięty pokazuje postacie przy pracy. Rozwinięty dzieli agentów na „pracują”, „skończyli” i „przerwani”, a obok mówi o wybranym: czas, kroki, kontekst, koszt i model. Najwyżej 12 kafelków, reszta w panelu. Licznik na pasku planu znika.</li>
+  <li><b>Te same postacie w panelu agentów</b> zamiast pikselowych. Zadanie i kroki słowami zostają tylko tam.</li>
+  <li><b>Pasek planu.</b> Etapy jako szlak: przebyta droga, miejsce, w którym jesteśmy, i flaga na końcu. Klik w etap pokazuje obok jego nazwę, stan i przyciski następnego kroku.</li>
+  <li><b>Przyciski i napisy.</b> Wszystkie 21 przycisków trzech pasków w stylu „Znaczek”: okrągły znak i podpis. Napisy pasków krojem Nunito (licencja OFL), rysowane kształtem liter, więc układ zna ich dokładną szerokość.</li>
+  <li><b>Układ zależny od szerokości.</b> Każdy pasek to jeden niski rząd na całą szerokość okna. Gdy brakuje miejsca, znikają odległe etapy i dalsze postacie, a pasek nie rośnie. Napis nigdy nie wchodzi na postać.</li>
+  <li><b>Strona i film czekają.</b> Nowy styl obejmie cały RelAI, więc oba powstaną na końcu od nowa, a wydania ich nie wymagają (D-97). Zakres tej przebudowy ustalimy osobno po E8.</li>
+  </ol>
+  <div class="przewin"><table><thead><tr><th scope="col">Ryzyko</th><th scope="col">Poziom</th><th scope="col">Co robimy</th></tr></thead><tbody><tr><td>Rysunek przekracza limit aplikacji (131 072 znaki na jeden) i pasek znika</td><td><span class="naklejka n-s">średni</span></td><td>Test pilnuje wagi na najgorszych danych; przy braku miejsca zostaje pasek z tekstu.</td></tr>
+  <tr><td>Litera spoza kroju, np. w tytule sesji</td><td><span class="naklejka n-nie">niski</span></td><td>Taki napis rysuje zwykły tekst aplikacji.</td></tr>
+  <tr><td>Terminal i starsza aplikacja nie rysują obiektów</td><td><span class="naklejka n-s">średni</span></td><td>W terminalu zostaje dotychczasowa siatka znaków; testy także na 2.1.295.</td></tr></tbody></table></div>
+  <p><b>Bez zmian.</b> Cel planu, odmiana A, wydanie z E8 i zakres E4–E7. Z Aneksu B odpadają punkt 5 w części o liczniku i punkt 7 w części o samych cyfrach. Szacunek E8 rośnie do 4–5 sesji <span class="et et-s">SZACUNEK</span>.</p>
+  <p><b>Zgoda:</b> „robimy to teraz. Chciałbym to zrobić od razu”, a po makiecie: „przyciski dałem znaczek, czcionkę dałem trzecią Nunito, etapy dałem szlak” (Łukasz, 2026-12-23).</p>
+  <p><b>Dopisek 2026-12-23.</b> Na prośbę Łukasza dochodzą dwie rzeczy: cienka, nierówna kreska jak od ręki między paskami oraz drogowskaz z nazwą folderu i gałęzią gita na początku szlaku („Niech będzie po prostu w ramach tego moda, a nie jako dodatek, który jest nad”).</p>
 </section>
 
 <footer>

@@ -95,7 +95,7 @@ Wpis z przeglądu forka `savvy-progress` (plugin `relai-progress`, 2026-10-12):
 3. Pliki: 9 odczytów (`$.fs.read`/`list`/`stat`/`exists`) w katalogu sesji; 0 zapisów.
 4. Procesy: 0 w kodzie wykonywanym — 41 trafień wzorca to `RegExp.exec`, typy JSDoc
    `import('…')` i `$.agent.spawn` w dwóch testach.
-5. Zgodność z celem: odczyt planu, promptu etapu, pomiarów i cennika = pasek postępu i `/relai-agents`.
+5. Zgodność z celem: odczyt planu, promptu etapu, pomiarów i cennika = paski nad promptem i `/relai-agents`.
 6. Zależności: brak `package.json`, brak skryptów instalacji.
 7. Licencja: MIT, `LICENSE-savvy-progress` zachowany, atrybucja w opisie pluginu.
 Werdykt przeglądu: PRZYJĘTY

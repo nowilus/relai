@@ -1,3 +1,4 @@
+import { isBarOfWords, wordsOf } from './drawn-fixture'
 import { describe, expect, mock, test, type TestBody } from 'claude-code/testing'
 import type { On, RenderElement, RenderNode, TurnStepResult } from 'claude-code'
 
@@ -119,12 +120,13 @@ describe('the session focus, end to end (Z12)', () => {
     await turn($, 't1')
     expect(stagesIn(disk)).toEqual(['AUDYT_MODOW/Z4'])
     const band = await $.ui.mount({ plugin: 'relai-panel', surface: 'desktop', ...BAND })
-    const plan = textOf(await band.find({ key: 'plan' }))
-    expect(plan).toContain('AUDYT_MODOW · Z4')
-    expect(plan).toContain('ODNOGA')
+    const plan = wordsOf(await band.find({ key: 'relai-band-frame' }))
+    if (await isBarOfWords(band)) expect(plan).toContain('AUDYT_MODOW · Z4 ODNOGA')
+    else {
+      expect(plan).toContain('1 z 2 AUDYT_MODOW · odnoga')
+      expect(await band.find({ key: 'about-Z4' })).toBeDefined()
+    }
     expect(plan).toContain('aktywny plan: PANEL_CODEX (Codex)')
-    expect(textOf(await band.find({ key: 'figure' }))).toContain('1/2')
-    expect(textOf(await band.find({ key: 'figure' }))).toContain('paczek')
     await band.unmount()
     await $.command.run({ command: 'relai-panel' } as never)
     const ui = await $.ui.mount({ plugin: 'relai-panel', surface: 'desktop', ...PANE })
@@ -166,7 +168,7 @@ describe('the session focus, end to end (Z12)', () => {
     expect(stagesIn(disk)).toEqual([null])
     const band = await $.ui.mount({ plugin: 'relai-panel', surface: 'desktop', ...BAND })
     // Z13: the sentence stands on the chip of the bar's second row, beside "Wybierz pracę…"
-    expect(textOf(await band.find({ key: 'relai-band-frame' }))).toContain('ta sesja: praca nie wybrana')
+    expect(wordsOf(await band.find({ key: 'relai-band-frame' }))).toContain('ta sesja: praca nie wybrana')
     await band.unmount()
   })
 
@@ -269,7 +271,7 @@ describe('the session focus, end to end (Z12)', () => {
     expect(stagesIn(disk)).toEqual([null])
     const band = await $.ui.mount({ plugin: 'relai-panel', surface: 'desktop', ...BAND })
     // Z13: the sentence stands on the chip of the bar's second row, beside "Wybierz pracę…"
-    expect(textOf(await band.find({ key: 'relai-band-frame' }))).toContain('ta sesja: praca nie wybrana')
+    expect(wordsOf(await band.find({ key: 'relai-band-frame' }))).toContain('ta sesja: praca nie wybrana')
     await band.unmount()
   })
 })

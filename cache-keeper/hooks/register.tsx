@@ -10,12 +10,15 @@ import type { EngineInterface, Register } from 'claude-code'
 import { DEFAULT_SETTINGS, MAX_PAYBACK_TURNS, MIN, RELAI_MARKER, applySetting, cacheState, dueWarning, judgeStep, msLeft, pingDue, pingMissed, type Settings } from './core'
 import { basename, clip, clock, fileStamp, limitsText, minutes, tokens, usd } from './fmt'
 import { CONFIG_KEYS, MIGRATED, loadConfiguration, readOptions, writeOptions } from './config'
-import { barBelow, barCard, barRule, orderRelai } from './bar-card'
-
-/** Whether another RelAI bar stands right under ours: read from the band's arrangement (Aneks E.10). */
-let isBarBelow = false
+import { barCard, barRule, stackBars } from './bar-card'
+import { pathRule } from './relai/pathrule.mjs'
+import { slurpBar } from './slurp-bar'
+import { barDraw } from './bar-draw'
+import type { BarArt, Tone } from './bar-draw'
+import { drawnButton, type ButtonIcon } from './relai/drawnbutton.mjs'
+import { isDrawable, wordsSvg, wrap } from './relai/drawntext.mjs'
 import { BAND, BAR, BAR_LOOK, CHIP_KEY, KEY } from './relai/theme.mjs'
-import { TERM, batteryRows, cacheMeasure, columnsOf, compactThreshold, contextMeasure, contextRow, glyphColor, limitMeasure, measureGlyph, resetMeasure, termColumns, termRows, type Limit, type Measure } from './rings'
+import { TERM, cacheMeasure, compactThreshold, contextMeasure, costMeasure, glyphColor, limitMeasure, measureGlyph, resetMeasure, termColumns, termRows, type Limit, type Measure } from './rings'
 
 import { ancestors, parseStatus } from './relai/plan-state.mjs'
 import { PLAIN_HANDOFF_PROMPT, RELAI_CONTINUE, RELAI_HANDOFF_PROMPT, continuePrompt, plainBody, relaiDiscardPrompt, relaiDone, relaiFreshPrompt, relaiResumePrompt, relaiSavePrompt, saveDone } from './handoff'
@@ -754,7 +757,7 @@ async function chooseThreshold($: $T, window: LimitWindow, opts: { first?: boole
     if (value === null) {
       const lead = opts.first
         ? `Pierwsza karta limitu w tej sesji. Od ilu procent zużycia ${WINDOW_OF[window]} pytać o zapis pracy?`
-        : `Od ilu procent zużycia ${WINDOW_OF[window]} bateria ma zmienić kolor, a po turze przyjść karta?`
+        : `Od ilu procent zużycia ${WINDOW_OF[window]} wskaźnik ma zmienić kolor, a po turze przyjść karta?`
       const typed = await $.ui.ask(`${lead} Teraz ${thresholdText(current)}; własną liczbę 1–99 wpisz w polu „Inne”.`,
         { header: THRESHOLD_HEADER[window], options: THRESHOLD_CHOICES[window] }).catch(() => '')
       if (!typed || (await sessionNow()) !== id) return
@@ -865,11 +868,12 @@ function statusText(now: number): string {
 type Resolved = Parameters<$T['ui']['resolve']>[0]
 
 // The card itself — label column, middle, figure, soft background — is the shared grid of the
-// three bars (bar-card.tsx, the same file in relai-panel and relai-progress, Z6).
+// two bars (bar-card.tsx, the same file in relai-panel, Z6).
 
 // The figure on the right: the session's cost, the only place above the prompt it stands
 // (Aneks Z11, brief v3 §10.5); never a seeming zero
 const costFigure = (): readonly [string, string] => (S.costUsd === null ? ['brak danych', 'kosztu'] : [usd(S.costUsd), 'sesja'])
+const costWords = (): readonly [string, string] => (S.costUsd === null ? ['brak', 'aplikacja nie podała kosztu'] : [usd(S.costUsd), 'hipotetycznie, według cennika API'])
 
 // The cache bar's second row (brief v2 §1): only while its reason lasts, one at a time. A handoff
 // the person must answer first, then one under way; a cooling cache before the Z9 event (minutes
@@ -925,7 +929,7 @@ function bandView(now: number) {
     limitMeasure('five', 'limit 5 h', '5 h', five, now, thresholds.five.value, thresholds.five.source),
     resetMeasure(five, now),
     limitMeasure('week', 'limit tygodnia', 'tydzień', S.rateLimits.find((l) => l.kind === SEVEN_DAY), now, thresholds.week.value, thresholds.week.source),
-    contextMeasure(S.ctx, S.ctxWindow),
+    contextMeasure(S.ctx, S.ctxWindow, S.ctxCompact),
   ]
   return { measures, figure: costFigure(), second: secondRow(now, st.kind) }
 }
@@ -933,49 +937,41 @@ function bandView(now: number) {
 // A desktop cell in CSS px, the unit the Svg draws in: 16 cells of label and gap are 157 px on a
 // screenshot, which is ~1.2× the CSS px (the context's battery drawn at x = 766 stands 919 px into
 // the column on the shot, 2026-10-10), so ~8.2 px; 9.8 counted the shot's pixels and let a row
-// run past the column before it wrapped. 8 leaves a little room (P-024 pkt 3).
-const CELL_PX = 8
+// run past the column before it wrapped (P-024 pkt 3). Measured again on 2.1.355: 7.5 (2026-12-23).
+const CELL_PX = 7.5
+// What the second row is drawn with: the words' size, their tones by the theme key a kind of row has
+const BAR_ART: BarArt<ButtonIcon> = { wordsSvg, isDrawable, drawnButton, key: KEY }
+const SECOND_PX = 12
+const CHIP_LINES = 3
+const TONE_OF: Readonly<Record<string, Tone>> = { [KEY.text]: 't', [KEY.muted]: 'm', [KEY.running]: 'run', [KEY.done]: 'ok', [KEY.failed]: 'bad' }
 const COLUMN_GAP = 2 // cells between the grid's columns (brief v2 §5)
 
-// The middle column's pixels: the card's padding (no frame since WYGLAD_PANELU E1), and beside it
-// the label and figure columns with their gaps (below BAR.narrow they stand on top)
-const middlePx = (columns: number) =>
-  Math.max(10, columns - 2 - (columns < BAR.narrow ? 0 : BAR.labelColumn + BAR.figureColumn + 2 * COLUMN_GAP)) * CELL_PX
+// The drawn row's pixels: the whole bar less its padding. The first object says "cache" and the last one is the
+// session's cost, so the desktop needs no label and no figure column (USPRAWNIENIA_PANELU E8, Aneks C)
+const rowPx = (columns: number) => Math.max(10, columns - 2) * CELL_PX
 
 // The middle column's cells in the terminal (ZGLOSZENIA E3): as middlePx, but the figure column
 // grows with its words ("brak danych kosztu" is 18 cells, the column's minimum 11)
 const termMiddle = (columns: number, figure: readonly [string, string]) =>
   Math.max(1, columns - 2 - (columns < BAR.narrow ? 0 : BAR.labelColumn + Math.max(BAR.figureColumn, figure[0].length + 1 + figure[1].length) + 2 * COLUMN_GAP))
 
-// The cache bar (Aneks Z11, brief v3 §10): in calm one row of five batteries, the session's cost
-// on the right, zero buttons; a second row only while its reason lasts.
-// Desktop: each Svg alone in its row (an interactive Svg beside text shrinks, P-021 pkt 3).
+// The cache bar (Aneks Z11, brief v3 §10): in calm one row of measures, zero buttons; a second row only while its
+// reason lasts. Desktop: six drawn objects (slurp-bar.ts), one Svg alone in its row (an interactive Svg beside text
+// shrinks, P-021 pkt 3).
 // Terminal (ZGLOSZENIA E3, #2): a grid of a glyph, the label and the value, no line b (termRows).
 function band($: $T, e: Resolved, columns: number, now: number) {
   const el = $.ui.resolve(e)
   const { Box, Text } = el
-  const Svg = (e.surface === 'desktop' || e.surface === 'vscode') && 'Svg' in el ? el.Svg : null
   const isGui = e.surface !== 'terminal'
+  const { say, Svg } = barDraw(el, e.surface === 'desktop' || e.surface === 'vscode', BAR_ART) // a phone gets the words
   const v = bandView(now)
-  // Desktop (WYGLAD_PANELU E5): the batteries in a grid over the whole width (S2), the context in a
-  // row of its own with a bar (K1) — as a battery only while the session reports no window
-  const px = middlePx(columns)
-  const shown = S.ctx > 0 && S.ctxWindow > 0 ? v.measures.filter((m) => m.name !== 'ctx') : v.measures
-  const grid = columnsOf(shown, px)
-  const ctxRow = Svg ? contextRow(S.ctx, S.ctxWindow, grid.cols, grid.step, S.ctxCompact) : null
   const cells = termMiddle(columns, v.figure)
   const { cols, width: cellWidth } = termColumns(v.measures, cells)
-  const batteries = Svg
-    ? (
-      <Box key="cache-batteries" flexDirection="column">
-        {batteryRows(ctxRow ? shown : v.measures, px).map((row, i) => (
-          <Box key={`batteries-${i}`} flexDirection="column"><Svg isInteractive source={row.svg} alt={row.alt} height={row.height} /></Box>
-        ))}
-        {ctxRow ? [<Box key="cache-context" flexDirection="column"><Svg isInteractive source={ctxRow.svg} alt={ctxRow.alt} height={ctxRow.height} /></Box>] : []}
-      </Box>
-    )
+  const drawn = Svg ? slurpBar([...v.measures, costMeasure(...costWords())], rowPx(columns)) : null
+  const measures = Svg && drawn
+    ? <Box key="cache-measures" flexDirection="column"><Svg isInteractive source={drawn.svg} alt={drawn.alt} height={drawn.height} /></Box>
     : (
-      <Box key="cache-batteries" flexDirection="column">
+      <Box key="cache-measures" flexDirection="column">
         {termRows(v.measures, cells).map((row, i) => (
           <Box key={`cells-${i}`} flexDirection="row" columnGap={TERM.gap}>
             {row.map((m) => (
@@ -991,7 +987,7 @@ function band($: $T, e: Resolved, columns: number, now: number) {
         ))}
       </Box>
     )
-  const middle = [batteries]
+  const middle = [measures]
   if (v.second) {
     const look = CHIP_OF[v.second.kind]
     const lead = v.second.lines
@@ -1004,7 +1000,13 @@ function band($: $T, e: Resolved, columns: number, now: number) {
           ))}
         </Box>
       )
-      : <Box key="chip" flexShrink={1} flexDirection="row"><Text key="text" bold color={look}>{v.second.text}</Text></Box>
+      : Svg
+        ? (
+          <Box key="chip" flexDirection="column" flexShrink={0}>
+            {wrap(v.second.text, SECOND_PX, rowPx(columns), CHIP_LINES).map((line, i) => say(`line-${i}`, [{ words: line, tone: TONE_OF[look] ?? 't' }], SECOND_PX, rowPx(columns)))}
+          </Box>
+        )
+        : <Box key="chip" flexShrink={1} flexDirection="row"><Text key="text" bold color={look}>{v.second.text}</Text></Box>
     // The event never wraps its buttons under the text (calibration 2026-10-14, a narrow window):
     // the lines shrink and wrap in their own column, the buttons keep their width on the right
     const buttons = secondButtons($, e, v.second.kind)
@@ -1016,51 +1018,52 @@ function band($: $T, e: Resolved, columns: number, now: number) {
       </Box>,
     )
   }
+  if (Svg) return <Box key="relai-cache-card" flexDirection="column" paddingX={1}>{middle}</Box>
   return barCard(el, BAR_LOOK, isGui, columns, 'relai-cache-card', BAND.cache, middle, v.figure)
 }
 
-// The buttons of a second row: native (a plain one inverts on a painted background, P-018); no
-// digit hotkey (a bare digit typed into an empty composer pressed it, Z5); hotkey h at most once; in a row where one button carries a hotkey every button does (its badge makes a
+// The buttons of a second row: drawn signs with bare words on the desktop (USPRAWNIENIA_PANELU E8, Aneks C), the
+// terminal's own elsewhere; no digit hotkey (a bare digit typed into an empty composer pressed it, Z5); hotkey h at most once; in a row where one button carries a hotkey every button does (its badge makes a
 // native button taller — WYGLAD_PANELU E1: "żeby primary i secondary miały dokładnie tą samą wysokość")
 function secondButtons($: $T, e: Resolved, kind: SecondKind) {
-  const { Button } = $.ui.resolve(e)
+  const { button } = barDraw($.ui.resolve(e), e.surface !== 'terminal', BAR_ART)
   // Every button of a row is the native primary (WYGLAD_PANELU E1: the secondary is as tall but sinks
   // into the dark bar — measured 25 px both — so it read lower; Łukasz chose "Oba jako primary"; before,
   // C5 with a framed secondary); the row's order still names its main action
-  const handoff = <Button key="handoff" label="Nowa sesja" hotkey="h" variant="primary" onPress={() => startHandoff($)} />
+  const handoff = button({ key: 'handoff', label: 'Nowa sesja', icon: 'plus', role: 'main', hotkey: 'h', onPress: () => startHandoff($) })
   if (kind === 'ready') {
     return [
-      <Button key="continue" label="Wyczyść i kontynuuj" hotkey="c" variant="primary" onPress={() => clearAndContinue($)} />,
-      <Button key="stay-ready" label="Zostań" hotkey="z" variant="primary" onPress={() => { H = IDLE; $.ui.invalidate('ui.render') }} />,
+      button({ key: 'continue', label: 'Wyczyść i kontynuuj', icon: 'again', role: 'main', hotkey: 'c', onPress: () => clearAndContinue($) }),
+      button({ key: 'stay-ready', label: 'Zostań', icon: 'pin', role: 'calm', hotkey: 'z', onPress: () => { H = IDLE; $.ui.invalidate('ui.render') } }),
     ]
   }
   if (kind === 'cooling') {
     return [
-      <Button key="keepwarm" label="Podtrzymaj" hotkey="p" variant="primary" onPress={async () => {
+      button({ key: 'keepwarm', label: 'Podtrzymaj', icon: 'clock', role: 'main', hotkey: 'p', onPress: async () => {
         const text = startKeepWarm($, await $.clock.now(), settings.keepWarmHours)
         if (!S.keepWarm) $.ui.toast(text, { timeoutMs: 10_000 })
         $.ui.invalidate('ui.render')
-      }} />,
+      } }),
       handoff,
     ]
   }
   if (kind === 'event') {
     // "Zostań" dismisses the event for this context size (Z9)
-    return [handoff, <Button key="stay" label="Zostań" hotkey="z" variant="primary" onPress={() => {
+    return [handoff, button({ key: 'stay', label: 'Zostań', icon: 'pin', role: 'calm', hotkey: 'z', onPress: () => {
       set({ stayCtx: S.ctx })
       $.ui.invalidate('ui.render')
-    }} />]
+    } })]
   }
-  if (kind === 'kept') return [<Button key="stop" label="Zatrzymaj" variant="primary" onPress={() => { stopKeepWarm($, 'wyłączone ręcznie'); $.ui.invalidate('ui.render') }} />]
+  if (kind === 'kept') return [button({ key: 'stop', label: 'Zatrzymaj', icon: 'halt', role: 'stop', onPress: () => { stopKeepWarm($, 'wyłączone ręcznie'); $.ui.invalidate('ui.render') } })]
   // After the limit's reset (E4): resume from the file, or let it go; each asks on a card first
   if (kind === 'resume') {
     return [
-      <Button key="resume" label="Wznów pracę" variant="primary" onPress={() => resumeWork($)} />,
-      <Button key="discard" label="Odrzuć" variant="primary" onPress={() => discardSave($)} />,
+      button({ key: 'resume', label: 'Wznów pracę', icon: 'play', role: 'main', onPress: () => resumeWork($) }),
+      button({ key: 'discard', label: 'Odrzuć', icon: 'bin', role: 'stop', onPress: () => discardSave($) }),
     ]
   }
   // A save cut short stays until a new save or until it is closed here (E4)
-  if (kind === 'broken') return [<Button key="close-broken" label="Zamknij" variant="primary" onPress={() => keepSave($, NO_SAVE)} />]
+  if (kind === 'broken') return [button({ key: 'close-broken', label: 'Zamknij', icon: 'no', role: 'calm', onPress: () => keepSave($, NO_SAVE) })]
   return []
 }
 
@@ -1068,7 +1071,6 @@ function secondButtons($: $T, e: Resolved, kind: SecondKind) {
 
 export const register: Register = (on) => {
   on('session.start', async ($, e, next) => {
-    isBarBelow = false
     const now = await $.clock.now()
     home = (await $.env.get('USERPROFILE')) || (await $.env.get('HOME')) || ''
     const here = await $.session.cwd()
@@ -1093,7 +1095,7 @@ export const register: Register = (on) => {
     const listed = await $.command.list()
     const previousAliases = ownedAliases
     ownedAliases = new Set()
-    for (const [name, description] of [['cache', 'Alias /relai-cache-keeper'], ['ckp-cache', 'Alias /relai-cache-keeper'], ['keepwarm', 'Alias /relai-cache-keeper-keepwarm'], ['ckp-keepwarm', 'Alias /relai-cache-keeper-keepwarm'], ['handoff', 'Alias /relai-cache-keeper-handoff'], ['ckp-handoff', 'Alias /relai-cache-keeper-handoff']]) {
+    for (const [name, description] of [['cache', 'Alias /relai-cache-keeper'], ['ckp-cache', 'Alias /relai-cache-keeper'], ['keepwarm', 'Alias /relai-cache-keeper-keepwarm'], ['ckp-keepwarm', 'Alias /relai-cache-keeper-keepwarm'], ['handoff', 'Alias /relai-cache-keeper-handoff'], ['ckp-handoff', 'Alias /relai-cache-keeper-handoff']] as const) {
       const existing = listed.find(c => c.name === name)
       if (existing) {
         if (previousAliases?.has(name) && existing.source === 'plugin' && (existing.plugin === 'relai-cache-keeper' || existing.plugin?.startsWith('relai-cache-keeper@'))) ownedAliases.add(name)
@@ -1334,18 +1336,14 @@ export const register: Register = (on) => {
     const { Box } = $.ui.resolve(e)
     // No width here: the engine refuses its own node under a Box with "width" and draws its own
     // instead, which drops every band (live, desktop, 2.1.293; plugin test does not see it)
-    // No gap: on the desktop the rule under the card brings the air (WYGLAD_PANELU E1, variant 3b)
-    return <Box key="relai-cache-keeper" flexDirection="column">{[ours, barRule($.ui.resolve(e), BAR_LOOK, e.surface !== 'terminal', below, isBarBelow), below]}</Box>
+    // No gap: the path under the bar brings the air
+    return <Box key="relai-cache-keeper" flexDirection="column">{[ours, barRule($.ui.resolve(e), e.surface === 'desktop' || e.surface === 'vscode', e.props.bodyColumns, pathRule, below, 3), below]}</Box>
   })
 
-  // The band's arrangement names each row's plugin (2.1.323+: an AbovePrompt hook no longer sees
-  // the rows beneath it). Read only, never rewritten; a change redraws the bar once (Aneks E.10)
+  // The band's arrangement: the RelAI bars in their order, the path between them (stackBars); other plugins in place
   on('ui.render', { component: 'AbovePromptList' }, async ($, e, next) => {
-    const rows = (e.props as { rows?: { plugin: string }[] }).rows
-    // RelAI bars always plan, progress, cache (Łukasz, E10); the same rows, other plugins in place
-    const ordered = Array.isArray(rows) ? orderRelai(rows) : rows
-    const now = barBelow(ordered, 'relai-cache-keeper')
-    if (now !== isBarBelow) { isBarBelow = now; $.ui.invalidate('ui.render') }
-    return next(Array.isArray(rows) ? { ...e, props: { ...e.props, rows: ordered } } as typeof e : e)
+    const { rows } = e.props
+    if (!Array.isArray(rows)) return next(e)
+    return stackBars($.ui.resolve(e), e.surface === 'desktop' || e.surface === 'vscode', e.props.bodyColumns, pathRule, rows, (part) => next({ ...e, props: { ...e.props, rows: part } }))
   })
 }

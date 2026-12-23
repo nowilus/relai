@@ -150,6 +150,7 @@ describe('the pane reads when a tab opens, not when it draws (Z3)', () => {
   test('costs: opening the tab reads its data once; a redraw and a press with nothing to load read no file', async ($, on) => {
     const { n, clock } = world(on, { ...BASE, ...crewSession(4, 3, 40) })
     const ui = await open($, 'costs')
+    await clock.advance(1) // the plan bar's one look at git after the session's start (E8) is no redraw
     expect(n.prices).toBe(1) // one pass of the costs' loader
     expect(textOf(await ui.drawn())).toContain('Suma sesji')
     const before = { fs: n.fs, process: n.process }

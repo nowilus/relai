@@ -1,3 +1,4 @@
+import { wordsOf } from './drawn-fixture'
 import { describe, expect, mock, test, type TestBody } from 'claude-code/testing'
 import type { On } from 'claude-code'
 import { FORMS } from './core/commands.mjs'
@@ -150,7 +151,7 @@ describe('C1-1: the sign of a sentence comes from what happened, not from its fi
   const update = async (ui: Ui) => { await ui.press({ key: 'cmd-relai-update' }); await ui.press({ key: 'prepare' }); await ui.press({ key: 'confirm-yes' }) }
   const SUCCESSES: [string, Host, (ui: Ui) => Promise<void>, string][] = [
     ['a new session by the link', {}, async (ui) => { await prepareStage(ui, 'new'); await ui.press({ key: 'confirm-yes' }) }, 'Otwarto nową sesję'],
-    ['a new session by the app', { tools: ['mcp__ccd_session__start_session'] }, async (ui) => { await prepareStage(ui, 'new'); await ui.press({ key: 'confirm-yes' }) }, 'Aplikacja otwiera'],
+    ['a new session by the app', { tools: ['mcp__ccd_session__start_session'] }, async (ui) => { await prepareStage(ui, 'new'); await ui.press({ key: 'confirm-yes' }) }, 'Nowa sesja z /relai:relai-stage PANEL_X E2 ruszyła'],
     ['a stage in this chat', {}, async (ui) => { await prepareStage(ui); await ui.press({ key: 'confirm-yes' }) }, 'Wysłano do czatu: Start etapu E2'],
     ['a carded command', {}, update, 'Wysłano do czatu: /relai-update'],
     ['a command sent from its form', {}, async (ui) => { await ui.press({ key: 'cmd-relai-tour' }); await ui.press({ key: 'send' }) }, 'Wysłano do czatu: /relai:relai-tour'],
@@ -504,7 +505,7 @@ describe('B3-5: a card with a warning is not confirmed on the bar', () => {
     await prepareStage(ui)
     const above = await band($)
     expect(await above.find({ key: 'band-yes' })).toBeUndefined()
-    expect((await above.find({ key: 'band-confirm' }))?.text).toContain('ostrzeżenie')
+    expect(wordsOf(await above.find({ key: 'band-confirm' }))).toContain('ostrzeżeni')
     const opened = calls.opens.length
     await above.press({ key: 'band-see' })
     expect(calls.opens.length).toBe(opened + 1)

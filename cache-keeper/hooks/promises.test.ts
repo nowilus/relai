@@ -1,4 +1,5 @@
 import { mockCacheConfig } from './config-fixture'
+import { wordsOf } from './drawn-fixture'
 import { describe, expect, mock, test, type TestBody } from 'claude-code/testing'
 import type { On, TurnStepResult } from 'claude-code'
 
@@ -160,7 +161,7 @@ describe('the RelAI handoff end to end (Z7)', () => {
     expect(w.log.length).toBe(1) // nothing cleared or sent on "stay"
     const ui = await $.ui.mount({ plugin: 'relai-cache-keeper', surface: 'desktop', component: 'AbovePrompt',
       props: { hasSurvey: false, isWorking: false, maxRows: 10, bodyColumns: 140, scroll: { offset: 0, bodyRows: 9 }, view: {} } })
-    expect((await ui.find({ key: 'cache-ready' }))?.text).toContain('przekazanie gotowe')
+    expect(wordsOf(await ui.find({ key: 'cache-ready' }))).toContain('przekazanie gotowe')
     await ui.unmount()
     // /handoff dalej: first the /clear, then the RelAI phrase as the fresh chat's first message
     expect(await run($, 'handoff', 'dalej')).toContain('Czyszczę czat')

@@ -113,8 +113,9 @@ function repo(t, opcje = {}) {
     git(dir, ['tag', 'relai-panel-v0.1.0']);
   }
   const commit = (msg) => { git(dir, ['add', '-A', '--', '.', ':!.claude']); git(dir, ['commit', '-q', '-m', msg || 'zmiana']); };
-  const uruchom = (args = []) => {
-    const r = spawnSync(process.execPath, [SKRYPT, '--repo', dir, '--json', '--szybko'].concat(args), { encoding: 'utf8' });
+  // Kontrole strony i filmu maja dzialac takze w czasie wstrzymania (D-97), wiec testy je widza.
+  const uruchom = (args = [], { wstrzymanie = false } = {}) => {
+    const r = spawnSync(process.execPath, [SKRYPT, '--repo', dir, '--json', '--szybko'].concat(wstrzymanie ? [] : ['--bez-wstrzymania'], args), { encoding: 'utf8' });
     const json = JSON.parse(r.stdout);
     const k = (id) => (json.kontrole || []).find((x) => x.id === id);
     return { kod: r.status, json, k };

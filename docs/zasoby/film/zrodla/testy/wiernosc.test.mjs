@@ -118,7 +118,7 @@ test('positive control: a plugin file without a word scene 5 reads stops the dat
   const promptAtStart = atCommit(START, 'docs/plany/FILM_PREZENTACYJNY/PROMPT_ETAP_4.md');
   const without = (file, from, to) => (p) => (p === file ? String(read(p)).replace(from, to) : read(p));
   assert.throws(() => sceny({ readText: without('cache-keeper/hooks/limit.ts', "export const GO_ON = 'Pracuję dalej'", "export const GO_ON2 = 'x'"), statusAtStart, promptAtStart, repoRoot: REPO }), /GO_ON/);
-  assert.throws(() => sceny({ readText: without('cache-keeper/hooks/register.tsx', 'label="Odrzuć"', 'label="Usuń"'), statusAtStart, promptAtStart, repoRoot: REPO }), /Odrzuć/);
+  assert.throws(() => sceny({ readText: without('cache-keeper/hooks/register.tsx', "label: 'Odrzuć'", "label: 'Usuń'"), statusAtStart, promptAtStart, repoRoot: REPO }), /Odrzuć/);
   assert.throws(() => sceny({ readText: read, statusAtStart: statusAtStart.replace('· Opus 5.5 w Claude Code', '· Opus 6'), promptAtStart, repoRoot: REPO }), /metric line/);
 });
 

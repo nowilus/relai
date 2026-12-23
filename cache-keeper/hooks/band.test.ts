@@ -1,4 +1,5 @@
 import { mockCacheConfig } from './config-fixture'
+import { wordsOf } from './drawn-fixture'
 import { describe, expect, mock, test, type TestBody } from 'claude-code/testing'
 import type { On, RenderNode, TurnStepResult } from 'claude-code'
 import { BAND as THEME } from './relai/theme.mjs'
@@ -58,7 +59,7 @@ function minWidth(node: RenderNode): number {
 describe('the cache card above the prompt', () => {
   // STYL_PASKOW_CLAUDE.md (Aneks Z11) and WYGLAD_PANELU E1 (variant 3b): no surface, no frame, a rule
   // above the card on the desktop; the session's cost on the right
-  test('after a request: a labelled bar under its rule, the session cost on the right, the engine kept beneath', async ($, on) => {
+  test('after a request: a labelled bar under its rule, the session cost at its end, the engine kept beneath', async ($, on) => {
     world(on)
     await mainStep($)
     for (const surface of ['terminal', 'desktop'] as const) {
@@ -69,10 +70,10 @@ describe('the cache card above the prompt', () => {
       expect(props.borderStyle).toBeUndefined()
       // The bottom bar: only the engine beneath, so no rule under it (Łukasz, 2026-10-14)
       expect(await ui.find({ key: 'rule' })).toBeUndefined()
-      expect((await ui.find({ key: 'label' }))?.text).toBe(THEME.cache.label)
-      // Aneks Z11: the batteries in the middle, the session's cost on the right (none known here), no button in calm
-      expect(await ui.find({ key: 'cache-batteries' })).toBeDefined()
-      expect((await ui.find({ key: 'figure' }))?.text).toBe('brak danych kosztu')
+      // The cache first, the session's cost among the measures (none known here), no button in calm; the terminal keeps
+      // its label on the left and the cost on the right, on the desktop the objects name themselves (E8, Aneks C)
+      expect(wordsOf(card)).toMatch(surface === 'desktop' ? /^cache .* sesja brak$/ : new RegExp(`^${THEME.cache.label}`))
+      if (surface === 'terminal') expect((await ui.find({ key: 'figure' }))?.text).toBe('brak danych kosztu')
       expect(await ui.findAll({ type: 'Button' })).toEqual([])
       expect(await ui.find({ key: 'engine' })).toBeDefined()
       await ui.unmount()
@@ -142,7 +143,7 @@ describe('the bar in the tool\'s own colors (WYGLAD_PANELU E1)', () => {
       const sources = svgSources(drawn)
       if (surface === 'desktop') {
         expect(sources.length).toBeGreaterThan(0) // at least the card's own drawing
-        for (const s of sources) expect(s).toContain('@media (prefers-color-scheme: light)')
+        for (const s of sources) expect(s).toMatch(/@media \(prefers-color-scheme: ?light\)/)
       } else expect(sources).toEqual([])
       await ui.unmount()
     }

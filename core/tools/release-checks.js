@@ -778,6 +778,21 @@ const kontrolaGenerator = kontrolaNarzedzia('generator-codex', 'generate-skills.
 const kontrolaSync = kontrolaNarzedzia('sync-panel-core', 'sync-panel-core.js --check', 'core/tools/sync-panel-core.js', ['--check'],
   (out) => Number((/(\d+) plikow core\/panel/.exec(out) || [0, 0])[1]));
 
+// Strona i film stoja do konca przebudowy wygladu RelAI (D-97, 2026-12-23): ich braki nie zatrzymuja
+// wydania, tylko sa w raporcie jako ostrzezenia, a ich zestawy testow sa pominiete. Koniec
+// wstrzymania = null.
+const WSTRZYMANE = { decyzja: 'D-97', kontrole: /^(film-.+|strona-.+|testy-strony|testy-filmu)$/ };
+
+function czyWstrzymana(id, wstrzymane = WSTRZYMANE) {
+  return Boolean(wstrzymane && wstrzymane.kontrole.test(id));
+}
+
+// Nowy wynik: bledy wstrzymanej kontroli przechodza do ostrzezen, reszta bez zmian.
+function poWstrzymaniu(w, wstrzymane = WSTRZYMANE) {
+  if (!czyWstrzymana(w.id, wstrzymane) || !w.bledy.length) return w;
+  return { ...w, bledy: [], ostrzezenia: w.ostrzezenia.concat(w.bledy.map((b) => 'wstrzymane (' + wstrzymane.decyzja + '): ' + b)) };
+}
+
 const KONTROLE = [
   ['walidator', kontrolaWalidator],
   ['generator-codex', kontrolaGenerator],
@@ -805,6 +820,9 @@ const KONTROLE = [
 
 module.exports = {
   KONTROLE,
+  WSTRZYMANE,
+  czyWstrzymana,
+  poWstrzymaniu,
   globNaRegex,
   pasuje,
   liczbyPrzed,

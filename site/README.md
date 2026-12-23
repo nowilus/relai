@@ -21,7 +21,7 @@ Plan (zamknięty 2026-10-18): [docs/archiwum/plany/STRONA_RELAI](../docs/archiwu
 | `narzedzia/szablon-film.html` | szablon prototypu „Film” dla obu języków |
 | `film/` | Film: ekran ładowania (`zaslona.js`), jednorazowe animacje sekcji i przytrzymanie przewijania (`akty.js`), pasek u góry (`pasek.js`), karta instalacji na telefonie (`telefon.js`), start (`start.js`); strona Filmu leży w korzeniu (`index.html`) od E8 |
 | `css/film.css` | wygląd Filmu, paleta z `core/panel/theme.mjs` |
-| `narzedzia/makiety.mjs` | makiety pasków nad promptem z kodu `core/panel` i zrzutu aplikacji → `dane/makiety.json` |
+| `narzedzia/makiety.mjs` | makiety pasków nad promptem z kodu `core/panel` → `dane/makiety.json` i rysunki `grafika/paski/*.svg` |
 | `vendor/scrollcraft/` | silnik scroll-craft 0.3.1 skopiowany bajt w bajt (`VERSION` z sumami, `LICENSE` MIT); nie edytujesz go |
 
 `index.html`, `pl/index.html` (Film), `biurko/index.html` i `pl/biurko/index.html` (Biurko) są

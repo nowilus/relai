@@ -1,17 +1,20 @@
 import { mockCacheConfig } from './config-fixture'
 import { describe, expect, mock, test, type TestBody } from 'claude-code/testing'
 import type { On, RenderNode, TurnStepResult } from 'claude-code'
-import { BAND, BAR, BATTERY, CHIP_KEY } from './relai/theme.mjs'
-import { batteryRows, cacheMeasure, compactThreshold, contextRow, limitMeasure } from './rings'
+import { drawnWords, wordsOf } from './drawn-fixture'
+import { alarmClock, slurp, stopwatch } from './relai/slurps.mjs'
+import { BAND, BAR } from './relai/theme.mjs'
+import { cacheMeasure, compactThreshold, contextMeasure, limitMeasure } from './rings'
+import { slurpBar } from './slurp-bar'
 import type { ThresholdSource } from './limit'
 
 type Engine = Parameters<TestBody>[0]
 type Mounted = Awaited<ReturnType<Engine['ui']['mount']>>
 
-// The cache bar after Aneks Z11 (AUDYT_MODOW, docs/zasoby/PANEL_RELAI/STYL_PASKOW_CLAUDE.md §1, §10):
-// in calm one row of five batteries — cache, limit 5 h, reset za, limit tygodnia, kontekst — each
-// a label and a value, the full words in a card on hover; the session's cost once, on the right;
-// zero buttons; a second row only while its reason lasts, one at a time.
+// The cache bar (USPRAWNIENIA_PANELU E8, Aneks C): in calm one row of six drawn objects — a stopwatch for the cache, a
+// flask for the 5-hour limit, an alarm clock for its reset, two jars for the week and the context, a coin for the
+// session — each a label and a value, the full words in its tooltip; zero buttons; a second row only while its reason
+// lasts, one at a time.
 //
 // Opus 5.5 on the built-in list, TTL 60 min assumed: a cache write is $8/M, so 200k → $1.60.
 
@@ -20,9 +23,8 @@ const MIN = 60_000
 const SAGE = BAR.segment.done
 const MUSTARD = BAND.panel.color
 const CLAY = BAND.cache.color
-// A fill is drawn by its ink class (WYGLAD_PANELU E1, P-042); the tests keep naming the state by
-// its color of the motif, so the ink maps back to it
-const COLOR_OF_INK: Record<string, string> = { done: SAGE, running: MUSTARD, failed: CLAY }
+// The drawing speaks of a state by a tone; the tests keep naming it by its color of the motif
+const COLOR_OF_TONE: Record<string, string | null> = { ok: SAGE, mid: MUSTARD, bad: CLAY, none: null }
 
 const BAND_AT = (bodyColumns = 140) => ({
   component: 'AbovePrompt' as const,
@@ -87,7 +89,7 @@ async function turn($: Engine) {
 }
 
 const start = ($: Engine) => $.session.start({ cwd: 'C:/proj', surface: 'desktop', isInteractive: true })
-const mount = ($: Engine, surface: 'terminal' | 'desktop' = 'desktop', columns = 140) => $.ui.mount({ plugin: 'relai-cache-keeper', surface, ...BAND_AT(columns) })
+const mount = ($: Engine, surface: 'terminal' | 'desktop' | 'vscode' | 'mobile' = 'desktop', columns = 140) => $.ui.mount({ plugin: 'relai-cache-keeper', surface, ...BAND_AT(columns) })
 
 const textOf = (node: RenderNode | undefined): string => node === undefined ? '' : typeof node === 'string' ? node
   : ((node as { children?: RenderNode[] }).children ?? []).map(textOf).join('')
@@ -100,62 +102,35 @@ function* walk(node: RenderNode): Generator<RenderNode> {
 
 const propsOf = (node: RenderNode) => ((node as { props?: Record<string, unknown> }).props ?? {})
 
-// The batteries' Svgs: interactive ones; the rule above the card (variant 3b) is an image
+// The bar's Svg: the interactive one; the rule above the card (variant 3b) is an image
 async function svgs(ui: Mounted) {
   return [...walk(await ui.drawn())].filter((x) => typeof x !== 'string' && x.type === 'Svg' && Boolean(propsOf(x).isInteractive)).map(propsOf)
 }
-// The full words stand in an icon's <title>, shown by the app only on hover (E5): what the person
-// sees without pointing is the drawing without its titles
-const atRest = (source: string) => source.replace(/<title>[^<]*<\/title>/g, '')
 
-// What the person sees: every Text's words and every Svg's drawing at rest (never its alt)
+// What the person sees without pointing: every Text's words and the words drawn as letters — never an alt or a <title>
 async function visible(ui: Mounted): Promise<string> {
-  const drawn = await ui.drawn()
-  const texts = [...walk(drawn)].filter((x) => typeof x !== 'string' && x.type === 'Text').map(textOf)
-  const sources = (await svgs(ui)).map((p) => atRest(String(p.source ?? '')))
-  return [...texts, ...sources].join('\n')
+  const all = [...walk(await ui.drawn())]
+  const texts = all.filter((x) => typeof x !== 'string' && x.type === 'Text').map(textOf)
+  const drawn = all.filter((x) => typeof x !== 'string' && x.type === 'Svg').flatMap((x) => drawnWords(String(propsOf(x).source ?? '')))
+  return [...texts, ...drawn.map((d) => d.words)].join('\n')
 }
 
-type BatteryView = { name: string, share: number | null, color: string | null, label: string, value: string, a: string, b: string, icon: number }
+type ObjectView = { name: string, x: number, label: string, value: string, note: string | null, color: string | null, a: string, b: string, source: string }
 
-// The batteries as drawn on the desktop, in order: each icon a <g class="i iN b-<name>"> with the
-// full words in its <title> (line a, a newline, line b — the app's own tooltip, E5), its hover
-// target, the fill of class f 18 px × the share left; then its words (label, value)
-async function batteriesOf(ui: Mounted): Promise<BatteryView[]> {
-  const out: BatteryView[] = []
-  for (const p of await svgs(ui)) {
-    const source = String(p.source ?? '')
-    for (const m of source.matchAll(/<g class="i i(\d+) b-(\w+)"><title>([^<]*)<\/title><rect x="(-?[\d.]+)"[^>]*\/>(.*?)<\/g><text class="w"[^>]*><tspan[^>]*>([^<]*)<\/tspan><tspan[^>]*>([^<]*)<\/tspan><\/text>/g)) {
-      const fill = (m[5] ?? '').match(/<rect class="f f-([a-z]+)"[^>]*width="([\d.]+)"/)
-      const [a = '', b = ''] = (m[3] ?? '').split('\n')
-      out.push({
-        name: m[2] ?? '', icon: Number(m[4]) + 3, share: fill ? Number(fill[2]) / 18 : null, color: fill ? COLOR_OF_INK[fill[1] ?? ''] ?? null : null,
-        label: m[6] ?? '', value: m[7] ?? '', a, b,
-      })
-    }
-  }
-  return out
+// The objects as drawn on the desktop, in order: each a nested <svg class="c o-<name>"> with the full words in its
+// <title> (line a, a newline, line b — the app's own tooltip), its drawing, then its words
+function objectsIn(source: string): ObjectView[] {
+  return [...source.matchAll(/<svg class="c o-(\w+)" x="([\d.]+)%"[^>]*><title>([^<]*)<\/title>(.*?)<\/svg>/g)].map((m) => {
+    const [a = '', b = ''] = (m[3] ?? '').split('\n')
+    const [label, value, note] = drawnWords(m[4] ?? '')
+    const tone = /v-(\w+)/.exec(value?.attrs ?? '')?.[1] ?? ''
+    return { name: m[1] ?? '', x: Number(m[2]), label: label?.words ?? '', value: value?.words ?? '', note: note?.words ?? null, color: COLOR_OF_TONE[tone] ?? null, a, b, source: m[4] ?? '' }
+  })
 }
-type ContextView = { value: string, textX: number, barW: number, share: number, color: string | null, height: number, notch: number | null, title: string | null }
-// The context's own row (WYGLAD_PANELU E5, K1): the bar from the left edge, then label and value
-async function contextOf(ui: Mounted): Promise<ContextView | null> {
-  const p = (await svgs(ui)).find((x) => String(x.source ?? '').includes('class="k f-track"'))
-  if (!p) return null
-  const s = String(p.source ?? '')
-  const bar = s.match(/<rect class="k f-track" x="0" y="[\d.]+" width="([\d.]+)"/)
-  const fill = s.match(/<rect class="u f-([a-z]+)" x="0" y="[\d.]+" width="([\d.]+)"/)
-  const text = s.match(/<text class="w" x="([\d.]+)"[^>]*><tspan class="l f-muted">kontekst<\/tspan><tspan class="v f-text"[^>]*>([^<]*)<\/tspan>/)
-  // Aneks H: the auto-compact threshold as a notch (its centre on the bar) and its words in a <title>
-  const notch = s.match(/<rect class="n f-text" x="([\d.]+)" y="[\d.]+" width="2"/)
-  const title = s.match(/<title>([^<]*)<\/title>/)
-  return {
-    value: text?.[2] ?? '', textX: Number(text?.[1]), barW: Number(bar?.[1]), share: Number(fill?.[2]) / Number(bar?.[1]), color: COLOR_OF_INK[fill?.[1] ?? ''] ?? null, height: Number(p.height),
-    notch: notch ? Number(notch[1]) + 1 : null, title: title?.[1] ?? null,
-  }
-}
-const byName = (list: BatteryView[]) => Object.fromEntries(list.map((x) => [x.name, x]))
-// A share in whole percent: the drawing rounds the fill's width to 0.01 px
-const pct = (share: number | null | undefined) => (share === null || share === undefined ? null : Math.round(share * 100))
+const objectsOf = async (ui: Mounted): Promise<ObjectView[]> => (await svgs(ui)).flatMap((p) => objectsIn(String(p.source ?? '')))
+const byName = (list: ObjectView[]) => Object.fromEntries(list.map((x) => [x.name, x]))
+/** Whether the object is drawn at this very level: the drawing itself, from the same function. */
+const isDrawnAs = (o: ObjectView | undefined, drawing: string) => Boolean(o?.source.includes(drawing))
 
 const two = (n: number) => String(n).padStart(2, '0')
 const hhmm = (ts: number) => `${two(new Date(ts).getHours())}:${two(new Date(ts).getMinutes())}`
@@ -178,8 +153,8 @@ const iso = (ts: number) => new Date(ts).toISOString()
 const FIVE_LEFT = 66 * MIN // 1 h 06 min to the 5-hour reset
 const DAY = 24 * 60 * MIN
 
-describe('the calm cache bar: five batteries, the session cost on the right (Aneks Z11, brief v3 §10)', () => {
-  test('cache, limit 5 h, reset za, limit tygodnia: label and value on the bar, the full words in each card; one fluid Svg of 24 px; the context in its own row (E5)', async ($, on) => {
+describe('the calm cache bar: six drawn objects in one row (USPRAWNIENIA_PANELU E8, Aneks C)', () => {
+  test('cache, limit 5 h, reset za, limit tygodnia, kontekst, sesja: label and value on the bar, the full words in each tooltip; one fluid Svg', async ($, on) => {
     const fiveReset = NOW + FIVE_LEFT
     const weekReset = NOW + DAY
     world(on, {
@@ -190,31 +165,28 @@ describe('the calm cache bar: five batteries, the session cost on the right (Ane
     await turn($)
     const ui = await mount($, 'desktop', 200)
     const list = await svgs(ui)
-    expect(list.length).toBe(2) // the batteries, then the context's row (WYGLAD_PANELU E5, K1)
-    expect((await contextOf(ui))?.value).toBe('323k / 1M · 32 %')
+    expect(list.length).toBe(1)
     const svg = list[0] ?? {}
-    expect(svg.isInteractive).toBe(true)
-    expect(svg.height).toBe(24)
+    expect(svg.height).toBe(40)
     const source = String(svg.source)
     // width="100%": a fixed width is centred in the interactive frame (P-024 pkt 1)
-    expect(source).toMatch(/^<svg [^>]*width="100%" height="24">/)
+    expect(source).toMatch(/^<svg [^>]*width="100%" height="40">/)
     expect(source).not.toContain('viewBox')
-    const b = await batteriesOf(ui)
-    expect(b.map((x) => [x.name, x.label, x.value])).toEqual([
+    expect(source.length).toBeLessThan(131_072) // the app refuses a longer one
+    const all = await objectsOf(ui)
+    expect(all.map((x) => [x.name, x.label, x.value])).toEqual([
       ['cache', 'cache', '~60 min'], ['five', 'limit 5 h', '64 %'], ['reset', 'reset za', '1 h 06 min'],
-      ['week', 'limit tygodnia', '41 %'],
+      ['week', 'limit tygodnia', '41 %'], ['ctx', 'kontekst', '323k · 32 %'], ['cost', 'sesja', '$14.93'],
     ])
-    expect(b.map((x) => [x.a, x.b])).toEqual([
+    expect(all.slice(0, 5).map((x) => [x.a, x.b])).toEqual([
       ['Ciepły · ~60 min', 'TTL 60 min założony'],
       ['64 % · 5 h', `zużyte 64 % · zostało 36 % · reset ${hhmm(fiveReset)} · próg 90 %`],
       ['Reset limitu 5 h za 1 h 06 min', `reset ${hhmm(fiveReset)}`],
       ['41 % · tydzień', `zużyte 41 % · zostało 59 % · reset jutro ${hhmm(weekReset)} · próg 98 %`],
+      ['323k · kontekst', 'zużyte 323k z 1M · wolne 68 %'],
     ])
-    // The label muted, the value bold in the text ink, 14.5 px; both palettes in the CSS (P-042)
-    expect(source).toContain('<tspan class="l f-muted">limit 5 h</tspan>')
-    expect(source).toContain('<tspan class="v f-text" dx="7" font-weight="600">64 %</tspan>')
-    expect(source).toContain('@media (prefers-color-scheme: light)')
-    expect(source).toContain('font-size="14.5"')
+    expect(all[5]?.a).toBe('Koszt sesji: $14.93')
+    expect(source).toContain('@media (prefers-color-scheme:light)') // both palettes (P-042)
     await ui.unmount()
   })
 
@@ -228,165 +200,106 @@ describe('the calm cache bar: five batteries, the session cost on the right (Ane
     for (const surface of ['desktop', 'terminal'] as const) {
       const ui = await mount($, surface)
       const words = await visible(ui)
+      expect(words).toContain('limit 5 h') // the reader sees the words it is asked about
       if (surface === 'desktop') {
         for (const detail of ['TTL', 'z 1M', 'zużyte', 'zostało', 'Ciepły', 'Reset limitu']) expect(words).not.toContain(detail)
         expect(words).not.toMatch(/reset (jutro|\d)/)
       }
       expect(words.split('~60').length - 1).toBe(1)
       expect(words.split('$14.93').length - 1).toBe(1)
-      const figure = (await ui.find({ key: 'figure' }))?.text ?? ''
-      expect(figure).toContain('$14.93')
-      expect(figure).toContain('sesja')
-      expect(figure).not.toContain('min')
       expect(await ui.findAll({ type: 'Button' })).toEqual([])
       expect(await secondRows(ui)).toEqual([])
       await ui.unmount()
     }
   })
 
-  // E5, live 2026-10-15: our own cards were cut at the edges, flickered and grew the rows; Łukasz:
-  // „dajmy po prostu ten natywny z caloscia i tyle” (on "Teraz"), then „to samo zrobmy z bateriami”
-  test('each icon carries its full words in the app\'s own tooltip (<title>): no card of our own, no hover rule, the row 24 px', async ($, on) => {
-    world(on, {
-      ctx: 323_000, window: 1_000_000, cost: 14.93,
-      limits: [{ kind: 'five_hour', percentUsed: 64, resetsAt: iso(NOW + FIVE_LEFT) }, { kind: 'seven_day', percentUsed: 41, resetsAt: iso(NOW + DAY) }],
-    })
-    await start($)
-    await turn($)
-    for (const columns of [200, 160, 130]) {
-      const ui = await mount($, 'desktop', columns)
-      const rows = (await svgs(ui)).filter((p) => String(p.source ?? '').includes('<g class="i '))
-      for (const p of rows) {
-        const source = String(p.source ?? '')
-        const n = [...source.matchAll(/<g class="i i\d+ /g)].length
-        expect([...source.matchAll(/<g class="i i\d+ [^"]*"><title>[^<]+\n[^<]+<\/title>/g)].length).toBe(n)
-        expect(source).not.toContain(':hover')
-        expect(source).not.toContain('class="t ')
-        expect(source).toMatch(/^<svg [^>]*width="100%" height="24">/)
-      }
-      const b = await batteriesOf(ui)
-      expect(b.length).toBe(4) // the context stands in its own row (E5, K1)
-      for (const x of b) expect(x.a.length > 0 && x.b.length > 0).toBe(true)
-      await ui.unmount()
-    }
-  })
-
-  for (const [used, share, color] of [[1, 0.99, SAGE], [64, 0.36, SAGE], [99, 0.01, CLAY], [71, 0.29, MUSTARD], [90, 0.1, CLAY]] as const) {
-    test(`the limits at ${used} % used: the value "${used} %", the battery ${Math.round(share * 100)} % full, ${color === SAGE ? 'sage' : color === MUSTARD ? 'mustard' : 'clay'}`, async ($, on) => {
+  for (const [used, tone, color] of [[1, 'ok', SAGE], [64, 'ok', SAGE], [71, 'mid', MUSTARD], [90, 'bad', CLAY], [99, 'bad', CLAY]] as const) {
+    test(`the limits at ${used} % used: the value "${used} %", the vessel ${100 - used} % full, its state in the liquid and the value`, async ($, on) => {
       world(on, { window: 1_000_000, limits: [{ kind: 'five_hour', percentUsed: used }, { kind: 'seven_day', percentUsed: used }] })
       await start($)
       await turn($)
       const ui = await mount($)
-      const b = byName(await batteriesOf(ui))
-      for (const name of ['five', 'week']) {
+      const b = byName(await objectsOf(ui))
+      for (const name of ['five', 'week'] as const) {
         expect(b[name]?.value).toBe(`${used} %`)
-        expect(pct(b[name]?.share)).toBe(pct(share))
         expect(b[name]?.color).toBe(color)
+        expect(isDrawnAs(b[name], slurp(name, (100 - used) / 100, tone))).toBe(true)
+        expect(isDrawnAs(b[name], slurp(name, used === 50 ? 0.4 : used / 100, tone))).toBe(false) // left, not used
       }
       await ui.unmount()
     })
   }
 
-  // WYGLAD_PANELU E5 (K1): the context's row says "used / window · %" without a hover; its bar fills
-  // with the share used, coloured by what is left (the batteries' one rule)
-  for (const [ctx, used, color] of [[323_000, 32, SAGE], [720_000, 72, MUSTARD], [950_000, 95, CLAY]] as const) {
-    test(`the context at ${ctx / 1000}k of 1M: "${ctx / 1000}k / 1M · ${used} %", the bar ${used} % filled`, async ($, on) => {
+  for (const [ctx, used, tone, color] of [[323_000, 32, 'ok', SAGE], [720_000, 72, 'mid', MUSTARD], [950_000, 95, 'bad', CLAY]] as const) {
+    test(`the context at ${ctx / 1000}k of 1M: "${ctx / 1000}k · ${used} %", the jar ${100 - used} % full`, async ($, on) => {
       world(on, { ctx, window: 1_000_000 })
       await start($)
       await turn($)
       const ui = await mount($)
-      const c = await contextOf(ui)
-      expect(c?.value).toBe(`${ctx / 1000}k / 1M · ${used} %`)
-      expect(Math.round((c?.share ?? 0) * 100)).toBe(used)
+      const c = byName(await objectsOf(ui)).ctx
+      expect(c?.value).toBe(`${ctx / 1000}k · ${used} %`)
       expect(c?.color).toBe(color)
-      expect(byName(await batteriesOf(ui)).ctx).toBeUndefined()
-      expect(await visible(ui)).toContain(`${ctx / 1000}k / 1M · ${used} %`) // at rest, no hover
+      expect(isDrawnAs(c, slurp('ctx', (100 - used) / 100, tone))).toBe(true)
       await ui.unmount()
     })
   }
 
-  test('the window comes from the session: 150k of 200k and 150k of 1M draw two different rows', async ($, on) => {
+  test('the window comes from the session: 150k of 200k and 150k of 1M draw two different jars', async ($, on) => {
     const { w } = world(on, { ctx: 150_000, window: 200_000 })
     await start($)
     await turn($)
-    let ui = await mount($)
-    expect((await contextOf(ui))?.value).toBe('150k / 200k · 75 %')
-    await ui.unmount()
+    const at = async () => { const ui = await mount($); const c = byName(await objectsOf(ui)).ctx; await ui.unmount(); return c }
+    expect((await at())?.value).toBe('150k · 75 %')
     w.window = 1_000_000
     await turn($)
-    ui = await mount($)
-    expect((await contextOf(ui))?.value).toBe('150k / 1M · 15 %')
-    await ui.unmount()
+    expect((await at())?.value).toBe('150k · 15 %')
   })
 
-  // Aneks H (Łukasz 2026-10-15): „zmienialo kolor z zielonego na zolty a potem czerwony jak sie
-  // zbliza kontekst do tego limitu”, „oznaczony prog auto compactu tak jak […] limit 90% w zakladce
-  // koszty”; chosen: a notch and the colour, the row 24 px. The threshold is the engine's (it holds
-  // CLAUDE_AUTOCOMPACT_PCT_OVERRIDE and the app's setting); the colour by the way left to it.
-  for (const [ctx, color, word] of [[323_000, SAGE, 'sage'], [500_000, MUSTARD, 'mustard'], [600_000, CLAY, 'clay'], [700_000, CLAY, 'clay past it']] as const) {
-    test(`auto-compact at 650k of 1M, the context at ${ctx / 1000}k: the bar ${word}, a notch at 65 %, its words in the tooltip, the row 24 px`, async ($, on) => {
+  // Aneks H (WYGLAD_PANELU): the colour goes by the way left to the auto-compact threshold, and an arrow at the glass
+  // shows the threshold on the scale of what is left
+  for (const [ctx, tone, color] of [[323_000, 'ok', SAGE], [500_000, 'mid', MUSTARD], [600_000, 'bad', CLAY], [700_000, 'bad', CLAY]] as const) {
+    test(`auto-compact at 650k of 1M, the context at ${ctx / 1000}k: the state by the way to it, the arrow at 35 % left, its words only in the tooltip`, async ($, on) => {
       const { w } = world(on, { ctx, window: 1_000_000, compact: 650_000 })
       await start($)
       await turn($)
       const ui = await mount($, 'desktop', 160)
-      const c = await contextOf(ui)
+      const c = byName(await objectsOf(ui)).ctx
       expect(c?.color).toBe(color)
-      expect(Math.abs((c?.notch ?? 0) - (c?.barW ?? 0) * 0.65)).toBeLessThan(0.02)
-      expect(c?.title).toBe('auto-compact przy 650k · 65 %')
-      expect(c?.height).toBe(24)
-      expect(c?.value).toBe(`${ctx / 1000}k / 1M · ${Math.round(ctx / 10_000)} %`) // the words stay used / window
-      expect(await visible(ui)).not.toContain('auto-compact') // no words over the notch at rest
-      expect(w.asked.every((d) => d === 'summary')).toBe(true) // estimated locally: no token-count requests
+      expect(c?.b).toContain('auto-compact przy 650k · 65 %')
+      expect(isDrawnAs(c, slurp('ctx', contextMeasure(ctx, 1_000_000, 650_000).fill, tone, 1 - 650_000 / 1_000_000))).toBe(true)
+      expect(await visible(ui)).not.toContain('auto-compact')
       expect(w.asked.length).toBeGreaterThan(0)
+      expect(w.asked.every((x) => x === 'summary')).toBe(true) // the cheap breakdown (Aneks H)
       await ui.unmount()
     })
   }
 
-  test('the instrument tells the threshold from the window: 500k of 1M is sage without one and mustard with auto-compact at 650k (planted case)', async ($, on) => {
-    const { w } = world(on, { ctx: 500_000, window: 1_000_000 })
-    await start($)
-    await turn($)
-    let ui = await mount($)
-    expect((await contextOf(ui))?.color).toBe(SAGE)
-    await ui.unmount()
-    w.compact = 650_000
-    await turn($)
-    ui = await mount($)
-    expect((await contextOf(ui))?.color).toBe(MUSTARD)
-    await ui.unmount()
-  })
-
-  test('auto-compact off or no threshold: the bar by the window as before, no notch, no tooltip', async ($, on) => {
+  test('auto-compact off or no threshold: the state by the window, no arrow, no words of it', async ($, on) => {
     const { w } = world(on, { ctx: 720_000, window: 1_000_000, compact: null })
     await start($)
-    await turn($)
-    let ui = await mount($)
-    let c = await contextOf(ui)
-    expect(c?.color).toBe(MUSTARD)
-    expect(c?.notch).toBeNull()
-    expect(c?.title).toBeNull()
-    await ui.unmount()
-    w.compact = undefined
-    await turn($)
-    ui = await mount($)
-    c = await contextOf(ui)
-    expect(c?.color).toBe(MUSTARD)
-    expect(c?.notch).toBeNull()
-    await ui.unmount()
+    for (const compact of [null, undefined]) {
+      w.compact = compact
+      await turn($)
+      const ui = await mount($)
+      const c = byName(await objectsOf(ui)).ctx
+      expect(c?.color).toBe(MUSTARD)
+      expect(c?.b).not.toContain('auto-compact')
+      expect(isDrawnAs(c, slurp('ctx', 0.28, 'mid'))).toBe(true)
+      await ui.unmount()
+    }
   })
 
-  // Live 2026-10-15: the notch stood at 967k though Łukasz sets CLAUDE_AUTOCOMPACT_PCT_OVERRIDE=65
+  // Live 2026-10-15: the threshold stood at 967k though Łukasz sets CLAUDE_AUTOCOMPACT_PCT_OVERRIDE=65
   // („mam w systemie ustawione na 65%, wiec przy 650k powinno mi to sie compactowac”). In 2.1.295
   // the breakdown's threshold is the effective window less 13k and leaves the override out, while
   // compaction takes min(floor(window × pct), window − 13k); the bar takes what compaction takes.
-  test('the env override moves the notch where compaction runs: 967k from the engine and 65 % make 637k', async ($, on) => {
+  test('the env override moves the threshold where compaction runs: 967k from the engine and 65 % make 637k', async ($, on) => {
     world(on, { ctx: 500_000, window: 1_000_000, compact: 967_000, env: { CLAUDE_AUTOCOMPACT_PCT_OVERRIDE: '65' } })
     await start($)
     await turn($)
     const ui = await mount($, 'desktop', 160)
-    const c = await contextOf(ui)
-    expect(c?.title).toBe('auto-compact przy 637k · 64 %')
-    expect(Math.abs((c?.notch ?? 0) - (c?.barW ?? 0) * 0.637)).toBeLessThan(0.02)
+    const c = byName(await objectsOf(ui)).ctx
+    expect(c?.b).toContain('auto-compact przy 637k · 64 %')
     expect(c?.color).toBe(MUSTARD) // 137k of 637k left: 22 %
     await ui.unmount()
   })
@@ -402,86 +315,56 @@ describe('the calm cache bar: five batteries, the session cost on the right (Ane
     expect(compactThreshold(187_000, '50')).toBe(100_000) // a 200k model: 200k − 13k out, 50 % of the effective 200k
   })
 
-  test('one column: the notch stands on the bar under the words, at 65 % of it', () => {
-    const row = contextRow(323_000, 1_000_000, 1, 300, 650_000)
-    const bar = Number(row?.svg.match(/<rect class="k f-track" x="0" y="[\d.]+" width="([\d.]+)"/)?.[1])
-    const notch = Number(row?.svg.match(/<rect class="n f-text" x="([\d.]+)"/)?.[1]) + 1
-    expect(row?.height).toBe(46)
-    expect(Math.abs(notch - bar * 0.65)).toBeLessThan(0.02)
-  })
-
-  test('no window reported: no row, the context stays a battery in the grid', async ($, on) => {
+  test('no window reported: an empty jar with the tokens beside it', async ($, on) => {
     world(on, { ctx: 150_000 })
     await start($)
     await turn($)
     const ui = await mount($)
-    expect(await contextOf(ui)).toBeNull()
-    expect(byName(await batteriesOf(ui)).ctx?.value).toBe('150k')
+    const c = byName(await objectsOf(ui)).ctx
+    expect([c?.value, c?.color]).toEqual(['150k', null])
+    expect(isDrawnAs(c, slurp('ctx', null, 'none'))).toBe(true)
     await ui.unmount()
   })
 
-  // Łukasz 2026-10-15: „siatka na całą szerokość”; limit tygodnia under limit 5 h was „zupełnie
-  // rozjechany”; the context „od pierwszej baterii do końcowej baterii”, its words not past them
-  for (const columns of [200, 130, 100, 70]) {
-    test(`the grid at ${columns} columns: every row's batteries in the columns of the first; the context's words in the last column`, async ($, on) => {
+  // Łukasz 2026-10-15: „siatka na całą szerokość”; wrapped rows were „zupełnie rozjechane”
+  for (const columns of [200, 130, 100, 70, 44]) {
+    test(`at ${columns} columns: one row while it fits, else rows whose objects stand in the columns of the first`, async ($, on) => {
       world(on, {
-        ctx: 323_000, window: 1_000_000,
+        ctx: 323_000, window: 1_000_000, cost: 14.93,
         limits: [{ kind: 'five_hour', percentUsed: 64, resetsAt: iso(NOW + FIVE_LEFT) }, { kind: 'seven_day', percentUsed: 41, resetsAt: iso(NOW + DAY) }],
       })
       await start($)
       await turn($)
       const ui = await mount($, 'desktop', columns)
-      const rows = (await svgs(ui)).filter((p) => String(p.source ?? '').includes('<g class="i '))
-      const xs = rows.map((p) => [...String(p.source ?? '').matchAll(/<g class="i i\d+ b-\w+"><title>[^<]*<\/title><rect x="(-?[\d.]+)"/g)].map((m) => Number(m[1])))
-      const first = xs[0] ?? []
-      for (const row of xs.slice(1)) row.forEach((x, i) => expect(x).toBe(first[i] ?? NaN))
-      const c = await contextOf(ui)
-      const cols = first.length
-      if (cols > 1) {
-        expect(c?.height).toBe(24)
-        const lastX = (first[cols - 1] ?? 0) + 3 // the hover target starts 3 px left of the icon
-        expect(c?.textX).toBeLessThanOrEqual(lastX + 0.01)
-        expect((c?.textX ?? 0) + 'kontekst 323k / 1M · 32 %'.length * 7.9).toBeLessThanOrEqual(lastX + (first[1] ?? 0) - (first[0] ?? 0))
-        expect(c?.barW).toBeGreaterThan(0)
-        expect((c?.barW ?? 0) + 14).toBeLessThanOrEqual((c?.textX ?? 0) + 0.01)
-      } else {
-        expect(c?.height).toBe(46)
-      }
+      const xs = (await objectsOf(ui)).map((o) => o.x)
+      expect(xs.length).toBe(6)
+      const cols = new Set(xs).size
+      if (columns >= 100) expect(cols).toBe(6)
+      else expect(cols).toBeLessThan(6)
+      xs.forEach((x, i) => expect(x).toBe(xs[i % cols] ?? NaN))
       await ui.unmount()
     })
   }
 
-  // Live 2026-10-15: wrapped cards made the rows grow at rest — „popsułeś wygląd […] nie wprowadzaj
-  // regresji”. The words never change the row: at any width it is 24 px, the tooltip holds them whole.
-  test('the words never grow the row: at 1 200 px and at 280 px the row is 24 px; the tooltip holds line a and line b whole', () => {
+  test('the tooltip holds line a and line b whole, whatever the width; the drawing is the same height with the same words', () => {
     const week = limitMeasure('week', 'limit tygodnia', 'tydzień', { kind: 'seven_day', percentUsed: 41, resetsAt: new Date(NOW + DAY).toISOString() }, NOW, 98)
     const cache = cacheMeasure({ kind: 'warm', left: 50 * MIN, ttlMin: 60, isAssumed: true, rewrite: '$1.00', keptUntil: 0 })
     for (const px of [1200, 280]) {
-      for (const row of batteryRows([cache, week], px)) {
-        expect(row.height).toBe(24)
-        expect(row.svg).toMatch(/^<svg [^>]*height="24">/)
-        expect(row.svg).not.toContain('dy=')
-      }
+      const row = slurpBar([cache, week], px)
+      expect(row.height).toBe(40)
+      expect(row.svg).toContain(`<title>${week.a}\n${week.b}</title>`)
+      expect(row.svg).not.toContain('…')
     }
-    const svg = batteryRows([week], 280)[0]?.svg ?? ''
-    expect(svg).toContain(`<title>${week.a}\n${week.b}</title>`)
-    expect(svg).not.toContain('…')
   })
 
-  test('the grid instrument fails the flow of 3.2.0: limit tygodnia wrapped under cache at another x (planted case)', () => {
-    const first = [0, 210, 420]
-    const flowed = [0, 233]
-    expect(flowed.every((x, i) => x === first[i])).toBe(false)
-  })
-
-  test('reset za drains over the 5-hour window and stays sage at 5 % left, the limit beside it clay', async ($, on) => {
+  test('reset za drains over the 5-hour window and stays calm at 5 % left, the limit beside it clay', async ($, on) => {
     world(on, { window: 1_000_000, limits: [{ kind: 'five_hour', percentUsed: 95, resetsAt: iso(NOW + 15 * MIN) }] })
     await start($)
     await turn($)
     const ui = await mount($)
-    const b = byName(await batteriesOf(ui))
+    const b = byName(await objectsOf(ui))
     expect(b.reset?.value).toBe('15 min')
-    expect(pct(b.reset?.share)).toBe(5)
+    expect(isDrawnAs(b.reset, alarmClock(15))).toBe(true) // the hands read the time left
     expect(b.reset?.color).toBe(SAGE)
     expect(b.reset?.a).toBe('Reset limitu 5 h za 15 min')
     expect(b.five?.color).toBe(CLAY)
@@ -489,43 +372,47 @@ describe('the calm cache bar: five batteries, the session cost on the right (Ane
   })
 
   // TTL 60 min: 19 min left is 31.7 % (sage), 18 min 30 % (mustard), 7 min 11.7 % (mustard), 6 min 10 % (clay)
-  test('the cache battery empties with the TTL: mustard at 30 % left or less, clay at 10 % or less; cold is an empty battery', async ($, on) => {
+  test('the stopwatch runs down with the TTL: mustard at 30 % left or less, clay at 10 % or less; cold stands at zero', async ($, on) => {
     const { clock } = world(on, { window: 1_000_000 })
     await start($)
     await turn($)
     const at = async (minutes: number) => {
       await clock.advance(minutes * MIN)
       const ui = await mount($)
-      const c = byName(await batteriesOf(ui)).cache
+      const c = byName(await objectsOf(ui)).cache
       await ui.unmount()
       return c
     }
     const nineteen = await at(41)
     expect([nineteen?.value, nineteen?.color]).toEqual(['~19 min', SAGE])
-    expect(pct(nineteen?.share)).toBe(32) // 19 of 60 min
+    expect(isDrawnAs(nineteen, stopwatch(19 / 60, 'ok'))).toBe(true)
     expect((await at(1))?.color).toBe(MUSTARD)
     const seven = await at(11)
     expect([seven?.value, seven?.color, seven?.a]).toEqual(['stygnie ~7 min', MUSTARD, 'Stygnie · ~7 min'])
     expect((await at(1))?.color).toBe(CLAY)
-    const cold = await at(18) // 12 min past the TTL: an empty battery, the rewrite in the card
-    expect([cold?.value, cold?.share, cold?.a, cold?.b]).toEqual(['zimny', null, 'Zimny · od 12 min', 'zapis ≈ $1.60'])
+    const cold = await at(18) // 12 min past the TTL: the rewrite in the tooltip
+    expect([cold?.value, cold?.a, cold?.b]).toEqual(['zimny', 'Zimny · od 12 min', 'zapis ≈ $1.60'])
+    expect(isDrawnAs(cold, stopwatch(0, 'bad'))).toBe(true)
   })
 
-  test('a missing number: an empty battery, "brak danych" and a card that says so, never a seeming zero', async ($, on) => {
+  test('a missing number: an empty object, "brak danych" and a tooltip that says so, never a seeming zero', async ($, on) => {
     world(on) // no limits reported, no window known, no cost
     await start($)
     await turn($)
     for (const surface of ['desktop', 'terminal'] as const) {
       const ui = await mount($, surface)
       if (surface === 'desktop') {
-        const b = byName(await batteriesOf(ui))
+        const b = byName(await objectsOf(ui))
         for (const name of ['five', 'reset', 'week']) {
-          expect(b[name]?.share).toBeNull()
+          expect(b[name]?.color).toBeNull()
           expect(b[name]?.value).toBe('brak danych')
           expect(b[name]?.b).toBe('brak danych')
         }
+        expect(isDrawnAs(b.five, slurp('five', null, 'none'))).toBe(true)
+        expect(isDrawnAs(b.reset, alarmClock(null))).toBe(true)
         expect([b.five?.a, b.reset?.a, b.week?.a]).toEqual(['limit 5 h', 'Reset limitu 5 h', 'limit tygodnia'])
-        expect([b.ctx?.value, b.ctx?.share, b.ctx?.a, b.ctx?.b]).toEqual(['200k', null, '200k · kontekst', 'brak danych'])
+        expect([b.ctx?.value, b.ctx?.a, b.ctx?.b]).toEqual(['200k', '200k · kontekst', 'brak danych'])
+        expect([b.cost?.value, b.cost?.b]).toEqual(['brak', 'aplikacja nie podała kosztu'])
       } else {
         for (const key of ['m-five', 'm-reset', 'm-week']) {
           const text = (await ui.find({ key }))?.text ?? ''
@@ -533,9 +420,6 @@ describe('the calm cache bar: five batteries, the session cost on the right (Ane
           expect(text.split('brak danych').length - 1).toBe(1) // line b says no more than the value
         }
       }
-      const figure = (await ui.find({ key: 'figure' }))?.text ?? ''
-      expect(figure).toContain('brak danych')
-      expect(figure).toContain('kosztu')
       expect(await visible(ui)).not.toMatch(/(^|[^\d])0 %/)
       await ui.unmount()
     }
@@ -553,7 +437,7 @@ describe('the calm cache bar: five batteries, the session cost on the right (Ane
     expect(await line('m-five')).toMatch(/^●\s*limit 5 h\s*11 %$/)
     expect(await line('m-reset')).toMatch(/^○\s*reset za\s*brak danych$/)
     expect(await line('m-week')).toMatch(/^◔\s*limit tygodnia\s*80 %$/)
-    expect(await line('m-ctx')).toMatch(/^◑\s*kontekst\s*500k$/)
+    expect(await line('m-ctx')).toMatch(/^◑\s*kontekst\s*500k · 50 %$/)
     expect((await ui.find({ key: 'figure' }))?.text).toContain('$1.50')
     await ui.unmount()
   })
@@ -569,7 +453,7 @@ describe('the cache bar second row: one at a time, only while its reason lasts (
       const ui = await mount($, surface)
       expect(await secondRows(ui)).toEqual(['cache-cooling'])
       const row = await ui.find({ key: 'cache-cooling' })
-      expect(row?.text).toContain('stygnie · ponowny zapis ≈ $1.60')
+      expect(wordsOf(row)).toContain('stygnie · ponowny zapis ≈ $1.60')
       const buttons = await ui.findAll({ type: 'Button' })
       expect(buttons.map((b) => b.props.label)).toEqual(['Podtrzymaj', 'Nowa sesja'])
       expect(buttons.map((b) => b.props.hotkey ?? null)).toEqual(['p', 'h'])
@@ -580,7 +464,7 @@ describe('the cache bar second row: one at a time, only while its reason lasts (
     const ui = await mount($)
     await ui.press({ key: 'keepwarm' })
     expect(await secondRows(ui)).toEqual(['cache-kept'])
-    expect((await ui.find({ key: 'cache-kept' }))?.text).toContain('0 pingów')
+    expect(wordsOf(await ui.find({ key: 'cache-kept' }))).toContain('0 pingów')
     expect((await ui.findAll({ type: 'Button' })).map((b) => b.props.label)).toEqual(['Zatrzymaj'])
     await ui.press({ key: 'stop' })
     expect(await secondRows(ui)).toEqual(['cache-cooling'])
@@ -597,10 +481,10 @@ describe('the cache bar second row: one at a time, only while its reason lasts (
     const ui = await mount($)
     expect(await secondRows(ui)).toEqual(['cache-ready'])
     const row = await ui.find({ key: 'cache-ready' })
-    expect(row?.text).toContain('przekazanie gotowe')
+    expect(wordsOf(row)).toContain('przekazanie gotowe')
     const buttons = await ui.findAll({ type: 'Button' })
-    expect(buttons.map((b) => [b.props.label, b.props.variant ?? (b.props.plain ? 'plain' : null), b.props.hotkey ?? null])).toEqual([
-      ['Wyczyść i kontynuuj', 'primary', 'c'], ['Zostań', 'primary', 'z'],
+    expect(buttons.map((b) => [b.props.label, b.props.hotkey ?? null])).toEqual([
+      ['Wyczyść i kontynuuj', 'c'], ['Zostań', 'z'],
     ])
     await ui.press({ key: 'stay-ready' })
     expect(await secondRows(ui)).toEqual(['cache-cooling'])
@@ -612,12 +496,12 @@ describe('the cache bar second row: one at a time, only while its reason lasts (
     await start($)
     const ui = await mount($)
     expect(await secondRows(ui)).toEqual(['cache-running'])
-    expect((await ui.find({ key: 'cache-running' }))?.text).toContain('przekazanie trwa')
+    expect(wordsOf(await ui.find({ key: 'cache-running' }))).toContain('przekazanie trwa')
     expect(await ui.findAll({ type: 'Button' })).toEqual([])
     await ui.unmount()
   })
 
-  test('every chip is drawn in its theme key, with no surface (WYGLAD_PANELU E1)', async ($, on) => {
+  test('the words of the second row are drawn in the tone of their state, for both looks, with no surface', async ($, on) => {
     const { clock } = world(on, { window: 1_000_000 })
     await start($)
     await turn($)
@@ -625,7 +509,9 @@ describe('the cache bar second row: one at a time, only while its reason lasts (
     const ui = await mount($)
     const chip = await ui.find({ key: 'chip' })
     expect((chip?.props as { backgroundColor?: string }).backgroundColor).toBeUndefined()
-    expect(JSON.stringify(chip)).toContain(`"color":"${CHIP_KEY.warn}"`)
+    const source = [...walk(chip as RenderNode)].map((x) => String(propsOf(x).source ?? '')).join('')
+    expect(drawnWords(source).map((d) => d.attrs)).toEqual(['fill="var(--run)"'])
+    expect(source).toContain('@media (prefers-color-scheme:light)')
     await ui.unmount()
   })
 })
@@ -685,36 +571,49 @@ describe('Aneks D: the threshold and its source under a limit battery that is no
     expect(limitMeasure('five', 'limit 5 h', '5 h', undefined, NOW, 1, 'sesja').note).toBeUndefined()
   })
 
-  test('the row grows to 36 px only with a note; the note stands under the label, 11 px, muted', () => {
-    const calm = batteryRows([at(50)], 1200)[0]
-    expect(calm?.height).toBe(24)
-    expect(calm?.svg).toMatch(/^<svg [^>]*height="24">/)
-    expect(calm?.svg).not.toContain('class="n"')
-    const row = batteryRows([at(92, 90, 'sesja')], 1200)[0]
-    expect(row?.height).toBe(36)
-    expect(row?.svg).toMatch(/^<svg [^>]*height="36">/)
-    const label = row?.svg.match(/<text class="w" x="([\d.]+)"/)?.[1]
-    expect(row?.svg).toContain(`<text class="n f-muted" x="${label}" y="32" font-size="11">próg 90 % · ta sesja</text>`)
+  test('the note is a third line of the object, under its value, and the row keeps its height', () => {
+    const noteOf = (m: ReturnType<typeof at>) => { const row = slurpBar([m], 1200); return { height: row.height, note: objectsIn(row.svg)[0]?.note } }
+    expect(noteOf(at(50))).toEqual({ height: 40, note: null })
+    expect(noteOf(at(92, 90, 'sesja'))).toEqual({ height: 40, note: 'próg 90 % · ta sesja' })
   })
 
-  test('a note wider than its words widens the grid\'s column: at 400 px the next measure goes to the next row', () => {
-    expect(batteryRows([at(55), at(50)], 400).length).toBe(1)
-    expect(batteryRows([at(92, 95, 'globalnie'), at(50)], 400).length).toBe(2)
+  test('a note wider than its words widens its object: two that stood side by side go one under the other', () => {
+    const columns = (...list: ReturnType<typeof at>[]) => new Set(objectsIn(slurpBar(list, 250).svg).map((o) => o.x)).size
+    expect(columns(at(55), at(50))).toBe(2)
+    expect(columns(at(92, 95, 'globalnie'), at(50))).toBe(1)
   })
 
-  test('on the bar: clay at 95 % brings the note and a 36 px row; calm at 50 % neither', async ($, on) => {
+  test('on the bar: at 95 % the liquid turns and the note comes; calm at 50 % neither', async ($, on) => {
     const { w } = world(on, { limits: [{ kind: 'five_hour', percentUsed: 95, resetsAt: iso(NOW + FIVE_LEFT) }] })
     await start($)
     await turn($)
     let ui = await mount($)
-    expect((await svgs(ui))[0]?.height).toBe(36)
     expect(await visible(ui)).toContain('próg 90 % · domyślny')
     await ui.unmount()
     w.limits = [{ kind: 'five_hour', percentUsed: 50, resetsAt: iso(NOW + FIVE_LEFT) }]
     await turn($)
     ui = await mount($)
-    expect((await svgs(ui))[0]?.height).toBe(24)
     expect(await visible(ui)).not.toContain('próg 90 % ·')
     await ui.unmount()
+  })
+})
+
+describe('where the bar is drawn', () => {
+  test('the desktop and VS Code get the six objects; the terminal and a phone the same measures in words', async ($, on) => {
+    world(on, { limits: [{ kind: 'five_hour', percentUsed: 41, resetsAt: iso(NOW + 60 * MIN) }, { kind: 'seven_day', percentUsed: 12 }], window: 1_000_000, cost: 1.5 })
+    await start($)
+    await turn($)
+    for (const surface of ['desktop', 'vscode'] as const) {
+      const ui = await mount($, surface)
+      expect((await objectsOf(ui)).length).toBe(6)
+      await ui.unmount()
+    }
+    for (const surface of ['terminal', 'mobile'] as const) {
+      const ui = await mount($, surface)
+      expect(await svgs(ui)).toEqual([])
+      const words = await visible(ui)
+      for (const word of ['limit 5 h', '41', 'kontekst', '$1.50']) expect(words).toContain(word)
+      await ui.unmount()
+    }
   })
 })

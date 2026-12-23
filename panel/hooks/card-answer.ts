@@ -15,6 +15,7 @@ import type { Action, Card } from './core/decisions.mjs'
 import { parseActivePlan } from './core/plan-state.mjs'
 import { join } from './fmt'
 import { openedWords } from './launch'
+import type { Started } from './launch'
 import { bump } from './memo'
 import { failure } from './pane-parts'
 import type { Said } from './pane-parts'
@@ -129,7 +130,7 @@ async function runSteps(acts: Acts, card: Card, names: Record<string, string | n
   for (const a of stepsToRun(card)) {
     try {
       const r = await acts.runStep(a, names)
-      if (a.kind === 'newSession') opened = openedWords(`/${names[a.command] ?? a.command} ${a.args}`, r === 'app' ? 'app' : 'link')
+      if (a.kind === 'newSession') opened = openedWords(`/${names[a.command] ?? a.command} ${a.args}`, r as Started)
       const run = a.kind === 'write' ? runOfTasks(a.path) : null
       if (run !== null) await acts.dropDraft(run) // the editor closes: its file is written
     } catch (err) {

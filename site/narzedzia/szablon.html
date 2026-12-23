@@ -264,23 +264,22 @@
           <span class="pasek-makieta__etykieta">{{etykieta}}</span>
           <span class="pasek-makieta__tresc">
 {{#plan}}
-            <span class="pm-wiersz"><b>{{nazwa}}</b><span class="pm-status">{{status}}</span><span class="pm-cichy">{{etap}}</span></span>
+            <span class="pm-plan"><img src="{{baza}}grafika/paski/{{szlak.plik}}" alt="" width="{{szlak.szer}}" height="{{szlak.wys}}" loading="lazy"><span class="pm-karta"><b>{{nazwa}}</b><span class="pm-status">{{status}}</span><span class="pm-cichy">{{temat}}</span></span></span>
 {{/plan}}
-{{#postep}}
-            <span class="pm-segmenty">{{#segmenty}}<i style="--seg:{{kolor}}"></i>{{/segmenty}}</span>
-            <span class="pm-wiersz"><i class="pm-kolko"></i><b>{{biezacy}}</b><span class="pm-cichy">{{nastepny}}</span></span>
-{{/postep}}
-{{#cache}}
-            <span class="pm-baterie">
-{{#baterie}}
-              <span class="bateria" style="--zostalo:{{zostalo}};--bateria-kolor:{{kolor}}"><i class="bateria__ikona"></i><span>{{etykieta}}</span><b>{{wartosc}}</b></span>
-{{/baterie}}
-              <span class="pm-kontekst" style="--uzyte:{{kontekst.uzyte}};--prog:{{kontekst.prog}};--k-kolor:{{kontekst.kolor}}"><i class="pm-kontekst__tor"></i></span>
-              <span class="pm-kontekst__tekst">{{kontekst.etykieta}}<b>{{kontekst.tekst}}</b></span>
+{{#agenci}}
+            <span class="pm-agenci">
+{{#postacie}}
+              <img src="{{baza}}grafika/paski/{{plik}}" alt="" width="{{szer}}" height="{{wys}}" loading="lazy">
+{{/postacie}}
             </span>
+{{/agenci}}
+{{#cache}}
+            <picture class="pm-cache"><source media="(max-width: 860px)" srcset="{{baza}}grafika/paski/{{waski.plik}}" width="{{waski.szer}}" height="{{waski.wys}}"><img src="{{baza}}grafika/paski/{{szeroki.plik}}" alt="" width="{{szeroki.szer}}" height="{{szeroki.wys}}" loading="lazy"></picture>
 {{/cache}}
           </span>
+{{#licznik}}
           <span class="pasek-makieta__liczba"><b>{{liczba}}</b> {{jednostka}}</span>
+{{/licznik}}
         </div>
 {{/makiety.paski}}
       </div>
@@ -342,21 +341,18 @@
 {{/fiszki}}
   <div data-makieta data-przyklad="{{scena.przyklad}}" data-tekst="{{makiety.kolory.tekst}}" data-wyciszony="{{makiety.kolory.wyciszony}}" data-linia="{{makiety.kolory.linia}}" data-tor="{{makiety.kolory.tor}}" data-w-toku="{{makiety.kolory.w_toku}}" data-okno="{{makiety.kolory.okno}}" data-prompt="{{makiety.kolory.prompt}}">
 {{#makiety.paski}}
-    <div data-pasek="{{klucz}}" data-etykieta="{{etykieta}}" data-liczba="{{liczba}}" data-jednostka="{{jednostka}}">
+    <div data-pasek="{{klucz}}" data-etykieta="{{etykieta}}"{{#licznik}} data-liczba="{{liczba}}" data-jednostka="{{jednostka}}"{{/licznik}}>
 {{#plan}}
-      <p data-plan data-nazwa="{{nazwa}}" data-status="{{status}}" data-etap-nazwa="{{etap}}"></p>
+      <p data-rysunek data-plik="{{szlak.plik}}" data-szer="{{szlak.szer}}" data-wys="{{szlak.wys}}"></p>
+      <p data-plan data-nazwa="{{nazwa}}" data-status="{{status}}" data-temat="{{temat}}"></p>
 {{/plan}}
-{{#postep}}
-{{#segmenty}}
-      <i data-segment="{{kolor}}"></i>
-{{/segmenty}}
-      <p data-postep data-biezacy="{{biezacy}}" data-nastepny="{{nastepny}}" data-przycisk="{{przycisk}}"></p>
-{{/postep}}
+{{#agenci}}
+{{#postacie}}
+      <p data-rysunek data-plik="{{plik}}" data-szer="{{szer}}" data-wys="{{wys}}"></p>
+{{/postacie}}
+{{/agenci}}
 {{#cache}}
-{{#baterie}}
-      <p data-bateria data-etykieta="{{etykieta}}" data-wartosc="{{wartosc}}" data-zostalo="{{zostalo}}" data-kolor="{{kolor}}"></p>
-{{/baterie}}
-      <p data-kontekst data-etykieta="{{kontekst.etykieta}}" data-tekst="{{kontekst.tekst}}" data-uzyte="{{kontekst.uzyte}}" data-prog="{{kontekst.prog}}" data-kolor="{{kontekst.kolor}}"></p>
+      <p data-rysunek data-plik="{{szeroki.plik}}" data-szer="{{szeroki.szer}}" data-wys="{{szeroki.wys}}"></p>
 {{/cache}}
     </div>
 {{/makiety.paski}}

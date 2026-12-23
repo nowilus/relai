@@ -1,71 +1,55 @@
-// relai-progress: how far the work of a RelAI session is, and its subagents, live
-// (plan PANEL_CLAUDE, E9, Aneks C).
+// relai-progress: the subagents of a RelAI session, live, in the RelAI Agents pane
+// (plan PANEL_CLAUDE, E9, Aneks C; AGENTS_KRABY).
 //
 // Based on savvy-progress by johnnyvizz (github.com/johnnyvizz/claude-kit, MIT; the license is in
-// LICENSE-savvy-progress next to this plugin's manifest): its band above the prompt and its agents
-// pane following agent.spawn, the subagent's turn.step and its turn.complete. What differs: the
-// progress comes from files alone — the boxes of the stage prompt, a /relai-crew run — never from
-// a tool the model calls (decision of 2026-10-09, R7: nothing added to the prompt), and an agent's
-// cost is read from relai-panel's measurements, never counted a second time.
-// The reckoning lives in ./core (progress.mjs, agents.mjs, synced from core/panel/); this file
-// draws and calls. One file with the hooks: the engine follows $ only into functions declared in
-// this same file.
+// LICENSE-savvy-progress next to this plugin's manifest): its agents pane following agent.spawn, the
+// subagent's turn.step and its turn.complete. What differs: an agent's cost is read from
+// relai-panel's measurements, never counted a second time.
+// The progress bar above the prompt is gone since 0.9.0 (USPRAWNIENIA_PANELU E8, D-96): the app shows
+// the task list itself. In its place stands the agents' bar (agents-bar.tsx), only in a session that
+// has agents; it and /relai-agents open the pane.
+// The reckoning lives in ./core (agents.mjs, synced from core/panel/); this file draws and calls.
+// One file with the hooks: the engine follows $ only into functions declared in this same file.
 
 import { atom, read, update } from 'claude-code'
 import type { EngineInterface, Register } from 'claude-code'
-import { crewProgress, pick, promptLink, stageProgress } from './core/progress.mjs'
-import type { Progress } from './core/progress.mjs'
 import { retone } from './skin'
-import { ancestors, planState } from './core/plan-state.mjs'
-import { agentCost, counts, describeTool, finished, spawned, stepped, toolStep, upgraded } from './core/agents.mjs'
+import { ancestors } from './core/plan-state.mjs'
+import { agentCost, describeTool, finished, spawned, stepped, toolStep, upgraded } from './core/agents.mjs'
 import type { AgentRun } from './core/agents.mjs'
 import { isFileOf, parseRecords } from './core/measure.mjs'
 import type { MeasureRecord } from './core/measure.mjs'
 import { PRICE_FILE, newest, parsePriceFile, priceAt, priceLists } from './core/pricing.mjs'
 import type { Version } from './core/pricing.mjs'
-import { BAND, BAR, BAR_LOOK, THEME } from './core/theme.mjs'
+import { THEME } from './core/theme.mjs'
+import { agentsBar } from './agents-bar'
+import { barRule, stackBars } from './bar-card'
+import { pathRule } from './core/pathrule.mjs'
+import { holdsDrawing } from './bar-draw'
 import { join, tokens, usd } from './fmt'
-import { barBelow, barCard, barRule, orderRelai } from './bar-card'
-
-/** Whether another RelAI bar stands right under ours: read from the band's arrangement (Aneks E.10). */
-let isBarBelow = false
-import { stepRows } from './steps'
 import { agentsPane } from './pane-agents'
 import type { CardFrame } from './pane-agents'
 import type { GroupKey } from './pane-agents'
-import { branchProgress, cardPathOf, countedOf, executorTool, focusPath, isBranchProgress, parseFocus, statusPathOf, workOf } from './focus'
 
 type $T = EngineInterface
 
 const RELAI_MARKER = /Wersja RelAI|RelAI version/
 const MEASURE_DIR = '.claude/relai/pomiary'
-const CREW_DIR = '.claude/relai/work/CREW'
-const TICK_MS = 10_000 // a box ticked by hand in the prompt file shows within this
-const EDIT_TOOLS = ['Edit', 'Write', 'NotebookEdit'] as const
 const PANE_ID = 'relai-agents'
 const PANE_TITLE = 'RelAI Agents'
 
 const agents = atom({ plugin: 'relai-progress', key: 'agents' } as const, [] as AgentRun[])
-const progress = atom({ plugin: 'relai-progress', key: 'progress' } as const, null as Progress | null)
 // The RelAI Agents pane (AGENTS_KRABY P4): the groups folded and the agents whose steps are open
 const foldedGroups = atom({ plugin: 'relai-progress', key: 'foldedGroups' } as const, [] as GroupKey[])
 const openSteps = atom({ plugin: 'relai-progress', key: 'openSteps' } as const, [] as string[])
 // Calibration 2026-10-23: the card's frame drawn under it or a Box frame; Łukasz picks live
 const cardFrame = atom({ plugin: 'relai-progress', key: 'cardFrame' } as const, 'draw' as CardFrame)
-// The list of steps (WYGLAD_PANELU E2): expanded or not, and its done ones unfolded — for the
-// session, collapsed by default (plan, risk 4)
-const isListOpen = atom({ plugin: 'relai-progress', key: 'isListOpen' } as const, false)
-const isListDoneShown = atom({ plugin: 'relai-progress', key: 'isListDoneShown' } as const, false)
-// The box that just turned done: its row flashes once and its mark fills (plan, section 5). In
-// $.state with its time, so a reload keeps it and it ends by the clock even without its timer.
-type Fresh = { id: string, at: number }
-const fresh = atom({ plugin: 'relai-progress', key: 'fresh' } as const, null as Fresh | null)
-const FLASH_MS = 1_400
-
+// The agents' bar: whether it is open, and the agent on its card ('' the first one)
+const isBarOpen = atom({ plugin: 'relai-progress', key: 'isBarOpen' } as const, false)
+const barAgent = atom({ plugin: 'relai-progress', key: 'barAgent' } as const, '')
 // The module's own; a reload starts them over and session.start sets them again
 let cwd = ''
 let isRelai = false
-let ticking = false
 
 async function readText($: $T, path: string): Promise<string | null> {
   try {
@@ -84,114 +68,6 @@ async function relaiRoot($: $T, cwd: string): Promise<string | null> {
     if (text !== null && RELAI_MARKER.test(text)) return dir
   }
   return null
-}
-
-// The files the last read went through, and their times then (AUDYT_MODOW Z4): a tick asks the
-// times first and reads the files only when one moved, so an idle session reads nothing
-let watched: string[] = []
-let seen = ''
-
-async function stampOf($: $T, paths: readonly string[]): Promise<string> {
-  const marks = await Promise.all(paths.map((p) => $.fs.stat(p).then((s) => `${s.mtimeMs}:${s.size}`, () => '-')))
-  return marks.join('|')
-}
-
-// The newest /relai-crew run (run ids sort by time), if any is live
-async function readCrew($: $T, text: (path: string) => Promise<string | null>): Promise<Progress | null> {
-  const dir = join(cwd, CREW_DIR)
-  if (!(await $.fs.exists(dir).catch(() => false))) return null
-  const runs = (await $.fs.list(dir).catch(() => [])).filter((x) => x.kind === 'dir').map((x) => x.name).sort()
-  const run = runs[runs.length - 1]
-  if (!run) return null
-  const [tasks, manifest] = await Promise.all([text(join(dir, `${run}/zadania.json`)), text(join(dir, `${run}/manifest.json`))])
-  return crewProgress(run, tasks, manifest, await $.clock.now())
-}
-
-async function readProgress($: $T): Promise<Progress> {
-  // The crew folder itself is watched: a new run moves its time
-  const paths: string[] = [join(cwd, CREW_DIR)]
-  const text = (path: string) => { paths.push(path); return readText($, path) }
-  const claude = await text(join(cwd, 'CLAUDE.md'))
-  let activeStatus: string | null = null
-  const active = await planState(claude, async (rel) => { activeStatus = await text(join(cwd, rel)); return activeStatus })
-  // The session's focus (AUDYT_MODOW Z12): relai-panel writes it, this bar counts its work — a
-  // thread's packets, the stage its prompt named, else the active plan's stage as before
-  const id = await $.session.id().catch(() => '')
-  readFor = id
-  const focus = id ? parseFocus(await text(join(cwd, focusPath(id)))) : null
-  const focusText = focus?.kind === 'branch' ? await text(join(cwd, cardPathOf(focus.card)))
-    : focus?.kind === 'plan' ? await text(join(cwd, statusPathOf(focus.plan))) : null
-  const work = workOf({ focus, active, activeTool: executorTool(activeStatus), focusText })
-  const crew = await readCrew($, text)
-  if (focus?.kind === 'branch' && !work.isAsking) {
-    const own = branchProgress(focusText) ?? { kind: 'stage' as const, title: work.label, done: 0, total: 0, percent: null, items: [], words: 'karta bez paczek do odhaczenia' }
-    watched = [...new Set(paths)]
-    return pick(crew, own)
-  }
-  const plan = work.plan
-  let promptText: string | null = null
-  let link: string | null = null
-  if (plan.kind === 'ok' && plan.stage) {
-    const statusMd = focus?.kind === 'plan' ? focusText : activeStatus
-    link = statusMd === null ? null : promptLink(statusMd, plan.stage.id, plan.statusPath)
-    promptText = link === null ? null : await text(join(cwd, link))
-  }
-  watched = [...new Set(paths)]
-  return pick(crew, stageProgress(countedOf(focus, plan), promptText, link ?? 'prompt'))
-}
-
-// Reads the files again when one moved (or always, when forced); writes the value only when it
-// changed, so an idle tick redraws nothing
-// A crew run is live for a window of time (crewProgress): shown, it is read again every
-// CREW_RECHECK_MS even when no file moved, so a run that died leaves the bar
-const CREW_RECHECK_MS = 5 * 60_000
-let crewReadAt = 0
-
-// The last box of the new list that was not done in the old one and is now; null when none (or
-// when the list is another one: other ids)
-function freshOf(was: Progress | null, now: Progress, at: number): Fresh | null {
-  if (was === null) return null
-  const before = new Map(was.items.map((it) => [it.id, it.status]))
-  for (let i = now.items.length - 1; i >= 0; i--) {
-    const it = now.items[i]
-    const old = it ? before.get(it.id) : undefined
-    if (it && it.status === 'done' && old !== undefined && old !== 'done') return { id: it.id, at }
-  }
-  return null
-}
-
-// Clears the fresh box past its flash: called by the timer set when it appeared and by every tick
-// (a reload drops the timer, never the state)
-async function expireFresh($: $T, clockNow: number) {
-  const f = await read($, fresh)
-  if (f !== null && clockNow - f.at >= FLASH_MS) await update($, fresh, () => null)
-}
-
-// The session the last read was for (Z12): after /clear the id changes with no session.start and
-// the focus file is another one, so the first tick of the new session reads anew
-let readFor = ''
-
-async function refresh($: $T, isForced = false) {
-  if (!isRelai) return
-  if ((await $.session.id().catch(() => readFor)) !== readFor) isForced = true
-  const clockNow = await $.clock.now()
-  await expireFresh($, clockNow)
-  // The times are taken before the read: a file that moves during it is read again next time
-  const before = watched.length ? await stampOf($, watched) : ''
-  const isCrewDue = crewReadAt > 0 && clockNow - crewReadAt >= CREW_RECHECK_MS
-  if (!isForced && !isCrewDue && watched.length && before === seen) return
-  const old = watched
-  const now = await readProgress($)
-  seen = old.length === watched.length && old.every((p, i) => p === watched[i]) ? before : await stampOf($, watched)
-  crewReadAt = now.kind === 'crew' ? clockNow : 0
-  const was = await read($, progress)
-  if (JSON.stringify(was) === JSON.stringify(now)) return
-  await update($, progress, () => now)
-  // The first read of a session is no news: boxes ticked before it are not "just ticked"
-  const tick = isForced ? null : freshOf(was, now, clockNow)
-  if (tick === null) return
-  await update($, fresh, () => tick)
-  $.clock.after(FLASH_MS, () => { $.clock.now().then((t) => expireFresh($, t)).catch(() => undefined) })
 }
 
 // This session's records of relai-panel's collector; [] when it does not measure this session
@@ -262,21 +138,12 @@ async function togglePane($: $T): Promise<string> {
   return opened.isPlaced ? 'Panel agentów otwarty.' : `Panel agentów czeka na miejsce: ${opened.reason}`
 }
 
-const COLUMN_GAP = 2 // cells between the grid's columns (brief, 5)
-const MIN_SEGMENT_CELLS = 10 // the narrowest the terminal's segments are drawn
-
-// The unit after `a/b`, one format for all the bars (brief, 3): 1 punktu, 14 punktów; a crew's tasks
-// and a thread's packets (Z12): 1 paczki, 9 paczek
-const unitOf = (p: Progress) => (p.kind === 'crew' ? (p.total === 1 ? 'zadania' : 'zadań')
-  : isBranchProgress(p) ? (p.total === 1 ? 'paczki' : 'paczek') : (p.total === 1 ? 'punktu' : 'punktów'))
-
-// What the pane and the chip draw of an agent, as drawn: its context in the band's own words
+// What the pane draws of an agent, as drawn: its context in the bars' own words
 const drawnOf = (a: AgentRun) => [a.id, a.status, a.steps, tokens(a.context), a.model, a.endedAt ?? null]
 
 
 export const register: Register = (on) => {
   on('session.start', async ($, e, next) => {
-    isBarBelow = false
     const here = await $.session.cwd()
     const root = await relaiRoot($, here)
     isRelai = root !== null
@@ -286,11 +153,6 @@ export const register: Register = (on) => {
     if (!isRelai) return next(e)
     // A list kept by 0.5.0 has no roles, names, colours or tool steps yet (AGENTS_KRABY P3)
     await update($, agents, (list) => upgraded(list))
-    await refresh($, true)
-    if (!ticking) {
-      ticking = true
-      $.clock.every(TICK_MS, () => { refresh($).catch(() => undefined) })
-    }
     return next(e)
   })
 
@@ -306,14 +168,6 @@ export const register: Register = (on) => {
     if (!isRelai) return { text: 'Ten folder nie jest projektem RelAI, więc panel agentów nie ma czego pokazać.' }
     return { text: await togglePane($) }
   })
-
-  // A box ticked by an edit shows at once, not at the next tick — after the tool's answer has gone
-  // back, never holding it (Z4)
-  on('tool.call', { tool: EDIT_TOOLS }, async ($, e, next) => {
-    const r = await next(e)
-    if (isRelai) $.clock.after(0, () => { refresh($).catch(() => undefined) })
-    return r
-  }).catch(($, e, next) => next(e))
 
   // A subagent's tool call: the card's live line and its list of steps (AGENTS_KRABY P3). Written
   // without waiting, so the call itself never waits on the pane; one unfiltered hook, as any tool
@@ -340,7 +194,7 @@ export const register: Register = (on) => {
     const id = e.agentId
     if (!isRelai || !id || !result || !result.usage) return result
     const usage = result.usage
-    // Written only when something drawn moved (Z4): the pane's and the chip's words, not each token
+    // Written only when something drawn moved (Z4): the pane's words, not each token
     const list = await read($, agents)
     const after = stepped(list, id, usage)
     // The write counts again on the list as it is then: a tool step written meanwhile stays (review 2026-10-23)
@@ -357,14 +211,12 @@ export const register: Register = (on) => {
       await update($, agents, (list) => [...finished(list, id, e.reason, at)])
       // relai-panel writes the agent's measurements when its turn ends: the pane reads them again
       $.clock.after(1_000, () => { $.ui.invalidate('ui.render') })
-    } else {
-      await refresh($)
     }
     return r
   })
 
   // The RelAI Agents pane (AGENTS_KRABY P4): drawn by pane-agents.tsx from the list, the costs and
-  // what the person folded or opened; the stage's progress stays in the bar above the prompt
+  // what the person folded or opened
   on('ui.render', { component: 'Pane', requestId: PANE_ID }, async ($, e) => {
     const el = $.ui.resolve(e)
     const isGui = e.surface !== 'terminal'
@@ -406,54 +258,34 @@ export const register: Register = (on) => {
     )
   })
 
-  // One band instance for every plugin: our card above whatever the plugins beneath draw, never
-  // instead of it; no width on the wrapper (the engine refuses its own node under one, P-017).
-  // The middle is the list of steps (steps.tsx, WYGLAD_PANELU E2); the label and the figure stand
-  // at its top, as the list grows under the line.
+  // The agents' bar (E8, Aneks C): drawn above whatever the plugins beneath draw, never instead of
+  // it, and only once the session has agents. Costs are read only for the open bar, which shows them
   on('ui.render', { component: 'AbovePrompt' }, async ($, e, next) => {
     if (!isRelai || e.props.hasSurvey) return next(e)
-    const p = await read($, progress)
-    if (p === null) return next(e)
-    const below = await next(e)
-    const ui = $.ui.resolve(e)
-    const { Box } = ui
-    const isGui = e.surface !== 'terminal'
-    const columns = e.props.bodyColumns
     const list = await read($, agents)
-    const f = await read($, fresh)
-    const clockNow = await $.clock.now()
-    const figure: [string, string] | null = p.items.length ? [`${p.done}/${p.total}`, unitOf(p)] : null
-    // The middle column's cells: the card's padding, then the label and figure columns with their
-    // gaps when they stand beside it
-    const cells = Math.max(MIN_SEGMENT_CELLS, columns - 2 - (columns < BAR.narrow ? 0 : BAR.labelColumn + BAR.figureColumn + 2 * COLUMN_GAP))
-    const rows = stepRows(ui, isGui, {
-      progress: p,
-      isOpen: await read($, isListOpen),
-      isDoneShown: await read($, isListDoneShown),
-      // the flash only while its box is still done (unticked within it, or another list: none)
-      freshId: f !== null && clockNow - f.at < FLASH_MS && p.items.some((it) => it.id === f.id && it.status === 'done') ? f.id : null,
-      isWorking: e.props.isWorking,
-      agents: list.length ? { count: list.length, isRunning: counts(list).running > 0 } : null,
-      columns,
-      cells,
-      onToggle: () => { update($, isListOpen, (x) => !x).catch(() => undefined) },
-      onFold: () => { update($, isListDoneShown, (x) => !x).catch(() => undefined) },
-      onAgents: () => { togglePane($).catch(() => undefined) },
+    if (!list.length) return next(e)
+    const below = await next(e)
+    const el = $.ui.resolve(e)
+    const isGui = e.surface === 'desktop' && holdsDrawing(el) // elsewhere, and in an older app, the bar is words
+    const isOpen = await read($, isBarOpen)
+    const chosen = await read($, barAgent)
+    const cost = isOpen ? (await agentCosts($, list)).cost : () => null
+    const ours = agentsBar(el, isGui, {
+      list, now: await $.clock.now(), columns: e.props.bodyColumns, isOpen, chosen, cost,
+      onToggle: () => { update($, isBarOpen, (x) => !x).catch(() => undefined) },
+      onAgent: (id) => { update($, barAgent, () => id).then(() => update($, isBarOpen, () => true)).catch(() => undefined) },
+      onPane: () => { togglePane($).catch(() => undefined) },
     })
-    const ours = barCard(ui, BAR_LOOK, isGui, columns, 'relai-progress-card', BAND.progress, rows, figure, 'flex-start')
     if (!below) return ours
-    // No gap: on the desktop the rule under the card brings the air (variant 3b)
-    return <Box key="relai-progress" flexDirection="column">{[ours, barRule(ui, BAR_LOOK, isGui, below, isBarBelow), below]}</Box>
-  })
+    const { Box } = el
+    // No width here (P-017 pkt 2); the path under the bar brings the air
+    return <Box key="relai-progress" flexDirection="column">{[ours, barRule(el, e.surface === 'desktop' || e.surface === 'vscode', e.props.bodyColumns, pathRule, below, 2), below]}</Box>
+  }).catch(($, e, next) => next(e))
 
-  // The band's arrangement names each row's plugin (2.1.323+: an AbovePrompt hook no longer sees
-  // the rows beneath it). Read only, never rewritten; a change redraws the bar once (Aneks E.10)
+  // The band's arrangement: the RelAI bars in their order, the path between them (stackBars); other plugins in place
   on('ui.render', { component: 'AbovePromptList' }, async ($, e, next) => {
-    const rows = (e.props as { rows?: { plugin: string }[] }).rows
-    // RelAI bars always plan, progress, cache (Łukasz, E10); the same rows, other plugins in place
-    const ordered = Array.isArray(rows) ? orderRelai(rows) : rows
-    const now = barBelow(ordered, 'relai-progress')
-    if (now !== isBarBelow) { isBarBelow = now; $.ui.invalidate('ui.render') }
-    return next(Array.isArray(rows) ? { ...e, props: { ...e.props, rows: ordered } } as typeof e : e)
+    const { rows } = e.props
+    if (!Array.isArray(rows)) return next(e)
+    return stackBars($.ui.resolve(e), e.surface === 'desktop' || e.surface === 'vscode', e.props.bodyColumns, pathRule, rows, (part) => next({ ...e, props: { ...e.props, rows: part } }))
   })
 }

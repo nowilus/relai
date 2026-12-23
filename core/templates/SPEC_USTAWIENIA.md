@@ -499,7 +499,7 @@ o tym, czy ma działać w tej sesji, decyduje bramka zgody opisana niżej.
 ## Wiersze `Próg limitu` i `Próg limitu tygodnia` (od 2.9.0)
 
 Pasek cache (`relai-cache-keeper`) pokazuje zużycie limitu 5 h i tygodniowego. Każde okno ma
-**własny próg**: od ilu procent zużycia jego bateria zmienia kolor na ostrzegawczy (glina) — bez
+**własny próg**: od ilu procent zużycia jego wskaźnik zmienia kolor na ostrzegawczy (glina) — bez
 względu na to, ile jeszcze zostało — a po turze, gdy praca trwa, przychodzi karta „pracuję dalej /
 zapisz pracę”. Limit 5 h jest funkcją podstawową; tygodniowy liczy się dopiero blisko wyczerpania
 (Aneks C planu LIMIT_CHECKPOINT).
@@ -521,7 +521,7 @@ albo `/cache limit-warn[-week]`), nigdy model z własnej inicjatywy.
 
 | Człon | Dozwolone wartości | Znaczenie |
 |---|---|---|
-| próg (**pierwszy, obowiązkowy**) | liczba całkowita **1–99**, opcjonalnie ze znakiem `%` (`85`, `85 %`) | od tego procentu zużycia okna jego bateria ostrzega i przychodzi karta |
+| próg (**pierwszy, obowiązkowy**) | liczba całkowita **1–99**, opcjonalnie ze znakiem `%` (`85`, `85 %`) | od tego procentu zużycia okna jego wskaźnik ostrzega i przychodzi karta |
 
 Dalsza część komórki po `·` jest **opisem dla człowieka** i mechanizm jej nie czyta.
 
@@ -550,7 +550,7 @@ sesji**; przy progu 99 karta tego okna już nie przychodzi, zostaje kolor.
 
 **Wartość spoza 1–99, ułamek albo nieliczba → poziom pomijany**, rozstrzyga następny. Wiersz pod
 nagłówkiem „Ustawienia wycofane" nie rozstrzyga nigdy. Brak danych limitów (klucz API, konto bez
-subskrypcji, pierwsza tura) → bateria „brak danych" bez koloru ostrzegawczego, bez względu na próg.
+subskrypcji, pierwsza tura) → wskaźnik „brak danych" bez koloru ostrzegawczego, bez względu na próg.
 
 **Reset, na który czeka zapisana praca**, bierze się z okna 5 h, a z tygodnia wyłącznie wtedy, gdy
 przekroczony jest próg tygodnia (sam albo razem z 5 h — wtedy blokuje tydzień).
@@ -848,8 +848,8 @@ zmienić — osobny plik byłby drugim miejscem do zapomnienia.
 | wiek sprawy „Czeka na człowieka" | 30 dni | wiersz `Przegląd spraw człowieka` (ta specyfikacja) | hook startu sesji (`sprawyPrzeterminowane`) | wymuszone pytanie partiami po cztery | **jest** — hook startu, własny blok i własny wyzwalacz |
 | suma artefaktów roboczych (katalog roboczy + pliki tymczasowe) | 100 MB | wiersz `Artefakty robocze` (ta specyfikacja) | hook startu sesji (`artefaktyRobocze`) **i krok 2a rytuału zamknięcia** | jedna linia `[RelAI artefakty robocze]` z propozycją `/relai-clean`; w kroku 2a pytanie o grupy i kasowanie po „tak" | **jest** — hook startu, własny blok i własny wyzwalacz; drugi adres to krok 2a rytuału zamknięcia |
 | wiek listy modeli narzędzia (późniejsza z dat `list-date` i `checked-date` w `.claude/relai/MODELE-<narzędzie>.md`) | 30 dni | wiersz `Lista modeli` (ta specyfikacja) | hook startu sesji (`wiekListyModeli`) | jedna linia `[RelAI lista modeli]` z propozycją `/relai-models`; nigdy połączenie sieciowe | **jest** — hook startu, własny blok i własny wyzwalacz |
-| zużycie limitu planu, okno 5 h | 90 % | wiersz `Próg limitu` (ta specyfikacja; projekt, warstwa globalna, plik sesji) | pasek cache `relai-cache-keeper` (`limit.ts`) i `core/process/threshold.js` (od 2.9.0) | bateria limitu 5 h w kolorze ostrzegawczym (glina); karta po turze, gdy praca trwa | **jest** — pasek cache, przy każdym pomiarze limitów |
-| zużycie limitu planu, tydzień | 98 % | wiersz `Próg limitu tygodnia` (jak wyżej) | jak wyżej | bateria limitu tygodnia w kolorze ostrzegawczym; karta po turze; reset tygodnia na karcie i pasku | **jest** — jak wyżej, własny próg okna |
+| zużycie limitu planu, okno 5 h | 90 % | wiersz `Próg limitu` (ta specyfikacja; projekt, warstwa globalna, plik sesji) | pasek cache `relai-cache-keeper` (`limit.ts`) i `core/process/threshold.js` (od 2.9.0) | wskaźnik limitu 5 h w kolorze ostrzegawczym (glina); karta po turze, gdy praca trwa | **jest** — pasek cache, przy każdym pomiarze limitów |
+| zużycie limitu planu, tydzień | 98 % | wiersz `Próg limitu tygodnia` (jak wyżej) | jak wyżej | wskaźnik limitu tygodnia w kolorze ostrzegawczym; karta po turze; reset tygodnia na karcie i pasku | **jest** — jak wyżej, własny próg okna |
 | propozycja kompresji lekcji | 25 wpisów `AKTYWNA`, 30 KB pliku albo kwartał | `SPEC_LEKCJE.md`, sekcja „Kompresja" | model przy rytuale zamknięcia | propozycja kompresji tematycznej, nigdy wykonanie po cichu | **brak automatu** — propozycja modelu |
 | cel rotacji (nie próg) | 60% progu, liczone na wadze całkowitej żywego pliku (D-88) | `SPEC_ARCHIWUM.md` | rotacja | ile pozycji zabrać w jednym przebiegu | nie dotyczy — to cel, nie warunek odezwania się |
 

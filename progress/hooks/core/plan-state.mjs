@@ -22,7 +22,7 @@ export const PLAN_STATUSES = Object.freeze(['CZĘŚCIOWO ZREALIZOWANY', 'DO AKCE
  * @typedef {{ kind: 'none' }
  *   | { kind: 'unknown', reason: string }
  *   | { kind: 'ok', plan: string, statusPath: string, planStatus: string | null,
- *       stage: Stage | null, stages: number, closed: number }} PlanState
+ *       stage: Stage | null, stages: number, closed: number, list: Stage[] }} PlanState
  */
 
 /**
@@ -143,5 +143,5 @@ export async function planState(claudeMd, readStatus) {
   const { planStatus, stages } = parseStatus(statusMd);
   const stage = stages.find((s) => s.status === 'W TOKU') ?? stages.find((s) => s.status === 'GOTOWY DO STARTU') ?? null;
   const closed = stages.filter((s) => s.status === 'ZREALIZOWANY' || s.status === 'POMINIĘTY').length;
-  return { kind: 'ok', plan: active.plan, statusPath: active.statusPath, planStatus, stage, stages: stages.length, closed };
+  return { kind: 'ok', plan: active.plan, statusPath: active.statusPath, planStatus, stage, stages: stages.length, closed, list: stages };
 }

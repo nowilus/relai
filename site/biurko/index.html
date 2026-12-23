@@ -148,7 +148,7 @@
     <p class="rozdzial" aria-hidden="true"><b>04</b> Panel</p>
     <div class="karta">
       <h2 id="t-4" tabindex="-1">It all shows above the prompt.</h2>
-      <p>Bars in the Claude Code window show the plan, the stage&#39;s progress, your limits and the session&#39;s cost. The /relai-mods cockpit lists your plugins and hooks and switches a plugin with one button.</p>
+      <p>Bars in the Claude Code window show the plan&#39;s stages, the next step, your agents, your limits and the session&#39;s cost. The /relai-mods cockpit lists your plugins and hooks and switches a plugin with one button.</p>
     </div>
     <!-- this stop's frame of the desk for the page without the scene, like the hero poster; decorative,
          the card says it all -->
@@ -237,8 +237,8 @@
           <legend>Parts</legend>
           <label><input type="checkbox" name="skladnik" value="relai" checked> RelAI, project memory</label>
           <label><input type="checkbox" name="skladnik" value="panel" checked> Panel <small>early access</small></label>
-          <label><input type="checkbox" name="skladnik" value="postep"> Progress bar <small>early access</small></label>
-          <label><input type="checkbox" name="skladnik" value="cache" checked> Batteries and limits <small>early access</small></label>
+          <label><input type="checkbox" name="skladnik" value="postep"> Session agents <small>early access</small></label>
+          <label><input type="checkbox" name="skladnik" value="cache" checked> Cache and limits <small>early access</small></label>
         </fieldset>
         </div>
         <div class="konfigurator__wynik">
@@ -251,7 +251,7 @@ claude plugin install relai-cache-keeper@relai</pre>
         </ul>
         <template data-uwagi-teksty>
           <p data-klucz="brakWyboru">Choose at least one part.</p>
-          <p data-klucz="panelTylkoClaude">The panel, progress bar and batteries work in Claude Code only.</p>
+          <p data-klucz="panelTylkoClaude">The panels and the bars above the prompt work in Claude Code only.</p>
           <p data-klucz="panelBezRelai">Without RelAI the bars stay silent: they show only in a RelAI project.</p>
           <p data-klucz="restart">After installing or updating, close and reopen the whole app.</p>
           <p data-klucz="sciezkaWindows">On Windows use C:/Narzedzia/relai instead of ~/narzedzia/relai.</p>
@@ -365,43 +365,38 @@ claude plugin install relai-cache-keeper@relai</pre>
     <div class="szuflada__karta">
       <header class="szuflada__glowa">
         <h2 id="s-laptop">Bars above the prompt</h2>
-        <p>Three bars in the Claude Code window: the plan, the stage&#39;s progress, and the cache with limits and context.</p>
+        <p>Three bars in the Claude Code window: the road of the plan&#39;s stages, the session&#39;s agents, and the cache with limits, context and cost.</p>
         <form method="dialog" class="szuflada__zamknij" data-zamknij hidden><button class="szuflada__przycisk">Close</button></form>
       </header>
       <div class="szuflada__okno" style="--m-tekst:#f0efec;--m-wyciszony:#c3c2b8;--m-linia:#636260;--m-tor:#484847;--m-w-toku:#ce932a;--m-karta:#212121;--m-okno:#151515">
         <div class="szuflada__zakladki" role="tablist" aria-label="Panel bars" data-zakladki hidden>
           <button type="button" role="tab" id="z-plan" aria-controls="p-plan" data-zakladka="plan">plan</button>
-          <button type="button" role="tab" id="z-postep" aria-controls="p-postep" data-zakladka="postep">postęp</button>
+          <button type="button" role="tab" id="z-agenci" aria-controls="p-agenci" data-zakladka="agenci">agenci</button>
           <button type="button" role="tab" id="z-cache" aria-controls="p-cache" data-zakladka="cache">cache</button>
         </div>
         <div class="pasek-makieta" id="p-plan" data-panel="plan">
           <span class="pasek-makieta__etykieta">plan</span>
           <span class="pasek-makieta__tresc">
-            <span class="pm-wiersz"><b>PLATNOSCI · E3</b><span class="pm-status">W TOKU</span><span class="pm-cichy">Płatności kartą</span></span>
+            <span class="pm-plan"><img src="../grafika/paski/szlak.svg" alt="" width="200" height="66" loading="lazy"><span class="pm-karta"><b>E3 · Płatności kartą</b><span class="pm-status">w toku</span><span class="pm-cichy">PLATNOSCI</span></span></span>
           </span>
           <span class="pasek-makieta__liczba"><b>2/5</b> etapów</span>
         </div>
-        <div class="pasek-makieta" id="p-postep" data-panel="postep">
-          <span class="pasek-makieta__etykieta">postęp</span>
+        <div class="pasek-makieta" id="p-agenci" data-panel="agenci">
+          <span class="pasek-makieta__etykieta">agenci</span>
           <span class="pasek-makieta__tresc">
-            <span class="pm-segmenty"><i style="--seg:#4ca129"></i><i style="--seg:#4ca129"></i><i style="--seg:#ce932a"></i><i style="--seg:#484847"></i><i style="--seg:#484847"></i></span>
-            <span class="pm-wiersz"><i class="pm-kolko"></i><b>Testy płatności odrzuconych</b><span class="pm-cichy">następny: Zwrot środków po anulowaniu</span></span>
+            <span class="pm-agenci">
+              <img src="../grafika/paski/agent-developer.svg" alt="" width="54" height="56" loading="lazy">
+              <img src="../grafika/paski/agent-reviewer.svg" alt="" width="54" height="56" loading="lazy">
+              <img src="../grafika/paski/agent-tester.svg" alt="" width="54" height="56" loading="lazy">
+            </span>
           </span>
-          <span class="pasek-makieta__liczba"><b>2/5</b> punktów</span>
+          <span class="pasek-makieta__liczba"><b>2</b> pracują</span>
         </div>
         <div class="pasek-makieta" id="p-cache" data-panel="cache">
           <span class="pasek-makieta__etykieta">cache</span>
           <span class="pasek-makieta__tresc">
-            <span class="pm-baterie">
-              <span class="bateria" style="--zostalo:87;--bateria-kolor:#4ca129"><i class="bateria__ikona"></i><span>cache</span><b>52 min</b></span>
-              <span class="bateria" style="--zostalo:81;--bateria-kolor:#4ca129"><i class="bateria__ikona"></i><span>limit 5 h</span><b>19 %</b></span>
-              <span class="bateria" style="--zostalo:64;--bateria-kolor:#4ca129"><i class="bateria__ikona"></i><span>reset za</span><b>3 h 12 min</b></span>
-              <span class="bateria" style="--zostalo:26;--bateria-kolor:#ce932a"><i class="bateria__ikona"></i><span>limit tygodnia</span><b>74 %</b></span>
-              <span class="pm-kontekst" style="--uzyte:48;--prog:64;--k-kolor:#ce932a"><i class="pm-kontekst__tor"></i></span>
-              <span class="pm-kontekst__tekst">kontekst<b>480k / 1M · 48 %</b></span>
-            </span>
+            <picture class="pm-cache"><source media="(max-width: 860px)" srcset="../grafika/paski/cache-waski.svg" width="340" height="103"><img src="../grafika/paski/cache.svg" alt="" width="720" height="40" loading="lazy"></picture>
           </span>
-          <span class="pasek-makieta__liczba"><b>$1.84</b> sesja</span>
         </div>
       </div>
       <p class="szuflada__przyklad">sample data</p>
@@ -570,22 +565,16 @@ claude plugin install relai-cache-keeper@relai</pre>
   <p data-fiszka data-nazwa="relai-update">Update</p>
   <div data-makieta data-przyklad="sample data" data-tekst="#f0efec" data-wyciszony="#c3c2b8" data-linia="#636260" data-tor="#484847" data-w-toku="#ce932a" data-okno="#151515" data-prompt="#20201f">
     <div data-pasek="plan" data-etykieta="plan" data-liczba="2/5" data-jednostka="etapów">
-      <p data-plan data-nazwa="PLATNOSCI · E3" data-status="W TOKU" data-etap-nazwa="Płatności kartą"></p>
+      <p data-rysunek data-plik="szlak.svg" data-szer="200" data-wys="66"></p>
+      <p data-plan data-nazwa="E3 · Płatności kartą" data-status="w toku" data-temat="PLATNOSCI"></p>
     </div>
-    <div data-pasek="postep" data-etykieta="postęp" data-liczba="2/5" data-jednostka="punktów">
-      <i data-segment="#4ca129"></i>
-      <i data-segment="#4ca129"></i>
-      <i data-segment="#ce932a"></i>
-      <i data-segment="#484847"></i>
-      <i data-segment="#484847"></i>
-      <p data-postep data-biezacy="Testy płatności odrzuconych" data-nastepny="następny: Zwrot środków po anulowaniu" data-przycisk="Rozwiń"></p>
+    <div data-pasek="agenci" data-etykieta="agenci" data-liczba="2" data-jednostka="pracują">
+      <p data-rysunek data-plik="agent-developer.svg" data-szer="54" data-wys="56"></p>
+      <p data-rysunek data-plik="agent-reviewer.svg" data-szer="54" data-wys="56"></p>
+      <p data-rysunek data-plik="agent-tester.svg" data-szer="54" data-wys="56"></p>
     </div>
-    <div data-pasek="cache" data-etykieta="cache" data-liczba="$1.84" data-jednostka="sesja">
-      <p data-bateria data-etykieta="cache" data-wartosc="52 min" data-zostalo="87" data-kolor="#4ca129"></p>
-      <p data-bateria data-etykieta="limit 5 h" data-wartosc="19 %" data-zostalo="81" data-kolor="#4ca129"></p>
-      <p data-bateria data-etykieta="reset za" data-wartosc="3 h 12 min" data-zostalo="64" data-kolor="#4ca129"></p>
-      <p data-bateria data-etykieta="limit tygodnia" data-wartosc="74 %" data-zostalo="26" data-kolor="#ce932a"></p>
-      <p data-kontekst data-etykieta="kontekst" data-tekst="480k / 1M · 48 %" data-uzyte="48" data-prog="64" data-kolor="#ce932a"></p>
+    <div data-pasek="cache" data-etykieta="cache">
+      <p data-rysunek data-plik="cache.svg" data-szer="720" data-wys="40"></p>
     </div>
   </div>
 </template>

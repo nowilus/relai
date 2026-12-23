@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'claude-code/testing'
 import { basename, clip, clock, duration, fileStamp, join, limitsText, minutes, pct, tokens, usd } from './fmt'
 
-// One fmt.ts for the three bars above the prompt (AUDYT_MODOW Z6): the same file, byte for byte,
+// One fmt.ts for the bars above the prompt and the agents pane (AUDYT_MODOW Z6): the same file, byte for byte,
 // in relai-panel, relai-progress and relai-cache-keeper (core/panel/tests/mods-parity.test.js
 // checks the copies). The expected strings are written out by hand, never produced by the helpers.
 

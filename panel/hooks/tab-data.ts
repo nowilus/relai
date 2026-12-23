@@ -173,9 +173,9 @@ export async function commandFacts(io: PaneIo, command: 'relai-update' | 'relai-
   return [{ label: 'Lista modeli', value: date ? `z ${date}${age !== null ? ` · ${age} ${plural(age, 'dzień', 'dni', 'dni')} temu` : ''}` : 'brak listy .claude/relai/MODELE-claude-code.md', ...(date ? {} : { tone: 'warn' as const }) }]
 }
 
-// "Teraz" (brief v2 §6.2): the active plan and the progress from the files the progress bar reads —
-// the newest live crew run, else the stage prompt's boxes — with this plugin's own copy of the core
-// (./core/progress.mjs), no dependency on relai-progress. Read through remember (Z3), never per drawing.
+// "Teraz" (brief v2 §6.2): the active plan and the progress from the files — the newest live
+// crew run, else the stage prompt's boxes — with this plugin's own copy of the core
+// (./core/progress.mjs). Read through remember (Z3), never per drawing.
 // What "Zmień" offers (Łukasz, 2026-10-25 — it used to list the CLAUDE.md plan's stages, a Codex
 // plan's too, and every open thread card): each plan in docs/plany/ run in Claude Code that has a
 // stage to work on, once, with that stage (W TOKU, else GOTOWY DO STARTU) — closed plans and plans

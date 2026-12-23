@@ -3,17 +3,18 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { buildMakiety, SAMPLE_STATUS, SAMPLE_PROMPT, SAMPLE_CACHE, SAMPLE_CONTEXT, APP_SURFACES, OUTPUT } from "./makiety.mjs";
+import { buildMakiety, buildDrawings, darkOnly, SAMPLE_STATUS, SAMPLE_CACHE, SAMPLE_AGENTS, APP_SURFACES, OUTPUT, DRAWINGS } from "./makiety.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT_DIR = join(HERE, "..", "..");
 
-// The same core the generator loads (theme + plan-state + progress, merged).
+// The same core the generator loads, merged.
 const load = (name) => import(pathToFileURL(join(ROOT_DIR, "core", "panel", name)).href);
-const core = Object.assign({}, ...(await Promise.all(["theme.mjs", "plan-state.mjs", "progress.mjs"].map(load))));
-const { BAND, INK, ROOT, FLOW, leftColor, inkOf, parseStatus, checklistItems } = core;
+const core = Object.assign({}, ...(await Promise.all(["theme.mjs", "plan-state.mjs", "stageart.mjs", "agentfigure.mjs", "mascots.mjs", "slurps.mjs", "objectrow.mjs"].map(load))));
+const { BAND, INK, ROOT, FLOW, parseStatus } = core;
 
 const makiety = buildMakiety(core);
+const drawings = buildDrawings(core);
 const LANGUAGES = ["pl", "en"];
 const barOf = (lang, klucz) => makiety[lang].paski.find((p) => p.klucz === klucz);
 
@@ -40,33 +41,6 @@ describe("makiety: colours come from core", () => {
       );
     });
 
-    test(`${lang}: each battery colour follows what is left`, () => {
-      const { baterie } = barOf(lang, "cache").cache;
-      assert.equal(baterie.length, SAMPLE_CACHE.length);
-      baterie.forEach((b, i) => {
-        assert.equal(b.etykieta, SAMPLE_CACHE[i].etykieta);
-        assert.equal(b.zostalo, SAMPLE_CACHE[i].zostalo);
-        assert.equal(b.kolor, INK.dark[inkOf(leftColor(SAMPLE_CACHE[i].zostalo))], `battery ${b.etykieta}`);
-      });
-    });
-
-    test(`${lang}: context colour follows the share left before auto-compact`, () => {
-      const { kontekst } = barOf(lang, "cache").cache;
-      const left = (100 * (SAMPLE_CONTEXT.prog - SAMPLE_CONTEXT.uzyte)) / SAMPLE_CONTEXT.prog;
-      assert.equal(kontekst.kolor, INK.dark[inkOf(leftColor(left))]);
-      assert.equal(kontekst.uzyte, SAMPLE_CONTEXT.uzyte);
-      assert.equal(kontekst.prog, SAMPLE_CONTEXT.prog);
-    });
-
-    test(`${lang}: progress segments are painted by item state`, () => {
-      const { segmenty } = barOf(lang, "postep").postep;
-      const states = checklistItems(SAMPLE_PROMPT, "przyklad").map((it, i) => (i + 1 === 3 ? "running" : it.status));
-      const ink = { done: INK.dark.done, running: INK.dark.running, pending: INK.dark.track };
-      assert.equal(segmenty.length, states.length);
-      assert.deepEqual(segmenty.map((s) => s.kolor), states.map((s) => ink[s]));
-      assert.equal(states.filter((s) => s === "running").length, 1, "exactly one box is being worked on");
-    });
-
     test(`${lang}: plan sheet stage colours come from the light ink by the map's item kind`, () => {
       const { stages } = parseStatus(SAMPLE_STATUS);
       const { etapy } = makiety[lang].plan;
@@ -91,27 +65,21 @@ describe("makiety: colours come from core", () => {
 
 describe("makiety: bars", () => {
   for (const lang of LANGUAGES) {
-    test(`${lang}: labels are the bands' own words, in the order plan, progress, cache`, () => {
+    test(`${lang}: the three bars of the app in its order: plan, agents, cache`, () => {
       const bars = makiety[lang].paski;
-      assert.deepEqual(bars.map((p) => p.klucz), ["plan", "postep", "cache"]);
-      assert.deepEqual(bars.map((p) => p.etykieta), [BAND.panel.label, BAND.progress.label, BAND.cache.label]);
+      assert.deepEqual(bars.map((p) => p.klucz), ["plan", "agenci", "cache"]);
+      assert.deepEqual([bars[0].etykieta, bars[2].etykieta], [BAND.panel.label, BAND.cache.label]);
     });
 
     test(`${lang}: plan figure is closed/total from the parsed status`, () => {
       const { stages } = parseStatus(SAMPLE_STATUS);
       const closed = stages.filter((s) => s.status === "ZREALIZOWANY").length;
-      assert.equal(barOf(lang, "plan").liczba, `${closed}/${stages.length}`);
-    });
-
-    test(`${lang}: progress figure is done/total from the checklist`, () => {
-      const items = checklistItems(SAMPLE_PROMPT, "przyklad");
-      const done = items.filter((it) => it.status === "done").length;
-      assert.equal(barOf(lang, "postep").liczba, `${done}/${items.length}`);
+      assert.equal(barOf(lang, "plan").licznik.liczba, `${closed}/${stages.length}`);
     });
 
     test(`${lang}: every bar carries every section key, the undrawn ones false`, () => {
       for (const bar of makiety[lang].paski) {
-        for (const key of ["plan", "postep", "cache"]) {
+        for (const key of ["plan", "agenci", "cache"]) {
           assert.ok(Object.hasOwn(bar, key), `${bar.klucz} lacks ${key}`);
           assert.equal(Boolean(bar[key]), key === bar.klucz, `${bar.klucz}.${key}`);
         }
@@ -120,7 +88,38 @@ describe("makiety: bars", () => {
   }
 });
 
+describe("makiety: the drawings", () => {
+  test("every drawing a bar names exists, with its own size", () => {
+    const named = (value) => (value && typeof value === "object" ? (value.plik ? [value] : Object.values(value).flatMap(named)) : []);
+    for (const lang of LANGUAGES) {
+      const used = makiety[lang].paski.flatMap(named);
+      assert.deepEqual(used.map((u) => u.plik).sort(), drawings.map((d) => d.file).sort());
+      for (const u of used) {
+        const d = drawings.find((x) => x.file === u.plik);
+        assert.ok(d.svg.startsWith(`<svg xmlns="http://www.w3.org/2000/svg" width="${u.szer}" height="${u.wys}"`), u.plik);
+      }
+    }
+  });
+
+  test("they keep the dark palette only, for the mock-up is a dark window in a light system too", () => {
+    for (const d of drawings) assert.doesNotMatch(d.svg, /prefers-color-scheme/, d.file);
+    assert.equal(darkOnly("a{b:c}@media (prefers-color-scheme:light){:root{x:y}.k{z:w}}d{e:f}"), "a{b:c}d{e:f}");
+  });
+
+  test("a stage a tile, an agent a file, and all six measures in both widths of the cache", () => {
+    const { stages } = parseStatus(SAMPLE_STATUS);
+    const byName = Object.fromEntries(drawings.map((d) => [d.file, d]));
+    assert.equal(byName["szlak.svg"].width, stages.length * core.STAGE_TILE.width);
+    for (const a of SAMPLE_AGENTS) assert.ok(byName[`agent-${a.role}.svg`], a.role);
+    for (const file of ["cache.svg", "cache-waski.svg"]) for (const m of SAMPLE_CACHE) assert.ok(byName[file].svg.includes(`o-${m.name}"`), `${file}: ${m.name}`);
+  });
+});
+
 describe("makiety: files in the repo", () => {
+  test("the committed drawings are up to date with the generator", () => {
+    for (const d of drawings) assert.equal(readFileSync(join(ROOT_DIR, DRAWINGS, d.file), "utf8"), d.svg, `${d.file} is stale; run node site/narzedzia/makiety.mjs`);
+  });
+
   test("the committed site/dane/makiety.json is up to date with the generator", () => {
     const onDisk = readFileSync(join(ROOT_DIR, OUTPUT), "utf8");
     assert.equal(onDisk, JSON.stringify(makiety, null, 2) + "\n", `${OUTPUT} is stale; run node site/narzedzia/makiety.mjs`);

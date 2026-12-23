@@ -1,6 +1,6 @@
 {
   "pl": {
-    "opis": "Makieta trzech pasków RelAI nad promptem na danych przykładowych: plan, postęp etapu i cache z limitami.",
+    "opis": "Makieta trzech pasków RelAI nad promptem na danych przykładowych: szlak etapów planu, agenci sesji oraz cache, limity, kontekst i koszt.",
     "kolory": {
       "tekst": "#f0efec",
       "wyciszony": "#c3c2b8",
@@ -56,96 +56,74 @@
         "klucz": "plan",
         "etykieta": "plan",
         "plan": {
-          "nazwa": "PLATNOSCI · E3",
-          "status": "W TOKU",
-          "etap": "Płatności kartą"
+          "szlak": {
+            "plik": "szlak.svg",
+            "szer": 200,
+            "wys": 66
+          },
+          "nazwa": "E3 · Płatności kartą",
+          "status": "w toku",
+          "temat": "PLATNOSCI"
         },
-        "postep": false,
+        "agenci": false,
         "cache": false,
-        "liczba": "2/5",
-        "jednostka": "etapów"
+        "licznik": {
+          "liczba": "2/5",
+          "jednostka": "etapów"
+        }
       },
       {
-        "klucz": "postep",
-        "etykieta": "postęp",
+        "klucz": "agenci",
+        "etykieta": "agenci",
         "plan": false,
-        "postep": {
-          "segmenty": [
+        "agenci": {
+          "postacie": [
             {
-              "kolor": "#4ca129"
+              "plik": "agent-developer.svg",
+              "szer": 54,
+              "wys": 56
             },
             {
-              "kolor": "#4ca129"
+              "plik": "agent-reviewer.svg",
+              "szer": 54,
+              "wys": 56
             },
             {
-              "kolor": "#ce932a"
-            },
-            {
-              "kolor": "#484847"
-            },
-            {
-              "kolor": "#484847"
+              "plik": "agent-tester.svg",
+              "szer": 54,
+              "wys": 56
             }
-          ],
-          "biezacy": "Testy płatności odrzuconych",
-          "nastepny": "następny: Zwrot środków po anulowaniu",
-          "przycisk": "Rozwiń"
+          ]
         },
         "cache": false,
-        "liczba": "2/5",
-        "jednostka": "punktów"
+        "licznik": {
+          "liczba": "2",
+          "jednostka": "pracują"
+        }
       },
       {
         "klucz": "cache",
         "etykieta": "cache",
         "plan": false,
-        "postep": false,
+        "agenci": false,
         "cache": {
-          "baterie": [
-            {
-              "etykieta": "cache",
-              "wartosc": "52 min",
-              "zostalo": 87,
-              "dopisek": "",
-              "kolor": "#4ca129"
-            },
-            {
-              "etykieta": "limit 5 h",
-              "wartosc": "19 %",
-              "zostalo": 81,
-              "dopisek": "",
-              "kolor": "#4ca129"
-            },
-            {
-              "etykieta": "reset za",
-              "wartosc": "3 h 12 min",
-              "zostalo": 64,
-              "dopisek": "",
-              "kolor": "#4ca129"
-            },
-            {
-              "etykieta": "limit tygodnia",
-              "wartosc": "74 %",
-              "zostalo": 26,
-              "dopisek": "próg 98 % · domyślny",
-              "kolor": "#ce932a"
-            }
-          ],
-          "kontekst": {
-            "etykieta": "kontekst",
-            "uzyte": 48,
-            "prog": 64,
-            "tekst": "480k / 1M · 48 %",
-            "kolor": "#ce932a"
+          "szeroki": {
+            "plik": "cache.svg",
+            "szer": 720,
+            "wys": 40
+          },
+          "waski": {
+            "plik": "cache-waski.svg",
+            "szer": 340,
+            "wys": 103
           }
         },
-        "liczba": "$1.84",
-        "jednostka": "sesja"
+        "licznik": false
       }
     ]
   },
   "en": {
-    "opis": "Mock-up of the RelAI bars above the prompt on sample data: plan, stage progress and cache with limits.",
+    "opis": "Mock-up of the three RelAI bars above the prompt on sample data: the road of the plan's stages, the session's agents, and the cache, limits, context and cost.",
     "kolory": {
       "tekst": "#f0efec",
       "wyciszony": "#c3c2b8",
@@ -201,91 +179,69 @@
         "klucz": "plan",
         "etykieta": "plan",
         "plan": {
-          "nazwa": "PLATNOSCI · E3",
-          "status": "W TOKU",
-          "etap": "Płatności kartą"
+          "szlak": {
+            "plik": "szlak.svg",
+            "szer": 200,
+            "wys": 66
+          },
+          "nazwa": "E3 · Płatności kartą",
+          "status": "w toku",
+          "temat": "PLATNOSCI"
         },
-        "postep": false,
+        "agenci": false,
         "cache": false,
-        "liczba": "2/5",
-        "jednostka": "etapów"
+        "licznik": {
+          "liczba": "2/5",
+          "jednostka": "etapów"
+        }
       },
       {
-        "klucz": "postep",
-        "etykieta": "postęp",
+        "klucz": "agenci",
+        "etykieta": "agenci",
         "plan": false,
-        "postep": {
-          "segmenty": [
+        "agenci": {
+          "postacie": [
             {
-              "kolor": "#4ca129"
+              "plik": "agent-developer.svg",
+              "szer": 54,
+              "wys": 56
             },
             {
-              "kolor": "#4ca129"
+              "plik": "agent-reviewer.svg",
+              "szer": 54,
+              "wys": 56
             },
             {
-              "kolor": "#ce932a"
-            },
-            {
-              "kolor": "#484847"
-            },
-            {
-              "kolor": "#484847"
+              "plik": "agent-tester.svg",
+              "szer": 54,
+              "wys": 56
             }
-          ],
-          "biezacy": "Testy płatności odrzuconych",
-          "nastepny": "następny: Zwrot środków po anulowaniu",
-          "przycisk": "Rozwiń"
+          ]
         },
         "cache": false,
-        "liczba": "2/5",
-        "jednostka": "punktów"
+        "licznik": {
+          "liczba": "2",
+          "jednostka": "pracują"
+        }
       },
       {
         "klucz": "cache",
         "etykieta": "cache",
         "plan": false,
-        "postep": false,
+        "agenci": false,
         "cache": {
-          "baterie": [
-            {
-              "etykieta": "cache",
-              "wartosc": "52 min",
-              "zostalo": 87,
-              "dopisek": "",
-              "kolor": "#4ca129"
-            },
-            {
-              "etykieta": "limit 5 h",
-              "wartosc": "19 %",
-              "zostalo": 81,
-              "dopisek": "",
-              "kolor": "#4ca129"
-            },
-            {
-              "etykieta": "reset za",
-              "wartosc": "3 h 12 min",
-              "zostalo": 64,
-              "dopisek": "",
-              "kolor": "#4ca129"
-            },
-            {
-              "etykieta": "limit tygodnia",
-              "wartosc": "74 %",
-              "zostalo": 26,
-              "dopisek": "próg 98 % · domyślny",
-              "kolor": "#ce932a"
-            }
-          ],
-          "kontekst": {
-            "etykieta": "kontekst",
-            "uzyte": 48,
-            "prog": 64,
-            "tekst": "480k / 1M · 48 %",
-            "kolor": "#ce932a"
+          "szeroki": {
+            "plik": "cache.svg",
+            "szer": 720,
+            "wys": 40
+          },
+          "waski": {
+            "plik": "cache-waski.svg",
+            "szer": 340,
+            "wys": 103
           }
         },
-        "liczba": "$1.84",
-        "jednostka": "sesja"
+        "licznik": false
       }
     ]
   }

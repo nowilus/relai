@@ -1,4 +1,4 @@
-// Display helpers of the three RelAI bars above the prompt (relai-panel, relai-progress,
+// Display helpers of the RelAI bars above the prompt and the agents pane (relai-panel, relai-progress,
 // relai-cache-keeper). Polish labels, no locale APIs (the hooks environment has none guaranteed).
 //
 // One file, three copies byte for byte (AUDYT_MODOW Z6): a plugin imports only from its own folder

@@ -146,13 +146,6 @@ function withWideCell(root: RenderNode, columns: number): RenderNode {
 // "reset jutro 18:00", "TTL 60 min założony", "wolne 68 %", "próg 90 %"
 const LINE_B = /zużyt|zostało|reset (jutro |\d)|TTL|wolne|próg/
 
-// FNV-1a over the tree's JSON: a fingerprint short enough to stand in the test
-function fingerprint(n: RenderNode): string {
-  let h = 0x811c9dc5
-  for (const ch of JSON.stringify(n)) { h ^= ch.charCodeAt(0); h = Math.imul(h, 0x01000193) >>> 0 }
-  return h.toString(16).padStart(8, '0')
-}
-
 describe('the terminal cache bar as a grid of columns (ZGLOSZENIA E3, #2)', () => {
   test('pure: the columns grow with the cells, never past three, one when a cell does not fit', () => {
     const m = limitMeasure('week', 'limit tygodnia', 'tydzień', { kind: 'seven_day', percentUsed: 41 }, NOW)
@@ -215,7 +208,7 @@ describe('the terminal cache bar as a grid of columns (ZGLOSZENIA E3, #2)', () =
       expect(narrowest(drawn)).toBeLessThanOrEqual(columns)
       expect(gridRows(drawn).map((r) => kidsOf(r).length)).toEqual([1, 1, 1, 1, 1])
       const values = [...walk(drawn)].filter((n) => typeof n !== 'string' && n.type === 'Box' && keyOf(n) === 'value').map(textOf)
-      expect(values).toEqual(['~60 min', '64 %', '1 h 12 min', '41 %', '323k'])
+      expect(values).toEqual(['~60 min', '64 %', '1 h 12 min', '41 %', '323k · 32 %'])
       // Positive control (L-0181): a value wider than the window, planted in the same tree, cannot
       // wrap inside its Box, and the instrument reports it
       const long = 'x'.repeat(columns + 3)
@@ -256,24 +249,4 @@ describe('the terminal cache bar as a grid of columns (ZGLOSZENIA E3, #2)', () =
     for (const form of ['zużyte 64 %', 'reset 13:12', 'TTL 60 min', 'wolne 68 %']) expect(form).toMatch(LINE_B)
     await ui.unmount()
   })
-
-  // The desktop tree as HEAD drew it before E3 (fingerprints counted by this very test on f07fc26
-  // in a git worktree, 2026-10-26)
-  test('the desktop is untouched: the same tree as before E3', async ($, on) => {
-    world(on, 14.93)
-    await ready($)
-    const prints: string[] = []
-    for (const columns of [75, 140]) {
-      const ui = await mount($, 'desktop', columns)
-      prints.push(fingerprint(await ui.drawn()))
-      await ui.unmount()
-    }
-    expect(prints).toEqual(DESKTOP_BEFORE)
-  })
 })
-
-// Recorded on Claude Code 2.1.325 (E10, Aneks E.10). The engine changed the drawn tree's shape in
-// 2.1.323 (rows with "part", the engine's own node as { type: 'engine' }, props it adds to Svg),
-// so the 2.1.29x prints (b2293fa1, 705cb674) no longer match. The desktop drawing itself did not
-// change: the cache-keeper code of E8 (32bc113) gives the same tree as this one on 2.1.325.
-const DESKTOP_BEFORE: string[] = ['3fc08fc9', 'aca6c790']

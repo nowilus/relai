@@ -1,4 +1,5 @@
 import { mockCacheConfig } from './config-fixture'
+import { wordsOf } from './drawn-fixture'
 import { describe, expect, mock, test, type TestBody } from 'claude-code/testing'
 import type { On, RenderNode, TurnStepResult } from 'claude-code'
 import { BAND, BAR } from './relai/theme.mjs'
@@ -119,17 +120,16 @@ async function turn($: Engine, clock: { advance: (ms: number) => Promise<void> }
 const start = ($: Engine) => $.session.start({ cwd: ROOT, surface: 'desktop', isInteractive: true })
 const cards = (w: World) => w.asked.filter((q) => q.startsWith(CARD))
 
-// The colour of a limit battery as the desktop draws it: its ink class (WYGLAD_PANELU E1) named by
-// the state's color of the motif
-const COLOR_OF_INK: Record<string, string> = { done: BAR.segment.done, running: BAND.panel.color, failed: BAND.cache.color }
+// The state of a limit as the desktop draws it (its value's tone), named by the state's color of the motif
+const COLOR_OF_TONE: Record<string, string> = { ok: BAR.segment.done, mid: BAND.panel.color, bad: BAND.cache.color }
 async function batteryColor($: Engine, name: 'five' | 'week'): Promise<string | null> {
   const ui = await $.ui.mount({ plugin: 'relai-cache-keeper', surface: 'desktop', component: 'AbovePrompt',
     props: { hasSurvey: false, isWorking: false, maxRows: 10, bodyColumns: 140, scroll: { offset: 0, bodyRows: 9 }, view: {} } })
   const walk = (n: RenderNode): string[] => (typeof n === 'string' ? [] : [String((n as { props?: { source?: unknown } }).props?.source ?? ''), ...((n as { children?: RenderNode[] }).children ?? []).flatMap(walk)])
   const source = walk(await ui.drawn()).join('')
   await ui.unmount()
-  const ink = source.match(new RegExp(`b-${name}">[\\s\\S]*?<rect class="f f-([a-z]+)"`))?.[1]
-  return ink ? COLOR_OF_INK[ink] ?? null : null
+  const tone = source.match(new RegExp(`o-${name}"[\\s\\S]*?class="v v-(\\w+)"`))?.[1]
+  return tone ? COLOR_OF_TONE[tone] ?? null : null
 }
 const fiveColor = ($: Engine) => batteryColor($, 'five')
 
@@ -474,8 +474,7 @@ async function answered($: Engine, clock: { advance: (ms: number) => Promise<voi
 async function barWords($: Engine): Promise<string> {
   const ui = await $.ui.mount({ plugin: 'relai-cache-keeper', surface: 'desktop', component: 'AbovePrompt',
     props: { hasSurvey: false, isWorking: false, maxRows: 10, bodyColumns: 140, scroll: { offset: 0, bodyRows: 9 }, view: {} } })
-  const words = (n: RenderNode): string[] => (typeof n === 'string' ? [n] : ((n as { children?: RenderNode[] }).children ?? []).flatMap(words))
-  const text = words(await ui.drawn()).join(' ')
+  const text = wordsOf(await ui.drawn())
   await ui.unmount()
   return text
 }

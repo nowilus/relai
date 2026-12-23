@@ -1,6 +1,6 @@
 # Styl pasków i panelu RelAI dla Claude Code
 
-Wersja: **5.1** (plan WYGLAD_PANELU E5 z Aneksem H, 2026-10-15: §14.7 — baterie w siatce, wiersz kontekstu z progiem auto-compactu, „Teraz” T1, natywny dymek zamiast kapsuły z §10.3; v5.0 — odbiór planu WYGLAD_PANELU, E4, 2026-10-15: sekcja „Co obowiązuje po planie” na początku, sekcje zastąpione oznaczone jako historia, wyniki macierzy na żywo w §14.6; v4.2 — v4.1 + §14: panel w szacie jasnej i ciemnej — automatycznie za wyglądem aplikacji, wariant 3 · jedna kartka z ramką `subtle`, kartka wypełniona bez szczeliny, reguła `primary`, próg drzewa w elementach; szczegóły w `DESIGN.md`; plan WYGLAD_PANELU E3, 2026-10-15; v4.1 — v4.0 + §3: pasek postępu jako lista kroków — cienkie segmenty, jedna linia z punktem w toku i „Rozwiń”, okno najwyżej 6 wierszy, błysk odhaczenia zamiast drugiego rzędu, zrobione od lewej, znacznik kręci się tylko przy pracy modelu, jasny wygląd „J3 miękki”; plan WYGLAD_PANELU E2, 2026-10-15; v4.0 — v3.8 + §13: paski w kolorach narzędzia — klucze motywu, znaczniki `Svg` w dwóch paletach przez `prefers-color-scheme`, wariant 3b z linią gasnącą zamiast teł; plan WYGLAD_PANELU E1, 2026-10-14; v3.8 — v3.7 + §12 wycofany: każdy panel podziału rysuje paski, linia w stopce znika; odnoga SPLIT_VIEW, 2026-10-14; v3.7 — v3.6 + §1 i §10.5: zdarzenie „nowa sesja się opłaca” w dwóch liniach bez chipa, sam koszt, przycisk „Nowa sesja”; odnoga KOMUNIKAT_ZWROTU, 2026-10-14; v3.6 — §6 pkt 6: karta startu etapu z wyborem „nowa sesja”; odnoga NOWA_SESJA, 2026-10-12; v3.5 — 11.3: karta „Próg limitu” jako linijka z progiem i przyciski wartości; Aneks E, 2026-10-11; v3.4 — 11.1: podpis „próg N % · źródło” pod baterią limitu, która nie jest spokojna; Aneks D, 2026-10-11; v3.3 — sekcja 11: limit planu — dwa progi, zapis i wznowienie, karta progu w Kosztach; LIMIT_CHECKPOINT E4, 2026-10-11) · Data: **2026-10-10** · Zakres: trzy paski nad promptem **i panel boczny** `/relai-panel`
+Wersja: **5.2** (plan USPRAWNIENIA_PANELU E8, Aneks C, 2026-12-23: wygląd trzech pasków nad promptem opisuje teraz `DESIGN.md` §3, sekcje pasków w tym briefie są historią; v5.1 — plan WYGLAD_PANELU E5 z Aneksem H, 2026-10-15: §14.7 — baterie w siatce, wiersz kontekstu z progiem auto-compactu, „Teraz” T1, natywny dymek zamiast kapsuły z §10.3; v5.0 — odbiór planu WYGLAD_PANELU, E4, 2026-10-15: sekcja „Co obowiązuje po planie” na początku, sekcje zastąpione oznaczone jako historia, wyniki macierzy na żywo w §14.6; v4.2 — v4.1 + §14: panel w szacie jasnej i ciemnej — automatycznie za wyglądem aplikacji, wariant 3 · jedna kartka z ramką `subtle`, kartka wypełniona bez szczeliny, reguła `primary`, próg drzewa w elementach; szczegóły w `DESIGN.md`; plan WYGLAD_PANELU E3, 2026-10-15; v4.1 — v4.0 + §3: pasek postępu jako lista kroków — cienkie segmenty, jedna linia z punktem w toku i „Rozwiń”, okno najwyżej 6 wierszy, błysk odhaczenia zamiast drugiego rzędu, zrobione od lewej, znacznik kręci się tylko przy pracy modelu, jasny wygląd „J3 miękki”; plan WYGLAD_PANELU E2, 2026-10-15; v4.0 — v3.8 + §13: paski w kolorach narzędzia — klucze motywu, znaczniki `Svg` w dwóch paletach przez `prefers-color-scheme`, wariant 3b z linią gasnącą zamiast teł; plan WYGLAD_PANELU E1, 2026-10-14; v3.8 — v3.7 + §12 wycofany: każdy panel podziału rysuje paski, linia w stopce znika; odnoga SPLIT_VIEW, 2026-10-14; v3.7 — v3.6 + §1 i §10.5: zdarzenie „nowa sesja się opłaca” w dwóch liniach bez chipa, sam koszt, przycisk „Nowa sesja”; odnoga KOMUNIKAT_ZWROTU, 2026-10-14; v3.6 — §6 pkt 6: karta startu etapu z wyborem „nowa sesja”; odnoga NOWA_SESJA, 2026-10-12; v3.5 — 11.3: karta „Próg limitu” jako linijka z progiem i przyciski wartości; Aneks E, 2026-10-11; v3.4 — 11.1: podpis „próg N % · źródło” pod baterią limitu, która nie jest spokojna; Aneks D, 2026-10-11; v3.3 — sekcja 11: limit planu — dwa progi, zapis i wznowienie, karta progu w Kosztach; LIMIT_CHECKPOINT E4, 2026-10-11) · Data: **2026-10-10** · Zakres: trzy paski nad promptem **i panel boczny** `/relai-panel`
 (zakładki Komendy i Koszty) · Źródło decyzji: wątek [AUDYT_MODOW](../../fixy/AUDYT_MODOW/ODNOGA.md),
 makiety [MAKIETY.html](../../fixy/AUDYT_MODOW/MAKIETY.html) (wersja 4, kalibracja z Łukaszem
 w czterech rundach 2026-10-10).
@@ -17,12 +17,14 @@ Plan WYGLAD_PANELU (E1–E4) zmienił wygląd pasków i panelu w całości. Czyt
 
 | Temat | Obowiązuje | Historia (tylko kontekst decyzji) |
 |---|---|---|
-| zachowanie pasków: spokój, drugi wiersz przy zdarzeniu | §1, §2, §10, §11 | — |
+| wygląd pasków planu, agentów i cache na desktopie | [DESIGN.md](DESIGN.md) §3 | §2, §4, §10.1–§10.3, §14.7 (dziś pasek tekstowy) |
+| zachowanie pasków: spokój, akcja tylko z powodem | §1, §10.5, §11 + [DESIGN.md](DESIGN.md) §3 | — |
 | kolory pasków, tła, ramki, linia między paskami | §13 (klucze motywu, wariant 3b) | §5 w części „tła `BAND.*.bg`, ramka `round`”; kolory `CHIP` z §10 |
-| pasek postępu | §3 (lista kroków, v4.1) | — |
+| pasek postępu | — (wycofany 2026-12-23, D-96) | §3 i wiersz „postęp” w §1 |
+| następny krok na karcie etapu | [DESIGN.md](DESIGN.md) §3.4 | — |
 | panel `/relai-panel` i `/relai-agents`: kartka, sekcje, przyciski, szaty | §14 + [DESIGN.md](DESIGN.md) | §6 i §7 w części wyglądu (karty, tła, ramki); układ treści zakładek z §6–§7 obowiązuje |
 | ograniczenia silnika | §8 i P-017–P-024, P-041–P-045 w `PULAPKI.md` | — |
-| pasek cache po E5: siatka, wiersz kontekstu, próg, natywny dymek | §14.7 + [DESIGN.md](DESIGN.md) §3 i §8 | §10.3 w części kapsuły dymku i miejsca baterii kontekstu |
+| miary cache: próg auto-compactu, natywny dymek | [DESIGN.md](DESIGN.md) §3.6 i §8 | §10.3 w części kapsuły dymku i miejsca baterii kontekstu |
 | linia w stopce | — | §12 (wycofana 2026-10-14) |
 
 Przy sprzeczności wygrywa sekcja z kolumny „Obowiązuje”, a nad nią `DESIGN.md`.
@@ -444,7 +446,7 @@ wykluczony. Decyzja: Aneks B planu (Łukasz, 2026-10-14).
 | Element | Wartość |
 |---|---|
 | powierzchnia i ramka paska | brak |
-| oddzielenie | linia między paskami (patrz wiersz niżej): `Svg` jako obraz, 22 px wysokości, linia 1 px na y = 11, gaśnie na pierwszych i ostatnich 12 % szerokości (gradient), kolor `rule`; terminal bez linii |
+| oddzielenie | **od 2026-12-23 cienka kreska `pathRule`, zasady w `DESIGN.md` §3**; wcześniej: linia między paskami (patrz wiersz niżej): `Svg` jako obraz, 22 px wysokości, linia 1 px na y = 11, gaśnie na pierwszych i ostatnich 12 % szerokości (gradient), kolor `rule`; terminal bez linii |
 | odstęp między paskami | 0 — powietrze niesie linia |
 | etykieta paska | pogrubiona, klucz `inactive` |
 | wartość / jednostka liczby | `text` pogrubiona / `inactive` |

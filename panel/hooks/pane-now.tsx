@@ -13,10 +13,10 @@ import type { FocusTarget } from './focus'
 import type { Ctx, Parts } from './pane-parts'
 import { nowArt } from './now-art'
 
-const SEG_PX = 8 // the segments' height on a desktop, as in the progress bar (brief v2 §3)
+const SEG_PX = 8 // the segments' height on a desktop (brief v2 §3)
 const SEG_CELLS = 24 // the most cells the terminal's segments take
 
-// The words of row two: the item in progress and the next one, as under the progress bar
+// The words of row two: the item in progress and the next one
 function nextWords(items: readonly Item[]): string {
   const running = items.find((it) => it.status === 'running')
   const next = items.find((it) => it.status === 'pending')

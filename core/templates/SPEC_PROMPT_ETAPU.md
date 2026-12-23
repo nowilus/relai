@@ -174,8 +174,9 @@ a nie po cichu do zakresu.
 **Sekcja obowiązkowa zawsze** (D-25), także przy etapie mechanicznym. Lista checkboxów `- [ ]`,
 nagłówek mówi wprost: **wszystkie punkty muszą przejść**. Pod nagłówkiem stoi zdanie dla
 wykonawcy: Każdy punkt Weryfikacji, który przeszedł, odhaczasz w `PROMPT_ETAP_N.md` (`- [ ]` → `- [x]`)
-zaraz po jego sprawdzeniu, nie na końcu etapu; punkt, który nie przeszedł, zostaje pusty. Pasek
-postępu (`relai-progress`) liczy właśnie te pola — prompt bez odhaczeń pokazuje 0/N przez cały etap.
+zaraz po jego sprawdzeniu, nie na końcu etapu; punkt, który nie przeszedł, zostaje pusty. Karta
+etapu na pasku planu i sekcja „Teraz” panelu (`relai-panel`) liczą właśnie te pola — prompt bez
+odhaczeń pokazuje 0/N przez cały etap.
 
 Zasady:
 

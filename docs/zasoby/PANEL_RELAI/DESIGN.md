@@ -1,7 +1,8 @@
 # DESIGN — panel RelAI i paski nad promptem (Claude Code, aplikacja desktopowa)
 
-Wersja: **1.4** · Data: 2026-10-28 (1.4: §3 — przyciski paska postępu jako duchy z odstępem
-`xs`, krótkie etykiety poniżej 48 kolumn; 1.3: E5 — natywny dymek, siatka baterii, wiersz kontekstu
+Wersja: **1.5** · Data: 2026-12-23 (1.5: §3 — trzy paski rysowane od nowa: plan ze szlakiem etapów
+i następnym krokiem, agenci, cache z sześcioma obiektami; plan USPRAWNIENIA_PANELU E8, Aneksy B i C;
+1.4: §3 — przyciski paska postępu jako duchy z odstępem `xs`, krótkie etykiety poniżej 48 kolumn; 1.3: E5 — natywny dymek, siatka baterii, wiersz kontekstu
 z progiem auto-compactu, kształt stanu segmentu; 1.2: odbiór E4 — budżet znaków, rysunek bez tła) · Powstał w planie WYGLAD_PANELU, E3 (Aneks F), na prośbę
 Łukasza: „spiszesz te wszystkie zasady, wszystkie te lekcje, wszystkie te nasze tutaj poprawki […]
 jak każę Ci dodać coś nowego, to już będziesz wiedział w jakim stylu, z jakim formatowaniem, jak
@@ -78,25 +79,104 @@ Ciemniejsza musztarda `#9a6a12` i glina `#a8502e` (zwykła musztarda na białym 
 
 ## 3. Paski nad promptem
 
-Obowiązuje brief, sekcje 1–5 i 13: pasek spokojny w spokoju (zero przycisków na stałe), mówiący
-tylko przy zdarzeniu (drugi wiersz pod swoim paskiem); wspólna siatka etykieta | treść | liczba;
-**wariant 3b** — bez tła i ramki, nad każdym paskiem linia gasnąca (`RULE`) tylko między paskami
-RelAI; przyciski pasków `primary` (`secondary` w ciemnym tonie i wygląda na niższy) — **poza
-paskiem postępu**: jego „Rozwiń/Zwiń” i chip agentów są na desktopie przyciskami-duchami (`plain`),
-a nad linią pod segmentami stoi odstęp `xs` (wypełniony przycisk zasłaniał segmenty w wąskim
-panelu). Poniżej `SHORT_BELOW = 48` kolumn linia mówi krótko — chip `● N`, „Rozwiń” bez ▾ — żeby
-nazwa punktu nie kurczyła się do kilku liter; sam chip pod etykietą zostaje w pełnych słowach
-(MINIPLAN PRZYCISKI_POSTEPU, wybór Łukasza „B”, 2026-10-28; P-060). Terminal bez zmian.
-Pasek postępu jako lista kroków (§3 briefu). Owijacz z `next(e)` nigdy z `width` (P-017).
+Zasada z briefu zostaje: pasek jest spokojny, gdy nic się nie dzieje, a akcja pojawia się tylko
+z powodem i znika razem z nim. **Najpierw funkcja i czytelność, potem ozdoba** (Łukasz, 2026-12-23).
+**Pasek wydaje szerokość okna, nigdy wysokość** (Łukasz, 2026-12-23: „fajnie jak będzie właśnie taki
+niski i na pełną szerokość będziemy wykorzystywać przestrzeń”). Paski stoją bez tła i ramki. Owijacz z `next(e)`
+nigdy z `width` (P-017).
 
-**Pasek cache od 1.3 (E5, wybór S2 + K1):** baterie w siatce na całą szerokość — kolumny z
-najszerszej miary, każdy wiersz w kolumnach pierwszego („limit tygodnia” pod „cache”, nie
-w innym x). Kontekst ma własny wiersz w gramatyce baterii: pasek od pierwszej kolumny, „kontekst”
-i „użyte / okno · %” w ostatniej kolumnie, widoczne bez najechania; okno z sesji, nigdy z tabeli
-modeli. Próg auto-compactu (Aneks H) to kreska jak próg limitu w Kosztach, bez napisu nad nią;
-barwa paska liczona do progu regułą baterii (≤ 30 % drogi żółta, ≤ 10 % i od progu czerwona).
-Próg liczony tak jak kompaktowanie, razem z `CLAUDE_AUTOCOMPACT_PCT_OVERRIDE` (rozbicie silnika
-go pomija — PULAPKI). Wiersz baterii i wiersz kontekstu mają stałe 24 px w każdej szerokości.
+**Oddziela je cienka kreska jak od ręki** (`pathRule`, Łukasz, 2026-12-23): ciut grubsza niż zwykła
+linia (1,3–3,2 px), nierówna, z jedną trawką albo kamykiem co 150–300 px, cichsza niż wszystko na
+paskach. Ma oddzielać, a nie przyciągać wzrok: brukowana ścieżka o wysokości 28 px odpadła, bo
+„za bardzo to rozprasza” i wyglądała jak element panelu. Kreska jest rysowana w prawdziwych pikselach
+dla szerokości paska, bez rozciągania. Stoi tylko między paskami RelAI, a kładzie ją hook
+`AbovePromptList` (`stackBars`), bo tam znika własna linia aplikacji (P-088). W panelu zostaje linia gasnąca `RULE`.
+
+### 3.1 Trzy paski
+
+| Pasek | Mod | Co pokazuje |
+|---|---|---|
+| plan | `relai-panel` | szlak etapów, wybrany etap słowami, następny krok |
+| agenci | `relai-progress` | figurki agentów w sekcjach, wybranego agenta słowami i obiektami |
+| cache | `relai-cache-keeper` | sześć obiektów: cache, limit 5 h, reset, limit tygodnia, kontekst, koszt sesji |
+
+Kolejność jest stała: plan, agenci, cache. Paska postępu nie ma (D-96), bo powtarzał listę zadań
+aplikacji. Punkty etapu pokazuje rurka na pasku planu i sekcja „Teraz” w panelu.
+
+### 3.2 Szlak etapów
+
+- Kręta, nieregularna droga: zakręty, mostki, brody, drzewa i kamienie. Droga jest **ciągła**. Mostek
+  i bród leżą na styku kafli, po połowie w każdym, więc nic nie wygląda na ucięte.
+- Ozdoby są cichsze od etapów. Etap w toku ma pulsujący pierścień i pinezkę, gotowy do startu
+  pinezkę w bursztynie, zamknięty zielony znak, ostatni stoi przy fladze.
+- Każdy etap jest przyciskiem: kliknięcie zmienia słowa obok, a sam szlak się nie rusza.
+- Liczba etapów jest dowolna, a szlak ma **zawsze jeden rząd**. Gdy cały plan się nie mieści, widać
+  okno wokół etapu, przy którym jest sesja, a każdy schowany koniec liczy jeden kafel („+9”).
+  Kliknięcie takiego kafla przesuwa okno do najbliższego schowanego etapu.
+- **Drogowskaz przed szlakiem** (`signpost`, Łukasz, 2026-12-23: „w ramach tego moda, a nie jako dodatek, który jest
+  nad”): na większej deseczce nazwa folderu projektu, na mniejszej gałąź gita. Kolor deseczki jest stały dla projektu,
+  więc przy kilku oknach obok siebie widać od razu, które jest które. Ma wysokość szlaku i 60–132 px szerokości, zależnie
+  od okna; za długa nazwa kończy się wielokropkiem. Folder bez gita ma jedną deseczkę, a pasek bez planu mówi to samo
+  słowami. To napis, nie przycisk.
+
+### 3.3 Układ w każdej szerokości
+
+- Pasek planu ma wysokość jednego rzędu szlaku. Słowa obok mieszczą się w trzech liniach: nazwa planu,
+  etap z rurką postępu, następny krok. Nie ma karty z ramką ani etykiety „plan”.
+- Trzy układy, od najszerszego okna: szlak, etap i krok obok siebie → szlak i jeden blok słów →
+  słowa pod szlakiem. Trzeci dopiero wtedy, gdy obok słów nie zmieściłoby się pięć etapów.
+- **Gdy brakuje miejsca, coś ustępuje, a nic nie rośnie.** Kolejność: odległe etapy, linia z nazwą
+  planu, rurka postępu, koniec nazwy etapu, podpowiedź przy karcie. Przyciski, stan i powód zostają.
+- Zwężanie okna niczego nie powiększa, a układ raz zmieniony nie wraca przy dalszym zwężaniu.
+- Układ liczą czyste funkcje `placeBar` (`panel/hooks/plan-road.ts`) i `openLayout`
+  (`progress/hooks/agents-layout.ts`), sprawdzane testem w każdej szerokości i przy każdej liczbie
+  etapów i agentów.
+
+### 3.4 Następny krok
+
+Jeden powód naraz, w tej kolejności: karta czekająca na odpowiedź → „Zaczynamy” → gotowy etap
+i niezapisane zmiany (dwa przyciski obok siebie) → inna sesja czeka na odpowiedź → nic. „Wybierz
+pracę…” stoi pierwszy, a „Otwórz E… obok” zaraz za nim. W trakcie pracy Claude nowych propozycji nie
+ma; zostają karta i wybór pracy. Wynik i błąd kliknięcia stoją w tym samym miejscu, nie na dole
+panelu. Słowa obok przycisku mówią, czego przycisk dotyczy („w folderze”, model sesji), a ostrzeżenie
+o słabszym modelu stoi przed kliknięciem. Decyduje czysta funkcja `nextStep`
+(`panel/hooks/next-step.ts`), rysują `plan-bar.tsx` i, w wersji tekstowej, `band.tsx`.
+
+### 3.5 Agenci
+
+- Zwinięty pasek mówi, ilu agentów pracuje, ilu skończyło i ilu stanęło. Rozwinięty to też jeden rząd
+  figurek w sekcjach. Obok stoi wybrany agent: imię, rola i model, co robi teraz, a pod tym cztery
+  obiekty: czas, kroki, kontekst i koszt. W węższym oknie te słowa schodzą pod figurki.
+- „Zwiń” i „Panel” stoją zawsze po prawej.
+- Sekcja ma limit figurek. Reszta stoi jako „+N” i otwiera panel `/relai-agents` z tymi samymi figurkami.
+- Pasek nie zmienia sekcji ani kolejności pod ręką człowieka, a tekst nigdy nie wchodzi na figurki.
+
+### 3.6 Cache
+
+- Stoper (czas cache), fiolki (limity i kontekst), budzik (reset), moneta (koszt sesji) stoją w jednym
+  rysunku na całą szerokość. W wąskim oknie zawijają się całymi obiektami, mniejszymi, żeby drugi rząd
+  był niski.
+- Płyn pokazuje, ile **zostało**. Barwa zmienia się przy 30 % i 10 %, a dla limitów od progu
+  z ustawień. Kontekst liczy drogę do progu auto-compactu, który stoi na fiolce jako kreska; próg
+  obejmuje `CLAUDE_AUTOCOMPACT_PCT_OVERRIDE` (rozbicie silnika go pomija — PULAPKI). Okno pochodzi
+  z sesji, nigdy z tabeli modeli.
+- Pełne słowa stoją w natywnym dymku (`<title>`), a liczba zawsze obok obiektu.
+
+### 3.7 Litery i przyciski
+
+- Słowa pasków rysuje własny krój: Nunito zamieniony na kształty (`letters.mjs`), bo `Text` nie ma
+  rozmiaru ani kroju. Znak spoza zestawu → cały napis idzie zwykłym `Text` (`isDrawable`).
+- Przycisk to „znaczek”: okrągły symbol z płynem i słowa obok (`drawnButton`). Rola `main` dla akcji
+  głównej, `calm` dla pozostałych, `stop` dla rezygnacji.
+
+### 3.8 Gdzie paski są tekstem
+
+Paski planu i agentów są rysowane tylko na desktopie, który przyjmuje rysunek w przycisku
+(`e.surface === 'desktop'` i `holdsDrawing`). Starsza aplikacja (zmierzone na 2.1.295) odrzuca taki
+przycisk razem z całym paskiem, a VS Code i telefon pokazują samą etykietę. Tam i w terminalu stoi
+pasek tekstowy z tymi samymi danymi i akcjami. Pasek cache nie ma rysunków w przyciskach, więc rysuje
+się też w starszej aplikacji i w VS Code; terminal i telefon dostają tekst. Każda nowa treść musi
+trafić do obu wersji.
 
 ## 4. Panel — kompozycja (wariant 3 „jedna kartka”, zaakceptowany 2026-10-15)
 
@@ -181,7 +261,7 @@ jeden dla wszystkich zakładek (Łukasz: „brakuje w ogóle jakichś paddingów
 
 - Nagłówki sekcji i liczby kosztów — Kalam jako `Svg` (generator `build-panel-headings.js`,
   pliku `headings.mjs` nie edytujesz ręcznie). Tekst zmienny w czasie — krojem powierzchni.
-- `Text` nie ma rozmiaru (Claude Code 2.1.295): małe podpisy rysuje `Svg`.
+- `Text` nie ma rozmiaru (Claude Code 2.1.295): małe podpisy rysuje `Svg`, słowa pasków litery z 3.7.
 - Stan słowem **i** znakiem (`✓ zrealizowany`, `● w toku`), nigdy samym kolorem.
 - Procenty w kosztach bez setnych; kwoty `usd()`; „x/y” tylko gdy y jest celem.
 - Hover **dodaje** (karta obok celu), nigdy nie zamienia widocznego tekstu.
@@ -197,7 +277,8 @@ jeden dla wszystkich zakładek (Łukasz: „brakuje w ogóle jakichś paddingów
   `wrap="truncate"` nie wystarczą — P-043 pkt 6).
 - Zawijany rząd przycisków: `rowGap` (natywny przycisk 28 px, bez odstępu się styka).
 - `Svg` obok przycisku we własnym `Box` (wtedy skaluje się do pudełka).
-- Wiersz desktopu ~24 px, komórka ~9,8 px, tekst ~6,8 px na znak (P-024).
+- Wiersz desktopu ~24 px, komórka ~9,8 px, tekst ~6,8 px na znak (P-024). Nad polem kolumna ma
+  7,5 px CSS (pomiar 2026-12-23, ekran 125 %).
 - Mieści się: **40 kolumn** każda zakładka (test), Komendy ≤ **1065 px** wysokości (test),
   wąski panel podziału okna (31, 44, 75, 94 kolumn — `narrow.test.ts`, model CSS).
 - Próba wyglądu zawsze na **najdłuższych realnych danych** (najdłuższa nazwa, ścieżka, opis).
@@ -249,6 +330,9 @@ jeden dla wszystkich zakładek (Łukasz: „brakuje w ogóle jakichś paddingów
 - Długie listy stronicowane: diff dokumentu po **60** wierszy, kafle i drzewo z limitem i linią
   „… jeszcze N”.
 - Sekcje ciężkie zwinięte domyślnie (stan w `$.state`), zwinięta sekcja nie rysuje treści.
+- **Pojedynczy `Svg` ≤ 131 072 znaki** (granica silnika), a cały pasek nad polem mieści się w drugim
+  budżecie: figurka agenta waży ~11 tys. znaków, dlatego sekcja ma najwyżej sześć w rzędzie, a panel
+  agentów rysuje pierwsze dziesięć kart (`DRAWN_CARDS`), starsze słowami.
 - Kanapka liczy się w wadze; za ciężka zakładka traci wypełnienie, nie znika (4.2).
 - Dane zakładki z pamięci (`remember`), nie przy każdym rysowaniu.
 
@@ -291,7 +375,8 @@ jeden dla wszystkich zakładek (Łukasz: „brakuje w ogóle jakichś paddingów
 - [ ] Klucze unikalne; budżet drzewa ≤ 210 k na najgorszych danych.
 - [ ] `claude plugin validate` i `plugin test` binarką aplikacji (P-024), rdzeń `node --test`,
       `sync-panel-core.js --check`.
-- [ ] Terminal: odpowiednik tekstowy, test terminalowy zielony.
+- [ ] Terminal, VS Code i starsza aplikacja: odpowiednik tekstowy, testy zielone (3.8).
+- [ ] Pasek: jeden niski rząd, szerokość wykorzystana, przy zwężaniu okna nic się nie powiększa (3.3).
 
 ## 13. Źródła
 

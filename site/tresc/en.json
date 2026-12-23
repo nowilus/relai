@@ -44,7 +44,7 @@
       "id": "panel",
       "nazwa": "Panel",
       "naglowek": "It all shows above the prompt.",
-      "tekst": "Bars in the Claude Code window show the plan, the stage's progress, your limits and the session's cost. The /relai-mods cockpit lists your plugins and hooks and switches a plugin with one button.",
+      "tekst": "Bars in the Claude Code window show the plan's stages, the next step, your agents, your limits and the session's cost. The /relai-mods cockpit lists your plugins and hooks and switches a plugin with one button.",
       "liczbaKomend": false
     },
     {
@@ -69,8 +69,8 @@
     "skladniki": "Parts",
     "relai": "RelAI, project memory",
     "panel": "Panel",
-    "postep": "Progress bar",
-    "cache": "Batteries and limits",
+    "postep": "Session agents",
+    "cache": "Cache and limits",
     "wczesny": "early access",
     "komendyEtykieta": "Commands to paste into a terminal",
     "kopiuj": "Copy",
@@ -89,7 +89,7 @@
     },
     "uwagi": {
       "brakWyboru": "Choose at least one part.",
-      "panelTylkoClaude": "The panel, progress bar and batteries work in Claude Code only.",
+      "panelTylkoClaude": "The panels and the bars above the prompt work in Claude Code only.",
       "panelBezRelai": "Without RelAI the bars stay silent: they show only in a RelAI project.",
       "restart": "After installing or updating, close and reopen the whole app.",
       "sciezkaWindows": "On Windows use C:/Narzedzia/relai instead of ~/narzedzia/relai."
@@ -138,7 +138,7 @@
       "id": "szuflada-laptop",
       "nazwa": "Laptop",
       "tytul": "Bars above the prompt",
-      "tekst": "Three bars in the Claude Code window: the plan, the stage's progress, and the cache with limits and context.",
+      "tekst": "Three bars in the Claude Code window: the road of the plan's stages, the session's agents, and the cache with limits, context and cost.",
       "zakladki": "Panel bars"
     },
     "pudelko": {

@@ -215,8 +215,8 @@ const RESEARCH_HINT = 'pytanie nie może być słowem on, off, auto, manual, pan
  * @type {readonly Mod[]}
  */
 export const MODS = Object.freeze([
-  { id: 'relai-progress', title: 'Postęp i agenci', what: 'Pasek postępu etapu nad promptem i panel agentów sesji: rola, zadanie, kroki, koszt.', when: 'Gdy chcesz zobaczyć, co robią subagenci tej sesji.', install: 'claude plugin install relai-progress@relai' },
-  { id: 'relai-cache-keeper', title: 'Strażnik cache', what: 'Baterie cache i limitów nad promptem, progi limitów, podtrzymanie cache i przekazanie do świeżego czatu.', when: 'Gdy sesja jest długa albo zbliża się limit planu.', install: 'claude plugin install relai-cache-keeper@relai' },
+  { id: 'relai-progress', title: 'Agenci sesji', what: 'Pasek agentów nad promptem i panel z pełną listą: rola, zadanie, kroki, koszt.', when: 'Gdy chcesz zobaczyć, co robią subagenci tej sesji.', install: 'claude plugin install relai-progress@relai' },
+  { id: 'relai-cache-keeper', title: 'Strażnik cache', what: 'Cache, limity, kontekst i koszt sesji nad promptem, progi limitów, podtrzymanie cache i przekazanie do świeżego czatu.', when: 'Gdy sesja jest długa albo zbliża się limit planu.', install: 'claude plugin install relai-cache-keeper@relai' },
   { id: 'relai-mods', title: 'Kokpit modów', what: 'Mody, pluginy i hooki z dysku: włączanie, wyłączanie, szczegóły i przeładowanie.', when: 'Gdy chcesz włączyć albo wyłączyć mod lub plugin.', install: 'claude plugin install relai-mods@relai' },
   { id: 'relai-browser', title: 'Browser', what: 'Zmniejsza zrzuty ekranu i obrazy, zanim Claude je przeczyta, albo zamienia je na opis słowami.', when: 'Gdy sesja dużo pracuje w przeglądarce albo na obrazach.', install: 'claude plugin install relai-browser@relai --scope local' },
   { id: 'relai-input-router', title: 'Input Router', what: 'Duży plik albo długi wynik polecenia czyta najpierw model pomocniczy; Claude dostaje notatki i ścieżkę do pełnego tekstu.', when: 'Gdy sesja czyta duże pliki, PDF-y albo długie wyniki konektorów.', install: 'claude plugin install relai-input-router@relai --scope local' },

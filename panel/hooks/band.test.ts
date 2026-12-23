@@ -1,8 +1,9 @@
+import { wordsOf } from './drawn-fixture'
 import { describe, expect, mock, test, type TestBody } from 'claude-code/testing'
 import type { On, RenderNode } from 'claude-code'
 import { FORMS } from './core/commands.mjs'
 import { CHIP_KEY, KEY } from './core/theme.mjs'
-import { barBelow, orderRelai } from './bar-card'
+import { orderRelai } from './bar-card'
 
 describe('the band order (E10, Aneks E.10)', () => {
   const row = (plugin: string) => ({ plugin, tree: { type: 'Box', props: { key: plugin } } })
@@ -13,11 +14,34 @@ describe('the band order (E10, Aneks E.10)', () => {
     expect(orderRelai(rows).every((r) => rows.includes(r))).toBe(true)
     expect(orderRelai(orderRelai(rows))).toEqual(orderRelai(rows))
   })
-  test('the rule follows the settled order: a bar has a rule only when a RelAI row is right beneath it', () => {
-    const rows = orderRelai([row('relai-cache-keeper'), row('relai-progress'), row('relai-panel'), row('other')])
-    expect(barBelow(rows, 'relai-panel')).toBe(true)
-    expect(barBelow(rows, 'relai-progress')).toBe(true)
-    expect(barBelow(rows, 'relai-cache-keeper')).toBe(false)
+
+  // Live 2026-12-23: the app parts the rows it stacks by a hairline of its own, so the path is what parts them
+  const arranged = async ($: Engine, on: On, surface: 'terminal' | 'desktop', plugins: string[]) => {
+    const parts: string[][] = []
+    world(on)
+    on('ui.render', { component: 'AbovePromptList' }, ($, e) => {
+      const names = ((e.props as { rows?: { plugin: string }[] }).rows ?? []).map((r) => r.plugin)
+      parts.push(names)
+      const { Box, Text } = $.ui.resolve(e)
+      return Box({ key: `part-${names[0]}`, children: [Text({ children: [names.join(' ')] })] })
+    })
+    await start($)
+    const ui = await $.ui.mount({ plugin: 'relai-panel', surface, component: 'AbovePromptList', props: { rows: plugins.map((plugin) => ({ plugin, key: plugin })), hasSurvey: false, isCollapsed: false, isWorking: false, maxRows: 10, bodyColumns: 140, scroll: { offset: 0, bodyRows: 9 }, view: {} } } as never)
+    const drawn = await ui.drawn()
+    const seen = [...JSON.stringify(drawn).matchAll(/"key":"(part-[\w-]+|rule-\d)"/g)].map((m) => m[1])
+    await ui.unmount()
+    return { parts, seen }
+  }
+  test('a path between each two RelAI bars, none above the first, under the last or beside another plugin', async ($, on) => {
+    const { parts, seen } = await arranged($, on, 'desktop', ['relai-cache-keeper', 'relai-panel', 'relai-progress', 'other', 'another'])
+    expect(parts).toEqual([['relai-panel'], ['relai-progress'], ['relai-cache-keeper', 'other', 'another']])
+    expect(seen).toEqual(['part-relai-panel', 'rule-1', 'part-relai-progress', 'rule-2', 'part-relai-cache-keeper'])
+  })
+  test('no agents: one path, between the plan and the cache', async ($, on) => {
+    expect((await arranged($, on, 'desktop', ['relai-panel', 'relai-cache-keeper'])).seen).toEqual(['part-relai-panel', 'rule-1', 'part-relai-cache-keeper'])
+  })
+  test('one RelAI bar, or a terminal: the rows go on whole and in order, with no path', async ($, on) => {
+    expect((await arranged($, on, 'terminal', ['relai-cache-keeper', 'other', 'relai-panel'])).parts).toEqual([['relai-panel', 'other', 'relai-cache-keeper']])
   })
 })
 
@@ -127,11 +151,14 @@ const sent = (calls: Calls) => calls.commands.filter((c) => c.command !== 'relai
 const textOf = (node: RenderNode | undefined): string => !node ? '' : typeof node === 'string' ? node
   : ((node as { children?: RenderNode[] }).children ?? []).map(textOf).join('')
 
-// The narrowest the tree can be drawn, in columns — the instrument of theme.test.ts, verbatim
+/** CSS px a column takes in the app (live 2026-12-23). */
+const PX_PER_COLUMN = 7.5
+// The narrowest the tree can be drawn, in columns — the instrument of theme.test.ts, and a drawing by its own width
 function minWidth(node: RenderNode): number {
   if (typeof node === 'string') return Math.max(0, ...node.split(/\s+/).map((w) => w.length))
   const p = (node.props ?? {}) as Record<string, unknown>
-  if (node.type === 'Button') return String(p.label ?? '').length + 4
+  if (node.type === 'Svg') return Number(p.width ?? 0) / PX_PER_COLUMN
+  if (node.type === 'Button') return p.plain ? Math.max(0, ...((node as { children?: RenderNode[] }).children ?? []).map(minWidth)) : String(p.label ?? '').length + 4
   if (node.type === 'Text') return p.wrap && String(p.wrap).startsWith('truncate') ? 1 : minWidth(textOf(node))
   if (node.type !== 'Box') return 0
   const kids = ((node as { children?: RenderNode[] }).children ?? []).filter((k) => typeof k !== 'string' || k.trim())
@@ -140,63 +167,41 @@ function minWidth(node: RenderNode): number {
   const gap = Number(p.columnGap ?? p.gap ?? 0)
   const inner = isRow ? widths.reduce((a, b) => a + b, 0) + gap * Math.max(0, kids.length - 1) : Math.max(0, ...widths)
   const padX = Number(p.paddingLeft ?? p.paddingX ?? p.padding ?? 0) + Number(p.paddingRight ?? p.paddingX ?? p.padding ?? 0)
-  return inner + padX + (p.borderStyle ? 2 : 0)
+  return inner + padX + (p.borderStyle ? 2 / PX_PER_COLUMN : 0) // a line of one px a side, only on the desktop
 }
 
 describe('the plan bar, calm', () => {
-  test('one row: the plan and stage, its status, the stage name; on the right the stages closed', async ($, on) => {
-    world(on)
+  test('the terminal, one row: the plan and stage, its status, the stage name; on the right the stages closed', async ($, on) => {
+    // A stage in progress asks for nothing; one that waits brings its button (next-row.test.ts, E8)
+    world(on, { ...FILES, [`${CWD}/docs/plany/PANEL_X/STATUS.md`]: STATUS.replace('GOTOWY DO STARTU', 'W TOKU') })
     await start($)
-    for (const surface of ['terminal', 'desktop'] as const) {
-      const ui = await $.ui.mount({ plugin: 'relai-panel', surface, ...bar() })
-      const row = await ui.find({ key: 'plan' })
-      expect(row?.text).toContain('PANEL_X · E2')
-      expect(row?.text).toContain('GOTOWY DO STARTU')
-      expect(row?.text).toContain(STAGE_NAME)
-      const props = row?.props as { flexDirection?: string, flexWrap?: string } | undefined
-      expect(props?.flexDirection).toBe('row')
-      expect(props?.flexWrap).toBeUndefined() // one row: the name truncates, nothing wraps under it
-      expect(await ui.find({ key: 'detail' })).toBeUndefined()
-      expect(await ui.find({ key: 'band-confirm' })).toBeUndefined() // calm: no second row
-      expect((await ui.find({ key: 'figure' }))?.text).toBe('1/3 etapów')
-      expect((await ui.find({ key: 'label' }))?.text).toBe('plan')
-      expect(textOf(await ui.find({ key: 'relai-band-frame' }))).not.toContain('$3.50')
-      expect(JSON.stringify(await ui.drawn())).not.toContain('"Button"') // no button at rest
-      await ui.unmount()
-    }
-  })
-
-  test('the stage name truncates before the figure column; status in the running key, title in the text key', async ($, on) => {
-    world(on)
-    await start($)
-    const ui = await $.ui.mount({ plugin: 'relai-panel', surface: 'desktop', ...bar() })
+    const ui = await $.ui.mount({ plugin: 'relai-panel', surface: 'terminal', ...bar() })
     const row = await ui.find({ key: 'plan' })
-    // Each text in its own box since E4 (the plan and status never break, the name gives way)
-    const texts = ((row as { children?: RenderNode[] } | undefined)?.children ?? []).map((b) => ((b as { children?: RenderNode[] }).children ?? [])[0]) as { type: string, props: Record<string, unknown> }[]
-    const [title, status, name] = texts
-    expect(title?.props.color).toBe(KEY.text)
-    expect(title?.props.bold).toBe(true)
-    expect(status?.props.color).toBe(KEY.running)
-    expect(status?.props.bold).toBe(true)
-    expect(name?.props.color).toBe(KEY.muted)
-    expect(String(name?.props.wrap)).toMatch(/^truncate/)
+    expect(row?.text).toContain('PANEL_X · E2')
+    expect(row?.text).toContain('W TOKU')
+    expect(row?.text).toContain(STAGE_NAME)
+    const props = row?.props as { flexDirection?: string, flexWrap?: string } | undefined
+    expect(props?.flexDirection).toBe('row')
+    expect(props?.flexWrap).toBeUndefined() // one row: the name truncates, nothing wraps under it
+    expect(await ui.find({ key: 'band-confirm' })).toBeUndefined() // calm: no second row
+    expect((await ui.find({ key: 'figure' }))?.text).toBe('1/3 etapów')
+    expect((await ui.find({ key: 'label' }))?.text).toBe('plan')
+    expect(textOf(await ui.find({ key: 'relai-band-frame' }))).not.toContain('$3.50')
+    expect(JSON.stringify(await ui.drawn())).not.toContain('"Button"') // no button at rest
     await ui.unmount()
   })
-})
 
-describe('the plan bar in a narrow split column (E4, live 2026-10-15)', () => {
-  test('the plan and its status never break inside: each in a box that does not shrink, the stage name gives way', async ($, on) => {
-    // Live 2026-10-15 (WYGLAD_PANELU E4): a long plan name in a half-window column broke
-    // "ZAKRES_I_KOSZT_ALT · / E2" and "W / TOKU" over two lines (DESIGN.md 6: flexShrink 0)
-    world(on)
+  test('the desktop: every stage a tile of the road, the one in progress in words, no other button', async ($, on) => {
+    world(on, { ...FILES, [`${CWD}/docs/plany/PANEL_X/STATUS.md`]: STATUS.replace('GOTOWY DO STARTU', 'W TOKU') })
     await start($)
     const ui = await $.ui.mount({ plugin: 'relai-panel', surface: 'desktop', ...bar() })
-    const shrink = async (key: string) => ((await ui.find({ key })) as { props?: { flexShrink?: number } } | undefined)?.props?.flexShrink
-    expect((await ui.find({ key: 'plan-status' }))?.text).toBe('GOTOWY DO STARTU') // positive control: the box holds the status
-    expect(await shrink('plan-title')).toBe(0)
-    expect(await shrink('plan-status')).toBe(0)
-    const name = (await ui.find({ key: 'plan-stage' })) as { props?: { width?: number, flexGrow?: number } } | undefined
-    expect([name?.props?.width, name?.props?.flexGrow]).toEqual([0, 1]) // a base of zero: it truncates (P-043 pkt 6)
+    expect(wordsOf(await ui.find({ key: 'plan-title' }))).toBe('1 z 3 PANEL_X')
+    expect(wordsOf(await ui.find({ key: 'road' }))).toBe('E1 E2 E3')
+    expect(wordsOf(await ui.find({ key: 'about-E2' }))).toContain(`E2 ${STAGE_NAME}`)
+    const buttons = await ui.findAll({ type: 'Button' })
+    expect(buttons.map((b) => String(b.props.label))).toEqual([expect.stringContaining('zamknięty'), expect.stringContaining('w toku'), expect.stringContaining('czeka')])
+    expect(await ui.find({ key: 'band-confirm' })).toBeUndefined()
+    expect(wordsOf(await ui.drawn())).not.toContain('$3.50')
     await ui.unmount()
   })
 })
@@ -209,18 +214,16 @@ describe('the plan bar, a card waiting for "Tak"', () => {
     for (const surface of ['terminal', 'desktop'] as const) {
       const ui = await $.ui.mount({ plugin: 'relai-panel', surface, ...bar() })
       const row = await ui.find({ key: 'band-confirm' })
-      expect(row?.text).toContain('Start etapu E2')
-      expect(row?.text).toContain('nic nie idzie do czatu bez „Tak”')
+      expect(wordsOf(row)).toContain('Start etapu E2')
+      expect(wordsOf(row)).toContain('nic nie idzie do czatu bez „Tak”')
       expect((await ui.find({ key: 'band-yes' }))?.text).toBe('Tak')
-      expect(((await ui.find({ key: 'band-yes' }))?.props as { variant?: string } | undefined)?.variant).toBe('primary')
       expect((await ui.find({ key: 'band-no' }))?.text).toBe('Nie')
-      const chip = await ui.find({ key: 'band-chip' })
-      // WYGLAD_PANELU E1: the chip is its words in the state's theme key, no surface of its own
-      expect((chip?.props as { backgroundColor?: string } | undefined)?.backgroundColor).toBeUndefined()
-      expect(JSON.stringify(chip)).toContain(`"color":"${CHIP_KEY.warn}"`)
-      // The native Button is taller than a line (P-021 pkt 6): the row keeps off the first one on the desktop
-      expect((row?.props as { marginTop?: number } | undefined)?.marginTop).toBe(surface === 'desktop' ? 1 : undefined)
-      expect((await ui.find({ key: 'plan' }))?.text).toContain('PANEL_X · E2') // the calm row stays
+      // The words in the state's own tone: a theme key in the terminal, a drawing for both looks on the desktop
+      const chip = JSON.stringify(await ui.find({ key: 'band-chip' }))
+      expect(chip).not.toContain('backgroundColor')
+      if (surface === 'terminal') expect(chip).toContain(`"color":"${CHIP_KEY.warn}"`)
+      else expect(chip).toMatch(/var\(--run\)|"color":"warning"/) // drawn, or in words in an older app
+      expect(wordsOf(await ui.find({ key: 'relai-band-frame' }))).toContain('PANEL_X') // the plan stays
       await ui.unmount()
     }
     expect(sent(calls)).toEqual([])
@@ -290,7 +293,7 @@ describe('the plan bar, a card waiting for "Tak"', () => {
     const calls = world(on)
     await start($)
     const ui = await $.ui.mount({ plugin: 'relai-panel', surface: 'desktop', ...bar() })
-    expect((await ui.find({ key: 'band-confirm' }))?.text).toContain('Przegląd projektu')
+    expect(wordsOf(await ui.find({ key: 'band-confirm' }))).toContain('Przegląd projektu')
     await ui.press({ key: 'band-yes' })
     expect(sent(calls)).toEqual([{ command: 'relai:relai-audit', args: '' }])
     await ui.unmount()
@@ -349,21 +352,16 @@ describe('the plan bar, the session\'s work not chosen (Z13)', () => {
     for (const surface of ['terminal', 'desktop'] as const) {
       const ui = await $.ui.mount({ plugin: 'relai-panel', surface, ...bar() })
       const row = await ui.find({ key: 'band-focus' })
-      expect(row?.text).toContain('ta sesja: praca nie wybrana')
-      expect(row?.text).not.toContain('Zmień')
-      const chip = await ui.find({ key: 'band-focus-chip' })
-      expect((chip?.props as { backgroundColor?: string } | undefined)?.backgroundColor).toBeUndefined()
-      expect(JSON.stringify(chip)).toContain(`"color":"${CHIP_KEY.info}"`)
+      expect(wordsOf(row)).toContain('ta sesja: praca nie wybrana')
+      expect(wordsOf(row)).not.toContain('Zmień')
+      const chip = JSON.stringify(await ui.find({ key: 'band-focus-chip' }))
+      expect(chip).not.toContain('backgroundColor')
+      if (surface === 'terminal') expect(chip).toContain(`"color":"${CHIP_KEY.info}"`)
       const pick = await ui.find({ key: 'band-pick' })
       expect(pick?.type).toBe('Button')
-      expect(pick?.text).toBe('Wybierz pracę…')
-      expect((pick?.props as { variant?: string } | undefined)?.variant).toBe('primary') // every bar button is primary (WYGLAD_PANELU E1)
-      expect((row?.props as { flexWrap?: string, marginTop?: number } | undefined)?.flexWrap).toBe('wrap')
-      expect((row?.props as { marginTop?: number } | undefined)?.marginTop).toBe(surface === 'desktop' ? 1 : undefined)
-      const first = await ui.find({ key: 'plan' })
-      expect(first?.text).toContain('aktywny plan: PANEL_X (Codex)')
-      expect(first?.text).not.toContain('Wybierz')
-      expect((first?.props as { flexWrap?: string } | undefined)?.flexWrap).toBeUndefined()
+      expect(pick?.text).toMatch(/^Wybierz pracę/)
+      if (surface === 'terminal') expect((row?.props as { flexWrap?: string } | undefined)?.flexWrap).toBe('wrap')
+      expect(wordsOf(await ui.find({ key: 'relai-band-frame' }))).toContain('aktywny plan: PANEL_X (Codex)')
       await ui.unmount()
     }
   })
@@ -385,7 +383,7 @@ describe('the plan bar, the session\'s work not chosen (Z13)', () => {
     await ui.unmount()
   })
 
-  test('the work chosen in the pane: the bar is back to one row, no button', async ($, on) => {
+  test('the work chosen in the pane: the bar shows that plan and asks no more', async ($, on) => {
     world(on, ASKING)
     await start($)
     const ui = await $.ui.mount({ plugin: 'relai-panel', surface: 'desktop', ...bar() })
@@ -396,8 +394,8 @@ describe('the plan bar, the session\'s work not chosen (Z13)', () => {
     await ui.unmount()
     const again = await $.ui.mount({ plugin: 'relai-panel', surface: 'desktop', ...bar() })
     expect(await again.find({ key: 'band-focus' })).toBeUndefined()
-    expect((await again.find({ key: 'plan' }))?.text).toContain('KOD_X · E2')
-    expect(JSON.stringify(await again.drawn())).not.toContain('"Button"')
+    expect(await again.find({ key: 'band-pick' })).toBeUndefined()
+    expect(wordsOf(await again.find({ key: 'relai-band-frame' }))).toMatch(/KOD_X.*E2/)
     await again.unmount()
   })
 
@@ -407,7 +405,7 @@ describe('the plan bar, the session\'s work not chosen (Z13)', () => {
     await start($)
     for (const surface of ['terminal', 'desktop'] as const) {
       const ui = await $.ui.mount({ plugin: 'relai-panel', surface, ...bar() })
-      expect((await ui.find({ key: 'plan' }))?.text).toContain('PANEL_X · E2')
+      expect(wordsOf(await ui.find({ key: 'relai-band-frame' }))).toContain('PANEL_X')
       expect(await ui.find({ key: 'band-focus' })).toBeUndefined()
       expect(await ui.find({ key: 'band-pick' })).toBeUndefined()
       await ui.unmount()
@@ -424,7 +422,7 @@ describe('the plan bar, the session\'s work not chosen (Z13)', () => {
       expect(await ui.find({ key: 'band-focus' })).toBeUndefined()
       expect(await ui.find({ key: 'band-pick' })).toBeUndefined()
       // The sentence is not lost while the card holds the row: the first row says it
-      expect((await ui.find({ key: 'plan' }))?.text).toContain('ta sesja: praca nie wybrana')
+      expect(wordsOf(await ui.find({ key: 'relai-band-frame' }))).toContain('ta sesja: praca nie wybrana')
       await ui.unmount()
     }
   })
@@ -469,8 +467,8 @@ describe('the bar in the tool\'s own colors (WYGLAD_PANELU E1)', () => {
       expect(rawColors(drawn)).toEqual([])
       const sources = svgSources(drawn)
       if (surface === 'desktop') {
-        expect(sources.length).toBeGreaterThan(0) // at least the rule under the card
-        for (const s of sources) expect(s).toContain('@media (prefers-color-scheme: light)')
+        expect(sources.length).toBeGreaterThan(4) // the rule under the bar, the stages, their card
+        for (const s of sources) expect(s).toMatch(/@media \(prefers-color-scheme: ?light\)/)
       } else expect(sources).toEqual([])
       await ui.unmount()
     }

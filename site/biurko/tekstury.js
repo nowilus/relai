@@ -394,8 +394,8 @@ export function kartaPlanu(tytul, etapy) {
 
 /**
  * The laptop screen: the Claude Code window with the three RelAI bars above the prompt, drawn from the
- * mock-up in site/dane/makiety.json (built from the plugins' code and a capture of the app, E5), on
- * sample data marked as such. Type is set large: at the Panel stop the screen is a third of the frame.
+ * mock-up in site/dane/makiety.json and its drawings (both built from the plugins' code), on sample data
+ * marked as such. Type is set large: at the Panel stop the screen is a third of the frame.
  * @param {{ kolory: object, paski: object[] }} m  read from the page's [data-makieta] (swiat.js)
  */
 export function ekranPanelu(m) {
@@ -425,83 +425,45 @@ export function ekranPanelu(m) {
   ctx.fillStyle = k.linia;
   ctx.fillRect(40, 312, W - 80, 1);
 
-  const RZAD = 118, X_TRESC = 210, X_LICZBA = W - 40;
+  const RZAD = 124, X_TRESC = 190, X_LICZBA = W - 40, ODSTEP = 26;
   m.paski.forEach((p, n) => {
-    const y = 336 + n * RZAD;
+    const y = 330 + n * RZAD;
+    const srodek = y + (RZAD - 8) / 2;
     ctx.fillStyle = k.wyciszony;
     ctx.font = czcionka(500, 26);
-    ctx.fillText(p.etykieta, 60, y + 40);
-    ctx.textAlign = "right";
-    ctx.fillStyle = k.tekst;
-    ctx.font = czcionka(700, 30);
-    const jedn = ` ${p.jednostka}`;
-    ctx.fillText(p.liczba, X_LICZBA - ctx.measureText(jedn).width - 4, y + 40);
-    ctx.fillStyle = k.wyciszony;
-    ctx.font = czcionka(500, 24);
-    ctx.fillText(jedn, X_LICZBA, y + 40);
-    ctx.textAlign = "left";
+    ctx.fillText(p.etykieta, 60, srodek + 9);
+    let konLiczby = X_LICZBA;
+    if (p.liczba) {
+      ctx.textAlign = "right";
+      ctx.font = czcionka(500, 24);
+      const jedn = ` ${p.jednostka}`;
+      ctx.fillText(jedn, X_LICZBA, srodek + 9);
+      konLiczby -= ctx.measureText(jedn).width + 4;
+      ctx.fillStyle = k.tekst;
+      ctx.font = czcionka(700, 30);
+      ctx.fillText(p.liczba, konLiczby, srodek + 9);
+      ctx.textAlign = "left";
+    }
+    // the bar's drawings side by side, as large as the row and the width let them be
+    const szer = p.rysunki.reduce((suma, r) => suma + r.szer, 0);
+    const wys = Math.max(...p.rysunki.map((r) => r.wys));
+    const skala = Math.min((RZAD - 20) / wys, (X_LICZBA - X_TRESC - (p.rysunki.length - 1) * ODSTEP) / szer);
+    let x = X_TRESC;
+    for (const r of p.rysunki) {
+      ctx.drawImage(r.obraz, x, srodek - (r.wys * skala) / 2, r.szer * skala, r.wys * skala);
+      x += r.szer * skala + ODSTEP;
+    }
     if (p.plan) {
       ctx.fillStyle = k.tekst;
       ctx.font = czcionka(700, 32);
-      ctx.fillText(p.plan.nazwa, X_TRESC, y + 40);
-      let x = X_TRESC + ctx.measureText(p.plan.nazwa).width + 20;
-      ctx.font = czcionka(700, 22);
-      const sz = ctx.measureText(p.plan.status).width + 24;
-      ctx.strokeStyle = k.wToku;
-      ctx.lineWidth = 2;
-      ctx.strokeRect(x, y + 14, sz, 36);
+      ctx.fillText(p.plan.nazwa, x + 10, srodek - 4);
       ctx.fillStyle = k.wToku;
-      ctx.fillText(p.plan.status, x + 12, y + 40);
-      x += sz + 20;
-      ctx.fillStyle = k.wyciszony;
-      ctx.font = czcionka(500, 28);
-      ctx.fillText(p.plan.etapNazwa, x, y + 40);
-    }
-    if (p.postep) {
-      p.segmenty.forEach((kolor, i) => {
-        ctx.fillStyle = kolor;
-        ctx.fillRect(X_TRESC + i * 70, y + 4, 62, 12);
-      });
-      ctx.fillStyle = k.wToku;
-      ctx.beginPath();
-      ctx.arc(X_TRESC + 9, y + 54, 9, 0, 6.28);
-      ctx.fill();
-      ctx.fillStyle = k.tekst;
-      ctx.font = czcionka(700, 28);
-      ctx.fillText(p.postep.biezacy, X_TRESC + 30, y + 64);
-      const x = X_TRESC + 30 + ctx.measureText(p.postep.biezacy).width + 18;
+      ctx.font = czcionka(700, 24);
+      ctx.fillText(p.plan.status, x + 10, srodek + 32);
+      const zaStatusem = x + 10 + ctx.measureText(p.plan.status).width + 16;
       ctx.fillStyle = k.wyciszony;
       ctx.font = czcionka(500, 24);
-      ctx.fillText(p.postep.nastepny, x, y + 64);
-    }
-    if (p.baterie.length) {
-      p.baterie.forEach((b, i) => {
-        const x = X_TRESC + i * 190;
-        ctx.strokeStyle = k.wyciszony;
-        ctx.lineWidth = 2;
-        ctx.strokeRect(x, y + 14, 40, 20);
-        ctx.fillRect(x + 40, y + 19, 4, 10);
-        ctx.fillStyle = b.kolor;
-        ctx.fillRect(x + 3, y + 17, 34 * Number(b.zostalo) / 100, 14);
-        ctx.fillStyle = k.wyciszony;
-        ctx.font = czcionka(500, 20);
-        ctx.fillText(b.etykieta, x + 52, y + 31);
-        ctx.fillStyle = k.tekst;
-        ctx.font = czcionka(700, 26);
-        ctx.fillText(b.wartosc, x, y + 66);
-      });
-      if (p.kontekst) {
-        const y2 = y + 92, sz = 380;
-        ctx.fillStyle = k.tor;
-        ctx.fillRect(X_TRESC, y2, sz, 10);
-        ctx.fillStyle = p.kontekst.kolor;
-        ctx.fillRect(X_TRESC, y2, sz * Number(p.kontekst.uzyte) / 100, 10);
-        ctx.fillStyle = k.tekst;
-        ctx.fillRect(X_TRESC + sz * Number(p.kontekst.prog) / 100, y2 - 5, 3, 20);
-        ctx.fillStyle = k.wyciszony;
-        ctx.font = czcionka(500, 22);
-        ctx.fillText(`${p.kontekst.etykieta}  ${p.kontekst.tekst}`, X_TRESC + sz + 20, y2 + 10);
-      }
+      ctx.fillText(p.plan.temat, zaStatusem, srodek + 32);
     }
     if (n < m.paski.length - 1) {
       ctx.fillStyle = k.linia;

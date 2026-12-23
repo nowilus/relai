@@ -193,6 +193,20 @@ function dniTemu(n) {
   return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 }
 
+test('wstrzymanie strony i filmu (D-97): ich braki to ostrzezenia z kodem 0, inne kontrole nadal czerwone', (t) => {
+  const f = repo(t);
+  f.zapisz('adapters/claude-code/commands/relai-f.md', '---\ndescription: "F."\n---\n');
+  const tylko = ['--tylko', 'film-komendy,strona-komendy'];
+  assert.equal(f.uruchom(tylko).kod, 1); // bez wstrzymania ten sam brak jest czerwony
+  const r = f.uruchom(tylko, { wstrzymanie: true });
+  assert.equal(r.kod, 0);
+  for (const id of ['film-komendy', 'strona-komendy']) {
+    assert.deepEqual(r.k(id).bledy, []);
+    assert.match(r.k(id).ostrzezenia.join('\n'), /^wstrzymane \(D-97\): .*relai-f/m);
+  }
+  assert.equal(f.uruchom(['--tylko', 'readme-komendy'], { wstrzymanie: true }).kod, 1);
+});
+
 test('modele-wiek: data starsza niz 30 dni ostrzega z kodem 0, swieza i swiezo sprawdzona milczy (obie galezie)', (t) => {
   const f = repo(t);
   const L = 'adapters/claude-code/MODELE.md';

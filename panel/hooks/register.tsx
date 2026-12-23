@@ -28,15 +28,14 @@
 
 import { atom, read, update } from 'claude-code'
 import type { EngineInterface, Register, RenderNode } from 'claude-code'
-import { join } from './fmt'
+import { basename, join } from './fmt'
 import type { PanelView } from '../types'
 import { formOf, modOf } from './core/commands.mjs'
 import { isReadOnlyPhrase } from './core/phrases.mjs'
-import { BAR_LOOK, THEME } from './core/theme.mjs'
-import { barBelow, barRule, orderRelai } from './bar-card'
-
-/** Whether another RelAI bar stands right under ours: read from the band's arrangement (Aneks E.10). */
-let isBarBelow = false
+import { THEME } from './core/theme.mjs'
+import { barRule, stackBars } from './bar-card'
+import { pathRule } from './core/pathrule.mjs'
+import { holdsDrawing } from './bar-draw'
 import { retone } from './skin'
 import { compactRecord, fileName, isFileOf, mergeRecords, parseRecords, serializeRecords, stepRecord } from './core/measure.mjs'
 import type { MeasureRecord } from './core/measure.mjs'
@@ -50,7 +49,12 @@ import { MERGE_FILE, mergeBlock, parseMerges, serializeMerges } from './core/flo
 import type { Merges } from './core/flow.mjs'
 import { CLEAN_ARGV, cleanCard, cleanChoices, commandCard, consentFile, consentOf, consentPath, crewCard, crewDraft, crewTasksPath, hasConsent, isClosedStage, phraseCard, runOfTasks, setTask, stageArgs, togglePick, stageCard, stageToStart, stripConsent, usedConsent, withConsent } from './core/decisions.mjs'
 import { HANDOFF_PATH, START_SERVER, START_TOOL, chatOf, deepLink, handoffFile, handoffOf, hasStartSession, isClassifierRefusal, linkedStage, openArgv, platformOf, startSessionArgs, usedHandoff } from './launch'
-import type { ChatMode } from './launch'
+import type { ChatMode, StartOptions, Started } from './launch'
+import { DETACH_TOOL, OPENED_PATH, OPEN_TOOL, SESSIONS_SERVER, SINCE_CONSENT, WINDOW_SERVER, answerText, effortOf, isAtLeast, modelIdOf, openedFile, openedOf, sessionIdOf } from './beside'
+import { afterTurn, barNow, forgetBar, look, noteStage, pressStep, readNext } from './bar-acts'
+import type { BarIo, StageAsk } from './bar-acts'
+import { nextStep } from './next-step'
+import type { ActionKey } from './next-step'
 import { promptLink } from './core/progress.mjs'
 import { globalPath, projectPath, sessionPath, thresholdsOf } from './core/limit-threshold.mjs'
 import type { LimitRows, LimitWindow } from './pane-costs'
@@ -60,13 +64,14 @@ import { bump, epochOf, forget, remember } from './memo'
 import { fileKey, forgetRecords, othersFrom } from './records-memo'
 import type { TabSlot } from './memo'
 import { CREW_DIR, FRESH, MEASURE_DIR, forgetPlan, localDay, readWork, relaiRoot } from './pane-io'
-import { focusOfPrompt, focusPath, isSameWork, parseFocus, serializeFocus } from './focus'
+import { focusOfPrompt, focusPath, isSameWork, parseFocus, serializeFocus, statusPathOf } from './focus'
 import type { Focus, FocusTarget } from './focus'
 import type { Ledger, PaneIo, Session } from './pane-io'
 import { commandFacts, costData, docOpen, loadPrices, mapData, nowData, paneData, pricingState } from './tab-data'
 import type { Shelf } from './tab-data'
 import { answerCard, asDrawn } from './card-answer'
 import type { Acts } from './card-answer'
+import { planBar } from './plan-bar'
 import { band } from './band'
 import { QUIET, failure, isDrawable, isPassing, parts, tabOf } from './pane-parts'
 import type { Ctx, Said } from './pane-parts'
@@ -162,6 +167,7 @@ async function refresh($: $T) {
 let ledger: Ledger | null = null // replaced, never mutated in place
 let writes: Promise<void> = Promise.resolve()
 let lastModel: string | null = null // the main loop's, which a compaction runs on
+let isTurnTouched = false // a tool ran in this turn: what git said before it is old (E8)
 // The crew task the main loop works on: set by a prompt carrying crew.js's line (a crew task run
 // as its own session), cleared by the next prompt without it (E4)
 let mainTask: string | null = null
@@ -633,6 +639,7 @@ async function pickWork($: $T) {
 
 async function sendCommand($: $T, name: string, args: string, text: string) {
   try {
+    if (name.endsWith('relai-stage')) await noteStage(barIo($), args)
     await $.command.run({ command: name, args })
     await say($, `Wysłano do czatu: ${text}`, 'ok')
   } catch (err) {
@@ -774,7 +781,10 @@ async function offer($: $T, r: CardResult) {
 // One step of a confirmed card; a command goes by the name the session knows it under
 async function runStep($: $T, a: Action, names: Record<string, string | null>) {
   if (a.kind === 'clear') return $.command.run({ command: 'clear' })
-  if (a.kind === 'command') return $.command.run({ command: names[a.command] ?? a.command, args: a.args })
+  if (a.kind === 'command') {
+    if (a.command === 'relai-stage') await noteStage(barIo($), a.args)
+    return $.command.run({ command: names[a.command] ?? a.command, args: a.args })
+  }
   if (a.kind === 'write') return $.fs.write(join(S.cwd, a.path), a.text)
   if (a.kind === 'newSession') return openSession($, a, names[a.command] ?? a.command)
   return $.prompt.submit({ text: a.text, asUser: true })
@@ -822,44 +832,143 @@ async function platform($: $T) {
 
 // name: the command as this session knows it (relai:relai-stage), so the new session's text is
 // the one the form's preview shows
-async function openSession($: $T, a: Extract<Action, { kind: 'newSession' }>, name: string): Promise<'link' | 'app'> {
+async function openSession($: $T, a: Extract<Action, { kind: 'newSession' }>, name: string): Promise<Started> {
   const at = await $.clock.now()
+  // A session the app opened for this stage in the last minutes: a second one would only double it (E8)
+  const held = openedOf(await readText($, join(S.cwd, OPENED_PATH)), { now: at, cwd: S.cwd, topic: a.topic, stage: a.stage })
+  if (held?.session) throw new Error(`${a.stage} jest już otwarty w nowej sesji, znajdziesz ją na liście po lewej`)
   const consent = join(S.cwd, consentPath(a.topic, a.stage))
   const file = consentFile({ card: a.card, topic: a.topic, stage: a.stage, cwd: S.cwd, at })
   await $.fs.write(consent, file)
-  // The focus is a label, not a condition of the start: a failed write never stops it. Both ids of
-  // this session — the live one and the module's, which lags after /clear (P-026 pkt 3) — are
-  // excluded from taking it
-  const from = [...new Set([await $.session.id(), S.id])]
-  await $.fs.write(join(S.cwd, HANDOFF_PATH), handoffFile({ focus: { kind: 'plan', plan: a.topic, stage: a.stage }, from, cwd: S.cwd, at })).catch(() => undefined)
+  await handFocus($, a, at)
   try {
-    return await launch($, a, `/${name} ${a.args}`)
+    const started = await launch($, a, `/${name} ${a.args}`, { ...(await planOptions($, a)), isConsented: true })
+    // The bar of every window then says the stage is open already (E8), as after its own button
+    await $.fs.write(join(S.cwd, OPENED_PATH), openedFile({ topic: a.topic, stage: a.stage, cwd: S.cwd, at, by: a.card, session: started.session })).catch(() => undefined)
+    await readNext(barIo($)).catch(() => undefined)
+    $.ui.invalidate('ui.render')
+    return started
   } catch (err) {
     // Nothing opened (or the app declined): the consent must not outlive the card (review)
     await $.fs.write(consent, usedConsent(file, await $.clock.now())).catch(() => undefined)
+    await dropFocus($)
     throw err
   }
 }
 
-async function launch($: $T, a: Extract<Action, { kind: 'newSession' }>, text: string): Promise<'link' | 'app'> {
+type StageOf = { topic: string, stage: string, name: string }
+
+// The focus is a label, not a condition of the start: a failed write never stops it. Both ids of
+// this session — the live one and the module's, which lags after /clear (P-026 pkt 3) — are
+// excluded from taking it
+async function handFocus($: $T, a: { topic: string, stage: string }, at: number) {
+  const from = [...new Set([await $.session.id(), S.id])]
+  await $.fs.write(join(S.cwd, HANDOFF_PATH), handoffFile({ focus: { kind: 'plan', plan: a.topic, stage: a.stage }, from, cwd: S.cwd, at })).catch(() => undefined)
+}
+
+async function dropFocus($: $T) {
+  const path = join(S.cwd, HANDOFF_PATH)
+  const text = await readText($, path)
+  if (text !== null) await $.fs.write(path, usedHandoff(text, await $.clock.now())).catch(() => undefined)
+}
+
+// The model and the effort the plan names for the stage (P-084): the app's default is another one
+async function planOptions($: $T, a: { topic: string, stage: string }): Promise<{ model: string | null, effort: string | null }> {
+  const path = statusPathOf(a.topic)
+  const statusMd = await readText($, join(S.cwd, path))
+  if (statusMd === null) return { model: null, effort: null }
+  const link = promptLink(statusMd, a.stage, path)
+  return { model: modelIdOf(statusMd, await readText($, join(S.cwd, '.claude/relai/MODELE-claude-code.md'))), effort: effortOf(statusMd, link ? await readText($, join(S.cwd, link)) : null) }
+}
+
+// Beside this session (P-087), then on its own, so archiving this one never takes it along (P-084).
+// Neither undoes a start that worked: not placed beside is said, not failed.
+async function placeBeside($: $T, session: string): Promise<boolean> {
+  const isBeside = await $.mcp.call(WINDOW_SERVER, OPEN_TOOL, { session_id: session, target: 'split' })
+    .then((r) => { answerText(r, 'aplikacja odmówiła'); return true }).catch(() => false)
+  await $.mcp.call(SESSIONS_SERVER, DETACH_TOOL, { session_id: session }).catch(() => undefined)
+  return isBeside
+}
+
+async function launch($: $T, a: StageOf, text: string, options: StartOptions): Promise<Started> {
   if (await offersStart($)) {
     let r: Awaited<ReturnType<typeof $.mcp.call>> | null = null
     try {
-      r = await $.mcp.call(START_SERVER, START_TOOL, startSessionArgs(a.topic, a.stage, text, a.name))
+      r = await $.mcp.call(START_SERVER, START_TOOL, startSessionArgs(a.topic, a.stage, text, a.name, options))
     } catch (err) {
       // Auto mode: the classifier, not the person, refused the call — the link below still opens it
       if (!isClassifierRefusal(err instanceof Error ? err.message : String(err))) throw err
     }
     if (r !== null) {
-      if (r.isError) throw new Error(r.content.map((b) => ('text' in b ? String(b.text) : '')).join(' ').trim() || 'aplikacja odmówiła startu sesji')
-      return 'app'
+      const session = sessionIdOf(answerText(r, 'aplikacja odmówiła startu sesji'))
+      return { via: 'app', session, isBeside: session !== null && (await placeBeside($, session)) }
     }
   }
   const os = await platform($)
   if (os === null) throw new Error('nie rozpoznano systemu, więc nie ma czym otworzyć linku')
   const r = await $.process.run(openArgv(os, deepLink(S.cwd, text)), { timeoutMs: 15_000 })
   if (r.exitCode !== 0) throw new Error(`otwarcie linku zakończyło się kodem ${r.exitCode}${r.stderr ? ': ' + r.stderr.slice(0, 120) : ''}`)
-  return 'link'
+  return { via: 'link', session: null, isBeside: false }
+}
+
+// ---------- the next step on the plan bar (E8) ----------
+// bar-acts.ts reads and presses through these closures; the atoms outlive a reload of the module.
+
+const stageAsk = atom({ plugin: 'relai-panel', key: 'stageAsk' } as const, null as StageAsk | null)
+const repoBase = atom({ plugin: 'relai-panel', key: 'repoBase' } as const, null as { session: string, untracked: string[] } | null)
+// The stage pressed on the plan bar, while the session stands at the stage it was pressed at: a new
+// stage in progress takes the card back
+const barStage = atom({ plugin: 'relai-panel', key: 'barStage' } as const, { at: '', id: '' })
+
+let engine: string | null = null // the engine's version, read at session.start
+
+// The file written only while nobody holds it: by its version where the engine compares it (two
+// windows, one winner), else written and read back
+async function claimFile($: $T, rel: string, text: string, isHeld: (text: string | null) => boolean): Promise<boolean> {
+  const path = join(S.cwd, rel)
+  const stat = await $.fs.stat(path).catch(() => null)
+  if (isHeld(await readText($, path))) return false
+  const version = stat === null ? 0 : (stat as { version?: number }).version
+  // An engine before 2.1.333 leaves the condition out and answers nothing: then the text decides
+  const r = version === undefined ? undefined : await $.fs.write(path, text, { ifVersion: version }) as { isSet: boolean } | undefined
+  if (r !== undefined) return r.isSet
+  if (version === undefined) await $.fs.write(path, text)
+  return (await readText($, path)) === text
+}
+
+function barIo($: $T): BarIo {
+  return {
+    io: ioOf($),
+    sessionId: () => $.session.id(),
+    folder: async () => basename((await $.session.repo().catch(() => null))?.root ?? S.cwd),
+    model: () => $.session.model().catch(() => null),
+    tools: () => $.tool.list().then((l) => l.map((t) => t.name), () => []),
+    call: (server, tool, args) => $.mcp.call(server, tool, args),
+    submit: async (text, consent) => {
+      const r = await $.prompt.submit({ text, asUser: true, ...(isAtLeast(engine, SINCE_CONSENT) ? { consent } : {}) })
+      // Another plugin's hook may drop the words: that is an answer, not a rejection
+      if (r && 'drop' in r && r.drop) throw new Error(String(r.drop))
+    },
+    write: (rel, text) => $.fs.write(join(S.cwd, rel), text),
+    claim: (rel, text, isHeld) => claimFile($, rel, text, isHeld),
+    openStage: async (r) => {
+      await handFocus($, r, await $.clock.now())
+      const name = (data ?? await loadData($, S.cwd)).names['relai-stage'] ?? 'relai:relai-stage'
+      try {
+        return await launch($, r, `/${name} ${r.topic} ${r.stage}`, { model: r.model, effort: r.effort, isConsented: false })
+      } catch (err) {
+        await dropFocus($) // nothing opened: no later session may take the stage for its work
+        throw err
+      }
+    },
+    ask: () => read($, stageAsk),
+    keepAsk: (ask) => update($, stageAsk, () => ask),
+    base: () => read($, repoBase),
+    keepBase: (b) => update($, repoBase, () => b),
+    after: (ms, run) => { $.clock.after(ms, run) },
+    redraw: () => { $.ui.invalidate('ui.render') },
+    rereadWork: async () => { set(await readWork(ioOf($), true)) },
+  }
 }
 
 // The command typed in the new session passes this session's hook (origin composer): a consent file
@@ -999,7 +1108,7 @@ async function editTask($: $T, run: string, id: string, key: 'role' | 'runtime' 
 }
 
 // ---------- the session's focus (Z12, Aneks A) ----------
-// One file a session (focus.ts, FOCUS_DIR), written here and read by this plugin and relai-progress.
+// One file a session (focus.ts, FOCUS_DIR), written and read here.
 // A prompt that names a stage prompt or a thread card sets it (source "auto"); "Zmień" in "Teraz"
 // sets it by hand, and a hand-set focus is never overwritten by a prompt.
 
@@ -1059,6 +1168,7 @@ export const register: Register = (on) => {
     const args = hasConsent(e.args) ? stripConsent(e.args) : e.args
     // Only the person's own Enter: never the bridge, the SDK, a trigger or another plugin (review)
     const card = e.origin?.kind === 'composer' ? await fileConsent($, args).catch(() => null) : null
+    await noteStage(barIo($), card === null ? args : withConsent(args, card)).catch(() => undefined)
     if (card !== null) return next({ ...e, args: withConsent(args, card) })
     return args === e.args ? next(e) : next({ ...e, args })
   }).catch(($, e, next) => {
@@ -1068,7 +1178,6 @@ export const register: Register = (on) => {
   })
 
   on('session.start', async ($, e, next) => {
-    isBarBelow = false
     const here = await $.session.cwd()
     const root = await relaiRoot(ioOf($), here)
     const isRelai = root !== null
@@ -1076,6 +1185,8 @@ export const register: Register = (on) => {
     S = { ...FRESH, id: await $.session.id(), cwd, isRelai, loadedAt: await $.clock.now() }
     carried = null
     forget()
+    forgetBar()
+    engine = await $.session.version().then((v) => v.base ?? v.version, () => null)
     forgetPlan()
     forgetRecords()
     bump()
@@ -1087,6 +1198,8 @@ export const register: Register = (on) => {
     await takeHandoff($).catch(() => undefined)
     await offersStart($).catch(() => undefined)
     await refresh($)
+    await readNext(barIo($)).catch(() => undefined)
+    $.clock.after(0, () => { void look(barIo($)) })
     return next(e)
   })
 
@@ -1280,6 +1393,10 @@ export const register: Register = (on) => {
       return { ...base, paths: [...base.paths, ...named] }
     })
     if (isMoved) bump('docs') // the shelf's "w tej turze" moved
+    if (result?.toolUses.length) isTurnTouched = true
+    // The stage procedure begun by Claude itself ("następny etap") ends in the same start card
+    const skill = e.agentId ? undefined : result?.toolUses.find((t) => t.name === 'Skill' && /(?:^|:)relai-stage$/.test(String((t.input as { skill?: unknown }).skill)))
+    if (skill) await noteStage(barIo($), String((skill.input as { args?: unknown }).args ?? '')).catch(() => undefined)
     const at = await $.clock.now()
     // No response at all (stopReason null): no request reached the API, nothing to measure.
     // A response without usage is a measurement missing, recorded as such.
@@ -1318,6 +1435,9 @@ export const register: Register = (on) => {
     const started = e.origin?.kind === 'composer' ? await stageFromLink($, e.text).catch(() => null) : null
     if (started !== null) return { drop: started }
     if (S.isRelai) {
+      // The command a session was opened with may come as text: its start card waits all the same
+      const asked = linkedStage(e.text)
+      if (asked !== null) await noteStage(barIo($), asked).catch(() => undefined)
       mainTask = crewTag(e.text)
       await followFocus($, focusOfPrompt(e.text)).catch(() => undefined)
     }
@@ -1345,6 +1465,10 @@ export const register: Register = (on) => {
     bump('now', 'map', 'savings', 'docs', 'limits')
     doubtCosts()
     $.ui.invalidate('ui.render')
+    // The next step after the answer has gone back: git and the session list never hold the turn's end
+    const turn = { isAnswered: e.reason === 'answer', isTouched: isTurnTouched }
+    isTurnTouched = false
+    $.clock.after(0, () => { void afterTurn(barIo($), turn).catch(() => undefined) })
     // The turn ends with its measurements on the disk: another window, or relai-progress, reads them
     await written
     return r
@@ -1393,26 +1517,34 @@ export const register: Register = (on) => {
     } : null
     // No work chosen (Z13): the bar's "Wybierz pracę…" opens the pane on the choice
     // A failure is said in the pane's sent line, as every other action says it (UX-16)
-    const pick = S.work.isAsking ? () => {
-      void pickWork($).catch((err) => say($, failure('Otwórz panel komendą /relai-panel i wybierz pracę w „Teraz”.', 'Nie otwarto panelu', err), 'error'))
-    } : null
-    const ours = band($.ui.resolve(e), e.surface !== 'terminal', e.props.bodyColumns, S.work, waiting, pick)
+    const pick = () => pickWork($).catch((err) => say($, failure('Otwórz panel komendą /relai-panel i wybierz pracę w „Teraz”.', 'Nie otwarto panelu', err), 'error'))
+    // The one next step (E8): the row as the last look left it, nothing read here. The press returns
+    // its promise: the engine counts what is sent before it settles as the person's own act
+    const bar = barNow()
+    const step = nextStep({ ...bar, isCard: waiting !== null, isAsking: S.work.isAsking, isWorking: e.props.isWorking })
+    const row = step ? { step, press: (key: ActionKey) => (key === 'pick' ? pick() : pressStep(barIo($), key)) } : null
+    const el = $.ui.resolve(e)
+    const at = S.work.plan.kind === 'ok' ? `${S.work.plan.plan}/${S.work.plan.stage?.id ?? ''}` : ''
+    const pressed = await read($, barStage)
+    // The desktop app alone draws inside a Button; VS Code and mobile show its label, and the terminal's table carries
+    // the Svg key too: they keep the text bar, and so does an older desktop app that refuses a drawing in a Button
+    const ours = e.surface === 'desktop' && holdsDrawing(el)
+      ? planBar(el, { columns: e.props.bodyColumns, work: S.work, waiting, next: row, points: bar.points, chosen: pressed.at === at ? pressed.id : '',
+          project: bar.folder ? { name: bar.folder, branch: bar.branch } : null,
+          onStage: (id) => { update($, barStage, () => ({ at, id })).catch(() => undefined) } })
+      : band(el, e.surface !== 'terminal', e.props.bodyColumns, S.work, waiting, row)
     if (!below) return ours
     const { Box } = $.ui.resolve(e)
     // No width here: the engine refuses its own node under a Box with "width" and draws its own
     // instead, which drops every band (live, desktop, 2.1.293; plugin test does not see it)
-    // No gap: on the desktop the rule under the card brings the air (WYGLAD_PANELU E1, variant 3b)
-    return <Box key="relai-panel" flexDirection="column">{[ours, barRule($.ui.resolve(e), BAR_LOOK, e.surface !== 'terminal', below, isBarBelow), below]}</Box>
-  })
+    // No gap: the path under the bar brings the air
+    return <Box key="relai-panel" flexDirection="column">{[ours, barRule($.ui.resolve(e), e.surface === 'desktop' || e.surface === 'vscode', e.props.bodyColumns, pathRule, below, 1), below]}</Box>
+  }).catch(($, e, next) => next(e)) // a bar that cannot be drawn never takes the others with it
 
-  // The band's arrangement names each row's plugin (2.1.323+: an AbovePrompt hook no longer sees
-  // the rows beneath it). Read only, never rewritten; a change redraws the bar once (Aneks E.10)
+  // The band's arrangement: the RelAI bars in their order, the path between them (stackBars); other plugins in place
   on('ui.render', { component: 'AbovePromptList' }, async ($, e, next) => {
-    const rows = (e.props as { rows?: { plugin: string }[] }).rows
-    // RelAI bars always plan, progress, cache (Łukasz, E10); the same rows, other plugins in place
-    const ordered = Array.isArray(rows) ? orderRelai(rows) : rows
-    const now = barBelow(ordered, 'relai-panel')
-    if (now !== isBarBelow) { isBarBelow = now; $.ui.invalidate('ui.render') }
-    return next(Array.isArray(rows) ? { ...e, props: { ...e.props, rows: ordered } } as typeof e : e)
+    const { rows } = e.props
+    if (!Array.isArray(rows)) return next(e)
+    return stackBars($.ui.resolve(e), e.surface === 'desktop' || e.surface === 'vscode', e.props.bodyColumns, pathRule, rows, (part) => next({ ...e, props: { ...e.props, rows: part } }))
   })
 }

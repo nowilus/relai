@@ -62,7 +62,8 @@ describe('the session focus', () => {
     ])
     const s = branchState('AUDYT_MODOW', CARD)
     // In progress: the first open packet after the last closed one (Z3 waits for a check, not work)
-    expect(s).toEqual({ kind: 'ok', plan: 'AUDYT_MODOW', statusPath: 'docs/fixy/AUDYT_MODOW/ODNOGA.md', planStatus: 'OTWARTA', stage: { id: 'Z10', name: 'Archiwum w drzewie', status: 'W TOKU' }, stages: 3, closed: 1 })
+    expect(s).toEqual({ kind: 'ok', plan: 'AUDYT_MODOW', statusPath: 'docs/fixy/AUDYT_MODOW/ODNOGA.md', planStatus: 'OTWARTA', stage: { id: 'Z10', name: 'Archiwum w drzewie', status: 'W TOKU' }, stages: 3, closed: 1,
+      list: [{ id: 'Z3', name: 'Panel bez I/O w rysowaniu', status: 'OCZEKUJE' }, { id: 'Z4', name: 'Paski bez pustych przerysowań', status: 'ZREALIZOWANY' }, { id: 'Z10', name: 'Archiwum w drzewie', status: 'W TOKU' }] })
     expect(branchState('X', null).kind).toBe('unknown')
   })
 

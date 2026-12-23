@@ -25,12 +25,23 @@ function makieta(el) {
     paski: [...el.querySelectorAll("[data-pasek]")].map((p) => ({
       ...p.dataset,
       plan: dane(p.querySelector("[data-plan]")),
-      postep: dane(p.querySelector("[data-postep]")),
-      segmenty: [...p.querySelectorAll("[data-segment]")].map((i) => i.dataset.segment),
-      baterie: [...p.querySelectorAll("[data-bateria]")].map(dane),
-      kontekst: dane(p.querySelector("[data-kontekst]")),
+      rysunki: [...p.querySelectorAll("[data-rysunek]")].map(dane),
     })),
   };
+}
+
+const PASKI = new URL("../grafika/paski/", import.meta.url).href;
+
+/** The mock-up with its drawings loaded, each beside its size; a missing file rejects, as any other asset. */
+async function zRysunkami(m) {
+  const obraz = async (r) => {
+    const img = new Image(Number(r.szer), Number(r.wys));
+    img.src = PASKI + r.plik;
+    await img.decode();
+    return { obraz: img, szer: Number(r.szer), wys: Number(r.wys) };
+  };
+  const paski = await Promise.all(m.paski.map(async (p) => ({ ...p, rysunki: await Promise.all(p.rysunki.map(obraz)) })));
+  return { ...m, paski };
 }
 
 function slowaSceny() {
@@ -55,7 +66,8 @@ export async function uruchom({ bezSceny, zaslona }) {
   DefaultLoadingManager.onProgress = (_, gotowe, wszystkie) => {
     zaslona.postep(postepZPlikow(gotowe, wszystkie, PLIKI_RAZEM));
   };
-  const [zasoby] = await Promise.all([etapPierwszy(), ...FONTY.map((f) => document.fonts.load(f))]);
+  const slowa = slowaSceny();
+  const [zasoby, makietaZRysunkami] = await Promise.all([etapPierwszy(), zRysunkami(slowa.makieta), ...FONTY.map((f) => document.fonts.load(f))]);
   const ograniczRuch = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const tor = zbudujTor();
   const kontener = document.querySelector("[data-scena]");
@@ -67,7 +79,7 @@ export async function uruchom({ bezSceny, zaslona }) {
   // In 3D mode the display sits in the fixed layer, which never widens the page. bezSceny() undoes it.
   document.documentElement.classList.add("tryb-3d");
   const scena = zbudujScene({
-    kontener, slowa: slowaSceny(), zasoby, ekran, tor, ograniczRuch,
+    kontener, slowa: { ...slowa, makieta: makietaZRysunkami }, zasoby, ekran, tor, ograniczRuch,
     przyKlatce: (stan) => {
       warstwa?.przyKlatce(stan);
       znaczniki?.przyKlatce(stan);
