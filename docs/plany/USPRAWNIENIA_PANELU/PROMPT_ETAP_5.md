@@ -97,25 +97,25 @@ Rzecz potrzebna spoza listy → sygnał odchylenia: zapisujesz ją we wpisie jak
 Każdy punkt Weryfikacji, który przeszedł, odhaczasz w `PROMPT_ETAP_5.md` (`- [ ]` → `- [x]`)
 zaraz po jego sprawdzeniu, nie na końcu etapu; punkt, który nie przeszedł, zostaje pusty.
 
-- [ ] Model sesji ma klasę `strong` albo wyższą, a E2 planu NOWY_WYGLAD ma status `ZREALIZOWANY`.
-- [ ] Panel otwiera się na „Teraz”; test: etap, koszt, limit i dokumenty widać, a każdy kafel prowadzi do swojej zakładki.
-- [ ] Projekt bez planu: test pokazuje „Przygotuj plan…”, kartę i treść wysyłaną do czatu; projekt z planem tego nie ma.
-- [ ] Wszystkie 16 komend i komendy modów są osiągalne; test wypisuje brakujące i ma przypadek, który musi paść.
-- [ ] Przy 31 kolumnach pytanie i pierwszy przycisk stoją bez przewijania, ze sceną (ryzyko NW1).
-- [ ] Najcięższe dane „Teraz” i Komend: program je widzi, rysunek < 131 072 znaków, zakładka ≤ 280 tys. znaków, waga ≤ 1 200.
-- [ ] Stan z 0.26.1 (zapisana zakładka, otwarty formularz, czekająca karta) otwiera się bez błędu.
-- [ ] Podgląd obu zakładek w Edge przy sześciu szerokościach od 31 do 94 kolumn, ciemny i jasny; kontrast napisów co najmniej 4,5 : 1.
-- [ ] Testy: jednostkowe sekcji „Mod panel” i „Panel rdzenia” z `test-scope.js plan` (zdanie „Zakres testów: …” przed pierwszą
+- [x] Model sesji ma klasę `strong` albo wyższą, a E2 planu NOWY_WYGLAD ma status `ZREALIZOWANY`.
+- [x] Panel otwiera się na „Teraz”; test: etap, koszt, limit i dokumenty widać, a każdy kafel prowadzi do swojej zakładki.
+- [x] Projekt bez planu: test pokazuje „Przygotuj plan…”, kartę i treść wysyłaną do czatu; projekt z planem tego nie ma.
+- [x] Wszystkie 16 komend i komendy modów są osiągalne; test wypisuje brakujące i ma przypadek, który musi paść.
+- [x] Przy 31 kolumnach pytanie i pierwszy przycisk stoją bez przewijania, ze sceną (ryzyko NW1).
+- [x] Najcięższe dane „Teraz” i Komend: program je widzi, rysunek < 131 072 znaków, zakładka ≤ 280 tys. znaków, waga ≤ 1 200.
+- [x] Stan z 0.26.1 (zapisana zakładka, otwarty formularz, czekająca karta) otwiera się bez błędu.
+- [x] Podgląd obu zakładek w Edge przy sześciu szerokościach od 31 do 94 kolumn, ciemny i jasny; kontrast napisów co najmniej 4,5 : 1.
+- [x] Testy: jednostkowe sekcji „Mod panel” i „Panel rdzenia” z `test-scope.js plan` (zdanie „Zakres testów: …” przed pierwszą
       komendą, każdy przebieg z `record`); panel także na 2.1.295, po bieżącej wersji (P-092), bez nowej porażki.
-- [ ] `sync-panel-core.js --check` bez różnic; `claude plugin validate panel` bez błędów.
-- [ ] Raport testera i recenzenta we wpisie: co znaleźli, co poprawione, co zostaje i dlaczego.
-- [ ] Dowód negatywny: `git diff --stat main` nie pokazuje plików spoza `panel/`, `core/panel/`, kopii generatora i tego planu.
-- [ ] Podstawy bezpieczeństwa na zmianie: wzorzec klucza nic nie zwraca, opis planu od człowieka trafia do czatu jako tekst. Zależności
+- [x] `sync-panel-core.js --check` bez różnic; `claude plugin validate panel` bez błędów.
+- [x] Raport testera i recenzenta we wpisie: co znaleźli, co poprawione, co zostaje i dlaczego.
+- [x] Dowód negatywny: `git diff --stat main` nie pokazuje plików spoza `panel/`, `core/panel/`, kopii generatora i tego planu.
+- [x] Podstawy bezpieczeństwa na zmianie: wzorzec klucza nic nie zwraca, opis planu od człowieka trafia do czatu jako tekst. Zależności
       etap nie dodaje.
-- [ ] Plik `docs/plany/USPRAWNIENIA_PANELU/WPIS_ETAP_5.md` z gotowym wpisem dziennika, lekcjami i listą dla sesji prowadzącej.
-- [ ] Pełny zestaw jednostkowy raz, przed commitem: `test-scope.js plan --zamkniecie`, komendy z wyniku z `record`. Film i strona
+- [x] Plik `docs/plany/USPRAWNIENIA_PANELU/WPIS_ETAP_5.md` z gotowym wpisem dziennika, lekcjami i listą dla sesji prowadzącej.
+- [x] Pełny zestaw jednostkowy raz, przed commitem: `test-scope.js plan --zamkniecie`, komendy z wyniku z `record`. Film i strona
       pominięte (D-97). Nowa porażka nie przechodzi.
-- [ ] Katalog roboczy `.claude/relai/work/USPRAWNIENIA_PANELU/E5/` przejrzany raportem i zmierzony (`find`/`du`); kasuje go sesja
+- [x] Katalog roboczy `.claude/relai/work/USPRAWNIENIA_PANELU/E5/` przejrzany raportem i zmierzony (`find`/`du`); kasuje go sesja
       prowadząca po „tak” Łukasza. Artefakty spoza katalogu wypisane z nazwy.
 
 Obejrzenie w żywej aplikacji i odbiór przez Łukasza robi sesja prowadząca po scaleniu: okno aplikacji jest jedno dla trzech etapów.

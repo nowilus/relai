@@ -1,5 +1,6 @@
 // Test-only: reads the words back out of a drawing. The bars draw their words as outlines of letters (drawntext.mjs), so
 // a test that asks "what does the person read" has to turn the outlines into letters again.
+import type { RenderNode } from 'claude-code'
 import { CAP, LETTERS } from './core/letters.mjs'
 
 const CAP_SHARE = 0.7
