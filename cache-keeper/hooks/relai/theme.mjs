@@ -73,22 +73,22 @@ export const DIFF = Object.freeze({
 
 /** @type {Readonly<Record<string, readonly [string, string]>>} Polish name and one-line purpose, in the order of FORMS. */
 export const NAMES = Object.freeze({
-  'relai-stage': ['Etap planu', 'Uruchom następny etap aktywnego planu'],
-  'relai-prompt': ['Optymalizator promptu', 'Zamień zdanie w precyzyjny prompt'],
-  'relai-humanize': ['Humanizacja tekstu', 'Usuń z tekstu nawyki pisarskie AI'],
-  'relai-crew': ['Załoga agentów', 'Rozdziel cel między kilku agentów'],
-  'relai-branch': ['Odnoga planu', 'Odłóż boczny wątek na osobną kartę'],
-  'relai-backup': ['Kopia zapasowa', 'Spakuj projekt do archiwum ZIP'],
-  'relai-audit': ['Przegląd projektu', 'Raport o zdrowiu dokumentacji'],
-  'relai-changelog': ['Lista zmian', 'Zmiany wydestylowane z dziennika'],
-  'relai-handover': ['Pakiet przekazania', 'Cały projekt w jednym pliku HTML'],
-  'relai-tour': ['Wycieczka po projekcie', 'Opowieść o projekcie z jego dokumentów'],
-  'relai-help': ['Ściąga projektu', 'Komendy, frazy i zachowania automatyczne'],
-  'relai-adopt': ['Adopcja projektu', 'Wprowadź RelAI do zastanego repo'],
-  'relai-update': ['Aktualizacja', 'Podnieś projekt do wersji pluginu'],
-  'relai-models': ['Lista modeli', 'Odśwież modele narzędzia'],
-  'relai-clean': ['Sprzątanie', 'Usuń artefakty robocze po zgodzie'],
-  'relai-security': ['Bezpieczeństwo zależności', 'Przeskanuj zależności kodu pod kątem podatności'],
+  'relai-stage': [pl('Etap planu'), pl('Uruchom następny etap aktywnego planu')],
+  'relai-prompt': [pl('Optymalizator promptu'), pl('Zamień zdanie w precyzyjny prompt')],
+  'relai-humanize': [pl('Humanizacja tekstu'), pl('Usuń z tekstu nawyki pisarskie AI')],
+  'relai-crew': [pl('Załoga agentów'), pl('Rozdziel cel między kilku agentów')],
+  'relai-branch': [pl('Odnoga planu'), pl('Odłóż boczny wątek na osobną kartę')],
+  'relai-backup': [pl('Kopia zapasowa'), pl('Spakuj projekt do archiwum ZIP')],
+  'relai-audit': [pl('Przegląd projektu'), pl('Raport o zdrowiu dokumentacji')],
+  'relai-changelog': [pl('Lista zmian'), pl('Zmiany wydestylowane z dziennika')],
+  'relai-handover': [pl('Pakiet przekazania'), pl('Cały projekt w jednym pliku HTML')],
+  'relai-tour': [pl('Wycieczka po projekcie'), pl('Opowieść o projekcie z jego dokumentów')],
+  'relai-help': [pl('Ściąga projektu'), pl('Komendy, frazy i zachowania automatyczne')],
+  'relai-adopt': [pl('Adopcja projektu'), pl('Wprowadź RelAI do zastanego repo')],
+  'relai-update': [pl('Aktualizacja'), pl('Podnieś projekt do wersji pluginu')],
+  'relai-models': [pl('Lista modeli'), pl('Odśwież modele narzędzia')],
+  'relai-clean': [pl('Sprzątanie'), pl('Usuń artefakty robocze po zgodzie')],
+  'relai-security': [pl('Bezpieczeństwo zależności'), pl('Przeskanuj zależności kodu pod kątem podatności')],
 });
 
 /** Recommended at the top of the pane (calibration 2026-10-08: variant A with C's "Polecane"). */
@@ -96,9 +96,9 @@ export const FEATURED = Object.freeze(['relai-stage', 'relai-prompt', 'relai-tou
 
 /** The rest, in groups under a heading each; a featured command is not repeated here. */
 export const GROUPS = Object.freeze([
-  { id: 'work', title: 'Prowadzenie pracy', commands: ['relai-crew', 'relai-branch', 'relai-humanize'] },
-  { id: 'know', title: 'Wiedza o projekcie', commands: ['relai-help', 'relai-audit', 'relai-changelog', 'relai-handover'] },
-  { id: 'care', title: 'Porządek i bezpieczeństwo', commands: ['relai-backup', 'relai-clean', 'relai-security', 'relai-update', 'relai-models', 'relai-adopt'] },
+  { id: 'work', title: pl('Prowadzenie pracy'), commands: ['relai-crew', 'relai-branch', 'relai-humanize'] },
+  { id: 'know', title: pl('Wiedza o projekcie'), commands: ['relai-help', 'relai-audit', 'relai-changelog', 'relai-handover'] },
+  { id: 'care', title: pl('Porządek i bezpieczeństwo'), commands: ['relai-backup', 'relai-clean', 'relai-security', 'relai-update', 'relai-models', 'relai-adopt'] },
 ]);
 
 /**

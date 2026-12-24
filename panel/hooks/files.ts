@@ -2,13 +2,15 @@
 // folder's subfolders; moved out of register.tsx (USPRAWNIENIA_PANELU E4) without a change of
 // behavior. No `$` here (P-023 pkt 10): every read goes through a closure of Host (./host.ts).
 
+import { pl } from './core/lang.mjs'
 import { join } from './fmt'
 import type { Host } from './host'
 
 // "Not there" and "there, but it will not open" (an antivirus holds it) are two answers: a file of the
 // second kind is never written over, since what it holds is not known (C1-5, C1-23)
 export type OnDisk = { kind: 'text', text: string } | { kind: 'absent' } | { kind: 'unreadable' }
-export const UNREADABLE = 'pliku nie da się odczytać, więc panel go nie nadpisuje'
+// Said by tr() where it is shown, over words-pane-acts.mjs
+export const UNREADABLE = pl('pliku nie da się odczytać, więc panel go nie nadpisuje')
 
 export async function onDisk(h: Host, path: string): Promise<OnDisk> {
   const text = await h.read(path)

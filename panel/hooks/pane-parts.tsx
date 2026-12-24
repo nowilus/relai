@@ -20,9 +20,10 @@ import { measure } from './core/drawntext.mjs'
 import { pl, translator } from './core/lang.mjs'
 import type { Group } from './core/measure.mjs'
 import { blocks, stackBar } from './core/charts.mjs'
-import { shown } from './core/decisions.mjs'
+import { cardTitle, shown } from './core/decisions.mjs'
 import type { Card, Fact } from './core/decisions.mjs'
 import { EN } from './core/words-frame.mjs'
+import { EN as THEME_WORDS } from './core/words-theme.mjs'
 import type { PanelSaid, PanelView } from '../types'
 import type { Can } from './since'
 import { PX_PER_COLUMN, trailDraw } from './trail-draw'
@@ -106,6 +107,9 @@ export function failure(todo: string, what: string, err?: unknown): string {
   return `${todo} ${what}${why}`
 }
 
+const named = translator(THEME_WORDS)
+const commandName = (cmd: string): string => { const name = NAMES[cmd]?.[0]; return name ? named(name) : cmd }
+
 // The four categories of a request, in the costs' colors
 export const CATS = [
   ['input', pl('wejście'), COST_COLORS.input], ['cacheRead', pl('odczyt cache'), COST_COLORS.cacheRead],
@@ -152,7 +156,7 @@ export function parts(c: Ctx) {
     : <Box key={key} flexDirection="row" alignItems="center" columnGap={isGui ? 2 : 1} flexGrow={1} flexShrink={1}>{words}{act}</Box>)
   const icon = (cmd: string, px: number) => {
     const art = COMMAND_ICONS[iconName(cmd)] ?? MOD_ICONS[MOD_ICON_NAMES[cmd] ?? '']
-    if (Svg && art) return fixed(<Svg key={`icon-${cmd}`} source={iconSvg(art, px).svg} alt={NAMES[cmd]?.[0] ?? cmd} width={px} height={px} />)
+    if (Svg && art) return fixed(<Svg key={`icon-${cmd}`} source={iconSvg(art, px).svg} alt={commandName(cmd)} width={px} height={px} />)
     return fixed(<Text color={THEME.accent}>●</Text>)
   }
   // Every control is the surface's own button (calibration 2026-10-08): a `plain` button in a
@@ -236,7 +240,7 @@ export function parts(c: Ctx) {
     return sectionOf('confirm', stripHead('confirm', 'question', headingText('confirm')), isShort ? '' : about, [
       <Box key="confirm-card" flexDirection="column" gap={isGui ? 1 : 0} paddingX={isGui && !isStacked ? 2 : 1} paddingY={isGui ? 1 : 0}
         borderStyle="round" borderColor={flashBorder('confirm-yes', THEME.accent)} backgroundColor={THEME.cardOn}>
-        <Text bold color={THEME.accentText}>{card.title}</Text>
+        <Text bold color={THEME.accentText}>{cardTitle(card.title)}</Text>
         {isShort
           ? [...facts('confirm-warnings', rows.filter((x) => x.isWarning && !isRead)), ...head, ...ask, <Text key="confirm-about" color={THEME.body}>{about}</Text>, ...facts('confirm-facts', rows.filter((x) => !x.isWarning || isRead))]
           : [...facts('confirm-facts', rows), ...ask]}

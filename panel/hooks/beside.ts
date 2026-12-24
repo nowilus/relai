@@ -6,8 +6,12 @@
 // or reads .claude/relai/zgoda-etapu/.
 
 import { modelFact, modelList, modelMatch, samePath, stageArgs, stripConsent } from './core/decisions.mjs'
+import { translator } from './core/lang.mjs'
 import { parseStatus } from './core/plan-state.mjs'
+import { EN as WORDS } from './core/words-launch.mjs'
 import { FOCUS_DIR } from './focus'
+
+const tr = translator(WORDS)
 
 export const WINDOW_SERVER = 'ccd_window'
 export const OPEN_TOOL = 'open_session_in'
@@ -54,14 +58,14 @@ const EFFORT = /\/effort\s+(low|medium|high|xhigh|max)\b/
 /** The effort the stage prompt names first ("`/effort high`"), else the plan's metric line. */
 export function effortOf(statusMd: string, promptText: string | null): string | null {
   const metric = statusMd.split(/\r?\n\s*\r?\n/).find((p) => /PLAN\.(?:html|md)/.test(p)) ?? ''
-  return EFFORT.exec(promptText ?? '')?.[1] ?? EFFORT.exec(metric)?.[1] ?? /\bna effort (low|medium|high|xhigh|max)\b/.exec(metric)?.[1] ?? null
+  return EFFORT.exec(promptText ?? '')?.[1] ?? EFFORT.exec(metric)?.[1] ?? /\b(?:na|at) effort (low|medium|high|xhigh|max)\b/.exec(metric)?.[1] ?? null
 }
 
 /** The app starts no session on a stronger model than the one that asks: said before the press, '' when fine. */
 export function weakWords(required: string | null, session: string | null, modelsMd: string | null): string {
   if (required === null || session === null || modelFact(required, session, modelsMd).tone !== 'warn') return ''
   const name = modelList(modelsMd).find((m) => m.id === session)?.name ?? session
-  return `Ta sesja działa na ${name}, więc nowa ruszy najwyżej na nim, a plan wymaga ${required}`
+  return tr`Ta sesja działa na ${name}, więc nowa ruszy najwyżej na nim, a plan wymaga ${required}`
 }
 
 /** What the row says of the new session's model: too weak a session, or a model the plan did not name; '' when fine. */
@@ -71,10 +75,11 @@ export function modelWords(required: string | null, session: string | null, mode
   const own = ownModel(session, modelsMd)
   const isHigher = own !== null && isAbove(required, session)
   if (listed(required, modelsMd) && !isHigher) return ''
-  const why = required === null ? 'Plan nie wskazuje modelu etapu'
-    : isHigher ? `Z tej sesji aplikacja nie otworzy ${required}`
-      : modelsMd === null ? 'Projekt nie ma listy modeli' : `Na liście modeli nie ma ${required}`
-  return `${why}, więc nowa sesja ruszy ${own ? `jak ta: na ${own.name}` : 'na domyślnym modelu aplikacji'}`
+  const why = required === null ? tr`Plan nie wskazuje modelu etapu`
+    : isHigher ? tr`Z tej sesji aplikacja nie otworzy ${required}`
+      : modelsMd === null ? tr`Projekt nie ma listy modeli` : tr`Na liście modeli nie ma ${required}`
+  const which = own ? tr`jak ta: na ${own.name}` : tr`na domyślnym modelu aplikacji`
+  return tr`${why}, więc nowa sesja ruszy ${which}`
 }
 
 // ---------- a stage that may start ----------

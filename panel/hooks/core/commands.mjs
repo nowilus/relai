@@ -9,6 +9,14 @@
 //
 // A value outside a closed list, a text with a line break, a value that fails its pattern: the
 // command is not built and the reason is said. The panel sends nothing it could not show first.
+//
+// The words of a form are Polish constants in pl(); whoever draws them says them with tr, over the pairs of
+// words-commands.mjs. A value of a command is never a word to translate: it goes to the command as written.
+
+import { pl, translator } from './lang.mjs';
+import { EN as WORDS } from './words-commands.mjs';
+
+const tr = translator(WORDS);
 
 /**
  * @typedef {{ value: string, label: string }} Choice
@@ -34,157 +42,157 @@ const HUMANIZE_TEXT = /^(?!(on|off|ustawienia)$)/i;
 const CREW_GOAL = /^(?!(setup|status|review|rescue)(\s|$))/i;
 // One word, an alias or an id of the model list (C1-18): the word after a space would be the text
 const ONE_MODEL = /^[A-Za-z0-9][A-Za-z0-9._/[\]-]*$/;
-const ONE_MODEL_HINT = 'jedno słowo bez spacji, np. opus albo claude-opus-5-6';
+const ONE_MODEL_HINT = pl('jedno słowo bez spacji, np. opus albo claude-opus-5-6');
 
 /** @type {readonly Form[]} In the order of the WYWIAD.md table. */
 export const FORMS = Object.freeze([
   {
     command: 'relai-stage',
-    argumentHint: '[TEMAT] [EN] — oba opcjonalne, np. /relai-stage albo /relai-stage E5 albo /relai-stage PLATNOSCI E2',
+    argumentHint: '[TEMAT] [EN] — oba opcjonalne, np. /relai-stage albo /relai-stage E5 albo /relai-stage PLATNOSCI E2', // pl:read
     fields: [
-      { kind: 'text', key: 'topic', label: 'plan (TEMAT), puste = automatycznie', pattern: TOPIC, patternHint: 'wielkie litery, cyfry i _, np. PLATNOSCI' },
-      { kind: 'text', key: 'stage', label: 'etap (EN), puste = automatycznie', pattern: EN, patternHint: 'E i numer, np. E5' },
+      { kind: 'text', key: 'topic', label: pl('plan (TEMAT), puste = automatycznie'), pattern: TOPIC, patternHint: pl('wielkie litery, cyfry i _, np. PLATNOSCI') },
+      { kind: 'text', key: 'stage', label: pl('etap (EN), puste = automatycznie'), pattern: EN, patternHint: pl('E i numer, np. E5') },
     ],
   },
   {
     command: 'relai-prompt',
-    argumentHint: '[--model <nazwa>] [--dla <nazwa>] [tekst do przerobienia] albo on / off [--globalnie] — np. /relai-prompt --model opus popraw walidację w formularzu logowania, bo się sypie',
+    argumentHint: '[--model <nazwa>] [--dla <nazwa>] [tekst do przerobienia] albo on / off [--globalnie] — np. /relai-prompt --model opus popraw walidację w formularzu logowania, bo się sypie', // pl:read
     fields: [
-      { kind: 'choice', key: 'mode', label: 'tryb', emit: true, options: [
-        { value: '', label: 'przerób tekst' },
-        { value: 'on', label: 'on — włącz tryb ciągły' },
-        { value: 'off', label: 'off — wyłącz tryb ciągły' },
+      { kind: 'choice', key: 'mode', label: pl('tryb'), emit: true, options: [
+        { value: '', label: pl('przerób tekst') },
+        { value: 'on', label: pl('on — włącz tryb ciągły') },
+        { value: 'off', label: pl('off — wyłącz tryb ciągły') },
       ] },
-      { kind: 'choice', key: 'scope', label: 'zasięg', emit: true, when: { key: 'mode', values: ['on', 'off'] }, options: [
-        { value: '', label: 'ten projekt' },
-        { value: '--globalnie', label: '--globalnie — wszystkie projekty' },
+      { kind: 'choice', key: 'scope', label: pl('zasięg'), emit: true, when: { key: 'mode', values: ['on', 'off'] }, options: [
+        { value: '', label: pl('ten projekt') },
+        { value: '--globalnie', label: pl('--globalnie — wszystkie projekty') },
       ] },
-      { kind: 'text', key: 'model', label: '--model: model, który przerabia', prefix: '--model', pattern: ONE_MODEL, patternHint: ONE_MODEL_HINT, when: { key: 'mode', values: [''] } },
-      { kind: 'text', key: 'target', label: '--dla: model, który wykona', prefix: '--dla', pattern: ONE_MODEL, patternHint: ONE_MODEL_HINT, when: { key: 'mode', values: [''] } },
-      { kind: 'text', key: 'text', label: 'tekst do przerobienia', isRequired: true, placeholder: '', pattern: PROMPT_TEXT,patternHint: 'więcej niż samo słowo on albo off — to przełączniki, wybierz je w polu „tryb”', when: { key: 'mode', values: [''] } },
+      { kind: 'text', key: 'model', label: pl('--model: model, który przerabia'), prefix: '--model', pattern: ONE_MODEL, patternHint: ONE_MODEL_HINT, when: { key: 'mode', values: [''] } },
+      { kind: 'text', key: 'target', label: pl('--dla: model, który wykona'), prefix: '--dla', pattern: ONE_MODEL, patternHint: ONE_MODEL_HINT, when: { key: 'mode', values: [''] } },
+      { kind: 'text', key: 'text', label: pl('tekst do przerobienia'), isRequired: true, placeholder: '', pattern: PROMPT_TEXT,patternHint: pl('więcej niż samo słowo on albo off — to przełączniki, wybierz je w polu „tryb”'), when: { key: 'mode', values: [''] } },
     ],
   },
   {
     // HUMANIZACJA E4: "przerób tekst" plus the three settings words of the command's Step 0a.
     command: 'relai-humanize',
-    argumentHint: '[tekst albo ścieżka pliku] | on | off | ustawienia',
+    argumentHint: '[tekst albo ścieżka pliku] | on | off | ustawienia', // pl:read
     fields: [
-      { kind: 'choice', key: 'mode', label: 'tryb', emit: true, options: [
-        { value: '', label: 'przerób tekst' },
-        { value: 'on', label: 'on — włącz tryb ciągły' },
-        { value: 'off', label: 'off — wyłącz tryb ciągły' },
-        { value: 'ustawienia', label: 'ustawienia — wywiad od nowa' },
+      { kind: 'choice', key: 'mode', label: pl('tryb'), emit: true, options: [
+        { value: '', label: pl('przerób tekst') },
+        { value: 'on', label: pl('on — włącz tryb ciągły') },
+        { value: 'off', label: pl('off — wyłącz tryb ciągły') },
+        { value: 'ustawienia', label: pl('ustawienia — wywiad od nowa') },
       ] },
-      { kind: 'text', key: 'text', label: 'tekst albo ścieżka pliku', isRequired: true, placeholder: '', pattern: HUMANIZE_TEXT,patternHint: 'więcej niż samo słowo on, off albo ustawienia — to przełączniki, wybierz je w polu „tryb”', when: { key: 'mode', values: [''] } },
+      { kind: 'text', key: 'text', label: pl('tekst albo ścieżka pliku'), isRequired: true, placeholder: '', pattern: HUMANIZE_TEXT,patternHint: pl('więcej niż samo słowo on, off albo ustawienia — to przełączniki, wybierz je w polu „tryb”'), when: { key: 'mode', values: [''] } },
     ],
   },
   {
     command: 'relai-crew',
-    argumentHint: '[cel] | setup | status | review [--base GAŁĄŹ] | rescue <zadanie>',
+    argumentHint: '[cel] | setup | status | review [--base GAŁĄŹ] | rescue <zadanie>', // pl:read
     fields: [
-      { kind: 'choice', key: 'mode', label: 'tryb', emit: true, options: [
-        { value: '', label: 'pełny przebieg' },
-        { value: 'review', label: 'review — przegląd krzyżowy' },
-        { value: 'rescue', label: 'rescue — jedno zadanie drugiemu narzędziu' },
-        { value: 'setup', label: 'setup — raport gotowości' },
-        { value: 'status', label: 'status — stan przebiegów' },
+      { kind: 'choice', key: 'mode', label: pl('tryb'), emit: true, options: [
+        { value: '', label: pl('pełny przebieg') },
+        { value: 'review', label: pl('review — przegląd krzyżowy') },
+        { value: 'rescue', label: pl('rescue — jedno zadanie drugiemu narzędziu') },
+        { value: 'setup', label: pl('setup — raport gotowości') },
+        { value: 'status', label: pl('status — stan przebiegów') },
       ] },
-      { kind: 'text', key: 'goal', label: 'cel (puste = wywiad o cel)', placeholder: '', pattern: CREW_GOAL,patternHint: 'cel nie zaczyna się słowem setup, status, review ani rescue — to tryby, wybierz je w polu „tryb”', when: { key: 'mode', values: [''] } },
-      { kind: 'text', key: 'base', label: '--base: gałąź bazowa (puste = domyślna)', prefix: '--base', when: { key: 'mode', values: ['review'] } },
-      { kind: 'text', key: 'task', label: 'zadanie', isRequired: true, when: { key: 'mode', values: ['rescue'] } },
+      { kind: 'text', key: 'goal', label: pl('cel (puste = wywiad o cel)'), placeholder: '', pattern: CREW_GOAL,patternHint: pl('cel nie zaczyna się słowem setup, status, review ani rescue — to tryby, wybierz je w polu „tryb”'), when: { key: 'mode', values: [''] } },
+      { kind: 'text', key: 'base', label: pl('--base: gałąź bazowa (puste = domyślna)'), prefix: '--base', when: { key: 'mode', values: ['review'] } },
+      { kind: 'text', key: 'task', label: pl('zadanie'), isRequired: true, when: { key: 'mode', values: ['rescue'] } },
     ],
   },
   {
     command: 'relai-branch',
-    argumentHint: '[NAZWA] [cel w jednym zdaniu] — oba opcjonalne, np. /relai-branch albo /relai-branch OPIS_REPO opis repozytorium na GitHubie',
+    argumentHint: '[NAZWA] [cel w jednym zdaniu] — oba opcjonalne, np. /relai-branch albo /relai-branch OPIS_REPO opis repozytorium na GitHubie', // pl:read
     fields: [
-      { kind: 'text', key: 'name', label: 'nazwa odnogi (puste = propozycja z kontekstu)', pattern: TOPIC, patternHint: 'wielkie litery, cyfry i _, np. OPIS_REPO' },
-      { kind: 'text', key: 'goal', label: 'cel w jednym zdaniu', when: { key: 'name', values: [] } },
+      { kind: 'text', key: 'name', label: pl('nazwa odnogi (puste = propozycja z kontekstu)'), pattern: TOPIC, patternHint: pl('wielkie litery, cyfry i _, np. OPIS_REPO') },
+      { kind: 'text', key: 'goal', label: pl('cel w jednym zdaniu'), when: { key: 'name', values: [] } },
     ],
   },
   {
     command: 'relai-backup',
-    argumentHint: '[ŚCIEŻKA] — opcjonalna, jednorazowa lokalizacja docelowa dla tego jednego backupu',
+    argumentHint: '[ŚCIEŻKA] — opcjonalna, jednorazowa lokalizacja docelowa dla tego jednego backupu', // pl:read
     fields: [
-      { kind: 'path', key: 'path', label: 'folder docelowy (puste = z ustawień)' },
+      { kind: 'path', key: 'path', label: pl('folder docelowy (puste = z ustawień)') },
     ],
   },
   {
     command: 'relai-audit',
-    argumentHint: '[porzadki|zdrowie] — opcjonalne zawężenie do jednej części raportu',
+    argumentHint: '[porzadki|zdrowie] — opcjonalne zawężenie do jednej części raportu', // pl:read
     fields: [
-      { kind: 'choice', key: 'part', label: 'zakres', emit: true, options: [
-        { value: '', label: 'pełny raport' },
-        { value: 'porzadki', label: 'porzadki' },
-        { value: 'zdrowie', label: 'zdrowie' },
+      { kind: 'choice', key: 'part', label: pl('zakres'), emit: true, options: [
+        { value: '', label: pl('pełny raport') },
+        { value: 'porzadki', label: pl('porzadki') },
+        { value: 'zdrowie', label: pl('zdrowie') },
       ] },
     ],
   },
   {
     command: 'relai-changelog',
-    argumentHint: '[od 2026-07-01] [od 0.5.0] [ostatnie 10] — zakres opcjonalny, domyślnie cały dziennik',
+    argumentHint: '[od 2026-07-01] [od 0.5.0] [ostatnie 10] — zakres opcjonalny, domyślnie cały dziennik', // pl:read
     fields: [
-      { kind: 'choice', key: 'range', label: 'zakres', emit: false, options: [
-        { value: '', label: 'cały dziennik' },
-        { value: 'date', label: 'od daty' },
-        { value: 'version', label: 'od wersji' },
-        { value: 'last', label: 'ostatnie N wpisów' },
+      { kind: 'choice', key: 'range', label: pl('zakres'), emit: false, options: [
+        { value: '', label: pl('cały dziennik') },
+        { value: 'date', label: pl('od daty') },
+        { value: 'version', label: pl('od wersji') },
+        { value: 'last', label: pl('ostatnie N wpisów') },
       ] },
-      { kind: 'text', key: 'date', label: 'od daty', prefix: 'od', isRequired: true, pattern: DATE, patternHint: 'RRRR-MM-DD', when: { key: 'range', values: ['date'] } },
-      { kind: 'text', key: 'version', label: 'od wersji', prefix: 'od', isRequired: true, pattern: VERSION, patternHint: 'np. 2.7.0', when: { key: 'range', values: ['version'] } },
-      { kind: 'text', key: 'last', label: 'ile ostatnich wpisów', prefix: 'ostatnie', isRequired: true, pattern: COUNT, patternHint: 'liczba dodatnia', when: { key: 'range', values: ['last'] } },
+      { kind: 'text', key: 'date', label: pl('od daty'), prefix: 'od', isRequired: true, pattern: DATE, patternHint: pl('RRRR-MM-DD'), when: { key: 'range', values: ['date'] } },
+      { kind: 'text', key: 'version', label: pl('od wersji'), prefix: 'od', isRequired: true, pattern: VERSION, patternHint: pl('np. 2.7.0'), when: { key: 'range', values: ['version'] } },
+      { kind: 'text', key: 'last', label: pl('ile ostatnich wpisów'), prefix: 'ostatnie', isRequired: true, pattern: COUNT, patternHint: pl('liczba dodatnia'), when: { key: 'range', values: ['last'] } },
     ],
   },
   {
     command: 'relai-handover',
-    argumentHint: '[ŚCIEŻKA] — opcjonalna, gdzie zapisać plik; domyślnie docs/zasoby/',
+    argumentHint: '[ŚCIEŻKA] — opcjonalna, gdzie zapisać plik; domyślnie docs/zasoby/', // pl:read
     fields: [
-      { kind: 'path', key: 'path', label: 'gdzie zapisać (puste = docs/zasoby/)' },
+      { kind: 'path', key: 'path', label: pl('gdzie zapisać (puste = docs/zasoby/)') },
     ],
   },
   {
     command: 'relai-tour',
-    argumentHint: '[krotko] — opcjonalnie skrócona wersja, sam stan i pierwszy krok',
+    argumentHint: '[krotko] — opcjonalnie skrócona wersja, sam stan i pierwszy krok', // pl:read
     fields: [
-      { kind: 'choice', key: 'length', label: 'wersja', emit: true, options: [
-        { value: '', label: 'pełne oprowadzenie' },
-        { value: 'krotko', label: 'krotko — sam stan i pierwszy krok' },
+      { kind: 'choice', key: 'length', label: pl('wersja'), emit: true, options: [
+        { value: '', label: pl('pełne oprowadzenie') },
+        { value: 'krotko', label: pl('krotko — sam stan i pierwszy krok') },
       ] },
     ],
   },
   {
     command: 'relai-help',
-    argumentHint: '[fraza] — opcjonalnie filtruje ściągę do pozycji zawierających podany tekst',
+    argumentHint: '[fraza] — opcjonalnie filtruje ściągę do pozycji zawierających podany tekst', // pl:read
     fields: [
-      { kind: 'text', key: 'filter', label: 'filtr ściągi (puste = cała)' },
+      { kind: 'text', key: 'filter', label: pl('filtr ściągi (puste = cała)') },
     ],
   },
   {
     command: 'relai-adopt',
-    argumentHint: '[ŚCIEŻKA_BACKUPU] — opcjonalna, jednorazowa lokalizacja archiwum dla tego backupu',
+    argumentHint: '[ŚCIEŻKA_BACKUPU] — opcjonalna, jednorazowa lokalizacja archiwum dla tego backupu', // pl:read
     fields: [
-      { kind: 'path', key: 'path', label: 'folder backupu (puste = z ustawień)' },
+      { kind: 'path', key: 'path', label: pl('folder backupu (puste = z ustawień)') },
     ],
   },
   { command: 'relai-update', argumentHint: '', fields: [] },
   { command: 'relai-models', argumentHint: '', fields: [] },
   {
     command: 'relai-clean',
-    argumentHint: '[raport] — sam raport, bez pytań i bez kasowania',
+    argumentHint: '[raport] — sam raport, bez pytań i bez kasowania', // pl:read
     fields: [
-      { kind: 'choice', key: 'mode', label: 'tryb', emit: true, options: [
-        { value: '', label: 'raport i pytania o kasowanie' },
-        { value: 'raport', label: 'raport — bez pytań i bez kasowania' },
+      { kind: 'choice', key: 'mode', label: pl('tryb'), emit: true, options: [
+        { value: '', label: pl('raport i pytania o kasowanie') },
+        { value: 'raport', label: pl('raport — bez pytań i bez kasowania') },
       ] },
     ],
   },
   {
     command: 'relai-security',
-    argumentHint: '[--full] — opcjonalnie pełny audyt kodu (wielu agentów, po uwadze o koszcie i „tak”)',
+    argumentHint: '[--full] — opcjonalnie pełny audyt kodu (wielu agentów, po uwadze o koszcie i „tak”)', // pl:read
     fields: [
-      { kind: 'choice', key: 'mode', label: 'zakres', emit: true, options: [
-        { value: '', label: 'skan zależności (Trivy)' },
-        { value: '--full', label: '--full — pełny audyt kodu, wielu agentów' },
+      { kind: 'choice', key: 'mode', label: pl('zakres'), emit: true, options: [
+        { value: '', label: pl('skan zależności (Trivy)') },
+        { value: '--full', label: pl('--full — pełny audyt kodu, wielu agentów') },
       ] },
     ],
   },
@@ -207,7 +215,7 @@ const MODEL_ID = /^[A-Za-z0-9.-]{1,64}$/;
 const NUMBER = /^\d+([.,]\d+)?$/;
 const WHOLE = /^[1-9]\d*$/;
 const RESEARCH_QUESTION = /^(?!(on|off|auto|manual|pane|stats)$)(?!(deep|model) )/;
-const RESEARCH_HINT = 'pytanie nie może być słowem on, off, auto, manual, pane, stats ani zaczynać się od „deep ” lub „model ”';
+const RESEARCH_HINT = pl('pytanie nie może być słowem on, off, auto, manual, pane, stats ani zaczynać się od „deep ” lub „model ”');
 
 /**
  * Every mod with a command, in the order of the marketplace. `install` is the line of the mod's
@@ -215,174 +223,174 @@ const RESEARCH_HINT = 'pytanie nie może być słowem on, off, auto, manual, pan
  * @type {readonly Mod[]}
  */
 export const MODS = Object.freeze([
-  { id: 'relai-progress', title: 'Agenci sesji', what: 'Pasek agentów nad promptem i panel z pełną listą: rola, zadanie, kroki, koszt.', when: 'Gdy chcesz zobaczyć, co robią subagenci tej sesji.', install: 'claude plugin install relai-progress@relai' },
-  { id: 'relai-cache-keeper', title: 'Strażnik cache', what: 'Cache, limity, kontekst i koszt sesji nad promptem, progi limitów, podtrzymanie cache i przekazanie do świeżego czatu.', when: 'Gdy sesja jest długa albo zbliża się limit planu.', install: 'claude plugin install relai-cache-keeper@relai' },
-  { id: 'relai-mods', title: 'Kokpit modów', what: 'Mody, pluginy i hooki z dysku: włączanie, wyłączanie, szczegóły i przeładowanie.', when: 'Gdy chcesz włączyć albo wyłączyć mod lub plugin.', install: 'claude plugin install relai-mods@relai' },
-  { id: 'relai-browser', title: 'Browser', what: 'Zmniejsza zrzuty ekranu i obrazy, zanim Claude je przeczyta, albo zamienia je na opis słowami.', when: 'Gdy sesja dużo pracuje w przeglądarce albo na obrazach.', install: 'claude plugin install relai-browser@relai --scope local' },
-  { id: 'relai-input-router', title: 'Input Router', what: 'Duży plik albo długi wynik polecenia czyta najpierw model pomocniczy; Claude dostaje notatki i ścieżkę do pełnego tekstu.', when: 'Gdy sesja czyta duże pliki, PDF-y albo długie wyniki konektorów.', install: 'claude plugin install relai-input-router@relai --scope local' },
-  { id: 'relai-model-router', title: 'Model Router', what: 'Przed startem subagenta sędzia dobiera najtańszy model, który zrobi zadanie dobrze.', when: 'Gdy sesja uruchamia wielu subagentów albo /relai-crew.', install: 'claude plugin install relai-model-router@relai --scope local' },
-  { id: 'relai-effort', title: 'Effort', what: 'Przy długim poleceniu i na starcie etapu proponuje poziom rozumowania — kartą albo automatycznie.', when: 'Gdy proste i trudne zadania przeplatają się w jednej sesji.', install: 'claude plugin install relai-effort@relai --scope local' },
-  { id: 'relai-research', title: 'Research', what: 'Szybkie i dogłębne wyszukiwanie w sieci, z cytowaniem tylko przeczytanych stron.', when: 'Gdy potrzebujesz odpowiedzi ze źródłami z sieci.', install: 'claude plugin install relai-research@relai --scope local' },
+  { id: 'relai-progress', title: pl('Agenci sesji'), what: pl('Pasek agentów nad promptem i panel z pełną listą: rola, zadanie, kroki, koszt.'), when: pl('Gdy chcesz zobaczyć, co robią subagenci tej sesji.'), install: 'claude plugin install relai-progress@relai' },
+  { id: 'relai-cache-keeper', title: pl('Strażnik cache'), what: pl('Cache, limity, kontekst i koszt sesji nad promptem, progi limitów, podtrzymanie cache i przekazanie do świeżego czatu.'), when: pl('Gdy sesja jest długa albo zbliża się limit planu.'), install: 'claude plugin install relai-cache-keeper@relai' },
+  { id: 'relai-mods', title: pl('Kokpit modów'), what: pl('Mody, pluginy i hooki z dysku: włączanie, wyłączanie, szczegóły i przeładowanie.'), when: pl('Gdy chcesz włączyć albo wyłączyć mod lub plugin.'), install: 'claude plugin install relai-mods@relai' },
+  { id: 'relai-browser', title: pl('Browser'), what: pl('Zmniejsza zrzuty ekranu i obrazy, zanim Claude je przeczyta, albo zamienia je na opis słowami.'), when: pl('Gdy sesja dużo pracuje w przeglądarce albo na obrazach.'), install: 'claude plugin install relai-browser@relai --scope local' },
+  { id: 'relai-input-router', title: pl('Input Router'), what: pl('Duży plik albo długi wynik polecenia czyta najpierw model pomocniczy; Claude dostaje notatki i ścieżkę do pełnego tekstu.'), when: pl('Gdy sesja czyta duże pliki, PDF-y albo długie wyniki konektorów.'), install: 'claude plugin install relai-input-router@relai --scope local' },
+  { id: 'relai-model-router', title: pl('Model Router'), what: pl('Przed startem subagenta sędzia dobiera najtańszy model, który zrobi zadanie dobrze.'), when: pl('Gdy sesja uruchamia wielu subagentów albo /relai-crew.'), install: 'claude plugin install relai-model-router@relai --scope local' },
+  { id: 'relai-effort', title: pl('Effort'), what: pl('Przy długim poleceniu i na starcie etapu proponuje poziom rozumowania — kartą albo automatycznie.'), when: pl('Gdy proste i trudne zadania przeplatają się w jednej sesji.'), install: 'claude plugin install relai-effort@relai --scope local' },
+  { id: 'relai-research', title: pl('Research'), what: pl('Szybkie i dogłębne wyszukiwanie w sieci, z cytowaniem tylko przeczytanych stron.'), when: pl('Gdy potrzebujesz odpowiedzi ze źródłami z sieci.'), install: 'claude plugin install relai-research@relai --scope local' },
 ]);
 
 /** @type {readonly ModForm[]} In the order of MODS. */
 export const MOD_FORMS = Object.freeze([
   {
-    mod: 'relai-progress', command: 'relai-agents', title: 'Agenci sesji', purpose: 'Otwórz panel agentów tej sesji',
-    description: 'RelAI Agents: subagenci sesji jako postacie ról, ich kroki, kontekst i koszt', argumentHint: '', fields: [],
+    mod: 'relai-progress', command: 'relai-agents', title: pl('Agenci sesji'), purpose: pl('Otwórz panel agentów tej sesji'),
+    description: 'RelAI Agents: subagenci sesji jako postacie ról, ich kroki, kontekst i koszt', argumentHint: '', fields: [], // pl:read
   },
   {
-    mod: 'relai-cache-keeper', command: 'relai-cache-keeper', title: 'Cache i limity', purpose: 'Stan cache albo zmiana ustawienia',
-    description: 'Stan cache promptu i ustawienia relai-cache-keeper',
-    argumentHint: '[ttl 5|60|auto] [straznik on|off] [prog 150k] [alerty on|off] [progi 10,5] [limit-warn 90] [limit-warn-week 98] [zwrot 20]',
+    mod: 'relai-cache-keeper', command: 'relai-cache-keeper', title: pl('Cache i limity'), purpose: pl('Stan cache albo zmiana ustawienia'),
+    description: 'Stan cache promptu i ustawienia relai-cache-keeper', // pl:read
+    argumentHint: '[ttl 5|60|auto] [straznik on|off] [prog 150k] [alerty on|off] [progi 10,5] [limit-warn 90] [limit-warn-week 98] [zwrot 20]', // pl:read
     fields: [
       // Said by what each does; the mod's own word stands in the preview (USPRAWNIENIA_PANELU E5, U22)
-      { kind: 'choice', key: 'setting', label: 'Co ustawić', emit: true, options: [
-        { value: '', label: 'nic, tylko pokaż stan' },
-        { value: 'ttl', label: 'czas życia cache' },
-        { value: 'straznik', label: 'pytanie przed drogim wysłaniem' },
-        { value: 'prog', label: 'od ilu tokenów pytać' },
-        { value: 'alerty', label: 'ostrzeżenia, że cache wygasa' },
-        { value: 'progi', label: 'ile minut wcześniej ostrzegać' },
-        { value: 'limit-warn', label: 'próg limitu 5 godzin' },
-        { value: 'limit-warn-week', label: 'próg limitu tygodnia' },
-        { value: 'zwrot', label: 'kiedy opłaca się nowy czat' },
+      { kind: 'choice', key: 'setting', label: pl('Co ustawić'), emit: true, options: [
+        { value: '', label: pl('nic, tylko pokaż stan') },
+        { value: 'ttl', label: pl('czas życia cache') },
+        { value: 'straznik', label: pl('pytanie przed drogim wysłaniem') },
+        { value: 'prog', label: pl('od ilu tokenów pytać') },
+        { value: 'alerty', label: pl('ostrzeżenia, że cache wygasa') },
+        { value: 'progi', label: pl('ile minut wcześniej ostrzegać') },
+        { value: 'limit-warn', label: pl('próg limitu 5 godzin') },
+        { value: 'limit-warn-week', label: pl('próg limitu tygodnia') },
+        { value: 'zwrot', label: pl('kiedy opłaca się nowy czat') },
       ] },
-      { kind: 'choice', key: 'ttl', label: 'Czas życia', emit: true, when: { key: 'setting', values: ['ttl'] }, options: [
-        { value: '5', label: '5 minut' }, { value: '60', label: '60 minut' }, { value: 'auto', label: 'niech mod zmierzy sam' },
+      { kind: 'choice', key: 'ttl', label: pl('Czas życia'), emit: true, when: { key: 'setting', values: ['ttl'] }, options: [
+        { value: '5', label: pl('5 minut') }, { value: '60', label: pl('60 minut') }, { value: 'auto', label: pl('niech mod zmierzy sam') },
       ] },
-      { kind: 'choice', key: 'guard', label: 'Pytanie', emit: true, when: { key: 'setting', values: ['straznik'] }, options: [
-        { value: 'on', label: 'włączone' }, { value: 'off', label: 'wyłączone' },
+      { kind: 'choice', key: 'guard', label: pl('Pytanie'), emit: true, when: { key: 'setting', values: ['straznik'] }, options: [
+        { value: 'on', label: pl('włączone') }, { value: 'off', label: pl('wyłączone') },
       ] },
-      { kind: 'text', key: 'big', label: 'Od ilu tokenów', isRequired: true, when: { key: 'setting', values: ['prog'] }, pattern: /^[1-9]\d*k?$/i, patternHint: 'liczba tokenów, np. 150k' },
-      { kind: 'choice', key: 'alerts', label: 'Ostrzeżenia', emit: true, when: { key: 'setting', values: ['alerty'] }, options: [
-        { value: 'on', label: 'włączone' }, { value: 'off', label: 'wyłączone' },
+      { kind: 'text', key: 'big', label: pl('Od ilu tokenów'), isRequired: true, when: { key: 'setting', values: ['prog'] }, pattern: /^[1-9]\d*k?$/i, patternHint: pl('liczba tokenów, np. 150k') },
+      { kind: 'choice', key: 'alerts', label: pl('Ostrzeżenia'), emit: true, when: { key: 'setting', values: ['alerty'] }, options: [
+        { value: 'on', label: pl('włączone') }, { value: 'off', label: pl('wyłączone') },
       ] },
-      { kind: 'text', key: 'warn', label: 'Minuty przed końcem', isRequired: true, when: { key: 'setting', values: ['progi'] }, pattern: /^([1-9]|[1-5]\d)(,([1-9]|[1-5]\d))*$/, patternHint: 'minuty od 1 do 59 po przecinku, np. 10,5' },
-      { kind: 'text', key: 'limit', label: 'Próg w %, puste = wybór na karcie', when: { key: 'setting', values: ['limit-warn', 'limit-warn-week'] }, pattern: /^([1-9]|[1-9]\d)$/, patternHint: 'liczba całkowita od 1 do 99' },
-      { kind: 'text', key: 'payback', label: 'Po ilu wiadomościach', isRequired: true, when: { key: 'setting', values: ['zwrot'] }, pattern: WHOLE, patternHint: 'liczba całkowita, np. 20' },
+      { kind: 'text', key: 'warn', label: pl('Minuty przed końcem'), isRequired: true, when: { key: 'setting', values: ['progi'] }, pattern: /^([1-9]|[1-5]\d)(,([1-9]|[1-5]\d))*$/, patternHint: pl('minuty od 1 do 59 po przecinku, np. 10,5') },
+      { kind: 'text', key: 'limit', label: pl('Próg w %, puste = wybór na karcie'), when: { key: 'setting', values: ['limit-warn', 'limit-warn-week'] }, pattern: /^([1-9]|[1-9]\d)$/, patternHint: pl('liczba całkowita od 1 do 99') },
+      { kind: 'text', key: 'payback', label: pl('Po ilu wiadomościach'), isRequired: true, when: { key: 'setting', values: ['zwrot'] }, pattern: WHOLE, patternHint: pl('liczba całkowita, np. 20') },
     ],
   },
   {
-    mod: 'relai-cache-keeper', command: 'relai-cache-keeper-keepwarm', title: 'Podtrzymanie cache', purpose: 'Podtrzymuj cache tej sesji albo wyłącz',
-    description: 'Podtrzymuj cache tej sesji (domyślnie 4 h)', argumentHint: '[godziny|off]',
+    mod: 'relai-cache-keeper', command: 'relai-cache-keeper-keepwarm', title: pl('Podtrzymanie cache'), purpose: pl('Podtrzymuj cache tej sesji albo wyłącz'),
+    description: 'Podtrzymuj cache tej sesji (domyślnie 4 h)', argumentHint: '[godziny|off]', // pl:read
     fields: [
-      { kind: 'choice', key: 'mode', label: 'tryb', emit: true, options: [
-        { value: '', label: 'włącz (albo wyłącz, gdy trwa)' },
-        { value: 'off', label: 'off — wyłącz' },
+      { kind: 'choice', key: 'mode', label: pl('tryb'), emit: true, options: [
+        { value: '', label: pl('włącz (albo wyłącz, gdy trwa)') },
+        { value: 'off', label: pl('off — wyłącz') },
       ] },
-      { kind: 'text', key: 'hours', label: 'godziny, puste = z ustawień', when: { key: 'mode', values: [''] }, pattern: /^([1-9]|1[0-2])$/, patternHint: 'od 1 do 12' },
+      { kind: 'text', key: 'hours', label: pl('godziny, puste = z ustawień'), when: { key: 'mode', values: [''] }, pattern: /^([1-9]|1[0-2])$/, patternHint: pl('od 1 do 12') },
     ],
   },
   {
-    mod: 'relai-cache-keeper', command: 'relai-cache-keeper-handoff', title: 'Przekazanie', purpose: 'Przekaż pracę do świeżego czatu',
-    description: 'Przekazanie do świeżego czatu', argumentHint: '[dalej]',
+    mod: 'relai-cache-keeper', command: 'relai-cache-keeper-handoff', title: pl('Przekazanie'), purpose: pl('Przekaż pracę do świeżego czatu'),
+    description: 'Przekazanie do świeżego czatu', argumentHint: '[dalej]', // pl:read
     fields: [
-      { kind: 'choice', key: 'mode', label: 'krok', emit: true, options: [
-        { value: '', label: 'przygotuj przekazanie' },
-        { value: 'dalej', label: 'dalej — wyczyść czat i kontynuuj' },
-      ] },
-    ],
-  },
-  {
-    mod: 'relai-mods', command: 'relai-mods', title: 'Kokpit modów', purpose: 'Otwórz listę modów, pluginów i hooków',
-    description: 'RelAI Mods: mody, pluginy i hooki z dysku — przełączanie, szczegóły i przeładowanie', argumentHint: '', fields: [],
-  },
-  {
-    mod: 'relai-browser', command: 'relai-browser', title: 'Browser', purpose: 'Stan, tryb i skala obrazów',
-    description: 'RelAI Browser: full lets the next picture through whole; describe or shrink; scale 0.5, min 512, pane', argumentHint: '',
-    fields: [
-      { kind: 'choice', key: 'action', label: 'akcja', emit: true, options: [
-        { value: '', label: 'stan' },
-        { value: 'full', label: 'full — następny obraz w całości' },
-        { value: 'shrink', label: 'shrink — zmniejszaj obrazy' },
-        { value: 'describe', label: 'describe — opis słowami' },
-        { value: 'scale', label: 'scale — skala zmniejszenia' },
-        { value: 'min', label: 'min — najmniejszy bok w px' },
-        { value: 'pane', label: 'pane — lista obrazów' },
-      ] },
-      { kind: 'text', key: 'model', label: 'model opisu, puste = domyślny', when: { key: 'action', values: ['describe'] }, pattern: MODEL_ID, patternHint: 'id modelu, np. claude-haiku-5-5' },
-      { kind: 'text', key: 'scale', label: 'skala', isRequired: true, when: { key: 'action', values: ['scale'] }, pattern: NUMBER, patternHint: 'liczba, np. 0.5' },
-      { kind: 'text', key: 'min', label: 'piksele', isRequired: true, when: { key: 'action', values: ['min'] }, pattern: NUMBER, patternHint: 'liczba, np. 512' },
-    ],
-  },
-  {
-    mod: 'relai-input-router', command: 'relai-input-router', title: 'Input Router', purpose: 'Statystyki, przełączniki i model pomocnika',
-    description: 'RelAI Input Router: stats; full lets the next large read through whole; off|on file, off|on connector; pane; model <id>', argumentHint: '',
-    fields: [
-      { kind: 'choice', key: 'action', label: 'akcja', emit: true, options: [
-        { value: '', label: 'stats — statystyki' },
-        { value: 'full', label: 'full — następny duży odczyt w całości' },
-        { value: 'off file', label: 'off file — pliki bez pomocnika' },
-        { value: 'on file', label: 'on file — pliki przez pomocnika' },
-        { value: 'off connector', label: 'off connector — konektory bez pomocnika' },
-        { value: 'on connector', label: 'on connector — konektory przez pomocnika' },
-        { value: 'pane', label: 'pane — karty przekazań' },
-        { value: 'model', label: 'model — model pomocnika' },
-      ] },
-      { kind: 'text', key: 'model', label: 'model pomocnika', isRequired: true, when: { key: 'action', values: ['model'] }, pattern: MODEL_ID, patternHint: 'id modelu, np. claude-haiku-5-5' },
-    ],
-  },
-  {
-    mod: 'relai-model-router', command: 'relai-model-router', title: 'Model Router', purpose: 'Statystyki, włączenie i wybór przy różnicy',
-    description: 'RelAI Model Router: stats; on|off; pane; mine|suggestion|session|ask (this session, for a model named in the call or the subagent default)', argumentHint: '',
-    fields: [
-      { kind: 'choice', key: 'action', label: 'akcja', emit: true, options: [
-        { value: '', label: 'stats — statystyki' },
-        { value: 'on', label: 'on — włącz' },
-        { value: 'off', label: 'off — wyłącz' },
-        { value: 'pane', label: 'pane — wybory sędziego' },
-        { value: 'mine', label: 'mine — zawsze mój model' },
-        { value: 'suggestion', label: 'suggestion — zawsze propozycja' },
-        { value: 'session', label: 'session — propozycja w tej sesji' },
-        { value: 'ask', label: 'ask — pytaj kartą' },
+      { kind: 'choice', key: 'mode', label: pl('krok'), emit: true, options: [
+        { value: '', label: pl('przygotuj przekazanie') },
+        { value: 'dalej', label: pl('dalej — wyczyść czat i kontynuuj') },
       ] },
     ],
   },
   {
-    mod: 'relai-effort', command: 'relai-effort', title: 'Effort', purpose: 'Stan, włączenie, karta albo auto, próg i limit czasu',
-    description: 'RelAI Effort: stats; on|off; ask|auto; mute|unmute; back; threshold 300|600|1000; timeout 1|3|5|0; pane', argumentHint: '',
+    mod: 'relai-mods', command: 'relai-mods', title: pl('Kokpit modów'), purpose: pl('Otwórz listę modów, pluginów i hooków'),
+    description: 'RelAI Mods: mody, pluginy i hooki z dysku — przełączanie, szczegóły i przeładowanie', argumentHint: '', fields: [], // pl:read
+  },
+  {
+    mod: 'relai-browser', command: 'relai-browser', title: pl('Browser'), purpose: pl('Stan, tryb i skala obrazów'),
+    description: 'RelAI Browser: full lets the next picture through whole; describe or shrink; scale 0.5, min 512, pane', argumentHint: '', // pl:read
     fields: [
-      { kind: 'choice', key: 'action', label: 'akcja', emit: true, options: [
-        { value: '', label: 'stats — stan' },
-        { value: 'on', label: 'on — włącz' },
-        { value: 'off', label: 'off — wyłącz' },
-        { value: 'ask', label: 'ask — pytaj kartą' },
-        { value: 'auto', label: 'auto — przełączaj sam' },
-        { value: 'mute', label: 'mute — nie pytaj w tej sesji' },
-        { value: 'unmute', label: 'unmute — pytaj znowu' },
-        { value: 'back', label: 'back — wróć do poziomu z /effort' },
-        { value: 'threshold', label: 'threshold — od ilu znaków oceniać' },
-        { value: 'timeout', label: 'timeout — ile czeka karta' },
-        { value: 'pane', label: 'pane — panel' },
+      { kind: 'choice', key: 'action', label: pl('akcja'), emit: true, options: [
+        { value: '', label: pl('stan') },
+        { value: 'full', label: pl('full — następny obraz w całości') },
+        { value: 'shrink', label: pl('shrink — zmniejszaj obrazy') },
+        { value: 'describe', label: pl('describe — opis słowami') },
+        { value: 'scale', label: pl('scale — skala zmniejszenia') },
+        { value: 'min', label: pl('min — najmniejszy bok w px') },
+        { value: 'pane', label: pl('pane — lista obrazów') },
+      ] },
+      { kind: 'text', key: 'model', label: pl('model opisu, puste = domyślny'), when: { key: 'action', values: ['describe'] }, pattern: MODEL_ID, patternHint: pl('id modelu, np. claude-haiku-5-5') },
+      { kind: 'text', key: 'scale', label: pl('skala'), isRequired: true, when: { key: 'action', values: ['scale'] }, pattern: NUMBER, patternHint: pl('liczba, np. 0.5') },
+      { kind: 'text', key: 'min', label: pl('piksele'), isRequired: true, when: { key: 'action', values: ['min'] }, pattern: NUMBER, patternHint: pl('liczba, np. 512') },
+    ],
+  },
+  {
+    mod: 'relai-input-router', command: 'relai-input-router', title: pl('Input Router'), purpose: pl('Statystyki, przełączniki i model pomocnika'),
+    description: 'RelAI Input Router: stats; full lets the next large read through whole; off|on file, off|on connector; pane; model <id>', argumentHint: '', // pl:read
+    fields: [
+      { kind: 'choice', key: 'action', label: pl('akcja'), emit: true, options: [
+        { value: '', label: pl('stats — statystyki') },
+        { value: 'full', label: pl('full — następny duży odczyt w całości') },
+        { value: 'off file', label: pl('off file — pliki bez pomocnika') },
+        { value: 'on file', label: pl('on file — pliki przez pomocnika') },
+        { value: 'off connector', label: pl('off connector — konektory bez pomocnika') },
+        { value: 'on connector', label: pl('on connector — konektory przez pomocnika') },
+        { value: 'pane', label: pl('pane — karty przekazań') },
+        { value: 'model', label: pl('model — model pomocnika') },
+      ] },
+      { kind: 'text', key: 'model', label: pl('model pomocnika'), isRequired: true, when: { key: 'action', values: ['model'] }, pattern: MODEL_ID, patternHint: pl('id modelu, np. claude-haiku-5-5') },
+    ],
+  },
+  {
+    mod: 'relai-model-router', command: 'relai-model-router', title: pl('Model Router'), purpose: pl('Statystyki, włączenie i wybór przy różnicy'),
+    description: 'RelAI Model Router: stats; on|off; pane; mine|suggestion|session|ask (this session, for a model named in the call or the subagent default)', argumentHint: '', // pl:read
+    fields: [
+      { kind: 'choice', key: 'action', label: pl('akcja'), emit: true, options: [
+        { value: '', label: pl('stats — statystyki') },
+        { value: 'on', label: pl('on — włącz') },
+        { value: 'off', label: pl('off — wyłącz') },
+        { value: 'pane', label: pl('pane — wybory sędziego') },
+        { value: 'mine', label: pl('mine — zawsze mój model') },
+        { value: 'suggestion', label: pl('suggestion — zawsze propozycja') },
+        { value: 'session', label: pl('session — propozycja w tej sesji') },
+        { value: 'ask', label: pl('ask — pytaj kartą') },
+      ] },
+    ],
+  },
+  {
+    mod: 'relai-effort', command: 'relai-effort', title: pl('Effort'), purpose: pl('Stan, włączenie, karta albo auto, próg i limit czasu'),
+    description: 'RelAI Effort: stats; on|off; ask|auto; mute|unmute; back; threshold 300|600|1000; timeout 1|3|5|0; pane', argumentHint: '', // pl:read
+    fields: [
+      { kind: 'choice', key: 'action', label: pl('akcja'), emit: true, options: [
+        { value: '', label: pl('stats — stan') },
+        { value: 'on', label: pl('on — włącz') },
+        { value: 'off', label: pl('off — wyłącz') },
+        { value: 'ask', label: pl('ask — pytaj kartą') },
+        { value: 'auto', label: pl('auto — przełączaj sam') },
+        { value: 'mute', label: pl('mute — nie pytaj w tej sesji') },
+        { value: 'unmute', label: pl('unmute — pytaj znowu') },
+        { value: 'back', label: pl('back — wróć do poziomu z /effort') },
+        { value: 'threshold', label: pl('threshold — od ilu znaków oceniać') },
+        { value: 'timeout', label: pl('timeout — ile czeka karta') },
+        { value: 'pane', label: pl('pane — panel') },
       ] },
       // The mod's own default stands first in both lists
-      { kind: 'choice', key: 'threshold', label: 'próg w znakach', emit: true, when: { key: 'action', values: ['threshold'] }, options: [
+      { kind: 'choice', key: 'threshold', label: pl('próg w znakach'), emit: true, when: { key: 'action', values: ['threshold'] }, options: [
         { value: '600', label: '600' }, { value: '300', label: '300' }, { value: '1000', label: '1000' },
       ] },
-      { kind: 'choice', key: 'timeout', label: 'limit czasu karty', emit: true, when: { key: 'action', values: ['timeout'] }, options: [
-        { value: '3', label: '3 min' }, { value: '1', label: '1 min' }, { value: '5', label: '5 min' }, { value: '0', label: 'bez limitu' },
+      { kind: 'choice', key: 'timeout', label: pl('limit czasu karty'), emit: true, when: { key: 'action', values: ['timeout'] }, options: [
+        { value: '3', label: pl('3 min') }, { value: '1', label: pl('1 min') }, { value: '5', label: pl('5 min') }, { value: '0', label: pl('bez limitu') },
       ] },
     ],
   },
   {
-    mod: 'relai-research', command: 'relai-research', title: 'Research', purpose: 'Pytanie do sieci albo ustawienie',
-    description: 'Research: [deep] question; pane, on, off, auto, manual, stats, model <id>', argumentHint: '',
+    mod: 'relai-research', command: 'relai-research', title: pl('Research'), purpose: pl('Pytanie do sieci albo ustawienie'),
+    description: 'Research: [deep] question; pane, on, off, auto, manual, stats, model <id>', argumentHint: '', // pl:read
     fields: [
-      { kind: 'choice', key: 'action', label: 'akcja', emit: true, options: [
-        { value: '', label: 'pytanie szybkie (puste = stan)' },
-        { value: 'deep', label: 'deep — pytanie dogłębne' },
-        { value: 'on', label: 'on — włącz' },
-        { value: 'off', label: 'off — wyłącz' },
-        { value: 'auto', label: 'auto — notatki z WebSearch' },
-        { value: 'manual', label: 'manual — tylko na żądanie' },
-        { value: 'pane', label: 'pane — panel' },
-        { value: 'model', label: 'model — model pomocnika' },
+      { kind: 'choice', key: 'action', label: pl('akcja'), emit: true, options: [
+        { value: '', label: pl('pytanie szybkie (puste = stan)') },
+        { value: 'deep', label: pl('deep — pytanie dogłębne') },
+        { value: 'on', label: pl('on — włącz') },
+        { value: 'off', label: pl('off — wyłącz') },
+        { value: 'auto', label: pl('auto — notatki z WebSearch') },
+        { value: 'manual', label: pl('manual — tylko na żądanie') },
+        { value: 'pane', label: pl('pane — panel') },
+        { value: 'model', label: pl('model — model pomocnika') },
       ] },
       // The mod reads a question that is a setting word, or opens with "deep "/"model ", as that setting
-      { kind: 'text', key: 'question', label: 'pytanie, puste = stan', when: { key: 'action', values: [''] }, pattern: RESEARCH_QUESTION, patternHint: RESEARCH_HINT },
-      { kind: 'text', key: 'deepQuestion', label: 'pytanie', isRequired: true, when: { key: 'action', values: ['deep'] }, pattern: RESEARCH_QUESTION, patternHint: RESEARCH_HINT },
-      { kind: 'text', key: 'model', label: 'model pomocnika', isRequired: true, when: { key: 'action', values: ['model'] }, pattern: MODEL_ID, patternHint: 'id modelu, np. claude-haiku-5-5' },
+      { kind: 'text', key: 'question', label: pl('pytanie, puste = stan'), when: { key: 'action', values: [''] }, pattern: RESEARCH_QUESTION, patternHint: RESEARCH_HINT },
+      { kind: 'text', key: 'deepQuestion', label: pl('pytanie'), isRequired: true, when: { key: 'action', values: ['deep'] }, pattern: RESEARCH_QUESTION, patternHint: RESEARCH_HINT },
+      { kind: 'text', key: 'model', label: pl('model pomocnika'), isRequired: true, when: { key: 'action', values: ['model'] }, pattern: MODEL_ID, patternHint: pl('id modelu, np. claude-haiku-5-5') },
     ],
   },
 ]);
@@ -448,13 +456,13 @@ export function buildCommand(form, values, name = form.command) {
     if (!isShown(field, values)) continue;
     const v = valueOf(field, values);
     if (field.kind === 'choice') {
-      if (!field.options.some((o) => o.value === v)) errors.push(`${field.label}: wartość spoza listy („${v}”)`);
+      if (!field.options.some((o) => o.value === v)) errors.push(tr`${tr(field.label)}: wartość spoza listy („${v}”)`);
       else if (field.emit && v) parts.push(v);
       continue;
     }
-    if (/[\r\n]/.test(v)) { errors.push(`${field.label}: jedna linia, bez znaku nowej linii`); continue; }
-    if (!v) { if (field.isRequired) errors.push(`${field.label}: wymagane`); continue; }
-    if (field.pattern && !field.pattern.test(v)) { errors.push(`${field.label}: ${field.patternHint ?? 'zły format'}`); continue; }
+    if (/[\r\n]/.test(v)) { errors.push(tr`${tr(field.label)}: jedna linia, bez znaku nowej linii`); continue; }
+    if (!v) { if (field.isRequired) errors.push(tr`${tr(field.label)}: wymagane`); continue; }
+    if (field.pattern && !field.pattern.test(v)) { errors.push(`${tr(field.label)}: ${tr(field.patternHint ?? pl('zły format'))}`); continue; }
     parts.push(field.prefix ? `${field.prefix} ${v}` : v);
   }
   const args = parts.join(' ');
@@ -509,12 +517,12 @@ export function checkForms(headers, forms = FORMS) {
   let paired = 0;
   for (const h of headers) {
     const form = forms.find((f) => f.command === h.command);
-    if (!form) rejected.push({ command: h.command, reason: 'komenda bez formularza' });
-    else if (form.argumentHint !== h.argumentHint) rejected.push({ command: h.command, reason: 'argument-hint inny niż ten, z którego powstał formularz' });
+    if (!form) rejected.push({ command: h.command, reason: 'komenda bez formularza' }); // pl:read
+    else if (form.argumentHint !== h.argumentHint) rejected.push({ command: h.command, reason: 'argument-hint inny niż ten, z którego powstał formularz' }); // pl:read
     else paired += 1;
   }
   for (const f of forms) {
-    if (!headers.some((h) => h.command === f.command)) rejected.push({ command: f.command, reason: 'formularz bez komendy' });
+    if (!headers.some((h) => h.command === f.command)) rejected.push({ command: f.command, reason: 'formularz bez komendy' }); // pl:read
   }
   return { headers: headers.length, paired, rejected };
 }
@@ -533,14 +541,14 @@ export function checkModForms(registrations, forms = MOD_FORMS) {
   let paired = 0;
   for (const r of registrations) {
     const form = forms.find((f) => f.command === r.command);
-    if (!form) rejected.push({ command: r.command, reason: 'komenda bez formularza' });
-    else if (form.description !== r.description) rejected.push({ command: r.command, reason: 'opis inny niż w rejestracji komendy' });
-    else if (form.argumentHint !== r.argumentHint) rejected.push({ command: r.command, reason: 'argumentHint inny niż w rejestracji komendy' });
-    else if (!MODS.some((m) => m.id === form.mod)) rejected.push({ command: r.command, reason: 'mod formularza spoza listy MODS' });
+    if (!form) rejected.push({ command: r.command, reason: 'komenda bez formularza' }); // pl:read
+    else if (form.description !== r.description) rejected.push({ command: r.command, reason: 'opis inny niż w rejestracji komendy' }); // pl:read
+    else if (form.argumentHint !== r.argumentHint) rejected.push({ command: r.command, reason: 'argumentHint inny niż w rejestracji komendy' }); // pl:read
+    else if (!MODS.some((m) => m.id === form.mod)) rejected.push({ command: r.command, reason: 'mod formularza spoza listy MODS' }); // pl:read
     else paired += 1;
   }
   for (const f of forms) {
-    if (!registrations.some((r) => r.command === f.command)) rejected.push({ command: f.command, reason: 'formularz bez komendy' });
+    if (!registrations.some((r) => r.command === f.command)) rejected.push({ command: f.command, reason: 'formularz bez komendy' }); // pl:read
   }
   return { registrations: registrations.length, forms: forms.length, paired, rejected };
 }

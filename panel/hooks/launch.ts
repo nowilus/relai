@@ -9,10 +9,14 @@
 // No `$` here (P-023 pkt 10): pure functions; register.tsx runs the process or the tool.
 
 import { samePath } from './core/decisions.mjs'
+import { pl, translator } from './core/lang.mjs'
 import { titleOf } from './core/session-title.mjs'
+import { EN as WORDS } from './core/words-launch.mjs'
 import { FOCUS_DIR, parseFocus } from './focus'
 import type { FocusTarget } from './focus'
 import type { Said } from './pane-parts'
+
+const tr = translator(WORDS)
 
 export type Platform = 'win32' | 'darwin' | 'linux'
 
@@ -35,7 +39,7 @@ const MAX_Q = 14_000
 
 // The deep link of a new session in `cwd` with `text` typed in its prompt box
 export function deepLink(cwd: string, text: string): string {
-  if (text.length > MAX_Q) throw new Error(`komenda dłuższa niż ${MAX_Q} znaków`)
+  if (text.length > MAX_Q) throw new Error(tr`komenda dłuższa niż ${MAX_Q} znaków`)
   return `claude://code/new?folder=${encodeURIComponent(cwd)}&q=${encodeURIComponent(text)}`
 }
 
@@ -80,20 +84,25 @@ export function isClassifierRefusal(message: string): boolean {
 // The model and the effort are the plan's (E8): without them the app starts its default model (P-084).
 export type StartOptions = { model?: string | null, effort?: string | null, isConsented: boolean }
 
+// What the app is told of the consent, in the project's language
+const backgroundOf = (topic: string, stage: string, isConsented: boolean): string => (isConsented
+  ? tr`Panel RelAI: człowiek potwierdził na karcie start etapu ${stage} planu ${topic} w nowej sesji. `
+    + tr`Zgoda z karty leży w pliku .claude/relai/zgoda-etapu/ i jest ważna 10 minut; komenda etapu jest w prompcie.`
+  : tr`Pasek RelAI: człowiek otworzył tę sesję przyciskiem „Otwórz ${stage} obok” dla planu ${topic}. `
+    + tr`To nie jest zgoda na start etapu: pokaż kartę startu i poczekaj na odpowiedź człowieka. Komenda etapu jest w prompcie.`)
+
+const plainTitle = (topic: string, stage: string): string => tr`Etap ${stage} planu ${topic}`
+
 export function startSessionArgs(topic: string, stage: string, text: string, name: string, o: StartOptions): Record<string, unknown> {
   return {
     initiation: 'user_asked',
-    title: titleOf({ kind: 'plan', plan: topic, stage, name }) ?? `Etap ${stage} planu ${topic}`,
+    title: titleOf({ kind: 'plan', plan: topic, stage, name }) ?? plainTitle(topic, stage),
     prompt: text,
     context: 'fresh',
     use_worktree: false,
     ...(o.model ? { model: o.model } : {}),
     ...(o.effort ? { effort: o.effort } : {}),
-    background: o.isConsented
-      ? `Panel RelAI: człowiek potwierdził na karcie start etapu ${stage} planu ${topic} w nowej sesji. `
-        + 'Zgoda z karty leży w pliku .claude/relai/zgoda-etapu/ i jest ważna 10 minut; komenda etapu jest w prompcie.'
-      : `Pasek RelAI: człowiek otworzył tę sesję przyciskiem „Otwórz ${stage} obok” dla planu ${topic}. `
-        + 'To nie jest zgoda na start etapu: pokaż kartę startu i poczekaj na odpowiedź człowieka. Komenda etapu jest w prompcie.',
+    background: backgroundOf(topic, stage, o.isConsented),
   }
 }
 
@@ -150,25 +159,25 @@ export function linkedStage(text: string): string | null {
 // canShow: the app can place a session beside this one, so the strip offers "Otwórz obok"
 export type Started = { via: 'link' | 'app', session: string | null, isBeside: boolean, canShow?: boolean }
 
-const WHERE_LISTED = 'znajdziesz ją na liście sesji po lewej'
+const WHERE_LISTED = pl('znajdziesz ją na liście sesji po lewej')
 
 // What the panel says after the session opened (UX accepted 2026-10-12; beside this one since E8)
 export function openedWords(text: string, s: Started): string {
-  if (s.via === 'link') return `Otwarto nową sesję z ${text} — naciśnij w niej Enter (zgoda ważna 10 min).`
+  if (s.via === 'link') return tr`Otwarto nową sesję z ${text} — naciśnij w niej Enter (zgoda ważna 10 min).`
   return s.isBeside
-    ? `Nowa sesja z ${text} stoi obok. Zapyta tam jeszcze raz, czy zaczynać.`
-    : `Nowa sesja z ${text} ruszyła, ale nie stanęła obok: ${WHERE_LISTED}. Zapyta jeszcze raz, czy zaczynać.`
+    ? tr`Nowa sesja z ${text} stoi obok. Zapyta tam jeszcze raz, czy zaczynać.`
+    : tr`Nowa sesja z ${text} ruszyła, ale nie stanęła obok: ${tr(WHERE_LISTED)}. Zapyta jeszcze raz, czy zaczynać.`
 }
 
 /** The same as the strip says it: with what to do next, and the session when the app can show it. */
 export function openedSaid(text: string, s: Started): Said {
-  const next = s.via === 'link' ? 'Okno z nową sesją otworzyła aplikacja. Ta sesja zostaje bez zmian.'
-    : 'Potwierdź tam start przyciskiem „Zaczynamy” na pasku albo jednym słowem. Ta sesja zostaje bez zmian.'
+  const next = s.via === 'link' ? tr`Okno z nową sesją otworzyła aplikacja. Ta sesja zostaje bez zmian.`
+    : tr`Potwierdź tam start przyciskiem „Zaczynamy” na pasku albo jednym słowem. Ta sesja zostaje bez zmian.`
   return { kind: 'ok', text: openedWords(text, s), next, ...(s.canShow && s.session ? { session: s.session } : {}) }
 }
 
 // The same for the plan bar's "Otwórz E… obok", which gives no consent
 export function besideWords(stage: string, s: Started): string {
-  if (s.via === 'link') return `Otwarto okno nowej sesji z ${stage}: naciśnij w nim Enter, a potem potwierdź start`
-  return s.isBeside ? `${stage} stoi obok i zapyta tam o zgodę na start` : `Sesja z ${stage} ruszyła, ale nie stanęła obok: ${WHERE_LISTED}`
+  if (s.via === 'link') return tr`Otwarto okno nowej sesji z ${stage}: naciśnij w nim Enter, a potem potwierdź start`
+  return s.isBeside ? tr`${stage} stoi obok i zapyta tam o zgodę na start` : tr`Sesja z ${stage} ruszyła, ale nie stanęła obok: ${tr(WHERE_LISTED)}`
 }

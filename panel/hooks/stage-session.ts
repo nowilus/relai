@@ -3,7 +3,9 @@
 
 import { consentFile, consentOf, consentPath, isClosedStage, stageArgs, stageCard, stageModel, stageToStart, usedConsent, withConsent } from './core/decisions.mjs'
 import type { Action } from './core/decisions.mjs'
+import { translator } from './core/lang.mjs'
 import { promptLink } from './core/progress.mjs'
+import { EN as WORDS } from './core/words-launch.mjs'
 import { readNext } from './bar-acts'
 import type { BarIo } from './bar-acts'
 import { DETACH_TOOL, OPENED_PATH, OPEN_TOOL, SESSIONS_SERVER, WINDOW_SERVER, answerText, effortOf, hasTool, modelIdOf, openedFile, openedOf, sessionIdOf } from './beside'
@@ -15,6 +17,8 @@ import type { ChatMode, StartOptions, Started } from './launch'
 import { readWork, relaiRoot } from './pane-io'
 import { failure } from './pane-parts'
 import { canOf } from './since'
+
+const tr = translator(WORDS)
 
 // ---------- a stage in a new session (NOWA_SESJA) ----------
 // The card's one step: the consent file and the focus handoff first (the new session's panel reads
@@ -39,7 +43,7 @@ export async function openSession(h: Host, a: Extract<Action, { kind: 'newSessio
   const at = await h.now()
   // A session the app opened for this stage in the last minutes: a second one would only double it (E8)
   const held = openedOf(await h.read(join(h.session().cwd, OPENED_PATH)), { now: at, cwd: h.session().cwd, topic: a.topic, stage: a.stage })
-  if (held?.session) throw new Error(`${a.stage} jest już otwarty w nowej sesji, znajdziesz ją na liście po lewej`)
+  if (held?.session) throw new Error(tr`${a.stage} jest już otwarty w nowej sesji, znajdziesz ją na liście po lewej`)
   const consent = join(h.session().cwd, consentPath(a.topic, a.stage))
   const file = consentFile({ card: a.card, topic: a.topic, stage: a.stage, cwd: h.session().cwd, at })
   await h.write(consent, file)
@@ -92,7 +96,7 @@ async function planOptions(h: Host, a: { topic: string, stage: string }): Promis
 // Neither undoes a start that worked: not placed beside is said, not failed.
 async function placeBeside(h: Host, session: string): Promise<boolean> {
   const isBeside = await h.call(WINDOW_SERVER, OPEN_TOOL, { session_id: session, target: 'split' })
-    .then((r) => { answerText(r, 'aplikacja odmówiła'); return true }).catch(() => false)
+    .then((r) => { answerText(r, tr`aplikacja odmówiła`); return true }).catch(() => false)
   await h.call(SESSIONS_SERVER, DETACH_TOOL, { session_id: session }).catch(() => undefined)
   return isBeside
 }
@@ -100,11 +104,11 @@ async function placeBeside(h: Host, session: string): Promise<boolean> {
 // "Otwórz obok" in the strip: the session the card opened, brought beside this one, which stays (P-087)
 export async function showSession(h: Host, session: string): Promise<boolean> {
   try {
-    answerText(await h.call(WINDOW_SERVER, OPEN_TOOL, { session_id: session, target: 'split' }), 'aplikacja odmówiła')
-    await h.say('Nowa sesja stoi obok.', 'ok', { next: 'Ta sesja zostaje bez zmian.', session })
+    answerText(await h.call(WINDOW_SERVER, OPEN_TOOL, { session_id: session, target: 'split' }), tr`aplikacja odmówiła`)
+    await h.say(tr`Nowa sesja stoi obok.`, 'ok', { next: tr`Ta sesja zostaje bez zmian.`, session })
     return true
   } catch (err) {
-    await h.say(failure('Znajdziesz ją na liście sesji po lewej.', 'Nie otwarto sesji obok', err), 'error', { session })
+    await h.say(failure(tr`Znajdziesz ją na liście sesji po lewej.`, tr`Nie otwarto sesji obok`, err), 'error', { session })
     return false
   }
 }
@@ -119,15 +123,15 @@ async function launch(h: Host, a: StageOf, text: string, options: StartOptions):
       if (!isClassifierRefusal(err instanceof Error ? err.message : String(err))) throw err
     }
     if (r !== null) {
-      const session = sessionIdOf(answerText(r, 'aplikacja odmówiła startu sesji'))
+      const session = sessionIdOf(answerText(r, tr`aplikacja odmówiła startu sesji`))
       const canShow = hasTool((await h.tools().catch(() => [])).map((t) => t.name), WINDOW_SERVER, OPEN_TOOL)
       return { via: 'app', session, isBeside: session !== null && (await placeBeside(h, session)), canShow }
     }
   }
   const os = await platform(h)
-  if (os === null) throw new Error('nie rozpoznano systemu, więc nie ma czym otworzyć linku')
+  if (os === null) throw new Error(tr`nie rozpoznano systemu, więc nie ma czym otworzyć linku`)
   const r = await h.run(openArgv(os, deepLink(h.session().cwd, text)), { timeoutMs: 15_000 })
-  if (r.exitCode !== 0) throw new Error(`otwarcie linku zakończyło się kodem ${r.exitCode}${r.stderr ? ': ' + r.stderr.slice(0, 120) : ''}`)
+  if (r.exitCode !== 0) throw new Error(tr`otwarcie linku zakończyło się kodem ${r.exitCode}${r.stderr ? ': ' + r.stderr.slice(0, 120) : ''}`)
   return { via: 'link', session: null, isBeside: false }
 }
 
@@ -212,9 +216,9 @@ export async function stageFromLink(h: Host, text: string): Promise<string | nul
   // After this hook answered: the dropped prompt leaves the session idle for the command
   h.after(1, () => {
     void h.command({ command: name, args: withConsent(args, card) })
-      .catch((err) => h.say(failure('Wpisz /relai-stage w czacie — procedura zapyta o zgodę.', `Nie uruchomiono ${args}`, err), 'error'))
+      .catch((err) => h.say(failure(tr`Wpisz /relai-stage w czacie — procedura zapyta o zgodę.`, tr`Nie uruchomiono ${args}`, err), 'error'))
   })
-  return `Start etapu ${args} z karty panelu (zgoda ${card}).`
+  return tr`Start etapu ${args} z karty panelu (zgoda ${card}).`
 }
 
 // At session.start: the focus a card handed to the session it opened, taken once
@@ -236,9 +240,9 @@ export async function prepareStage(h: Host, topic: string, asked: string, chat: 
   const isActive = !topic
   const { plan } = h.session()
   const statusPath = topic ? `docs/plany/${topic}/STATUS.md` : plan.kind === 'ok' ? plan.statusPath : null
-  if (statusPath === null) return h.offer({ kind: 'blocked', reason: 'brak aktywnego planu — wpisz TEMAT planu' })
+  if (statusPath === null) return h.offer({ kind: 'blocked', reason: tr`brak aktywnego planu — wpisz TEMAT planu` })
   const statusMd = await h.read(join(h.session().cwd, statusPath))
-  if (statusMd === null) return h.offer({ kind: 'blocked', reason: `nie można odczytać ${statusPath}` })
+  if (statusMd === null) return h.offer({ kind: 'blocked', reason: tr`nie można odczytać ${statusPath}` })
   const stage = asked || (shown && !isClosedStage(statusMd, shown) ? shown : '')
   const id = stageToStart(statusMd, stage || null)
   const link = id ? promptLink(statusMd, id, statusPath) : null
