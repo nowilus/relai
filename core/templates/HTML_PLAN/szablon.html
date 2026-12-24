@@ -3,357 +3,561 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
 <title>PLAN — {{TYTUL}}</title>
 <style>
 /*{{FONTY}}*/
 
 /* ——————————————————————————————————————————————————————————————
-   DESIGN TOKENS — kierunek „Warsztat" (RelAI, wybrany 2026-08-08)
+   DESIGN TOKENS — wygląd „Szlak" (RelAI, wybrany 2026-12-23)
    Zmieniasz wygląd? Zmieniaj tutaj, nie w regułach niżej.
+   Pierwszy blok to wygląd jasny i wydruk, drugi — ciemny.
    —————————————————————————————————————————————————————————————— */
 :root{
   /* płaszczyzny */
-  --tlo:#f2e9d8;          /* tło strony — środek między korkiem a kremem */
-  --kartka:#fffdf7;       /* karta sekcji, tabela, pole */
-  --kartka-2:#f8f1e2;     /* nagłówek tabeli, tło przycisku pod kursorem */
+  --tlo:#f2e9d8;          /* ziemia pod szlakiem, wciśnięte pola */
+  --kartka:#fffdf7;       /* tło strony, pole formularza */
+  --kartka-2:#f8f1e2;     /* wnętrze przystanku, nagłówek tabeli, uwaga */
   /* tekst */
   --txt:#312c25;
-  --txt-2:#61594c;
-  --txt-3:#8f8574;
+  --txt-2:#61594c;        /* opis, podpis: najcichszy kolor dla słów */
+  --txt-3:#8f8574;        /* tylko znaki i kreski, nigdy słowa */
   /* kreski */
   --linia:#e0d3ba;
   --linia-2:#cdbc9c;
-  /* barwy sygnalne */
-  --glina:#c4643c;        /* akcent główny: nawigacja, numery, wykresy */
-  --glina-2:#a8502e;      /* akcent główny, wariant ciemniejszy (tekst) */
-  --musztarda:#d9a134;    /* podkreślenia, punkt zwrotu, druga pinezka */
-  --szalwia:#5f8a68;      /* wartości dodatnie, kryteria, trzecia pinezka */
+  /* barwy palety: rysunki, wykresy, obręcze */
+  --glina:#c4643c;
+  --glina-2:#a8502e;
+  --musztarda:#d9a134;
+  --szalwia:#5f8a68;
+  --niebo:#2f8fb0;
+  --kamien:#93a1b8;
+  /* słowa niosące stan: kontrast co najmniej 4,5 : 1 na każdej płaszczyźnie */
+  --bursztyn:#7d5205;     /* odnośnik, szacunek, uwaga */
+  --zielen:#2a6323;       /* fakt, wybrany, plus */
+  --zle:#9c2f18;          /* ryzyko wysokie, minus */
+  --na-bursztyn:#fbeccb; --na-zielen:#e3f0db; --na-zle:#fae1d8;
+  /* szlak */
+  --tusz:#0c0e18;         /* obrys drogi i przystanku */
+  --droga:#a7b0c0;
+  --przebyta:#3fa85a;
+  --tu:#f2ae45;           /* przystanek, przy którym jesteśmy; na nim tekst barwą --tusz */
+  --darn:#4a8a4c;         /* kreska pod nagłówkiem sekcji */
+  /* pionowa droga to gotowy obraz: zmieniasz --droga albo --przebyta, zmień też stroke w jego SVG */
+  --droga-pion:url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyMCIgaGVpZ2h0PSI4OCIgZmlsbD0ibm9uZSI+PHBhdGggZD0iTTEwIC0xQzYgMjEgNiAyNSAxMCA0NFMxNCA2OSAxMCA4OSIgc3Ryb2tlPSIjMGMwZTE4IiBzdHJva2Utd2lkdGg9IjcuNiIvPjxwYXRoIGQ9Ik0xMCAtMUM2IDIxIDYgMjUgMTAgNDRTMTQgNjkgMTAgODkiIHN0cm9rZT0iI2E3YjBjMCIgc3Ryb2tlLXdpZHRoPSI0LjgiLz48cGF0aCBkPSJNMTAgLTFDNiAyMSA2IDI1IDEwIDQ0UzE0IDY5IDEwIDg5IiBzdHJva2U9IiNmZmYiIHN0cm9rZS1vcGFjaXR5PSIuNiIgc3Ryb2tlLXdpZHRoPSIxLjEiIHN0cm9rZS1kYXNoYXJyYXk9IjMgNCIvPjwvc3ZnPg==);
+  --droga-przebyta:url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyMCIgaGVpZ2h0PSI4OCIgZmlsbD0ibm9uZSI+PHBhdGggZD0iTTEwIC0xQzYgMjEgNiAyNSAxMCA0NFMxNCA2OSAxMCA4OSIgc3Ryb2tlPSIjMGMwZTE4IiBzdHJva2Utd2lkdGg9IjcuNiIvPjxwYXRoIGQ9Ik0xMCAtMUM2IDIxIDYgMjUgMTAgNDRTMTQgNjkgMTAgODkiIHN0cm9rZT0iIzNmYTg1YSIgc3Ryb2tlLXdpZHRoPSI0LjgiLz48cGF0aCBkPSJNMTAgLTFDNiAyMSA2IDI1IDEwIDQ0UzE0IDY5IDEwIDg5IiBzdHJva2U9IiNmZmYiIHN0cm9rZS1vcGFjaXR5PSIuNjUiIHN0cm9rZS13aWR0aD0iMS4xIiBzdHJva2UtZGFzaGFycmF5PSIzIDQiLz48L3N2Zz4=);
   /* promienie */
-  --r-s:10px; --r-m:14px; --r-l:20px; --r-xl:28px;
-  /* cienie */
-  --cien-s:0 1px 2px rgba(90,72,44,.07), 0 4px 10px rgba(90,72,44,.06);
-  --cien:0 2px 3px rgba(90,72,44,.09), 0 10px 24px rgba(90,72,44,.1);
+  --r-s:8px; --r-m:14px; --r-l:20px;
   /* kroje */
-  --pis:'Kalam','Segoe Script','Comic Sans MS',cursive;   /* nagłówki, pasek, akcenty */
-  --ui:'Hanken Grotesk',-apple-system,'Segoe UI',Roboto,sans-serif;  /* treść */
-  --mono:'SFMono-Regular',Consolas,'Liberation Mono',monospace;      /* liczby, kod */
+  --pis:'Nunito','Segoe UI',system-ui,sans-serif;                 /* wszystko, co jest słowem */
+  --mono:'SFMono-Regular',Consolas,'Liberation Mono',monospace;   /* kod i nazwy plików */
+  color-scheme:light;
+}
+@media screen and (prefers-color-scheme:dark){
+  :root{
+    --tlo:#262b36; --kartka:#15161a; --kartka-2:#20242e;
+    --txt:#f3f1ea; --txt-2:#bdb9ad; --txt-3:#8b887e;
+    --linia:#343945; --linia-2:#4b5262;
+    --glina:#f08a68; --glina-2:#ff9c80; --musztarda:#f0b84a; --szalwia:#6cc47d; --niebo:#46bfdf; --kamien:#93a1b8;
+    --bursztyn:#f2c063; --zielen:#86d694; --zle:#ff9c80;
+    --na-bursztyn:#3a2e15; --na-zielen:#1c3524; --na-zle:#41241c;
+    --droga:#6c7890; --darn:#4d9456;
+    /* pionowa droga to gotowy obraz: zmieniasz --droga albo --przebyta, zmień też stroke w jego SVG */
+  --droga-pion:url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyMCIgaGVpZ2h0PSI4OCIgZmlsbD0ibm9uZSI+PHBhdGggZD0iTTEwIC0xQzYgMjEgNiAyNSAxMCA0NFMxNCA2OSAxMCA4OSIgc3Ryb2tlPSIjMGMwZTE4IiBzdHJva2Utd2lkdGg9IjcuNiIvPjxwYXRoIGQ9Ik0xMCAtMUM2IDIxIDYgMjUgMTAgNDRTMTQgNjkgMTAgODkiIHN0cm9rZT0iIzU5NjQ3YyIgc3Ryb2tlLXdpZHRoPSI0LjgiLz48cGF0aCBkPSJNMTAgLTFDNiAyMSA2IDI1IDEwIDQ0UzE0IDY5IDEwIDg5IiBzdHJva2U9IiNmZmYiIHN0cm9rZS1vcGFjaXR5PSIuMzUiIHN0cm9rZS13aWR0aD0iMS4xIiBzdHJva2UtZGFzaGFycmF5PSIzIDQiLz48L3N2Zz4=);
+    color-scheme:dark;
+  }
 }
 
 *{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%; scroll-behavior:smooth}
-body{
-  margin:0; color:var(--txt); font-family:var(--ui); font-size:15.5px; line-height:1.62;
-  background-color:var(--tlo);
-  background-image:
-    radial-gradient(circle at 22% 24%, rgba(255,255,255,.34) 0 1.4px, transparent 2px),
-    radial-gradient(circle at 68% 62%, rgba(150,125,85,.14) 0 1.4px, transparent 2px),
-    radial-gradient(1100px 620px at 50% -12%, rgba(255,252,243,.9), rgba(255,252,243,0) 70%),
-    radial-gradient(820px 520px at 98% 18%, rgba(252,242,224,.75), rgba(252,242,224,0) 66%);
-  background-size:28px 28px, 36px 36px, auto, auto;
-  background-attachment:scroll, scroll, fixed, fixed;
-}
-a{color:var(--glina); text-underline-offset:3px}
-:focus-visible{outline:2.5px solid var(--glina); outline-offset:3px; border-radius:6px}
-code{font-family:var(--mono); font-size:.85em; background:var(--kartka-2); border:1px solid var(--linia); border-radius:5px; padding:.05em .35em; color:#7a5f34}
+html{-webkit-text-size-adjust:100%; scroll-padding-top:4.8rem}
+body{margin:0; color:var(--txt); background:var(--kartka); font-family:var(--pis); font-size:16px; line-height:1.62; font-weight:450}
+a{color:var(--bursztyn); text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--niebo); outline-offset:3px; border-radius:6px}
+code{font-family:var(--mono); font-size:.86em; background:var(--kartka-2); border-radius:5px; padding:.1em .28em; overflow-wrap:anywhere}
+b,strong{font-weight:750}
+main{overflow-wrap:break-word}
+p,li,h2,h3,h4,figcaption,.uwaga,.notka .tyt{overflow-wrap:anywhere}
+svg text{font-family:var(--pis)}
 
-.tablica{max-width:70rem; margin:0 auto; padding:0 1.1rem 5rem}
+/* układ: na szerokim ekranie spis stoi z lewej, na wąskim jest paskiem u góry */
+.tablica{max-width:78rem; margin:0 auto; padding:0 1.1rem 4rem}
+@media screen and (min-width:1080px){
+  .tablica{display:grid; grid-template-columns:13.5rem minmax(0,1fr); column-gap:3.5rem; padding:0 2rem 5rem}
+}
 
-/* ——— KOMPONENT: pasek górny ——— */
-.pasek{
-  position:sticky; top:.7rem; z-index:40; margin-top:.7rem;
-  display:flex; gap:.5rem; align-items:center; flex-wrap:wrap;
-  padding:.5rem .65rem; border-radius:999px; border:1px solid rgba(224,211,186,.95);
-  background:rgba(252,247,238,.78); backdrop-filter:blur(12px) saturate(1.25);
-  -webkit-backdrop-filter:blur(12px) saturate(1.25); box-shadow:var(--cien-s);
+/* ——— KOMPONENT: spis sekcji (szlak przez dokument) ——— */
+.pasek{position:sticky; top:0; z-index:40; display:flex; align-items:center; gap:.8rem; margin:0 -1.1rem; padding:.45rem 1.1rem; background:var(--kartka); border-bottom:1px solid var(--linia)}
+.pasek .znak{display:flex; align-items:center; gap:.5rem; flex:none; font-size:.95rem; color:var(--txt-2)}
+.pasek .znak svg{width:1.7rem; height:1.7rem; flex:none}
+.pasek .znak b{color:var(--txt); font-weight:800}
+.pasek nav{display:flex; gap:.1rem; overflow-x:auto; flex:1; min-width:0; padding:.2rem; scrollbar-width:none; counter-reset:sekcja}
+.pasek nav a{display:flex; align-items:center; gap:.4rem; flex:none; padding:.25rem .55rem .25rem .3rem; border-radius:99px; font-size:.88rem; font-weight:700; line-height:1.3; color:var(--txt-2); text-decoration:none}
+.pasek nav a::before{
+  counter-increment:sekcja; content:counter(sekcja); flex:none; display:grid; place-items:center; width:1.55rem; height:1.55rem;
+  border-radius:50%; border:2px solid var(--tusz); box-shadow:inset 0 0 0 1.5px var(--droga); background:var(--kartka-2); color:var(--txt); font-size:.74rem; font-weight:800;
 }
-.pasek .znak{display:flex; align-items:center; gap:.45rem; padding:0 .45rem 0 .25rem}
-.pasek .znak b{font-family:var(--pis); font-weight:700; font-size:1.2rem}
-.pasek .znak span{font-family:var(--pis); font-size:1.05rem; color:var(--txt-3)}
-.pasek nav{display:flex; gap:.12rem; overflow-x:auto; flex:1; scrollbar-width:thin; padding:.1rem}
-.pasek nav a{
-  flex:none; text-decoration:none; color:var(--txt-2); padding:.22rem .62rem .3rem;
-  font-family:var(--pis); font-size:1.06rem; line-height:1.25;
-  border-radius:999px; transition:background .18s ease, color .18s ease;
+.pasek nav a:hover{color:var(--txt); background:var(--kartka-2)}
+.pasek nav a.tu{color:var(--txt)}
+.pasek nav a:has(~ a.tu)::before{box-shadow:inset 0 0 0 2.5px var(--przebyta)}
+.pasek nav a.tu::before{background:var(--tu); color:var(--tusz); box-shadow:none}
+.pasek button{flex:none; font:inherit; font-size:.82rem; font-weight:700; color:var(--txt-2); background:none; border:1.5px solid var(--linia-2); border-radius:99px; padding:.2rem .75rem; cursor:pointer}
+.pasek button:hover{color:var(--txt); border-color:var(--txt-2)}
+@media (max-width:640px){.pasek .znak span,.pasek .znak b,.pasek button{display:none}}
+@media screen and (min-width:1080px){
+  html{scroll-padding-top:2rem}
+  .pasek{top:0; align-self:start; flex-direction:column; align-items:stretch; gap:1.1rem; max-height:100vh; margin:0; padding:2.4rem 0 1.5rem; overflow-y:auto; border:0; background:none}
+  .pasek nav{flex:none; flex-direction:column; gap:0; overflow:visible; padding:0}
+  .pasek nav a{position:relative; gap:.7rem; padding:.36rem .6rem .36rem .2rem; font-size:.93rem; border-radius:12px; isolation:isolate}
+  .pasek nav a::before{width:1.8rem; height:1.8rem; font-size:.8rem}
+  /* droga między przystankami: od środka jednego do środka następnego */
+  .pasek nav a:not(:last-child)::after{content:""; position:absolute; z-index:-1; left:.45rem; top:50%; width:20px; height:100%; background:var(--droga-pion) center top/20px 88px repeat-y}
+  .pasek nav a:has(~ a.tu)::after{background-image:var(--droga-przebyta)}
+  .pasek button{align-self:start}
 }
-.pasek nav a:hover{background:var(--kartka-2); color:var(--txt)}
-.pasek nav a.tu{background:var(--glina); color:#fff; font-weight:700}
-.pasek .stan{flex:none; font-family:var(--pis); font-size:1.15rem; color:var(--glina); padding:0 .55rem; transform:rotate(-3deg)}
-@media (max-width:700px){.pasek .znak span{display:none}}
 
 /* ——— KOMPONENT: szyld ——— */
-header.szyld{
-  position:relative; margin:2.2rem 0 1.5rem; padding:2rem 1.6rem 1.7rem; background:var(--kartka);
-  border:1px solid var(--linia); border-radius:var(--r-xl); box-shadow:var(--cien);
-}
-header.szyld::after{content:""; position:absolute; inset:.45rem; border:2px dashed rgba(196,100,60,.2); border-radius:22px; pointer-events:none}
-.tasma{
-  position:absolute; top:-.7rem; width:5.4rem; height:1.45rem; background:rgba(255,238,206,.72);
-  border:1px solid rgba(210,182,126,.5); box-shadow:0 1px 3px rgba(90,72,44,.1); border-radius:2px;
-}
-.tasma.lw{left:1.6rem; transform:rotate(-2.5deg)}
-.tasma.pr{right:1.6rem; transform:rotate(2deg)}
-.nadpis{font-family:var(--pis); font-size:1.3rem; color:var(--glina); margin:0 0 .3rem}
-h1{font-family:var(--pis); font-weight:700; font-size:clamp(2.15rem,6.2vw,3.6rem); line-height:1.07; margin:0 0 .5rem}
-.podkreslenie{display:block; width:min(22rem,70%); margin:-.1rem 0 1rem; color:var(--musztarda)}
-.podtytul{font-size:1.1rem; color:var(--txt-2); max-width:46ch; margin:0 0 1.3rem}
-.metki{display:flex; flex-wrap:wrap; gap:.5rem}
-.metka{display:inline-flex; align-items:center; gap:.4rem; padding:.34rem .8rem; border-radius:999px; background:var(--kartka-2); border:1px solid var(--linia); font-size:.85rem; color:var(--txt-2)}
-.metka b{color:var(--txt); font-weight:700}
-.metka.akc{background:#fdf0e8; border-color:#eec4ad; color:var(--glina-2)}
-.metka i{width:.5rem; height:.5rem; border-radius:50%; background:currentColor; flex:none}
+.szyld{padding:2rem 0 .4rem}
+.nadpis{margin:0 0 .35rem; font-weight:700; color:var(--txt-2)}
+h1{margin:0 0 .6rem; font-weight:800; font-size:clamp(1.85rem,1.3rem + 2.4vw,2.9rem); line-height:1.12; letter-spacing:-.015em; text-wrap:balance; overflow-wrap:break-word}
+.podtytul{max-width:58ch; margin:0 0 1.6rem; font-size:1.12rem; line-height:1.5; color:var(--txt-2)}
+.metki{display:grid; gap:.9rem 1.4rem; margin:0 0 1.4rem}
+@media (min-width:560px){.metki{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media screen and (min-width:1240px){.metki{grid-template-columns:repeat(4,auto); justify-content:space-between}}
+.metka{display:flex; align-items:center; gap:.75rem; font-size:.86rem; line-height:1.3; color:var(--txt-2)}
+.metka b{display:block; text-wrap:balance; font-size:1.08rem; font-weight:800; line-height:1.25; color:var(--txt)}
 
-/* ——— KOMPONENT: sekcja (kartka na pinezce) ——— */
-section{
-  position:relative; margin:1.7rem 0; padding:1.8rem 1.5rem 1.6rem; background:var(--kartka);
-  border:1px solid var(--linia); border-radius:var(--r-xl); box-shadow:var(--cien); scroll-margin-top:5rem;
+/* ——— KOMPONENT: przystanek (obręcz z rysunkiem) ———
+   Barwa obręczy: --obrecz ustawiana klasą b-… na przystanku albo rodzicu */
+.przyst{flex:none; width:3.1rem; height:3.1rem; padding:.42rem; border-radius:50%; background:var(--kartka-2); border:2.2px solid var(--tusz); box-shadow:inset 0 0 0 2px var(--obrecz,var(--musztarda)); overflow:visible}
+.b-niebo{--obrecz:var(--niebo)} .b-zielen{--obrecz:var(--szalwia)} .b-glina{--obrecz:var(--glina)} .b-kamien{--obrecz:var(--kamien)}
+
+/* ——— KOMPONENT: szlak etapów ———
+   Stan przystanku to klasa na <li>: zrobiony, teraz, gotowy, pominiety; bez klasy: jeszcze przed nami.
+   Klasy ustawiają zmienne, z których korzystają rysunki etap-1…etap-10. */
+.szlak{display:grid; grid-auto-flow:column; grid-auto-columns:minmax(5.8rem,1fr); overflow-x:auto; list-style:none; margin:0 0 1rem; padding:.4rem 0 .6rem}
+.szlak li{margin:0; min-width:0; max-width:none; hyphens:auto; background:linear-gradient(var(--tlo),var(--tlo)) 0 48px/100% 24px no-repeat; text-align:center; font-size:.84rem; line-height:1.3; color:var(--txt-2)}
+.szlak .droga{display:block; width:100%; height:76px; overflow:visible}
+.szlak a{display:block; color:inherit; text-decoration:none; border-radius:8px}
+.szlak a:focus-visible,.pasek nav a:focus-visible{outline-offset:-3px}
+.szlak a:hover b{text-decoration:underline; text-underline-offset:3px}
+.szlak a > :not(svg){padding:0 .3rem}
+.szlak b{display:block; font-size:.98rem; font-weight:800; color:var(--txt)}
+.szlak small{display:block; font-size:.8rem; font-weight:700; color:var(--txt-2)}
+.szlak .zrobiony small{color:var(--zielen)} .szlak .teraz small,.szlak .gotowy small{color:var(--bursztyn)}
+.szlak li:first-child{--wej-jest:none}
+.szlak li:last-child{--wyj-jest:none; --meta:inline}
+.szlak li:only-child{--meta:none}
+.szlak .zrobiony,.szlak .teraz,.szlak .gotowy,.szlak .pominiety{--czeka:none}
+.szlak .zrobiony{--zrobiony:inline; --wej:var(--przebyta); --wyj:var(--przebyta)}
+.szlak .teraz{--teraz:inline}
+.szlak .gotowy{--gotowy:inline}
+.szlak .zrobiony + .teraz,.szlak .zrobiony + .gotowy{--wej:var(--przebyta)}
+.szlak .pominiety{--pominiety:inline}
+@media screen and (max-width:640px){
+  /* na telefonie jeden rząd do przesunięcia palcem, żeby szlak nie odsuwał treści */
+  .szlak{display:flex; overflow-x:auto; margin-inline:-1.1rem; padding-inline:1.1rem; scrollbar-width:none}
+  .szlak li{flex:0 0 7.2rem}
+  .metki{gap:.55rem 1rem}
+  .metka .przyst{width:2.5rem; height:2.5rem; padding:.32rem}
 }
-section:nth-of-type(odd){transform:rotate(.3deg)}
-section:nth-of-type(even){transform:rotate(-.3deg)}
-@media (max-width:640px){section{padding:1.6rem 1rem 1.2rem; transform:none!important}}
-.pinezka{position:absolute; top:-.6rem; left:50%; margin-left:-.7rem; width:1.4rem; height:1.4rem}
-.tyt-sek{display:flex; align-items:baseline; gap:.7rem; flex-wrap:wrap; margin-bottom:.9rem}
-.tyt-sek .nr{font-family:var(--pis); font-weight:700; font-size:1.9rem; color:var(--glina); line-height:1}
-h2{font-family:var(--pis); font-weight:700; font-size:1.6rem; margin:0; line-height:1.12}
-.tyt-sek .szept{font-size:.82rem; color:var(--txt-3); margin-left:auto}
-h3{font-family:var(--pis); font-weight:700; font-size:1.2rem; margin:1.4rem 0 .5rem; color:var(--txt-2)}
-p{margin:0 0 .85rem; max-width:72ch}
-.lead{font-size:1.06rem}
-ul,ol{margin:0 0 .9rem; padding-left:1.3rem}
-li{margin:.32rem 0}
+
+/* ——— KOMPONENT: sekcja (kamień milowy i darń) ——— */
+section{display:flow-root; margin:0 0 3.4rem}
+@media screen and (min-width:1080px){section{scroll-margin-top:1.6rem}}
+.tyt-sek{display:flex; align-items:flex-end; gap:.35rem .8rem; flex-wrap:wrap; margin:0 0 1.3rem; border-bottom:2.6px solid var(--darn)}
+.tyt-sek .kamien{flex:none; width:2.9rem; height:2.77rem; margin-bottom:-1px; overflow:visible}
+.tyt-sek .nr{align-self:center; font-weight:800; font-size:1.1rem; color:var(--txt-2)}
+h2{flex:1 1 12rem; align-self:center; margin:0; font-weight:800; font-size:1.55rem; line-height:1.2; letter-spacing:-.01em}
+.tyt-sek .szept{margin-left:auto; padding-bottom:.45rem; font-size:.88rem; color:var(--txt-2)}
+@media screen and (max-width:640px){
+  /* podpis sekcji pod kreską, żeby kamień dalej na niej stał */
+  .tyt-sek:has(.szept){border-bottom:0}
+  .tyt-sek .szept{flex:1 0 100%; margin:-.35rem 0 0; padding:.4rem 0 0; border-top:2.6px solid var(--darn)}
+}
+h3{margin:1.8rem 0 .5rem; font-weight:800; font-size:1.14rem; line-height:1.3}
+p{margin:0 0 .9rem; max-width:70ch; text-wrap:pretty}
+.lead{font-size:1.1rem}
+ul,ol{margin:0 0 1rem; padding-left:1.35rem}
+li{margin:.34rem 0; max-width:70ch}
+li::marker{color:var(--txt-2); font-weight:750}
 ul.hak{list-style:none; padding:0}
-ul.hak li{position:relative; padding-left:2.1rem; margin:.7rem 0}
-ul.hak li svg{position:absolute; left:0; top:.1em}
-.kryt{display:block; font-family:var(--pis); font-size:1.05rem; color:var(--szalwia)}
-ul.hak.nie .kryt{color:var(--txt-3)}
+ul.hak li{position:relative; padding-left:2.4rem; margin:.8rem 0}
+ul.hak li > svg{position:absolute; left:0; top:.08em; width:1.5rem; height:1.5rem}
+.kryt{display:block; font-size:.93rem; font-weight:600; color:var(--zielen)}
+ul.hak.nie .kryt{color:var(--txt-2)}
 
-/* ——— KOMPONENT: karteczka na marginesie ——— */
-.karteczka{
-  float:right; width:15rem; margin:.1rem -.4rem 1rem 1.4rem; padding:.9rem 1rem 1rem;
-  background:#fff6dd; border:1px solid #ecd9ab; border-radius:var(--r-m); box-shadow:var(--cien);
-  transform:rotate(1.4deg); font-family:var(--pis); font-size:1.16rem; line-height:1.35; color:#6a5636;
-}
-.karteczka.zielona{background:#eef5ea; border-color:#cfe0c8; color:#415b3f; transform:rotate(-1.5deg)}
-.karteczka b{display:block; font-family:var(--ui); font-size:.68rem; letter-spacing:.13em; text-transform:uppercase; color:var(--txt-3); margin-bottom:.35rem; font-weight:700}
-.karteczka p{margin:0 0 .4rem; max-width:none}
-.karteczka p:last-child{margin-bottom:0}
-@media (max-width:820px){
-  .karteczka{float:none; width:auto; margin:.5rem 0 1.1rem; transform:none}
-  .karteczka.zielona{transform:none}
-}
+/* ——— KOMPONENT: uwaga na boku ——— */
+.uwaga{display:grid; grid-template-columns:auto minmax(0,1fr); gap:.1rem .8rem; align-items:start; margin:0 0 1.2rem; padding:.95rem 1.1rem; border-radius:var(--r-l); background:var(--kartka-2); font-size:.94rem; line-height:1.5}
+.uwaga > .przyst{grid-row:1/9; width:2.7rem; height:2.7rem; padding:.36rem}
+.uwaga > :not(.przyst){grid-column:2}
+.uwaga > b{font-weight:800}
+.uwaga p{margin:0 0 .4rem; max-width:none}
+.uwaga p:last-child{margin-bottom:0}
+/* obok tekstu, ale nie nad tabelą ani figurą: te biorą całą szerokość */
+@media screen and (min-width:900px){.uwaga:not(:has(+ .przewin,+ figure,+ .sym)){float:right; width:19rem; margin:.1rem 0 1.2rem 2rem}}
 
 /* ——— KOMPONENT: etykieta liczby (D-63) ——— */
-.et{font-family:var(--mono); font-size:.6rem; letter-spacing:.07em; padding:.14rem .42rem; border-radius:5px; white-space:nowrap}
-.et-f{background:#e9f0e4; color:#4b6b3f}
-.et-s{background:#fbeeda; color:#8a6416}
+.et{display:inline-block; padding:.02rem .42rem; border-radius:6px; font-size:.7rem; font-weight:800; letter-spacing:.04em; line-height:1.5; white-space:nowrap; vertical-align:.08em}
+.et-f{background:var(--na-zielen); color:var(--zielen)}
+.et-s{background:var(--na-bursztyn); color:var(--bursztyn)}
 
 /* ——— KOMPONENT: tabela ——— */
-.przewin{overflow-x:auto; margin:0 0 .9rem; border:1px solid var(--linia); border-radius:var(--r-m); background:var(--kartka)}
-table{border-collapse:separate; border-spacing:0; width:100%; min-width:36rem; font-size:.87rem}
-th,td{text-align:left; vertical-align:top; padding:.62rem .78rem; border-bottom:1px dashed var(--linia)}
-thead th{background:var(--kartka-2); font-family:var(--pis); font-weight:700; font-size:.95rem; color:var(--txt-2); border-bottom:2px solid var(--linia-2)}
+.przewin{overflow-x:auto; margin:0 0 1.1rem; clear:both}
+table{border-collapse:collapse; width:100%; min-width:38rem; font-size:.93rem; line-height:1.5}
+th,td{text-align:left; vertical-align:top; padding:.7rem .8rem; border-bottom:1px solid var(--linia)}
+thead th{padding-block:.45rem; font-size:.84rem; font-weight:750; color:var(--txt-2); border-bottom:2px solid var(--linia-2)}
 tbody tr:last-child td{border-bottom:0}
-tbody tr:hover td{background:#fdf8ee}
-td.id{font-family:var(--pis); font-weight:700; font-size:1.15rem; color:var(--glina); white-space:nowrap}
-.naklejka{display:inline-block; padding:.16rem .6rem; border-radius:999px; font-size:.74rem; font-weight:700; white-space:nowrap}
-.n-tak{background:#e9f0e4; color:#456338}
-.n-nie{background:#efe9de; color:#7c7263}
-.n-w{background:#fbe6dd; color:#a4472a}
-.n-s{background:#fbeeda; color:#8a6416}
+tbody tr:hover td{background:var(--kartka-2)}
+td.id{font-weight:800; color:var(--txt)}
+.naklejka{display:inline-block; padding:.08rem .65rem; border-radius:99px; font-size:.82rem; font-weight:750; white-space:nowrap}
+.n-tak{background:var(--na-zielen); color:var(--zielen)}
+.n-nie{background:var(--kartka-2); color:var(--txt-2); box-shadow:inset 0 0 0 1px var(--linia-2)}
+.n-w{background:var(--na-zle); color:var(--zle)}
+.n-s{background:var(--na-bursztyn); color:var(--bursztyn)}
+
+/* tabela etapów: pierwsza kolumna jest szlakiem, klasa wiersza stanem przystanku */
+.etapy td{border-bottom:0; padding-block:.75rem 1.1rem}
+.etapy tbody tr:hover td{background:none}
+.etapy td.id{position:relative; isolation:isolate; width:4.4rem; min-width:4.4rem; padding-inline:.2rem; text-align:center; white-space:nowrap; font-size:.92rem; line-height:2.7rem; padding-top:.2rem}
+.etapy td.id::before{content:""; position:absolute; z-index:-2; left:50%; margin-left:-10px; top:0; bottom:0; width:20px; background:var(--droga-pion) center top/20px 88px repeat-y}
+.etapy tr:first-child td.id::before{top:1.5rem}
+.etapy tr:last-child td.id::before{bottom:auto; height:1.5rem}
+.etapy td.id::after{content:""; position:absolute; z-index:-1; left:50%; top:.2rem; width:2.7rem; height:2.7rem; margin-left:-1.35rem; border-radius:50%; background:var(--kartka-2); border:2.2px solid var(--tusz); box-shadow:inset 0 0 0 2px var(--droga)}
+.etapy .zrobiony td.id::before{background-image:var(--droga-przebyta)}
+.etapy .zrobiony td.id::after{box-shadow:inset 0 0 0 3px var(--przebyta)}
+.etapy .gotowy td.id::after{box-shadow:inset 0 0 0 3px var(--tu)}
+.etapy .teraz td.id{color:var(--tusz)}
+.etapy .teraz td.id::after{background:var(--tu); box-shadow:none}
+.etapy .pominiety td.id::after{border-style:dashed; box-shadow:none}
+.etapy td:nth-child(2){font-weight:750}
+.etapy th{width:auto!important}
+.etapy th:nth-child(2){width:17%!important} .etapy th:nth-child(3){width:38%!important} .etapy th:nth-child(5){width:25%!important}
+
+/* na telefonie wiersz staje się blokiem; podpisy pól dopisuje skrypt z nagłówka tabeli */
+@media screen and (max-width:640px){
+  .przewin.skladana{overflow:visible}
+  .skladana table{min-width:0}
+  .skladana table,.skladana tbody,.skladana tr,.skladana td{display:block; width:auto!important}
+  .skladana thead{position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%)}
+  .skladana tr{padding:.85rem 0; border-bottom:1px solid var(--linia)}
+  .skladana tr:last-child{border-bottom:0}
+  .skladana td{padding:.12rem 0; border:0}
+  .skladana td[data-pole]::before{content:attr(data-pole); display:block; margin-top:.35rem; font-size:.8rem; font-weight:700; line-height:1.4; color:var(--txt-2)}
+  .skladana td.id::before,.skladana td:first-child::before,.skladana .etapy td:nth-child(2)::before{display:none}
+  .skladana td:first-child{font-weight:750}
+  .skladana td.id{font-size:1.05rem}
+  .skladana .etapy tr{position:relative; padding:0 0 1.4rem 3.9rem; border:0}
+  .skladana .etapy td.id{position:absolute; left:0; top:0; bottom:0; width:3.2rem!important; min-width:0; font-size:.92rem}
+  .skladana .etapy td.id::before{display:block; margin-top:0}
+  .skladana .etapy td:nth-child(2){padding-top:.55rem; font-size:1.05rem}
+}
 
 /* ——— KOMPONENT: blok zwijalny (wariant, przypadek brzegowy) ——— */
-.notka{position:relative; background:#fffcf4; border:1px solid var(--linia); border-radius:var(--r-m); margin:0 0 .65rem; transition:border-color .25s ease}
-.notka.otw{border-color:#e3c3a6}
-.notka > button{
-  width:100%; display:flex; align-items:center; gap:.8rem; text-align:left; cursor:pointer;
-  background:transparent; border:0; padding:.8rem .95rem; font:inherit; color:inherit;
-  border-radius:var(--r-m); transition:background .18s ease;
-}
-.notka > button:hover{background:var(--kartka-2)}
-.spinacz{flex:none; width:1.45rem; height:1.45rem; color:var(--glina); transition:transform .32s cubic-bezier(.4,0,.2,1)}
-.notka.otw .spinacz{transform:rotate(90deg)}
-.notka .tyt{font-family:var(--pis); font-weight:700; font-size:1.15rem}
-.notka .prawo{margin-left:auto}
-.rulon{display:grid; grid-template-rows:0fr; transition:grid-template-rows .34s cubic-bezier(.4,0,.2,1)}
-.notka.otw .rulon{grid-template-rows:1fr}
-.rulon > div{overflow:hidden}
-.rulon .tresc{padding:.2rem 1rem 1rem 3.25rem}
-@media (max-width:600px){.rulon .tresc{padding-left:1rem}}
-.zaza{display:grid; grid-template-columns:repeat(auto-fit,minmax(12.5rem,1fr)); gap:.5rem 1.5rem; margin:.5rem 0 .8rem}
-.zaza h4{margin:0 0 .25rem; font-family:var(--pis); font-weight:700; font-size:1rem; color:var(--txt-3)}
-.zaza ul{margin:0; padding-left:1.1rem; font-size:.88rem}
+.notka{position:relative; isolation:isolate; margin:0}
+.notka::before{content:""; position:absolute; z-index:-1; left:calc(.4rem + 1.15rem - 10px); top:0; bottom:0; width:20px; background:var(--droga-pion) center top/20px 88px repeat-y}
+.notka:not(.notka + .notka)::before{top:1.8rem}
+.notka:not(:has(+ .notka))::before{bottom:auto; height:1.8rem}
+.notka:not(.notka + .notka):not(:has(+ .notka))::before{display:none}
+.notka > button{width:100%; display:flex; align-items:center; gap:.85rem; min-height:3.6rem; padding:.4rem .7rem .4rem .4rem; text-align:left; font:inherit; color:inherit; background:none; border:0; border-radius:var(--r-m); cursor:pointer}
+.notka > button:hover .tyt{text-decoration:underline; text-decoration-thickness:2px; text-underline-offset:4px}
+.spinacz{flex:none; width:2.3rem; height:2.3rem; padding:.42rem; color:var(--txt); border-radius:50%; background:var(--kartka-2); border:2.2px solid var(--tusz); box-shadow:inset 0 0 0 2px var(--obrecz,var(--droga)); transition:transform .28s cubic-bezier(.2,.8,.2,1)}
+.notka.otw{--obrecz:var(--tu)}
+.notka:has(> button .n-tak){--obrecz:var(--przebyta)}
+.notka.otw > button .spinacz{transform:rotate(90deg)}
+.notka .tyt{font-weight:750; font-size:1.05rem; line-height:1.35}
+.notka .prawo{margin-left:auto; flex:none}
+.rulon{display:grid; grid-template-rows:0fr; transition:grid-template-rows .3s cubic-bezier(.2,.8,.2,1)}
+.rulon > div{overflow:hidden; visibility:hidden; transition:visibility .3s}
+.notka.otw > .rulon{grid-template-rows:1fr}
+.notka.otw > .rulon > div{visibility:visible}
+.rulon .tresc{padding:.1rem .7rem 1.3rem 3.55rem}
+.rulon .tresc > :last-child{margin-bottom:0}
+@media (max-width:480px){.notka > button{flex-wrap:wrap; gap:.3rem .85rem} .notka .tyt{flex:1 1 60%} .notka .prawo{margin-left:3.15rem}}
+.zaza{display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr)); gap:.6rem 2rem; margin:.6rem 0 .9rem}
+.zaza h4{margin:0 0 .2rem; font-weight:800; font-size:.93rem; color:var(--txt-2)}
+.zaza ul{margin:0; padding-left:1.15rem; font-size:.95rem}
 
-/* ——— KOMPONENT: figura (diagram, wykres) ——— */
-figure{margin:1rem 0; padding:0}
+/* ——— KOMPONENT: figura (diagram, wykres) ———
+   Rysunek bierze barwy z klas, nie z atrybutów: inaczej nie zmieni się w ciemnym wyglądzie */
+figure{margin:1.2rem 0 1.4rem; padding:0; clear:both}
 figure svg{display:block; width:100%; height:auto}
-figcaption{font-family:var(--pis); font-size:1.08rem; color:var(--txt-3); margin-top:.4rem; text-align:center}
-.ramka{background:var(--kartka); border:1px solid var(--linia); border-radius:var(--r-l); padding:.9rem .7rem}
+.ramka{overflow-x:auto}
+.ramka > svg{min-width:42rem}
+@media screen and (max-width:640px){.ramka > svg{min-width:52rem}}
+figcaption{margin-top:.5rem; font-size:.9rem; color:var(--txt-2)}
+.krok{fill:var(--kartka-2); stroke:var(--tusz); stroke-width:2.2}
+.krok-wazny{fill:var(--na-bursztyn); stroke:var(--tusz); stroke-width:2.2}
+.krok-dobry{fill:var(--na-zielen); stroke:var(--tusz); stroke-width:2.2}
+.krok-zly{fill:var(--na-zle); stroke:var(--tusz); stroke-width:2.2}
+.lacze,.wyjatek{fill:none; stroke-width:2.6; stroke-linecap:round; stroke-linejoin:round}
+.lacze{stroke:var(--txt-2)}
+.wyjatek{stroke:var(--zle); stroke-dasharray:8 6}
+marker .wyjatek{stroke-dasharray:none}
+.t-nazwa{fill:var(--txt); font-size:17px; font-weight:800}
+.t-opis{fill:var(--txt-2); font-size:13px; font-weight:600}
+.t-nr{fill:var(--bursztyn); font-size:18px; font-weight:800}
+
+/* ——— KOMPONENT: miara (słupki od–do) ——— */
+.miara{list-style:none; margin:1rem 0 .4rem; padding:0}
+.miara li{display:grid; grid-template-columns:minmax(2.6rem,auto) 1fr minmax(5.5rem,auto); align-items:center; gap:.9rem; max-width:none; margin:.55rem 0; font-size:.93rem}
+.miara b{font-weight:800}
+.miara .tor{position:relative; height:1.05rem; border-radius:99px; background:var(--kartka-2); box-shadow:inset 0 0 0 1.5px var(--linia-2)}
+.miara .tor::before,.miara .tor::after{content:""; position:absolute; inset:0 auto 0 0; border-radius:99px; border:2px solid var(--tusz)}
+.miara .tor::before{width:calc(var(--do)/var(--max)*100%); background:color-mix(in srgb,var(--tu) 36%,transparent)}
+.miara .tor::after{width:calc(var(--od)/var(--max)*100%); background:var(--tu)}
 
 /* ——— KOMPONENT: symulator ——— */
-.sym{position:relative; background:linear-gradient(160deg,#fffaef 0%,#faf1de 100%); border:1px solid #e8d5b4; border-radius:var(--r-l); padding:1.6rem 1.1rem 1.2rem; box-shadow:var(--cien-s)}
-.sym h3{margin-top:0}
-.pola{display:grid; grid-template-columns:repeat(auto-fit,minmax(13rem,1fr)); gap:.7rem 1.2rem; margin:.9rem 0 1.1rem}
-.pole label{display:block; font-size:.78rem; color:var(--txt-2); margin-bottom:.25rem}
-.pole .rzad{display:flex; gap:.5rem; align-items:center}
-.pole input[type=range]{flex:1; min-width:0; accent-color:var(--glina)}
-.pole input[type=number]{
-  width:5.4rem; font-family:var(--mono); font-size:.85rem; padding:.3rem .45rem; text-align:right;
-  border-radius:9px; border:1px solid var(--linia-2); background:var(--kartka); color:var(--txt);
-  transition:border-color .18s ease, box-shadow .18s ease;
-}
-.pole input[type=number]:focus{border-color:var(--glina); box-shadow:0 0 0 3px rgba(196,100,60,.13)}
-.wyniki{display:grid; grid-template-columns:repeat(auto-fit,minmax(9.5rem,1fr)); gap:.65rem; margin-bottom:.9rem}
-.wyn{background:var(--kartka); border:1px solid var(--linia); border-radius:var(--r-m); padding:.65rem .75rem}
-.wyn .n{font-size:.68rem; letter-spacing:.06em; text-transform:uppercase; color:var(--txt-3); font-family:var(--mono)}
-.wyn .w{font-family:var(--pis); font-weight:700; font-size:1.5rem; margin-top:.05rem; font-variant-numeric:tabular-nums}
-.wyn.dobry .w{color:var(--szalwia)}
-.wyn.zly .w{color:var(--glina-2)}
-.wyn .d{font-size:.74rem; color:var(--txt-3)}
-.nota{font-size:.8rem; color:var(--txt-3); line-height:1.55; margin:.7rem 0 0}
+.sym{clear:both; margin:1.4rem 0; padding:1.5rem 1.4rem 1.3rem; border-radius:var(--r-l); background:var(--kartka-2)}
+.sym > .glowa{display:flex; align-items:center; gap:.9rem; margin-bottom:.4rem}
+.sym h3{margin:0}
+.pola{display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,14.5rem),1fr)); gap:.9rem 1.8rem; margin:1.1rem 0 1.4rem}
+.pole label{display:block; margin-bottom:.2rem; font-size:.9rem; font-weight:650}
+.pole .rzad{display:flex; gap:.7rem; align-items:center}
+.pole input[type=range]{flex:1; min-width:0; accent-color:var(--niebo)}
+.pole input[type=number]{width:6rem; padding:.36rem .5rem; font:inherit; font-size:.95rem; font-weight:700; text-align:right; color:var(--txt); background:var(--kartka); border:1.5px solid var(--linia-2); border-radius:var(--r-s)}
+.wyniki{display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,10.5rem),1fr)); gap:1rem 1.6rem; margin-bottom:1.2rem}
+.wyn .n{font-size:.86rem; line-height:1.35; color:var(--txt-2)}
+.wyn .w{font-weight:800; font-size:1.42rem; line-height:1.3; overflow-wrap:anywhere}
+.wyn.dobry .w{color:var(--zielen)}
+.wyn.zly .w{color:var(--zle)}
+.wyn .d{font-size:.84rem; color:var(--txt-2)}
+.nota{margin:.8rem 0 0; font-size:.88rem; line-height:1.55; color:var(--txt-2)}
+.w-siatka line{stroke:var(--linia-2); stroke-dasharray:3 6}
+.w-os{stroke:var(--txt-3)}
+.w-linia{fill:none; stroke:var(--szalwia); stroke-width:3.4; stroke-linecap:round; stroke-linejoin:round}
+.w-obszar{fill:var(--szalwia); opacity:.16}
+.w-punkt{fill:var(--tu); stroke:var(--tusz); stroke-width:2.2}
 
-footer{
-  position:relative; margin-top:2rem; padding:1.4rem 1.3rem 1.1rem; background:var(--kartka);
-  border:1px solid var(--linia); border-radius:var(--r-l); box-shadow:var(--cien-s);
-  display:flex; flex-wrap:wrap; gap:.4rem 1.2rem; align-items:center; font-size:.84rem; color:var(--txt-3);
-}
-footer .pis{font-family:var(--pis); font-size:1.2rem; color:var(--glina); margin-left:auto}
+footer{display:flex; flex-wrap:wrap; gap:.3rem 1.5rem; padding-top:1rem; border-top:1px solid var(--linia-2); font-size:.88rem; color:var(--txt-2)}
+footer .pis{margin-left:auto; font-weight:750}
 
-@media (prefers-reduced-motion: reduce){
-  *{transition-duration:.01ms!important; animation-duration:.01ms!important}
-  html{scroll-behavior:auto}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{transition:none!important; animation:none!important}
+}
+
+/* ——— DRUK: jasno, wszystko rozwinięte, nic nie pęka w pół wiersza ——— */
+@page{margin:15mm 14mm}
+@media print{
+  *,*::before,*::after{transition:none!important; animation:none!important; -webkit-print-color-adjust:exact; print-color-adjust:exact}
+  body{background:#fff; font-size:10.5pt; line-height:1.5}
+  .tablica{max-width:none; padding:0}
+  .pasek{display:none}
+  .szyld{padding-top:0}
+  .szlak{grid-auto-columns:minmax(0,1fr); overflow:visible}
+  .szlak:has(li:nth-child(9)){grid-auto-flow:row; grid-template-columns:repeat(auto-fill,minmax(5.8rem,1fr)); row-gap:.8rem}
+  section{margin-bottom:1.8rem}
+  h1,h2,h3,h4,.tyt-sek,.notka > button{break-after:avoid}
+  p,li{orphans:3; widows:3}
+  tr,li,figure,.metki,.szlak,.uwaga,.zaza,.sym{break-inside:avoid}
+  thead{display:table-header-group}
+  .przewin,.ramka{overflow:visible}
+  table{min-width:0; font-size:9pt}
+  table,th,td{overflow-wrap:break-word}
+  th[style],td[style]{width:auto!important}
+  .ramka > svg{min-width:0}
+  .rulon{display:block}
+  .rulon > div{overflow:visible; visibility:visible}
+  .spinacz{transform:rotate(90deg)}
+  .pole input[type=range]{display:none}
+  .uwaga{float:none; width:auto; margin:0 0 1rem}
 }
 </style>
+<noscript><style>.rulon{display:block}.rulon > div{visibility:visible}.pasek button{display:none}</style></noscript>
 </head>
 <body>
+<!--{{RYSUNKI}}-->
 <div class="tablica">
 
 <div class="pasek">
-  <span class="znak">
-    <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19V6a2 2 0 0 1 2-2h9l3 3v12a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2Z" fill="none" stroke="#c4643c" stroke-width="1.8" stroke-linejoin="round"/><path d="M8.5 12.5h7M8.5 16h4.5" stroke="#c4643c" stroke-width="1.8" stroke-linecap="round"/></svg>
-    <b>RelAI</b><span> · plan</span>
-  </span>
+  <div class="znak">
+    <svg aria-hidden="true"><use href="#r-mapa"/></svg>
+    <span><b>RelAI</b><span> · plan</span></span>
+  </div>
   <nav aria-label="Sekcje planu">
-    <a href="#s1">Streszczenie</a><a href="#s2">Cele</a><a href="#s3">Stan</a><a href="#s4">Warianty</a>
-    <a href="#s5">Jak działa</a><a href="#s6">Etapy</a><a href="#s7">Ryzyka</a><a href="#s8">Brzegowe</a>
-    <a href="#s9">Decyzje</a><a href="#s10">Aneksy</a>
+    <a href="#s1">Streszczenie</a>
+    <a href="#s2">Cele</a>
+    <a href="#s3">Stan</a>
+    <a href="#s4">Warianty</a>
+    <a href="#s5">Jak działa</a>
+    <a href="#s6">Etapy</a>
+    <a href="#s7">Ryzyka</a>
+    <a href="#s8">Brzegowe</a>
+    <a href="#s9">Decyzje</a>
+    <a href="#s10">Aneksy</a>
   </nav>
-  <span class="stan">{{STATUS}}</span>
+  <button type="button" id="rozwin" hidden>Rozwiń wszystko</button>
 </div>
 
+<main>
 <header class="szyld">
-  <span class="tasma lw" aria-hidden="true"></span><span class="tasma pr" aria-hidden="true"></span>
   <p class="nadpis">plan wdrożenia · {{DATA}}</p>
   <h1>{{TYTUL}}</h1>
-  <svg class="podkreslenie" viewBox="0 0 400 14" preserveAspectRatio="none" aria-hidden="true">
-    <path d="M3 9C60 3 120 12 180 6 240 1 300 11 397 5" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
-  </svg>
   <p class="podtytul">{{PODTYTUL}}</p>
   <div class="metki">
-    <span class="metka akc"><i></i>status: <b>{{STATUS}}</b></span>
-    <span class="metka">etapów: <b>{{LICZBA_ETAPOW}}</b></span>
-    <span class="metka">pracochłonność: <b>{{PRACOCHLONNOSC}}</b> <span class="et et-s">SZACUNEK</span></span>
-    <span class="metka">model etapów: <b>{{MODEL_WYKONAWCZY}}</b></span>
+    <div class="metka b-zielen"><svg class="przyst" aria-hidden="true"><use href="#r-medal"/></svg><span>status <b>{{STATUS}}</b></span></div>
+    <div class="metka"><svg class="przyst" aria-hidden="true"><use href="#r-cel"/></svg><span>etapów <b>{{LICZBA_ETAPOW}}</b></span></div>
+    <div class="metka b-niebo"><svg class="przyst" aria-hidden="true"><use href="#r-wskaznik"/></svg><span>pracochłonność <b>{{PRACOCHLONNOSC}}</b> <span class="et et-s">SZACUNEK</span></span></div>
+    <div class="metka b-kamien"><svg class="przyst" aria-hidden="true"><use href="#r-robot"/></svg><span>model etapów <b>{{MODEL_WYKONAWCZY}}</b></span></div>
   </div>
+  <!--{{SZLAK_ETAPOW}}-->
 </header>
 
-<!-- Sekcje 1–10 w stałej kolejności ze SPEC_PLAN.md. Pinezki cyklują przez trzy
-     barwy palety: glina (#c4643c), musztarda (#d9a134), szałwia (#5f8a68).
-     Wzorce wypełnienia każdej sekcji — patrz komponenty.html. -->
+<!-- Sekcje 1–10 w stałej kolejności ze SPEC_PLAN.md. Każda zaczyna się kamieniem milowym
+     z rysunkiem. Wzorce wypełnienia sekcji i szlaku etapów — patrz komponenty.html. -->
 
 <section id="s1">
-  <svg class="pinezka" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="7" fill="#c4643c"/><circle cx="9.5" cy="6.5" r="2.2" fill="rgba(255,255,255,.5)"/><path d="M12 16v6" stroke="#8f4526" stroke-width="2" stroke-linecap="round"/></svg>
-  <div class="tyt-sek"><span class="nr">1</span><h2>Streszczenie</h2><span class="szept">{{SZEPT_1}}</span></div>
+  <div class="tyt-sek"><svg class="kamien" viewBox="0 0 46 44" aria-hidden="true"><use href="#kamien"/><use href="#r-dokument" x="8" y="9" width="28" height="28"/></svg><span class="nr">1</span><h2>Streszczenie</h2><span class="szept">{{SZEPT_1}}</span></div>
   {{SEKCJA_1}}
 </section>
 
 <section id="s2">
-  <svg class="pinezka" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="7" fill="#d9a134"/><circle cx="9.5" cy="6.5" r="2.2" fill="rgba(255,255,255,.5)"/><path d="M12 16v6" stroke="#a5761f" stroke-width="2" stroke-linecap="round"/></svg>
-  <div class="tyt-sek"><span class="nr">2</span><h2>Cele i nie-cele</h2><span class="szept">{{SZEPT_2}}</span></div>
+  <div class="tyt-sek"><svg class="kamien" viewBox="0 0 46 44" aria-hidden="true"><use href="#kamien"/><use href="#r-cel" x="8" y="9" width="28" height="28"/></svg><span class="nr">2</span><h2>Cele i nie-cele</h2><span class="szept">{{SZEPT_2}}</span></div>
   {{SEKCJA_2}}
 </section>
 
 <section id="s3">
-  <svg class="pinezka" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="7" fill="#5f8a68"/><circle cx="9.5" cy="6.5" r="2.2" fill="rgba(255,255,255,.5)"/><path d="M12 16v6" stroke="#456338" stroke-width="2" stroke-linecap="round"/></svg>
-  <div class="tyt-sek"><span class="nr">3</span><h2>Stan wyjściowy</h2><span class="szept">{{SZEPT_3}}</span></div>
+  <div class="tyt-sek"><svg class="kamien" viewBox="0 0 46 44" aria-hidden="true"><use href="#kamien"/><use href="#r-kompas" x="8" y="9" width="28" height="28"/></svg><span class="nr">3</span><h2>Stan wyjściowy</h2><span class="szept">{{SZEPT_3}}</span></div>
   {{SEKCJA_3}}
 </section>
 
 <section id="s4">
-  <svg class="pinezka" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="7" fill="#c4643c"/><circle cx="9.5" cy="6.5" r="2.2" fill="rgba(255,255,255,.5)"/><path d="M12 16v6" stroke="#8f4526" stroke-width="2" stroke-linecap="round"/></svg>
-  <div class="tyt-sek"><span class="nr">4</span><h2>Warianty</h2><span class="szept">{{SZEPT_4}}</span></div>
+  <div class="tyt-sek"><svg class="kamien" viewBox="0 0 46 44" aria-hidden="true"><use href="#kamien"/><use href="#r-rozwidlenie" x="8" y="9" width="28" height="28"/></svg><span class="nr">4</span><h2>Warianty</h2><span class="szept">{{SZEPT_4}}</span></div>
   {{SEKCJA_4}}
 </section>
 
 <section id="s5">
-  <svg class="pinezka" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="7" fill="#d9a134"/><circle cx="9.5" cy="6.5" r="2.2" fill="rgba(255,255,255,.5)"/><path d="M12 16v6" stroke="#a5761f" stroke-width="2" stroke-linecap="round"/></svg>
-  <div class="tyt-sek"><span class="nr">5</span><h2>Rozwiązanie — jak to działa</h2><span class="szept">{{SZEPT_5}}</span></div>
+  <div class="tyt-sek"><svg class="kamien" viewBox="0 0 46 44" aria-hidden="true"><use href="#kamien"/><use href="#r-ster" x="8" y="9" width="28" height="28"/></svg><span class="nr">5</span><h2>Rozwiązanie — jak to działa</h2><span class="szept">{{SZEPT_5}}</span></div>
   {{SEKCJA_5}}
 </section>
 
 <section id="s6">
-  <svg class="pinezka" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="7" fill="#5f8a68"/><circle cx="9.5" cy="6.5" r="2.2" fill="rgba(255,255,255,.5)"/><path d="M12 16v6" stroke="#456338" stroke-width="2" stroke-linecap="round"/></svg>
-  <div class="tyt-sek"><span class="nr">6</span><h2>Etapy</h2><span class="szept">{{SZEPT_6}}</span></div>
+  <div class="tyt-sek"><svg class="kamien" viewBox="0 0 46 44" aria-hidden="true"><use href="#kamien"/><use href="#r-mapa" x="8" y="9" width="28" height="28"/></svg><span class="nr">6</span><h2>Etapy</h2><span class="szept">{{SZEPT_6}}</span></div>
   {{SEKCJA_6}}
 </section>
 
 <section id="s7">
-  <svg class="pinezka" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="7" fill="#c4643c"/><circle cx="9.5" cy="6.5" r="2.2" fill="rgba(255,255,255,.5)"/><path d="M12 16v6" stroke="#8f4526" stroke-width="2" stroke-linecap="round"/></svg>
-  <div class="tyt-sek"><span class="nr">7</span><h2>Ryzyka</h2><span class="szept">{{SZEPT_7}}</span></div>
+  <div class="tyt-sek"><svg class="kamien" viewBox="0 0 46 44" aria-hidden="true"><use href="#kamien"/><use href="#r-ostrzezenie" x="8" y="9" width="28" height="28"/></svg><span class="nr">7</span><h2>Ryzyka</h2><span class="szept">{{SZEPT_7}}</span></div>
   {{SEKCJA_7}}
 </section>
 
 <section id="s8">
-  <svg class="pinezka" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="7" fill="#d9a134"/><circle cx="9.5" cy="6.5" r="2.2" fill="rgba(255,255,255,.5)"/><path d="M12 16v6" stroke="#a5761f" stroke-width="2" stroke-linecap="round"/></svg>
-  <div class="tyt-sek"><span class="nr">8</span><h2>Przypadki brzegowe</h2><span class="szept">{{SZEPT_8}}</span></div>
+  <div class="tyt-sek"><svg class="kamien" viewBox="0 0 46 44" aria-hidden="true"><use href="#kamien"/><use href="#r-ratunek" x="8" y="9" width="28" height="28"/></svg><span class="nr">8</span><h2>Przypadki brzegowe</h2><span class="szept">{{SZEPT_8}}</span></div>
   {{SEKCJA_8}}
 </section>
 
 <section id="s9">
-  <svg class="pinezka" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="7" fill="#c4643c"/><circle cx="9.5" cy="6.5" r="2.2" fill="rgba(255,255,255,.5)"/><path d="M12 16v6" stroke="#8f4526" stroke-width="2" stroke-linecap="round"/></svg>
-  <div class="tyt-sek"><span class="nr">9</span><h2>Do rozstrzygnięcia przez człowieka</h2><span class="szept">{{SZEPT_9}}</span></div>
+  <div class="tyt-sek"><svg class="kamien" viewBox="0 0 46 44" aria-hidden="true"><use href="#kamien"/><use href="#r-koperta" x="8" y="9" width="28" height="28"/></svg><span class="nr">9</span><h2>Do rozstrzygnięcia przez człowieka</h2><span class="szept">{{SZEPT_9}}</span></div>
   {{SEKCJA_9}}
 </section>
 
 <section id="s10">
-  <svg class="pinezka" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="7" fill="#5f8a68"/><circle cx="9.5" cy="6.5" r="2.2" fill="rgba(255,255,255,.5)"/><path d="M12 16v6" stroke="#456338" stroke-width="2" stroke-linecap="round"/></svg>
-  <div class="tyt-sek"><span class="nr">10</span><h2>Aneksy</h2><span class="szept">{{SZEPT_10}}</span></div>
+  <div class="tyt-sek"><svg class="kamien" viewBox="0 0 46 44" aria-hidden="true"><use href="#kamien"/><use href="#r-archiwum" x="8" y="9" width="28" height="28"/></svg><span class="nr">10</span><h2>Aneksy</h2><span class="szept">{{SZEPT_10}}</span></div>
   {{SEKCJA_10}}
 </section>
 
 <footer>
-  <span class="tasma lw" aria-hidden="true"></span>
   <span>{{PODPIS}}</span>
   <span class="pis">{{TEMAT_PLANU}}</span>
 </footer>
+</main>
 
 </div>
 
 <script>
 (function(){
   var redukcja = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function wszystkie(wzorzec, gdzie){ return Array.prototype.slice.call((gdzie || document).querySelectorAll(wzorzec)); }
 
   /* zwijanie bloków */
-  document.querySelectorAll('.notka > button').forEach(function(b){
-    b.addEventListener('click', function(){
-      var o = b.getAttribute('aria-expanded') === 'true';
-      b.setAttribute('aria-expanded', o ? 'false' : 'true');
-      b.parentElement.classList.toggle('otw', !o);
+  var guziki = wszystkie('.notka > button');
+  function ustawBlok(b, otwarty){
+    b.setAttribute('aria-expanded', otwarty ? 'true' : 'false');
+    b.parentElement.classList.toggle('otw', otwarty);
+  }
+  function jestOtwarty(b){ return b.getAttribute('aria-expanded') === 'true'; }
+  var zbiorczy = document.getElementById('rozwin');
+  function podpiszZbiorczy(){ zbiorczy.textContent = guziki.every(jestOtwarty) ? 'Zwiń wszystko' : 'Rozwiń wszystko'; }
+  guziki.forEach(function(b){
+    b.addEventListener('click', function(){ ustawBlok(b, !jestOtwarty(b)); podpiszZbiorczy(); });
+  });
+  if (guziki.length > 1){
+    zbiorczy.hidden = false;
+    podpiszZbiorczy();
+    zbiorczy.addEventListener('click', function(){
+      var otworz = !guziki.every(jestOtwarty);
+      guziki.forEach(function(b){ ustawBlok(b, otworz); });
+      podpiszZbiorczy();
+    });
+  }
+
+  /* tabela na telefonie: podpis pola przy każdej komórce, role zostają mimo zmiany układu */
+  wszystkie('.przewin > table').forEach(function(t){
+    var naglowki = wszystkie('thead th', t);
+    if (!naglowki.length || t.querySelector('[colspan],[rowspan]')) return;
+    t.parentElement.classList.add('skladana');
+    t.setAttribute('role', 'table');
+    wszystkie('thead,tbody', t).forEach(function(x){ x.setAttribute('role', 'rowgroup'); });
+    wszystkie('tr', t).forEach(function(x){ x.setAttribute('role', 'row'); });
+    naglowki.forEach(function(x){ x.setAttribute('role', 'columnheader'); });
+    wszystkie('tbody tr', t).forEach(function(w){
+      Array.prototype.forEach.call(w.children, function(k, i){
+        k.setAttribute('role', k.tagName === 'TH' ? 'rowheader' : 'cell');
+        if (naglowki[i] && k.textContent.trim()) k.setAttribute('data-pole', naglowki[i].textContent.trim());
+      });
     });
   });
 
-  /* podświetlenie aktywnej sekcji w pasku */
-  var linki = Array.prototype.slice.call(document.querySelectorAll('.pasek nav a'));
-  var sekcje = linki.map(function(a){ return document.querySelector(a.getAttribute('href')); });
-  if ('IntersectionObserver' in window){
-    var io = new IntersectionObserver(function(w){
-      w.forEach(function(x){
-        if (!x.isIntersecting) return;
-        var i = sekcje.indexOf(x.target); if (i < 0) return;
-        linki.forEach(function(a){ a.classList.remove('tu'); });
-        linki[i].classList.add('tu');
-      });
-    }, {rootMargin:'-12% 0px -72% 0px'});
-    sekcje.forEach(function(s){ if (s) io.observe(s); });
+  /* to, co przewija się w poziomie, da się przewinąć z klawiatury */
+  function dostepnePrzewijanie(){
+    wszystkie('.przewin,.ramka').forEach(function(x){
+      if (x.scrollWidth > x.clientWidth + 1){
+        x.tabIndex = 0; x.setAttribute('role', 'region');
+        x.setAttribute('aria-label', x.classList.contains('ramka') ? 'Rysunek do przewinięcia w bok' : 'Tabela do przewinięcia w bok');
+      } else ['tabindex','role','aria-label'].forEach(function(n){ x.removeAttribute(n); });
+    });
   }
+  dostepnePrzewijanie();
+  window.addEventListener('resize', dostepnePrzewijanie);
+
+  /* szlak na telefonie zaczyna się od etapu, przy którym jesteśmy */
+  var tuJestesmy = document.querySelector('.szlak .teraz, .szlak .gotowy');
+  if (tuJestesmy) tuJestesmy.parentElement.scrollLeft = tuJestesmy.offsetLeft - tuJestesmy.parentElement.clientWidth/2 + tuJestesmy.offsetWidth/2;
+
+  /* podświetlenie aktywnej sekcji w spisie */
+  var nav = document.querySelector('.pasek nav');
+  var linki = wszystkie('a', nav);
+  var sekcje = linki.map(function(a){ return document.querySelector(a.getAttribute('href')); });
+  var zaznaczona = -1;
+  function zaznacz(i){
+    if (i === zaznaczona) return;
+    zaznaczona = i;
+    linki.forEach(function(a, j){
+      a.classList.toggle('tu', i === j);
+      if (i === j) a.setAttribute('aria-current', 'location'); else a.removeAttribute('aria-current');
+    });
+    nav.scrollLeft = linki[i].offsetLeft - nav.offsetLeft - nav.clientWidth/2 + linki[i].offsetWidth/2;
+    var pasek = nav.parentElement;
+    pasek.scrollTop = nav.offsetTop + linki[i].offsetTop - pasek.clientHeight/2;
+  }
+  function sekcjaPodOkiem(){
+    var i = 0;
+    sekcje.forEach(function(s, j){ if (s && s.getBoundingClientRect().top < 140) i = j; });
+    if (document.documentElement.scrollHeight <= window.innerHeight + 2) return i;
+    /* na końcu strony ostatnie sekcje nie dojdą do góry: liczy się ta, do której prowadził spis */
+    if (window.innerHeight + window.scrollY < document.documentElement.scrollHeight - 2) return i;
+    var cel = linki.findIndex(function(a){ return a.getAttribute('href') === location.hash; });
+    return cel >= i ? cel : linki.length - 1;
+  }
+  var czeka = false;
+  function odswiezSpis(){
+    if (czeka) return;
+    czeka = true;
+    requestAnimationFrame(function(){ czeka = false; zaznacz(sekcjaPodOkiem()); });
+  }
+  window.addEventListener('scroll', odswiezSpis, {passive:true});
+  window.addEventListener('resize', odswiezSpis);
+  window.addEventListener('hashchange', odswiezSpis);
+  odswiezSpis();
 
   /*{{SKRYPT_SYMULATORA}}*/
 })();

@@ -52,7 +52,8 @@ Korzystasz z **tego samego szablonu co plany HTML** — nie piszesz drugiego:
 3. Nie ma ani jednego → powiedz o tym wprost i poproś o sesję z `--add-dir` na katalog pluginu.
    **Nie improwizuj własnego HTML-a** — pakiet ma wyglądać jak reszta dokumentów projektu.
 
-Builder fontów bierzesz z **tej samej** lokalizacji co szablon.
+`komponenty.html` i `zbuduj.js` bierzesz z **tej samej** lokalizacji co szablon. Lokalny szablon może
+być starszy: rzeczy, której w nim nie ma (rysunki, szlak), nie dodajesz.
 
 ## Krok 3 — złożenie pliku
 
@@ -61,41 +62,50 @@ Builder fontów bierzesz z **tej samej** lokalizacji co szablon.
    nadpisuje ścieżkę.
 2. **Przerób nagłówek dokumentu:**
    - `<title>PLAN — {{TYTUL}}` → `<title>PRZEKAZANIE — {{TYTUL}}`,
-   - `<span>· plan</span>` w pasku → `<span>· przekazanie</span>`,
+   - `<span> · plan</span>` w spisie → `<span> · przekazanie</span>`, `aria-label="Sekcje planu"` →
+     `aria-label="Sekcje pakietu"`,
    - `<p class="nadpis">plan wdrożenia · {{DATA}}` → `pakiet przekazania · {{DATA}}`,
    - `{{TYTUL}}` = nazwa projektu, `{{PODTYTUL}}` = jedno zdanie, czym ten projekt jest,
    - `{{STATUS}}` = stan projektu jednym słowem (np. „w budowie", „utrzymanie", „wstrzymany").
-3. **Metki w szyldzie** — szablon ma cztery, przeznaczone dla planu. Zamień ich treść na:
-   `stan: <STATUS>` · `dokumentów: <liczba plików w docs/>` · `otwartych ryzyk: <liczba>` ·
-   `aktywny plan: <nazwa albo „brak">`. Znacznika `{{PRACOCHLONNOSC}}` razem z etykietą SZACUNEK
-   tu nie ma — usuwasz go wraz z jego `<span class="metka">`.
+3. **Metki w szyldzie** — szablon ma cztery, przeznaczone dla planu. Zmieniasz ich słowa, liczbę
+   i rysunek (`<use href="#r-…"/>`), po kolei: `stan` + `{{STATUS}}` (`r-medal`), `dokumentów` + liczba
+   plików w `docs/` (`r-ksiegi`), `otwartych ryzyk` + liczba (`r-ostrzezenie`), `aktywny plan` + nazwa
+   albo „brak” (`r-mapa`). Znaczników `{{LICZBA_ETAPOW}}`, `{{PRACOCHLONNOSC}}` i `{{MODEL_WYKONAWCZY}}`
+   oraz etykiety SZACUNEK w pakiecie nie ma.
+   **Szlak etapów** (komponent 13) w miejsce `<!--{{SZLAK_ETAPOW}}-->`: etapy aktywnego planu ze stanami
+   z jego `STATUS.md` (`zrobiony`, `teraz`, `gotowy`), stan także słowem w `<small>`; przystanki
+   prowadzą do `#s4`, bo tabeli etapów tu nie ma. Projekt bez aktywnego planu → zostawiasz znacznik,
+   builder go usunie.
 4. **Sekcje.** Szablon ma dziesięć bloków `<section id="sN">`. Zostawiasz **sześć pierwszych**
    i zmieniasz ich tytuły; bloki `s7`–`s10` **usuwasz w całości** (od `<section` do `</section>`)
-   razem z odpowiadającymi im pozycjami w `<nav>` paska:
+   razem z odpowiadającymi im pozycjami w `<nav>`. Zostawionym pozycjom `<nav>` dajesz krótkie nazwy
+   nowych sekcji, a kamieniom milowym rysunek z tabeli. `{{SZEPT_1}}`…`{{SZEPT_6}}` to półzdanie
+   obok nagłówka: po co ta sekcja jest albo ile w niej pozycji („2 wysokie, 1 średnie”):
 
-   | # | Tytuł sekcji | Czym wypełniasz |
-   |---|---|---|
-   | 1 | Co to za projekt | dwa–trzy akapity z `STATE.md` i `README.md`: po co to jest, komu służy, w jakim jest stanie |
-   | 2 | Mapa dokumentów | tabela (komponent 4): plik · po co jest · kiedy do niego zajrzeć |
-   | 3 | Gdzie jesteśmy | co działa, co jest w toku, co ostatnio zamknięto — z trzech ostatnich wpisów dziennika |
-   | 4 | Plany i etapy | tabela planów: temat · status · etap ostatni · etap następny · model wykonawczy. Brak planów → jedno zdanie |
-   | 5 | Otwarte ryzyka | tabela z dziennika 1:1, bez skracania mitygacji; naklejki statusu (komponent 5) |
-   | 6 | Od czego zacząć | **najważniejsza sekcja** — 3–5 ponumerowanych kroków dla nowej osoby, pierwszy wykonalny w pierwszej godzinie |
+   | # | Tytuł sekcji | Rysunek | Czym wypełniasz |
+   |---|---|---|---|
+   | 1 | Co to za projekt | `r-skrzynia` | dwa–trzy akapity z `STATE.md` i `README.md`: po co to jest, komu służy, w jakim jest stanie |
+   | 2 | Mapa dokumentów | `r-ksiegi` | tabela (komponent 4): plik · po co jest · kiedy do niego zajrzeć |
+   | 3 | Gdzie jesteśmy | `r-kompas` | co działa, co jest w toku, co ostatnio zamknięto — z trzech ostatnich wpisów dziennika |
+   | 4 | Plany i etapy | `r-mapa` | tabela planów: temat · status · etap ostatni · etap następny · model wykonawczy. Brak planów → jedno zdanie |
+   | 5 | Otwarte ryzyka | `r-ostrzezenie` | tabela z dziennika 1:1, kolumny w tej samej kolejności, bez skracania mitygacji; naklejki poziomu i statusu (komponent 5); wierszy tyle, ile mówi metka w szyldzie |
+   | 6 | Od czego zacząć | `r-cel` | **najważniejsza sekcja** — 3–5 ponumerowanych kroków dla nowej osoby, pierwszy wykonalny w pierwszej godzinie |
 
-5. **Karteczki na marginesie** (komponent 1) — po jednej w sekcjach 1, 5 i 6. To jest miejsce na
+5. **Uwagi na boku** (komponent 1) — po jednej w sekcjach 1, 5 i 6. To jest miejsce na
    zdanie, którego nie ma w żadnym dokumencie: „tego się nie da uruchomić bez dostępu X",
-   „ten moduł jest najstarszy i najbardziej kruchy".
-6. **Symulator** — pakiet przekazania go nie ma. Znaczniki i tak **wypełniasz wartościami pustymi**
-   (`{{KLUCZE_SYMULATORA}}` → `[]`, `{{FUNKCJA_LICZ}}` → `function(){return{};}`,
-   `{{FUNKCJA_ODSWIEZ}}` → `function(){}`, `{{MIESIECY_WYKRESU}}` → `24`, `{{ZNACZNIKI_OSI}}` → `[0]`,
-   `{{JEDNOSTKA_OSI}}` → `''`, `{{OPIS_PUNKTU}}` → `''`, `{{LOCALE}}` → kod języka projektu).
-   Plik z niewypełnionym znacznikiem jest zepsuty; skrypt sam się wyłączy, gdy nie znajdzie pól.
+   „ten moduł jest najstarszy i najbardziej kruchy". Znaki `&`, `<` i `>` z cudzego tekstu zapisujesz
+   w całym pakiecie jako `&amp;`, `&lt;` i `&gt;`, a cudzysłów prosty w atrybucie jako `&quot;`.
+   Odnośnik Markdown zamieniasz na `<a href>` ze ścieżką liczoną od `docs/zasoby/`, a `**` i backticki
+   na `<b>` i `<code>`.
+6. **Symulator** — pakiet przekazania go nie ma. Znacznik `/*{{SKRYPT_SYMULATORA}}*/` zostawiasz
+   nietknięty, builder usunie go po cichu.
 7. **Stopka:** `{{PODPIS}}` = `RelAI (<model>) + <autor z git config>` (D-63),
    `{{TEMAT_PLANU}}` = nazwa projektu.
-8. **Uruchom builder fontów:**
+8. **Uruchom builder:**
    `node .claude/relai/templates/HTML_PLAN/zbuduj.js docs/zasoby/PRZEKAZANIE_RRRR-MM-DD.html`
-   (albo z `docs/zasoby/HTML_PLAN/`, jeśli stamtąd wziąłeś szablon). Builder wypisuje listę
-   niewypełnionych znaczników — **traktujesz to jako błąd, nie ostrzeżenie**.
+   (albo z `docs/zasoby/HTML_PLAN/`, jeśli stamtąd wziąłeś szablon). Kod 1 znaczy
+   niewypełniony znacznik albo nieznaną nazwę rysunku — **to błąd, nie ostrzeżenie**; kod 2 to złe
+   wywołanie albo niepełna kopia szablonu.
 
 ## Krok 4 — weryfikacja
 
@@ -105,8 +115,9 @@ Sprawdzasz na powstałym pliku, nie z pamięci:
 2. Zero `http://` i `https://` w atrybutach `src`, `href` i w `url()` — pakiet ma działać bez sieci.
    Linki do dokumentów projektu są **względne** (`docs/STATE.md`) i to jest w porządku.
 3. Sześć bloków `<section`, tyle samo pozycji w `<nav>`.
-4. Sześć reguł `@font-face` z `data:`.
-5. Otwierasz plik i sprawdzasz, że sekcje się zwijają i że strona nie przewija się w poziomie.
+4. Builder skończył kodem 0, a w pliku jest reguła `@font-face` z `data:`.
+5. Otwierasz plik i sprawdzasz, że spis prowadzi do sekcji, rysunki widać, a strona nie przewija się
+   w poziomie.
 
 ## Krok 5 — wpis w dzienniku i podsumowanie
 

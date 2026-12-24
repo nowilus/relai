@@ -86,17 +86,19 @@ profil dokłada. Żaden z nich nie powstaje przy inicjalizacji — wszystkie prz
 ## Wyjątek od reguły „specyfikacja, nie szablon": `HTML_PLAN/`
 
 Podkatalog [`HTML_PLAN/`](HTML_PLAN/) jest **jedynym miejscem w tym folderze z realnymi plikami
-do skopiowania**, a nie z instrukcją. Powód: plan HTML to jeden samowystarczalny plik z osadzonymi
-fontami i skryptem — opis słowny nie odtworzy ani ~145 KB base64, ani dokładnego CSS komponentów.
+do skopiowania**, a nie z instrukcją. Powód: plan HTML to jeden samowystarczalny plik z osadzonym
+pismem, rysunkami i skryptem — opis słowny nie odtworzy ani ~100 KB danych, ani dokładnego CSS komponentów.
 Reguła D-60 zostaje nienaruszona tam, gdzie ma sens: **treść** planu nadal powstaje przez generację
 w języku projektu, kopiowany jest wyłącznie nośnik.
 
 | Plik | Rola |
 |---|---|
-| `HTML_PLAN/szablon.html` | szkielet: design tokens w `:root`, komponenty w CSS, pasek, szyld, dziesięć pustych sekcji, skrypt |
-| `HTML_PLAN/komponenty.html` | repertuar do wyboru: karteczka, listy celów, tabela, karta wariantu, diagram, wykres, symulator wraz z jego skryptem — bierzesz tylko to, czego dany plan potrzebuje |
-| `HTML_PLAN/zbuduj.js` | osadza fonty, usuwa znacznik nieużytego symulatora i zgłasza pozostałe niewypełnione znaczniki (Node, zero zależności) |
-| `HTML_PLAN/fonty/*.woff2` | Kalam 400/700 i Hanken Grotesk, podzbiory latin + latin-ext (SIL OFL) |
+| `HTML_PLAN/szablon.html` | szkielet: design tokens w `:root`, komponenty w CSS, spis sekcji, szyld, dziesięć pustych sekcji, skrypt |
+| `HTML_PLAN/komponenty.html` | repertuar do wyboru: uwaga, listy celów, tabela, tabela etapów, karta wariantu, diagram, wykres, symulator wraz z jego skryptem, szlak etapów — bierzesz tylko to, czego dany plan potrzebuje |
+| `HTML_PLAN/rysunki.html` | rysunki wyglądu „Szlak”: kamień milowy, kafle szlaku, 30 ikon; do planu trafiają tylko użyte |
+| `HTML_PLAN/zbuduj.js` | osadza pismo i użyte rysunki, usuwa nieużyte znaczniki opcjonalne, zgłasza niewypełnione znaczniki, nieznane rysunki i odnośniki donikąd (Node, zero zależności) |
+| `HTML_PLAN/fonty/nunito.woff2` | Nunito 400–800, jeden podzbiór z polskimi znakami (SIL OFL, licencja obok) |
+| `HTML_PLAN/rysunki.mjs`, `HTML_PLAN/pismo.py` | generatory dwóch plików wyżej; hook nie kopiuje ich do projektów |
 
 Hook `session-context` kopiuje **całe drzewo** `templates/` do `.claude/relai/templates/`
 w projekcie — razem z podkatalogiem i fontami. Rozszerzenia objęte kopiowaniem: `.md`, `.html`,

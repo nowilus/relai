@@ -1,25 +1,34 @@
 <!-- =============================================================================
-     KOMPONENTY szablonu HTML planów RelAI — kierunek „Warsztat"
+     KOMPONENTY szablonu HTML planów RelAI — wygląd „Szlak"
      Ten plik NIE jest stroną do otwierania. To zestaw gotowych fragmentów
      do wklejenia w miejsca {{SEKCJA_N}} w szablon.html.
      Klasy CSS są już zdefiniowane w szablonie — nie dopisuj własnych.
+
+     TREŚĆ: znaki & < > w tekście zapisujesz jako &amp; &lt; &gt; — także w <code>.
+     W atrybucie (aria-label) dochodzi cudzysłów prosty: &quot;
+     RYSUNKI: <use href="#r-NAZWA"/>; nazwy wypisuje SPEC_PLAN_HTML.md, sekcja
+     „Rysunki". Osadza je zbuduj.js, Ty wpisujesz samą nazwę.
      ============================================================================= -->
 
 
-<!-- ——— 1. KARTECZKA NA MARGINESIE ————————————————————————————————————————
-     Krótka uwaga na boku tekstu: skąd liczby, jaka zasada, na co uważać.
+<!-- ——— 1. UWAGA NA BOKU ——————————————————————————————————————————————
+     Krótka uwaga obok tekstu: skąd liczby, jaka zasada, na co uważać.
      Wstaw JAKO PIERWSZY element sekcji, przed akapitami — opływa tekst z prawej.
-     Wariant „zielona" dla zasad i wniosków, domyślny (żółty) dla danych i ostrzeżeń.
+     Rysunek mówi, czym jest uwaga: r-lupa dane i źródła, r-zarowka zasada
+     i wniosek, r-ostrzezenie na co uważać. Barwa obręczy: b-niebo, b-zielen,
+     b-glina, b-kamien; bez klasy — bursztyn.
      Maksymalnie jedna na sekcję. Na wąskim ekranie sama przestaje opływać.        -->
 
-<aside class="karteczka">
-  <b>skąd te liczby</b>
+<aside class="uwaga b-niebo">
+  <svg class="przyst" aria-hidden="true"><use href="#r-lupa"/></svg>
+  <b>Skąd te liczby</b>
   <p>40 klientów — policzone w bazie 12 sierpnia.</p>
   <p>6 godzin miesięcznie — z rozmowy z księgowością, więc szacunek.</p>
 </aside>
 
-<aside class="karteczka zielona">
-  <b>zasada</b>
+<aside class="uwaga">
+  <svg class="przyst" aria-hidden="true"><use href="#r-zarowka"/></svg>
+  <b>Zasada</b>
   <p>Cel bez kryterium to życzenie. Każdy punkt ma zapisane, po czym poznamy, że jest zrobiony.</p>
 </aside>
 
@@ -32,35 +41,54 @@ miesięcznie <span class="et et-s">SZACUNEK</span>.
 
 
 <!-- ——— 3. LISTA CELÓW I NIE-CELÓW ——————————————————————————————————————
-     Cel: ptaszek szałwiowy + kryterium odbioru pisane odręcznie pod spodem.
-     Nie-cel: krzyżyk szary, bez kryterium.                                        -->
+     Cel: ptaszek + kryterium odbioru pod spodem. Nie-cel: krzyżyk, bez kryterium. -->
 
 <h3>Co ma się udać</h3>
 <ul class="hak">
-  <li><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 11l4.5 4.5L17 4.5" fill="none" stroke="#5f8a68" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.6" fill="var(--przebyta)" stroke="var(--tusz)" stroke-width="2"/><path d="M7 12.500l3.4 3.5 6.6-7.5" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
     Rezerwacja opłacana kartą w tym samym kroku, w którym powstaje.<span class="kryt">poznamy po tym: rezerwacja bez płatności nie przechodzi w „potwierdzona"</span></li>
 </ul>
 
 <h3>Czego świadomie nie robimy</h3>
 <ul class="hak nie">
-  <li><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" fill="none" stroke="#8f8574" stroke-width="2.6" stroke-linecap="round"/></svg>
+  <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.6" fill="var(--kartka-2)" stroke="var(--tusz)" stroke-width="2"/><path d="M8.2 8.200l7.6 7.600M15.8 8.200l-7.6 7.6" fill="none" stroke="var(--txt-2)" stroke-width="2.6" stroke-linecap="round"/></svg>
     Zwroty i korekty faktur — proces zostaje ręczny w tej wersji.</li>
 </ul>
 
 
 <!-- ——— 4. TABELA ————————————————————————————————————————————————————
-     Zawsze w .przewin, inaczej rozepchnie stronę na wąskim ekranie.
-     Pierwsza kolumna z klasą .id, gdy niesie identyfikator (E1, R2, nazwę modułu). -->
+     Zawsze w .przewin i z nagłówkiem <thead>: na telefonie wiersz składa się
+     w blok, a podpisy pól bierze z nagłówka.
+     Pierwsza kolumna z klasą .id, gdy niesie identyfikator (R2, nazwę modułu).   -->
 
 <div class="przewin">
   <table>
-    <thead><tr><th style="width:3.2rem">Etap</th><th style="width:12rem">Nazwa</th><th>Zakres</th><th style="width:7.5rem">Szacunek</th><th style="width:15rem">Efekt widoczny</th></tr></thead>
+    <thead><tr><th style="width:3rem">#</th><th>Ryzyko</th><th style="width:7rem">Poziom</th><th style="width:24rem">Co robimy</th></tr></thead>
     <tbody>
       <tr>
+        <td class="id">R1</td>
+        <td>Webhook Stripe przychodzi dwa razy i podwaja płatność</td>
+        <td><span class="naklejka n-w">wysoki</span></td>
+        <td>Klucz zdarzenia zapisany w bazie; test podwójnego webhooka w E2</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- Tabela etapów (sekcja 6) ma klasę „etapy": pierwsza kolumna jest wtedy szlakiem.
+     Wiersz dostaje id="e1", id="e2"… — prowadzi do niego szlak w szyldzie (13).
+     Stan wiersza to ta sama klasa co w szlaku: zrobiony, teraz, gotowy; bez klasy:
+     jeszcze przed nami.                                                           -->
+
+<div class="przewin">
+  <table class="etapy">
+    <thead><tr><th>Etap</th><th>Nazwa</th><th>Zakres</th><th>Szacunek</th><th>Efekt widoczny</th></tr></thead>
+    <tbody>
+      <tr id="e1" class="gotowy">
         <td class="id">E1</td>
         <td>Model płatności i statusy</td>
         <td>Tabela <code>Payment</code>, status „oczekuje na płatność", wygasanie po 15 min</td>
-        <td>1–2 sesje <span class="et et-s">SZAC.</span></td>
+        <td>1–2 sesje <span class="et et-s">SZACUNEK</span></td>
         <td>Rezerwacja bez płatności sama znika z systemu</td>
       </tr>
     </tbody>
@@ -69,7 +97,7 @@ miesięcznie <span class="et et-s">SZACUNEK</span>.
 
 
 <!-- ——— 5. NAKLEJKI STATUSU ——————————————————————————————————————————
-     n-tak: wybrany / zrobiony      n-nie: odrzucony / poza zakresem
+     n-tak: wybrany / zrobiony      n-nie: odrzucony / poza zakresem / ryzyko niskie
      n-w:  ryzyko wysokie, termin blokujący
      n-s:  ryzyko średnie, termin nieblokujący                                     -->
 
@@ -80,20 +108,21 @@ miesięcznie <span class="et et-s">SZACUNEK</span>.
 
 
 <!-- ——— 6. KARTA WARIANTU Z WERDYKTEM (sekcja 4) ————————————————————————
-     Jeden blok na wariant. Wybrany wariant ma klasę „otw" i aria-expanded="true",
+     Jeden blok na wariant, jeden pod drugim: droga łączy je sama.
+     Wybrany wariant ma klasę „otw" i aria-expanded="true",
      odrzucone są zwinięte. Każdy odrzucony MUSI mieć zdanie „Dlaczego nie:".
      Identyfikatory aria-controls muszą być unikalne w całym dokumencie.           -->
 
 <div class="notka otw">
   <button type="button" aria-expanded="true" aria-controls="w1">
-    <svg class="spinacz" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <svg class="spinacz" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
     <span class="tyt">A. Stripe Checkout</span><span class="prawo"><span class="naklejka n-tak">wybrany</span></span>
   </button>
   <div class="rulon" id="w1"><div><div class="tresc">
     <p>Przekierowanie na hostowaną stronę Stripe, powrót z webhookiem.</p>
     <div class="zaza">
-      <div><h4>za tym</h4><ul><li>Najmniej kodu</li><li>Zgodność PCI po stronie Stripe</li></ul></div>
-      <div><h4>przeciw</h4><ul><li>Użytkownik opuszcza naszą domenę</li></ul></div>
+      <div><h4>Za tym</h4><ul><li>Najmniej kodu</li><li>Zgodność PCI po stronie Stripe</li></ul></div>
+      <div><h4>Przeciw</h4><ul><li>Użytkownik opuszcza naszą domenę</li></ul></div>
     </div>
     <p><b>Dlaczego ten:</b> najniższe ryzyko przy danych kartowych, wdrożenie krótsze o ~2 sesje <span class="et et-s">SZACUNEK</span>.</p>
   </div></div></div>
@@ -106,7 +135,7 @@ miesięcznie <span class="et et-s">SZACUNEK</span>.
 
 <div class="notka">
   <button type="button" aria-expanded="false" aria-controls="b2">
-    <svg class="spinacz" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <svg class="spinacz" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
     <span class="tyt">Stripe niedostępny</span>
   </button>
   <div class="rulon" id="b2"><div><div class="tresc">
@@ -116,51 +145,57 @@ miesięcznie <span class="et et-s">SZACUNEK</span>.
 
 
 <!-- ——— 8. DIAGRAM PRZEPŁYWU (sekcja 5) ——————————————————————————————
-     Kroki jako zaokrąglone kartki z lekkim obrotem, strzałki lekko falowane.
+     Kroki jako zaokrąglone pola z numerem, strzałki lekko falowane.
      ZAKAZ: animowana kropka wędrująca po ścieżce (usunięta na polecenie Łukasza
      2026-08-08 — nie niosła treści). Ścieżkę główną od wyjątkowej odróżnia
      linia ciągła kontra przerywana, co działa też na wydruku.
-     Kolory: kartka #fffdf7 / obrys #d8c6a4 (krok zwykły), #fdf1e8 / #e6bfa4
-     (krok kluczowy), #eef5ea / #c4d9bd (stan końcowy dobry),
-     #fbeae2 / #eec0ab (stan końcowy zły). Strzałki #c9a06f, wyjątek #c4643c.    -->
+     Barwy WYŁĄCZNIE z klas, żeby diagram działał w ciemnym wyglądzie:
+       pola   krok · krok-wazny · krok-dobry (stan końcowy dobry) · krok-zly
+       linie  lacze (ścieżka główna) · wyjatek (przerywana)
+       słowa  t-nr · t-nazwa · t-opis — każde ma stały rozmiar, nie zmniejszasz go:
+              dłuższy opis łamiesz na drugi <text> albo poszerzasz pole.            -->
 
 <figure class="ramka">
-  <svg viewBox="0 0 900 300" role="img" aria-label="OPISZ TU SŁOWAMI CAŁY PRZEPŁYW — czytnik ekranu nie zobaczy kształtów">
+  <svg viewBox="0 0 900 240" role="img" aria-label="OPISZ TU SŁOWAMI CAŁY PRZEPŁYW — czytnik ekranu nie zobaczy kształtów">
     <defs>
-      <marker id="bs" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 1 L9 5 L0 9" fill="none" stroke="#c9a06f" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker>
-      <marker id="br" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 1 L9 5 L0 9" fill="none" stroke="#c4643c" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker>
+      <marker id="bs" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path class="lacze" d="M1 1 L9 5 L1 9"/></marker>
+      <marker id="br" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path class="wyjatek" d="M1 1 L9 5 L1 9"/></marker>
     </defs>
-    <rect x="16" y="58" width="184" height="76" rx="16" fill="#fffdf7" stroke="#d8c6a4" transform="rotate(-1 108 96)"/>
-    <path d="M204 96 C218 88 226 104 240 96" fill="none" stroke="#c9a06f" stroke-width="2.2" stroke-linecap="round" marker-end="url(#bs)"/>
-    <path d="M100 136 C96 176 150 214 240 226" fill="none" stroke="#c4643c" stroke-width="2.2" stroke-dasharray="8 6" stroke-linecap="round" marker-end="url(#br)"/>
-    <text x="32" y="92" font-family="Kalam, cursive" font-weight="700" font-size="18" fill="#312c25">Rezerwacja czeka</text>
-    <text x="32" y="114" font-family="Hanken Grotesk, sans-serif" font-size="12" fill="#7c7263">status oczekuje, 15 min</text>
-    <text x="24" y="46" font-family="Kalam, cursive" font-weight="700" font-size="20" fill="#c4643c">1</text>
+    <rect class="krok" x="16" y="34" width="230" height="78" rx="16"/>
+    <text class="t-nr" x="32" y="66">1</text>
+    <text class="t-nazwa" x="52" y="66">Rezerwacja czeka</text>
+    <text class="t-opis" x="52" y="90">status „oczekuje", 15 min</text>
+    <path class="lacze" d="M252 73 C270 64 284 82 304 73" marker-end="url(#bs)"/>
+    <rect class="krok-dobry" x="312" y="34" width="230" height="78" rx="16"/>
+    <text class="t-nr" x="328" y="66">2</text>
+    <text class="t-nazwa" x="348" y="66">Potwierdzona</text>
+    <text class="t-opis" x="348" y="90">webhook z płatnością</text>
+    <path class="wyjatek" d="M130 118 C128 160 200 184 304 186" marker-end="url(#br)"/>
+    <rect class="krok-zly" x="312" y="150" width="230" height="72" rx="16"/>
+    <text class="t-nazwa" x="332" y="181">Wygasła</text>
+    <text class="t-opis" x="332" y="204">miejsce wraca do puli</text>
   </svg>
   <figcaption>ciągła linia to ścieżka główna, przerywana — wyjątek</figcaption>
 </figure>
 
 
-<!-- ——— 9. WYKRES SŁUPKOWY (np. pracochłonność etapów) ————————————————
-     Pełny słupek = dolna granica szacunku, jasny = zapas do górnej.
+<!-- ——— 9. MIARA: SŁUPKI OD–DO (np. pracochłonność etapów) —————————————
+     Mocny kolor = dolna granica szacunku, przygaszony = zapas do górnej.
+     --max to najwyższa górna granica na liście, --od i --do to liczby wiersza.
      Zawsze podpisz obie granice, inaczej czytelnik weźmie szacunek za obietnicę. -->
 
 <figure>
-  <svg viewBox="0 0 700 176" role="img" aria-label="Pracochłonność etapów w sesjach: E1 od 1 do 2, E2 od 2 do 3">
-    <text x="6" y="32" font-family="Kalam, cursive" font-weight="700" font-size="19" fill="#61594c">E1</text>
-    <g stroke="#e0d3ba" stroke-dasharray="4 6"><line x1="256" y1="8" x2="256" y2="168"/><line x1="464" y1="8" x2="464" y2="168"/></g>
-    <rect x="46" y="14" width="210" height="24" rx="12" fill="#c4643c"/>
-    <rect x="256" y="14" width="208" height="24" rx="12" fill="#f0cdb9"/>
-    <text x="58" y="31" font-family="Hanken Grotesk, sans-serif" font-size="11" font-weight="600" fill="#fff">1 sesja</text>
-    <text x="266" y="32" font-family="Kalam, cursive" font-size="17" fill="#a2734f">+1 gdyby poszło oporniej</text>
-  </svg>
-  <figcaption>ciemny pasek to dolna granica szacunku, jasny — zapas do górnej</figcaption>
+  <ul class="miara" style="--max:3">
+    <li style="--od:1; --do:2"><b>E1</b><span class="tor" aria-hidden="true"></span><span>1–2 sesje</span></li>
+    <li style="--od:2; --do:3"><b>E2</b><span class="tor" aria-hidden="true"></span><span>2–3 sesje</span></li>
+  </ul>
+  <figcaption>mocny kolor to dolna granica szacunku, przygaszony — zapas do górnej</figcaption>
 </figure>
 
 
 <!-- ——— 10. SYMULATOR ————————————————————————————————————————————————
      Wstawiaj TYLKO gdy plan zawiera wyliczenia (koszt, zwrot, przepustowość).
-     Plan bez liczb ma ten blok pominąć w całości — skrypt szablonu wtedy śpi.
+     Plan bez liczb ma ten blok pominąć w całości, razem ze skryptem z komponentu 12.
 
      Konwencja identyfikatorów:
        wejście liczbowe   id="s-<klucz>"
@@ -173,9 +208,8 @@ miesięcznie <span class="et et-s">SZACUNEK</span>.
      Symulator, który udaje pewność, jest gorszy od jego braku.                   -->
 
 <div class="sym">
-  <span class="tasma lw" aria-hidden="true"></span>
-  <h3>Symulator: kiedy to się zwróci</h3>
-  <p style="margin:0; color:var(--txt-2)">Wszystko poniżej to <span class="et et-s">SZACUNEK</span>. Pokręć suwakami i zobacz, przy jakich liczbach wdrożenie wychodzi na plus.</p>
+  <div class="glowa"><svg class="przyst b-niebo" aria-hidden="true"><use href="#r-wskaznik"/></svg><h3>Symulator: kiedy to się zwróci</h3></div>
+  <p>Wszystko poniżej to <span class="et et-s">SZACUNEK</span>. Pokręć suwakami i zobacz, przy jakich liczbach wdrożenie wychodzi na plus.</p>
 
   <!-- Każdy klucz wypisany w znaczniku KLUCZE_SYMULATORA musi mieć tu swoje pole.
        Klucz bez pola liczy się jako zero i trafia jako ostrzeżenie do konsoli —
@@ -255,15 +289,15 @@ miesięcznie <span class="et et-s">SZACUNEK</span>.
     <div class="wyn"><div class="n">Zwrot wdrożenia</div><div class="w" id="s-zw">—</div><div class="d" id="s-prog">—</div></div>
   </div>
 
-  <figure style="margin:0">
+  <figure class="ramka">
     <svg id="s-wyk" viewBox="0 0 700 220" role="img" aria-label="Skumulowany bilans przez 24 miesiące, przeliczany na żywo z pól symulatora">
-      <g id="s-siatka"></g>
-      <path id="s-obszar" fill="rgba(95,138,104,.15)" stroke="none"/>
-      <line id="s-os" x1="46" y1="110" x2="682" y2="110" stroke="#d5c6a8"/>
-      <path id="s-linia" fill="none" stroke="#5f8a68" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-      <circle id="s-punkt" r="6.5" fill="#d9a134" stroke="#fffdf7" stroke-width="2.5" opacity="0"/>
-      <text id="s-opis" x="0" y="0" font-family="Kalam, cursive" font-weight="700" font-size="17" fill="#a5761f"></text>
-      <g id="s-eti" font-family="Hanken Grotesk, sans-serif" font-size="10" fill="#8f8574"></g>
+      <g id="s-siatka" class="w-siatka"></g>
+      <path id="s-obszar" class="w-obszar"/>
+      <line id="s-os" class="w-os" x1="46" y1="110" x2="664" y2="110"/>
+      <path id="s-linia" class="w-linia"/>
+      <circle id="s-punkt" class="w-punkt" r="7" opacity="0"/>
+      <text id="s-opis" class="t-nazwa" x="0" y="0"></text>
+      <g id="s-eti" class="t-opis"></g>
     </svg>
     <figcaption>skumulowany bilans przez 24 miesiące — kropka to moment zwrotu</figcaption>
   </figure>
@@ -339,7 +373,14 @@ function(){
   if (KLUCZE.length){
     var f0 = new Intl.NumberFormat('{{LOCALE}}',{maximumFractionDigits:0});
     var f1 = new Intl.NumberFormat('{{LOCALE}}',{maximumFractionDigits:1});
-    var v = function(k){ var el = num[k]; if (!el) return 0; var n = parseFloat(el.value); return isFinite(n) ? n : 0; };
+    // Wartość pola w granicach jego min i max: min="0" nie zatrzymuje pisania z klawiatury
+    var v = function(k){
+      var el = num[k], n = el ? parseFloat(el.value) : 0;
+      if (!isFinite(n)) return 0;
+      var dol = parseFloat(el.min), gora = parseFloat(el.max);
+      return Math.min(isFinite(gora) ? gora : 1e7, Math.max(isFinite(dol) ? dol : -1e7, n));
+    };
+    var ZNAK = /^[+−]$/;
 
     var licz = {{FUNKCJA_LICZ}};
 
@@ -349,6 +390,7 @@ function(){
       if (!el) return;
       var od = stany[id] === undefined ? wartosc : stany[id];
       stany[id] = wartosc;
+      if (Math.round(wartosc) === 0 && ZNAK.test(przed)) przed = '';
       var koniec = function(){ el.textContent = przed + f0.format(Math.abs(wartosc)) + po; };
       if (redukcja || document.hidden || od === wartosc){ koniec(); return; }
       var s = performance.now(), t = 300;
@@ -365,7 +407,7 @@ function(){
     function rysuj(r){
       var svg = document.getElementById('s-linia');
       if (!svg) return;
-      var L = 46, R = 682, M = {{MIESIECY_WYKRESU}}, gora = 22, dol = 184;
+      var L = 46, R = 664, M = {{MIESIECY_WYKRESU}}, gora = 22, dol = 184;
       var pkt = [], min = 0, max = 0;
       for (var m = 0; m <= M; m++){ var y = r.bilans*m - r.wdr; pkt.push(y); if (y<min) min=y; if (y>max) max=y; }
       var zakres = Math.max(max-min,1);
@@ -373,8 +415,7 @@ function(){
       function sx(m){ return L + (m/M)*(R-L); }
       var d = 'M'+sx(0).toFixed(1)+','+sy(pkt[0]).toFixed(1);
       for (var i = 1; i <= M; i++){
-        var x0=sx(i-1), y0=sy(pkt[i-1]), x1=sx(i), y1=sy(pkt[i]), cx=(x0+x1)/2;
-        d += ' C'+cx.toFixed(1)+','+y0.toFixed(1)+' '+cx.toFixed(1)+','+y1.toFixed(1)+' '+x1.toFixed(1)+','+y1.toFixed(1);
+        d += ' L'+sx(i).toFixed(1)+','+sy(pkt[i]).toFixed(1);
       }
       svg.setAttribute('d', d);
       var yz = sy(0);
@@ -390,7 +431,7 @@ function(){
           var x = sx(m);
           var ln = document.createElementNS('http://www.w3.org/2000/svg','line');
           ln.setAttribute('x1',x); ln.setAttribute('x2',x); ln.setAttribute('y1',gora-10); ln.setAttribute('y2',dol);
-          ln.setAttribute('stroke','#e4d8c0'); ln.setAttribute('stroke-dasharray','3 6'); g.appendChild(ln);
+          g.appendChild(ln);
           var t = document.createElementNS('http://www.w3.org/2000/svg','text');
           t.setAttribute('x',x); t.setAttribute('y',dol+18); t.setAttribute('text-anchor','middle');
           t.appendChild(document.createTextNode(m+' {{JEDNOSTKA_OSI}}')); e.appendChild(t);
@@ -402,7 +443,11 @@ function(){
         if (isFinite(r.zwrot) && r.zwrot <= M){
           var x = sx(r.zwrot);
           kropka.setAttribute('cx', x.toFixed(1)); kropka.setAttribute('cy', yz.toFixed(1)); kropka.setAttribute('opacity','1');
-          opis.setAttribute('x', Math.min(x+10, R-140).toFixed(1)); opis.setAttribute('y', (yz-13).toFixed(1));
+          // na prawo od kropki linia idzie nad osią, na lewo pod nią: podpis stoi po wolnej stronie
+          var zPrawej = x+12 <= R-190;
+          opis.setAttribute('x', (zPrawej ? x+12 : x-12).toFixed(1));
+          opis.setAttribute('text-anchor', zPrawej ? 'start' : 'end');
+          opis.setAttribute('y', (zPrawej ? Math.min(yz+24, dol-4) : Math.max(yz-12, gora)).toFixed(1));
           opis.textContent = '{{OPIS_PUNKTU}}' + f1.format(r.zwrot) + ' {{JEDNOSTKA_OSI}}';
         } else { kropka.setAttribute('opacity','0'); opis.textContent = ''; }
       }
@@ -412,8 +457,28 @@ function(){
 
     KLUCZE.forEach(function(k){
       num[k].addEventListener('input', function(){ if (sld[k]) sld[k].value = num[k].value; odswiez(); });
+      num[k].addEventListener('change', function(){ num[k].value = v(k); if (sld[k]) sld[k].value = num[k].value; });
       if (sld[k]) sld[k].addEventListener('input', function(){ num[k].value = sld[k].value; odswiez(); });
     });
     odswiez();
   }
 </script>
+
+
+<!-- ——— 13. SZLAK ETAPÓW: wstawka {{SZLAK_ETAPOW}} w szyldzie ——————————————
+     Wszystkie etapy planu jako przystanki na drodze. Wklejasz w miejsce znacznika
+     SZLAK_ETAPOW (cały komentarz w szyldzie) i wypisujesz po jednym <li> na etap:
+       - rysunek etap-1, etap-2… w kolejności; po dziesiątym zaczynasz od etap-1,
+       - odnośnik do wiersza tabeli etapów (id="e1"),
+       - numer, krótka nazwa (do 4 słów) i w <small> szacunek albo stan słowem.
+     Stan to klasa na <li>:  zrobiony · teraz · gotowy (następny do startu) · pominiety;
+     bez klasy: jeszcze przed nami. Ostatni etap sam dostaje chorągiewkę.
+     W planie do akceptacji pierwszy etap ma „gotowy" i słowo „start", pozostałe są bez klasy.
+     Postęp po akceptacji prowadzi STATUS.md, nie ten rysunek.
+     Dokument bez etapów zostawia znacznik nietknięty: builder usunie go po cichu. -->
+
+<ol class="szlak" aria-label="Etapy planu">
+  <li class="gotowy"><a href="#e1"><svg class="droga" aria-hidden="true"><use href="#etap-1"/></svg><b>E1</b> Model płatności <small>start · 1–2 sesje</small></a></li>
+  <li><a href="#e2"><svg class="droga" aria-hidden="true"><use href="#etap-2"/></svg><b>E2</b> Webhook i faktury <small>2–3 sesje</small></a></li>
+  <li><a href="#e3"><svg class="droga" aria-hidden="true"><use href="#etap-3"/></svg><b>E3</b> Panel recepcji <small>1–2 sesje</small></a></li>
+</ol>
