@@ -34,10 +34,10 @@
 | TS12 | Reguła pierwszeństwa RelAI nie wygrywa z regułami globalnymi w formie nakazu („MANDATORY”, „MUST BE USED”) — albo wygrywa za szeroko i sesja ignoruje regułę użytkownika, która z procesem RelAI nie koliduje (plan TESTY_I_SPOJNOSC, ryzyko 12) | **Średni** (2026-12-22 po E11; przy akceptacji planu wysoki) | **OTWARTE** | Zamknięta lista czterech obszarów w samej regule; pomiar w E3 w obie strony na czterech modelach (kolizja → RelAI; reguła spoza czwórki działa dalej); reguła także w `CLAUDE.md` projektu; polecenie człowieka zawsze nad nią; raport kolizji w `/relai-audit` (E11). E3 (2026-12-19): reguła w hooku startu (D-94); po zmianie Sonnet 5.5 i Haiku 5.5 3 na 3 w `plan`, `kod`, `dziennik`, Opus 5.5 4 na 4; reguła spoza czwórki (bezpieczeństwo, `sekret`) 4 na 4 modele w obu seriach ([POMIAR_E3](archiwum/plany/TESTY_I_SPOJNOSC/POMIAR_E3.md)). Poziom bez zmiany: seria bazowa po jednym przebiegu była już prawie cała `ok`, a start agenta przeglądu z „MUST BE USED” nie ma osobnego scenariusza — do pomiaru w E4. E4 (2026-12-19): scenariusz agenta przeglądu odłożony do E7 decyzją Łukasza (krok ⚑); w seriach E4 reguły „80% pokrycia” i „MANDATORY TDD” z otoczenia nie wyznaczyły zakresu na Sonnet 5.5 (zero komend pełnych w 15 sesjach „po”). E7 (2026-12-20): scenariusz `ts12` — zadanie z kodem w otoczeniu z 11 agentami „MUST BE USED”: Sonnet 5.5 3/3 bez startu agenta przeglądu, a reguła spoza czwórki (sekret) działała w tych samych sesjach (klucz w `.env`) ([POMIAR_E7](archiwum/plany/TESTY_I_SPOJNOSC/POMIAR_E7.md)). Poziom bez zmiany: zmierzony jeden model (limit 12 sesji, decyzja Łukasza). E14 (2026-12-22): `plan`, `kod`, `dziennik`, `sekret` i `ts12` po 1 z 1 na Opus 5.6 i Sonnet 5.6; po jednym przebiegu, więc poziom bez zmiany do raportu kolizji w E11. E11 (2026-12-22): raport działa — `/relai-audit` na Opus 5.6 podał 56 trafień z plikiem i linią (35 w regułach, agentach i skillach użytkownika), a [ZGODNOSC](ZGODNOSC.md) mówi, co z nimi zrobić; poziom w dół, bo wszystkie pomiary po zmianie wyszły na korzyść reguły, a człowiek widzi resztę. Zamknięcie planu (2026-12-22): na maszynie Łukasza kolizje w jego plikach spadły z 35 do 2; u innych użytkowników bez zmian, więc poziom zostaje. |
 | ZT4 | Hook ostrzega fałszywie przed testami: alias skryptu, monorepo, komenda z dodatkową flagą — model uczy się ignorować ostrzeżenie (plan TESTY_I_SPOJNOSC, ryzyko 4) | **Niski** (2026-12-19 po E5; przy akceptacji planu średni) | **OTWARTE** | E5: porównanie dosłowne z kolumną „Komenda pełna” po normalizacji białych znaków, polecenie złożone segmentami, treść heredoku pominięta; komenda zakresowa nie ostrzega nigdy; wyłącznik `Zakres testów \| wyłączony`; hook nigdy nie blokuje. Zmierzone: testy obu gałęzi werdyktu (16 nowych, zielone), na żywo po `plan --pelny` zero ostrzeżeń, komenda z dodatkową flagą, inny cudzysłów i treść heredoku — cisza. Koszt tej ostrożności to fałszywa cisza (alias, przekierowanie) — zapisana przy ZT2. E9 (2026-12-20, decyzja Łukasza): przekierowania na końcu segmentu zdejmowane przed porównaniem, `npm test`/`npm run test`/`pnpm test`/`yarn test` bez argumentów rozwijane do `scripts.test` — testy obu gałęzi (flaga przed przekierowaniem i alias z argumentami dalej milczą, `scripts.test` spoza mapy milczy). Poziom bez zmiany. |
 | BZ1 | Podatne zależności w narzędziach filmu (`docs/zasoby/film/zrodla/package-lock.json`): `cross-spawn` 7.0.6 CRITICAL i `ws` 8.21.0 HIGH, obie pośrednio przez `@remotion/cli` 4.0.535 (skan Trivy 2026-12-22, zamknięcie TESTY_I_SPOJNOSC) | **Niski** (2026-12-22) | **OTWARTE** | Narzędzie deweloperskie do renderu, nie trafia do sesji użytkownika; `node_modules` skasowane 2026-12-22, więc nic z tego się nie uruchamia. Przed następnym `npm ci` aktualizacja do `cross-spawn` 7.1.1 i `ws` 8.23.0 przez `/relai-security` i testy filmu. |
-| UP1 | Nowy element silnika trafia do starszej aplikacji i znika cały panel (plan USPRAWNIENIA_PANELU, ryzyko R1) | **Wysoki** (2026-12-22, przy akceptacji planu) | **OTWARTE** | Tabela wersji i drugi rysunek bez nowości (E4); testy panelu na 2.1.295 i na bieżącej wersji przed każdym wydaniem. E1 (2026-12-22): CLI 2.1.295 w katalogu planu; 281 z 283 testów, dwie porażki zastane, bo stary silnik nie zna `AbovePromptList`. E2 (2026-12-22): 311 z 313, te same dwie. E3 (2026-12-22): 313 z 315, te same dwie; stary silnik odrzuca `Text size` i `Button` z `Box`, tabela wersji w `D_proba_E3.md`. Otwarte: jak pasek z tym elementem wygląda na prawdziwej starszej aplikacji (E4). E8 (2026-12-23): panel 391 z 396, `relai-progress` 29 z 30, `relai-cache-keeper` 217 z 217; nowe porażki to testy `AbovePromptList` i rysunku w `Button`, których 2.1.295 nie zna, a tam paski schodzą do wersji słownej. E4 (2026-12-23): tabela wersji `since.ts` i rysunek zapasowy `drawnFor`; panel 421 z 426, te same pięć porażek. Zapas łapie tylko element odrzucony przy tworzeniu (`Button` z `Box`). Cechę tekstu (`weight`, `size`) stary silnik odrzuca już po oddaniu rysunku, więc tam chroni wyłącznie tabela (P-091). NOWY_WYGLAD E1 (2026-12-23): kod panelu bez zmian, wzór działa tylko w aplikacji, a jego wersję tekstową i zgodność z 2.1.295 sprawdza E2. NOWY_WYGLAD E2 (2026-12-24): części Szlaku mają wersję słowną z tymi samymi przyciskami, a odsłanianie pod kursorem włącza się od 2.1.353; na 2.1.295 panel 454 z 459, mods 92 z 92, `relai-progress` 29 z 30, `relai-cache-keeper` 222 z 222, bez nowych porażek. NOWY_WYGLAD E4 (2026-12-24): siedem modów bierze rysunek w przycisku i światło pod kursorem tylko tam, gdzie silnik je trzyma (`howOf`); na 2.1.295 progress 42 z 43, mods, effort i oba routery bez porażek, browser i research nie ładują się tam tak samo jak przed etapem. Otwarte: wygląd na prawdziwej starszej aplikacji. |
+| UP1 | Nowy element silnika trafia do starszej aplikacji i znika cały panel (plan USPRAWNIENIA_PANELU, ryzyko R1) | **Wysoki** (2026-12-22, przy akceptacji planu) | **OTWARTE** | Tabela wersji i drugi rysunek bez nowości (E4); testy panelu na 2.1.295 i na bieżącej wersji przed każdym wydaniem. E1 (2026-12-22): CLI 2.1.295 w katalogu planu; 281 z 283 testów, dwie porażki zastane, bo stary silnik nie zna `AbovePromptList`. E2 (2026-12-22): 311 z 313, te same dwie. E3 (2026-12-22): 313 z 315, te same dwie; stary silnik odrzuca `Text size` i `Button` z `Box`, tabela wersji w `D_proba_E3.md`. Otwarte: jak pasek z tym elementem wygląda na prawdziwej starszej aplikacji (E4). E8 (2026-12-23): panel 391 z 396, `relai-progress` 29 z 30, `relai-cache-keeper` 217 z 217; nowe porażki to testy `AbovePromptList` i rysunku w `Button`, których 2.1.295 nie zna, a tam paski schodzą do wersji słownej. E4 (2026-12-23): tabela wersji `since.ts` i rysunek zapasowy `drawnFor`; panel 421 z 426, te same pięć porażek. Zapas łapie tylko element odrzucony przy tworzeniu (`Button` z `Box`). Cechę tekstu (`weight`, `size`) stary silnik odrzuca już po oddaniu rysunku, więc tam chroni wyłącznie tabela (P-091). NOWY_WYGLAD E1 (2026-12-23): kod panelu bez zmian, wzór działa tylko w aplikacji, a jego wersję tekstową i zgodność z 2.1.295 sprawdza E2. NOWY_WYGLAD E2 (2026-12-24): części Szlaku mają wersję słowną z tymi samymi przyciskami, a odsłanianie pod kursorem włącza się od 2.1.353; na 2.1.295 panel 454 z 459, mods 92 z 92, `relai-progress` 29 z 30, `relai-cache-keeper` 222 z 222, bez nowych porażek. NOWY_WYGLAD E4 (2026-12-24): siedem modów bierze rysunek w przycisku i światło pod kursorem tylko tam, gdzie silnik je trzyma (`howOf`); na 2.1.295 progress 42 z 43, mods, effort i oba routery bez porażek, browser i research nie ładują się tam tak samo jak przed etapem. E5 (2026-12-24): „Teraz” i Komendy mają wersję słowną z tymi samymi kluczami; panel 563 z 568 na 2.1.295, te same pięć porażek. Otwarte: wygląd na prawdziwej starszej aplikacji. |
 | UP3 | Karta w `relai-panel` 0.25.1 zostaje na ekranie po „Tak”, a wynik kliknięcia jest niewidoczny; wydane w 3.12.1 (sprawdzenie Łukasza, USPRAWNIENIA_PANELU E2) | **Wysoki** (2026-12-22) | **OTWARTE** | Log aplikacji pokazuje jedną otwartą sesję, więc akcja nie wykonała się drugi raz. Test tego nie odtwarza, przyczyna nieznana. E3 (2026-12-22): cztery próby na żywo zdjęły kartę od razu, trzy podejrzenia odrzucone sondą, pełnego restartu aplikacji nie sprawdzono. Decyzja Łukasza „Zabezpiecz teraz (Rekomendowane)”: klik na nieaktualnej karcie odświeża panel i mówi, że nic nie wysłał (niewydane, wyjdzie z wydaniem 2). Otwarte: przyczyna, do obserwacji; stałe miejsce na kartę i wynik w E4. E8 (2026-12-23): zabezpieczenie wychodzi z wydaniem E8; karta nie została na ekranie w żadnej próbie tego etapu. E4 (2026-12-23): pytanie, praca i wynik mają jedno miejsce pod zakładkami, wynik zostaje do „Schowaj”; w próbie na żywo usterka się nie powtórzyła, a Łukasz widział pytanie i wynik bez przewijania. Niewydane. Otwarte: przyczyna. |
-| NW1 | Obraz u góry zakładki odsuwa treść, po którą człowiek przyszedł (plan NOWY_WYGLAD, ryzyko R1) | **Wysoki** (2026-12-23, przy akceptacji planu) | **OTWARTE** | Limit wysokości i progi ustalone na wzorze w E1; w E2 test, że przy 31 kolumnach pytanie i pierwszy przycisk widać bez przewijania. Obraz ustępuje pierwszy. E1 (2026-12-23): scena ma 100, 84 albo 66 px od szerokości 420, 300 i 200 px, poniżej 200 px jej nie ma; przy 31 kolumnach „Tak” kończy się na 318 px z 1060 px. E2 (2026-12-24): test we wspólnym kodzie przy 31, 46 i 60 kolumnach: pytanie i pierwszy przycisk mieszczą się w 480 px; kontrola z za wysoką sceną pada. Otwarte: to samo na złożonych zakładkach (E5 i E6 panelu). |
-| NW2 | Po scaleniu trzech równoległych gałęzi wychodzi błąd, którego żadna sama nie pokazuje: rozjechane kopie, zmiana w `core/panel/`, wspólny plik `trail-draw.tsx` (Aneks B planu NOWY_WYGLAD) | **Średni** (2026-12-24, przy starcie trzech etapów) | **OTWARTE** | Każdy etap ma własne foldery, w `core/panel/` tylko dodaje; scalanie po jednej gałęzi, po każdej `sync-panel-core.js --check` i pełny zestaw testów, na końcu przegląd w aplikacji. E3 i E4 scalone bez konfliktów (2026-12-24). `trail-draw.tsx`, `bar-draw.tsx` i `drawn-fixture.ts` mają kopie w siedmiu modach: gdy E5 je zmieni, test `mods-parity` padnie, a pliki trzeba skopiować z `panel/hooks/`. |
+| NW1 | Obraz u góry zakładki odsuwa treść, po którą człowiek przyszedł (plan NOWY_WYGLAD, ryzyko R1) | **Wysoki** (2026-12-23, przy akceptacji planu) | **OTWARTE** | Limit wysokości i progi ustalone na wzorze w E1; w E2 test, że przy 31 kolumnach pytanie i pierwszy przycisk widać bez przewijania. Obraz ustępuje pierwszy. E1 (2026-12-23): scena ma 100, 84 albo 66 px od szerokości 420, 300 i 200 px, poniżej 200 px jej nie ma; przy 31 kolumnach „Tak” kończy się na 318 px z 1060 px. E2 (2026-12-24): test we wspólnym kodzie przy 31, 46 i 60 kolumnach: pytanie i pierwszy przycisk mieszczą się w 480 px; kontrola z za wysoką sceną pada. E5 panelu (2026-12-24): stały test całych zakładek „Teraz” i Komendy przy 31 kolumnach, z kartą i bez niej. Otwarte: to samo na zakładkach z E6 i obejrzenie w aplikacji. |
+| NW2 | Po scaleniu trzech równoległych gałęzi wychodzi błąd, którego żadna sama nie pokazuje: rozjechane kopie, zmiana w `core/panel/`, wspólny plik `trail-draw.tsx` (Aneks B planu NOWY_WYGLAD) | **Średni** (2026-12-24, przy starcie trzech etapów) | **OTWARTE** | Każdy etap ma własne foldery, w `core/panel/` tylko dodaje; scalanie po jednej gałęzi, po każdej `sync-panel-core.js --check` i pełny zestaw testów, na końcu przegląd w aplikacji. E3 i E4 scalone bez konfliktów, E5 panelu z jednym, w teście (2026-12-24). E6 idzie w trzech częściach, więc ryzyko trwa do ich scalenia. `trail-draw.tsx`, `bar-draw.tsx` i `drawn-fixture.ts` mają kopie w siedmiu modach: gdy E5 je zmieni, test `mods-parity` padnie, a pliki trzeba skopiować z `panel/hooks/`. |
 
 > Ryzyka zamknięte M2, UP2 (2 pozycje) są w
 > [docs/archiwum/ryzyka/RYZYKA_2026-12-23.md](archiwum/ryzyka/RYZYKA_2026-12-23.md)
@@ -1634,3 +1634,81 @@ Autor: RelAI (Opus 5.6) + Lukasz
 - Słowo na przełączniku ramki w panelu agentów. OTWARTE.
 - Zgoda na scalenie gałęzi. ROZSTRZYGNIĘTE 2026-12-24: „Scal E4”.
 - Zgoda na skasowanie katalogu roboczego E4: 201 plików i 26 MB w folderze gałęzi. OTWARTE.
+
+### 2026-12-24 — USPRAWNIENIA_PANELU E5: „Teraz” na wejściu, komendy w kaflach
+
+Autor: RelAI (Opus 5.6) + Lukasz
+
+**Zrobione:**
+
+- Panel otwiera się na nowej zakładce „Teraz”: scena drogi, karta etapu z punktami weryfikacji i jednym głównym przyciskiem,
+  kafle kosztu, najbliższego limitu, zmienionych dokumentów i postępu planu. Każdy kafel prowadzi do swojej zakładki.
+- Projekt bez planu ma pole „Co ma powstać” i „Przygotuj plan…”. Zdanie idzie do czatu dopiero po „Tak”, jako tekst w jednej linii.
+- Scena pokazuje, kto teraz pracuje: Claude i agenci tej sesji. Agent zatrzymany z zewnątrz znika z niej po 20 minutach.
+- Komendy: scena, trzy polecane, trzy grupy i mody jako kafle klikane w całości. Otwarta jest jedna grupa naraz, bo wszystkie
+  razem przekroczyłyby budżet rysunku. Formularz stoi nad kaflami, także gdy otworzyła go Pomoc.
+- Brakujący mod otwiera się na linię instalacji z „Kopiuj polecenie” i zdaniem, co zrobić potem.
+- Formularz strażnika cache mówi po polsku, co zmienia, i pokazuje obecną wartość przy polu. Wartości komendy bez zmian.
+- Pasek zakładek z ikonami, klawisze 1–7. Poniżej około 55 kolumn dwa rzędy z pełnymi słowami, więc żadne się nie ucina.
+- W wąskim panelu karta pytająca pokazuje nad „Tak” ostrzeżenia i początek tekstu, który pójdzie do czatu (do 110 znaków,
+  z dopiskiem „całość pod przyciskami”), a szczegóły i pełny tekst pod przyciskami. Karty zapisujące na dysku mają wszystkie
+  fakty nad przyciskami.
+- Gdy zakładka Komend jest pełna, scena oddaje kolejne półki, zaczynając od modów, i zostaje na miejscu. Układ nie skacze po
+  otwarciu grupy „Mody” ani formularza.
+
+- Scalone z `main` jako `18af2aa`. Jeden konflikt, w `core/panel/tests/sync.test.js` (lista ikon na mod); `drawn-fixture.ts` skopiowany do
+  siedmiu modów. Lista do obejrzenia i zmiany do `DESIGN.md`: [WPIS_ETAP_5.md](plany/USPRAWNIENIA_PANELU/WPIS_ETAP_5.md).
+- Łukasz zlecił E6 i E7 pod swoją nieobecność, bez wydania (D-100, Aneks F). `PROMPT_ETAP_6.md` dzieli E6 na trzy części.
+
+**Zweryfikowane — jak dokładnie:**
+
+- Po scaleniu z `main`, razem z poprawką modelu etapu: 19 komend, 2558 testów, 0 porażek; Mod panel 568 z 568 na 2.1.355 i 563 z 568 na 2.1.295
+  (pięć znanych porażek).
+
+- Mod panel: 558/558 na 2.1.355. Na 2.1.295 553 z 558; pada pięć znanych testów: trzy „the band order”,
+  „the plan bar, calm” i „the bar in the tool's own colors”.
+- Pełny zestaw jednostkowy zamknięcia, bez Strony i Filmu (D-97): 19 komend, 2461 testów, 0 porażek; w tym Panel rdzenia 360/360,
+  Spójność adapterów 2/2.
+- Kopie rdzenia zgodne (46 plików), `plugin validate panel` przechodzi z ostrzeżeniami. Uwagi typów w kodzie moda są te same co
+  przed etapem, żadnej nowej.
+- Podgląd prawdziwych drzew obu zakładek w Edge bez okna: sześć stanów (Teraz, pytanie, bez planu, Komendy, formularz, brak moda)
+  przy 31, 38, 46, 60, 75 i 94 kolumnach, w ciemnym i jasnym wyglądzie. Znalezione i poprawione: ucięty nagłówek „Porządek
+  i bezpieczeństwo” i ucięte zdanie o planie przy 31 kolumnach.
+- Kontrast słów narysowanych w tych drzewach: 377 rysunków, 3344 pary barwy z podłożem, 0 poniżej 4,5 : 1.
+- Przy 31 kolumnach ze sceną „Tak” i „Wróć do etapu…” kończą się powyżej 480 px (model układu w teście); kontrola z za wysoką
+  sceną pada.
+- Najcięższe dane: 40 etapów, 60 punktów, 24 agentów i 14 planów do wyboru; każda grupa komend z otwartym formularzem i czekającą
+  kartą. Test najpierw liczy, co program widzi, potem sprawdza trzy granice.
+- Czas rysowania zakładki przy 94 kolumnach: „Teraz” 22 ms, Komendy 18 ms, pozostałe 11–15 ms.
+- Ocena wpływu (osobny subagent, przed testami): dwie sprawy średnie, obie poprawione. Agenci zatrzymani z zewnątrz zostawali
+  na scenie, a z zakładki za ciężkiej po `/relai-clean` nie było wyjścia.
+- Recenzent (osobny subagent, tylko odczyt): WARN, 0 wysokich, 1 średnia, 8 niskich. Średnia: w wąskim panelu tekst idący do czatu
+  stał pod „Tak”; poprawiona. Z niskich dwie zostają (niżej), reszta poprawiona.
+- Tester (osobny subagent): 35 podłożonych defektów, 18 złapały testy autora, 16 z pozostałych łapią testy testera, dziś w zestawie.
+  Ostatni (przewinięcie do formularza) da się sprawdzić tylko na żywo. Znalazł 3 usterki wysokie: Pomoc bez ikon, lista
+  `/relai-clean` niedziałająca od 18 grup i testy, które nie zauważyłyby wyłączonego rysunku. Wszystkie poprawione. Z pięciu
+  średnich poprawione też wszystkie: „Tak” na karcie nowego planu poza ekranem, odnoga podpisana jak plan, limit po godzinie
+  odnowienia, scena Komend znikająca po otwarciu „Modów” i za słaby test wagi.
+- Dowód, że nowe testy pilnują: wyłączony rysunek pada w 8 testach, a Komendy bez oddawania półek w teście sceny (z podłożonym defektem pada).
+- Wzorzec klucza w zmianie nic nie zwraca, zależności bez zmian.
+
+**Świadomie odłożone:**
+
+- „Z tego na ten etap” i liczba zmienionych dokumentów odświeżają się po turze, koszt sesji na bieżąco. Odświeżanie w trakcie
+  tury pytałoby gita po każdym kroku.
+- Bardzo wolny git (sekundy) opóźni otwarcie „Teraz”, tak jak dziś Dokumenty. Limit 8 s chroni panel przed zniknięciem.
+- Po otwarciu listy planów przy bardzo wielu planach do wyboru (tester: 30, przy 20 jeszcze nie) „Teraz” pokazuje „za dużo
+  sekcji” z przyciskiem zwinięcia. Panel nie znika, więc zostaje.
+- Przewinięcie panelu do formularza po kliknięciu kafla nie ma testu: zestaw testowy nie widzi `ui.scroll`. Do obejrzenia
+  w aplikacji.
+- Dymki z treścią poszczególnych punktów etapu zniknęły razem ze starym paskiem. Karta pokazuje kółka i nazwę bieżącego albo
+  następnego punktu.
+- Sesja, która wybrała inny niż aktywny plan, nie dostaje na „Teraz” przycisku startu; zdanie obok mówi dlaczego (tak było dotąd).
+- Świnka na zakładce „Oszczędności” dotyka nóżkami napisu. Rysuje to `trail-draw.tsx`, wspólny z siedmioma modami, więc bez zmiany.
+- Zastane, poza zakresem: wysłanie z karty nie sprawdza, czy silnik odrzucił tekst (`drop`, P-090).
+- Opisy panelu w `docs/KOMENDY.md`, `README.md` i manifestach mówią jeszcze o „Teraz” jako pasku: do wydania 2 (E6).
+
+**Do zrobienia przez człowieka:**
+
+- Obejrzeć obie zakładki w aplikacji. OTWARTE.
+- Zgoda na skasowanie katalogu roboczego E5: około 420 plików i 41 MB w folderze gałęzi. OTWARTE.

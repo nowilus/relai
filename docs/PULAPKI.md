@@ -8,6 +8,15 @@ Specyfikacja: `SPEC_PULAPKI.md`.
 
 ## Pułapki
 
+### P-099 — `plugin test` nie znajduje `Text` po kluczu, a `git diff HEAD` pada przed pierwszym commitem · 2026-12-24 · AKTYWNA
+
+- **Objaw i przyczyna:**
+  1. `ui.find({ key })` zwraca `undefined` przy tekście widocznym na ekranie. Zna `Box`, `Button`, `Input` i `Svg`, a `key` na `Text` pomija.
+  2. `git diff HEAD` w repozytorium bez commita kończy się kodem 128 i słowem `HEAD` w błędzie. To nie znaczy, że nie ma gita.
+  3. Pola do kliknięcia Szlaku leżą w `position: absolute`. Model układu, który liczy je do wiersza, zgłasza wyjście poza kafel, którego nie ma.
+- **Obejście:** klucz na `Box`; osobna obsługa kodu 128; pola absolutne mierzone względem rodzica (`isOver` w `narrow.test.ts`).
+- **Zasięg:** Claude Code 2.1.295 i 2.1.355. Źródło: USPRAWNIENIA_PANELU E5.
+
 ### P-098 — Trzy ciche odmowy silnika przy rysowaniu i testach modów · 2026-12-24 · AKTYWNA
 
 - **Objaw i przyczyna:**

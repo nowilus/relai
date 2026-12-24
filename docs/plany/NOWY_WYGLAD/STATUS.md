@@ -16,8 +16,8 @@ Plan: [PLAN.html](PLAN.html) · Utworzony: 2026-12-23 · Status planu: **ZAAKCEP
 
 ## Bramki manualne
 
-- **Zgoda na scalenie gałęzi E3, E4 i E5 panelu z `main`** · źródło: wpis dziennika 2026-12-24 (E2), Aneks B · **OTWARTA dla E5
-  panelu**; E3 i E4 ROZSTRZYGNIĘTE 2026-12-24 — „Scal E3”, „Scal E4”
+- **Zgoda na scalenie gałęzi E3, E4 i E5 panelu z `main`** · źródło: wpis dziennika 2026-12-24 (E2), Aneks B · **ROZSTRZYGNIĘTA
+  2026-12-24 — „Scal E3”, „Scal E4”, a E5 panelu „Tak, na lokalny main”** (D-100)
 - **Odbiór wyglądu planów HTML przez Łukasza** · źródło: wpis dziennika 2026-12-24 (E3) · **ROZSTRZYGNIĘTA 2026-12-24 — „Scal E3”**
   na pytanie „Scalić E3 z tym wyglądem planów na main?”
 - **Zgoda na skasowanie katalogów roboczych E3** (849 plików, 184 MB) **i E4** (201 plików, 26 MB), w folderach ich gałęzi · źródło: wpisy

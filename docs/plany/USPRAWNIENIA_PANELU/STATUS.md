@@ -14,9 +14,9 @@ E1 i E2 planu [NOWY_WYGLAD](../NOWY_WYGLAD/STATUS.md), potem E5 (razem z E3 i E4
 | E3 | Próba na żywo i wzór | ZREALIZOWANY 2026-12-22 | [PROMPT_ETAP_3.md](PROMPT_ETAP_3.md) | wybrana odmiana A „kafle z opisem”; przyczyny karty z E2 nie znaleziono, zabezpieczenie wydane z E8 w panelu 0.26.0 |
 | E8 | Paski nad polem | ZREALIZOWANY 2026-12-23 | [PROMPT_ETAP_8.md](PROMPT_ETAP_8.md) | dodany Aneksem B, rozszerzony Aneksem C (trzy paski rysowane od nowa); przed E4; wydanie dodatkowe: `relai` 3.13.0, panel 0.26.0 i sześć modów; poprawki 3.13.1, panel 0.26.1 |
 | E4 | Rama panelu | ZREALIZOWANY 2026-12-23 | [PROMPT_ETAP_4.md](PROMPT_ETAP_4.md) | pas pod zakładkami, tabela wersji, podział `register.tsx` osobnym commitem; niewydany, wyjdzie z wydaniem 2 (E6) |
-| E5 | „Teraz” i Komendy | W TOKU | [PROMPT_ETAP_5.md](PROMPT_ETAP_5.md) | według [WZOR.md](../NOWY_WYGLAD/WZOR.md); równolegle z E3 i E4 planu NOWY_WYGLAD, na własnej gałęzi (Aneks E) |
-| E6 | Koszty, Dokumenty, Mapa, Pomoc | OCZEKUJE | — | wydanie 2 |
-| E7 | Angielski i zamknięcie | OCZEKUJE | — | wydanie 3 |
+| E5 | „Teraz” i Komendy | ZREALIZOWANY 2026-12-24 | [PROMPT_ETAP_5.md](PROMPT_ETAP_5.md) | „Teraz” pierwsza i domyślna, Komendy w kaflach, zakładki z ikoną, wszystko w Szlaku; niewydany, w aplikacji jeszcze nieobejrzany; [WPIS_ETAP_5.md](WPIS_ETAP_5.md) |
+| E6 | Koszty, Dokumenty, Mapa, Pomoc | W TOKU | [PROMPT_ETAP_6.md](PROMPT_ETAP_6.md) | trzy części naraz na osobnych gałęziach (Aneks F); wydanie 2 po powrocie Łukasza |
+| E7 | Angielski i zamknięcie | OCZEKUJE | — | rusza po E6 bez czekania na wydanie 2 (Aneks F); wydanie 3 |
 
 Materiał źródłowy: [możliwości aplikacji](ROZPOZNANIE/A_mozliwosci.md), [wygoda](ROZPOZNANIE/B_ux.md),
 [kod](ROZPOZNANIE/C_kod.md), [próba i wzór](ROZPOZNANIE/D_proba_E3.md). Numery K i U z planu to punkty C1 i B3 tych raportów.
@@ -43,6 +43,13 @@ Materiał źródłowy: [możliwości aplikacji](ROZPOZNANIE/A_mozliwosci.md), [w
   przyczyny pierwszego braku nie znaleziono
 - **„Zaczynamy” przy starcie NOWY_WYGLAD E1: czy widać przycisk i czy klik rusza etap bez drugiego pytania** · źródło: wpis
   dziennika 2026-12-23 (E4) · **OTWARTA**
+- **Obejrzenie „Teraz” i Komend w aplikacji: wygląd, światło pod kursorem, jasny i ciemny, trzy panele obok siebie, klawisze 1–7
+  (P-093), „Przygotuj plan…” w projekcie bez planu, postać agenta na scenie, obecne ustawienie w formularzu strażnika cache,
+  przewinięcie do formularza** · źródło: wpis dziennika 2026-12-24 (E5) · **OTWARTA**
+- **Zgoda na skasowanie katalogu roboczego E5** (około 420 plików, 41 MB, w folderze jego gałęzi) · źródło: wpis dziennika 2026-12-24 (E5) ·
+  **OTWARTA**
+- **Sekcja „Kontekst” w Kosztach** · źródło: plan, sekcja 9 · **ROZSTRZYGNIĘTA 2026-12-24 — „Tak, dodaj”**, część A etapu E6
+- **Wydanie 2: tag, wypchnięcie i publikacja** · źródło: plan, sekcja 9; Aneks F · **OTWARTA**, po obejrzeniu panelu przez Łukasza
 
 ## Dziennik wdrożenia
 
@@ -77,3 +84,7 @@ Materiał źródłowy: [możliwości aplikacji](ROZPOZNANIE/A_mozliwosci.md), [w
   z Łukaszem przeszła. Niewydany. Dalej E1 i E2 planu NOWY_WYGLAD; `PROMPT_ETAP_5.md` powstanie przy zamknięciu tamtego E2.
 - 2026-12-24 — Aneks E („Trzy etapy naraz”): E2 planu NOWY_WYGLAD zamknięty, E5 gotowy do startu i idzie równolegle z E3 i E4
   tamtego planu, na własnej gałęzi. `PROMPT_ETAP_5.md` wygenerowany.
+- 2026-12-24 — E5 zamknięty i scalony (`18af2aa`): panel otwiera się na „Teraz”, komendy są kaflami, siedem zakładek ma ikony.
+  Panel 568 z 568 na 2.1.355 i 563 z 568 na 2.1.295. Niewydany. Zostaje obejrzenie w aplikacji i odbiór.
+- 2026-12-24 — Aneks F: Łukasz odchodzi od komputera i zleca E6 i E7 bez wydania, ze scalaniem na lokalny `main` (D-100).
+  E6 rozpoczęty w trzech częściach.

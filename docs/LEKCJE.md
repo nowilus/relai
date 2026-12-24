@@ -844,6 +844,27 @@ w wyzwalacz, przed pracą doczytujesz pełne brzmienie zasady z sekcji „Pełne
 - **Trigger:** NOWY_WYGLAD E4. `sync.test.js` pilnował listy ikon na mod i opisywał stan sprzed etapu.
 - **Zasada (zasada 4):** przed testami szukasz w `core/panel/tests` nazw plików, które mod zaczął importować.
 
+### L-0418 — Testy przyjmowały wersję słowną, więc wyłączony rysunek przechodził · 2026-12-24 · AKTYWNA
+
+- **Trigger:** USPRAWNIENIA_PANELU E5. Tester wyłączył rysowanie w całości i zestaw był zielony, bo każdy test godził się na słowa.
+- **Zasada (zasada 4):** obok testów, które ustępują przed słowami, stoi jeden, który na bieżącej wersji wymaga rysunku, a o wersji silnika
+  dowiaduje się skądinąd niż z badanego kodu.
+
+### L-0419 — „Nieużywane” pole usunięte po szukaniu kropki, a brała je destrukturyzacja · 2026-12-24 · AKTYWNA
+
+- **Trigger:** USPRAWNIENIA_PANELU E5. Szukane było `p.icon`; Pomoc brała `const { icon } = p` i przestała się rysować.
+- **Zasada (zasada 4):** przed usunięciem części wspólnego obiektu szukasz samej nazwy, nie nazwy z kropką.
+
+### L-0420 — Świat testowy podał nowszą wersję, niż ma silnik · 2026-12-24 · AKTYWNA
+
+- **Trigger:** USPRAWNIENIA_PANELU E5. Panel uwierzył wersji z testu i użył cechy, której 2.1.295 nie zna; wyglądało to jak usterka panelu.
+- **Zasada (zasada 4):** wersja w świecie testowym nigdy nie jest wyższa od wersji silnika, na którym test idzie (`versionFor` w `tabs-fixture.ts`).
+
+### L-0421 — Zmiana zakładki domyślnej przesunęła liczniki w testach innych zakładek · 2026-12-24 · AKTYWNA
+
+- **Trigger:** USPRAWNIENIA_PANELU E5. „Teraz” pyta gita i czyta cennik, a testy liczyły odczyty od otwarcia panelu.
+- **Zasada (zasada 4):** licznik zerujesz tuż przed zdarzeniem, które mierzysz.
+
 ## Lekcje zwinięte
 
 Pełne wpisy lekcji, których zasady żyją w destylacie „Zasady aktywne" (kompresja 2026-08-20).
