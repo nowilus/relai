@@ -2,7 +2,10 @@
 // E8). Pure: register.tsx runs the commands (read only, by argv, no shell) and sends the prompt; the
 // bar itself never runs `git commit` or `git push`.
 
-import { count } from './core/decisions.mjs'
+import { translator } from './core/lang.mjs'
+import { EN } from './core/words-bar.mjs'
+
+const tr = translator(EN)
 
 /** One read answers the changed files, the new ones, the branch and its unsent commits. */
 // Without the optional lock: this look may fall in the middle of a commit, which would find the index locked
@@ -51,25 +54,25 @@ export function repoState(s: GitStatus, w: { base: readonly string[], hasRemote:
 /** The button's words; null when there is nothing to save or to send. */
 export function commitLabel(r: RepoState): string | null {
   if (r.files === 0 && r.unsent === 0) return null
-  return r.hasRemote ? 'Commit i push' : 'Commit'
+  return r.hasRemote ? tr`Commit i push` : tr`Commit`
 }
 
 export function repoWords(r: RepoState): string {
   const parts = [
-    r.files ? count(r.files, 'niezapisany plik', 'niezapisane pliki', 'niezapisanych plików') : '',
-    r.unsent ? count(r.unsent, 'niewysłany commit', 'niewysłane commity', 'niewysłanych commitów') : '',
+    r.files ? tr.count(r.files, 'niezapisany plik', 'niezapisane pliki', 'niezapisanych plików') : '',
+    r.unsent ? tr.count(r.unsent, 'niewysłany commit', 'niewysłane commity', 'niewysłanych commitów') : '',
   ].filter(Boolean)
-  return parts.length ? `${parts.join(', ')} w folderze` : ''
+  return parts.length ? tr`${parts.join(', ')} w folderze` : ''
 }
 
 /** What the button sends to the chat: the scope is checked first, the commit is Claude's to make. */
 export function commitPrompt(r: RepoState): string {
   const push = r.hasRemote
   return [
-    push ? 'Zrób commit i push.' : 'Zrób commit.',
-    'Najpierw sprawdź zakres: git status i git diff.',
-    'W folderze mogą być zmiany z innych sesji: do commita wchodzą tylko pliki tej pracy, a resztę wymień i zapytaj, co z nią zrobić.',
-    'Wiadomość commita według reguł projektu.',
-    ...(push ? ['Na końcu wyślij commity do zdalnego repozytorium i podaj wynik.'] : []),
+    push ? tr`Zrób commit i push.` : tr`Zrób commit.`,
+    tr`Najpierw sprawdź zakres: git status i git diff.`,
+    tr`W folderze mogą być zmiany z innych sesji: do commita wchodzą tylko pliki tej pracy, a resztę wymień i zapytaj, co z nią zrobić.`,
+    tr`Wiadomość commita według reguł projektu.`,
+    ...(push ? [tr`Na końcu wyślij commity do zdalnego repozytorium i podaj wynik.`] : []),
   ].join(' ')
 }

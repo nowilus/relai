@@ -10,7 +10,11 @@
 // is the panel's own; the files of a crew run are never written.
 
 import { BRANCH_COLUMNS, BRANCH_SPELLINGS, PLAN_SPELLINGS, SECTIONS, columnOf, spelled } from './doc-names.mjs';
+import { translator } from './lang.mjs';
 import { cells, parseStatus, PLAN_STATUSES, stageHeader } from './plan-state.mjs';
+import { EN } from './words-flow.mjs';
+
+const tr = translator(EN);
 
 /** Statuses of a branch (SPEC_STATUS, section "Odnogi"), longest first. */
 export const BRANCH_STATUSES = Object.freeze(['PRZENIESIONA', 'ZAMKNIĘTA', 'OTWARTA']); // pl:read
@@ -204,11 +208,11 @@ const list = (/** @type {unknown} */ x) => (Array.isArray(x) ? x : []);
  */
 export function crewWaves(tasks) {
   const deps = new Map();
-  if (!Array.isArray(tasks) || !tasks.length) return { waves: [], conflicts: [], deps, error: 'brak zadań' };
+  if (!Array.isArray(tasks) || !tasks.length) return { waves: [], conflicts: [], deps, error: tr`brak zadań` };
   const ids = new Set();
   for (const t of tasks) {
-    if (!t || !t.id) return { waves: [], conflicts: [], deps, error: 'zadanie bez id' };
-    if (ids.has(t.id)) return { waves: [], conflicts: [], deps, error: 'powtórzone id: ' + t.id };
+    if (!t || !t.id) return { waves: [], conflicts: [], deps, error: tr`zadanie bez id` };
+    if (ids.has(t.id)) return { waves: [], conflicts: [], deps, error: tr`powtórzone id: ${t.id}` };
     ids.add(t.id);
   }
   for (const t of tasks) deps.set(t.id, new Set(list(t.dependsOn).map(String).filter((d) => ids.has(d))));
@@ -230,7 +234,7 @@ export function crewWaves(tasks) {
   let left = tasks.map((t) => String(t.id));
   while (left.length) {
     const wave = left.filter((id) => [...(deps.get(id) ?? [])].every((d) => done.has(d)));
-    if (!wave.length) return { waves, conflicts, deps, error: 'cykl zależności: ' + left.join(', ') };
+    if (!wave.length) return { waves, conflicts, deps, error: tr`cykl zależności: ${left.join(', ')}` };
     waves.push(wave);
     wave.forEach((id) => done.add(id));
     left = left.filter((id) => !done.has(id));
@@ -264,7 +268,7 @@ function groupStatus(all) {
  */
 export function crewRun(runId, tasksText, manifestText, merges) {
   const tasks = json(tasksText);
-  if (!Array.isArray(tasks) || !tasks.length) return { run: runId, error: 'zadania.json nieczytelny albo pusty', waves: [], conflicts: [] };
+  if (!Array.isArray(tasks) || !tasks.length) return { run: runId, error: tr`zadania.json nieczytelny albo pusty`, waves: [], conflicts: [] };
   const plan = crewWaves(/** @type {CrewTask[]} */ (tasks));
   if (plan.error) return { run: runId, error: plan.error, waves: [], conflicts: plan.conflicts };
   const manifest = /** @type {{ tasks?: { id?: unknown, status?: unknown }[] } | undefined} */ (json(manifestText));
@@ -326,7 +330,7 @@ export function parseMerges(text) {
  * @param {string | null} text  the file as it is on the disk, null when there is none
  */
 export function mergeBlock(text) {
-  return parseMerges(text).rejected ? 'plik jest uszkodzony, więc panel go nie nadpisuje. Popraw go ręcznie albo usuń' : '';
+  return parseMerges(text).rejected ? tr`plik jest uszkodzony, więc panel go nie nadpisuje. Popraw go ręcznie albo usuń` : '';
 }
 
 /** @param {Merges} m */

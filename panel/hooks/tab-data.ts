@@ -24,7 +24,7 @@ import type { PaneIo } from './pane-io'
 import { branchProgress, cardPackets, cardPathOf, cardStatus, countedOf, executorTool, packetNow, statusPathOf } from './focus'
 import { parseStatus } from './core/plan-state.mjs'
 import type { FocusChoice, StagePick } from './data'
-import { readDoc } from './core/doc-names.mjs'
+import { PLAN_ARCHIVES, readDoc } from './core/doc-names.mjs'
 import { translator } from './core/lang.mjs'
 import { EN } from './core/words-data.mjs'
 
@@ -93,11 +93,11 @@ export async function pricingState(io: PaneIo) {
 }
 
 // ---------- the map (E4) ----------
-// Plans from docs/plany/ and docs/archiwum/plany/, crew runs from .claude/relai/work/CREW/, the
+// Plans from docs/plany/ and the archives of closed ones (doc-names.mjs), crew runs from .claude/relai/work/CREW/, the
 // person's merges from the panel's own file; the cost of each stage over every measured session
 // of the project. All of it read when the map draws: the files change while the work goes on.
 
-const PLAN_DIRS = [['docs/plany', 'open'], ['docs/archiwum/plany', 'archive']] as const
+const PLAN_DIRS = [['docs/plany', 'open'] as const, ...PLAN_ARCHIVES.map((dir) => [dir, 'archive'] as const)]
 
 export async function readMerges(io: PaneIo): Promise<Merges> {
   return parseMerges(await readRel(io, MERGE_FILE))

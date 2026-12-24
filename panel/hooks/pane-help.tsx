@@ -16,13 +16,16 @@ import { buildPhrase, isReadOnlyPhrase, searchSheet } from './core/phrases.mjs'
 import type { Phrase, SheetRow } from './core/phrases.mjs'
 import { FORMS, MODS, MOD_FORMS } from './core/commands.mjs'
 import type { Mod } from './core/commands.mjs'
-import { plural } from './core/measure.mjs'
+import { translator } from './core/lang.mjs'
+import { EN } from './core/words-help.mjs'
 import { sceneHelp } from './core/scene-help.mjs'
 import type { PanelIcon } from './core/trail.mjs'
 import type { PaneData } from './data'
 import { TABS } from './pane-parts'
 import type { Ctx, Parts, TabView } from './pane-parts'
 import type { TrailCell } from './trail-draw'
+
+const tr = translator(EN)
 
 const wordsIn = (query: string) => query.toLowerCase().split(/\s+/).filter(Boolean)
 const formsOf = (m: Mod) => MOD_FORMS.filter((f) => f.mod === m.id)
@@ -91,15 +94,15 @@ export function helpTab(c: Ctx, p: Parts, s: HelpCtx): TabView {
     const isSent = isReading && p.isFlash(`phrase-${i}`)
     const effect = cut(plainText(ph.effect), SHEET_WORDS)
     return {
-      key: `phrase-${i}`, label: `${isReading ? 'Wyślij' : 'Przygotuj'}: ${ph.phrase}. ${effect}`, icon: isSent ? PANEL_ICONS.done! : isReading ? PANEL_ICONS.search! : PANEL_ICONS.question!,
-      hue: isReading ? 'green' : 'amber', name: ph.phrase, note: isSent ? '✓ Wysłano do czatu' : `${isReading ? 'od razu' : 'po „Tak”'} · ${effect}`,
+      key: `phrase-${i}`, label: `${isReading ? tr`Wyślij` : tr`Przygotuj`}: ${ph.phrase}. ${effect}`, icon: isSent ? PANEL_ICONS.done! : isReading ? PANEL_ICONS.search! : PANEL_ICONS.question!,
+      hue: isReading ? 'green' : 'amber', name: ph.phrase, note: isSent ? tr`✓ Wysłano do czatu` : `${isReading ? tr`od razu` : tr`po „Tak”`} · ${effect}`,
       press: () => { s.pressPhrase(ph.phrase, ph.phrase, plainText(ph.effect)); c.flash(`phrase-${i}`) },
     }
   }
   // Without the plugin in the session nothing is sent: the phrases stay to be read
   const unsent = ([ph, i]: Placed) => (
     <Box key={`ph-${i}`} flexDirection="column" paddingX={1}>
-      <Text bold color={THEME.title}>{`„${ph.phrase}”`}</Text>
+      <Text bold color={THEME.title}>{tr`„${ph.phrase}”`}</Text>
       <Text color={THEME.body}>{cut(plainText(ph.effect), SHEET_WORDS)}</Text>
     </Box>
   )
@@ -111,20 +114,20 @@ export function helpTab(c: Ctx, p: Parts, s: HelpCtx): TabView {
     return (
       <Box key={`ph-${i}`} flexDirection="column" gap={gap} paddingX={1}>
         <Box key={`ph-words-${i}`} flexDirection="column">
-          <Text bold color={THEME.title}>{`„${ph.phrase}”`}</Text>
+          <Text bold color={THEME.title}>{tr`„${ph.phrase}”`}</Text>
           <Text color={THEME.body}>{cut(plainText(ph.effect), SHEET_WORDS)}</Text>
         </Box>
-        <Input key={`fill-${i}`} label="Uzupełnij: " value={value} placeholder="w miejsce „…”"
+        <Input key={`fill-${i}`} label={tr`Uzupełnij: `} value={value} placeholder={tr`w miejsce „…”`}
           onInput={(v) => s.setFill(ph.phrase, v)}
           onSubmit={(v) => s.setFill(ph.phrase, v)} />
         {value ? [<Box key={`ph-prev-${i}`} flexDirection="column">{well(`ph-well-${i}`, built.isOk ? built.text : (built.error ?? ''), built.isOk)}</Box>] : []}
-        {built.isOk && d.hasRelai ? [<Box key={`ph-act-${i}`} flexDirection="row">{act(`phrase-${i}`, 'Przygotuj…', 'play', 'main', () => s.pressPhrase(ph.phrase, built.text, plainText(ph.effect)))}</Box>] : []}
+        {built.isOk && d.hasRelai ? [<Box key={`ph-act-${i}`} flexDirection="row">{act(`phrase-${i}`, tr`Przygotuj…`, 'play', 'main', () => s.pressPhrase(ph.phrase, built.text, plainText(ph.effect)))}</Box>] : []}
       </Box>
     )
   }
   const effectRow = ([ph, i]: Placed) => (
     <Box key={`effect-${i}`} flexDirection="column" paddingX={1}>
-      <Text bold color={THEME.title}>{ph.phrases.map((x) => `„${x}”`).join(' albo ')}</Text>
+      <Text bold color={THEME.title}>{ph.phrases.map((x) => tr`„${x}”`).join(tr(' albo '))}</Text>
       <Text color={THEME.body}>{plainText(ph.effect)}</Text>
     </Box>
   )
@@ -144,9 +147,9 @@ export function helpTab(c: Ctx, p: Parts, s: HelpCtx): TabView {
     const id = isFirst ? r.command : `${r.command}-${d.sheet.commands.indexOf(r)}`
     return reading(`sheet-${id}`, r.command, [
       <Text key="name" bold color={THEME.title}>{r.forms[0] ?? r.command}</Text>,
-      ...(r.forms.length > 1 ? [<Text key="forms" color={THEME.body}>{'także: ' + r.forms.slice(1).join(' · ')}</Text>] : []),
+      ...(r.forms.length > 1 ? [<Text key="forms" color={THEME.body}>{tr`także: ${r.forms.slice(1).join(' · ')}`}</Text>] : []),
       ...(r.what ? [<Text key="what" color={THEME.body}>{cut(plainText(r.what), SHEET_WORDS)}</Text>] : []),
-    ], hasForm(r.command) ? btn(`open-${id}`, 'Otwórz', 'secondary', () => s.openForm(r.command)) : <Text key={`typed-${id}`} color={THEME.body}>wpisujesz w czacie</Text>)
+    ], hasForm(r.command) ? btn(`open-${id}`, tr`Otwórz`, 'secondary', () => s.openForm(r.command)) : <Text key={`typed-${id}`} color={THEME.body}>{tr`wpisujesz w czacie`}</Text>)
   }
   // What a mod is for and when: the form of its command stands on "Komendy", where a missing mod says how to get it
   const modRow = (m: Mod) => {
@@ -155,11 +158,11 @@ export function helpTab(c: Ctx, p: Parts, s: HelpCtx): TabView {
     const asked = wordsIn(q)
     const first = forms.find((f) => asked.length > 0 && asked.every((w) => `${f.command} ${f.title} ${f.purpose}`.toLowerCase().includes(w))) ?? forms[0]
     return reading(`mod-${m.id}`, first?.command ?? m.id, [
-      <Text key="name" bold color={THEME.title}>{isOff ? `${m.title} · nie masz go w tej sesji` : m.title}</Text>,
-      <Text key="what" color={THEME.body}>{m.what}</Text>,
-      <Text key="when" color={THEME.body}>{'Kiedy: ' + m.when}</Text>,
-      <Text key="commands" color={THEME.body}>{`${plural(forms.length, 'Komenda', 'Komendy', 'Komendy')}: ${forms.map((f) => `/${f.command}`).join(' · ')}`}</Text>,
-    ], first ? btn(`open-mod-${m.id}`, isOff ? 'Jak go dodać' : 'Otwórz', 'secondary', () => s.openForm(first.command)) : [])
+      <Text key="name" bold color={THEME.title}>{isOff ? tr`${tr(m.title)} · nie masz go w tej sesji` : tr(m.title)}</Text>,
+      <Text key="what" color={THEME.body}>{tr(m.what)}</Text>,
+      <Text key="when" color={THEME.body}>{tr`Kiedy: ${tr(m.when)}`}</Text>,
+      <Text key="commands" color={THEME.body}>{`${tr.noun(forms.length, 'Komenda', 'Komendy', 'Komendy')}: ${forms.map((f) => `/${f.command}`).join(' · ')}`}</Text>,
+    ], first ? btn(`open-mod-${m.id}`, isOff ? tr`Jak go dodać` : tr`Otwórz`, 'secondary', () => s.openForm(first.command)) : [])
   }
 
   // ---------- the tab ----------
@@ -175,25 +178,25 @@ export function helpTab(c: Ctx, p: Parts, s: HelpCtx): TabView {
   const all = d.sheet.phrases
   const nReading = all.filter((ph) => isReadOnlyPhrase(ph.phrase)).length
   const scene = (most: number) => draw.scene(sceneHelp({ px: p.px, most, phrases: all.map((ph) => ({ phrase: ph.phrase, isReading: isReadOnlyPhrase(ph.phrase) })) }),
-    all.length ? `Frazy sesji: ${all.length}. Kółko: fraza tylko czyta projekt (${nReading}). Romb: fraza idzie przez kartę (${all.length - nReading}).` : '')
+    all.length ? tr`Frazy sesji: ${all.length}. Kółko: fraza tylko czyta projekt (${nReading}). Romb: fraza idzie przez kartę (${all.length - nReading}).` : '')
 
   return {
     scene,
     body: [
       <Box key="help-search" flexDirection="column">
         {d.sheet.reason ? [<Box key="sheet-reason"><Text color={THEME.body}>{d.sheet.reason}</Text></Box>] : []}
-        <Input key="search" label="Szukaj: " value={q} placeholder="np. backup albo status"
+        <Input key="search" label={tr`Szukaj: `} value={q} placeholder={tr`np. backup albo status`}
           onInput={(v) => s.setQuery(v)} onSubmit={(v) => s.setQuery(v)} />
       </Box>,
-      ...(ready.length ? [titled('phrases-ready', PANEL_ICONS.calls!, 'Gotowe frazy', '', // each tile says whether it goes at once or after "Tak"
+      ...(ready.length ? [titled('phrases-ready', PANEL_ICONS.calls!, tr`Gotowe frazy`, '', // each tile says whether it goes at once or after "Tak"
         [...(cells.length ? [<Box key="phrases-cells" flexDirection="column">{draw.grid('phrases-grid', cells.map(phraseCell))}</Box>] : []), ...words.map(unsent)])] : []),
-      ...(toFill.length ? [titled('phrases-fill', PANEL_ICONS.doc!, 'Do uzupełnienia', 'Wpisz brakującą część, sprawdź podgląd i przygotuj kartę.', toFill.map(fillForm))] : []),
-      ...(placed.length ? [folded('effects', PANEL_ICONS.lifebuoy!, 'Co robi każda fraza', String(placed.length), () => placed.map(effectRow))] : []),
-      ...(hit.commands.length ? [folded('sheet', PANEL_ICONS.commands!, 'Ściąga komend', `${hit.commands.length} · docs/KOMENDY.md`, () => [
-        <Text key="sheet-about" color={THEME.body}>„Otwórz” pokazuje formularz na górze zakładki Komendy.</Text>, ...hit.commands.map(commandRow)])] : []),
-      ...(mods.length ? [folded('mods', MOD_ICONS.mods!, 'Do czego jest który mod', String(mods.length), () => mods.map(modRow))] : []),
-      ...(isNothing ? [<Box key="sheet-none"><Text color={THEME.body}>Nic nie pasuje. Skróć szukane słowo albo wyczyść pole.</Text></Box>] : []),
-      <Box key="help-keys"><Text color={THEME.body}>{`Klawisze 1–${TABS.length} przełączają zakładki, gdy wcześniej klikniesz w panel.`}</Text></Box>,
+      ...(toFill.length ? [titled('phrases-fill', PANEL_ICONS.doc!, tr`Do uzupełnienia`, tr`Wpisz brakującą część, sprawdź podgląd i przygotuj kartę.`, toFill.map(fillForm))] : []),
+      ...(placed.length ? [folded('effects', PANEL_ICONS.lifebuoy!, tr`Co robi każda fraza`, String(placed.length), () => placed.map(effectRow))] : []),
+      ...(hit.commands.length ? [folded('sheet', PANEL_ICONS.commands!, tr`Ściąga komend`, `${hit.commands.length} · ${tr`docs/KOMENDY.md`}`, () => [
+        <Text key="sheet-about" color={THEME.body}>{tr`„Otwórz” pokazuje formularz na górze zakładki Komendy.`}</Text>, ...hit.commands.map(commandRow)])] : []),
+      ...(mods.length ? [folded('mods', MOD_ICONS.mods!, tr`Do czego jest który mod`, String(mods.length), () => mods.map(modRow))] : []),
+      ...(isNothing ? [<Box key="sheet-none"><Text color={THEME.body}>{tr`Nic nie pasuje. Skróć szukane słowo albo wyczyść pole.`}</Text></Box>] : []),
+      <Box key="help-keys"><Text color={THEME.body}>{tr`Klawisze 1–${TABS.length} przełączają zakładki, gdy wcześniej klikniesz w panel.`}</Text></Box>,
     ],
   }
 }

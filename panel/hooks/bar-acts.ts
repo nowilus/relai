@@ -10,6 +10,8 @@ import { readRel } from './pane-io'
 import { countedOf, statusPathOf, executorTool } from './focus'
 import { promptLink, stageProgress } from './core/progress.mjs'
 import { stageModel, topicOf } from './core/decisions.mjs'
+import { translator, pl } from './core/lang.mjs'
+import { EN } from './core/words-bar.mjs'
 import type { BarSaid, NextInput, Opened, Ready } from './next-step'
 import type { RepoState } from './repo-state'
 import { REMOTE_ARGV, STATUS_ARGV, UNSENT_ARGV, commitLabel, commitPrompt, parseGitStatus, repoState } from './repo-state'
@@ -45,6 +47,8 @@ export type BarIo = {
   redraw: () => void
   rereadWork: () => Promise<unknown>
 }
+
+const tr = translator(EN)
 
 type Bar = Pick<NextInput, 'ready' | 'opened' | 'consent' | 'repo'> & {
   waiting: WaitingSession | null // its title lives here alone: no file and no $.state holds it
@@ -192,7 +196,7 @@ async function readWaiting(a: BarIo): Promise<WaitingSession | null> {
   const names = await a.tools()
   if (!hasTool(names, SESSIONS_SERVER, LIST_TOOL) || !hasTool(names, WINDOW_SERVER, OPEN_TOOL)) return null
   try {
-    return waitingSession(answerText(await a.call(SESSIONS_SERVER, LIST_TOOL, { limit: 20 }), 'aplikacja nie oddała listy sesji'))
+    return waitingSession(answerText(await a.call(SESSIONS_SERVER, LIST_TOOL, { limit: 20 }), tr`aplikacja nie oddała listy sesji`))
   } catch {
     return null // the app cannot say: no row, never a guess
   }
@@ -236,16 +240,16 @@ async function pressStart(a: BarIo) {
   const consent = await readConsent(a)
   const ask = await a.ask()
   if (consent === null || ask === null) {
-    set({ consent: null, said: { text: 'Ten etap już nie czeka na zgodę, nic nie wysłano', kind: 'ok' } })
+    set({ consent: null, said: { text: tr`Ten etap już nie czeka na zgodę, nic nie wysłano`, kind: 'ok' } })
     return
   }
   await a.keepAsk({ ...ask, isSent: true })
   set({ consent: null, said: null })
   try {
-    await a.submit('Zaczynamy', `Naciśnięto „Zaczynamy” na pasku RelAI: start etapu ${consent.stage}`)
+    await a.submit(tr`Zaczynamy`, tr`Naciśnięto „Zaczynamy” na pasku RelAI: start etapu ${consent.stage}`)
   } catch (err) {
     await a.keepAsk(ask)
-    set({ consent, said: { text: failure('Napisz „Zaczynamy” w czacie.', 'Nie wysłano zgody', err), kind: 'error' } })
+    set({ consent, said: { text: failure(tr`Napisz „Zaczynamy” w czacie.`, tr`Nie wysłano zgody`, err), kind: 'error' } })
   }
 }
 
@@ -254,7 +258,7 @@ async function pressOpen(a: BarIo) {
   await readNext(a)
   const r = bar.ready
   if (r === null) {
-    set({ said: { text: 'Żaden etap nie czeka teraz na start, nic nie otwarto', kind: 'ok' } })
+    set({ said: { text: tr`Żaden etap nie czeka teraz na start, nic nie otwarto`, kind: 'ok' } })
     return
   }
   set({ said: null })
@@ -266,7 +270,7 @@ async function pressOpen(a: BarIo) {
     await readNext(a)
     return
   }
-  set({ said: { text: `Otwieram ${r.stage}…`, kind: 'busy' } })
+  set({ said: { text: tr`Otwieram ${r.stage}…`, kind: 'busy' } })
   a.redraw()
   try {
     const started = await a.openStage(r)
@@ -275,7 +279,7 @@ async function pressOpen(a: BarIo) {
     forgetLater(a, trace.at, await a.io.now())
   } catch (err) {
     await a.write(OPENED_PATH, overFile(trace)).catch(() => undefined)
-    set({ said: { text: failure('Spróbuj ponownie albo otwórz nową sesję i wpisz w niej /relai-stage.', `Nie otwarto ${r.stage}`, err), kind: 'error' } })
+    set({ said: { text: failure(tr`Spróbuj ponownie albo otwórz nową sesję i wpisz w niej /relai-stage.`, tr`Nie otwarto ${r.stage}`, err), kind: 'error' } })
   }
 }
 
@@ -297,16 +301,16 @@ async function forgetOpened(a: BarIo) {
   a.redraw()
 }
 
-const WHERE = 'Znajdziesz ją na liście sesji po lewej.'
+const WHERE = pl('Znajdziesz ją na liście sesji po lewej.')
 
 async function pressShow(a: BarIo, id: string | null) {
   if (id === null) return
   set({ said: null })
   try {
-    answerText(await a.call(WINDOW_SERVER, OPEN_TOOL, { session_id: id, target: 'split' }), 'aplikacja odmówiła')
+    answerText(await a.call(WINDOW_SERVER, OPEN_TOOL, { session_id: id, target: 'split' }), tr`aplikacja odmówiła`)
     if (bar.waiting?.id === id) set({ waiting: null })
   } catch (err) {
-    set({ said: { text: failure(WHERE, 'Nie otwarto sesji obok', err), kind: 'error' } })
+    set({ said: { text: failure(tr(WHERE), tr`Nie otwarto sesji obok`, err), kind: 'error' } })
   }
 }
 
@@ -315,14 +319,14 @@ async function pressCommit(a: BarIo) {
   const repo = await readRepo(a).catch(() => null) ?? bar.repo
   const label = repo ? commitLabel(repo) : null
   if (repo === null || label === null) {
-    set({ repo, said: { text: 'Nie ma już czego zapisać, nic nie wysłano', kind: 'ok' } })
+    set({ repo, said: { text: tr`Nie ma już czego zapisać, nic nie wysłano`, kind: 'ok' } })
     return
   }
   set({ repo: null, said: null })
   try {
-    await a.submit(commitPrompt(repo), `Naciśnięto „${label}” na pasku RelAI`)
+    await a.submit(commitPrompt(repo), tr`Naciśnięto „${label}” na pasku RelAI`)
   } catch (err) {
-    set({ repo, said: { text: failure('Napisz polecenie w czacie.', `Nie wysłano „${label}”`, err), kind: 'error' } })
+    set({ repo, said: { text: failure(tr`Napisz polecenie w czacie.`, tr`Nie wysłano „${label}”`, err), kind: 'error' } })
   }
 }
 
@@ -341,7 +345,7 @@ export async function pressStep(a: BarIo, key: keyof typeof PRESS) {
   try {
     await PRESS[key](a)
   } catch (err) {
-    set({ said: { text: failure('Spróbuj ponownie.', 'Nie wykonano kliknięcia', err), kind: 'error' } })
+    set({ said: { text: failure(tr`Spróbuj ponownie.`, tr`Nie wykonano kliknięcia`, err), kind: 'error' } })
   } finally {
     isBusy = false
     a.redraw()
