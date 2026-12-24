@@ -7,7 +7,12 @@
 // never as a percent. Reading the files belongs to the caller; same ESM rule and same copy as
 // plan-state.mjs (source here, synced copies in the plugins' hooks/core/).
 
-import { cells } from './plan-state.mjs';
+import { columnOf } from './doc-names.mjs';
+import { language, translator } from './lang.mjs';
+import { cells, statusWords } from './plan-state.mjs';
+import { EN } from './words-progress.mjs';
+
+const tr = translator(EN);
 
 /**
  * @typedef {import('./plan-state.mjs').PlanState} PlanState
@@ -115,10 +120,9 @@ export function percent(done, total) {
  */
 export function promptLink(statusMd, stageId, statusPath) {
   const rows = String(statusMd).split(/\r?\n/).filter((l) => l.trim().startsWith('|'));
-  const header = rows.find((l) => cells(l).includes('Etap') && cells(l).includes('Prompt'));
+  const header = rows.map(cells).find((c) => columnOf(c, 'Etap') >= 0 && columnOf(c, 'Prompt') >= 0);
   if (!header) return null;
-  const idCol = cells(header).indexOf('Etap');
-  const promptCol = cells(header).indexOf('Prompt');
+  const [idCol, promptCol] = [columnOf(header, 'Etap'), columnOf(header, 'Prompt')];
   const row = rows.find((l) => (cells(l)[idCol] ?? '').replace(/\*\*/g, '') === stageId);
   const m = row ? (cells(row)[promptCol] ?? '').match(/\]\(([^)\s]+\.md)\)/) : null;
   if (!m || !m[1]) return null;
@@ -127,15 +131,10 @@ export function promptLink(statusMd, stageId, statusPath) {
 }
 
 /**
- * Polish noun after a count: 1 punkt, 2-4 punkty, 5+ punktów (12-14 too).
- * @param {number} n @param {string} one @param {string} few @param {string} many
+ * The words of a stage that is not in progress: its status in small letters as it stands, in English the panel's words.
+ * @param {string} status
  */
-function noun(n, one, few, many) {
-  if (n === 1) return one;
-  const tens = n % 100;
-  const last = n % 10;
-  return last >= 2 && last <= 4 && (tens < 12 || tens > 14) ? few : many;
-}
+const stageSays = (status) => (language() === 'en' ? tr`etap ${statusWords(status)}` : `etap ${status.toLowerCase()}`);
 
 /**
  * The stage in progress of the active plan, from its prompt's boxes; null when there is no stage.
@@ -149,13 +148,13 @@ export function stageProgress(plan, promptText, source = 'prompt') {
   // The plan's name stands in the plan bar; this bar names the stage (STYL_PASKOW_CLAUDE.md, 6)
   const title = `${plan.stage.id}${plan.stage.name ? ' · ' + plan.stage.name : ''}`;
   const base = { kind: /** @type {const} */ ('stage'), title, done: 0, total: 0, percent: null, items: /** @type {Item[]} */ ([]) };
-  if (plan.stage.status !== 'W TOKU') return { ...base, words: `etap ${plan.stage.status.toLowerCase()}` };
-  if (promptText === null) return { ...base, words: 'brak promptu etapu — nie ma czego liczyć' };
+  if (plan.stage.status !== 'W TOKU') return { ...base, words: stageSays(plan.stage.status) };
+  if (promptText === null) return { ...base, words: tr`brak promptu etapu — nie ma czego liczyć` };
   const items = checklistItems(promptText, source);
   const done = items.filter((x) => x.status === 'done').length;
   const total = items.length;
-  if (total === 0) return { ...base, words: 'prompt etapu bez punktów do odhaczenia' };
-  return { ...base, done, total, items, percent: percent(done, total), words: `${done} z ${total} ${noun(total, 'punktu', 'punktów', 'punktów')}` };
+  if (total === 0) return { ...base, words: tr`prompt etapu bez punktów do odhaczenia` };
+  return { ...base, done, total, items, percent: percent(done, total), words: tr`${done} z ${total} ${tr.noun(total, 'punktu', 'punktów', 'punktów')}` };
 }
 
 /** @param {string | null} text @returns {unknown} */
@@ -197,8 +196,8 @@ export function crewProgress(runId, tasksText, manifestText, now) {
   const failed = items.filter((x) => x.status === 'failed').length;
   if (done + failed >= items.length) return null;
   const total = items.length;
-  const words = `${done} z ${total} ${noun(total, 'zadania', 'zadań', 'zadań')}${failed ? `, ${failed} nieudane` : ''}`;
-  return { kind: 'crew', title: `załoga ${runId}`, done, total, percent: percent(done, total), words, items };
+  const words = tr`${done} z ${total} ${tr.noun(total, 'zadania', 'zadań', 'zadań')}` + (failed ? tr`, ${failed} nieudane` : '');
+  return { kind: 'crew', title: tr`załoga ${runId}`, done, total, percent: percent(done, total), words, items };
 }
 
 /**
@@ -207,6 +206,6 @@ export function crewProgress(runId, tasksText, manifestText, now) {
  * @returns {Progress}
  */
 export function pick(crew, stage) {
-  return crew ?? stage ?? { kind: 'free', title: 'praca poza planem', done: 0, total: 0, percent: null, words: 'praca poza planem — brak źródła postępu', items: [] };
+  return crew ?? stage ?? { kind: 'free', title: tr`praca poza planem`, done: 0, total: 0, percent: null, words: tr`praca poza planem — brak źródła postępu`, items: [] };
 }
 

@@ -454,8 +454,8 @@ export function diffModels(old, next) {
  * @param {string | null} md
  */
 export function staleDays(md) {
-  const row = String(md ?? '').split(/\r?\n/).find((l) => /^\|[^|]*\|\s*Cennik panelu\s*\|/.test(l));
-  const m = row ? /\|\s*Cennik panelu\s*\|[^|]*?(\d+) dni/.exec(row) : null;
+  const row = String(md ?? '').split(/\r?\n/).find((l) => /^\|[^|]*\|\s*(?:Cennik panelu|Panel price list)\s*\|/i.test(l));
+  const m = row ? /\|\s*(?:Cennik panelu|Panel price list)\s*\|[^|]*?(\d+) (?:dni|days?)\b/i.exec(row) : null;
   return m && m[1] ? Number(m[1]) : STALE_DAYS;
 }
 

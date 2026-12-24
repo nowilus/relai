@@ -10,6 +10,8 @@
 // Also here: which commands the pane groups and recommends, and the Polish name and one-line
 // purpose each card shows. Same ESM rule and same copy as plan-state.mjs.
 
+import { pl } from './lang.mjs';
+
 /** The colors of szablon.html `:root`, verbatim, keyed by their CSS names without `--`. */
 export const ROOT = Object.freeze({
   tlo: '#f2e9d8',
@@ -105,17 +107,17 @@ export const GROUPS = Object.freeze([
  * @type {readonly { key: string, text: string, size: number, color: string, swash?: string }[]}
  */
 export const HEADINGS = Object.freeze([
-  { key: 'hero', text: 'Panel RelAI', size: 27, color: ROOT.glina, swash: ROOT.musztarda },
+  { key: 'hero', text: pl('Panel RelAI'), size: 27, color: ROOT.glina, swash: ROOT.musztarda },
   { key: 'featured', text: 'Polecane teraz', size: 18, color: ROOT.musztarda },
   ...GROUPS.map((g) => ({ key: 'group-' + g.id, text: g.title, size: 18, color: ROOT.musztarda })),
   { key: 'sheet', text: 'Ściąga', size: 18, color: ROOT.musztarda },
   { key: 'phrases', text: 'Frazy sesji', size: 18, color: ROOT.musztarda },
   { key: 'costs', text: 'Koszty sesji', size: 18, color: ROOT.musztarda },
   // The confirmation card (E5): above every tab while it waits for "Tak"
-  { key: 'confirm', text: 'Do potwierdzenia', size: 18, color: ROOT.musztarda },
+  { key: 'confirm', text: pl('Do potwierdzenia'), size: 18, color: ROOT.musztarda },
   // relai-progress's pane (E9, calibration 2026-10-09: the same motif as relai-panel's)
   { key: 'progress', text: 'Postęp etapu', size: 18, color: ROOT.musztarda },
-  { key: 'agents', text: 'Agenci sesji', size: 18, color: ROOT.musztarda },
+  { key: 'agents', text: pl('Agenci sesji'), size: 18, color: ROOT.musztarda },
   // relai-mods's groups (RELAI_MODS E3, round 1, Łukasz: "grupy muszą mieć większą ekspozycję")
   { key: 'mods-mod', text: 'Mody', size: 20, color: ROOT.musztarda },
   { key: 'mods-plugin', text: 'Pluginy', size: 20, color: ROOT.musztarda },

@@ -2,23 +2,24 @@
 // used a limit battery warns and the card after a turn asks — the 5-hour window (90 by default,
 // the main use) and the week (98: it matters only near the end). Each is read in the order of the
 // optimizer's consent (core/process/prompt-mode.js): this session's file → its row in the project's
-// docs/USTAWIENIA.md → the same row in ~/.claude/relai/USTAWIENIA.md → its default. A value outside
-// 1–99, or no number at all, is skipped and the next level decides. The plugin's old `limitWarn`
+// docs/USTAWIENIA.md → the same row in ~/.claude/relai/USTAWIENIA.md → its default (SETTINGS.md in
+// an English project). A value outside 1–99, or no number at all, is skipped and the next level decides. The plugin's old `limitWarn`
 // setting is gone (Aneks B; never released). The reading lives in the panel core's
 // limit-threshold.mjs (one reader for this mod and relai-panel); this file writes the files and
 // holds the card and the save. core/process/threshold.js reads the same files the same way for the
 // relai plugin's hooks; a parity test holds the two together.
 //
 // No `$`: the files come through `io`, so tests pass a fake and Node can load this file as is
-// (core/process/tests/threshold.test.js); its one import is the synced core copy.
+// (core/process/tests/threshold.test.js); its imports are the synced core copies.
 
 import {
-  DEFAULTS, DEFAULT_THRESHOLD, DEFAULT_WEEK_THRESHOLD, ROW_LABEL, SESSION_DIR, SESSION_KEY, SOURCE_WORDS, WINDOWS, findRow, globalPath, isThreshold,
-  projectPath, rowValue, sessionObject, sessionPath, sessionValue, thresholdOf, thresholdsOf,
+  DEFAULTS, DEFAULT_THRESHOLD, DEFAULT_WEEK_THRESHOLD, SESSION_DIR, SESSION_KEY, SOURCE_WORDS, WINDOWS, findRow, firstFile, globalPaths, isThreshold,
+  projectPaths, rowLabel, rowValue, sessionObject, sessionPath, sessionValue, thresholdOf, thresholdsOf,
 } from './relai/limit-threshold.mjs'
+import { language } from './relai/lang.mjs'
 
 export {
-  DEFAULTS, DEFAULT_THRESHOLD, DEFAULT_WEEK_THRESHOLD, SESSION_DIR, SOURCE_WORDS, WINDOWS, globalPath, isThreshold, projectPath, rowValue, sessionPath,
+  DEFAULTS, DEFAULT_THRESHOLD, DEFAULT_WEEK_THRESHOLD, SESSION_DIR, SOURCE_WORDS, WINDOWS, globalPaths, isThreshold, projectPaths, rowValue, sessionPath,
   sessionValue, thresholdOf, thresholdsOf,
 }
 
@@ -33,11 +34,15 @@ export type Scope = 'sesja' | 'projekt' | 'globalnie'
 // read: the text, or null when the file is missing or unreadable
 export type LimitIO = { read: (path: string) => Promise<string | null>, write: (path: string, text: string) => Promise<void> }
 
-const TABLE_HEAD = /^\|\s*Data\s*\|\s*Czego dotyczy\s*\|/i
+const TABLE_HEAD = /^\|\s*(?:Data\s*\|\s*Czego dotyczy\s*\||Date\s*\|)/i
 const slash = (p: string) => p.replace(/\\/g, '/')
 
-const row = (value: number, today: string, window: LimitWindow) => `| ${today} | ${ROW_LABEL[window]} | ${value} |`
-const GLOBAL_HEAD = '# USTAWIENIA — preferencje globalne\n\n| Data | Czego dotyczy | Decyzja |\n|---|---|---|\n'
+const row = (value: number, today: string, window: LimitWindow) => `| ${today} | ${rowLabel(window)} | ${value} |`
+// A new global file takes the name and the head of the project's language
+const GLOBAL_HEADS = {
+  pl: '# USTAWIENIA — preferencje globalne\n\n| Data | Czego dotyczy | Decyzja |\n|---|---|---|\n', // pl:read
+  en: '# SETTINGS — global preferences\n\n| Date | Concerns | Decision |\n|---|---|---|\n',
+}
 
 // The settings text with the window's threshold row set: the existing row rewritten in place, else
 // a new row after the last row of the first settings table; null when there is no table to write into
@@ -63,9 +68,10 @@ export async function rememberThreshold(io: LimitIO, where: Where, value: number
     await io.write(file, JSON.stringify({ ...kept, [SESSION_KEY[window]]: value, data: today, zrodlo: 'sesja' }) + '\n')
     return { path: file }
   }
-  const file = scope === 'projekt' ? projectPath(where.root) : globalPath(where.home)
-  const text = await io.read(file)
-  const next = text === null ? (scope === 'globalnie' ? GLOBAL_HEAD + row(value, today, window) + '\n' : null) : withRow(text, value, today, window)
+  const names = scope === 'projekt' ? projectPaths(where.root) : globalPaths(where.home)
+  const kept = await firstFile(io, names)
+  const file = kept?.path ?? names[language() === 'en' ? 1 : 0] ?? ''
+  const next = kept === null ? (scope === 'globalnie' ? GLOBAL_HEADS[language()] + row(value, today, window) + '\n' : null) : withRow(kept.text, value, today, window)
   if (next === null) return { error: `próg limitu: brak tabeli ustawień w ${file}` }
   await io.write(file, next)
   return { path: file }

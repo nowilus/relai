@@ -3,12 +3,15 @@
 // the functions here and in tab-data.ts call them and never receive `$` itself (P-023 pkt 10).
 // The session, the project root and the active plan's reads live here; the tabs' data in tab-data.ts.
 
+import { findProject, readDoc } from './core/doc-names.mjs'
+import type { DocKind } from './core/doc-names.mjs'
+import { setLanguage } from './core/lang.mjs'
 import { ancestors, planState } from './core/plan-state.mjs'
 import type { PlanState } from './core/plan-state.mjs'
 import type { MeasureRecord } from './core/measure.mjs'
 import type { Digest } from './core/digest.mjs'
 import type { Prices } from './data'
-import { join } from './fmt'
+import { join, setFmtLanguage } from './fmt'
 import { cardPathOf, executorTool, focusPath, parseFocus, statusPathOf, workOf } from './focus'
 import type { Work } from './focus'
 
@@ -49,18 +52,19 @@ export const readRel = (io: PaneIo, rel: string) => io.read(join(io.session().cw
 
 export const localDay = (at: number) => { const d = new Date(at); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` }
 
-const RELAI_MARKER = /Wersja RelAI|RelAI version/
-
 // The project root: the nearest folder, from the session's cwd upwards, whose docs/USTAWIENIA.md
 // carries the RelAI marker. The cwd follows every cd the model's shell makes (E9, P-021), so a
 // mod that looked in the cwd alone went silent the moment the shell left the project's root.
+// (docs/SETTINGS.md in an English project). The panel speaks the language of the project it found.
 export async function relaiRoot(io: PaneIo, cwd: string): Promise<string | null> {
-  for (const dir of ancestors(cwd)) {
-    const text = await io.read(join(dir, 'docs/USTAWIENIA.md'))
-    if (text !== null && RELAI_MARKER.test(text)) return dir
-  }
-  return null
+  const found = await findProject(io.read, ancestors(cwd))
+  setLanguage(found?.language ?? null)
+  setFmtLanguage(found?.language ?? null)
+  return found?.root ?? null
 }
+
+// A document of the project under its Polish or its English name; null when it has neither
+export const readKind = async (io: PaneIo, kind: DocKind): Promise<string | null> => (await readDoc((rel) => readRel(io, rel), kind))?.text ?? null
 
 // The plan from CLAUDE.md and the plan's STATUS.md, and the session's focus with the file it names
 // (Z12), read again only when one of them moved (Z4): each model request asks their times, not

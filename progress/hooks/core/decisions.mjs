@@ -13,6 +13,7 @@
 // Pure logic only; the mod draws the card and runs the steps. Same ESM rule and same copy as
 // plan-state.mjs (source here, synced copies in the plugins' hooks/core/).
 
+import { MODEL_WORDS, SECTIONS } from './doc-names.mjs';
 import { parseStatus, statusWords } from './plan-state.mjs';
 import { checklistItems, promptLink } from './progress.mjs';
 import { crewWaves } from './flow.mjs';
@@ -249,9 +250,9 @@ export function stageArgs(args) {
 
 // SPEC_STATUS names no label for the model, so the plans write it many ways (Aneks F of
 // FILM_PREZENTACYJNY): labelled segments, and a bare segment that starts with the model name
-const MODEL_LABEL = /^(?:model wykonawczy(?: etapów)?|modele)\s*:\s*/i;
+const MODEL_LABEL = new RegExp(`^(?:${MODEL_WORDS}|modele|models)\\s*:\\s*`, 'i');
 const MODEL_NAME = /^((?:Opus|Sonnet|Haiku|Fable)(?:\s+\d+(?:\.\d+)*)?|gpt-\d[\w.-]*)(?=[\s,]|$)/i;
-const MODEL_TAIL = /^(?:,?\s+w\s[^,;]*)?(?:\s+na effort \S+?)?(?:,\s*świeże sesje[^;]*)?$/i;
+const MODEL_TAIL = /^(?:,?\s+(?:w|in)\s[^,;]*)?(?:\s+(?:na|at) effort \S+?)?(?:,\s*(?:świeże sesje|fresh sessions?)[^;]*)?$/i; // pl:read
 
 /**
  * The executing model from STATUS.md's metric line: "model wykonawczy: Opus, w Claude Code",
@@ -278,7 +279,7 @@ export function requiredModel(statusMd) {
 }
 
 // The stage prompt names its one executor (SPEC_PROMPT_ETAPU): the header first, then the control line
-const PROMPT_MODEL = [/Wykonawca:\s*\*\*([^*]+)\*\*/, /w tym narzędziu:\s*\*\*([^*]+)\*\*/];
+const PROMPT_MODEL = [/(?:Wykonawca|Executor|Executing model):\s*\*\*([^*]+)\*\*/, /(?:w tym narzędziu|in this tool):\s*\*\*([^*]+)\*\*/]; // pl:read
 const ANY_MODEL = /\b(?:Opus|Sonnet|Haiku|Fable|gpt-\d)/gi;
 
 /**
@@ -425,7 +426,7 @@ function ofAll(stages, id) {
  * @param {string | null} promptText @param {string} topic @param {string} id
  */
 export function workDir(promptText, topic, id) {
-  const m = String(promptText ?? '').match(/Katalog roboczy tego etapu:\s*`([^`]+)`/);
+  const m = String(promptText ?? '').match(/(?:Katalog roboczy tego etapu|Work(?:ing)? (?:directory|folder) (?:of|for) this stage):\s*`([^`]+)`/i);
   if (m && m[1]) return { path: m[1], isDerived: false };
   return { path: `.claude/relai/work/${topic}/${id}/`, isDerived: true };
 }
@@ -434,7 +435,7 @@ export function workDir(promptText, topic, id) {
 export function verificationCount(promptText) {
   if (promptText === null) return null;
   const lines = String(promptText).split(/\r?\n/);
-  const start = lines.findIndex((l) => /^## Weryfikacja/.test(l));
+  const start = lines.findIndex((l) => SECTIONS.verification.test(l));
   if (start < 0) return 0;
   const end = lines.findIndex((l, i) => i > start && /^## /.test(l));
   return checklistItems(lines.slice(start, end < 0 ? undefined : end).join('\n'), 'v').length;
@@ -757,10 +758,10 @@ export function cleanCard(id, c) {
 
 // ---------- /relai-update and /relai-models ----------
 
-/** "Wersja RelAI:" from docs/USTAWIENIA.md; null when absent. @param {string | null} md */
+/** "Wersja RelAI:" (English "RelAI version:") from the project's settings; null when absent. @param {string | null} md */
 export function projectVersion(md) {
-  const line = String(md ?? '').split(/\r?\n/).find((l) => /Wersja RelAI:/.test(l));
-  const m = line ? line.match(/Wersja RelAI:\**\s*\**\s*(\d+\.\d+\.\d+)/) : null;
+  const line = String(md ?? '').split(/\r?\n/).find((l) => /(?:Wersja RelAI|RelAI version):/.test(l));
+  const m = line ? line.match(/(?:Wersja RelAI|RelAI version):\**\s*\**\s*(\d+\.\d+\.\d+)/) : null;
   return m && m[1] ? m[1] : null;
 }
 

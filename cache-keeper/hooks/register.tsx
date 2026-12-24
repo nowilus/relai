@@ -7,8 +7,8 @@
 // API TTL) the next message writes the whole context again at 1.25x-2x input.
 
 import type { EngineInterface, Register } from 'claude-code'
-import { DEFAULT_SETTINGS, MAX_PAYBACK_TURNS, MIN, RELAI_MARKER, applySetting, cacheState, dueWarning, judgeStep, msLeft, pingDue, pingMissed, type Settings } from './core'
-import { basename, clip, clock, fileStamp, limitsText, minutes, tokens, usd } from './fmt'
+import { DEFAULT_SETTINGS, MAX_PAYBACK_TURNS, MIN, applySetting, cacheState, dueWarning, judgeStep, msLeft, pingDue, pingMissed, type Settings } from './core'
+import { basename, clip, clock, fileStamp, limitsText, minutes, setFmtLanguage, tokens, usd } from './fmt'
 import { CONFIG_KEYS, MIGRATED, loadConfiguration, readOptions, writeOptions } from './config'
 import { barCard, barRule, stackBars } from './bar-card'
 import { pathRule } from './relai/pathrule.mjs'
@@ -20,6 +20,8 @@ import { isDrawable, measure, wordsSvg, wrap } from './relai/drawntext.mjs'
 import { BAND, BAR, BAR_LOOK, CHIP_KEY, KEY } from './relai/theme.mjs'
 import { TERM, cacheMeasure, compactThreshold, contextMeasure, costMeasure, glyphColor, limitMeasure, measureGlyph, resetMeasure, termColumns, termRows, type Limit, type Measure } from './rings'
 
+import { findProject } from './relai/doc-names.mjs'
+import { setLanguage } from './relai/lang.mjs'
 import { ancestors, parseStatus } from './relai/plan-state.mjs'
 import { PLAIN_HANDOFF_PROMPT, RELAI_CONTINUE, RELAI_HANDOFF_PROMPT, continuePrompt, plainBody, relaiDiscardPrompt, relaiDone, relaiFreshPrompt, relaiResumePrompt, relaiSavePrompt, saveDone } from './handoff'
 import { PRICE_FILE } from './relai/pricing.mjs'
@@ -170,18 +172,18 @@ async function restoreSnap($: $T, now: number) {
 
 // The project root: the nearest folder, from the session's cwd upwards, whose docs/USTAWIENIA.md
 // carries the RelAI marker; the cwd follows every cd the model's shell makes (E9, P-021)
+// (docs/SETTINGS.md in an English project). The mod speaks the language of the project it found
 async function relaiRoot($: $T, cwd: string): Promise<string | null> {
-  for (const dir of ancestors(cwd)) if (await detectRelai($, dir)) return dir
-  return null
-}
-
-async function detectRelai($: $T, cwd: string): Promise<boolean> {
-  const path = `${cwd}/docs/USTAWIENIA.md`.replace(/\\/g, '/')
-  try {
-    return (await $.fs.exists(path)) && RELAI_MARKER.test(await $.fs.read(path))
-  } catch {
-    return false
-  }
+  const found = await findProject(async (path) => {
+    try {
+      return (await $.fs.exists(path)) ? await $.fs.read(path) : null
+    } catch {
+      return null
+    }
+  }, ancestors(cwd))
+  setLanguage(found?.language ?? null)
+  setFmtLanguage(found?.language ?? null)
+  return found?.root ?? null
 }
 
 // The project's saved price list (Z5), read from the project root at session.start and on /cache;

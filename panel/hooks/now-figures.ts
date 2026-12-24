@@ -12,6 +12,10 @@ import type { Host } from './host'
 import { limitsUsed } from './limits'
 import type { Session } from './pane-io'
 import { loadPrices, readMerges } from './tab-data'
+import { language, translator } from './core/lang.mjs'
+import { EN } from './core/words-now.mjs'
+
+const tr = translator(EN)
 
 /** `stageUsd` null: nothing measured on the stage, or no price; `changed` null: git told nothing, `gitError` says why. */
 export type Figures = { stageUsd: number | null, changed: number | null, gitError: string }
@@ -55,8 +59,8 @@ export function nearestLimit(limits: Session['rateLimits'], now: number): NearLi
     return Number.isFinite(t) ? t : null
   }
   const all = [
-    ...(used.five === null ? [] : [{ name: 'Limit 5 godzin', left: Math.max(0, 100 - used.five), resetsAt: at('five_hour') }]),
-    ...(used.week === null ? [] : [{ name: 'Limit tygodnia', left: Math.max(0, 100 - used.week), resetsAt: at('seven_day') }]),
+    ...(used.five === null ? [] : [{ name: tr`Limit 5 godzin`, left: Math.max(0, 100 - used.five), resetsAt: at('five_hour') }]),
+    ...(used.week === null ? [] : [{ name: tr`Limit tygodnia`, left: Math.max(0, 100 - used.week), resetsAt: at('seven_day') }]),
   ]
   return all.filter((x) => x.resetsAt === null || x.resetsAt > now).reduce<NearLimit | null>((least, x) => (least === null || x.left < least.left ? x : least), null)
 }
@@ -73,10 +77,12 @@ export function limitsNow(limits: Session['rateLimits'], now: number): LimitNow 
 
 const two = (n: number) => String(n).padStart(2, '0')
 
-/** When a limit starts anew: the hour today, the day and the hour later on; '' when it is not known or has passed. */
+/** When a limit starts anew: the hour today, the day and the hour later on (an English project has its dates as the
+ *  documents write them); '' when it is not known or has passed. */
 export function resetWords(at: number | null, now: number): string {
   if (at === null || at <= now) return ''
   const [d, today] = [new Date(at), new Date(now)]
   const hour = `${two(d.getHours())}:${two(d.getMinutes())}`
-  return d.toDateString() === today.toDateString() ? `odnowi się o ${hour}` : `odnowi się ${two(d.getDate())}.${two(d.getMonth() + 1)} o ${hour}`
+  const day = language() === 'en' ? `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}` : `${two(d.getDate())}.${two(d.getMonth() + 1)}`
+  return d.toDateString() === today.toDateString() ? tr`odnowi się o ${hour}` : tr`odnowi się ${day} o ${hour}`
 }

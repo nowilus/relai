@@ -9,10 +9,14 @@
 import type { Elements, RenderChildren } from 'claude-code'
 import { drawnButton } from './core/drawnbutton.mjs'
 import type { ButtonIcon, ButtonRole } from './core/drawnbutton.mjs'
+import { translator } from './core/lang.mjs'
 import { LIST_ROWS, card, grid, heading, list, tabBar, tile } from './core/trail.mjs'
 import type { Hue, PanelIcon, Tone } from './core/trail.mjs'
 import type { Scene } from './core/scene.mjs'
 import { blank, isPlain } from './core/trailkit.mjs'
+import { EN } from './core/words-draw.mjs'
+
+const tr = translator(EN)
 
 /** CSS px of a column of the pane, measured in the app (P-024 pkt 3, correction of 2026-12-23). */
 export const PX_PER_COLUMN = 7.5
@@ -47,13 +51,13 @@ function inWords(el: Table) {
     tile: (t: TrailTile) => press(t.key, `${t.label}: ${t.value}${t.note ? `. ${t.note}` : ''}`, t.press),
     row: (key: string, r: TrailRow) => press(key, [r.name, r.note, ...r.end.map((e) => e.words)].filter(Boolean).join(' · '), r.press),
     heading: (key: string, o: TrailHead, run?: () => void) => (run
-      ? <Box key={`${key}-row`} flexDirection="row" columnGap={1}><Text bold>{`${o.title}${o.count ? ` (${o.count})` : ''}`}</Text><Button key={key} onPress={run}>{o.isOpen ? '▾ Zwiń' : '▸ Rozwiń'}</Button></Box>
+      ? <Box key={`${key}-row`} flexDirection="row" columnGap={1}><Text bold>{`${o.title}${o.count ? ` (${o.count})` : ''}`}</Text><Button key={key} onPress={run}>{o.isOpen ? tr`▾ Zwiń` : tr`▸ Rozwiń`}</Button></Box>
       : <Text key={key} bold>{`${o.title}${o.count ? ` (${o.count})` : ''}`}</Text>),
     card: (key: string, o: TrailCard) => (
       <Box key={key} flexDirection="column">
         <Text key="eyebrow">{o.eyebrow}</Text>
         <Text key="title" bold>{o.title}</Text>
-        <Text key="note">{o.total ? `${o.note} · ${o.done ?? 0} z ${o.total}` : o.note}</Text>
+        <Text key="note">{o.total ? tr`${o.note} · ${o.done ?? 0} z ${o.total}` : o.note}</Text>
         {o.acts.length ? [acts('acts', o.acts)] : []}
       </Box>
     ),
@@ -158,7 +162,7 @@ export function trailDraw(el: Table, how: TrailHow) {
       if (!d) return words.heading(key, o, press)
       const art = image('art', d, `${o.title} ${o.count}`.trim())
       if (!press) return <Box key={key} flexShrink={0}>{art}</Box>
-      return <Box key={`${key}-h`} flexShrink={0}>{art}{shown(d.aura, d.width, d.height)}{hot(key, `${o.isOpen ? 'Zwiń' : 'Rozwiń'}: ${o.title}`, d.width, d.height, press)}</Box>
+      return <Box key={`${key}-h`} flexShrink={0}>{art}{shown(d.aura, d.width, d.height)}{hot(key, `${o.isOpen ? tr`Zwiń` : tr`Rozwiń`}: ${o.title}`, d.width, d.height, press)}</Box>
     },
 
     card: (key: string, o: TrailCard) => {

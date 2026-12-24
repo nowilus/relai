@@ -11,6 +11,9 @@ const WHERE = { root: ROOT, home: HOME, sessionId: 's1' }
 const SESSION = `${ROOT}/.claude/relai/limit/s1.json`
 const PROJECT = `${ROOT}/docs/USTAWIENIA.md`
 const GLOBAL = `${HOME}/.claude/relai/USTAWIENIA.md`
+// The same settings in an English project, looked for when the Polish file is not there (USPRAWNIENIA_PANELU E7)
+const PROJECT_EN = `${ROOT}/docs/SETTINGS.md`
+const GLOBAL_EN = `${HOME}/.claude/relai/SETTINGS.md`
 
 const table = (...rows: string[]) => ['# USTAWIENIA', '', '| Data | Czego dotyczy | Decyzja |', '|---|---|---|', '| 2026-08-07 | Język projektu | polski |', ...rows, '', '## Ustawienia wycofane', ''].join('\n')
 const sessionFile = (prog: unknown) => JSON.stringify({ prog, data: '2026-10-11', zrodlo: 'sesja' })
@@ -74,7 +77,7 @@ describe('the week threshold (Aneks C)', () => {
   test('each file is read once for both windows', async () => {
     const io = disk({})
     await thresholdsOf(io, WHERE)
-    expect(io.reads).toEqual([SESSION, PROJECT, GLOBAL])
+    expect(io.reads).toEqual([SESSION, PROJECT, PROJECT_EN, GLOBAL, GLOBAL_EN])
   })
 })
 
@@ -116,7 +119,7 @@ describe('threshold values', () => {
     const io = disk({})
     await thresholdOf(io, { ...WHERE, sessionId: '../../x' })
     expect(io.reads.some((p) => p.includes('..'))).toBe(false)
-    expect(io.reads).toEqual([PROJECT, GLOBAL])
+    expect(io.reads).toEqual([PROJECT, PROJECT_EN, GLOBAL, GLOBAL_EN])
   })
 })
 

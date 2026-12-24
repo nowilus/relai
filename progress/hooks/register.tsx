@@ -14,6 +14,8 @@
 import { atom, read, update } from 'claude-code'
 import type { EngineInterface, Register } from 'claude-code'
 import { retone } from './skin'
+import { findProject } from './core/doc-names.mjs'
+import { setLanguage } from './core/lang.mjs'
 import { ancestors } from './core/plan-state.mjs'
 import { agentCost, describeTool, finished, spawned, stepped, toolStep, upgraded } from './core/agents.mjs'
 import type { AgentRun } from './core/agents.mjs'
@@ -26,7 +28,7 @@ import { agentsBar } from './agents-bar'
 import { barRule, stackBars } from './bar-card'
 import { pathRule } from './core/pathrule.mjs'
 import { holdsDrawing } from './bar-draw'
-import { join, tokens, usd } from './fmt'
+import { join, setFmtLanguage, tokens, usd } from './fmt'
 import { agentsPane } from './pane-agents'
 import type { AgentsPane, CardFrame } from './pane-agents'
 import { ROOMS, trailAgents } from './pane-trail'
@@ -35,7 +37,6 @@ import type { GroupKey } from './pane-agents'
 
 type $T = EngineInterface
 
-const RELAI_MARKER = /Wersja RelAI|RelAI version/
 const MEASURE_DIR = '.claude/relai/pomiary'
 const PANE_ID = 'relai-agents'
 const PANE_TITLE = 'RelAI Agents'
@@ -65,12 +66,12 @@ async function readText($: $T, path: string): Promise<string | null> {
 // The project root: the nearest folder, from the session's cwd upwards, whose docs/USTAWIENIA.md
 // carries the RelAI marker. The cwd follows every cd the model's shell makes (E9, P-021), so a
 // mod that looked in the cwd alone went silent the moment the shell left the project's root.
+// (docs/SETTINGS.md in an English project). The mod speaks the language of the project it found.
 async function relaiRoot($: $T, cwd: string): Promise<string | null> {
-  for (const dir of ancestors(cwd)) {
-    const text = await readText($, join(dir, 'docs/USTAWIENIA.md'))
-    if (text !== null && RELAI_MARKER.test(text)) return dir
-  }
-  return null
+  const found = await findProject((path) => readText($, path), ancestors(cwd))
+  setLanguage(found?.language ?? null)
+  setFmtLanguage(found?.language ?? null)
+  return found?.root ?? null
 }
 
 // This session's records of relai-panel's collector; [] when it does not measure this session

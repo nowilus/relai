@@ -4,9 +4,15 @@
 // the real procedures and the project's cheat sheet"). One row of the "Frazy, które działają"
 // table is one action: its phrases as the file quotes them („…"), the first one sent; a phrase with
 // an ellipsis is a template the person completes before sending. Rows the parser does not
-// recognise are counted, never dropped in silence. Same ESM rule and same copy as plan-state.mjs.
+// recognise are counted, never dropped in silence. An English project has the same file as docs/COMMANDS.md, with
+// "Phrases that work" and “…” quotes (doc-names.mjs). Same ESM rule and same copy as plan-state.mjs.
 
+import { SECTIONS } from './doc-names.mjs';
+import { translator } from './lang.mjs';
 import { cells } from './plan-state.mjs';
+import { EN } from './words-phrases.mjs';
+
+const tr = translator(EN);
 
 /**
  * @typedef {{ phrases: string[], phrase: string, isTemplate: boolean, effect: string }} Phrase
@@ -14,12 +20,10 @@ import { cells } from './plan-state.mjs';
  * @typedef {{ phrases: Phrase[], commands: SheetRow[], rejected: number, reason: string | null }} Sheet
  */
 
-const PHRASES_HEADING = '## Frazy, które działają';
-const COMMANDS_HEADING = '## Komendy';
 const ELLIPSIS = '…';
 
 /** The phrases that only read the project (plan USPRAWNIENIA_PANELU, sekcja 8): a closed list. */
-const READ_ONLY = Object.freeze(['kontynuujemy pracę', "let's continue", 'sprawdź status', 'status check']);
+const READ_ONLY = Object.freeze(['kontynuujemy pracę', "let's continue", 'sprawdź status', 'status check']); // pl:read
 
 /**
  * Does the phrase only read? Then one click sends it; any other phrase, an unknown one too, goes
@@ -33,11 +37,11 @@ export function isReadOnlyPhrase(phrase) {
 /**
  * The table rows of one "## " section: the lines from its heading to the next "## ".
  * @param {string[]} all
- * @param {string} heading
+ * @param {RegExp} heading
  * @returns {string[] | null}  null when the section is missing
  */
 function sectionRows(all, heading) {
-  const start = all.findIndex((l) => l.trim() === heading);
+  const start = all.findIndex((l) => heading.test(l.trim()));
   if (start < 0) return null;
   const rest = all.slice(start + 1);
   const end = rest.findIndex((l) => l.startsWith('## '));
@@ -47,13 +51,15 @@ function sectionRows(all, heading) {
 }
 
 /**
- * Phrases quoted in a cell („…" or „…”), examples in parentheses left out.
+ * Phrases quoted in a cell („…" or „…”; in a cell without them “…” or "…"), examples in parentheses left out.
  * @param {string} cell
  * @returns {string[]}
  */
 export function quoted(cell) {
   const bare = cell.replace(/\([^)]*\)/g, '');
-  return [...bare.matchAll(/„([^"”]+)["”]/g)].map((m) => (m[1] ?? '').trim()).filter(Boolean);
+  const said = (/** @type {RegExp} */ quotes) => [...bare.matchAll(quotes)].map((m) => (m[1] ?? '').trim()).filter(Boolean);
+  const polish = said(/„([^"”]+)["”]/g); // pl:read
+  return polish.length ? polish : said(/[“"]([^“”"]+)["”]/g);
 }
 
 /**
@@ -66,8 +72,8 @@ export function quoted(cell) {
 export function buildPhrase(p, fill) {
   if (!p.isTemplate) return { isOk: true, text: p.phrase, error: null };
   const v = String(fill ?? '').trim();
-  if (!v) return { isOk: false, text: p.phrase, error: 'uzupełnij miejsce „…”' };
-  if (/[\r\n]/.test(v)) return { isOk: false, text: p.phrase, error: 'jedna linia, bez znaku nowej linii' };
+  if (!v) return { isOk: false, text: p.phrase, error: tr`uzupełnij miejsce „…”` };
+  if (/[\r\n]/.test(v)) return { isOk: false, text: p.phrase, error: tr`jedna linia, bez znaku nowej linii` };
   const i = p.phrase.indexOf(ELLIPSIS);
   const before = p.phrase.slice(0, i).replace(/\s+$/, '');
   const after = p.phrase.slice(i + 1).replace(/^\s+/, '');
@@ -81,12 +87,12 @@ export function buildPhrase(p, fill) {
  * @returns {Sheet}
  */
 export function parseSheet(text) {
-  if (text === null) return { phrases: [], commands: [], rejected: 0, reason: 'nie można odczytać docs/KOMENDY.md' };
+  if (text === null) return { phrases: [], commands: [], rejected: 0, reason: tr`nie można odczytać docs/KOMENDY.md` };
   const all = String(text).split(/\r?\n/);
-  const phraseRows = sectionRows(all, PHRASES_HEADING);
-  const commandRows = sectionRows(all, COMMANDS_HEADING);
+  const phraseRows = sectionRows(all, SECTIONS.phrases);
+  const commandRows = sectionRows(all, SECTIONS.commands);
   if (phraseRows === null && commandRows === null) {
-    return { phrases: [], commands: [], rejected: 0, reason: 'docs/KOMENDY.md bez sekcji „Komendy” i „Frazy, które działają”' };
+    return { phrases: [], commands: [], rejected: 0, reason: tr`docs/KOMENDY.md bez sekcji „Komendy” i „Frazy, które działają”` };
   }
   let rejected = 0;
 

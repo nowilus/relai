@@ -4,7 +4,7 @@
 
 import { FORMS, MOD_FORMS, resolveName } from './core/commands.mjs'
 import { parseSheet } from './core/phrases.mjs'
-import { aggregate, plural, requestSeries, turnSeries } from './core/measure.mjs'
+import { aggregate, requestSeries, turnSeries } from './core/measure.mjs'
 import { digestOf, measuredModels, modelCosts, projectSummary, unpricedModels } from './core/digest.mjs'
 import { MUTED_FILE, PRICE_FILE, cacheEffect, listPicker, newest, parseMuted, parsePriceFile, priceLists, pricer, staleDays, staleWarning } from './core/pricing.mjs'
 import { KINDS, diffArgv, diffView } from './core/documents.mjs'
@@ -19,11 +19,16 @@ import type { Fact } from './core/decisions.mjs'
 import { crewProgress, pick as pickProgress, promptLink, stageProgress } from './core/progress.mjs'
 import type { CostData, DocsData, MapData, MapSession, NowData, OpenDoc, PaneData, Prices } from './data'
 import { sumCost } from './data'
-import { CREW_DIR, MEASURE_DIR, localDay, readRel } from './pane-io'
+import { CREW_DIR, MEASURE_DIR, localDay, readKind, readRel } from './pane-io'
 import type { PaneIo } from './pane-io'
 import { branchProgress, cardPackets, cardPathOf, cardStatus, countedOf, executorTool, packetNow, statusPathOf } from './focus'
 import { parseStatus } from './core/plan-state.mjs'
 import type { FocusChoice, StagePick } from './data'
+import { readDoc } from './core/doc-names.mjs'
+import { translator } from './core/lang.mjs'
+import { EN } from './core/words-data.mjs'
+
+const tr = translator(EN)
 
 // The session's commands and the project's cheat sheet (register.tsx reads both, loadData)
 export function paneData(list: readonly { name: string, description?: string }[], text: string | null): PaneData {
@@ -48,7 +53,7 @@ export async function loadPrices(io: PaneIo): Promise<Prices> {
   const file = parsePriceFile(text)
   const lists = priceLists(file.versions)
   const top = newest(lists)
-  const days = staleDays(await readRel(io, 'docs/USTAWIENIA.md'))
+  const days = staleDays(await readKind(io, 'settings'))
   return { lists, saved: file.versions, key: text ?? '', error: file.error, date: top.date, source: top.source, warning: staleWarning(top.date, localDay(await io.now()), days) }
 }
 
@@ -150,7 +155,7 @@ export async function docOpen(io: PaneIo, all: readonly Doc[], doc: Doc, mode: '
   if (mode === 'diff' && doc.isNew) return { mode, doc, diff: null, diffError: '', preview: null }
   if (mode === 'diff') {
     const argv = diffArgv(doc.path, all)
-    const diff = argv ? await io.git(argv) : { text: '', error: 'ścieżka spoza listy dokumentów' }
+    const diff = argv ? await io.git(argv) : { text: '', error: tr`ścieżka spoza listy dokumentów` }
     return { mode, doc, diff: diff.error ? null : diffView(diff.text), diffError: diff.error, preview: null }
   }
   // A binary file (PDF) is neither read nor drawn: its window says so
@@ -163,12 +168,13 @@ export async function docOpen(io: PaneIo, all: readonly Doc[], doc: Doc, mode: '
 // What /relai-update and /relai-models show before the card: the state from the project's files
 export async function commandFacts(io: PaneIo, command: 'relai-update' | 'relai-models'): Promise<Fact[]> {
   if (command === 'relai-update') {
-    const v = projectVersion(await readRel(io, 'docs/USTAWIENIA.md'))
-    return [{ label: 'Projekt', value: v ? `RelAI ${v} (docs/USTAWIENIA.md)` : 'wersji nie odczytano z docs/USTAWIENIA.md', ...(v ? {} : { tone: 'warn' as const }) }]
+    const settings = await readDoc((rel) => readRel(io, rel), 'settings')
+    const v = projectVersion(settings?.text ?? null)
+    return [{ label: tr`Projekt`, value: v ? `RelAI ${v} (${settings?.path})` : tr`wersji nie odczytano z docs/USTAWIENIA.md`, ...(v ? {} : { tone: 'warn' as const }) }]
   }
   const date = listDate(await readRel(io, '.claude/relai/MODELE-claude-code.md'))
   const age = daysBetween(date, localDay(await io.now()))
-  return [{ label: 'Lista modeli', value: date ? `z ${date}${age !== null ? ` · ${age} ${plural(age, 'dzień', 'dni', 'dni')} temu` : ''}` : 'brak listy .claude/relai/MODELE-claude-code.md', ...(date ? {} : { tone: 'warn' as const }) }]
+  return [{ label: tr`Lista modeli`, value: date ? tr`z ${date}` + (age !== null ? tr` · ${tr.count(age, 'dzień', 'dni', 'dni')} temu` : '') : tr`brak listy .claude/relai/MODELE-claude-code.md`, ...(date ? {} : { tone: 'warn' as const }) }]
 }
 
 // "Teraz" (brief v2 §6.2): the active plan and the progress from the files — the newest live
@@ -193,7 +199,7 @@ async function herePlans(io: PaneIo): Promise<HerePlan[]> {
 
 function focusChoices(plans: HerePlan[]): FocusChoice[] {
   const out: FocusChoice[] = plans.map(({ plan, stage }) => ({ key: `plan:${plan}:${stage.id}`, label: `${plan} · ${stage.id}${stage.name ? ` ${stage.name}` : ''}`, target: { kind: 'plan', plan, stage: stage.id } }))
-  return [...out, { key: 'outside', label: 'poza planem', target: 'outside' }]
+  return [...out, { key: 'outside', label: tr`poza planem`, target: 'outside' }]
 }
 
 // "Polecane teraz" never offers a stage of a plan run in another tool (2026-10-25)
@@ -229,7 +235,7 @@ export async function nowData(given: PaneIo): Promise<NowData> {
   // A thread: its packets are the progress (Z12)
   if (work.focus?.kind === 'branch' && !work.isAsking) {
     const own = branchProgress(await readRel(io, cardPathOf(work.focus.card)))
-    const fallback = { kind: 'stage' as const, title: work.label, done: 0, total: 0, percent: null, items: [], words: 'karta bez paczek do odhaczenia' }
+    const fallback = { kind: 'stage' as const, title: work.label, done: 0, total: 0, percent: null, items: [], words: tr`karta bez paczek do odhaczenia` }
     return { plan, work, choices, stagePick, progress: pickProgress(crew, own ?? fallback) }
   }
   let promptText: string | null = null

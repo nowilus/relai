@@ -6,7 +6,8 @@
 // sesji .claude/relai/limit/<id>.json (klucz `prog` albo `progTydzien`) → wiersz
 // `Próg limitu` albo `Próg limitu tygodnia` w docs/USTAWIENIA.md → ten sam wiersz
 // w ~/.claude/relai/USTAWIENIA.md → domyslny okna. Ustawienie pluginu nie jest
-// poziomem odczytu (Aneks B).
+// poziomem odczytu (Aneks B). W projekcie angielskim plik nazywa sie SETTINGS.md
+// i jest czytany, gdy polskiego nie ma (USPRAWNIENIA_PANELU E7).
 //
 // Blizniak cache-keeper/hooks/limit.ts (silnik modow, odczyt przez $.fs). Obie
 // strony czytaja te same fixtury w tests/fixtures/limit/ i test parytetu pilnuje,
@@ -47,6 +48,12 @@ function czytaj(plik) {
   } catch (_) {
     return null; // brak pliku albo nieczytelny — rozstrzyga nastepny poziom
   }
+}
+
+// Ustawienia pod polska albo angielska nazwa: pierwszy plik, ktory da sie odczytac.
+function ustawienia(...katalog) {
+  const txt = czytaj(path.join(...katalog, 'USTAWIENIA.md'));
+  return txt === null ? czytaj(path.join(...katalog, 'SETTINGS.md')) : txt;
 }
 
 function plikSesji(cwd, sesja) {
@@ -96,9 +103,9 @@ function progLimitu(opcje) {
   const plik = plikSesji(o.cwd, o.sesja);
   const sesja = plik ? zPlikuSesji(czytaj(plik), w) : null;
   if (sesja !== null) return { value: sesja, source: 'sesja' };
-  const projekt = zWiersza(czytaj(path.join(o.cwd || '.', 'docs', 'USTAWIENIA.md')), w);
+  const projekt = zWiersza(ustawienia(o.cwd || '.', 'docs'), w);
   if (projekt !== null) return { value: projekt, source: 'projekt' };
-  const globalnie = zWiersza(czytaj(path.join(o.home || '.', '.claude', 'relai', 'USTAWIENIA.md')), w);
+  const globalnie = zWiersza(ustawienia(o.home || '.', '.claude', 'relai'), w);
   if (globalnie !== null) return { value: globalnie, source: 'globalnie' };
   return { value: DOMYSLNE[w], source: 'domyślny' };
 }

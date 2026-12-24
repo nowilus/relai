@@ -4,14 +4,21 @@
 
 import type { RenderChildren, RenderNode } from 'claude-code'
 import type { PanelView } from '../types'
+import { pl, translator } from './core/lang.mjs'
 import { THEME } from './core/theme.mjs'
+import { EN } from './core/words-frame.mjs'
 import { DRAW_CHARS, isDrawable, parts } from './pane-parts'
 import type { Parts, TabView, Table } from './pane-parts'
 import { OLDEST } from './since'
 import { retone } from './skin'
 
-const NO_RELAI = 'Plugin relai nie jest zainstalowany w tej sesji — panel pokazuje formularze, ale niczego nie wyśle.'
-const HEAVY = 'Rozwiniętych sekcji jest za dużo, żeby aplikacja narysowała tę zakładkę. Zwiń je i rozwiń tylko to, czego potrzebujesz.'
+const tr = translator(EN)
+
+// In both languages: a folder without RelAI has none of its own (plan, section 8)
+export const NOT_RELAI = 'Ten folder nie jest projektem RelAI, więc panel nie ma czego pokazać — napisz „zacznijmy projekt”, żeby go zainicjować. ' // pl:read
+  + 'This folder is not a RelAI project, so the panel has nothing to show: write “start project” to set it up.'
+const NO_RELAI = pl('Plugin relai nie jest zainstalowany w tej sesji — panel pokazuje formularze, ale niczego nie wyśle.')
+const HEAVY = pl('Rozwiniętych sekcji jest za dużo, żeby aplikacja narysowała tę zakładkę. Zwiń je i rozwiń tylko to, czego potrzebujesz.')
 
 export type Whole = {
   tab: PanelView
@@ -37,7 +44,7 @@ export function wholePane(el: Table, p: Parts, w: Whole, isDrawn: boolean): Rend
       {isDrawn ? [] : [p.heading('hero', THEME.accent)]}
       {p.tabs(w.tab, w.choose)}
     </Box>,
-    ...(w.hasRelai ? [] : [<Box key="no-relai"><Text color={THEME.mark}>{NO_RELAI}</Text></Box>]),
+    ...(w.hasRelai ? [] : [<Box key="no-relai"><Text color={THEME.mark}>{tr(NO_RELAI)}</Text></Box>]),
     w.strip,
   ]
   // The scene gives way first (DESIGN.md 4.1b): it is made last,
@@ -63,8 +70,8 @@ export function wholePane(el: Table, p: Parts, w: Whole, isDrawn: boolean): Rend
       {p.tabs(w.tab, w.choose)}
       {w.strip}
       <Box key="pane-heavy" flexDirection="column" gap={1}>
-        <Text color={THEME.mark}>{HEAVY}</Text>
-        {p.btn('fold-all', 'Zwiń wszystko', 'primary', w.foldAll)}
+        <Text color={THEME.mark}>{tr(HEAVY)}</Text>
+        {p.btn('fold-all', tr`Zwiń wszystko`, 'primary', w.foldAll)}
       </Box>
     </Box>,
   ) as RenderNode
@@ -80,7 +87,7 @@ export function brokenPane(el: Table, b: Broken): RenderNode {
   return retone(
     <Box key="relai-pane" flexDirection="column" gap={1}>
       {p.tabs(b.tab, b.choose)}
-      <Box key="pane-error"><Text color={THEME.accentText}>{`⚠ Panel nie narysował tej zakładki: ${b.why}. Wybierz inną zakładkę albo otwórz /relai-panel ponownie.`}</Text></Box>
+      <Box key="pane-error"><Text color={THEME.accentText}>{tr`⚠ Panel nie narysował tej zakładki: ${b.why}. Wybierz inną zakładkę albo otwórz /relai-panel ponownie.`}</Text></Box>
     </Box>,
   ) as RenderNode
 }

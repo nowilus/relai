@@ -17,7 +17,7 @@
 
 import { atom, read, update } from 'claude-code'
 import type { EngineInterface, Register } from 'claude-code'
-import { basename, join } from './fmt'
+import { basename } from './fmt'
 import type { PanelView } from '../types'
 import { barRule, stackBars } from './bar-card'
 import { pathRule } from './core/pathrule.mjs'
@@ -39,8 +39,10 @@ import type { ActionKey } from './next-step'
 import type { PaneData } from './data'
 import { bump, epochOf, forget, remember } from './memo'
 import { forgetRecords } from './records-memo'
+import { pl, translator } from './core/lang.mjs'
+import { EN } from './core/words-frame.mjs'
 import type { TabSlot } from './memo'
-import { FRESH, forgetPlan, readWork, relaiRoot } from './pane-io'
+import { FRESH, forgetPlan, readKind, readWork, relaiRoot } from './pane-io'
 import { focusOfPrompt } from './focus'
 import type { Session } from './pane-io'
 import { commandFacts, mapData, nowData, paneData } from './tab-data'
@@ -50,7 +52,7 @@ import { planBar } from './plan-bar'
 import { band } from './band'
 import { QUIET, failure, parts, tabOf } from './pane-parts'
 import type { Ctx, Said } from './pane-parts'
-import { brokenPane, wholePane } from './pane-frame'
+import { NOT_RELAI, brokenPane, wholePane } from './pane-frame'
 import { answered, asSaid, strip } from './pane-strip'
 import { once } from './once'
 import { drawnFor } from './since'
@@ -80,6 +82,7 @@ import { abandonCrew, confirmCrew, dropDraft, editCrew, editTask, loadClean, mut
 import { carry, chooseFocus, followFocus, syncSession } from './session-focus'
 
 type $T = EngineInterface
+const tr = translator(EN)
 
 // Replaced, never mutated in place; a reload starts it over and session.start sets it again
 let S: Session = FRESH
@@ -145,7 +148,7 @@ function hostOf($: $T): Host {
     unsay: () => unsay($),
     cardId: () => cardId($),
     offer: (r) => offer($, r),
-    paneData: async () => data ?? loadData($, S.cwd),
+    paneData: async () => data ?? loadData($),
     sent: { read: () => read($, sent), update: (change) => update($, sent, change) },
     confirm: { read: () => read($, confirm), update: (change) => update($, confirm, change) },
     cleanList: { read: () => read($, cleanList), update: (change) => update($, cleanList, change) },
@@ -199,9 +202,9 @@ const diffPage = atom({ plugin: 'relai-panel', key: 'diffPage' } as const, 0 as 
 async function runGit($: $T, argv: readonly string[]): Promise<{ text: string, error: string }> {
   try {
     const r = await $.process.run([...argv], { cwd: S.cwd, timeoutMs: 8_000 })
-    return r.exitCode === 0 ? { text: r.stdout, error: '' } : { text: '', error: `git zakończył się kodem ${r.exitCode}${r.stderr ? ': ' + r.stderr.split(/\r?\n/).filter((l) => !/^warning:/.test(l))[0] : ''}` }
+    return r.exitCode === 0 ? { text: r.stdout, error: '' } : { text: '', error: tr`git zakończył się kodem ${r.exitCode}${r.stderr ? ': ' + r.stderr.split(/\r?\n/).filter((l) => !/^warning:/.test(l))[0] : ''}` }
   } catch (err) {
-    return { text: '', error: `git niedostępny: ${err instanceof Error ? err.message : String(err)}` }
+    return { text: '', error: tr`git niedostępny: ${err instanceof Error ? err.message : String(err)}` }
   }
 }
 
@@ -292,35 +295,33 @@ async function sayAnswered($: $T) {
 }
 
 // A press that writes or prepares something: what it could not do is said, never swallowed (C1-22)
-function attempt($: $T, what: string, run: Promise<unknown>, todo = 'Spróbuj ponownie.') {
+function attempt($: $T, what: string, run: Promise<unknown>, todo = tr`Spróbuj ponownie.`) {
   void run.catch((err) => say($, failure(todo, what, err), 'error')).catch(() => undefined)
 }
 
-const NOT_RELAI = 'Ten folder nie jest projektem RelAI, więc panel nie ma czego pokazać — napisz „zacznijmy projekt”, żeby go zainicjować.'
-
-// Read once per /relai-panel and after a reload: commands and KOMENDY.md change rarely mid-session
+// Read once per /relai-panel and after a reload: commands and the cheat sheet change rarely mid-session
 let data: PaneData | null = null
 
-async function loadData($: $T, cwd: string): Promise<PaneData> {
+async function loadData($: $T): Promise<PaneData> {
   const list = await $.command.list().catch(() => [])
-  data = paneData(list, await readText($, join(cwd, 'docs/KOMENDY.md')))
+  data = paneData(list, await readKind(hostOf($), 'sheet'))
   return data
 }
 
-const NO_CARD = 'Nie przygotowano karty'
-const UNANSWERED = 'Nie wykonano odpowiedzi na kartę'
-const COPY_TODO = 'Zaznacz tekst w podglądzie i skopiuj go ręcznie.'
+const NO_CARD = pl('Nie przygotowano karty')
+const UNANSWERED = pl('Nie wykonano odpowiedzi na kartę')
+const COPY_TODO = pl('Zaznacz tekst w podglądzie i skopiuj go ręcznie.')
 
 // The surface says whether the text reached a clipboard; a "no" is a failure, not a success (A2)
 async function copyText($: $T, text: string, surface: 'terminal' | 'desktop' | 'vscode', next = '') {
   const r = await $.ui.copy({ text, surface })
-  if (!r.isCopied) throw new Error(`schowek nie przyjął tekstu (${r.reason})`)
-  await say($, `Skopiowano do schowka: ${text}`, 'ok', next ? { next } : {})
+  if (!r.isCopied) throw new Error(tr`schowek nie przyjął tekstu (${r.reason})`)
+  await say($, tr`Skopiowano do schowka: ${text}`, 'ok', next ? { next } : {})
 }
 
 // The pane opened by the person's act shows the project as it is now; an open one is only raised
 async function openPane($: $T) {
-  await loadData($, S.cwd)
+  await loadData($)
   bump('now', 'figures', 'map', 'savings', 'docs', 'limits')
   doubtCosts()
   $.ui.invalidate('ui.render')
@@ -363,7 +364,7 @@ async function cardId($: $T): Promise<string> {
 
 async function offer($: $T, r: CardResult) {
   if (r.kind === 'blocked') {
-    await say($, failure('Popraw formularz albo plan i przygotuj kartę ponownie.', `Nie przygotowano karty: ${r.reason}`), 'error')
+    await say($, failure(tr`Popraw formularz albo plan i przygotuj kartę ponownie.`, tr`Nie przygotowano karty: ${r.reason}`), 'error')
     return
   }
   await unsay($)
@@ -441,7 +442,7 @@ export const register: Register = (on) => {
     await update($, live, () => AT_REST)
     // Registered everywhere, so outside RelAI the command can say so in one sentence (plan, section 8)
     // immediate: typed while Claude answers, the pane opens at once; its hook reads no turn state
-    await $.command.register({ name: 'relai-panel', description: 'Panel RelAI, zakładki: Teraz, Komendy, Koszty, Dokumenty, Mapa, Pomoc', immediate: true }).catch(() => undefined)
+    await $.command.register({ name: 'relai-panel', description: tr`Panel RelAI, zakładki: Teraz, Komendy, Koszty, Dokumenty, Mapa, Pomoc`, immediate: true }).catch(() => undefined)
     if (!isRelai) return next(e)
     // NOWA_SESJA: the focus of a session a card opened, and a look at the app's start_session
     await takeHandoff(host).catch(() => undefined)
@@ -463,15 +464,15 @@ export const register: Register = (on) => {
     if (!S.isRelai) return { text: NOT_RELAI }
     const opened = await openPane($)
     // The pane is its own answer: a text here would be read by the model (A1b)
-    return opened.isPlaced ? {} : { text: `Panel RelAI czeka na miejsce: ${opened.reason}` }
-  }).catch(($, _e, next) => ({ text: `Nie otwarto panelu RelAI: ${next.error.message ?? next.error.kind}. Wpisz /relai-panel jeszcze raz.` }))
+    return opened.isPlaced ? {} : { text: tr`Panel RelAI czeka na miejsce: ${opened.reason}` }
+  }).catch(($, _e, next) => ({ text: tr`Nie otwarto panelu RelAI: ${next.error.message ?? next.error.kind}. Wpisz /relai-panel jeszcze raz.` }))
 
   on('ui.render', { component: 'Pane', requestId: PANE_ID }, async ($, e) => {
     const host = hostOf($)
     const { isRelai, cwd } = S
     if (e.surface === 'mobile') {
       const { Text } = $.ui.resolve(e)
-      return <Text>Formularze RelAI wymagają terminala albo aplikacji desktopowej.</Text>
+      return <Text>{tr`Formularze RelAI wymagają terminala albo aplikacji desktopowej.`}</Text>
     }
     const el = $.ui.resolve(e)
     const { Box, Text } = el
@@ -481,7 +482,7 @@ export const register: Register = (on) => {
     const isGui = Svg !== null
     const isDrawn = e.surface === 'desktop' && holdsDrawing(el) // the trail look; in words where a Button holds no drawing
     if (!isRelai) return <Box key="not-relai"><Text>{NOT_RELAI}</Text></Box>
-    const d = data ?? (await loadData($, cwd))
+    const d = data ?? (await loadData($))
     const width = Math.max(30, e.props.bodyColumns)
     const [kept, picked, all, q, filled, last, flashed, folds, chosen, waiting, chatNow, clean, crewDrafts] = await Promise.all([
       read($, view), read($, selected), read($, values), read($, query), read($, fills), read($, sent), read($, pressed), read($, unfolded), read($, picks),
@@ -522,29 +523,29 @@ export const register: Register = (on) => {
     const draw = (can: Can) => {
       const c: Ctx = { el, Svg, isDrawn, can, isGui, width, flashed, flash: (key) => flash($, key), isUnfolded, fold }
       const p = parts(c)
-      const copy = (text: string, next = '') => { attempt($, 'Nie skopiowano', copyText($, text, e.surface as 'terminal' | 'desktop' | 'vscode', next), COPY_TODO) }
+      const copy = (text: string, next = '') => { attempt($, tr`Nie skopiowano`, copyText($, text, e.surface as 'terminal' | 'desktop' | 'vscode', next), tr(COPY_TODO)) }
       // The very stage the card names goes on, not the plan's first ready one (C1-14). While a card waits for an answer
       // the tab keeps its place without its own main button: one at a time
       const shownStage = now?.plan.kind === 'ok' ? now.plan.stage?.id ?? '' : ''
       const bar = barNow()
       const trail = costs ? costsTab(c, p, {
-        costs, savings, context, session: S, isSavedKept: (kept as string) === 'savings', preparePricing: () => { attempt($, NO_CARD, preparePricing(host)) },
-        limits: { rows: limits, now: limitsNow(S.rateLimits, at), change: (w, v) => { attempt($, 'Nie zmieniono progu limitu', changeLimit(host, w, v)) } },
+        costs, savings, context, session: S, isSavedKept: (kept as string) === 'savings', preparePricing: () => { attempt($, tr(NO_CARD), preparePricing(host)) },
+        limits: { rows: limits, now: limitsNow(S.rateLimits, at), change: (w, v) => { attempt($, tr`Nie zmieniono progu limitu`, changeLimit(host, w, v)) } },
         // A press leaves the kept "Oszczędności" of 0.26.1 behind, or the part would open again
         setFolds: (folds) => { void Promise.all([update($, unfolded, (m) => ({ ...m, ...folds })), update($, view, (v) => ((v as string) === 'savings' ? 'costs' : v))]) },
         savingsUi: { filter: savingsNow, setFilter: (f) => { void update($, savingsFilter, () => f) } },
       }) : now && figures ? nowTab(c, p, {
         now, figures, active: S.plan, project: { name: bar.folder || basename(cwd), branch: bar.branch }, live: awake(crowd, at), costUsd: S.costUsd, limits: S.rateLimits, at, isAsked: pending !== null,
-        start: canStartStage(S) && !pending ? () => { attempt($, NO_CARD, prepareStage(host, '', '', chat, shownStage)) } : null,
+        start: canStartStage(S) && !pending ? () => { attempt($, tr(NO_CARD), prepareStage(host, '', '', chat, shownStage)) } : null,
         plan: {
           about: filled[NEW_PLAN] ?? '',
           setAbout: (v) => { void update($, fills, (m) => ({ ...m, [NEW_PLAN]: v })) },
-          prepare: (about) => { attempt($, NO_CARD, preparePlan(host, about)) },
+          prepare: (about) => { attempt($, tr(NO_CARD), preparePlan(host, about)) },
         },
         focus: {
           isOpen: isUnfolded('now:focus', false),
           toggle: () => fold('now:focus', false),
-          choose: (t) => { fold('now:focus', false); attempt($, 'Nie zapisano wyboru pracy', chooseFocus(host, t)) },
+          choose: (t) => { fold('now:focus', false); attempt($, tr`Nie zapisano wyboru pracy`, chooseFocus(host, t)) },
         },
         keeper: { isMissing: (d.names[KEEPER] ?? null) === null, copyInstall: () => copy(modOf(KEEPER)?.install ?? '', INSTALL_TODO) },
         go: choose,
@@ -554,13 +555,13 @@ export const register: Register = (on) => {
         keeperNow: (setting) => keeperNow(setting, options, limits),
         setValue: (k, v) => { void update($, values, (m) => ({ ...m, [k]: v })) },
         setChat: (x) => { void update($, chatKept, () => x) },
-        prepareStage: (topic, stage, mode) => { attempt($, NO_CARD, prepareStage(host, topic, stage, mode)) },
+        prepareStage: (topic, stage, mode) => { attempt($, tr(NO_CARD), prepareStage(host, topic, stage, mode)) },
         copy,
-        prepareCommand: (command) => { attempt($, NO_CARD, commandFacts(host, command).then(async (facts) => offer($, commandCard(await cardId($), command, facts)))) },
+        prepareCommand: (command) => { attempt($, tr(NO_CARD), commandFacts(host, command).then(async (facts) => offer($, commandCard(await cardId($), command, facts)))) },
         sendCommand: (name, args, text) => { once(`send ${name} ${args}`, FLASH_MS, host.after, () => sendCommand(host, name, args, text)) },
         loadClean: () => { void loadClean(host) },
         toggleClean: (id) => { void update($, cleanList, (l) => (l ? togglePick(l, id) : l)) },
-        prepareClean: (list) => { attempt($, NO_CARD, cardId($).then((id) => offer($, cleanCard(id, list)))) },
+        prepareClean: (list) => { attempt($, tr(NO_CARD), cardId($).then((id) => offer($, cleanCard(id, list)))) },
       }) : null
       const shownTab = trail ?? (docs ? docsView(c, p, docs, {
         chosen: modeNow, filter: filterNow, layout: layoutNow, page: pageNow, list: listNow, isWorking: liveNow.isWorking,
@@ -570,20 +571,20 @@ export const register: Register = (on) => {
         setPage: (n) => { void update($, diffPage, () => n) }, setList: (l) => { void update($, docList, () => l) },
         setFilter: (f) => { void update($, docFilter, () => f) }, setLayout: (l) => { void update($, docLayout, () => l) },
       }) : map ? mapTab(c, p, map, {
-        chosen, drafts: crewDrafts, isAsked: pending !== null, unread: S.plan.kind === 'unknown' ? S.plan.reason : '', start: canStartStage(S) && !pending ? (stage) => { attempt($, NO_CARD, prepareStage(host, '', '', chat, stage)) } : null,
+        chosen, drafts: crewDrafts, isAsked: pending !== null, unread: S.plan.kind === 'unknown' ? S.plan.reason : '', start: canStartStage(S) && !pending ? (stage) => { attempt($, tr(NO_CARD), prepareStage(host, '', '', chat, stage)) } : null,
         togglePick: (id) => { void update($, picks, (x) => (x.includes(id) ? x.filter((y) => y !== id) : [...x, id])) },
         clearPicks: (run) => update($, picks, (x) => x.filter((y) => !y.startsWith(run + '/'))),
         // false: not saved, the reason said — the picked tasks then stay picked
-        saveMerges: (drawn, m) => saveMerges(host, drawn, m).then(() => true, async (err) => { await say($, failure('Zaznaczenie zostaje.', `Nie zapisano ${MERGE_FILE}`, err), 'error'); return false }),
-        editCrew: (run) => { attempt($, `Nie otwarto składu przebiegu ${run}`, editCrew(host, run)) },
-        editTask: (run, id, field, v) => { attempt($, `Nie zmieniono ${id}`, editTask(host, run, id, field, v)) },
-        dropDraft: (run) => { attempt($, `Nie porzucono zmian przebiegu ${run}`, abandonCrew(host, run)) },
-        confirmCrew: (run) => { attempt($, NO_CARD, confirmCrew(host, run)) },
+        saveMerges: (drawn, m) => saveMerges(host, drawn, m).then(() => true, async (err) => { await say($, failure(tr`Zaznaczenie zostaje.`, tr`Nie zapisano ${MERGE_FILE}`, err), 'error'); return false }),
+        editCrew: (run) => { attempt($, tr`Nie otwarto składu przebiegu ${run}`, editCrew(host, run)) },
+        editTask: (run, id, field, v) => { attempt($, tr`Nie zmieniono ${id}`, editTask(host, run, id, field, v)) },
+        dropDraft: (run) => { attempt($, tr`Nie porzucono zmian przebiegu ${run}`, abandonCrew(host, run)) },
+        confirmCrew: (run) => { attempt($, tr(NO_CARD), confirmCrew(host, run)) },
       }) : helpTab(c, p, {
         data: d, query: q, fills: filled,
         setQuery: (x) => { void update($, query, () => x) },
         pressPhrase: (phrase, text, effect) => {
-          const send = async () => { const sending = pressPhrase(host, phrase, text, effect); attempt($, `Nie wysłano „${text}”`, sending); return sending }
+          const send = async () => { const sending = pressPhrase(host, phrase, text, effect); attempt($, tr`Nie wysłano „${text}”`, sending); return sending }
           once(`phrase ${text}`, FLASH_MS, host.after, send)
         },
         setFill: (phrase, v) => { void update($, fills, (m) => ({ ...m, [phrase]: v })) },
@@ -596,7 +597,7 @@ export const register: Register = (on) => {
         foldAll: () => { void Promise.all([update($, unfolded, () => ({})), update($, docPick, () => '')]).then(() => update($, selected, () => '')) },
         strip: strip(c, p, {
           card: pending, said,
-          decide: (answer) => { if (pending) attempt($, UNANSWERED, decide($, pending, answer, d.names)) },
+          decide: (answer) => { if (pending) attempt($, tr(UNANSWERED), decide($, pending, answer, d.names)) },
           dismiss: () => { void unsay($) },
           showSession: (session) => { once(`show ${session}`, FLASH_MS, host.after, () => showSession(host, session)) },
         }),
@@ -606,7 +607,7 @@ export const register: Register = (on) => {
   }).catch(async ($, e, next) => {
     // It threw or overran its budget: the pane says so and keeps its tabs, instead of closing without a word (Z3)
     if (e.surface === 'mobile') return next(e)
-    const why = next.error.kind === 'timeout' ? 'liczyła się dłużej niż pozwala silnik' : next.error.message ?? 'nieznany błąd'
+    const why = next.error.kind === 'timeout' ? tr`liczyła się dłużej niż pozwala silnik` : next.error.message ?? tr`nieznany błąd`
     const tab = tabOf(await read($, view).catch(() => 'now'))
     return brokenPane($.ui.resolve(e), { isGui: e.surface !== 'terminal', columns: e.props.bodyColumns, tab, choose: (v) => { freshen(v); void update($, view, () => v) }, why })
   })
@@ -755,15 +756,15 @@ export const register: Register = (on) => {
     // never in the drawing, when the pane has not loaded them since the module began.
     const kept = await read($, confirm)
     const pending = kept ? asDrawn(kept) : null
-    const toPane = () => { attempt($, 'Nie otwarto panelu', openPane($), 'Otwórz panel komendą /relai-panel.') }
+    const toPane = () => { attempt($, tr`Nie otwarto panelu`, openPane($), tr`Otwórz panel komendą /relai-panel.`) }
     const waiting = pending ? {
       card: pending,
-      decide: (said: 'tak' | 'nie') => { attempt($, UNANSWERED, (async () => decide($, pending, said, (data ?? await loadData($, S.cwd)).names))()) },
+      decide: (said: 'tak' | 'nie') => { attempt($, tr(UNANSWERED), (async () => decide($, pending, said, (data ?? await loadData($)).names))()) },
       see: toPane,
     } : null
     // No work chosen (Z13): the bar's "Wybierz pracę…" opens the pane on the choice
     // A failure is said in the pane's sent line, as every other action says it (UX-16)
-    const pick = () => pickWork($).catch((err) => say($, failure('Otwórz panel komendą /relai-panel i wybierz pracę w „Teraz”.', 'Nie otwarto panelu', err), 'error'))
+    const pick = () => pickWork($).catch((err) => say($, failure(tr`Otwórz panel komendą /relai-panel i wybierz pracę w „Teraz”.`, tr`Nie otwarto panelu`, err), 'error'))
     // The one next step (E8): the row as the last look left it, nothing read here. The press returns
     // its promise: the engine counts what is sent before it settles as the person's own act
     const bar = barNow()

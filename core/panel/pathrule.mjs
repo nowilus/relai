@@ -4,6 +4,11 @@
 // anything in the bars. Drawn in real pixels for the width it gets, never stretched, so it stays sharp; `seed` gives the
 // line under each bar a hand of its own. Pure functions; same ESM rule and same copy as plan-state.mjs.
 
+import { translator } from './lang.mjs';
+import { EN } from './words-draw.mjs';
+
+const tr = translator(EN);
+
 export const PATH_HEIGHT = 14;
 const MIDDLE = 8;
 /** How far the line strays from its middle, and its thickness where the pen is light and where it leans. */
@@ -81,5 +86,5 @@ export function pathRule(px, seed) {
 
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${PATH_HEIGHT}"><style>${CSS}</style>${by}`
     + `<path d="${shape(0.7)}" fill="var(--edge)"/><path d="${shape(0)}" fill="var(--road)"/><path d="${light}" fill="none" stroke="var(--hi)" stroke-width=".7" stroke-linecap="round" opacity=".8"/></svg>`;
-  return { svg, width, height: PATH_HEIGHT, alt: 'kreska między paskami RelAI' };
+  return { svg, width, height: PATH_HEIGHT, alt: tr`kreska między paskami RelAI` };
 }

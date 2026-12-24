@@ -2,6 +2,7 @@
 // change of behavior. No `$` here (P-023 pkt 10).
 
 import type { PanelView } from '../types'
+import { filesOf } from './core/doc-names.mjs'
 import { isFileOf } from './core/measure.mjs'
 import { MERGE_FILE } from './core/flow.mjs'
 import { MUTED_FILE, PRICE_FILE } from './core/pricing.mjs'
@@ -23,7 +24,7 @@ async function costsStamp(h: Host): Promise<string | null> {
   try {
     const id = await h.sessionId()
     const listed = (await h.exists(dir)) ? await h.list(dir) : []
-    const files = await h.stamp([PRICE_FILE, MERGE_FILE, MUTED_FILE, 'docs/USTAWIENIA.md'].map((rel) => join(h.session().cwd, rel)))
+    const files = await h.stamp([PRICE_FILE, MERGE_FILE, MUTED_FILE, ...filesOf('settings')].map((rel) => join(h.session().cwd, rel)))
     if (files === null) return null
     const others = listed.filter((x) => x.kind === 'file' && !isFileOf(x.name, id)).map(fileKey)
     return [id, ...measuredMark(id), localDay(await h.now()), files, ...others].join('|')

@@ -1,14 +1,17 @@
 // Pure logic: the project's start layer S for the handoff reckoning (AUDYT_MODOW Z9). No `$`,
 // no I/O: register.tsx reads the files and the store, these functions only count and say.
 
+import { filesOf } from './relai/doc-names.mjs'
+
 export type StartLayer = { tokens: number; source: string }
 
 // What a fresh session's first turn measured, kept per project in the store
 export type MeasuredStart = { tokens: number; date: string }
 
-// The files of the RelAI start ritual (CLAUDE.md "Rytuał startu sesji"), relative to the root
-export const RITUAL_FILES = ['CLAUDE.md', 'docs/STATE.md', 'docs/USTAWIENIA.md', 'docs/LEKCJE.md', 'docs/DZIENNIK.md'] as const
-export const JOURNAL = 'docs/DZIENNIK.md'
+// The files of the RelAI start ritual (CLAUDE.md "Rytuał startu sesji"), relative to the root: a project has them under
+// the Polish or the English names, and one that is not there counts for nothing
+export const JOURNALS = filesOf('journal')
+export const RITUAL_FILES = ['CLAUDE.md', 'docs/STATE.md', ...filesOf('settings'), ...filesOf('lessons'), ...JOURNALS]
 export const JOURNAL_BYTES = 12 * 1024 // the ritual reads the risks and the last entry, not the whole journal
 const BYTES_PER_TOKEN = 4
 
@@ -33,7 +36,7 @@ export function utf8Bytes(text: string): number {
 
 // The active plan's STATUS.md that CLAUDE.md names on its "Aktywny plan" line, or null
 export function activePlanStatus(claudeMd: string): string | null {
-  const line = String(claudeMd || '').split(/\r?\n/).find((l) => /^\s*(Aktywny plan|Active plan)\s*:/i.test(l))
+  const line = String(claudeMd || '').split(/\r?\n/).find((l) => /^\s*(?:[-*>]\s+)?[*_]*(Aktywny plan|Active plan)[*_]*\s*:/i.test(l))
   const m = line?.match(/\]\(([^)\s]*STATUS\.md)\)/)
   return m && m[1] ? m[1].replace(/^\.\//, '') : null
 }
@@ -48,7 +51,7 @@ export function estimatedLayer(files: readonly { path: string; text: string | nu
   if (!read.length) return null
   const bytes = read.reduce((sum, f) => {
     const size = utf8Bytes(f.text as string)
-    return sum + (f.path === JOURNAL ? Math.min(size, JOURNAL_BYTES) : size)
+    return sum + (JOURNALS.includes(f.path) ? Math.min(size, JOURNAL_BYTES) : size)
   }, 0)
   if (bytes <= 0) return null
   return {

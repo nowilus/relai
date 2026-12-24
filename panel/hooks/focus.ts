@@ -6,10 +6,15 @@
 //
 // No `$` here (P-023 pkt 10): pure functions over texts the plugins read.
 
+import { MODEL_WORDS } from './core/doc-names.mjs'
+import { translator } from './core/lang.mjs'
 import type { PlanState, Stage } from './core/plan-state.mjs'
 import { parseStatus } from './core/plan-state.mjs'
 import type { Item, Progress } from './core/progress.mjs'
 import { percent } from './core/progress.mjs'
+import { EN } from './core/words-focus.mjs'
+
+const tr = translator(EN)
 
 export const FOCUS_DIR = '.claude/relai/fokus'
 
@@ -110,7 +115,7 @@ export function cardStatus(cardMd: string): string | null {
 
 export function isCardOpen(cardMd: string): boolean {
   const s = cardStatus(cardMd)
-  return s !== null && /^OTWARTA/.test(s)
+  return s !== null && /^(?:OTWARTA|OPEN\b)/.test(s)
 }
 
 // The packet in progress: the thread moves forward, so the first open one after the last closed
@@ -125,7 +130,7 @@ export function packetNow(packets: readonly Packet[]): Packet | null {
 // The card drawn as the plan bar draws a plan: its packet now as the stage, the packets as stages
 export function branchState(card: string, cardMd: string | null): PlanState {
   const statusPath = cardPathOf(card)
-  if (cardMd === null) return { kind: 'unknown', reason: `nie można odczytać ${statusPath}` }
+  if (cardMd === null) return { kind: 'unknown', reason: tr`nie można odczytać ${statusPath}` }
   const packets = cardPackets(cardMd)
   const now = packetNow(packets)
   const stage: Stage | null = now ? { id: now.id, name: now.name, status: 'W TOKU' } : null
@@ -144,14 +149,14 @@ export function branchProgress(cardMd: string | null): Progress | null {
     status: p.isDone ? 'done' : p === now ? 'running' : 'pending' }))
   const done = packets.filter((p) => p.isDone).length
   const total = packets.length
-  const title = now ? `${now.id}${now.name ? ' · ' + now.name : ''}` : 'wszystkie paczki zamknięte'
-  return { kind: 'stage', title, done, total, percent: percent(done, total), items, words: `${done} z ${total} paczek` }
+  const title = now ? `${now.id}${now.name ? ' · ' + now.name : ''}` : tr`wszystkie paczki zamknięte`
+  return { kind: 'stage', title, done, total, percent: percent(done, total), items, words: tr`${done} z ${total} paczek` }
 }
 
 // A thread's progress counts packets: the core's Progress has no kind for it, so its words say it
-// (branchProgress ends them with " paczek"), and the bar names its unit from them
+// (branchProgress ends them with " paczek", " packets"), and the bar names its unit from them
 export function isBranchProgress(p: Progress): boolean {
-  return p.kind === 'stage' && / paczek$/.test(p.words)
+  return p.kind === 'stage' && / (?:paczek|packets)$/.test(p.words)
 }
 
 // ---------- a plan the session runs ----------
@@ -160,7 +165,7 @@ export function isBranchProgress(p: Progress): boolean {
 // before its row turns W TOKU is that stage's work
 export function focusPlanState(plan: string, stageId: string, statusMd: string | null): PlanState {
   const statusPath = statusPathOf(plan)
-  if (statusMd === null) return { kind: 'unknown', reason: `nie można odczytać ${statusPath}` }
+  if (statusMd === null) return { kind: 'unknown', reason: tr`nie można odczytać ${statusPath}` }
   const { planStatus, stages } = parseStatus(statusMd)
   const stage = stages.find((s) => s.id === stageId) ?? { id: stageId, name: '', status: 'W TOKU' }
   const closed = stages.filter((s) => s.status === 'ZREALIZOWANY' || s.status === 'POMINIĘTY').length
@@ -179,9 +184,10 @@ export function countedOf(focus: Focus | null, plan: PlanState): PlanState {
 // Who is named first runs the stages: "Opus 5.6, …, grafiki Codex" is a plan of Claude Code with a
 // helper (live 2026-12-23: its sessions lost the road and were asked for their work). Where the choice
 // was made ("ustalone w Codex") says nothing of who runs it
+const MODEL = new RegExp(MODEL_WORDS, 'i')
 export function executorTool(statusMd: string | null): string | null {
-  const line = String(statusMd ?? '').split(/\r?\n/).find((l) => /model wykonawczy/i.test(l)) ?? ''
-  const said = line.slice(line.search(/model wykonawczy/i)).replace(/ustalon\w*\s+w\s+(?:Claude Code|\w+)/gi, '')
+  const line = String(statusMd ?? '').split(/\r?\n/).find((l) => MODEL.test(l)) ?? ''
+  const said = line.slice(line.search(MODEL)).replace(/(?:ustalon\w*\s+w|(?:chosen|set)\s+in)\s+(?:Claude Code|\w+)/gi, '')
   const first = (name: RegExp) => { const at = said.search(name); return at < 0 ? Infinity : at }
   const codex = first(/Codeks|Codex/i)
   if (codex < first(/Claude|Opus|Sonnet|Haiku|Fable/i)) return 'Codex'
@@ -197,13 +203,18 @@ export function executorTool(statusMd: string | null): string | null {
 // how the panel names it in "Teraz"
 export type Work = {
   plan: PlanState
-  unit: 'etapów' | 'paczek'
+  unit: 'etapów' | 'paczek' // pl:read — a key, said by unitWords
   mention: string | null
   tag: string | null
   label: string
   focus: Focus | null
   isAsking: boolean
 }
+
+// What the count of the work is made of, in the project's words
+export const unitWords = (unit: Work['unit']): string => (unit === 'paczek' ? tr`paczek` : tr`etapów`)
+
+const STAGES = 'etapów' // pl:read — the key of Work.unit, as 'paczek' is
 
 export type WorkInput = {
   focus: Focus | null
@@ -215,32 +226,32 @@ export type WorkInput = {
 export function workOf(w: WorkInput): Work {
   const { focus, active, activeTool, focusText } = w
   const activeName = active.kind === 'ok' ? active.plan : null
-  const mentionOf = (own: string | null) => (activeName && activeName !== own ? `aktywny plan: ${activeName}${activeTool ? ` (${activeTool})` : ''}` : null)
+  const mentionOf = (own: string | null) => (activeName && activeName !== own ? tr`aktywny plan: ${activeName}` + (activeTool ? ` (${activeTool})` : '') : null)
   const activeTag = active.kind === 'ok' && active.stage && active.stage.status === 'W TOKU' ? `${active.plan}/${active.stage.id}` : null
   if (focus?.kind === 'branch') {
     // A card closed, or gone (archived, moved): the focus ends there and the session asks again
     // (Aneks A, edge case "karta odnogi zamknięta albo przeniesiona do archiwum")
     if (focusText === null || !isCardOpen(focusText)) {
-      const why = focusText === null ? 'nie ma karty' : 'zamknięta'
-      return { plan: { kind: 'none' }, unit: 'paczek', mention: mentionOf(null), tag: null, label: `odnoga ${focus.card} ${why} — wybierz`, focus, isAsking: true }
+      const label = focusText === null ? tr`odnoga ${focus.card} nie ma karty — wybierz` : tr`odnoga ${focus.card} zamknięta — wybierz`
+      return { plan: { kind: 'none' }, unit: 'paczek', mention: mentionOf(null), tag: null, label, focus, isAsking: true }
     }
     const plan = branchState(focus.card, focusText)
     const tag = plan.kind === 'ok' && plan.stage ? `${focus.card}/${plan.stage.id}` : focus.card
-    const label = plan.kind === 'ok' && plan.stage ? `${focus.card} · ${plan.stage.id} (odnoga)` : `${focus.card} (odnoga)`
+    const label = plan.kind === 'ok' && plan.stage ? tr`${focus.card} · ${plan.stage.id} (odnoga)` : tr`${focus.card} (odnoga)`
     return { plan, unit: 'paczek', mention: mentionOf(focus.card), tag, label, focus, isAsking: false }
   }
   if (focus?.kind === 'plan') {
     const plan = focusPlanState(focus.plan, focus.stage, focusText)
-    return { plan, unit: 'etapów', mention: mentionOf(focus.plan), tag: `${focus.plan}/${focus.stage}`, label: `${focus.plan} · ${focus.stage}`, focus, isAsking: false }
+    return { plan, unit: STAGES, mention: mentionOf(focus.plan), tag: `${focus.plan}/${focus.stage}`, label: `${focus.plan} · ${focus.stage}`, focus, isAsking: false }
   }
   if (focus?.kind === 'outside') {
-    return { plan: { kind: 'none' }, unit: 'etapów', mention: mentionOf(null), tag: null, label: 'poza planem', focus, isAsking: false }
+    return { plan: { kind: 'none' }, unit: STAGES, mention: mentionOf(null), tag: null, label: tr`poza planem`, focus, isAsking: false }
   }
   // No focus: the active plan as before, unless its stages run in another tool — then this
   // session's work is outside it, and the panel asks what it is
   if (activeTool) {
-    return { plan: { kind: 'none' }, unit: 'etapów', mention: mentionOf(null), tag: null, label: 'nie wybrano', focus: null, isAsking: true }
+    return { plan: { kind: 'none' }, unit: STAGES, mention: mentionOf(null), tag: null, label: tr`nie wybrano`, focus: null, isAsking: true }
   }
-  const label = active.kind === 'ok' ? `${active.plan}${active.stage ? ` · ${active.stage.id}` : ''}` : 'brak aktywnego planu'
-  return { plan: active, unit: 'etapów', mention: null, tag: activeTag, label, focus: null, isAsking: false }
+  const label = active.kind === 'ok' ? `${active.plan}${active.stage ? ` · ${active.stage.id}` : ''}` : tr`brak aktywnego planu`
+  return { plan: active, unit: STAGES, mention: null, tag: activeTag, label, focus: null, isAsking: false }
 }

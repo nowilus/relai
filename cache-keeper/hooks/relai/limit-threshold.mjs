@@ -2,7 +2,8 @@
 // two of them since Aneks C): from what percent used the 5-hour window (90 by default, the main
 // use) and the week (98: it matters only near the end) warn. Each is read in the order of the
 // optimizer's consent (core/process/prompt-mode.js): this session's file → its row in the
-// project's docs/USTAWIENIA.md → the same row in ~/.claude/relai/USTAWIENIA.md → its default.
+// project's docs/USTAWIENIA.md → the same row in ~/.claude/relai/USTAWIENIA.md → its default. An
+// English project keeps them in SETTINGS.md (doc-names.mjs), looked for when the Polish file is not there.
 // A value outside 1–99, or no number at all, is skipped and the next level decides.
 //
 // One reader for two mods: relai-cache-keeper (the battery's colour, the card after a turn, its
@@ -10,7 +11,9 @@
 // the source; the mods hold byte copies made by core/tools/sync-panel-core.js. The relai plugin's
 // hooks read the same files through core/process/threshold.js; a parity test holds the two together.
 //
-// No `$` and no imports: the files come through `io`, so tests pass a fake and Node loads it as is.
+// No `$`: the files come through `io`, so tests pass a fake and Node loads it as is.
+
+import { language } from './lang.mjs';
 
 /** @typedef {'five' | 'week'} LimitWindow */
 /** @typedef {'sesja' | 'projekt' | 'globalnie' | 'domyślny'} ThresholdSource */
@@ -37,8 +40,13 @@ const ROW_NAMES = Object.freeze({
   five: /^(?:Próg limitu|Prog limitu|Limit threshold)$/i,
   week: /^(?:Próg limitu tygodnia|Prog limitu tygodnia|Weekly limit threshold)$/i,
 });
-/** The row's name when it is written */
-export const ROW_LABEL = Object.freeze({ five: 'Próg limitu', week: 'Próg limitu tygodnia' });
+/** The row's name when it is written, in the project's language; both are read (ROW_NAMES) */
+const ROW_LABELS = Object.freeze({
+  pl: Object.freeze({ five: 'Próg limitu', week: 'Próg limitu tygodnia' }), // pl:read
+  en: Object.freeze({ five: 'Limit threshold', week: 'Weekly limit threshold' }),
+});
+/** @param {LimitWindow} window */
+export const rowLabel = (window) => ROW_LABELS[language()][window];
 // The value cell starts with a whole number; a percent sign and words after `·` are for people
 const ROW_VALUE = /^(\d{1,3})\s*%?(?=\s|·|$)/;
 // Rows under this heading are withdrawn and never decide
@@ -63,10 +71,23 @@ export function sessionPath(root, sessionId) {
   return slash(`${root || '.'}/${SESSION_DIR}/${sessionId}.json`);
 }
 
-/** @param {string} root */
-export const projectPath = (root) => slash(`${root || '.'}/docs/USTAWIENIA.md`);
-/** @param {string} home */
-export const globalPath = (home) => slash(`${home || '.'}/.claude/relai/USTAWIENIA.md`);
+/** The project's settings under both names, in the order they are looked for. @param {string} root */
+export const projectPaths = (root) => [slash(`${root || '.'}/docs/USTAWIENIA.md`), slash(`${root || '.'}/docs/SETTINGS.md`)];
+/** The settings of every project, the same way. @param {string} home */
+export const globalPaths = (home) => [slash(`${home || '.'}/.claude/relai/USTAWIENIA.md`), slash(`${home || '.'}/.claude/relai/SETTINGS.md`)];
+
+/**
+ * The first of the files that is there, with its text; null when none is.
+ * @param {ThresholdReader} io @param {readonly string[]} paths
+ * @returns {Promise<{ path: string, text: string } | null>}
+ */
+export async function firstFile(io, paths) {
+  for (const path of paths) {
+    const text = await io.read(path);
+    if (text !== null) return { path, text };
+  }
+  return null;
+}
 
 /**
  * The session file as an object, or null: not JSON, or no object
@@ -134,8 +155,8 @@ export function rowValue(text, window = 'five') {
 export async function thresholdsOf(io, where) {
   const file = sessionPath(where.root, where.sessionId);
   const session = file ? await io.read(file) : null;
-  const project = await io.read(projectPath(where.root));
-  const global = await io.read(globalPath(where.home));
+  const project = (await firstFile(io, projectPaths(where.root)))?.text ?? null;
+  const global = (await firstFile(io, globalPaths(where.home)))?.text ?? null;
   /** @param {LimitWindow} w @returns {Threshold} */
   const one = (w) => {
     const fromSession = sessionValue(session, w);

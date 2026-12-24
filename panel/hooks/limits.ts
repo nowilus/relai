@@ -1,7 +1,7 @@
 // relai-panel: the plan-limit thresholds and the savings ledger, moved out of register.tsx
 // (USPRAWNIENIA_PANELU E4) without a change of behavior. No `$` here (P-023 pkt 10).
 
-import { globalPath, projectPath, sessionPath, thresholdsOf } from './core/limit-threshold.mjs'
+import { globalPaths, projectPaths, sessionPath, thresholdsOf } from './core/limit-threshold.mjs'
 import { LEDGER_DIR, parse as parseSavings } from './core/savings-ledger.mjs'
 import { join } from './fmt'
 import type { Host } from './host'
@@ -24,7 +24,7 @@ const LIMIT_WATCH_FOR_MS = 3 * 60_000 // and for how long: the person answers tw
 
 async function limitFiles(h: Host): Promise<string[]> {
   const sessionFile = sessionPath(h.session().cwd, await h.sessionId().catch(() => ''))
-  return [...(sessionFile ? [sessionFile] : []), projectPath(h.session().cwd), globalPath(await h.home())]
+  return [...(sessionFile ? [sessionFile] : []), ...projectPaths(h.session().cwd), ...globalPaths(await h.home())]
 }
 
 // Read when the tab opens (Z3: a redraw reads no file); after "Zmień" the watch below moves the

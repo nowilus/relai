@@ -17,15 +17,18 @@ import type { ButtonIcon, ButtonRole } from './core/drawnbutton.mjs'
 import type { Hue } from './core/trail.mjs'
 import { iconSvg } from './core/trailkit.mjs'
 import { measure } from './core/drawntext.mjs'
-import { plural } from './core/measure.mjs'
+import { pl, translator } from './core/lang.mjs'
 import type { Group } from './core/measure.mjs'
 import { blocks, stackBar } from './core/charts.mjs'
 import { shown } from './core/decisions.mjs'
 import type { Card, Fact } from './core/decisions.mjs'
+import { EN } from './core/words-frame.mjs'
 import type { PanelSaid, PanelView } from '../types'
 import type { Can } from './since'
 import { PX_PER_COLUMN, trailDraw } from './trail-draw'
 import type { TrailTab } from './trail-draw'
+
+const tr = translator(EN)
 
 // The pane's tables: every surface but mobile (the pane answers mobile in one sentence)
 export type Table = Elements['terminal'] | Elements['desktop'] | Elements['vscode']
@@ -75,7 +78,7 @@ export type TabView = { scene: (most: number) => RenderChildren[], body: RenderC
 
 // In the order of use (brief v2 §6.1): the cheat sheet and the phrases are one tab, "Pomoc"
 const SAID_MOST = 110 // letters of the words for the chat above "Tak" in a narrow pane
-export const TABS = [['now', 'Teraz'], ['commands', 'Komendy'], ['costs', 'Koszty'], ['docs', 'Dokumenty'], ['map', 'Mapa'], ['help', 'Pomoc']] as const
+export const TABS = [['now', pl('Teraz')], ['commands', pl('Komendy')], ['costs', pl('Koszty')], ['docs', pl('Dokumenty')], ['map', pl('Mapa')], ['help', pl('Pomoc')]] as const
 
 // Six words in a narrow pane are cut to "Dokum…", so there the tabs stand in two rows with their whole words (plan
 // USPRAWNIENIA_PANELU, section 8). TAB_LEAST: the smallest letters of a tab, SLACK what its cell keeps free (trail.mjs, tabBar)
@@ -105,8 +108,8 @@ export function failure(todo: string, what: string, err?: unknown): string {
 
 // The four categories of a request, in the costs' colors
 export const CATS = [
-  ['input', 'wejście', COST_COLORS.input], ['cacheRead', 'odczyt cache', COST_COLORS.cacheRead],
-  ['cacheWrite', 'zapis cache', COST_COLORS.cacheWrite], ['output', 'wyjście', COST_COLORS.output],
+  ['input', pl('wejście'), COST_COLORS.input], ['cacheRead', pl('odczyt cache'), COST_COLORS.cacheRead],
+  ['cacheWrite', pl('zapis cache'), COST_COLORS.cacheWrite], ['output', pl('wyjście'), COST_COLORS.output],
 ] as const
 
 /** A path longer than `room` letters, in lines cut after a slash; anything else stays one line. */
@@ -191,7 +194,7 @@ export function parts(c: Ctx) {
   // The exact text that goes to the chat, in a well of its own
   const well = (key: string, text: string, isOk: boolean) => (
     <Box key={key} paddingX={1} {...frame(false)} borderColor={THEME.line} backgroundColor={THEME.card}>
-      <Text color={isOk ? THEME.title : THEME.accentText}>{isOk ? [<Text key={`${key}-l`} color={THEME.mark} bold>{'Do czatu pójdzie: '}</Text>, text] : text}</Text>
+      <Text color={isOk ? THEME.title : THEME.accentText}>{isOk ? [<Text key={`${key}-l`} color={THEME.mark} bold>{tr`Do czatu pójdzie: `}</Text>, text] : text}</Text>
     </Box>
   )
 
@@ -220,16 +223,16 @@ export function parts(c: Ctx) {
     const isShort = isRead || (isStacked && (card.start !== undefined || said !== undefined))
     const isCut = said !== undefined && said.value.length > SAID_MOST
     const rows = step.facts.flatMap((f, i) => (f === said && isShort && !isCut ? [] : [{ isWarning: f.tone === 'warn', row: factRow(`confirm-f-${i}`, f) }]))
-    const head = said && isShort ? [factRow('confirm-said', { ...said, value: isCut ? `${said.value.slice(0, SAID_MOST).trimEnd()}… (całość pod przyciskami)` : said.value })] : []
+    const head = said && isShort ? [factRow('confirm-said', { ...said, value: isCut ? tr`${said.value.slice(0, SAID_MOST).trimEnd()}… (całość pod przyciskami)` : said.value })] : []
     const facts = (key: string, some: typeof rows) => (some.length ? [<Box key={key} flexDirection="column">{some.map((x) => x.row)}</Box>] : [])
     const ask = [
       <Box key="confirm-ask"><Text bold color={THEME.title}>{step.question}</Text></Box>,
       <Box key="confirm-act" flexDirection="row" flexWrap="wrap" gap={1}>
-        {act('confirm-yes', 'Tak', 'yes', 'main', () => decide('tak'), undefined, true)}
-        {act('confirm-no', 'Nie', 'no', 'stop', () => decide('nie'))}
+        {act('confirm-yes', tr`Tak`, 'yes', 'main', () => decide('tak'), undefined, true)}
+        {act('confirm-no', tr`Nie`, 'no', 'stop', () => decide('nie'))}
       </Box>,
     ]
-    const about = card.state === 'second' ? 'Drugi krok — zapis dopiero po tym potwierdzeniu.' : 'Nic nie pójdzie do czatu bez „Tak”.'
+    const about = card.state === 'second' ? tr`Drugi krok — zapis dopiero po tym potwierdzeniu.` : tr`Nic nie pójdzie do czatu bez „Tak”.`
     return sectionOf('confirm', stripHead('confirm', 'question', headingText('confirm')), isShort ? '' : about, [
       <Box key="confirm-card" flexDirection="column" gap={isGui ? 1 : 0} paddingX={isGui && !isStacked ? 2 : 1} paddingY={isGui ? 1 : 0}
         borderStyle="round" borderColor={flashBorder('confirm-yes', THEME.accent)} backgroundColor={THEME.cardOn}>
@@ -247,13 +250,13 @@ export function parts(c: Ctx) {
     if (!c.isDrawn) {
       return (
         <Box key="tabs" flexDirection="row" flexWrap="wrap" gap={1}>
-          {TABS.map(([v, label], i) => fixed(<Button key={`tab-${v}`} hotkey={String(i + 1)} variant={v === tab ? 'primary' : 'secondary'} onPress={() => choose(v)}>{label}</Button>))}
+          {TABS.map(([v, words], i) => fixed(<Button key={`tab-${v}`} hotkey={String(i + 1)} variant={v === tab ? 'primary' : 'secondary'} onPress={() => choose(v)}>{tr(words)}</Button>))}
         </Box>
       )
     }
     const all = TABS.map(([v, words], i): TrailTab => {
       const [icon, hue] = TAB_ICONS[v]
-      return { key: `tab-${v}`, icon: PANEL_ICONS[icon]!, hue: hue as Hue, words, isOn: v === tab, hotkey: String(i + 1), press: () => choose(v) }
+      return { key: `tab-${v}`, icon: PANEL_ICONS[icon]!, hue: hue as Hue, words: tr(words), isOn: v === tab, hotkey: String(i + 1), press: () => choose(v) }
     })
     return <Box key="tab-rows" flexDirection="column">{tabRows(px, all).map((row, i) => <Box key={`tab-row-${i}`} flexDirection="column">{draw.tabs(row)}</Box>)}</Box>
   }
@@ -267,13 +270,13 @@ export function parts(c: Ctx) {
     return slices.map((s) => `${s.label} ${pct(s.value, sum)}`).join(', ')
   }
   const bar = (key: string, slices: { value: number, color: string, label: string }[], height: number) => {
-    if (Svg) return <Svg key={key} source={stackBar(slices, THEME.lineOff, height)} alt={'udział: ' + shares(slices)} height={height} />
+    if (Svg) return <Svg key={key} source={stackBar(slices, THEME.lineOff, height)} alt={tr`udział: ${shares(slices)}`} height={height} />
     const runs = blocks(slices, barCols)
     return <Box key={key} flexDirection="row">{runs.length ? runs.map((r, i) => <Text key={`${key}-${i}`} color={r.color}>{r.text}</Text>) : [<Text key={`${key}-0`} color={THEME.lineOff}>{'░'.repeat(barCols)}</Text>]}</Box>
   }
   const line = (key: string, text: string, color: string = THEME.body, bold = false) => <Text key={key} color={color} bold={bold}>{text}</Text>
-  const money = (n: number | null) => (n === null ? 'brak ceny' : usd(n))
-  const nCalls = (n: number) => `${n} ${plural(n, 'wywołanie', 'wywołania', 'wywołań')}`
+  const money = (n: number | null) => (n === null ? tr`brak ceny` : usd(n))
+  const nCalls = (n: number) => tr.count(n, 'wywołanie', 'wywołania', 'wywołań')
 
   // The four categories of a group: a dot in its color, the name, tokens and dollars
   const legend = (key: string, g: Group) => (
@@ -281,7 +284,7 @@ export function parts(c: Ctx) {
       {CATS.map(([k, label, color]) => (
         <Box key={`${key}-${k}`} flexDirection="row" columnGap={1} {...(isStacked ? { flexWrap: 'wrap' } : {})}>
           <Text color={color}>●</Text>
-          <Text color={THEME.title}>{label}</Text>
+          <Text color={THEME.title}>{tr(label)}</Text>
           <Text color={THEME.body}>{`${tokens(g[k])} · ${usd(g.parts[k])}`}</Text>
         </Box>
       ))}

@@ -9,10 +9,11 @@
 // Merging is a view (decision of 2026-10-09, E4): the merge file (.claude/relai/panel/scalenia.json)
 // is the panel's own; the files of a crew run are never written.
 
-import { cells, parseStatus, PLAN_STATUSES } from './plan-state.mjs';
+import { BRANCH_COLUMNS, BRANCH_SPELLINGS, PLAN_SPELLINGS, SECTIONS, columnOf, spelled } from './doc-names.mjs';
+import { cells, parseStatus, PLAN_STATUSES, stageHeader } from './plan-state.mjs';
 
 /** Statuses of a branch (SPEC_STATUS, section "Odnogi"), longest first. */
-export const BRANCH_STATUSES = Object.freeze(['PRZENIESIONA', 'ZAMKNIĘTA', 'OTWARTA']);
+export const BRANCH_STATUSES = Object.freeze(['PRZENIESIONA', 'ZAMKNIĘTA', 'OTWARTA']); // pl:read
 
 export const MERGE_FILE = '.claude/relai/panel/scalenia.json';
 
@@ -37,11 +38,8 @@ export const MERGE_FILE = '.claude/relai/panel/scalenia.json';
 const lines = (/** @type {string} */ text) => String(text).split(/\r?\n/);
 const unbold = (/** @type {string} */ s) => s.replace(/\*\*/g, '').trim();
 
-/** @param {string} text @param {readonly string[]} list */
-function leading(text, list) {
-  const value = unbold(text);
-  return list.find((s) => value.startsWith(s)) ?? null;
-}
+/** A branch's status from its words, null outside the closed list. @param {string} text */
+const branchStatus = (text) => spelled(text, BRANCH_STATUSES, BRANCH_SPELLINGS)?.value ?? null;
 
 /**
  * The date that follows the plan's status in the metric line ("ZREALIZOWANY 2026-09-24"). A paused
@@ -52,22 +50,22 @@ function leading(text, list) {
 function closedOn(statusMd, planStatus) {
   const metric = lines(statusMd).find((l) => l.includes('PLAN.html')) ?? '';
   for (const bold of metric.split('**').filter((_, i) => i % 2 === 1)) {
-    const status = leading(bold, PLAN_STATUSES);
-    if (status === null || status !== planStatus) continue;
-    const m = unbold(bold).slice(status.length).match(/^\s*(\d{4}-\d{2}-\d{2})/);
+    const status = spelled(bold, PLAN_STATUSES, PLAN_SPELLINGS);
+    if (status === null || status.value !== planStatus) continue;
+    const m = status.rest.match(/^\s*(\d{4}-\d{2}-\d{2})/);
     return m && m[1] ? m[1] : null;
   }
   return null;
 }
 
 /**
- * The lines of a "## <title>" section, up to the next "## " heading.
- * @param {string} md @param {string} title
+ * The lines of a "## " section, up to the next "## " heading.
+ * @param {string} md @param {RegExp} title
  * @returns {string[]}
  */
 function section(md, title) {
   const all = lines(md);
-  const start = all.findIndex((l) => l.startsWith('## ' + title));
+  const start = all.findIndex((l) => title.test(l));
   if (start < 0) return [];
   const rest = all.slice(start + 1);
   const end = rest.findIndex((l) => l.startsWith('## '));
@@ -82,7 +80,7 @@ function section(md, title) {
 function sourceStage(words) {
   const m = words.match(/^E\d+/);
   if (!m) return null;
-  return /^E\d+\s+planu\s/.test(words) ? null : m[0];
+  return /^E\d+\s+(?:planu|of (?:the )?plan)\s/i.test(words) ? null : m[0];
 }
 
 /**
@@ -92,7 +90,7 @@ function sourceStage(words) {
  */
 function branch(name, about, sourceWords, statusWords) {
   const words = unbold(sourceWords);
-  return { name, about, source: sourceStage(words), sourceWords: words, status: leading(statusWords, BRANCH_STATUSES), statusWords: unbold(statusWords) };
+  return { name, about, source: sourceStage(words), sourceWords: words, status: branchStatus(statusWords), statusWords: unbold(statusWords) };
 }
 
 /**
@@ -102,12 +100,12 @@ function branch(name, about, sourceWords, statusWords) {
  * @returns {Branch[]}
  */
 export function parseBranches(statusMd) {
-  const body = section(statusMd, 'Odnogi');
-  const header = body.find((l) => l.trim().startsWith('|') && cells(l).includes('Odnoga'));
+  const body = section(statusMd, SECTIONS.branches);
+  const header = body.find((l) => l.trim().startsWith('|') && (cells(l).includes('Odnoga') || cells(l).includes('Branch')));
   if (header) {
     const h = cells(header);
-    const col = (/** @type {string} */ name) => h.findIndex((c) => c.toLowerCase().startsWith(name));
-    const [name, about, source, status] = [col('odnoga'), col('o co'), col('etap'), col('status')];
+    const col = (/** @type {RegExp} */ name) => h.findIndex((c) => name.test(c));
+    const [name, about, source, status] = [col(BRANCH_COLUMNS.name), col(BRANCH_COLUMNS.about), col(BRANCH_COLUMNS.source), col(BRANCH_COLUMNS.status)];
     return body
       .filter((l) => l.trim().startsWith('|') && l !== header && !/^\|[\s|:-]+\|?\s*$/.test(l.trim()))
       .map((l) => cells(l))
@@ -125,10 +123,10 @@ export function parseBranches(statusMd) {
     const rest = item.slice(item.indexOf('**', 2) + 2);
     const about = (rest.match(/^\s*—\s*([^·]*)/)?.[1] ?? '').trim();
     // "zrodlo:" without diacritics stands in the archive too (GUARD_PO_SCIEZCE, ROZWOJ_PO_WYDANIU)
-    const source = rest.match(/(?:etap-)?(?:źródło|zrodlo):\s*([^·]*)/)?.[1] ?? '';
+    const source = rest.match(/(?:etap-)?(?:źródło|zrodlo|source(?: stage)?):\s*([^·]*)/i)?.[1] ?? ''; // pl:read
     // A status outside the closed list (ANULOWANA in the archive) keeps its words, unrecognised
-    const status = bold.slice(1).find((b) => leading(b, BRANCH_STATUSES) !== null)
-      ?? bold.slice(1).find((b) => /^[A-ZĄĆĘŁŃÓŚŹŻ]{4,}/.test(b.trim())) ?? '';
+    const status = bold.slice(1).find((b) => branchStatus(b) !== null)
+      ?? bold.slice(1).find((b) => /^[A-ZĄĆĘŁŃÓŚŹŻ]{4,}/.test(b.trim())) ?? ''; // pl:read
     return branch(name, about, source, status);
   });
 }
@@ -153,9 +151,8 @@ export function planNode(name, place, statusMd) {
  */
 function stageDates(statusMd) {
   const all = lines(statusMd);
-  const header = all.find((l) => l.trim().startsWith('|') && cells(l).includes('Status') && cells(l).includes('Etap'));
-  const h = header ? cells(header) : [];
-  const [idCol, statusCol] = [h.indexOf('Etap'), h.indexOf('Status')];
+  const h = stageHeader(all) ?? [];
+  const [idCol, statusCol] = [columnOf(h, 'Etap'), columnOf(h, 'Status')];
   /** @type {Map<string, string>} */
   const out = new Map();
   if (idCol < 0 || statusCol < 0) return out;

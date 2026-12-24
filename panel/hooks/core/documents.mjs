@@ -14,6 +14,8 @@
 // Pure logic only; the mod lists the files, runs the process and draws. Same ESM rule and same
 // copy as plan-state.mjs (source here, synced copies in the plugins' hooks/core/).
 
+import { ARCHIVES, filesOf } from './doc-names.mjs';
+
 /**
  * @typedef {{ path: string, bytes: number, mtimeMs: number }} FileEntry  path relative to the root, with "/"
  * @typedef {{ path: string, name: string, ext: string, bytes: number, mtimeMs: number,
@@ -71,9 +73,9 @@ export function kindOf(name) {
 // it reaches git after "--", as one argument, without a shell, and is no pattern (diffArgv).
 const SAFE_PATH = /^(?!-)(?!(?:.*\/)?\.\.(?:\/|$))[^\p{Cc}\\]+\.[A-Za-z0-9]+$/u;
 
-/** Closed lists of RelAI names: a document named here goes to its group, any other to "Pozostałe". */
-const CORE = Object.freeze(['CLAUDE.md', 'AGENTS.md', 'docs/STATE.md', 'docs/USTAWIENIA.md', 'docs/KOMENDY.md']);
-const KNOWLEDGE = Object.freeze(['docs/DZIENNIK.md', 'docs/LEKCJE.md', 'docs/DECYZJE.md', 'docs/PULAPKI.md', 'docs/ARTEFAKTY.md']);
+/** Closed lists of RelAI names, Polish and English: a document named here goes to its group, any other to "Pozostałe". */
+const CORE = Object.freeze(['CLAUDE.md', 'AGENTS.md', 'docs/STATE.md', ...filesOf('settings'), ...filesOf('sheet')]);
+const KNOWLEDGE = Object.freeze([...filesOf('journal'), ...filesOf('lessons'), ...filesOf('decisions'), ...filesOf('pitfalls'), ...filesOf('artifacts')]);
 
 /** @param {string} p */
 const keyOf = (p) => String(p).replace(/\\/g, '/').replace(/\/+/g, '/').replace(/^\.\//, '').toLowerCase();
@@ -227,7 +229,7 @@ export function shelf(files, x) {
     if (planDir && d.path.startsWith(planDir)) return 'plan';
     if (d.path.startsWith('docs/plany/')) return 'plans';
     if (d.path.startsWith('docs/zasoby/')) return 'resources';
-    if (d.path.startsWith('docs/archiwum/')) return 'archive';
+    if (ARCHIVES.some((dir) => d.path.startsWith(dir))) return 'archive';
     return 'other';
   };
   const order = /** @type {const} */ ([['core', 'Rdzeń', false], ['knowledge', 'Wiedza projektu', false], ['plan', 'Plan aktywny', false],

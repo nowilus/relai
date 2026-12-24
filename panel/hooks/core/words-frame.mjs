@@ -1,0 +1,76 @@
+// RelAI core / panel: words-frame — the English words of the panel's frame: register.tsx, pane-parts.tsx, pane-frame.tsx,
+// pane-strip.tsx (lang.mjs says how a pair works).
+
+/** @type {import('./lang.mjs').Pairs} */
+export const EN = Object.freeze({
+  // The tabs
+  'Teraz': 'Now',
+  'Komendy': 'Commands',
+  'Koszty': 'Costs',
+  'Dokumenty': 'Documents',
+  'Mapa': 'Map',
+  'Pomoc': 'Help',
+  'Panel RelAI, zakładki: Teraz, Komendy, Koszty, Dokumenty, Mapa, Pomoc': 'The RelAI panel, tabs: Now, Commands, Costs, Documents, Map, Help',
+
+  // The card and the strip
+  'Tak': 'Yes',
+  'Nie': 'No',
+  'Do czatu pójdzie: ': 'Goes to the chat: ',
+  '{1}… (całość pod przyciskami)': '{1}… (all of it below the buttons)',
+  'Drugi krok — zapis dopiero po tym potwierdzeniu.': 'Second step: nothing is written before you confirm this one.',
+  'Nic nie pójdzie do czatu bez „Tak”.': 'Nothing goes to the chat without “Yes”.',
+  'Tu zobaczysz pytanie przed zmianą i wynik każdego kliknięcia.': 'Here you see the question before a change and the result of every click.',
+  'Pracuję nad tym': 'Working on it',
+  'Zrobione': 'Done',
+  'Informacja': 'Note',
+  'Nie udało się': 'That did not work',
+  'Nie wiem, czy się udało: panel przeładował się w trakcie pracy.': 'Not sure it worked: the panel reloaded halfway through.',
+  'Sprawdź czat i listę sesji, zanim naciśniesz jeszcze raz.': 'Check the chat and the list of sessions before you press again.',
+  'Otwórz obok': 'Open beside',
+  'Schowaj': 'Hide',
+  'Ta karta jest już nieaktualna, to kliknięcie nic nie wysłało.': 'This card is out of date, so that click sent nothing.',
+
+  // What stands in the way of the whole pane
+  'Plugin relai nie jest zainstalowany w tej sesji — panel pokazuje formularze, ale niczego nie wyśle.': 'The relai plugin is not installed in this session: the panel shows the forms but sends nothing.',
+  'Rozwiniętych sekcji jest za dużo, żeby aplikacja narysowała tę zakładkę. Zwiń je i rozwiń tylko to, czego potrzebujesz.': 'Too many sections are open for the app to draw this tab. Close them and open only what you need.',
+  'Zwiń wszystko': 'Close all',
+  '⚠ Panel nie narysował tej zakładki: {1}. Wybierz inną zakładkę albo otwórz /relai-panel ponownie.': '⚠ The panel could not draw this tab: {1}. Choose another tab or open /relai-panel again.',
+  'liczyła się dłużej niż pozwala silnik': 'it took longer than the engine allows',
+  'nieznany błąd': 'unknown error',
+  'Formularze RelAI wymagają terminala albo aplikacji desktopowej.': 'The RelAI forms need a terminal or the desktop app.',
+  'Panel RelAI czeka na miejsce: {1}': 'The RelAI panel is waiting for room: {1}',
+  'Nie otwarto panelu RelAI: {1}. Wpisz /relai-panel jeszcze raz.': 'The RelAI panel did not open: {1}. Type /relai-panel again.',
+
+  // What a press could not do, and what to do then
+  'Spróbuj ponownie.': 'Try again.',
+  'Nie przygotowano karty': 'The card was not prepared',
+  'Nie przygotowano karty: {1}': 'The card was not prepared: {1}',
+  'Popraw formularz albo plan i przygotuj kartę ponownie.': 'Correct the form or the plan and prepare the card again.',
+  'Nie wykonano odpowiedzi na kartę': 'The answer to the card was not carried out',
+  'Zaznacz tekst w podglądzie i skopiuj go ręcznie.': 'Select the text in the preview and copy it by hand.',
+  'schowek nie przyjął tekstu ({1})': 'the clipboard did not take the text ({1})',
+  'Skopiowano do schowka: {1}': 'Copied to the clipboard: {1}',
+  'Nie skopiowano': 'Not copied',
+  'Nie zmieniono progu limitu': 'The limit threshold was not changed',
+  'Nie zapisano wyboru pracy': 'The choice of work was not saved',
+  'Zaznaczenie zostaje.': 'Your selection stays.',
+  'Nie zapisano {1}': '{1} was not saved',
+  'Nie otwarto składu przebiegu {1}': 'The crew of run {1} did not open',
+  'Nie zmieniono {1}': '{1} was not changed',
+  'Nie porzucono zmian przebiegu {1}': 'The changes of run {1} were not dropped',
+  'Nie wysłano „{1}”': '“{1}” was not sent',
+  'Nie otwarto panelu': 'The panel did not open',
+  'Otwórz panel komendą /relai-panel.': 'Open the panel with /relai-panel.',
+  'Otwórz panel komendą /relai-panel i wybierz pracę w „Teraz”.': 'Open the panel with /relai-panel and choose the work under “Now”.',
+  'git zakończył się kodem {1}{2}': 'git ended with code {1}{2}',
+  'git niedostępny: {1}': 'git is not available: {1}',
+
+  // The words the costs and the map share
+  'wejście': 'input',
+  'odczyt cache': 'cache read',
+  'zapis cache': 'cache write',
+  'wyjście': 'output',
+  'udział: {1}': 'share: {1}',
+  'brak ceny': 'no price',
+  'wywołanie|wywołania|wywołań': 'call|calls',
+});
