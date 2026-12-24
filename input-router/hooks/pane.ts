@@ -5,8 +5,6 @@
 import { PRICING, parsePriceFile, priceAt, priceLists } from './core/pricing.mjs'
 import type { RouterHandoff } from '../types'
 
-/** Under this many columns the pane draws its narrow variant: buttons under the words (spec: 144). */
-export const WIDE_COLUMNS = 144
 /** Lines of notes or of the full result a card shows when opened. */
 export const SHOWN_LINES = 40
 
@@ -72,13 +70,19 @@ export function cardsOf(list: readonly RouterHandoff[], lists: Lists, room: numb
 
 const modelWord = (m: string): string => (/haiku/i.test(m) ? 'Haiku' : m)
 
-/** The pane's top line: hand-offs, tokens kept out of the chat, the helpers' cost. */
-export function summaryOf(list: readonly RouterHandoff[], lists: Lists): string {
+/** What the pane sums up: hand-offs, tokens kept out of the chat, the helpers' cost (null: none ran). */
+export function figuresOf(list: readonly RouterHandoff[], lists: Lists): { done: number, saved: string, cost: string | null } {
   const done = list.filter((x) => ['notes', 'memory', 'trim', 'cut'].includes(x.outcome))
   const saved = done.reduce((s, x) => s + (x.before - x.after), 0)
   const costs = list.map((x) => helperUsd(x, lists)).filter((x): x is number => x !== null)
   const cost = costs.reduce((s, x) => s + x, 0)
-  return `${done.length} hand-offs · ~${n(saved)} tokens kept out of the chat${costs.length ? ` · helper ${usd(cost)}` : ''}`
+  return { done: done.length, saved: n(saved), cost: costs.length ? usd(cost) : null }
+}
+
+/** The pane's top line in words. */
+export function summaryOf(list: readonly RouterHandoff[], lists: Lists): string {
+  const f = figuresOf(list, lists)
+  return `${f.done} hand-offs · ~${f.saved} tokens kept out of the chat${f.cost !== null ? ` · helper ${f.cost}` : ''}`
 }
 
 /** The first lines of a text to show in a card. */

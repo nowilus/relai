@@ -13,7 +13,9 @@ import { createQueue, ledgerFile } from './core/savings-ledger.mjs'
 import { BIG_FILE_BYTES, MIN_TOKENS, PDF_MIN_PAGES, PDF_MS, PIECES_SHARE, TOTAL_CHARS, addCovered, bashRoute, chunksOf, fileArgsOf, fileGuard, isPdf, isRanged, lineCount, normPath, pagesSpan, pdfinfoArgv, pdfinfoPages, pdftextPages, pdftotextArgv, readRoute, textTokens } from './route'
 import type { Chunk, Route } from './route'
 import { asBlocks, connectorChunks, connectorRoute, localResult, textOfBlocks } from './connectors'
-import { SHOWN_LINES, WIDE_COLUMNS, cardsOf, headOf, listsOf, notesOfFile, summaryOf } from './pane'
+import { SHOWN_LINES, headOf, listsOf, notesOfFile } from './pane'
+import { drawPane } from './pane-trail'
+import { howOf, withinBudget } from './trail-how'
 import type { Lists } from './pane'
 import { COPIES_DIR, addUsage, cacheKey, copyName, findCopy, hash, helperRequest, isBareYes, notesPrompt, notesRecord, notesResult, parseCommand, piecesContext, readSettings, INSTRUCTIONS_KEY, isInstructionsOn } from './notes'
 import type { HelperUsage } from './notes'
@@ -29,6 +31,7 @@ const shown = atom({ plugin: 'relai-input-router', key: 'shown' } as const, { at
 
 // Session facts, set at session.start; a reload runs it again
 let cwd = ''
+let engine: string | null = null // the running Claude Code, for what the trail look may use (trail-how.ts)
 let claudeDir = ''
 let session = 'unknown'
 let isWindows = false
@@ -389,6 +392,7 @@ export const register: Register = (on) => {
     isWindows = /^[A-Za-z]:\//.test(cwd)
     claudeDir = await findClaudeDir($)
     try { session = await $.session.id() } catch { session = 'unknown' }
+    engine = await $.session.version().then((v) => v.base ?? v.version, () => null)
     queue = null
     covered = new Map()
     await loadGate($)
@@ -454,66 +458,21 @@ export const register: Register = (on) => {
   })
 
   on('ui.render', { component: 'Pane', requestId: PANE }, async ($, e) => {
-    const { Box, Text, Button } = $.ui.resolve(e)
+    const el = $.ui.resolve(e)
     const list = await read($, handoffs)
     const why = await read($, idle)
     const open = await read($, shown)
     const s = readSettings(await $.store.get(STORE_KEY))
-    const isWide = (e.viewport?.columns ?? WIDE_COLUMNS) >= WIDE_COLUMNS
     const room = Math.max(1, Math.floor(((e.viewport?.rows ?? 24) - 8) / 4))
-    const cards = cardsOf(list, prices, room)
     const openText = open.at ? await openedText($, list, open) : ''
-    const btn = (key: string, label: string, onPress: () => void) => (
-      <Box key={`${key}~b`} flexShrink={0}><Button key={key} label={label} variant="secondary" onPress={onPress} /></Box>
-    )
-    const switches = (
-      <Box key="sw" flexDirection="row" flexWrap="wrap" columnGap={1} rowGap={1}>
-        {btn('sw-full', isFullNext ? '● Next read whole' : 'Next read whole', () => { isFullNext = !isFullNext; $.ui.invalidate('ui.render') })}
-        {btn('sw-file', s.file ? '● Files on' : 'Files off', () => { void setSwitch($, 'file', !s.file) })}
-        {btn('sw-conn', s.connector ? '● Connectors on' : 'Connectors off', () => { void setSwitch($, 'connector', !s.connector) })}
-        {btn('sw-instr', isInstructionOn ? '● Instructions whole' : 'Instructions as notes', () => { void setSwitch($, 'instructions', !isInstructionOn) })}
-      </Box>
-    )
-    return (
-      <Box flexDirection="column" paddingX={1} rowGap={1}>
-        <Box key="head" flexDirection="column">
-          <Text color="text" bold>RelAI Input Router — hand-offs</Text>
-          <Text color="inactive">{summaryOf(list, prices)}</Text>
-          {why !== '' && <Text color="warning">● {why}</Text>}
-        </Box>
-        {switches}
-        {cards.length === 0 && <Text key="none" color="inactive">No hand-offs yet: large files, reader outputs and connector results show here.</Text>}
-        {cards.map((c) => {
-          const at = c.key
-          const words = (
-            <Box key={`${c.key}~w`} flexDirection="column" flexGrow={1} width={isWide ? 0 : undefined}>
-              <Text color={c.tone === 'bad' ? 'error' : c.tone === 'ok' ? 'text' : 'inactive'}>{c.sign} {c.word} · {c.tool}</Text>
-              {c.path !== '' && <Text color="inactive" wrap="truncate">{c.path}</Text>}
-              {c.numbers !== '' && <Text color="inactive">{c.numbers}</Text>}
-            </Box>
-          )
-          const acts = (
-            <Box key={`${c.key}~a`} flexDirection="row" columnGap={1} flexShrink={0}>
-              {c.notes !== '' && btn(`${c.key}~n`, open.at === at && open.what === 'notes' ? '▾ Notes' : 'Notes', () => { void toggleShown($, at, 'notes') })}
-              {c.copy !== '' && btn(`${c.key}~f`, open.at === at && open.what === 'full' ? '▾ Full result' : 'Full result', () => { void toggleShown($, at, 'full') })}
-            </Box>
-          )
-          return (
-            <Box key={c.key} flexDirection="column">
-              <Box key={`${c.key}~r`} flexDirection={isWide ? 'row' : 'column'} columnGap={2} rowGap={1}>
-                {words}
-                {acts}
-              </Box>
-              {open.at === at && openText !== '' && (
-                <Box key={`${c.key}~o`} flexDirection="column" borderStyle="round" borderColor="subtle" paddingX={1}>
-                  <Text color="text">{openText}</Text>
-                  {open.what === 'full' && btn(`${c.key}~c`, 'Copy path', () => { void $.ui.copy({ text: c.copy, surface: e.surface }) })}
-                </Box>
-              )}
-            </Box>
-          )
-        })}
-      </Box>
-    )
+    const switches = { file: s.file, connector: s.connector, instructions: isInstructionOn }
+    const how = howOf(el, { surface: e.surface, columns: e.props.bodyColumns, version: engine, aside: 2 })
+    return withinBudget(how, (x, most) => drawPane(el, x, {
+      list, prices, room, why, open, openText, isFullNext, on: switches,
+      onFull: () => { isFullNext = !isFullNext; $.ui.invalidate('ui.render') },
+      onSwitch: (name) => { void setSwitch($, name, !(name === 'instructions' ? isInstructionOn : switches[name])) },
+      onShow: (at, what) => { void toggleShown($, at, what) },
+      onCopy: (path) => { void $.ui.copy({ text: path, surface: e.surface }) },
+    }, most))
   })
 }

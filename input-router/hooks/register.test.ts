@@ -1,5 +1,6 @@
 import { describe, expect, mock, test, type TestBody } from 'claude-code/testing'
 import type { On } from 'claude-code'
+import { buttonsOf, readOf as readTree, zeroInColumn } from './trail-fixture'
 
 // relai-input-router in the engine's test harness (plan MODY_OSZCZEDZANIA, E3). Negative proof
 // (rule 3): RelAI process files, instruction files and a text with a key reach Claude whole with
@@ -395,24 +396,19 @@ describe('input-router: the hand-off pane', () => {
     await mcpOf($, tool)
     // Use the produced copy, not a hand-drawn card: retain the full path for the Full action.
     expect(Object.keys(w.disk).some(p => p.includes('/pelne/'))).toBe(true)
-    for (const columns of [40, 47, 48, 143, 144, 160]) {
-      const ui = await $.ui.mount({ ...PANE, surface: 'desktop', viewport: { columns, rows: 40 } } as never)
-      const notes: any = await ui.find({ type: 'Button', text: /^Notes$/ })
-      expect(notes).toBeTruthy()
-      const key = String(notes.key).slice(0, -2)
-      const row: any = await ui.find({ key: `${key}~r` } as never)
-      const words: any = await ui.find({ key: `${key}~w` } as never)
-      expect(await ui.find({ type: 'Text', text: new RegExp(tool) })).toBeTruthy()
-      expect([columns, row?.props?.flexDirection, words?.props?.width]).toEqual([
-        columns, columns >= 144 ? 'row' : 'column', columns >= 144 ? 0 : undefined,
-      ])
-      await ui.press({ key: String(notes.key) })
-      expect(await ui.find({ type: 'Text', text: /a log of lorem lines/ })).toBeTruthy()
-      const full: any = await ui.find({ type: 'Button', text: /^Full result$/ })
-      await ui.press({ key: String(full.key) })
-      expect(await ui.find({ type: 'Button', text: /^Copy path$/ })).toBeTruthy()
-      await ui.press({ key: String(full.key) })
-      await ui.unmount()
+    for (const columns of [31, 48, 160]) {
+      for (const surface of ['desktop', 'vscode'] as const) {
+        const ui = await $.ui.mount({ ...PANE, props: { ...PANE.props, bodyColumns: columns }, surface, viewport: { columns, rows: 40 } } as never)
+        const at = buttonsOf(await ui.drawn()).find((k) => k.endsWith('~n'))?.slice(0, -2) ?? ''
+        expect(readTree(await ui.drawn())).toContain(tool)
+        await ui.press({ key: `${at}~n` })
+        expect(await ui.find({ type: 'Text', text: /a log of lorem lines/ })).toBeTruthy()
+        await ui.press({ key: `${at}~f` })
+        expect(buttonsOf(await ui.drawn())).toContain(`${at}~c`)
+        expect([columns, surface, zeroInColumn(await ui.drawn())]).toEqual([columns, surface, []])
+        await ui.press({ key: `${at}~f` })
+        await ui.unmount()
+      }
     }
   })
   test('a card per hand-off with its numbers; Notes opens the notes in place, Connectors off flips the switch', async ($, on) => {
@@ -423,13 +419,13 @@ describe('input-router: the hand-off pane', () => {
     await start($)
     await mcpOf($, 'mcp__github__list_issues')
     for (const columns of [160, 60]) {
-      const ui = await $.ui.mount({ ...PANE, surface: 'desktop', viewport: { columns, rows: 40 } } as never)
+      const ui = await $.ui.mount({ ...PANE, surface: 'vscode', viewport: { columns, rows: 40 } } as never)
       expect((await ui.find({ type: 'Text', text: /1 hand-offs · ~/ }))?.text).toContain('tokens kept out of the chat')
-      expect((await ui.find({ type: 'Text', text: /notes · mcp__github__list_issues/ }))).toBeTruthy()
+      expect((await ui.find({ type: 'Text', text: /✓ mcp__github__list_issues · notes/ }))).toBeTruthy()
       expect((await ui.find({ type: 'Text', text: /→ ~\d+ tokens · Haiku \$/ }))).toBeTruthy()
       await ui.unmount()
     }
-    const ui = await $.ui.mount({ ...PANE, surface: 'desktop', viewport: { columns: 160, rows: 40 } } as never)
+    const ui = await $.ui.mount({ ...PANE, surface: 'vscode', viewport: { columns: 160, rows: 40 } } as never)
     const notes = await ui.find({ type: 'Button', text: /^Notes$/ }) as unknown as { key: string } | undefined
     expect(notes?.key).toMatch(/^\d{4}-\d{2}-\d{2}T.*~n$/)
     await ui.press({ key: String(notes?.key) })
@@ -512,7 +508,7 @@ describe('input-router: instruction files whole (E2)', () => {
     await start($)
     const stats = async () => (await $.command.run({ command: 'relai-input-router', args: '', origin: { kind: 'composer' } } as never) as unknown as { text: string }).text
     expect(await stats()).toContain('instructions whole')
-    const ui = await $.ui.mount({ ...PANE, surface: 'desktop', viewport: { columns: 160, rows: 40 } } as never)
+    const ui = await $.ui.mount({ ...PANE, surface: 'vscode', viewport: { columns: 160, rows: 40 } } as never)
     expect((await ui.find({ type: 'Button', text: /^● Instructions whole$/ }))).toBeTruthy()
     await ui.press({ key: 'sw-instr' })
     await ui.unmount()
