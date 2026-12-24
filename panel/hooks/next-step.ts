@@ -6,6 +6,8 @@
 // open with the unsaved changes beside it, another session waiting. While Claude works only the
 // card and the choice of work stay, as before E8.
 
+import { translator, pl } from './core/lang.mjs'
+import { EN } from './core/words-bar.mjs'
 import type { RepoState } from './repo-state'
 import { commitLabel, repoWords } from './repo-state'
 
@@ -42,34 +44,37 @@ export type NextInput = {
 
 export type Step = { kind: 'pick' | 'next', words: string, tone: 'info' | 'ok' | 'error', actions: { key: ActionKey, label: string }[] }
 
-export const ASKING = 'ta sesja: praca nie wybrana'
+const tr = translator(EN)
+export const ASKING = pl('ta sesja: praca nie wybrana')
 const TITLE_MAX = 60
 
 const cut = (text: string) => (text.length > TITLE_MAX ? `${text.slice(0, TITLE_MAX - 1)}…` : text)
 
+type CalmStep = Omit<Step, 'kind' | 'tone'>
+
 // The stage's own button: open it, or show the session already opened for it
 function stageAction(x: NextInput): Step['actions'] {
-  if (x.opened) return x.opened.session ? [{ key: 'show', label: 'Pokaż' }] : []
+  if (x.opened) return x.opened.session ? [{ key: 'show', label: tr`Pokaż` }] : []
   if (!x.ready) return []
-  return [{ key: 'open', label: x.ready.isBeside ? `Otwórz ${x.ready.stage} obok` : `Otwórz ${x.ready.stage} w nowej sesji` }]
+  return [{ key: 'open', label: x.ready.isBeside ? tr`Otwórz ${x.ready.stage} obok` : tr`Otwórz ${x.ready.stage} w nowej sesji` }]
 }
 
 function stageWords(x: NextInput): string {
   const plan = x.ready?.isOther ? x.ready.topic : ''
-  if (x.opened) return `${plan ? `${plan}: ` : ''}${x.opened.stage} jest już otwarty`
+  if (x.opened) return `${plan ? `${plan}: ` : ''}${tr`${x.opened.stage} jest już otwarty`}`
   if (!x.ready) return ''
-  const next = `${plan ? `Następny w ${plan}` : 'Następny'}: ${x.ready.stage}`
+  const next = plan ? tr`Następny w ${plan}: ${x.ready.stage}` : tr`Następny: ${x.ready.stage}`
   return x.ready.warn ? `${next}. ${x.ready.warn}` : next
 }
 
-function calmStep(x: NextInput): Omit<Step, 'kind' | 'tone'> | null {
-  if (x.consent) return { words: `${x.consent.stage} czeka na Twoją zgodę`, actions: [{ key: 'start', label: 'Zaczynamy' }] }
+function calmStep(x: NextInput): CalmStep | null {
+  if (x.consent) return { words: tr`${x.consent.stage} czeka na Twoją zgodę`, actions: [{ key: 'start', label: tr`Zaczynamy` }] }
   const commit = x.repo ? commitLabel(x.repo) : null
   const commits: Step['actions'] = commit ? [{ key: 'commit', label: commit }] : []
   const changes = commit && x.repo ? repoWords(x.repo) : ''
   const stage = stageWords(x)
   if (stage || commits.length) return { words: [stage, changes].filter(Boolean).join(' · '), actions: [...stageAction(x), ...commits] }
-  if (x.waiting) return { words: `Inna sesja czeka na Ciebie: „${cut(x.waiting.title)}”`, actions: [{ key: 'session', label: 'Otwórz obok' }] }
+  if (x.waiting) return { words: tr`Inna sesja czeka na Ciebie: „${cut(x.waiting.title)}”`, actions: [{ key: 'session', label: tr`Otwórz obok` }] }
   return null
 }
 
@@ -79,7 +84,7 @@ export function nextStep(x: NextInput): Step | null {
   const tone = x.said?.kind === 'error' ? 'error' as const : x.said?.kind === 'ok' ? 'ok' as const : 'info' as const
   if (x.isAsking) {
     const beside = x.isWorking || x.said?.kind === 'busy' ? [] : stageAction(x)
-    return { kind: 'pick', words: x.said && !x.isWorking ? x.said.text : ASKING, tone, actions: [{ key: 'pick', label: 'Wybierz pracę…' }, ...beside] }
+    return { kind: 'pick', words: x.said && !x.isWorking ? x.said.text : tr(ASKING), tone, actions: [{ key: 'pick', label: tr`Wybierz pracę…` }, ...beside] }
   }
   if (x.isWorking) return null
   if (x.said?.kind === 'busy') return { kind: 'next', words: x.said.text, tone, actions: [] }

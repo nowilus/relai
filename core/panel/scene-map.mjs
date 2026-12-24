@@ -3,6 +3,8 @@
 // plan-state.mjs.
 
 import { letters, measure } from './drawntext.mjs';
+import { translator } from './lang.mjs';
+import { EN } from './words-scene-map.mjs';
 import { STAGE_TILE, stagePlace, stageTileSvg } from './stageart.mjs';
 import { HUES, INK, n } from './trailkit.mjs';
 import { WORDS_FROM, ground, heightFor, nest, sceneIn } from './scene.mjs';
@@ -14,6 +16,7 @@ const LEAST = 0.66; // the smallest road: a stage's number still reads
 const ABOVE = 27; // px over the road for the side paths
 const SUM = 62; // px the count of closed stages takes, with its air
 const FLOOR = 5; // px of ground under the road
+const tr = translator(EN);
 
 /** The size of the road and how many tiles of it stand. @param {number} px @param {number} stages @param {boolean} hasSides @param {number} [keep] the share of tiles a heavy road keeps */
 export function mapLayout(px, stages, hasSides, keep = 1) {
@@ -76,7 +79,8 @@ const timesAt = (x, air, width, px) => (x + air + width <= px ? x + air : x - ai
 
 /** How many stages are closed, where the road leaves room. @param {number} px @param {number} height @param {number} closed @param {number} stages */
 function sum(px, height, closed, stages) {
-  const words = `${closed} z ${stages}`;
-  const mid = px - Math.max(measure(words, 17), measure('zamkniętych', 9.5)) / 2 - 2;
-  return letters(words, 17, { x: mid, y: height * 0.46, isCentred: true, attrs: 'fill="var(--t)"' }) + letters('zamkniętych', 9.5, { x: mid, y: height * 0.46 + 14, isCentred: true, attrs: 'fill="var(--m)"' });
+  const words = tr`${closed} z ${stages}`;
+  const done = tr`zamkniętych`;
+  const mid = px - Math.max(measure(words, 17), measure(done, 9.5)) / 2 - 2;
+  return letters(words, 17, { x: mid, y: height * 0.46, isCentred: true, attrs: 'fill="var(--t)"' }) + letters(done, 9.5, { x: mid, y: height * 0.46 + 14, isCentred: true, attrs: 'fill="var(--m)"' });
 }

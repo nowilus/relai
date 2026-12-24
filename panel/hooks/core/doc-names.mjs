@@ -70,6 +70,9 @@ export const filesOf = (kind) => FILES[kind];
 /** The folders of closed work: a Polish project's and the one the process also knows (humanize-continuous.js). */
 export const ARCHIVES = Object.freeze(['docs/archiwum/', 'docs/archive/']);
 
+/** Where each of them keeps its closed plans: the folder is named in the project's language too. */
+export const PLAN_ARCHIVES = Object.freeze(['docs/archiwum/plany', 'docs/archive/plans']);
+
 /**
  * The model's label in the head of STATUS.md ("Model wykonawczy etapów: …"), at the start of a segment or in a line.
  */

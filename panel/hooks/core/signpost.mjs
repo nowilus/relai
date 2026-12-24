@@ -6,6 +6,10 @@
 
 import { WORD_CSS, fit, isDrawable, letters, measure } from './drawntext.mjs';
 import { STAGE_TILE } from './stageart.mjs';
+import { translator } from './lang.mjs';
+import { EN } from './words-signpost.mjs';
+
+const tr = translator(EN);
 
 const INK = '#0c0e18';
 const HEIGHT = STAGE_TILE.height;
@@ -59,7 +63,7 @@ export function signpost(name, branch, maxPx) {
     : '';
   return {
     width, height: HEIGHT,
-    alt: branch ? `folder ${name}, gałąź ${branch}` : `folder ${name}`,
+    alt: branch ? tr`folder ${name}, gałąź ${branch}` : `folder ${name}`,
     svg: `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${HEIGHT}"><style>${WORD_CSS}:root{--plank:#4b3d30}@media (prefers-color-scheme:light){:root{--plank:#ead9bf}}</style>${post}${upper}${lower}</svg>`,
   };
 }

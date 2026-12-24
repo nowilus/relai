@@ -12,6 +12,8 @@ import type { BarButton, Tone, Words } from './bar-draw'
 import { askingWords, hintOf } from './band'
 import type { NextRow, Waiting } from './band'
 import type { Work } from './focus'
+import { translator, pl } from './core/lang.mjs'
+import { EN } from './core/words-bar.mjs'
 import type { ActionKey } from './next-step'
 import { hasWarning } from './core/decisions.mjs'
 import { drawnButton, type ButtonIcon } from './core/drawnbutton.mjs'
@@ -37,6 +39,7 @@ export type PlanBar = {
   onPane: () => unknown // "Panel": the pane, as it was left (E4, U11)
 }
 
+const tr = translator(EN)
 const PX_PER_COLUMN = 7.5
 /** Cells of one stage with the app's air round a button. */
 const TILE_CELLS = STAGE_TILE.width / PX_PER_COLUMN + 0.1
@@ -58,8 +61,10 @@ const LEAST_WORDS_PX = 170
 const SIZE = { title: 11, name: 13.5, words: 12 } as const
 
 const ICON: Readonly<Record<ActionKey, ButtonIcon>> = { pick: 'list', start: 'play', open: 'beside', show: 'eye', commit: 'push', session: 'beside' }
-const STATE: Readonly<Record<string, StageState>> = { ZREALIZOWANY: 'done', POMINIĘTY: 'skipped', 'W TOKU': 'now', 'GOTOWY DO STARTU': 'ready' }
-const NOTE: Readonly<Record<StageState, string>> = { done: 'zamknięty', skipped: 'pominięty', now: 'w toku', ready: 'gotowy do startu', wait: 'czeka' }
+const STATE: Readonly<Record<string, StageState>> = { ZREALIZOWANY: 'done', POMINIĘTY: 'skipped', 'W TOKU': 'now', 'GOTOWY DO STARTU': 'ready' } // pl:read
+// A closed plan's status stands in the note where no stage can: its Polish word in small letters, as the others
+const PLAN_NOTE: Readonly<Record<string, string>> = { ZREALIZOWANY: pl('zrealizowany') } // pl:read
+const NOTE: Readonly<Record<StageState, string>> = { done: pl('zamknięty'), skipped: pl('pominięty'), now: pl('w toku'), ready: pl('gotowy do startu'), wait: pl('czeka') }
 const NOTE_TONE: Readonly<Record<StageState, Tone>> = { done: 'ok', skipped: 'm', now: 'here', ready: 'run', wait: 'm' }
 const STEP_TONE = { info: 't', ok: 'ok', error: 'bad' } as const
 
@@ -77,10 +82,10 @@ type StepView = { key: string, wordsKey: string, words: string, tone: Tone, hint
 function stepView(waiting: Waiting | null, next: NextRow | null): StepView | null {
   if (waiting) {
     const yes: BarButton<ButtonIcon> = hasWarning(waiting.card)
-      ? { key: 'band-see', label: 'Zobacz', icon: 'eye', role: 'main', onPress: waiting.see }
-      : { key: 'band-yes', label: 'Tak', icon: 'yes', role: 'main', onPress: () => waiting.decide('tak') }
-    return { key: 'band-confirm', wordsKey: 'band-chip', words: `Karta czeka${hasWarning(waiting.card) ? ' z ostrzeżeniem' : ''}: ${waiting.card.title}`, tone: 'run', hint: hintOf(waiting.card), lines: LINES,
-      buttons: [yes, { key: 'band-no', label: 'Nie', icon: 'no', role: 'calm', onPress: () => waiting.decide('nie') }] }
+      ? { key: 'band-see', label: tr`Zobacz`, icon: 'eye', role: 'main', onPress: waiting.see }
+      : { key: 'band-yes', label: tr`Tak`, icon: 'yes', role: 'main', onPress: () => waiting.decide('tak') }
+    return { key: 'band-confirm', wordsKey: 'band-chip', words: hasWarning(waiting.card) ? tr`Karta czeka z ostrzeżeniem: ${waiting.card.title}` : tr`Karta czeka: ${waiting.card.title}`, tone: 'run', hint: hintOf(waiting.card), lines: LINES,
+      buttons: [yes, { key: 'band-no', label: tr`Nie`, icon: 'no', role: 'calm', onPress: () => waiting.decide('nie') }] }
   }
   if (!next) return null
   const { step } = next
@@ -98,7 +103,7 @@ export function planBar(el: AnyTable, p: PlanBar): RenderElement {
   const { work: w, waiting, next } = p
   // "Panel" keeps the bar's right end at any width and in any state; where the words stand under the road it has no
   // column of its own and ends the line of the plan's title, else of the stage, else the step's buttons: no line more
-  const pane: BarButton<ButtonIcon> = { key: 'band-pane', label: 'Panel', icon: 'pane', role: 'calm', title: 'Otwórz panel RelAI', onPress: p.onPane }
+  const pane: BarButton<ButtonIcon> = { key: 'band-pane', label: 'Panel', icon: 'pane', role: 'calm', title: tr`Otwórz panel RelAI`, onPress: p.onPane }
   const paneCells = Math.ceil(drawnButton(pane).width / PX_PER_COLUMN)
   const full = p.columns - 2
   const whole = full - paneCells - PLACE.gap
@@ -139,8 +144,8 @@ export function planBar(el: AnyTable, p: PlanBar): RenderElement {
   const plan = w.plan
   if (plan.kind !== 'ok') {
     const words = w.isAsking ? askingWords(w, isPicking)
-      : w.focus?.kind === 'outside' ? 'ta sesja: poza planem'
-        : plan.kind === 'none' ? 'brak aktywnego planu' : `plan nieznany: ${plan.reason}`
+      : w.focus?.kind === 'outside' ? tr`ta sesja: poza planem`
+        : plan.kind === 'none' ? tr`brak aktywnego planu` : tr`plan nieznany: ${plan.reason}`
     const post = p.project && Svg ? signpost(p.project.name, p.project.branch, signPx(whole, 0)) : null
     if (post && Svg) {
       const roomCells = whole - Math.ceil(post.width / PX_PER_COLUMN) - PLACE.gap
@@ -186,7 +191,7 @@ export function planBar(el: AnyTable, p: PlanBar): RenderElement {
   const road = (
     <Box key="road" flexDirection="row" flexShrink={0} width={Math.min(place.road, Math.ceil(place.tiles * TILE_CELLS))}>
       {roadTiles(states, chosen?.id ?? '', current?.id ?? '', place.tiles).map((t) => {
-        const said = t.count ? `etapów poza widokiem: ${t.count}` : `${t.id} ${stages[t.at]?.name ?? ''}: ${NOTE[t.state]}`
+        const said = t.count ? tr`etapów poza widokiem: ${t.count}` : `${t.id} ${stages[t.at]?.name ?? ''}: ${tr(NOTE[t.state])}`
         return (
           <Button key={`stage-${t.key}`} plain label={said} onPress={() => p.onStage(t.picks)}>
             {Svg ? <Svg source={stageTileSvg(t)} alt={said} width={STAGE_TILE.width} height={STAGE_TILE.height} /> : null}
@@ -200,19 +205,20 @@ export function planBar(el: AnyTable, p: PlanBar): RenderElement {
   const state = chosen ? stateOf(w, plan, chosen) : 'wait'
   const read = p.points
   const points = read && chosen && state === 'now' && read.stage === chosen.id && read.total > 0 ? read : null
-  const note = chosen ? NOTE[state] : (plan.planStatus ?? 'status nieznany').toLowerCase()
+  const planned = PLAN_NOTE[plan.planStatus ?? ''] ?? (plan.planStatus ?? 'status nieznany').toLowerCase()
+  const note = chosen ? tr(NOTE[state]) : tr(planned)
   const noteTone = chosen ? NOTE_TONE[state]! : 'run'
   const drawPipe = (px: number) => {
     const pipe = points && Svg && px >= PIPE.least ? pointsPipe(points.done, points.total, Math.floor(Math.min(PIPE.most, px))) : null
-    return pipe && Svg ? <Box key="points" flexShrink={0}><Svg source={pipe.svg} alt={`${points?.done} z ${points?.total}`} width={pipe.width} height={pipe.height} /></Box> : null
+    return pipe && Svg ? <Box key="points" flexShrink={0}><Svg source={pipe.svg} alt={tr`${points?.done} z ${points?.total}`} width={pipe.width} height={pipe.height} /></Box> : null
   }
-  const title: Words = [{ words: `${plan.closed} z ${plan.stages}`, tone: 'ok' }, { words: w.unit === 'paczek' ? `${plan.plan} · odnoga` : plan.plan, tone: 'm' }, ...(w.mention ? [{ words: w.mention, tone: 'm' as const }] : [])]
+  const title: Words = [{ words: tr`${plan.closed} z ${plan.stages}`, tone: 'ok' }, { words: w.unit === 'paczek' ? tr`${plan.plan} · odnoga` : plan.plan, tone: 'm' }, ...(w.mention ? [{ words: w.mention, tone: 'm' as const }] : [])]
   const nameParts = (maxPx: number): Words => (chosen
     ? [{ words: chosen.id, tone: state === 'wait' || state === 'skipped' ? 't' : noteTone }, { words: fit(chosen.name || plan.plan, SIZE.name, maxPx - measure(chosen.id, SIZE.name) - SIZE.name), tone: 't' }]
     : [{ words: fit(plan.plan, SIZE.name, maxPx), tone: 't' }])
   /** The stage in two lines under the plan's name, or in one: then the name gives way to how far it is. */
   const about = (maxPx: number, isShort: boolean): RenderChildren => {
-    const said = points ? `${points.done} z ${points.total}${isShort ? '' : ' punktów'}` : note
+    const said = points ? (isShort ? tr`${points.done} z ${points.total}` : tr`${points.done} z ${points.total} punktów`) : note
     const saidPx = measure(said, SIZE.words) + GAP_PX
     const namePx = isShort ? maxPx - saidPx : maxPx
     const name = nameParts(namePx)
@@ -235,7 +241,7 @@ export function planBar(el: AnyTable, p: PlanBar): RenderElement {
   const isStepShown = waiting !== null || isPicking || isAnswer || chosen === null || current === null || chosen.id === current.id || state === 'ready'
   const isUnder = place.kind === 'under'
   const panePx = drawnButton(pane).width + GAP_PX
-  const stagePx = measure(`${chosen?.id ?? ''} ${chosen?.name ?? plan.plan}`, SIZE.name) + 2 * GAP_PX + measure(points ? `${points.done} z ${points.total}` : note, SIZE.words)
+  const stagePx = measure(`${chosen?.id ?? ''} ${chosen?.name ?? plan.plan}`, SIZE.name) + 2 * GAP_PX + measure(points ? tr`${points.done} z ${points.total}` : note, SIZE.words)
   const isByStage = isUnder && stagePx + panePx <= full * PX_PER_COLUMN
   const shown = !isStepShown || !step ? null : isUnder && !isByStage ? { ...step, buttons: [...step.buttons, pane] } : step
   const px = (cells: number) => Math.floor(cells * PX_PER_COLUMN)
@@ -246,7 +252,7 @@ export function planBar(el: AnyTable, p: PlanBar): RenderElement {
       const at = stages.findIndex((s) => s.id === current?.id)
       const after = shown || !current ? null : [...stages.slice(at + 1), ...stages.slice(0, at)].find((s) => STATE[s.status] !== 'done' && STATE[s.status] !== 'skipped') ?? null
       const stepPx = px(place.step)
-      const afterWords: Words = after ? [{ words: 'potem', tone: 'm' }, { words: after.id, tone: 't' }, { words: after.name, tone: 'm' }] : []
+      const afterWords: Words = after ? [{ words: tr`potem`, tone: 'm' }, { words: after.id, tone: 't' }, { words: after.name, tone: 'm' }] : []
       // The stage's name takes what the step leaves free, so it is cut only where the window is short
       const usedPx = shown ? (isOneLine(shown, stepPx) && !shown.hint ? measure(shown.words, SIZE.words) + GAP_PX + buttonsPx(shown.buttons) : stepPx)
         : after ? Math.min(stepPx, wordsSvg(afterWords, SIZE.words).width) : 0

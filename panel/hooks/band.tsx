@@ -7,7 +7,10 @@
 // work is not chosen, the press that opens the pane on that choice (Z13).
 
 import type { Elements, RenderChildren } from 'claude-code'
+import { unitWords } from './focus'
 import type { Work } from './focus'
+import { translator } from './core/lang.mjs'
+import { EN } from './core/words-bar.mjs'
 import type { Card } from './core/decisions.mjs'
 import { hasWarning } from './core/decisions.mjs'
 import { BAND, BAR_LOOK, CHIP_KEY, KEY } from './core/theme.mjs'
@@ -15,6 +18,8 @@ import { barCard } from './bar-card'
 import { ASKING } from './next-step'
 import type { ActionKey, Step } from './next-step'
 import { statusWords } from './core/plan-state.mjs'
+
+const tr = translator(EN)
 
 // Every surface's table carries Box, Text and Button, which is all a bar draws with
 type AnyTable = Elements[keyof Elements]
@@ -55,14 +60,14 @@ export function band(el: AnyTable, isGui: boolean, columns: number, w: Work, onP
   const mention = w.mention ? [<Text key="mention" color={KEY.muted} wrap="truncate">{w.mention}</Text>] : []
   if (p.kind !== 'ok') {
     const words = w.isAsking ? askingWords(w, isPicking)
-      : w.focus?.kind === 'outside' ? 'ta sesja: poza planem'
-        : p.kind === 'none' ? 'brak aktywnego planu' : `plan nieznany: ${p.reason}`
+      : w.focus?.kind === 'outside' ? tr`ta sesja: poza planem`
+        : p.kind === 'none' ? tr`brak aktywnego planu` : tr`plan nieznany: ${p.reason}`
     const said = words ? [<Text key="words" bold color={KEY.text} wrap="truncate">{words}</Text>] : []
     return barCard(el, BAR_LOOK, isGui, columns, 'relai-band-frame', BAND.panel, [<Box key="plan" flexDirection="row" alignItems="center" columnGap={2}>{said}{mention}{last}</Box>, ...second], null)
   }
   const isBranch = w.unit === 'paczek'
   const title = p.stage ? `${p.plan} · ${p.stage.id}` : p.plan
-  const status = isBranch ? 'odnoga' : statusWords(p.stage ? p.stage.status : (p.planStatus ?? 'status nieznany'))
+  const status = isBranch ? tr`odnoga` : statusWords(p.stage ? p.stage.status : (p.planStatus ?? 'status nieznany'))
   const middle = [
     <Box key="plan" flexDirection="row" alignItems="center" columnGap={2}>
       {/* The plan and its status never break inside (E4, live 2026-10-15: "W / TOKU" in a narrow
@@ -75,7 +80,7 @@ export function band(el: AnyTable, isGui: boolean, columns: number, w: Work, onP
     </Box>,
     ...second,
   ]
-  return barCard(el, BAR_LOOK, isGui, columns, 'relai-band-frame', BAND.panel, middle, [`${p.closed}/${p.stages}`, w.unit])
+  return barCard(el, BAR_LOOK, isGui, columns, 'relai-band-frame', BAND.panel, middle, [`${p.closed}/${p.stages}`, unitWords(w.unit)])
 }
 
 // The first row of a session asking for its work: the sentence when no second row says it (a card
@@ -83,7 +88,7 @@ export function band(el: AnyTable, isGui: boolean, columns: number, w: Work, onP
 // mention of the active plan after it — or the mention alone. Never the same sentence twice in one
 // bar: the chip beneath says it.
 export function askingWords(w: Work, isPicking: boolean): string {
-  if (!isPicking) return ASKING
+  if (!isPicking) return tr(ASKING)
   return w.focus ? w.label : ''
 }
 
@@ -118,8 +123,8 @@ function nextRow(el: AnyTable, isGui: boolean, n: NextRow, pane: RenderChildren)
 // the desktop the row keeps one cell off the row above (P-021 pkt 6).
 /** What stands beside a waiting card's answers. */
 export function hintOf(card: Card): string {
-  if (hasWarning(card)) return 'karta ma ostrzeżenie — „Tak” jest w panelu'
-  return card.state === 'second' ? 'drugi krok — nic nie idzie dalej bez „Tak”' : 'nic nie idzie do czatu bez „Tak”'
+  if (hasWarning(card)) return tr`karta ma ostrzeżenie — „Tak” jest w panelu`
+  return card.state === 'second' ? tr`drugi krok — nic nie idzie dalej bez „Tak”` : tr`nic nie idzie do czatu bez „Tak”`
 }
 
 function cardRow(el: AnyTable, isGui: boolean, w: Waiting, pane: RenderChildren) {
@@ -129,12 +134,12 @@ function cardRow(el: AnyTable, isGui: boolean, w: Waiting, pane: RenderChildren)
   return (
     <Box key="band-confirm" flexDirection="row" flexWrap="wrap" alignItems="center" columnGap={2} {...(isGui ? { marginTop: 1 } : {})}>
       <Box key="band-chip" flexShrink={1}>
-        <Text bold color={CHIP_KEY.warn} wrap="truncate">{`Karta czeka: ${w.card.title}`}</Text>
+        <Text bold color={CHIP_KEY.warn} wrap="truncate">{tr`Karta czeka: ${w.card.title}`}</Text>
       </Box>
       {isWarned
-        ? <Button key="band-see" label="Zobacz" variant="primary" onPress={w.see} />
-        : <Button key="band-yes" label="Tak" variant="primary" onPress={() => w.decide('tak')} />}
-      <Button key="band-no" label="Nie" variant="primary" onPress={() => w.decide('nie')} />
+        ? <Button key="band-see" label={tr`Zobacz`} variant="primary" onPress={w.see} />
+        : <Button key="band-yes" label={tr`Tak`} variant="primary" onPress={() => w.decide('tak')} />}
+      <Button key="band-no" label={tr`Nie`} variant="primary" onPress={() => w.decide('nie')} />
       <Text color={KEY.muted} wrap="truncate">{hint}</Text>
       {pane}
     </Box>
