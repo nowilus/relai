@@ -1,9 +1,11 @@
 import { describe, expect, test } from 'claude-code/testing'
 import type { View } from '../types'
+import { drawnButton } from './core/drawnbutton.mjs'
 import { drawPane } from './pane'
+import type { Action } from './pane'
 import { mountPane, start, world } from './test-world'
 import { PX_PER_COLUMN } from './trail-draw'
-import { benchOf, budgetOf, buttonsOf, holdsHere, isDrawn, isLively, needsPx, readOf } from './trail-fixture'
+import { benchOf, budgetOf, buttonsOf, holdsHere, isDrawn, isLively, needsPx, readOf, walk } from './trail-fixture'
 import type { Surface } from './trail-fixture'
 import { DRAW_LIMIT, TREE_CHARS } from './trail-how'
 
@@ -16,6 +18,17 @@ const view = (o: Partial<View> = {}): View => ({ session: 's', lang: 'pl', on: t
 // The keys of the pane of before; `back` stands only with a level for the session
 const KEYS = ['ask', 'mode-auto', 'mode-card', 'mute', 'off', 'on', 'threshold-1000', 'threshold-300', 'threshold-600', 'timeout-0', 'timeout-1', 'timeout-3', 'timeout-5']
 const none = (): void => undefined
+/** The buttons shown as the chosen ones: drawn, the bright sign with a tick; in words, the dot (pick, trail-how.ts). */
+const chosenOf = (tree: unknown): string[] => walk(tree).filter((n) => n.type === 'Button').filter((n) => (
+  readOf(n).startsWith('● ') || walk(n.children ?? []).some((d) => d.type === 'Svg' && d.props?.source === drawnButton({ label: String(n.props?.label), icon: 'yes', role: 'main' }).svg)
+)).map((n) => String((n as { key?: unknown }).key ?? n.props?.key ?? '')).sort()
+/** Presses a button of a tree as drawPane made it: `ui.press` reaches only the panes the mod itself mounts. */
+function pressIn(tree: unknown, key: string): void {
+  const b = walk(tree).find((n) => n.type === 'Button' && String((n as { key?: unknown }).key ?? n.props?.key ?? '') === key)
+  const run = (b as { onPress?: unknown } | undefined)?.onPress
+  if (typeof run !== 'function') throw new Error(`no press on ${key}`)
+  run()
+}
 const STATES: readonly View[] = [
   view(), view({ on: false, auto: true, muted: true, threshold: 1000, timeoutMin: 0 }),
   view({ level: 'medium', base: 'medium', status: 'Oceniono wiadomość z C:/Users/Ktoś/Bardzo długa ścieżka/projektu/bez końca/PROMPT_ETAP_12.md: medium wystarczy do zmiany w jednym pliku (日本)' }),
@@ -43,6 +56,37 @@ describe('the pane of settings', () => {
       // Chosen: said twice when drawn (its heading, its button), with the dot in words
       const isTrail = surface === 'desktop' && isHeld
       expect([surface, said.split('600 znaków').length - 1, said.includes('● 600 znaków')]).toEqual([surface, isTrail ? 2 : 1, !isTrail])
+      await ui.unmount()
+    }
+  })
+
+  test('the chosen value of every group is the marked one, and only it', async ($, on) => {
+    const mount = benchOf($, on, PLUGIN)
+    const marks: readonly (readonly [View, string[]])[] = [
+      [STATES[0]!, ['ask', 'mode-card', 'on', 'threshold-600', 'timeout-3']], [STATES[1]!, ['mode-auto', 'mute', 'off', 'threshold-1000', 'timeout-0']],
+    ]
+    for (const [v, keys] of marks) for (const surface of SURFACES) {
+      const ui = await mount(surface, 60, (el, how) => drawPane(el, how, v, none))
+      expect([surface, chosenOf(await ui.drawn())]).toEqual([surface, keys])
+      await ui.unmount()
+    }
+  })
+
+  test('every button asks for its own thing, on every surface', async ($, on) => {
+    const mount = benchOf($, on, PLUGIN)
+    const wanted: Record<string, Action> = {
+      ask: { kind: 'mute', value: false }, back: { kind: 'back' }, 'mode-auto': { kind: 'auto', value: true }, 'mode-card': { kind: 'auto', value: false },
+      mute: { kind: 'mute', value: true }, off: { kind: 'on', value: false }, on: { kind: 'on', value: true },
+      'threshold-1000': { kind: 'threshold', value: 1000 }, 'threshold-300': { kind: 'threshold', value: 300 }, 'threshold-600': { kind: 'threshold', value: 600 },
+      'timeout-0': { kind: 'timeout', value: 0 }, 'timeout-1': { kind: 'timeout', value: 1 }, 'timeout-3': { kind: 'timeout', value: 3 }, 'timeout-5': { kind: 'timeout', value: 5 },
+    }
+    for (const surface of SURFACES) {
+      const did: Action[] = []
+      let made: unknown
+      const ui = await mount(surface, 60, (el, how) => (made = drawPane(el, how, STATES[2]!, (a) => { did.push(a) })))
+      const keys = buttonsOf(await ui.drawn())
+      for (const key of keys) pressIn(made, key)
+      expect([surface, Object.fromEntries(keys.map((key, i) => [key, did[i]]))]).toEqual([surface, wanted])
       await ui.unmount()
     }
   })

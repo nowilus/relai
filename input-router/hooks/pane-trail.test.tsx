@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'claude-code/testing'
 import type { RouterHandoff } from '../types'
+import { drawnButton } from './core/drawnbutton.mjs'
 import { listsOf } from './pane'
 import { drawPane } from './pane-trail'
 import type { RouterPane } from './pane-trail'
@@ -14,6 +15,17 @@ import { DRAW_LIMIT, TREE_CHARS } from './trail-how'
 const PLUGIN = 'relai-input-router'
 const SURFACES: readonly Surface[] = ['desktop', 'vscode', 'terminal']
 const none = (): void => undefined
+/** The buttons shown as the chosen ones: drawn, the bright sign with a tick; in words, the dot (pick, trail-how.ts). */
+const chosenOf = (tree: unknown): string[] => walk(tree).filter((n) => n.type === 'Button').filter((n) => (
+  readOf(n).startsWith('● ') || walk(n.children ?? []).some((d) => d.type === 'Svg' && d.props?.source === drawnButton({ label: String(n.props?.label), icon: 'yes', role: 'main' }).svg)
+)).map((n) => String((n as { key?: unknown }).key ?? n.props?.key ?? '')).sort()
+/** Presses a button of a tree as drawPane made it: `ui.press` reaches only the panes the mod itself mounts. */
+function pressIn(tree: unknown, key: string): void {
+  const b = walk(tree).find((n) => n.type === 'Button' && String((n as { key?: unknown }).key ?? n.props?.key ?? '') === key)
+  const run = (b as { onPress?: unknown } | undefined)?.onPress
+  if (typeof run !== 'function') throw new Error(`no press on ${key}`)
+  run()
+}
 const DRIVE = 'mcp__codex_apps__google_drive_duplicate_sheet_in_new_spreadsheet'
 const at = (i: number): string => new Date(Date.UTC(2026, 11, 24, 12, 0, i)).toISOString()
 const handoff = (i: number, o: Partial<RouterHandoff> = {}): RouterHandoff => ({
@@ -70,6 +82,62 @@ describe('the pane of hand-offs', () => {
       expect([surface, missing(await read(STATES[1]![1]), ['L1-L400: a log of lorem lines'])]).toEqual([surface, []])
       expect([surface, missing(await read(STATES[2]![1]), ['whole whole', 'Copy path'])]).toEqual([surface, []])
       expect([surface, missing(await read(STATES[3]![1]), ['this one sleeps', 'No hand-offs yet', 'Files off', 'Connectors off', 'Instructions as notes'])]).toEqual([surface, []])
+    }
+  })
+
+  test('every button does its own thing, on every surface', async ($, on) => {
+    const mount = benchOf($, on, PLUGIN)
+    for (const surface of SURFACES) {
+      const did: string[] = []
+      const v = view({
+        open: { at: at(3), what: 'full' }, openText: 'whole', onFull: () => { did.push('full') }, onSwitch: (name) => { did.push(`switch ${name}`) },
+        onShow: (key, what) => { did.push(`show ${key} ${what}`) }, onCopy: (path) => { did.push(`copy ${path}`) },
+      })
+      let made: unknown
+      const ui = await mount(surface, 60, (el, how) => (made = drawPane(el, how, v)))
+      const keys = buttonsOf(await ui.drawn())
+      for (const key of keys) pressIn(made, key)
+      expect([surface, Object.fromEntries(keys.map((key, i) => [key, did[i]]))]).toEqual([surface, {
+        [`${at(1)}~f`]: `show ${at(1)} full`, [`${at(1)}~n`]: `show ${at(1)} notes`, [`${at(2)}~f`]: `show ${at(2)} full`, [`${at(2)}~n`]: `show ${at(2)} notes`,
+        [`${at(3)}~f`]: `show ${at(3)} full`, [`${at(3)}~c`]: 'copy C:/kopie/3.txt',
+        'sw-conn': 'switch connector', 'sw-file': 'switch file', 'sw-full': 'full', 'sw-instr': 'switch instructions',
+      }])
+      await ui.unmount()
+    }
+  })
+
+  test('a switch that is on is marked, one that is off is not; the button of what is open differs from the closed ones', async ($, on) => {
+    const mount = benchOf($, on, PLUGIN)
+    for (const surface of SURFACES) {
+      for (const [v, keys] of [[view(), ['sw-conn', 'sw-file', 'sw-instr']], [view({ isFullNext: true, on: { file: false, connector: true, instructions: false } }), ['sw-conn', 'sw-full']]] as const) {
+        const ui = await mount(surface, 60, (el, how) => drawPane(el, how, v))
+        expect([surface, chosenOf(await ui.drawn())]).toEqual([surface, keys])
+        await ui.unmount()
+      }
+      const ui = await mount(surface, 60, (el, how) => drawPane(el, how, STATES[1]![1]))
+      const tree = await ui.drawn()
+      const isTrail = isDrawn(tree)
+      const signOf = (key: string): string => {
+        const b = walk(tree).find((n) => n.type === 'Button' && String((n as { key?: unknown }).key ?? n.props?.key ?? '') === key)
+        return isTrail ? String(walk(b?.children ?? []).find((n) => n.type === 'Svg')?.props?.source) : readOf(b)
+      }
+      const opened = isTrail ? drawnButton({ label: 'Notes', icon: 'up', role: 'main' }).svg : '▾ Notes'
+      expect([surface, signOf(`${at(1)}~n`) === opened, signOf(`${at(2)}~n`) === opened]).toEqual([surface, true, false])
+      await ui.unmount()
+    }
+  })
+
+  test('odd names and widths: every row and button there, the whole name read, nothing leaves the pane', async ($, on) => {
+    const mount = benchOf($, on, PLUGIN)
+    const isHeld = await holdsHere($, on, PLUGIN)
+    const list = [handoff(1, { path: 'C:/proj/🙂 <b>&"„x”.log' }), handoff(2, { path: `C:/proj/${'bez-spacji-'.repeat(30)}.log` }), handoff(3, { tool: 'mcp__', path: 'mcp__' }), handoff(4, { path: '/' })]
+    // No width said (0): 60 columns are assumed
+    for (const columns of [0, 16, 31, 94]) {
+      const ui = await mount('desktop', columns, (el, how) => drawPane(el, how, view({ list })))
+      const tree = await ui.drawn()
+      expect([columns, isDrawn(tree), buttonsOf(tree).length, ['🙂 <b>&"„x”.log', `${'bez-spacji-'.repeat(30)}.log`, 'mcp__'].filter((x) => !readOf(tree).includes(x))]).toEqual([columns, isHeld, list.length * 2 + SWITCHES.length, []])
+      if (columns !== 16) expect([columns, needsPx(tree) <= (columns || 60) * PX_PER_COLUMN, needsPx(tree)]).toEqual([columns, true, needsPx(tree)])
+      await ui.unmount()
     }
   })
 

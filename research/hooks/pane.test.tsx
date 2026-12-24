@@ -2,7 +2,7 @@ import { describe, expect, mock, test } from 'claude-code/testing'
 import { drawPane } from './pane'
 import type { ResearchPane } from './pane'
 import { PX_PER_COLUMN } from './trail-draw'
-import { benchOf, budgetOf, buttonsOf, holdsHere, isDrawn, isLively, needsPx, readOf } from './trail-fixture'
+import { benchOf, budgetOf, buttonsOf, holdsHere, isDrawn, isLively, needsPx, readOf, walk } from './trail-fixture'
 import type { Surface } from './trail-fixture'
 import { DRAW_LIMIT, TREE_CHARS } from './trail-how'
 
@@ -14,9 +14,16 @@ const SURFACES: readonly Surface[] = ['desktop', 'vscode', 'terminal']
 const none = (): void => undefined
 const LONG = `Deep research done: 5 readers, 41 pages, $1.24. Whole result: C:/Users/Ktoś/.claude/relai/oszczednosci/research/pelne/${'bardzo-dlugi-katalog/'.repeat(6)}2026-12-24 „設計”.md`
 const view = (o: Partial<ResearchPane> = {}): ResearchPane => ({ isOn: true, isAuto: true, status: 'No research yet', onOn: none, onAuto: none, ...o })
+/** Presses a button of a tree as drawPane made it: `ui.press` reaches only the panes the mod itself mounts. */
+function pressIn(tree: unknown, key: string): void {
+  const b = walk(tree).find((n) => n.type === 'Button' && String((n as { key?: unknown }).key ?? n.props?.key ?? '') === key)
+  const run = (b as { onPress?: unknown } | undefined)?.onPress
+  if (typeof run !== 'function') throw new Error(`no press on ${key}`)
+  run()
+}
 const STATES: readonly (readonly [ResearchPane, readonly string[]])[] = [
-  [view(), ['Auto WebSearch notes', 'Turn off', 'Use manual', 'No research yet']],
-  [view({ isOn: false, isAuto: false, status: LONG }), ['Manual research only', 'Turn on', 'Enable auto', LONG]],
+  [view(), ['Auto WebSearch notes', 'The mod is on', 'Turn off', 'Use manual', 'No research yet']],
+  [view({ isOn: false, isAuto: false, status: LONG }), ['Manual research only', 'The mod is off', 'Turn on', 'Enable auto', LONG]],
 ]
 
 describe('the pane of research', () => {
@@ -32,6 +39,18 @@ describe('the pane of research', () => {
       expect([at, ['RelAI Research', '/relai-research [deep] question | model id | stats', ...own].filter((w) => !readOf(tree).includes(w))]).toEqual([at, []])
       expect([at, isDrawn(tree), needsPx(tree) <= columns * PX_PER_COLUMN]).toEqual([at, surface === 'desktop' && isHeld, true])
       expect([at, b.svg < 131_072, b.chars <= TREE_CHARS, b.weight <= DRAW_LIMIT]).toEqual([at, true, true, true])
+      await ui.unmount()
+    }
+  })
+
+  test('each button does its own thing on every surface; a pane of no width and an empty status draw', async ($, on) => {
+    const mount = benchOf($, on, PLUGIN)
+    for (const surface of SURFACES) for (const columns of [0, 16, 60]) {
+      const did: string[] = []
+      let made: unknown
+      const ui = await mount(surface, columns, (el, how) => (made = drawPane(el, how, view({ status: '', onOn: () => { did.push('on') }, onAuto: () => { did.push('auto') } }))))
+      for (const key of ['on', 'auto']) pressIn(made, key)
+      expect([surface, columns, did]).toEqual([surface, columns, ['on', 'auto']])
       await ui.unmount()
     }
   })

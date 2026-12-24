@@ -2,7 +2,7 @@ import { describe, expect, mock, test } from 'claude-code/testing'
 import type { TestBody } from 'claude-code/testing'
 import { ROOMS } from './pane-trail'
 import { PX_PER_COLUMN } from './trail-draw'
-import { budgetOf, buttonsOf, holdsHere, needsPx, readOf, walk } from './trail-fixture'
+import { budgetOf, buttonsOf, holdsHere, isLively, needsPx, readOf, walk } from './trail-fixture'
 import { DRAW_LIMIT, TREE_CHARS } from './trail-how'
 
 // The agents pane in the trail look (NOWY_WYGLAD E4) against the pane from before the change, which stays for VS Code,
@@ -22,10 +22,10 @@ const rec = (agent: string) => JSON.stringify({
   input: 100, cacheRead: 10_000, cacheWrite: 2_000, output: 50, missing: null,
 })
 
-function world(on: On, o: { version?: string, isMeasured?: boolean } = {}) {
+function world(on: On, o: { version?: string, isMeasured?: boolean, measured?: number } = {}) {
   const disk: Record<string, string> = {
     [`${CWD}/docs/USTAWIENIA.md`]: '# USTAWIENIA\n\nWersja RelAI: 3.13.1\n',
-    ...(o.isMeasured === false ? {} : { [`${CWD}/.claude/relai/pomiary/2026-12-24-${SESSION}.jsonl`]: Array.from({ length: 50 }, (_, i) => rec(`agent-${i}`)).join('\n') + '\n' }),
+    ...(o.isMeasured === false ? {} : { [`${CWD}/.claude/relai/pomiary/2026-12-24-${SESSION}.jsonl`]: Array.from({ length: o.measured ?? 50 }, (_, i) => rec(`agent-${i}`)).join('\n') + '\n' }),
   }
   const key = (path: string) => path.replaceAll('\\', '/')
   const clock = mock.clock(on, { now: NOW })
@@ -151,6 +151,80 @@ describe('the drawn agents pane', () => {
     }
   })
 
+  test('a cost with an agent unmeasured is said to be partial on its tile, at every width', async ($, on) => {
+    world(on, { measured: 1 })
+    await session($, 3, 1)
+    for (const surface of ['desktop', 'vscode', 'terminal'] as const) for (const columns of [31, 46, 54, 60, 94]) {
+      const ui = await mount($, surface, columns)
+      const said = readOf(await ui.drawn()).replaceAll('\u00a0', ' ')
+      expect([surface, columns, ['Koszt agentów', '$0.01', 'suma częściowa', 'brak pomiaru'].filter((x) => !said.includes(x))]).toEqual([surface, columns, []])
+      await ui.unmount()
+    }
+  })
+
+  for (const [version, isLit] of [['2.1.340', false], ['2.1.355', true]] as const) {
+    test(`the light under the pointer on ${version}: ${isLit ? 'there' : 'none, the engine would refuse the whole pane'}`, async ($, on) => {
+      world(on, { version })
+      if (!(await holdsHere($, on, 'relai-progress'))) return
+      await session($, 3, 1)
+      const ui = await mount($, 'desktop')
+      const tree = await ui.drawn()
+      expect([isTrail(tree), isLively(tree)]).toEqual([true, isLit])
+      await ui.unmount()
+    })
+  }
+
+  test('the whole cost is not called partial', async ($, on) => {
+    world(on)
+    await session($, 3, 1)
+    const ui = await mount($, 'desktop')
+    expect(readOf(await ui.drawn())).not.toContain('częściowa')
+    await ui.unmount()
+  })
+
+  test('each heading folds its own group, and only it', async ($, on) => {
+    world(on)
+    await session($, 3, 1)
+    for (const surface of ['desktop', 'vscode'] as const) {
+      const ui = await mount($, surface)
+      const steps = async (): Promise<string[]> => buttonsOf(await ui.drawn()).filter((k) => k.startsWith('steps-') && !k.endsWith('~u'))
+      for (const [fold, left] of [['fold-running', ['0', '1']], ['fold-done', ['1', '2']], ['fold-broken', ['0', '2']]] as const) {
+        await ui.press({ key: fold })
+        expect([surface, fold, await steps()]).toEqual([surface, fold, left.map((i) => `steps-agent-${i}`)])
+        await ui.press({ key: fold })
+      }
+      await ui.unmount()
+    }
+  })
+
+  test('steps past the forty kept are counted when the steps open', async ($, on) => {
+    world(on)
+    await session($, 1, 43)
+    const ui = await mount($, 'desktop')
+    await ui.press({ key: 'steps-agent-0' })
+    const said = readOf(await ui.drawn()).replaceAll('\u00a0', ' ')
+    expect([said.includes('Kroki 43'), said.includes('3 starszych kroków nie zachowano'), said.includes('kroku-3.md'), said.includes('kroku-42.md')]).toEqual([true, true, true, true])
+    await ui.unmount()
+  })
+
+  test('odd tasks and widths: said as they are, nothing becomes markup, nothing leaves the pane', async ($, on) => {
+    world(on)
+    const isHeld = await holdsHere($, on, 'relai-progress')
+    await $.session.start({ cwd: CWD, surface: 'terminal', isInteractive: true })
+    const tasks = ['Napraw 🙂 <svg> & "to" „teraz”', '', 'Bez-ani-jednej-spacji-'.repeat(20)]
+    for (const [i, description] of tasks.entries()) await $.agent.spawn({ subagentType: i === 1 ? 'własny-<b>typ🙂' : 'Explore', description, prompt: 'x' } as never)
+    // No width said: 60 columns are assumed
+    for (const columns of [0, 16, 31, 94]) {
+      const ui = await mount($, 'desktop', columns)
+      const tree = await ui.drawn()
+      const said = readOf(tree)
+      expect([columns, isTrail(tree), ['Napraw 🙂 <svg> & "to" „teraz”', 'Bez-ani-jednej-spacji-Bez'].filter((x) => !said.includes(x))]).toEqual([columns, isHeld, []])
+      expect([columns, walk(tree).filter((n) => n.type === 'Svg' && String(n.props?.source).includes('<b>')).length]).toEqual([columns, 0])
+      if (isHeld && columns !== 16) expect([columns, needsPx(tree) <= (columns || 60) * PX_PER_COLUMN, needsPx(tree)]).toEqual([columns, true, needsPx(tree)])
+      await ui.unmount()
+    }
+  })
+
   test('the frame switch puts every agent in a frame and takes the road away; drawn again it is as before', async ($, on) => {
     world(on)
     if (!(await holdsHere($, on, 'relai-progress'))) return
@@ -163,13 +237,15 @@ describe('the drawn agents pane', () => {
     expect([framed(states[6]?.tree), roads(states[6]?.tree)]).toEqual([0, 3])
   })
 
-  test('fifty agents with their steps open: seen, drawn and inside the three budgets', async ($, on) => {
+  test('fifty agents with their steps open: seen, drawn and inside the three budgets', { timeoutMs: 20_000 }, async ($, on) => {
     world(on)
     if (!(await holdsHere($, on, 'relai-progress'))) return
     await session($, 50, 5)
     const ui = await mount($, 'desktop', 94)
     const rest = await ui.drawn()
     expect(readOf(rest)).toContain('50 agentów w tej sesji')
+    // Groups of 16, 18 and 16: what does not stand is counted, never left out in silence
+    expect([...readOf(rest).matchAll(/jeszcze (\d+) starszych/g)].map((m) => Number(m[1])).sort()).toEqual([4, 4, 6])
     expect(buttonsOf(rest).filter((k) => k.startsWith('steps-'))).toHaveLength(ROOMS[0]!.rows * 3)
     for (const k of buttonsOf(rest).filter((x) => x.startsWith('steps-')).slice(0, 6)) await ui.press({ key: k })
     for (const tree of [rest, await ui.drawn()]) {

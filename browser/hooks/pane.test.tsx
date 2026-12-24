@@ -40,6 +40,8 @@ describe('the pane of pictures', () => {
     const two = await mount('desktop', 60, (el, how) => drawPane(el, how, view([shot({ w: 111 }), shot({ w: 222 }), shot({ w: 333 })], { room: 2 })))
     const said = readOf(await two.drawn())
     expect([said.includes('111x'), said.includes('222x'), said.includes('333x')]).toEqual([false, true, true])
+    // Out of sight, not out of the sums: three pictures, three savings
+    expect(['Pictures 3', '~4233'].filter((x) => !said.includes(x))).toEqual([])
     await two.unmount()
   })
 
@@ -51,12 +53,26 @@ describe('the pane of pictures', () => {
       const tree = await ui.drawn()
       expect([columns, isDrawn(tree)]).toEqual([columns, isHeld])
       expect([columns, needsPx(tree) <= columns * PX_PER_COLUMN, needsPx(tree)]).toEqual([columns, true, needsPx(tree)])
-      if (isHeld) expect([columns, readOf(tree).includes('1568x900 to 784x450')]).toEqual([columns, true])
+      if (isHeld) expect([columns, readOf(tree).includes('1568x900 to 784x450'), readOf(tree).includes('1882 to 471 tok')]).toEqual([columns, true, true])
       await ui.unmount()
     }
     const older = await mount('desktop', 60, (el, how) => drawPane(el, how, ALL), '2.1.340')
     expect(isLively(await older.drawn())).toBe(false)
     await older.unmount()
+  })
+
+  test('odd results and widths: said as they are, never markup; a saving of nothing draws', async ($, on) => {
+    const mount = benchOf($, on, PLUGIN)
+    const isHeld = await holdsHere($, on, PLUGIN)
+    const odd = view([shot({ outcome: 'failed: <b>&"x" 🙂', before: 10, after: 10 }), shot({ before: 0, after: 0 }), shot({ before: 100, after: 400 })])
+    // No width said (0): 60 columns are assumed
+    for (const columns of [0, 16, 31, 94]) {
+      const ui = await mount('desktop', columns, (el, how) => drawPane(el, how, odd))
+      const tree = await ui.drawn()
+      expect([columns, isDrawn(tree), readOf(tree).includes('failed: <b>&"x" 🙂'), JSON.stringify(tree).includes('NaN')]).toEqual([columns, isHeld, true, false])
+      if (columns !== 16) expect([columns, needsPx(tree) <= (columns || 60) * PX_PER_COLUMN]).toEqual([columns, true])
+      await ui.unmount()
+    }
   })
 
   test('fifty pictures, the most the mod keeps: drawn and inside the three budgets', async ($, on) => {
