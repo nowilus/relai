@@ -5,6 +5,11 @@
 // Shape: "E4 · ZGLOSZENIA — stage name" or "Odnoga NAME", at most 60 characters. A longer one is cut
 // at a word boundary and ends with "…"; the plan and stage id stays whole, whatever its length.
 
+import { translator } from './lang.mjs';
+import { EN as WORDS } from './words-session-title.mjs';
+
+const tr = translator(WORDS);
+
 export const TITLE_MAX = 60;
 const ELLIPSIS = '…';
 
@@ -48,7 +53,7 @@ export function titleOf(target) {
   }
   if (target.kind === 'branch' && 'card' in target) {
     const card = String(target.card ?? '').trim();
-    return card ? `Odnoga ${card}` : null;
+    return card ? tr`Odnoga ${card}` : null;
   }
   if (target.kind === 'text' && 'text' in target) {
     const text = String(target.text ?? '').replace(/\s+/g, ' ').trim();

@@ -12,8 +12,11 @@
 //
 // Pure logic only; the mod draws the card and runs the steps. Same ESM rule and same copy as
 // plan-state.mjs (source here, synced copies in the plugins' hooks/core/).
+// A card is made in the project's language (lang.mjs); "Nowy plan", compared by the mod, is said by cardTitle.
 
 import { MODEL_WORDS, SECTIONS } from './doc-names.mjs';
+import { decimal, language, pl, translator } from './lang.mjs';
+import { EN as WORDS } from './words-decisions.mjs';
 import { parseStatus, statusWords } from './plan-state.mjs';
 import { checklistItems, promptLink } from './progress.mjs';
 import { crewWaves } from './flow.mjs';
@@ -45,6 +48,11 @@ import { crewWaves } from './flow.mjs';
  * @typedef {{ path: string, reason: string }} Kept
  * @typedef {{ groups: CleanGroup[], kept: Kept[], error: string }} CleanChoices
  */
+
+const tr = translator(WORDS);
+
+/** A card's title as the person reads it; a title made in another language comes back as it is. @param {string} title */
+export const cardTitle = (title) => tr(title);
 
 /** The consent token /relai-stage reads; only a card's send carries it (P-022). */
 export const CONSENT_FLAG = '--zgoda-panelu';
@@ -89,10 +97,10 @@ export function count(n, one, few, many) {
  * @returns {Card}
  */
 export function makeCard(c) {
-  if (!CARD_ID.test(String(c.id))) throw new Error('karta: niepoprawne id ' + c.id);
+  if (!CARD_ID.test(String(c.id))) throw new Error(tr`karta: niepoprawne id ${c.id}`);
   const fetch = c.fetch ?? null;
-  if (fetch !== null && !c.second) throw new Error('karta z odczytem bez drugiego kroku');
-  if (!Array.isArray(c.actions) || (c.actions.length === 0 && fetch === null)) throw new Error('karta bez działania');
+  if (fetch !== null && !c.second) throw new Error(tr`karta z odczytem bez drugiego kroku`);
+  if (!Array.isArray(c.actions) || (c.actions.length === 0 && fetch === null)) throw new Error(tr`karta bez działania`);
   return { id: c.id, title: c.title, facts: [...c.facts], question: c.question, second: c.second ?? null, actions: [...c.actions], state: 'open', fetch, ...(c.start ? { start: c.start } : {}), ...(c.asks ? { asks: c.asks } : {}) };
 }
 
@@ -152,7 +160,7 @@ export function shown(card) {
 
 /** @param {string} args @param {string} id */
 export function withConsent(args, id) {
-  if (!CARD_ID.test(id)) throw new Error('zgoda: niepoprawne id ' + id);
+  if (!CARD_ID.test(id)) throw new Error(tr`zgoda: niepoprawne id ${id}`);
   return [stripConsent(args), CONSENT_FLAG, id].filter((x) => x !== '').join(' ');
 }
 
@@ -188,7 +196,7 @@ const STAGE = /^E\d+$/;
 
 /** The consent file of one stage, relative to the project root. @param {string} topic @param {string} stage */
 export function consentPath(topic, stage) {
-  if (!TOPIC.test(topic) || !STAGE.test(stage)) throw new Error(`zgoda: niepoprawny etap ${topic} ${stage}`);
+  if (!TOPIC.test(topic) || !STAGE.test(stage)) throw new Error(tr`zgoda: niepoprawny etap ${topic} ${stage}`);
   return `${CONSENT_DIR}/${topic}-${stage}.json`;
 }
 
@@ -206,7 +214,7 @@ export function samePath(p) {
  * @param {{ card: string, topic: string, stage: string, cwd: string, at: number }} c
  */
 export function consentFile(c) {
-  if (!CARD_ID.test(c.card)) throw new Error('zgoda: niepoprawne id ' + c.card);
+  if (!CARD_ID.test(c.card)) throw new Error(tr`zgoda: niepoprawne id ${c.card}`);
   consentPath(c.topic, c.stage);
   return JSON.stringify({ card: c.card, topic: c.topic, stage: c.stage, cwd: c.cwd, at: c.at }) + '\n';
 }
@@ -218,16 +226,16 @@ export function consentFile(c) {
  * @returns {{ ok: true, card: string } | { ok: false, reason: string }}
  */
 export function consentOf(text, w) {
-  if (text === null) return { ok: false, reason: 'brak pliku zgody' };
+  if (text === null) return { ok: false, reason: tr`brak pliku zgody` };
   /** @type {any} */
   let v;
-  try { v = JSON.parse(text); } catch { return { ok: false, reason: 'plik zgody nieczytelny' }; }
-  if (!v || typeof v !== 'object' || typeof v.card !== 'string' || !CARD_ID.test(v.card) || typeof v.at !== 'number') return { ok: false, reason: 'plik zgody nieczytelny' };
-  if (v.topic !== w.topic || v.stage !== w.stage) return { ok: false, reason: 'zgoda na inny etap' };
-  if (typeof v.cwd !== 'string' || samePath(v.cwd) !== samePath(w.cwd)) return { ok: false, reason: 'zgoda z innego folderu' };
-  if (v.usedAt !== undefined) return { ok: false, reason: 'zgoda już użyta' };
+  try { v = JSON.parse(text); } catch { return { ok: false, reason: tr`plik zgody nieczytelny` }; }
+  if (!v || typeof v !== 'object' || typeof v.card !== 'string' || !CARD_ID.test(v.card) || typeof v.at !== 'number') return { ok: false, reason: tr`plik zgody nieczytelny` };
+  if (v.topic !== w.topic || v.stage !== w.stage) return { ok: false, reason: tr`zgoda na inny etap` };
+  if (typeof v.cwd !== 'string' || samePath(v.cwd) !== samePath(w.cwd)) return { ok: false, reason: tr`zgoda z innego folderu` };
+  if (v.usedAt !== undefined) return { ok: false, reason: tr`zgoda już użyta` };
   const age = w.now - v.at;
-  if (!(age >= 0 && age <= CONSENT_TTL_MS)) return { ok: false, reason: 'zgoda wygasła' };
+  if (!(age >= 0 && age <= CONSENT_TTL_MS)) return { ok: false, reason: tr`zgoda wygasła` };
   return { ok: true, card: v.card };
 }
 
@@ -363,19 +371,19 @@ export function classOf(model, list) {
  */
 export function modelFact(required, session, modelsMd) {
   const label = 'Model';
-  if (!required) return { label, value: `${session ? `sesja: ${session}; ` : ''}plan nie wskazuje modelu` };
+  if (!required) return { label, value: (session ? tr`sesja: ${session}; ` : '') + tr`plan nie wskazuje modelu` };
   const match = modelMatch(required, session);
-  if (match === 'unknown') return { label, value: `plan wymaga: ${required}; modelu sesji nie odczytano` };
-  if (match === 'match') return { label, value: `${session} — zgodny z planem (${required})`, tone: 'ok' };
+  if (match === 'unknown') return { label, value: tr`plan wymaga: ${required}; modelu sesji nie odczytano` };
+  if (match === 'match') return { label, value: tr`${session} — zgodny z planem (${required})`, tone: 'ok' };
   const list = modelList(modelsMd);
   const have = classOf(session, list);
   const want = classOf(required, list);
   if (have === null || want === null) {
-    const why = list.length === 0 ? 'brak listy modeli' : `na liście modeli z ${listDate(modelsMd) ?? 'nieznanego dnia'} nie ma: ${have === null ? session : required}`;
-    return { label, value: `sesja: ${session}, plan wymaga: ${required} — klas nie porównano (${why})` };
+    const why = list.length === 0 ? tr`brak listy modeli` : tr`na liście modeli z ${listDate(modelsMd) ?? tr`nieznanego dnia`} nie ma: ${have === null ? session : required}`;
+    return { label, value: tr`sesja: ${session}, plan wymaga: ${required} — klas nie porównano (${why})` };
   }
-  if (CLASS_RANK[have] < CLASS_RANK[want]) return { label, value: `sesja: ${session} (${have}), plan wymaga: ${required} (${want}) — przełącz przed startem`, tone: 'warn' };
-  return { label, value: `sesja: ${session} (${have}), plan wskazuje: ${required} (${want}) — ${have === want ? 'ta sama klasa' : 'wyższa klasa'}, można zaczynać`, tone: 'ok' };
+  if (CLASS_RANK[have] < CLASS_RANK[want]) return { label, value: tr`sesja: ${session} (${have}), plan wymaga: ${required} (${want}) — przełącz przed startem`, tone: 'warn' };
+  return { label, value: tr`sesja: ${session} (${have}), plan wskazuje: ${required} (${want}) — ${have === want ? tr`ta sama klasa` : tr`wyższa klasa`}, można zaczynać`, tone: 'ok' };
 }
 
 /** A model's words, the context window's suffix ("[1m]") left out. @param {string} s */
@@ -417,7 +425,7 @@ export function topicOf(statusPath) {
 /** "E5 z E9": the highest stage number of the table. @param {{ id: string }[]} stages @param {string} id */
 function ofAll(stages, id) {
   const top = Math.max(...stages.map((s) => Number(s.id.slice(1)) || 0));
-  return `${id} z E${top}`;
+  return tr`${id} z E${top}`;
 }
 
 /**
@@ -449,10 +457,10 @@ export function verificationCount(promptText) {
 function chatWords(isFresh, isNew, via) {
   if (isNew) {
     return via === 'app'
-      ? 'nowa, obok tej — zapyta tam o start; ta sesja zostaje'
-      : 'nowa, w osobnym oknie — komenda czeka w polu, Enter tam; ta sesja zostaje; zgoda ważna 10 min';
+      ? tr`nowa, obok tej — zapyta tam o start; ta sesja zostaje`
+      : tr`nowa, w osobnym oknie — komenda czeka w polu, Enter tam; ta sesja zostaje; zgoda ważna 10 min`;
   }
-  return isFresh ? 'świeża — /clear, potem komenda etapu' : 'ta — komenda idzie do czatu tej sesji';
+  return isFresh ? tr`świeża — /clear, potem komenda etapu` : tr`ta — komenda idzie do czatu tej sesji`;
 }
 
 /**
@@ -468,31 +476,31 @@ function chatWords(isFresh, isNew, via) {
 export function stageCard(x) {
   const { planStatus, stages } = parseStatus(x.statusMd);
   const topic = topicOf(x.statusPath);
-  if (planStatus === 'DO AKCEPTACJI') return { kind: 'blocked', reason: `plan ${topic} czeka na akceptację — żaden etap nie startuje` };
+  if (planStatus === 'DO AKCEPTACJI') return { kind: 'blocked', reason: tr`plan ${topic} czeka na akceptację — żaden etap nie startuje` };
   const s = stageOf(stages, x.stage ?? null);
-  if (!s) return { kind: 'blocked', reason: x.stage ? `w planie ${topic} nie ma etapu ${x.stage}` : `plan ${topic} nie ma etapu do startu` };
+  if (!s) return { kind: 'blocked', reason: x.stage ? tr`w planie ${topic} nie ma etapu ${x.stage}` : tr`plan ${topic} nie ma etapu do startu` };
   // The consent file is named by them: a name it cannot carry is said now, not after "Tak" (review)
-  if (x.isNew === true && !(TOPIC.test(topic) && STAGE.test(s.id))) return { kind: 'blocked', reason: `nowa sesja nie przyjmie ${topic} ${s.id} — wybierz sesję „świeża”` };
+  if (x.isNew === true && !(TOPIC.test(topic) && STAGE.test(s.id))) return { kind: 'blocked', reason: tr`nowa sesja nie przyjmie ${topic} ${s.id} — wybierz sesję „świeża”` };
   const dir = workDir(x.promptText, topic, s.id);
   const checks = verificationCount(x.promptText);
   const prompt = promptLink(x.statusMd, s.id, x.statusPath);
   /** @type {Fact[]} */
   const facts = [
     modelFact(stageModel(x.promptText, x.statusMd), x.sessionModel, x.modelsMd ?? null),
-    { label: 'Plan', value: `${topic} · ${planStatus ?? 'status nierozpoznany'}` },
-    { label: 'Etap', value: `${ofAll(stages, s.id)} · ${s.name} · ${statusWords(s.status)}`, ...(s.status === 'GOTOWY DO STARTU' ? {} : { tone: /** @type {const} */ ('warn') }) },
-    { label: 'Katalog roboczy', value: dir.isDerived ? `${dir.path} (prompt go nie podaje)` : dir.path },
-    { label: 'Weryfikacja', value: checks === null ? 'brak promptu etapu — komenda go wygeneruje' : count(checks, 'punkt', 'punkty', 'punktów') },
-    { label: 'Sesja', value: chatWords(x.isFresh, x.isNew === true, x.via ?? 'link') },
+    { label: 'Plan', value: `${topic} · ${planStatus === null ? tr`status nierozpoznany` : language() === 'en' ? statusWords(planStatus) : planStatus}` },
+    { label: tr`Etap`, value: `${ofAll(stages, s.id)} · ${s.name} · ${statusWords(s.status)}`, ...(s.status === 'GOTOWY DO STARTU' ? {} : { tone: /** @type {const} */ ('warn') }) },
+    { label: tr`Katalog roboczy`, value: dir.isDerived ? tr`${dir.path} (prompt go nie podaje)` : dir.path },
+    { label: tr`Weryfikacja`, value: checks === null ? tr`brak promptu etapu — komenda go wygeneruje` : tr.count(checks, 'punkt', 'punkty', 'punktów') },
+    { label: tr`Sesja`, value: chatWords(x.isFresh, x.isNew === true, x.via ?? 'link') },
   ];
-  if (s.status === 'W TOKU') facts.push({ label: 'Uwaga', value: 'etap w toku — komenda zapyta: dokończyć czy od nowa', tone: 'warn' });
+  if (s.status === 'W TOKU') facts.push({ label: tr`Uwaga`, value: tr`etap w toku — komenda zapyta: dokończyć czy od nowa`, tone: 'warn' });
   const args = withConsent(`${topic} ${s.id}`, x.id);
   /** @type {Action[]} */
   const actions = x.isNew === true
     ? [{ kind: 'newSession', command: 'relai-stage', args: `${topic} ${s.id}`, topic, stage: s.id, name: s.name, card: x.id }]
     : [...(x.isFresh ? [/** @type {Action} */ ({ kind: 'clear' })] : []), { kind: 'command', command: 'relai-stage', args }];
   const start = { topic, stage: s.id, statusPath: x.statusPath, status: s.status, isActive: x.isActive === true };
-  return { kind: 'card', card: makeCard({ id: x.id, title: `Start etapu ${s.id}${prompt ? '' : ' (bez promptu)'}`, facts, question: 'Zaczynamy?', actions, start }) };
+  return { kind: 'card', card: makeCard({ id: x.id, title: tr`Start etapu ${s.id}` + (prompt ? '' : tr` (bez promptu)`), facts, question: tr`Zaczynamy?`, actions, start }) };
 }
 
 const CLOSED_STAGE = ['ZREALIZOWANY', 'POMINIĘTY'];
@@ -526,12 +534,12 @@ export function stageRef(card) {
  * @param {{ kind: string, statusPath?: string }} active  parseActivePlan of CLAUDE.md
  */
 export function staleStage(ref, statusMd, active) {
-  if (ref.isActive && active.kind === 'plan' && active.statusPath !== ref.statusPath) return `aktywny plan to już nie ${ref.topic}`;
-  if (ref.isActive && active.kind === 'none') return `plan ${ref.topic} nie jest już aktywny`;
-  if (statusMd === null) return `nie można odczytać ${ref.statusPath} — plan mógł trafić do archiwum`;
+  if (ref.isActive && active.kind === 'plan' && active.statusPath !== ref.statusPath) return tr`aktywny plan to już nie ${ref.topic}`;
+  if (ref.isActive && active.kind === 'none') return tr`plan ${ref.topic} nie jest już aktywny`;
+  if (statusMd === null) return tr`nie można odczytać ${ref.statusPath} — plan mógł trafić do archiwum`;
   const now = parseStatus(statusMd).stages.find((s) => s.id === ref.stage);
-  if (!now) return `w planie ${ref.topic} nie ma już etapu ${ref.stage}`;
-  if (CLOSED_STAGE.includes(now.status) && now.status !== ref.status) return `etap ${ref.stage} jest już ${statusWords(now.status)}`;
+  if (!now) return tr`w planie ${ref.topic} nie ma już etapu ${ref.stage}`;
+  if (CLOSED_STAGE.includes(now.status) && now.status !== ref.status) return tr`etap ${ref.stage} jest już ${statusWords(now.status)}`;
   return '';
 }
 
@@ -544,10 +552,10 @@ export function staleStage(ref, statusMd, active) {
  * @returns {CardResult}
  */
 export function phraseCard(id, text, effect) {
-  if (!text.trim()) return { kind: 'blocked', reason: 'pusta fraza' };
+  if (!text.trim()) return { kind: 'blocked', reason: tr`pusta fraza` };
   /** @type {Fact[]} */
-  const facts = [{ label: 'Do czatu', value: text }, ...(effect ? [{ label: 'Co się stanie', value: effect }] : [])];
-  return { kind: 'card', card: makeCard({ id, title: `Fraza „${text}”`, facts, question: 'Wysłać do czatu?', actions: [{ kind: 'submit', text }] }) };
+  const facts = [{ label: tr`Do czatu`, value: text }, ...(effect ? [{ label: tr`Co się stanie`, value: effect }] : [])];
+  return { kind: 'card', card: makeCard({ id, title: tr`Fraza „${text}”`, facts, question: tr`Wysłać do czatu?`, actions: [{ kind: 'submit', text }] }) };
 }
 
 /** The text of the stage prompt to copy: the command a fresh session runs, without consent. @param {string} statusPath @param {string} stage */
@@ -560,7 +568,7 @@ export function copyText(statusPath, stage) {
 /** @param {unknown} x @returns {string[]} */
 const strings = (x) => (Array.isArray(x) ? x.filter((v) => typeof v === 'string') : []);
 
-const STARTED = 'przebieg wystartował — pliki przebiegu nietknięte';
+const STARTED = pl('przebieg wystartował — pliki przebiegu nietknięte');
 
 /** The fields the editor knows, in the shapes it needs. @param {Record<string, any>} t */
 const knownFields = (t) => ({
@@ -583,11 +591,11 @@ export function crewDraft(run, tasksText, manifestText) {
   let raw;
   try { raw = tasksText === null ? undefined : JSON.parse(tasksText); } catch { raw = undefined; }
   const source = tasksText ?? '';
-  if (!Array.isArray(raw)) return { run, tasks: [], isEditable: false, reason: 'zadania.json nieczytelny', source };
+  if (!Array.isArray(raw)) return { run, tasks: [], isEditable: false, reason: tr`zadania.json nieczytelny`, source };
   const tasks = raw.filter(hasId).map((t) => ({ ...knownFields(t), raw: t }));
-  if (manifestText !== null) return { run, tasks, isEditable: false, reason: STARTED, source };
+  if (manifestText !== null) return { run, tasks, isEditable: false, reason: tr(STARTED), source };
   const nameless = raw.findIndex((t) => !hasId(t));
-  if (nameless >= 0) return { run, tasks, isEditable: false, reason: `zadanie nr ${nameless + 1} w zadania.json nie ma pola id`, source };
+  if (nameless >= 0) return { run, tasks, isEditable: false, reason: tr`zadanie nr ${nameless + 1} w zadania.json nie ma pola id`, source };
   return { run, tasks, isEditable: true, reason: '', source };
 }
 
@@ -602,9 +610,9 @@ export function runOfTasks(path) {
  * @param {{ isStarted: boolean, tasksText: string | null, expected?: string }} x
  */
 export function crewWriteBlock(x) {
-  if (x.isStarted) return STARTED;
-  if (x.expected === undefined) return 'karta powstała przed aktualizacją panelu';
-  if (x.tasksText !== x.expected) return 'zadania.json zmienił się od otwarcia edycji';
+  if (x.isStarted) return tr(STARTED);
+  if (x.expected === undefined) return tr`karta powstała przed aktualizacją panelu`;
+  if (x.tasksText !== x.expected) return tr`zadania.json zmienił się od otwarcia edycji`;
   return '';
 }
 
@@ -613,13 +621,13 @@ export function crewWriteBlock(x) {
  * @param {'role' | 'runtime' | 'model' | 'title' | 'files' | 'dependsOn'} key @param {unknown} value
  */
 function badValue(key, value) {
-  if (key === 'role') return ROLES.includes(/** @type {string} */ (value)) ? '' : 'rola spoza listy: ' + value;
-  if (key === 'runtime') return RUNTIMES.includes(/** @type {string} */ (value)) ? '' : 'narzędzie spoza listy: ' + value;
-  if (key === 'model') return value === '' || MODEL.test(String(value)) ? '' : 'niepoprawna nazwa modelu: ' + value;
-  if (key === 'title') return typeof value === 'string' && !/[\r\n]/.test(value) ? '' : 'tytuł z łamaniem wiersza';
+  if (key === 'role') return ROLES.includes(/** @type {string} */ (value)) ? '' : tr`rola spoza listy: ${value}`;
+  if (key === 'runtime') return RUNTIMES.includes(/** @type {string} */ (value)) ? '' : tr`narzędzie spoza listy: ${value}`;
+  if (key === 'model') return value === '' || MODEL.test(String(value)) ? '' : tr`niepoprawna nazwa modelu: ${value}`;
+  if (key === 'title') return typeof value === 'string' && !/[\r\n]/.test(value) ? '' : tr`tytuł z łamaniem wiersza`;
   const arr = strings(value);
-  if (!Array.isArray(value) || arr.length !== value.length) return 'lista z wartością niebędącą tekstem';
-  if (key === 'files') return arr.some((f) => f.split(/[\\/]/).includes('..')) ? 'ścieżka wychodzi poza projekt' : '';
+  if (!Array.isArray(value) || arr.length !== value.length) return tr`lista z wartością niebędącą tekstem`;
+  if (key === 'files') return arr.some((f) => f.split(/[\\/]/).includes('..')) ? tr`ścieżka wychodzi poza projekt` : '';
   return '';
 }
 
@@ -630,8 +638,8 @@ function badValue(key, value) {
  * @returns {{ draft: CrewDraft, error: string }}
  */
 export function setTask(d, id, key, value) {
-  if (!d.isEditable) return { draft: d, error: d.reason || 'szkic zamknięty' };
-  if (!d.tasks.some((t) => t.id === id)) return { draft: d, error: 'nie ma zadania ' + id };
+  if (!d.isEditable) return { draft: d, error: d.reason || tr`szkic zamknięty` };
+  if (!d.tasks.some((t) => t.id === id)) return { draft: d, error: tr`nie ma zadania ${id}` };
   const bad = badValue(key, value);
   if (bad) return { draft: d, error: bad };
   const v = Array.isArray(value) ? [...value] : value;
@@ -643,9 +651,9 @@ export function setTask(d, id, key, value) {
  * @returns {{ draft: CrewDraft, error: string }}
  */
 export function addTask(d, task) {
-  if (!d.isEditable) return { draft: d, error: d.reason || 'szkic zamknięty' };
-  if (!TASK_ID.test(task.id)) return { draft: d, error: 'niepoprawne id zadania: ' + task.id };
-  if (d.tasks.some((t) => t.id === task.id)) return { draft: d, error: 'powtórzone id: ' + task.id };
+  if (!d.isEditable) return { draft: d, error: d.reason || tr`szkic zamknięty` };
+  if (!TASK_ID.test(task.id)) return { draft: d, error: tr`niepoprawne id zadania: ${task.id}` };
+  if (d.tasks.some((t) => t.id === task.id)) return { draft: d, error: tr`powtórzone id: ${task.id}` };
   for (const key of /** @type {const} */ (['role', 'runtime', 'model', 'title', 'files', 'dependsOn'])) {
     const bad = badValue(key, task[key]);
     if (bad) return { draft: d, error: bad };
@@ -655,7 +663,7 @@ export function addTask(d, task) {
 
 /** The draft without a task; the others lose their dependency on it. @param {CrewDraft} d @param {string} id */
 export function removeTask(d, id) {
-  if (!d.isEditable) return { draft: d, error: d.reason || 'szkic zamknięty' };
+  if (!d.isEditable) return { draft: d, error: d.reason || tr`szkic zamknięty` };
   return { draft: { ...d, tasks: d.tasks.filter((t) => t.id !== id).map((t) => ({ ...t, dependsOn: t.dependsOn.filter((x) => x !== id) })) }, error: '' };
 }
 
@@ -691,21 +699,21 @@ export function serializeDraft(d) {
 export function crewCard(id, d) {
   if (!d.isEditable) return { kind: 'blocked', reason: d.reason };
   const tasksPath = crewTasksPath(d.run);
-  if (!CREW_TASKS.test(tasksPath)) return { kind: 'blocked', reason: 'niepoprawna nazwa przebiegu: ' + d.run };
+  if (!CREW_TASKS.test(tasksPath)) return { kind: 'blocked', reason: tr`niepoprawna nazwa przebiegu: ${d.run}` };
   const w = draftWaves(d);
   if (w.error) return { kind: 'blocked', reason: w.error };
-  const facts = w.waves.map((wave, i) => ({ label: `Fala ${i + 1}`, value: wave.map((tid) => {
+  const facts = w.waves.map((wave, i) => ({ label: tr`Fala ${i + 1}`, value: wave.map((tid) => {
     const t = d.tasks.find((x) => x.id === tid);
     return `${tid} @${t?.runtime || '?'}/${t?.role || '?'}${t?.model ? ' [' + t.model + ']' : ''}`;
   }).join(', ') }));
-  const text = `Załoga, przebieg ${d.run}: skład zatwierdzony w panelu (${count(d.tasks.length, 'zadanie', 'zadania', 'zadań')}, ${count(w.waves.length, 'fala', 'fale', 'fal')}) i zapisany w ${tasksPath}. Zaczynamy według tego pliku.`;
-  return { kind: 'card', card: makeCard({ id, title: `Załoga ${d.run}`, facts, question: 'Zapisać skład i zacząć?', actions: [{ kind: 'write', path: tasksPath, text: serializeDraft(d), expected: d.source }, { kind: 'submit', text }] }) };
+  const text = tr`Załoga, przebieg ${d.run}: skład zatwierdzony w panelu (${tr.count(d.tasks.length, 'zadanie', 'zadania', 'zadań')}, ${tr.count(w.waves.length, 'fala', 'fale', 'fal')}) i zapisany w ${tasksPath}. Zaczynamy według tego pliku.`;
+  return { kind: 'card', card: makeCard({ id, title: tr`Załoga ${d.run}`, facts, question: tr`Zapisać skład i zacząć?`, actions: [{ kind: 'write', path: tasksPath, text: serializeDraft(d), expected: d.source }, { kind: 'submit', text }] }) };
 }
 
 // ---------- the clean list ----------
 
 /** @param {number} b */
-const mb = (b) => (b / (1024 * 1024)).toFixed(2).replace('.', ',') + ' MB';
+const mb = (b) => decimal((b / (1024 * 1024)).toFixed(2)) + ' MB';
 
 /**
  * The groups of the clean report, none picked; protected entries listed apart with their reason.
@@ -716,13 +724,13 @@ export function cleanChoices(reportText) {
   /** @type {any} */
   let r;
   try { r = reportText === null ? null : JSON.parse(reportText); } catch { r = null; }
-  if (!r || !Array.isArray(r.grupy)) return { groups: [], kept: [], error: 'raport sprzątania nieczytelny' };
+  if (!r || !Array.isArray(r.grupy)) return { groups: [], kept: [], error: tr`raport sprzątania nieczytelny` };
   const groups = r.grupy.filter((/** @type {any} */ g) => g && typeof g.id === 'string').map((/** @type {any} */ g) => ({
     id: g.id, name: String(g.nazwa ?? g.id), bytes: Number(g.bajty) || 0, count: Array.isArray(g.pozycje) ? g.pozycje.length : 0,
     question: String(g.pytanie ?? ''), isPicked: false,
   }));
   const kept = (Array.isArray(r.chronione) ? r.chronione : []).map((/** @type {any} */ p) => ({
-    path: String(p?.wzgledna ?? p?.sciezka ?? '?'), reason: String(p?.chronione?.powod ?? 'chronione'),
+    path: String(p?.wzgledna ?? p?.sciezka ?? '?'), reason: String(p?.chronione?.powod ?? tr`chronione`),
   }));
   return { groups, kept, error: '' };
 }
@@ -740,20 +748,20 @@ export function togglePick(c, id) {
  */
 export function cleanCard(id, c) {
   const picked = c.groups.filter((g) => g.isPicked);
-  if (!picked.length) return { kind: 'blocked', reason: 'nic nie zaznaczono' };
+  if (!picked.length) return { kind: 'blocked', reason: tr`nic nie zaznaczono` };
   const left = c.groups.filter((g) => !g.isPicked);
   const total = picked.reduce((s, g) => s + g.bytes, 0);
   /** @type {Fact[]} */
-  const facts = picked.map((g) => ({ label: 'Skasować', value: `${g.name} — ${g.count} poz., ${mb(g.bytes)}`, tone: /** @type {const} */ ('warn') }));
-  if (left.length) facts.push({ label: 'Zostaje', value: left.map((g) => g.name).join('; ') });
+  const facts = picked.map((g) => ({ label: tr`Skasować`, value: `${g.name} — ${tr.count(g.count, 'poz.', 'poz.', 'poz.')}, ${mb(g.bytes)}`, tone: /** @type {const} */ ('warn') }));
+  if (left.length) facts.push({ label: tr`Zostaje`, value: left.map((g) => g.name).join('; ') });
   // The command itself, the decision as its argument: the host refuses a prompt that begins with
   // "/" from a plugin (2.1.293, P-022), and the command's own procedure must load with it
   const args = [
-    `decyzja z karty panelu, potwierdzona przez człowieka: skasować grupy ${picked.map((g) => '`' + g.id + '`').join(', ')} (${mb(total)})`,
-    left.length ? `; zostawić tym razem ${left.map((g) => '`' + g.id + '`').join(', ')}` : '',
-    '; grupy chronione bez zmian',
+    tr`decyzja z karty panelu, potwierdzona przez człowieka: skasować grupy ${picked.map((g) => '`' + g.id + '`').join(', ')} (${mb(total)})`,
+    left.length ? tr`; zostawić tym razem ${left.map((g) => '`' + g.id + '`').join(', ')}` : '',
+    tr`; grupy chronione bez zmian`,
   ].join('');
-  return { kind: 'card', card: makeCard({ id, title: 'Sprzątanie artefaktów', facts, question: `Skasować ${count(picked.length, 'grupę', 'grupy', 'grup')} (${mb(total)})?`, actions: [{ kind: 'command', command: 'relai-clean', args }] }) };
+  return { kind: 'card', card: makeCard({ id, title: tr`Sprzątanie artefaktów`, facts, question: tr`Skasować ${tr.count(picked.length, 'grupę', 'grupy', 'grup')} (${mb(total)})?`, actions: [{ kind: 'command', command: 'relai-clean', args }] }) };
 }
 
 // ---------- /relai-update and /relai-models ----------
@@ -777,7 +785,7 @@ export function listDate(md) {
  * @returns {CardResult}
  */
 export function commandCard(id, command, facts) {
-  const question = command === 'relai-update' ? 'Uruchomić aktualizację? Zmiany wybierzesz w czacie.' : 'Odświeżyć listę modeli? Komenda zapyta o ruch sieciowy.';
+  const question = command === 'relai-update' ? tr`Uruchomić aktualizację? Zmiany wybierzesz w czacie.` : tr`Odświeżyć listę modeli? Komenda zapyta o ruch sieciowy.`;
   return { kind: 'card', card: makeCard({ id, title: '/' + command, facts, question, actions: [{ kind: 'command', command, args: '' }] }) };
 }
 

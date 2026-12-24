@@ -10,9 +10,11 @@
 // to STATUS.md and CLAUDE.md as they are now, and a crew's list to its file, before anything runs.
 
 import { PRICING_PAGE, pricingSecond } from './core/pricing.mjs'
-import { answer, crewWriteBlock, isSameCard, runOfTasks, staleStage, stageRef, stepsToRun } from './core/decisions.mjs'
+import { answer, cardTitle, crewWriteBlock, isSameCard, runOfTasks, staleStage, stageRef, stepsToRun } from './core/decisions.mjs'
 import type { Action, Card } from './core/decisions.mjs'
+import { pl, translator } from './core/lang.mjs'
 import { parseActivePlan } from './core/plan-state.mjs'
+import { EN as WORDS } from './core/words-pane-acts.mjs'
 import { join } from './fmt'
 import { openedSaid } from './launch'
 import type { Started } from './launch'
@@ -23,6 +25,8 @@ import type { SaidMore } from './host'
 import { CREW_DIR, localDay, readRel } from './pane-io'
 import type { PaneIo } from './pane-io'
 import { pricingState } from './tab-data'
+
+const tr = translator(WORDS)
 
 export type Acts = {
   io: PaneIo
@@ -67,13 +71,13 @@ const isInterrupted = (card: Card): boolean =>
 // The card as it is drawn: one whose read was cut off asks to read again instead of saying "reading"
 export function asDrawn(card: Card): Card {
   if (!isInterrupted(card) || !card.second) return card
-  return { ...card, second: { ...card.second, question: 'Odczyt strony cennika przerwano. Przeczytać ją jeszcze raz?' } }
+  return { ...card, second: { ...card.second, question: tr`Odczyt strony cennika przerwano. Przeczytać ją jeszcze raz?` } }
 }
 
 /** What follows a send: the answer comes where the words went. */
-export const IN_CHAT = 'Odpowiedź Claude pojawi się w czacie tej sesji.'
+export const IN_CHAT = pl('Odpowiedź Claude pojawi się w czacie tej sesji.')
 
-const TODO_PRICING = 'Spróbuj później przyciskiem w sekcji Cennik.'
+const TODO_PRICING = pl('Spróbuj później przyciskiem w sekcji Cennik.')
 
 // The read after the first "Tak", once at a time for a card; whatever stops it takes the card away
 // and says why, so no card is left "reading" (USPRAWNIENIA_PANELU E2)
@@ -82,7 +86,7 @@ async function readPricing(acts: Acts, card: Card) {
   try {
     await turnToSecond(acts, card)
   } catch (err) {
-    if (await claim(acts, card, null)) await acts.say(failure(TODO_PRICING, 'Nie zaktualizowano cennika', err), 'error')
+    if (await claim(acts, card, null)) await acts.say(failure(tr(TODO_PRICING), tr`Nie zaktualizowano cennika`, err), 'error')
   } finally {
     reading = reading.filter((id) => id !== card.id)
   }
@@ -92,7 +96,7 @@ async function readPricing(acts: Acts, card: Card) {
 // pressed while the page was read has taken the card: then nothing is said and none returns
 async function turnToSecond(acts: Acts, card: Card) {
   // The card names the page; the panel reads only its own constant, whatever a card would say
-  const response = card.fetch === PRICING_PAGE ? await acts.fetchPricingPage() : { error: 'karta wskazuje inną stronę' }
+  const response = card.fetch === PRICING_PAGE ? await acts.fetchPricingPage() : { error: tr`karta wskazuje inną stronę` }
   const { prices, unpriced, measured } = await pricingState(acts.io)
   const now = await acts.io.now()
   const r = pricingSecond(card, response, { versions: prices.saved, unpriced, measured, now, today: localDay(now) })
@@ -100,7 +104,7 @@ async function turnToSecond(acts: Acts, card: Card) {
     await claim(acts, card, r.card)
     return
   }
-  if (await claim(acts, card, null)) await acts.say(failure(TODO_PRICING, `Nie zaktualizowano cennika: ${r.reason}`), 'error')
+  if (await claim(acts, card, null)) await acts.say(failure(tr(TODO_PRICING), tr`Nie zaktualizowano cennika: ${r.reason}`), 'error')
 }
 
 // Why the confirmed card must not run after all, in words for the sent line; '' when it may. Read
@@ -112,7 +116,7 @@ async function refusal(acts: Acts, card: Card): Promise<string> {
     const stale = staleStage(ref, statusMd, claudeMd === null ? { kind: 'unknown' } : parseActivePlan(claudeMd))
     // Else the next card would be made from the same old plan, and refused again
     if (stale) await acts.rereadWork()
-    return stale ? failure('Przygotuj kartę od nowa.', `Karta nieaktualna, nic nie wysłano: ${stale}.`) : ''
+    return stale ? failure(tr`Przygotuj kartę od nowa.`, tr`Karta nieaktualna, nic nie wysłano: ${stale}.`) : ''
   }
   for (const a of card.actions) {
     const run = a.kind === 'write' ? runOfTasks(a.path) : null
@@ -124,7 +128,7 @@ async function refusal(acts: Acts, card: Card): Promise<string> {
     const why = crewWriteBlock({ isStarted, tasksText, expected: a.expected })
     if (!why) continue
     if (isStarted) await acts.dropDraft(run)
-    return failure(isStarted ? 'Składu działającej załogi nie zmienisz z panelu.' : 'Porzuć zmiany i otwórz edycję ponownie.', `Nie zapisano składu ${run}: ${why}.`)
+    return failure(isStarted ? tr`Składu działającej załogi nie zmienisz z panelu.` : tr`Porzuć zmiany i otwórz edycję ponownie.`, tr`Nie zapisano składu ${run}: ${why}.`)
   }
   return ''
 }
@@ -132,8 +136,8 @@ async function refusal(acts: Acts, card: Card): Promise<string> {
 // What the strip says while the steps run
 function workWords(card: Card): string {
   const started = card.actions.find((a) => a.kind === 'newSession')
-  if (started?.kind === 'newSession') return `Otwieram nową sesję z etapem ${started.stage}…`
-  return card.actions.every((a) => a.kind === 'write') ? 'Zapisuję plik…' : `Wysyłam do czatu: ${card.title}…`
+  if (started?.kind === 'newSession') return tr`Otwieram nową sesję z etapem ${started.stage}…`
+  return card.actions.every((a) => a.kind === 'write') ? tr`Zapisuję plik…` : tr`Wysyłam do czatu: ${cardTitle(card.title)}…`
 }
 
 // The steps in order, stopped at the first that fails, saying which; the last words when all ran
@@ -146,16 +150,16 @@ async function runSteps(acts: Acts, card: Card, names: Record<string, string | n
       const run = a.kind === 'write' ? runOfTasks(a.path) : null
       if (run !== null) await acts.dropDraft(run) // the editor closes: its file is written
     } catch (err) {
-      await acts.say(failure(a.kind === 'newSession' ? 'Skopiuj prompt i otwórz nową sesję ręcznie albo wybierz sesję „świeża”.' : 'Sprawdź stan projektu i przygotuj kartę ponownie.',
-        `Nie wysłano (${card.title}, krok ${a.kind})`, err), 'error')
+      await acts.say(failure(a.kind === 'newSession' ? tr`Skopiuj prompt i otwórz nową sesję ręcznie albo wybierz sesję „świeża”.` : tr`Sprawdź stan projektu i przygotuj kartę ponownie.`,
+        tr`Nie wysłano (${cardTitle(card.title)}, krok ${a.kind})`, err), 'error')
       return
     }
   }
   const writes = card.actions.filter((a) => a.kind === 'write')
   if (writes.length) bump() // a saved price list, a crew's tasks: the tabs read them again
   if (opened) return acts.say(opened.text, opened.kind, opened)
-  if (writes.length === card.actions.length) return acts.say(`Zapisano: ${writes.map((a) => a.path).join(', ')}`, 'ok', { next: 'Zakładki panelu liczą już z tego pliku.' })
-  return acts.say(`Wysłano do czatu: ${card.title}`, 'ok', { next: IN_CHAT })
+  if (writes.length === card.actions.length) return acts.say(tr`Zapisano: ${writes.map((a) => a.path).join(', ')}`, 'ok', { next: tr`Zakładki panelu liczą już z tego pliku.` })
+  return acts.say(tr`Wysłano do czatu: ${cardTitle(card.title)}`, 'ok', { next: tr(IN_CHAT) })
 }
 
 // The answer to the card: "nie" sends nothing; "tak" moves to the second step or runs the steps.
@@ -169,10 +173,11 @@ export async function answerCard(acts: Acts, card: Card, said: 'tak' | 'nie', na
     try {
       if (isRead) await acts.mutePricing(card)
     } catch (err) {
-      await acts.say(failure('Przypomnienie zostaje.', `Anulowano: ${card.title} — cennik nietknięty, wyciszenia nie zapisano`, err), 'error')
+      await acts.say(failure(tr`Przypomnienie zostaje.`, tr`Anulowano: ${cardTitle(card.title)} — cennik nietknięty, wyciszenia nie zapisano`, err), 'error')
       return
     }
-    await acts.say(`Anulowano: ${card.title} — ${!isRead ? 'nic nie wysłano' : card.asks?.models.length ? 'cennik nietknięty, przypomnienie wyciszone do zmiany daty cennika' : 'cennik nietknięty'}`, 'info')
+    const what = !isRead ? tr`nic nie wysłano` : card.asks?.models.length ? tr`cennik nietknięty, przypomnienie wyciszone do zmiany daty cennika` : tr`cennik nietknięty`
+    await acts.say(tr`Anulowano: ${cardTitle(card.title)} — ${what}`, 'info')
     return
   }
   if (next.state !== 'confirmed') {

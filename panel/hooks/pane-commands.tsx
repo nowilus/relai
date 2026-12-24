@@ -10,24 +10,29 @@ import { COMMAND_ICONS } from './core/icons-commands.mjs'
 import { MOD_ICONS } from './core/icons-mods.mjs'
 import { PANEL_ICONS } from './core/icons-panel.mjs'
 import { MOD_FORMS, formOf } from './core/commands.mjs'
-import { plural } from './core/measure.mjs'
+import { pl, translator } from './core/lang.mjs'
 import type { PlanState } from './core/plan-state.mjs'
 import { sceneCommands } from './core/scene-commands.mjs'
 import { FEATURED, GROUPS, MOD_ICON_NAMES, NAMES, iconName } from './core/theme.mjs'
 import type { Hue, PanelIcon } from './core/trail.mjs'
+import { EN as COMMAND_WORDS } from './core/words-commands.mjs'
+import { EN as FORM_WORDS } from './core/words-command-form.mjs'
+import { EN as THEME_WORDS } from './core/words-theme.mjs'
 import { drawer } from './command-form'
 import type { FormCtx } from './command-form'
 import type { StagePick } from './data'
 import type { Ctx, Parts, TabView } from './pane-parts'
 import type { TrailCell } from './trail-draw'
 
+const tr = translator(COMMAND_WORDS, THEME_WORDS, FORM_WORDS)
+
 // What the recommended stage says under its name: the plan and stage the band shows — or, while the active plan runs in
 // another tool, a plan run here, else why there is none (2026-10-25)
 function stageHint(plan: PlanState, pick: StagePick): string {
   if (pick.kind === 'plan') return `${pick.plan} · ${pick.stage.id} ${pick.stage.name}`
-  if (pick.kind === 'elsewhere') return `aktywny plan ${pick.plan} prowadzony w ${pick.tool} — tu brak planu do uruchomienia`
+  if (pick.kind === 'elsewhere') return tr`aktywny plan ${pick.plan} prowadzony w ${pick.tool} — tu brak planu do uruchomienia`
   if (plan.kind !== 'ok') return ''
-  return plan.stage ? `${plan.plan} · ${plan.stage.id} ${plan.stage.name}` : `${plan.plan} · wszystkie etapy zamknięte`
+  return plan.stage ? `${plan.plan} · ${plan.stage.id} ${plan.stage.name}` : tr`${plan.plan} · wszystkie etapy zamknięte`
 }
 
 /** What the tab needs beyond its form: which group stands open, and the press that opens another. */
@@ -36,8 +41,8 @@ export type CommandsCtx = FormCtx & { group: GroupId | '', openGroup: (id: Group
 const HUES: readonly Hue[] = ['amber', 'teal', 'clay']
 /** The groups under "Polecane teraz": their icon and colour, and the word under their tools in the scene. */
 const LOOK = {
-  work: { icon: PANEL_ICONS.working!, hue: 'amber', label: 'Praca' }, know: { icon: PANEL_ICONS.lifebuoy!, hue: 'blue', label: 'Wiedza' },
-  care: { icon: COMMAND_ICONS.security!, hue: 'green', label: 'Porządek' }, mods: { icon: MOD_ICONS.mods!, hue: 'teal', label: 'Mody' },
+  work: { icon: PANEL_ICONS.working!, hue: 'amber', label: pl('Praca') }, know: { icon: PANEL_ICONS.lifebuoy!, hue: 'blue', label: pl('Wiedza') },
+  care: { icon: COMMAND_ICONS.security!, hue: 'green', label: pl('Porządek') }, mods: { icon: MOD_ICONS.mods!, hue: 'teal', label: pl('Mody') },
 } as const satisfies Readonly<Record<string, { icon: PanelIcon, hue: Hue, label: string }>>
 export type GroupId = keyof typeof LOOK
 const isGroup = (id: string): id is GroupId => id in LOOK
@@ -73,20 +78,21 @@ export function commandsTab(c: Ctx, p: Parts, s: CommandsCtx): TabView {
     const isOpen = command === s.picked
     const note = isOff(command) ? off : purpose
     return {
-      key: `cmd-${command}`, label: `${isOpen ? 'Zamknij' : 'Otwórz'}: ${name} (/${command}). ${note}`,
+      key: `cmd-${command}`, label: `${isOpen ? tr`Zamknij` : tr`Otwórz`}: ${name} (/${command}). ${note}`,
       icon: iconOf(command), hue: isOff(command) ? 'stone' : hue, name, note, press: () => s.pick(command),
     }
   }
   const own = (command: string, hue: Hue) => {
     const [name, purpose] = NAMES[command] ?? [command, '']
     const hint = command === 'relai-stage' ? stageHint(s.plan, s.stagePick) : ''
-    return cell(command, hue, name ?? command, hint || (purpose ?? ''), 'Niedostępna w tej sesji')
+    return cell(command, hue, tr(name ?? command), hint || (purpose ? tr(purpose) : ''), tr`Niedostępna w tej sesji`)
   }
   const field = (key: string, cells: TrailCell[]) => <Box key={key} flexDirection="column">{draw.grid(`${key}-grid`, cells)}</Box>
 
   const group = (id: GroupId, full: string, count: string, cells: () => TrailCell[]): RenderChildren => {
     const isOpen = s.group === id
-    const title = p.px < NARROW && full.length > LONG_TITLE ? LOOK[id].label : full // never cut
+    const said = tr(full)
+    const title = p.px < NARROW && said.length > LONG_TITLE ? tr(LOOK[id].label) : said // never cut
     return (
       <Box key={`group-${id}`} flexDirection="column" rowGap={c.isGui ? 1 : 0}>
         {draw.heading(`fold-${GROUP_FOLD}${id}`, { icon: LOOK[id].icon, title, count, isOpen }, () => s.openGroup(isOpen ? '' : id))}
@@ -99,15 +105,15 @@ export function commandsTab(c: Ctx, p: Parts, s: CommandsCtx): TabView {
   const [first = 'relai-stage', ...others] = FEATURED
   const listed = MOD_FORMS.filter((f) => !isOff(f.command)).length
   const total = FEATURED.length + GROUPS.reduce((n, g) => n + g.commands.length, 0)
-  const featured = isOff(first) ? null : { icon: iconOf(first), name: NAMES[first]?.[0] ?? first, hue: 'amber' as const }
-  const racks = [...GROUPS.filter((g) => isGroup(g.id)).map((g, i) => ({ label: LOOK[g.id as GroupId].label, tools: [...g.commands, ...(i === 0 ? others : [])].map(tool) })),
-    { label: LOOK.mods.label, tools: MOD_FORMS.map((f) => tool(f.command)) }]
+  const featured = isOff(first) ? null : { icon: iconOf(first), name: tr(NAMES[first]?.[0] ?? first), hue: 'amber' as const }
+  const racks = [...GROUPS.filter((g) => isGroup(g.id)).map((g, i) => ({ label: tr(LOOK[g.id as GroupId].label), tools: [...g.commands, ...(i === 0 ? others : [])].map(tool) })),
+    { label: tr(LOOK.mods.label), tools: MOD_FORMS.map((f) => tool(f.command)) }]
   // Full to the brim (the mods unfolded with the light under the pointer, a form open), the workshop lends its racks, the
   // mods' first: they stand open right below, and the tab does not jump by a scene's height
   const workshop = (most: number) => racks.map((_, lent) => racks.slice(0, racks.length - lent)).reduce<ReturnType<typeof sceneCommands>>((made, groups) => made ?? sceneCommands({ px: p.px, most, featured, groups }), null)
   const scene = (most: number): RenderChildren[] => draw.scene(
     workshop(most),
-    `${total} ${plural(total, 'komenda', 'komendy', 'komend')} RelAI i ${MOD_FORMS.length} ${plural(MOD_FORMS.length, 'komenda', 'komendy', 'komend')} modów, z tego ${listed} do użycia w tej sesji.`)
+    tr`${tr.count(total, 'komenda', 'komendy', 'komend')} RelAI i ${tr.count(MOD_FORMS.length, 'komenda', 'komendy', 'komend')} modów, z tego ${listed} do użycia w tej sesji.`)
 
   const form = s.picked ? formOf(s.picked) : undefined
   return {
@@ -115,11 +121,11 @@ export function commandsTab(c: Ctx, p: Parts, s: CommandsCtx): TabView {
     body: [
       ...(form ? [<Box key="form-top" flexDirection="column">{drawer(c, p, s, form, { icon: iconOf(form.command), hint: form.command === 'relai-stage' ? stageHint(s.plan, s.stagePick) : '' })}</Box>] : []),
       <Box key="group-featured" flexDirection="column" rowGap={c.isGui ? 1 : 0}>
-        {draw.heading('featured', { icon: PANEL_ICONS.done!, title: 'Polecane teraz', count: '', isOpen: null })}
+        {draw.heading('featured', { icon: PANEL_ICONS.done!, title: tr`Polecane teraz`, count: '', isOpen: null })}
         {field('group-featured-cells', FEATURED.map((command, i) => own(command, HUES[i % HUES.length] ?? 'amber')))}
       </Box>,
       ...GROUPS.flatMap((g) => (isGroup(g.id) ? [group(g.id, g.title, String(g.commands.length), () => g.commands.map((command) => own(command, LOOK[g.id as GroupId].hue)))] : [])),
-      group('mods', 'Mody', `${MOD_FORMS.length} · ${listed} w tej sesji`, () => MOD_FORMS.map((f) => cell(f.command, LOOK.mods.hue, f.title, f.purpose, 'Nie masz tego moda. Otwórz, żeby go dodać'))),
+      group('mods', pl('Mody'), tr`${MOD_FORMS.length} · ${listed} w tej sesji`, () => MOD_FORMS.map((f) => cell(f.command, LOOK.mods.hue, tr(f.title), tr(f.purpose), tr`Nie masz tego moda. Otwórz, żeby go dodać`))),
     ],
   }
 }

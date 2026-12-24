@@ -63,7 +63,7 @@ import { docsView } from './pane-docs'
 import type { DocFilter } from './docs-words'
 import { commandsTab, foldsWith, openGroupOf } from './pane-commands'
 import type { GroupId } from './pane-commands'
-import { INSTALL_TODO } from './command-form'
+import { installTodo } from './command-form'
 import { KEEPER, keeperNow, keeperOptions } from './keeper-now'
 import { AT_REST, awake, joined, left, working as workingNow } from './live'
 import { limitsNow, nowFigures } from './now-figures'
@@ -547,7 +547,7 @@ export const register: Register = (on) => {
           toggle: () => fold('now:focus', false),
           choose: (t) => { fold('now:focus', false); attempt($, tr`Nie zapisano wyboru pracy`, chooseFocus(host, t)) },
         },
-        keeper: { isMissing: (d.names[KEEPER] ?? null) === null, copyInstall: () => copy(modOf(KEEPER)?.install ?? '', INSTALL_TODO) },
+        keeper: { isMissing: (d.names[KEEPER] ?? null) === null, copyInstall: () => copy(modOf(KEEPER)?.install ?? '', installTodo()) },
         go: choose,
       }) : now ? commandsTab(c, p, {
         data: d, plan: S.plan, stagePick: now.stagePick, picked, values: all, chat, canNew, clean, pick,
