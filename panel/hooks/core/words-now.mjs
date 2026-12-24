@@ -65,7 +65,7 @@ export const EN = Object.freeze({
   // What else goes on
   'Koszt tej sesji': 'Cost of this session',
   'jeszcze nieznany': 'not known yet',
-  'według cennika API': 'by the API price list',
+  'według cennika API': 'at API list prices',
   'z tego na ten etap: {1}': 'of it for this stage: {1}',
   'Limit 5 godzin': '5-hour limit',
   'Limit tygodnia': 'Weekly limit',

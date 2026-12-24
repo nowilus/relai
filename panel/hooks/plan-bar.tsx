@@ -15,7 +15,7 @@ import type { Work } from './focus'
 import { language, translator, pl } from './core/lang.mjs'
 import { EN } from './core/words-bar.mjs'
 import type { ActionKey } from './next-step'
-import { hasWarning } from './core/decisions.mjs'
+import { cardTitle, hasWarning } from './core/decisions.mjs'
 import { drawnButton, type ButtonIcon } from './core/drawnbutton.mjs'
 import { fit, isDrawable, measure, wordsSvg, wrap } from './core/drawntext.mjs'
 import { statusWords } from './core/plan-state.mjs'
@@ -83,7 +83,7 @@ function stepView(waiting: Waiting | null, next: NextRow | null): StepView | nul
     const yes: BarButton<ButtonIcon> = hasWarning(waiting.card)
       ? { key: 'band-see', label: tr`Zobacz`, icon: 'eye', role: 'main', onPress: waiting.see }
       : { key: 'band-yes', label: tr`Tak`, icon: 'yes', role: 'main', onPress: () => waiting.decide('tak') }
-    return { key: 'band-confirm', wordsKey: 'band-chip', words: hasWarning(waiting.card) ? tr`Karta czeka z ostrzeżeniem: ${waiting.card.title}` : tr`Karta czeka: ${waiting.card.title}`, tone: 'run', hint: hintOf(waiting.card), lines: LINES,
+    return { key: 'band-confirm', wordsKey: 'band-chip', words: hasWarning(waiting.card) ? tr`Karta czeka z ostrzeżeniem: ${cardTitle(waiting.card.title)}` : tr`Karta czeka: ${cardTitle(waiting.card.title)}`, tone: 'run', hint: hintOf(waiting.card), lines: LINES,
       buttons: [yes, { key: 'band-no', label: tr`Nie`, icon: 'no', role: 'calm', onPress: () => waiting.decide('nie') }] }
   }
   if (!next) return null

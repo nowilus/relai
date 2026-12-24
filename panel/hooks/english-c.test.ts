@@ -1,11 +1,13 @@
 import { describe, expect, test } from 'claude-code/testing'
 import { setLanguage } from './core/lang.mjs'
 import { EN as BAR } from './core/words-bar.mjs'
+import { EN as COMMAND_WORDS } from './core/words-commands.mjs'
 import { EN as FLOW_WORDS } from './core/words-flow.mjs'
 import { EN as HELP } from './core/words-help.mjs'
 import { EN as MAP } from './core/words-map.mjs'
 import { EN as SCENE_MAP } from './core/words-scene-map.mjs'
 import { EN as SIGNPOST } from './core/words-signpost.mjs'
+import { EN as THEME_WORDS } from './core/words-theme.mjs'
 import { band, hintOf } from './band'
 import { ENGLISH, ENGLISH_PLANLESS, POLISH, POLISH_PLANLESS, englishWith, guard, heardIn, polishOf } from './english-fixture'
 import type { Screen } from './english-fixture'
@@ -126,7 +128,6 @@ const SCREENS: Screen[] = priced([
   { name: 'Help: a search that finds nothing', tab: 'help', reach: search('zzzz') },
   { name: 'Help: no cheat sheet', tab: 'help', english: Object.fromEntries(Object.entries(ENGLISH).filter(([k]) => !k.endsWith('COMMANDS.md'))), polish: Object.fromEntries(Object.entries(POLISH).filter(([k]) => !k.endsWith('KOMENDY.md'))), reach: unfoldAll(['fold-help:mods']) },
   { name: 'Help: the narrowest pane', tab: 'help', columns: 31, english: OWN_EN, polish: OWN_PL, reach: unfoldAll(['fold-help:mods']) },
-  // The mods' own words are commands.mjs's and the names of RelAI's command art theme.mjs's, both of part A
   { name: 'Help: the mods', tab: 'help', reach: press('fold-help:mods') },
   { name: 'Plan bar: a stage in progress', tab: 'bar' },
   { name: 'Plan bar: a stage that may start', tab: 'bar', english: englishWith(READY), polish: PL_READY },
@@ -138,10 +139,10 @@ const SCREENS: Screen[] = priced([
   { name: 'Plan bar: narrow, a stage that may start', tab: 'bar', columns: 31, english: englishWith(READY), polish: PL_READY },
 ])
 
-const NOT_YET: string[] = ['Help: the cheat sheet of RelAI', 'Help: the mods']
+const NOT_YET: string[] = []
 // The roles of a crew are the values /relai-crew takes: the same in both languages
 const VALUES = { 'coder tester reviewer': 'coder tester reviewer' }
-const PAIRS: Readonly<Record<string, string>>[] = [BAR, FLOW_WORDS, HELP, MAP, SCENE_MAP, SIGNPOST, VALUES]
+const PAIRS: Readonly<Record<string, string>>[] = [BAR, COMMAND_WORDS, FLOW_WORDS, HELP, MAP, SCENE_MAP, SIGNPOST, THEME_WORDS, VALUES]
 
 describe('Map, Help and the plan bar', () => guard(SCREENS, NOT_YET, PAIRS))
 

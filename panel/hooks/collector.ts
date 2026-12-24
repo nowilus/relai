@@ -5,6 +5,8 @@ import { fileName, isFileOf, mergeRecords, parseRecords, serializeRecords } from
 import type { MeasureRecord } from './core/measure.mjs'
 import { pricer } from './core/pricing.mjs'
 import { digestOf } from './core/digest.mjs'
+import { translator } from './core/lang.mjs'
+import { EN } from './core/words-pane-acts.mjs'
 import type { Digest } from './core/digest.mjs'
 import type { Prices } from './data'
 import { UNREADABLE, onDisk } from './files'
@@ -14,6 +16,8 @@ import type { Host } from './host'
 import { MEASURE_DIR } from './pane-io'
 import type { Ledger } from './pane-io'
 import { othersFrom } from './records-memo'
+
+const tr = translator(EN)
 
 // ---------- the collector ----------
 // Every model request of a RelAI session, main loop and subagents (turn.step) and each
@@ -45,7 +49,7 @@ async function ledgerFor(h: Host, session: string): Promise<Ledger> {
   const file: OnDisk = found === null ? { kind: 'unreadable' } : await onDisk(h, path)
   const read = parseRecords(file.kind === 'text' ? file.text : null)
   const isUnread = file.kind === 'unreadable'
-  if (isUnread) writeError = `${name}: ${UNREADABLE}`
+  if (isUnread) writeError = `${name}: ${tr(UNREADABLE)}`
   ledger = { session, path, name, records: read.records, bad: read.bad, isUnread }
   return ledger
 }
@@ -70,10 +74,10 @@ let unwritten: Ledger[] = []
 // A file that is there and will not open stops the write: the next flush tries again.
 async function mergedWithDisk(h: Host, given: Ledger): Promise<Ledger> {
   const name = given.isUnread ? await ledgerName(h, given.session) : given.name
-  if (name === null) throw new Error(UNREADABLE)
+  if (name === null) throw new Error(tr(UNREADABLE))
   const path = given.isUnread ? join(join(h.session().cwd, MEASURE_DIR), name) : given.path
   const file = await onDisk(h, path)
-  if (file.kind === 'unreadable') throw new Error(UNREADABLE)
+  if (file.kind === 'unreadable') throw new Error(tr(UNREADABLE))
   if (file.kind === 'absent') return { ...given, name, path, isUnread: false }
   const disk = parseRecords(file.text)
   return {

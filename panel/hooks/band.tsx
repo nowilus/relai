@@ -12,7 +12,7 @@ import type { Work } from './focus'
 import { translator } from './core/lang.mjs'
 import { EN } from './core/words-bar.mjs'
 import type { Card } from './core/decisions.mjs'
-import { hasWarning } from './core/decisions.mjs'
+import { cardTitle, hasWarning } from './core/decisions.mjs'
 import { BAND, BAR_LOOK, CHIP_KEY, KEY } from './core/theme.mjs'
 import { barCard } from './bar-card'
 import { ASKING } from './next-step'
@@ -134,7 +134,7 @@ function cardRow(el: AnyTable, isGui: boolean, w: Waiting, pane: RenderChildren)
   return (
     <Box key="band-confirm" flexDirection="row" flexWrap="wrap" alignItems="center" columnGap={2} {...(isGui ? { marginTop: 1 } : {})}>
       <Box key="band-chip" flexShrink={1}>
-        <Text bold color={CHIP_KEY.warn} wrap="truncate">{tr`Karta czeka: ${w.card.title}`}</Text>
+        <Text bold color={CHIP_KEY.warn} wrap="truncate">{tr`Karta czeka: ${cardTitle(w.card.title)}`}</Text>
       </Box>
       {isWarned
         ? <Button key="band-see" label={tr`Zobacz`} variant="primary" onPress={w.see} />

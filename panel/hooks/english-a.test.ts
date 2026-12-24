@@ -159,7 +159,6 @@ const SCREENS: Screen[] = [
   } },
 ]
 
-// keeper-now.ts (part B) says where a threshold comes from: "ten projekt"
 const more: Screen[] = [
   { name: 'Card: a crew whose file moved while it waited', tab: 'map', surfaces: ['terminal'], english: crew(ENGLISH, TASKS_EN), polish: crew(POLISH, TASKS_PL), reach: async (ui, host) => {
     await openCrew(ui)
@@ -172,7 +171,7 @@ const more: Screen[] = [
   } },
 ]
 
-const NOT_YET: string[] = ['Form: /relai-cache-keeper setting=limit-warn']
+const NOT_YET: string[] = []
 // Said the same in both languages: the kind of a step, the words a command takes, the install line of a mod, and the
 // names the fixtures write in both (a group of the clean-up report, a plan typed into the form)
 const SAME_HERE = { _: 'newSession ttl straznik prog alerty progi zwrot install local temp nowhere MB coder tester b implementation submit' }

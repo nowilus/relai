@@ -7,6 +7,8 @@ import { EN as DOCS_WORDS } from './core/words-docs.mjs'
 import { EN as DOCUMENTS } from './core/words-documents.mjs'
 import { EN as LIMITS } from './core/words-limits.mjs'
 import { EN as MEASURE } from './core/words-measure.mjs'
+import { EN as ACT_WORDS } from './core/words-pane-acts.mjs'
+import { EN as DECISION_WORDS } from './core/words-decisions.mjs'
 import { EN as PRICING_WORDS } from './core/words-pricing.mjs'
 import { EN as SAVINGS } from './core/words-savings.mjs'
 import { breakdownOf, costsWorld, describedImage, ledger, measured, openPart, routed, saved } from './costs-fixture'
@@ -24,7 +26,7 @@ import type { Any, Engine, Host, Ui } from './tabs-fixture'
 // The screens need worlds of their own (a ledger and a breakdown of the context; a git), so the tests run polishOf()
 // over those worlds instead of guard().
 
-const PAIRS: readonly Readonly<Record<string, string>>[] = [CONTEXT, COSTS, DOCS_WORDS, DOCUMENTS, LIMITS, MEASURE, PRICING_WORDS, SAVINGS]
+const PAIRS: readonly Readonly<Record<string, string>>[] = [ACT_WORDS, CONTEXT, COSTS, DECISION_WORDS, DOCS_WORDS, DOCUMENTS, LIMITS, MEASURE, PRICING_WORDS, SAVINGS]
 
 /** What a screen is heard on: the world it needs, and the screen itself. */
 type Case = Screen & { build: (on: On) => Host }
@@ -130,6 +132,8 @@ const COST_CASES: Case[] = [
   money('a broken price file', part('pricing'), { files: { ...MEASURED, ...BROKEN } }),
   money('saved versions of the list', part('pricing'), { files: { ...MEASURED, ...VERSIONS } }),
   money('the price list card', part('pricing', 'pr-update'), { files: UNPRICED }),
+  money('the price list card refused', part('pricing', 'pr-update', 'confirm-no'), { files: UNPRICED }),
+  money('the price list card taken', part('pricing', 'pr-update', 'confirm-yes'), { files: UNPRICED }),
   money('nothing measured, no cost', undefined, { files: {}, cost: null, limits: [] }),
   money('only the figure of Claude Code', part('spent'), { files: {} }),
 ]
@@ -215,9 +219,10 @@ const NOT_YET: readonly string[] = []
 
 /**
  * Not words of the panel: a folder by its name on disk ("plany/", "zasoby/"), a tool's name (Bash), a unit both
- * languages write alike (KB), and git's own words under the panel's sentence.
+ * languages write alike (KB), git's own words under the panel's sentence, and the test engine's reason when no page
+ * can be fetched ("no implementation…").
  */
-const isName = (found: string) => /^(plany|zasoby) ← .*(\bplany\b|\bzasoby\b)/.test(found) || /^(bash|kb) ← /.test(found) || /^(fatal|repository|broken|bad|object) ← .*(fatal:|not a repository)/.test(found)
+const isName = (found: string) => /^(plany|zasoby) ← .*(\bplany\b|\bzasoby\b)/.test(found) || /^(bash|kb|implementation) ← /.test(found) || /^(fatal|repository|broken|bad|object) ← .*(fatal:|not a repository)/.test(found)
 /** "38%" and "12.4 KB": the figures of an English project (fmt.ts and lang.mjs say them, no word to catch). */
 const POLISH_FIGURE = /\d %|\d,\d+ ?KB|\d \d{3} tok/
 

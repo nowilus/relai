@@ -14,6 +14,7 @@ import { PANEL_ICONS } from './core/icons-panel.mjs'
 import { language, pl, translator } from './core/lang.mjs'
 import { FILTERS, savingsView } from './core/savings-view.mjs'
 import { MOD_ICON_NAMES, THEME } from './core/theme.mjs'
+import { EN as COMMAND_WORDS } from './core/words-commands.mjs'
 import { EN } from './core/words-savings.mjs'
 import { usd } from './fmt'
 import type { Ctx, Parts } from './pane-parts'
@@ -39,7 +40,7 @@ export type SavingsCtx = {
 
 type View = ReturnType<typeof savingsView>
 
-const tr = translator(EN)
+const tr = translator(EN, COMMAND_WORDS)
 const FILTER_LABEL: Readonly<Record<SavingsFilter, string>> = { chat: pl('Ta sesja'), today: pl('Dziś'), all: pl('Wszystko') }
 const FILTER_WORDS: Readonly<Record<SavingsFilter, string>> = { chat: pl('w tej sesji'), today: pl('dziś, we wszystkich sesjach'), all: pl('w całym rejestrze (14 dni)') }
 // The milestone stands beside "Wydane" of this session, so another range is said with the figure
@@ -106,7 +107,8 @@ function savedContent(c: Ctx, p: Parts, q: CostParts, d: SavingsData, s: Savings
   const most = Math.max(1, ...v.byMod.map((r) => r.saved))
   const { shown, rest } = topOf(v.byMod, (r) => r.saved)
   const rows = shown.map((r, i): TrailRow => {
-    const name = MOD_FORMS.find((f) => f.command === r.mod)?.title ?? r.mod
+    const title = MOD_FORMS.find((f) => f.command === r.mod)?.title
+    const name = title ? tr(title) : r.mod
     return {
       icon: MOD_ICONS[MOD_ICON_NAMES[r.mod as keyof typeof MOD_ICON_NAMES] ?? ''] ?? PANEL_ICONS.savings!, hue: hueOf(i), name,
       note: `${Object.hasOwn(ACTION_WORDS, r.action) ? tr(ACTION_WORDS[r.action]!) : r.action} · ${nRecords(r.count)}`, end: [{ words: nTokens(r.saved), tone: 't' }], share: Math.max(0, r.saved) / most, label: `${name}: ${nTokens(r.saved)}`,

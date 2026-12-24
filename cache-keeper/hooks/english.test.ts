@@ -14,9 +14,8 @@ const PAIRS: readonly Readonly<Record<string, string>>[] = [KEEPER, LOGIC, DRAW]
 // The data of the screens, and what both languages write the same way
 const DATA = ['claude', 'code', 'opus', 'cache', 'relai', 'plan', 'ping', 'guard', 'status', 'proj', 'md', 'docs', 'state', 'src', 'clear', 'go on', 'abc', 'zz', 'nothing',
   'summary', 'closed', 'resume', 'vetoed', 'auto', 'compact', 'compaction', 'handoff', 'skill', 'limit', 'checkpoint', 'core', 'keeper', 'pl', 'engine', 'plugin', 'implementation']
-// A screen waits here only for words of another part of step 2. parsePriceFile (core/panel/pricing.mjs, part B) says
-// what is wrong with a price list in Polish until part B gives it its English words
-const NOT_YET: readonly string[] = ['a price list of the wrong shape']
+// A screen that still says something in Polish waits here; the list may only shrink
+const NOT_YET: readonly string[] = []
 
 // What a prompt carries in Polish on purpose: a program or a skill reads it letter by letter (handoff.ts). The guard
 // takes these out, and nothing else

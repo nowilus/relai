@@ -17,6 +17,7 @@ import type { Phrase, SheetRow } from './core/phrases.mjs'
 import { FORMS, MODS, MOD_FORMS } from './core/commands.mjs'
 import type { Mod } from './core/commands.mjs'
 import { translator } from './core/lang.mjs'
+import { EN as COMMAND_WORDS } from './core/words-commands.mjs'
 import { EN } from './core/words-help.mjs'
 import { sceneHelp } from './core/scene-help.mjs'
 import type { PanelIcon } from './core/trail.mjs'
@@ -25,19 +26,19 @@ import { TABS } from './pane-parts'
 import type { Ctx, Parts, TabView } from './pane-parts'
 import type { TrailCell } from './trail-draw'
 
-const tr = translator(EN)
+const tr = translator(EN, COMMAND_WORDS) // the mods and their forms are named by commands.mjs
 
 const wordsIn = (query: string) => query.toLowerCase().split(/\s+/).filter(Boolean)
 const formsOf = (m: Mod) => MOD_FORMS.filter((f) => f.mod === m.id)
 // A project's own command ('/relai-release') stands in docs/KOMENDY.md with no form in the panel: a button would lead nowhere
 const hasForm = (command: string) => [...FORMS, ...MOD_FORMS].some((f) => f.command === command)
 
-// The mods the search keeps: every word of the query in the mod's words or its commands
+// The mods the search keeps: every word of the query in the mod's words or its commands, as the screen says them
 export function searchMods(query: string): readonly Mod[] {
   const words = wordsIn(query)
   if (!words.length) return MODS
   return MODS.filter((m) => {
-    const hay = [m.id, m.title, m.what, m.when, ...formsOf(m).flatMap((f) => [`/${f.command}`, f.title, f.purpose])].join(' ').toLowerCase()
+    const hay = [m.id, tr(m.title), tr(m.what), tr(m.when), ...formsOf(m).flatMap((f) => [`/${f.command}`, tr(f.title), tr(f.purpose)])].join(' ').toLowerCase()
     return words.every((w) => hay.includes(w))
   })
 }
@@ -156,7 +157,7 @@ export function helpTab(c: Ctx, p: Parts, s: HelpCtx): TabView {
     const forms = formsOf(m)
     const isOff = forms.every((f) => (d.names[f.command] ?? null) === null)
     const asked = wordsIn(q)
-    const first = forms.find((f) => asked.length > 0 && asked.every((w) => `${f.command} ${f.title} ${f.purpose}`.toLowerCase().includes(w))) ?? forms[0]
+    const first = forms.find((f) => asked.length > 0 && asked.every((w) => `${f.command} ${tr(f.title)} ${tr(f.purpose)}`.toLowerCase().includes(w))) ?? forms[0]
     return reading(`mod-${m.id}`, first?.command ?? m.id, [
       <Text key="name" bold color={THEME.title}>{isOff ? tr`${tr(m.title)} · nie masz go w tej sesji` : tr(m.title)}</Text>,
       <Text key="what" color={THEME.body}>{tr(m.what)}</Text>,
