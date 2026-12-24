@@ -26,7 +26,7 @@ export async function holdsHere($: Parameters<TestBody>[0], on: Parameters<TestB
 }
 
 export type Surface = 'desktop' | 'vscode' | 'terminal'
-type Draw = (el: Elements['desktop'], how: TrailHow) => unknown
+type Draw = (el: Elements['desktop'], how: TrailHow, most: number) => unknown
 /**
  * A pane drawn from data a test makes up, by the road the mod's own pane goes: howOf, then withinBudget. Called before any
  * other use of `$` in the test; what it returns mounts the pane as often as wanted.
@@ -37,7 +37,7 @@ export function benchOf($: Parameters<TestBody>[0], on: Parameters<TestBody>[1],
     const el = $.ui.resolve(e) as Elements['desktop']
     if (!now) throw new Error('trail-bench: nothing to draw')
     const { draw, version } = now
-    return withinBudget(howOf(el, { surface: e.surface, columns: e.props.bodyColumns, version, aside: 2 }), (how) => draw(el, how)) as RenderChildren
+    return withinBudget(howOf(el, { surface: e.surface, columns: e.props.bodyColumns, version, aside: 2 }), (how, most) => draw(el, how, most)) as RenderChildren
   })
   return (surface: Surface, columns: number, draw: Draw, version = '2.1.355') => {
     now = { draw, version }

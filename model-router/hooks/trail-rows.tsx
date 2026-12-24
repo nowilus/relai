@@ -21,6 +21,8 @@ export type TrailStop = {
   /** The state's sign for the version in words: the drawn letters have none. */
   sign?: string
   sides: Side[]
+  /** Said in words though the rest is drawn: a long list keeps the drawings of its first rows only. */
+  isSaid?: boolean
   /** Text and cards below the row; the road goes on beside them. */
   under?: RenderChildren[]
 }
@@ -42,7 +44,7 @@ const roadSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="${LEFT}" height=
   + `<path d="M${ROAD} 0V${ROAD_TALL}" stroke="#fff" stroke-opacity=".35" stroke-dasharray="2.6 3.2"/></g></svg>`
 
 const wide = (s: TrailStop) => s.sides.reduce((sum, x) => sum + x.w + GAP, 0)
-const isDrawable = (s: TrailStop) => isPlain([s.row.name, s.row.note, ...s.row.end.map((e) => e.words)])
+const isDrawable = (s: TrailStop) => !s.isSaid && isPlain([s.row.name, s.row.note, ...s.row.end.map((e) => e.words)])
 
 export function trailRows(el: Table, how: TrailHow, key: string, stops: readonly TrailStop[]): RenderChildren {
   const { Box, Text, Button } = el
@@ -81,7 +83,7 @@ export function trailRows(el: Table, how: TrailHow, key: string, stops: readonly
   const part = (from: number, some: readonly TrailStop[]): RenderChildren[] => {
     const [first] = some
     if (!first) return []
-    const d = some.length > LIST_ROWS ? null : list(w, some.map((s) => s.row), { isStart: from === 0, isEnd: from + some.length - 1 === last })
+    const d = some.length > LIST_ROWS || first.isSaid ? null : list(w, some.map((s) => s.row), { isStart: from === 0, isEnd: from + some.length - 1 === last })
     if (!d || !Svg) {
       if (some.length < 2) return [inWords(first, from)]
       const half = Math.min(LIST_ROWS, Math.ceil(some.length / 2))
@@ -102,7 +104,7 @@ export function trailRows(el: Table, how: TrailHow, key: string, stops: readonly
             ))}
           </Box>
         </Box>
-        {isBeside && aside > 0 ? empty('beside', GAP, 1) : null}
+        {isBeside && aside > 0 ? empty('beside', GAP - 1, 1) : null /* the lane beside takes the px left */}
         {isBeside && aside > 0 ? (
           <Box key="sides" flexDirection="column" flexShrink={0}>
             {some.map((s) => (s.sides.length === 1 && s.sides[0]?.isTall ? s.sides[0].el : (

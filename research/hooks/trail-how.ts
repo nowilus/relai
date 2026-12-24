@@ -50,14 +50,20 @@ export function treeWeight(node: unknown): number {
 
 export const isLight = (tree: unknown): boolean => treeWeight(tree) <= DRAW_LIMIT && JSON.stringify(tree).length <= TREE_CHARS
 
-/** The tree of `draw` with all the drawing its budget holds: first without the light under the pointer, at last in words. */
-export function withinBudget<T>(how: TrailHow, draw: (how: TrailHow) => T): T {
-  const some = [how, { ...how, isLit: false }].filter((x) => x.isDrawn)
-  for (const x of some) {
-    const tree = draw(x)
+/** Rows of a long list that keep their drawing, step by step; the older ones are then said in words. */
+const ROWS_KEPT = [Infinity, 12, 8, 4] as const
+/**
+ * The tree of `draw` with all the drawing its budget holds: the light under the pointer goes first, then the drawings of
+ * the older rows (`most`: how many keep theirs), at last all of them. Nothing the pane says goes away.
+ */
+export function withinBudget<T>(how: TrailHow, draw: (how: TrailHow, most: number) => T): T {
+  const dim = { ...how, isLit: false }
+  const steps = how.isDrawn ? [...(how.isLit ? [[how, Infinity] as const] : []), ...ROWS_KEPT.map((most) => [dim, most] as const)] : []
+  for (const [x, most] of steps) {
+    const tree = draw(x, most)
     if (isLight(tree)) return tree
   }
-  return draw({ ...how, isDrawn: false, isLit: false })
+  return draw({ ...dim, isDrawn: false }, Infinity)
 }
 
 export type Pick = { key: string, label: string, isOn: boolean, icon: TrailAct['icon'], press: () => void }
