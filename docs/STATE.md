@@ -1,6 +1,6 @@
 # STATE — RelAI
 
-Stan na: 2026-12-24 (RelAI 3.13.1; NOWY_WYGLAD E2–E4 oraz E4–E6 planu USPRAWNIENIA_PANELU zamknięte, niewydane; E7 panelu zrobiony i scalony, czeka na decyzję Łukasza)
+Stan na: 2026-12-24 (RelAI 3.13.1; NOWY_WYGLAD E2–E4 oraz E4–E7 planu USPRAWNIENIA_PANELU zamknięte, niewydane)
 
 ## Gdzie jesteśmy
 
@@ -18,7 +18,7 @@ Na maszynie Łukasza `relai` 3.13.1 stoi w zakresie `user` i lokalnie w tym repo
 w PATH to 2.1.355 (od 2.1.354 aliasy `opus` i `sonnet` uruchamiają modele 5.6). Tryb „RelAI tylko
 w projektach” jest dostępny (`relai-scope.js apply`), ale nie jest włączony.
 
-Aktywny plan: NOWY_WYGLAD (E2–E4 zamknięte); E7 planu USPRAWNIENIA_PANELU jest scalony i czeka na Łukasza, bez wydania do jego powrotu (D-100). Główny model pracy to Opus 5.6, subagentów Sonnet 5.6 (D-95); na 5.6 skille wyzwalają się
+Aktywny plan: NOWY_WYGLAD (E2–E4 zamknięte); plan USPRAWNIENIA_PANELU ma wszystkie etapy zamknięte i czeka na wydanie 2 i odbiór. Główny model pracy to Opus 5.6, subagentów Sonnet 5.6 (D-95); na 5.6 skille wyzwalają się
 14 na 14 ([pomiar](archiwum/pomiary/EVAL_TRIGGERS_2026-12-21.md)), a 12 z 13 zachowań przeszło bez poprawek.
 PANEL_CODEX wstrzymany 2026-10-27 decyzją Łukasza.
 Push do `main` uruchamia testy rdzenia i adapterów (`testy.yml`), chyba że zmienia tylko `docs/` albo `site/`. Opinii spoza projektu nadal nie ma.
@@ -147,11 +147,11 @@ Push do `main` uruchamia testy rdzenia i adapterów (`testy.yml`), chyba że zmi
   w całym RelAI. E1 zamknięty: wybrany „Szlak” ([WZOR.md](plany/NOWY_WYGLAD/WZOR.md)). E2 zamknięty 2026-12-24, niewydany:
   Szlak, sześć scen i 48 ikon we wspólnym kodzie, nagłówki Nunito w panelu i kokpicie. E3 zamknięty
   2026-12-24, niewydany: plany HTML i pakiet przekazania w stylu Szlaku. E4 zamknięty tego samego dnia, niewydany:
-  osiem paneli siedmiu modów w Szlaku, czeka na obejrzenie w aplikacji. E5 (logo, README, wydanie) po E7 panelu.
+  osiem paneli siedmiu modów w Szlaku, czeka na obejrzenie w aplikacji. E5 (logo, README, wydanie) odblokowany, bez promptu.
 - **Przeplata się z nim [USPRAWNIENIA_PANELU](plany/USPRAWNIENIA_PANELU/STATUS.md)** — ZAAKCEPTOWANY 2026-12-22, 8 etapów:
-  E1, E2 i E8 wydane, E3–E6 zamknięte. Niewydane: E4 (jeden pas na pytanie, pracę i wynik, „Panel” na pasku planu),
+  wszystkie zamknięte, otwarty do wydania 2 i odbioru. Niewydane: E4 (jeden pas na pytanie, pracę i wynik, „Panel” na pasku planu),
   E5 („Teraz” na wejściu, komendy w kaflach) i E6 (Koszty z Oszczędnościami i „Kontekstem”, Dokumenty, Mapa ze startem etapu, Pomoc).
-  E7 (panel i paski po angielsku w projekcie angielskim) scalony, czeka na „tak” Łukasza: części pisał Sonnet, przejrzał Opus. W wydanym 0.26.1 „Zamknij” w formularzu komendy nie działa, a „Zaczynamy”
+  E7 (panel i paski po angielsku w projekcie angielskim) przyjęty 2026-12-24. W wydanym 0.26.1 „Zamknij” w formularzu komendy nie działa, a „Zaczynamy”
   zostaje na pasku po odmowie; „Otwórz E… obok” gubi model, gdy plan wymienia dwa (P-096). Poprawki czekają na wydanie 2.
 - **Po całej przebudowie: [LEKKA_INSTALACJA](plany/LEKKA_INSTALACJA/STATUS.md)** (kolejność: decyzja Łukasza
   2026-12-23; przed startem aneks z nową bazą) — ZAAKCEPTOWANY 2026-12-03, 5 etapów, Opus 5.6, baza

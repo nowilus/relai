@@ -880,6 +880,33 @@ Autor: RelAI (Opus 5.6, wykonawcy części Sonnet 5.6) + Lukasz
 
 **Do zrobienia przez człowieka:**
 
-- Zdecydować, czy przyjąć E7 mimo modelu wykonawcy (propozycja: przyjąć). OTWARTE.
+- Zdecydować, czy przyjąć E7 mimo modelu wykonawcy (propozycja: przyjąć). *(rozstrzygnięte 2026-12-24 — „Przyjmuję E7”)*
 - Obejrzeć angielski panel i paski w aplikacji. OTWARTE.
 - Zgoda na skasowanie katalogów roboczych E7: pięć gałęzi, ok. 6400 plików i 670 MB. OTWARTE.
+
+### 2026-12-24 — USPRAWNIENIA_PANELU E7 przyjęty: galeria i próbny panel do oceny
+
+Autor: RelAI (Opus 5.6) + Lukasz
+
+**Zrobione:**
+
+- Galeria ekranów w jednym pliku (`galeria.html` w katalogu roboczym `scal-e7/`, poza repo): panel, karta startu, paski i okna siedmiu modów, z wyborem
+  motywu, języka i szerokości. Polskie ekrany panelu powstały z dokumentów tego projektu; koszty i limity są próbne.
+- Próbna kopia nowego panelu (`relai-panel-proba`) wczytana do bieżącej sesji obok zainstalowanego 0.26.1.
+- Łukasz przyjął E7 („Przyjmuję E7”). Etap ma status ZREALIZOWANY, a punkt 1 Weryfikacji zostaje nieodhaczony, z adnotacją o decyzji.
+
+**Zweryfikowane — jak dokładnie:**
+
+- Galeria w przeglądarce aplikacji: 14 ekranów w obu językach i szerokościach, rysunki się wczytują; „Mapa: etapy” jest tylko po polsku.
+- Panel na Claude Code 2.1.357, z którego korzysta aplikacja: 1662 z 1662. Próbna kopia przechodzi `plugin validate`, aplikacja ją wczytała i otworzyła okno;
+  jego wnętrza sesja prowadząca nie widziała.
+- Kodu ten wpis nie zmienia, więc testów nie powtórzono.
+
+**Świadomie odłożone:**
+
+- Zamknięcie planu: dopiero po wydaniu 2 i odbiorze (prompt E7, „Domknięcie”, punkt 3).
+- `PROMPT_ETAP_5.md` planu NOWY_WYGLAD: etap jest odblokowany, prompt powstanie po „tak” Łukasza.
+
+**Do zrobienia przez człowieka:**
+
+- Bez nowych pozycji; otwarte bramki stoją w `STATUS.md` obu planów. Próbny panel zdejmuje sesja prowadząca, gdy Łukasz skończy oglądać.

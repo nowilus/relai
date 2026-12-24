@@ -105,6 +105,7 @@ Rzecz potrzebna spoza listy → sygnał odchylenia: zapisujesz ją we wpisie jak
 Każdy punkt, który przeszedł, odhaczasz (`- [ ]` → `- [x]`) w **swoim wpisie**; ten prompt odhacza sesja prowadząca.
 
 - [ ] Model sesji ma klasę `strong` albo wyższą, a E6 ma status `ZREALIZOWANY` (krok 2: krok 1 jest scalony).
+      *(nie przeszedł: części A–D pisał Sonnet 5.6; etap przyjęty decyzją Łukasza 2026-12-24)*
 - [x] Odczyt wszystkich planów, promptów, ściągi i ustawień tego repo przed i po zmianie jest identyczny; test pada na podłożonej różnicy.
 - [x] Polski panel bez zmian: wszystkie dotychczasowe testy przechodzą bez zmiany oczekiwanych słów; każda zmieniona linia testu ma powód we wpisie.
 - [x] Krok 1: angielski projekt pokazuje plan, etap, punkty, statusy, frazy i komendy; start etapu wysyła właściwą komendę.
