@@ -292,7 +292,7 @@ miesięcznie <span class="et et-s">SZACUNEK</span>.
     <svg id="s-wyk" viewBox="0 0 700 220" role="img" aria-label="Skumulowany bilans przez 24 miesiące, przeliczany na żywo z pól symulatora">
       <g id="s-siatka" class="w-siatka"></g>
       <path id="s-obszar" class="w-obszar"/>
-      <line id="s-os" class="w-os" x1="46" y1="110" x2="682" y2="110"/>
+      <line id="s-os" class="w-os" x1="46" y1="110" x2="664" y2="110"/>
       <path id="s-linia" class="w-linia"/>
       <circle id="s-punkt" class="w-punkt" r="7" opacity="0"/>
       <text id="s-opis" class="t-nazwa" x="0" y="0"></text>
@@ -398,7 +398,7 @@ function(){
     function rysuj(r){
       var svg = document.getElementById('s-linia');
       if (!svg) return;
-      var L = 46, R = 682, M = {{MIESIECY_WYKRESU}}, gora = 22, dol = 184;
+      var L = 46, R = 664, M = {{MIESIECY_WYKRESU}}, gora = 22, dol = 184;
       var pkt = [], min = 0, max = 0;
       for (var m = 0; m <= M; m++){ var y = r.bilans*m - r.wdr; pkt.push(y); if (y<min) min=y; if (y>max) max=y; }
       var zakres = Math.max(max-min,1);
@@ -406,8 +406,7 @@ function(){
       function sx(m){ return L + (m/M)*(R-L); }
       var d = 'M'+sx(0).toFixed(1)+','+sy(pkt[0]).toFixed(1);
       for (var i = 1; i <= M; i++){
-        var x0=sx(i-1), y0=sy(pkt[i-1]), x1=sx(i), y1=sy(pkt[i]), cx=(x0+x1)/2;
-        d += ' C'+cx.toFixed(1)+','+y0.toFixed(1)+' '+cx.toFixed(1)+','+y1.toFixed(1)+' '+x1.toFixed(1)+','+y1.toFixed(1);
+        d += ' L'+sx(i).toFixed(1)+','+sy(pkt[i]).toFixed(1);
       }
       svg.setAttribute('d', d);
       var yz = sy(0);
@@ -435,7 +434,7 @@ function(){
         if (isFinite(r.zwrot) && r.zwrot <= M){
           var x = sx(r.zwrot);
           kropka.setAttribute('cx', x.toFixed(1)); kropka.setAttribute('cy', yz.toFixed(1)); kropka.setAttribute('opacity','1');
-          opis.setAttribute('x', Math.min(x+12, R-190).toFixed(1)); opis.setAttribute('y', (yz-13).toFixed(1));
+          opis.setAttribute('x', Math.min(x+12, R-190).toFixed(1)); opis.setAttribute('y', Math.min(yz+24, dol-4).toFixed(1));
           opis.textContent = '{{OPIS_PUNKTU}}' + f1.format(r.zwrot) + ' {{JEDNOSTKA_OSI}}';
         } else { kropka.setAttribute('opacity','0'); opis.textContent = ''; }
       }

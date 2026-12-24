@@ -66,7 +66,7 @@
 }
 
 *{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%; scroll-behavior:smooth; scroll-padding-top:1.5rem}
+html{-webkit-text-size-adjust:100%; scroll-padding-top:1.5rem}
 body{margin:0; color:var(--txt); background:var(--kartka); font-family:var(--pis); font-size:16px; line-height:1.62; font-weight:450}
 a{color:var(--bursztyn); text-underline-offset:3px}
 :focus-visible{outline:3px solid var(--niebo); outline-offset:3px; border-radius:6px}
@@ -140,8 +140,9 @@ h1{margin:0 0 .6rem; font-weight:800; font-size:clamp(1.85rem,1.3rem + 2.4vw,2.9
 .szlak li:last-child{--wyj-jest:none; --meta:inline}
 .szlak .zrobiony,.szlak .teraz,.szlak .gotowy,.szlak .pominiety{--czeka:none}
 .szlak .zrobiony{--zrobiony:inline; --wej:var(--przebyta); --wyj:var(--przebyta)}
-.szlak .teraz{--teraz:inline; --wej:var(--przebyta)}
-.szlak .gotowy{--gotowy:inline; --wej:var(--przebyta)}
+.szlak .teraz{--teraz:inline}
+.szlak .gotowy{--gotowy:inline}
+.szlak .zrobiony + .teraz,.szlak .zrobiony + .gotowy{--wej:var(--przebyta)}
 .szlak .pominiety{--pominiety:inline}
 @media screen and (max-width:640px){
   /* na telefonie jeden rząd do przesunięcia palcem, żeby szlak nie odsuwał treści */
@@ -152,7 +153,7 @@ h1{margin:0 0 .6rem; font-weight:800; font-size:clamp(1.85rem,1.3rem + 2.4vw,2.9
 }
 
 /* ——— KOMPONENT: sekcja (kamień milowy i darń) ——— */
-section{margin:0 0 3.4rem; scroll-margin-top:4rem}
+section{display:flow-root; margin:0 0 3.4rem; scroll-margin-top:4rem}
 @media screen and (min-width:1080px){section{scroll-margin-top:1.6rem}}
 .tyt-sek{display:flex; align-items:flex-end; gap:.35rem .8rem; flex-wrap:wrap; margin:0 0 1.3rem; border-bottom:2.6px solid var(--darn)}
 .tyt-sek .kamien{flex:none; width:2.9rem; height:2.77rem; margin-bottom:-1px; overflow:visible}
@@ -178,7 +179,8 @@ ul.hak.nie .kryt{color:var(--txt-2)}
 .uwaga > b{font-weight:800}
 .uwaga p{margin:0 0 .4rem; max-width:none}
 .uwaga p:last-child{margin-bottom:0}
-@media (min-width:900px){.uwaga{float:right; width:19rem; margin:.1rem 0 1.2rem 2rem}}
+/* obok tekstu, ale nie nad tabelą ani figurą: te biorą całą szerokość */
+@media (min-width:900px){.uwaga:not(:has(+ .przewin,+ figure,+ .sym)){float:right; width:19rem; margin:.1rem 0 1.2rem 2rem}}
 
 /* ——— KOMPONENT: etykieta liczby (D-63) ——— */
 .et{display:inline-block; padding:.02rem .42rem; border-radius:6px; font-size:.7rem; font-weight:800; letter-spacing:.04em; line-height:1.5; white-space:nowrap; vertical-align:.08em}
@@ -282,7 +284,7 @@ marker .wyjatek{stroke-dasharray:none}
 .miara b{font-weight:800}
 .miara .tor{position:relative; height:1.05rem; border-radius:99px; background:var(--kartka-2); box-shadow:inset 0 0 0 1.5px var(--linia-2)}
 .miara .tor::before,.miara .tor::after{content:""; position:absolute; inset:0 auto 0 0; border-radius:99px; border:2px solid var(--tusz)}
-.miara .tor::before{width:calc(var(--do)/var(--max)*100%); background:var(--na-bursztyn)}
+.miara .tor::before{width:calc(var(--do)/var(--max)*100%); background:rgba(242,174,69,.36)}
 .miara .tor::after{width:calc(var(--od)/var(--max)*100%); background:#f2ae45}
 
 /* ——— KOMPONENT: symulator ——— */
@@ -312,7 +314,6 @@ footer .pis{margin-left:auto; font-weight:750}
 
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{transition:none!important; animation:none!important}
-  html{scroll-behavior:auto}
 }
 
 /* ——— DRUK: jasno, wszystko rozwinięte, nic nie pęka w pół wiersza ——— */
@@ -374,7 +375,7 @@ footer .pis{margin-left:auto; font-weight:750}
   <div class="metki">
     <div class="metka b-zielen"><svg class="przyst" aria-hidden="true"><use href="#r-medal"/></svg><span>status <b>{{STATUS}}</b></span></div>
     <div class="metka"><svg class="przyst" aria-hidden="true"><use href="#r-cel"/></svg><span>etapów <b>{{LICZBA_ETAPOW}}</b></span></div>
-    <div class="metka b-niebo"><svg class="przyst" aria-hidden="true"><use href="#r-wskaznik"/></svg><span>pracochłonność <b>{{PRACOCHLONNOSC}} <span class="et et-s">SZACUNEK</span></b></span></div>
+    <div class="metka b-niebo"><svg class="przyst" aria-hidden="true"><use href="#r-wskaznik"/></svg><span>pracochłonność <b>{{PRACOCHLONNOSC}}</b> <span class="et et-s">SZACUNEK</span></span></div>
     <div class="metka b-kamien"><svg class="przyst" aria-hidden="true"><use href="#r-robot"/></svg><span>model etapów <b>{{MODEL_WYKONAWCZY}}</b></span></div>
   </div>
   <!--{{SZLAK_ETAPOW}}-->
@@ -502,22 +503,34 @@ footer .pis{margin-left:auto; font-weight:750}
   var nav = document.querySelector('.pasek nav');
   var linki = wszystkie('a', nav);
   var sekcje = linki.map(function(a){ return document.querySelector(a.getAttribute('href')); });
+  var zaznaczona = -1;
   function zaznacz(i){
+    if (i === zaznaczona) return;
+    zaznaczona = i;
     linki.forEach(function(a, j){
       a.classList.toggle('tu', i === j);
       if (i === j) a.setAttribute('aria-current', 'location'); else a.removeAttribute('aria-current');
     });
     nav.scrollLeft = linki[i].offsetLeft - nav.offsetLeft - nav.clientWidth/2 + linki[i].offsetWidth/2;
   }
-  if ('IntersectionObserver' in window){
-    var io = new IntersectionObserver(function(w){
-      w.forEach(function(x){
-        var i = sekcje.indexOf(x.target);
-        if (x.isIntersecting && i >= 0) zaznacz(i);
-      });
-    }, {rootMargin:'-12% 0px -72% 0px'});
-    sekcje.forEach(function(s){ if (s) io.observe(s); });
+  function sekcjaPodOkiem(){
+    var i = 0;
+    sekcje.forEach(function(s, j){ if (s && s.getBoundingClientRect().top < 140) i = j; });
+    /* na końcu strony ostatnie sekcje nie dojdą do góry: liczy się ta, do której prowadził spis */
+    if (window.innerHeight + window.scrollY < document.documentElement.scrollHeight - 2) return i;
+    var cel = linki.findIndex(function(a){ return a.getAttribute('href') === location.hash; });
+    return cel >= i ? cel : linki.length - 1;
   }
+  var czeka = false;
+  function odswiezSpis(){
+    if (czeka) return;
+    czeka = true;
+    requestAnimationFrame(function(){ czeka = false; zaznacz(sekcjaPodOkiem()); });
+  }
+  window.addEventListener('scroll', odswiezSpis, {passive:true});
+  window.addEventListener('resize', odswiezSpis);
+  window.addEventListener('hashchange', odswiezSpis);
+  odswiezSpis();
 
   /*{{SKRYPT_SYMULATORA}}*/
 })();
