@@ -151,5 +151,3 @@ export function mergeSettings(saved: unknown): Settings {
   if (!saved || typeof saved !== 'object') return DEFAULT_SETTINGS
   return { ...DEFAULT_SETTINGS, ...(saved as Partial<Settings>) }
 }
-
-export const RELAI_MARKER = /Wersja RelAI|RelAI version/

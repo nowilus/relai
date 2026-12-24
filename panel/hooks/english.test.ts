@@ -74,6 +74,16 @@ describe('an English project is read as a Polish one is', () => {
     expect([...host.prompts, ...host.ran].filter((r) => r.includes('relai-stage'))).toEqual([expect.stringMatching(/relai:relai-stage PANEL_X E2 --zgoda-panelu /)])
   })
 
+  test('the phrases and the commands of its cheat sheet are on Help', async ($, on) => {
+    world(on, ENGLISH)
+    const ui = await open($, 100, 'terminal')
+    await ui.press({ key: 'tab-help' })
+    const said = wordsOf(await ui.drawn())
+    for (const phrase of ["let's continue", 'status check', 'wrapping up']) expect(said).toContain(phrase)
+    await ui.press({ key: 'fold-help:sheet' })
+    expect(wordsOf(await ui.drawn())).toContain('packs the project into an archive')
+  })
+
   test('the language follows the project when another one opens, both ways', async ($, on) => {
     const host = world(on, ENGLISH)
     const first = await open($, 100, 'terminal')

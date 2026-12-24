@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'claude-code/testing'
-import { basename, clip, clock, duration, fileStamp, join, limitsText, minutes, pct, tokens, usd } from './fmt'
+import { basename, clip, clock, duration, fileStamp, join, limitsText, minutes, pct, setFmtLanguage, tokens, usd } from './fmt'
 
 // One fmt.ts for the bars above the prompt and the agents pane (AUDYT_MODOW Z6): the same file, byte for byte,
 // in relai-panel, relai-progress and relai-cache-keeper (core/panel/tests/mods-parity.test.js
@@ -63,4 +63,11 @@ describe('the rest of the union, as each plugin had it', () => {
     expect(join('C:\\proj\\', 'docs/STATE.md')).toBe('C:/proj/docs/STATE.md')
     expect(basename('C:\\proj\\docs\\STATE.md')).toBe('STATE.md')
   })
+})
+
+test('in an English project: its own words and a percent without a space; back in Polish as before', () => {
+  setFmtLanguage('en')
+  expect([usd(null), pct(1, 3), pct(1, 1000), limitsText([{ kind: 'seven_day', percentUsed: 7 }])]).toEqual(['price unknown', '33%', '<1%', 'week 7%'])
+  setFmtLanguage(null)
+  expect([usd(null), pct(1, 3), pct(1, 1000), limitsText([{ kind: 'seven_day', percentUsed: 7 }])]).toEqual(['cena nieznana', '33 %', '<1 %', 'tydzień 7%'])
 })

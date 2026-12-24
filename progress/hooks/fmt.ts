@@ -7,8 +7,8 @@
 // a copy drifts. Change all three together; the union of what the three need lives here.
 
 const SAID = {
-  pl: { unpriced: 'cena nieznana', limits: { five_hour: '5 h', seven_day: 'tydzień', spend_limit: 'budżet' } }, // pl:read
-  en: { unpriced: 'price unknown', limits: { five_hour: '5 h', seven_day: 'week', spend_limit: 'budget' } },
+  pl: { unpriced: 'cena nieznana', percent: ' %', limits: { five_hour: '5 h', seven_day: 'tydzień', spend_limit: 'budżet' } }, // pl:read
+  en: { unpriced: 'price unknown', percent: '%', limits: { five_hour: '5 h', seven_day: 'week', spend_limit: 'budget' } },
 } as const
 let said: (typeof SAID)['pl' | 'en'] = SAID.pl
 
@@ -43,8 +43,8 @@ export function tokens(n: number): string {
 // nothing never reads 0 %.
 export function pct(part: number, whole: number): string {
   const p = whole > 0 ? (part / whole) * 100 : 0
-  if (p > 0 && p < 1) return '<1 %'
-  return `${p < 100 ? Math.min(99, Math.round(p)) : Math.round(p)} %`
+  if (p > 0 && p < 1) return `<1${said.percent}`
+  return `${p < 100 ? Math.min(99, Math.round(p)) : Math.round(p)}${said.percent}`
 }
 
 // The account's limits in whole percents: "5 h 42% · tydzień 7%"
