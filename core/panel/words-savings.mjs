@@ -1,0 +1,76 @@
+// RelAI core / panel: words-savings — the English words of "Zaoszczędzone": pane-savings.tsx (lang.mjs says how a pair works).
+
+/** @type {import('./lang.mjs').Pairs} */
+export const EN = Object.freeze({
+  'Ta sesja': 'This session',
+  'Dziś': 'Today',
+  'Wszystko': 'Everything',
+  'w tej sesji': 'in this session',
+  'dziś, we wszystkich sesjach': 'today, in all sessions',
+  'w całym rejestrze (14 dni)': 'in the whole ledger (14 days)',
+  ' · dziś': ' · today',
+  ' · 14 dni': ' · 14 days',
+
+  // What a mod did
+  'zmniejszone obrazy': 'images made smaller',
+  'obrazy opisane słowami': 'images described in words',
+  'odpowiedzi usług bez pustych pól': 'service replies without empty fields',
+  'skrócone odpowiedzi usług': 'shortened service replies',
+  'notatki zamiast długich tekstów': 'notes instead of long texts',
+  'notatki użyte ponownie': 'notes used again',
+  'zmieniony model agenta': 'agent’s model changed',
+  'model agenta bez zmiany': 'agent’s model kept',
+  'nieudany wybór modelu': 'model choice failed',
+  'dobrany poziom wysiłku': 'effort level picked',
+  'plan badania': 'research plan',
+  'szybkie badanie': 'quick research',
+  'wybór źródeł': 'sources picked',
+  'połączone wyniki badania': 'research results merged',
+  'krótszy wynik badania': 'shorter research result',
+  'część badania': 'part of the research',
+  'nieudana część badania': 'failed part of the research',
+
+  'token|tokeny|tokenów': 'token|tokens',
+  'zapis|zapisy|zapisów': 'record|records',
+  'zmiana|zmiany|zmian': 'change|changes',
+  'wywołanie|wywołania|wywołań': 'call|calls',
+
+  // The tiles
+  'Tyle Claude nie czytał': 'Claude did not have to read',
+  'szacunek, brak ceny': 'an estimate, no price',
+  'szacunek: ~{1}': 'estimate: ~{1}',
+  'Koszt pomocników': 'Cost of helpers',
+  'brak ceny': 'no price',
+  'zmierzone, żaden nie pracował': 'measured, none ran',
+  'zmierzone, {1} {2}': 'measured, {1} {2}',
+  'Tańszy model agenta': 'Cheaper agent model',
+  'Bilans': 'Balance',
+  'brak': 'none',
+  'szacunek: oszczędność {1}minus pomocnicy': 'estimate: savings {1}minus helpers',
+  'i tańszy model ': 'and the cheaper model ',
+
+  // How each figure was reckoned
+  '{1}, {2} mniej (szacunek) {3}.': '{1}, {2} fewer (estimate) {3}.',
+  'modelu sesji': 'the session’s model',
+  'Szacunek: tokeny, których Claude nie musiał czytać, razy cena wejścia {1}, bez zniżki za pamięć podręczną.': 'Estimate: the tokens Claude did not have to read, times the input price of {1}, with no cache discount.',
+  'Zmierzone: modele pomocnicze przeczytały {1} i napisały {2}{3}.': 'Measured: helper models read {1} and wrote {2}{3}.',
+  '. Bez ceny w cenniku: {1}': '. Not in the price list: {1}',
+  'Bez ceny modelu w cenniku: {1}.': 'Model with no price in the list: {1}.',
+  'Bez podziału na pamięć podręczną (starszy zapis): {1}.': 'No cache split (older record): {1}.',
+  'Model Router: {1} modelu agenta, różnicy nie liczę.': 'Model Router: {1} of an agent’s model, the difference is not counted.',
+  'Model Router (zmierzone): {1} modelu agenta, te same tokeny na dwóch modelach: ~{2}.': 'Model Router (measured): {1} of an agent’s model, the same tokens on two models: ~{2}.',
+  'Bilansu nie ma: bez ceny któregoś modelu nie liczę, żeby nie zawyżyć.': 'No balance: a model has no price, so none is counted, to avoid overstating it.',
+  'Bilans jest ujemny: ~{1}. W sumie mody więcej dołożyły, niż oszczędziły.': 'The balance is negative: ~{1}. All in all the mods added more than they saved.',
+  'Bilans to szacunek razem z różnicą z Model Routera, minus koszt pomocników.': 'The balance is the estimate plus Model Router’s difference, minus the cost of helpers.',
+
+  // The part
+  'nie wiadomo': 'unknown',
+  'Nie udało się odczytać rejestru oszczędności. Otwórz zakładkę ponownie.': 'The savings ledger could not be read. Open the tab again.',
+  'jeszcze nic': 'nothing yet',
+  'Odrzucone jako nieprawdopodobne: {1}, {2}. Nie ma ich w sumie.': 'Left out as implausible: {1}, {2}. Not in the total.',
+  'Pominięte uszkodzone linie rejestru: {1}.': 'Damaged ledger lines skipped: {1}.',
+  'Szacunek: tyle kosztowałby tekst, którego dzięki modom Claude nie musiał czytać. To inna miara niż „Wydane”.': 'An estimate: what the text would have cost that Claude did not have to read, thanks to the mods. A different measure from “Spent”.',
+  'Rejestr jest pusty: żaden mod oszczędzania jeszcze nic nie zapisał.': 'The ledger is empty: no saving mod has written anything yet.',
+  'Nic {1}. Wybierz inny zakres.': 'Nothing {1}. Choose another range.',
+  '… jeszcze {1} razem {2}. Lista pokazuje {3} największych.': '… {1} more, {2} in total. The list shows the {3} largest.',
+});

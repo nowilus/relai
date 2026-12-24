@@ -6,24 +6,26 @@ import type { RenderChildren } from 'claude-code'
 import type { CostParts } from './cost-rows'
 import { hueOf, restWords, topOf } from './cost-rows'
 import { COMMAND_ICONS } from './core/icons-commands.mjs'
-import { plural } from './core/measure.mjs'
-import { PRICE_FILE, unpricedWords } from './core/pricing.mjs'
+import { translator } from './core/lang.mjs'
+import { PRICE_FILE, sourceSaid, unpricedWords } from './core/pricing.mjs'
 import { THEME } from './core/theme.mjs'
+import { EN } from './core/words-costs.mjs'
 import type { CostData } from './data'
 import type { Ctx, Parts } from './pane-parts'
 
-const models = (n: number) => plural(n, 'model', 'modele', 'modeli')
+const tr = translator(EN)
+const models = (n: number) => tr.noun(n, 'model', 'modele', 'modeli')
 
 /** What the list needs of the person: models without a price they did not turn down under this list, an old or a broken list. */
 export function pricingNeeds(cd: CostData) {
   const { prices } = cd
   const unpriced = cd.unpriced.filter((u) => cd.muted[u.model] !== prices.date)
   const words = [
-    ...(prices.error ? [`${prices.error} — liczę cennikiem wbudowanym`] : []),
+    ...(prices.error ? [tr`${prices.error} — liczę cennikiem wbudowanym`] : []),
     ...(prices.warning ? [prices.warning] : []),
     ...unpriced.map(unpricedWords),
   ]
-  const short = unpriced.length ? `${unpriced.length} ${models(unpriced.length)} bez ceny` : prices.warning ? 'stary' : prices.error ? 'nieodczytany' : ''
+  const short = unpriced.length ? tr`${unpriced.length} ${models(unpriced.length)} bez ceny` : prices.warning ? tr`stary` : prices.error ? tr`nieodczytany` : ''
   return { unpriced, quiet: cd.unpriced.length - unpriced.length, words, short, isNeeded: unpriced.length > 0 || prices.warning !== '' }
 }
 
@@ -36,24 +38,24 @@ export function pricingSection(c: Ctx, p: Parts, q: CostParts, cd: CostData, pre
   const { shown, rest } = topOf(cd.models, (m) => m.usd)
   return [
     <Box key="cost-pricing" flexDirection="column" gap={c.isGui ? 1 : 0}>
-      {line('pr-date', `Cennik z ${pr.date} · ${pr.source}`, THEME.title, true)}
+      {line('pr-date', tr`Cennik z ${pr.date} · ${sourceSaid(pr.source)}`, THEME.title, true)}
       {line('pr-how', pr.saved.length
-        ? `Każde wywołanie liczone cennikiem obowiązującym w chwili pomiaru (${pr.lists.length} ${plural(pr.lists.length, 'wersja', 'wersje', 'wersji')}). Nowa stawka nie zmienia kwot policzonych wcześniej.`
-        : 'Cennik wbudowany w panel. Aktualizacja zapisze datowaną wersję w pliku:')}
+        ? tr`Każde wywołanie liczone cennikiem obowiązującym w chwili pomiaru (${pr.lists.length} ${tr.noun(pr.lists.length, 'wersja', 'wersje', 'wersji')}). Nowa stawka nie zmienia kwot policzonych wcześniej.`
+        : tr`Cennik wbudowany w panel. Aktualizacja zapisze datowaną wersję w pliku:`)}
       {/* A path has no place to wrap: in a narrow pane it is cut in the middle, as the documents' paths */}
       {pr.saved.length ? [] : [<Text key="pr-file" color={THEME.body} wrap="truncate-middle">{PRICE_FILE}</Text>]}
       {needs.words.map((w, i) => line(`pr-need-${i}`, `⚠ ${w}`, THEME.accentText))}
-      {needs.quiet ? [line('pr-quiet', `${needs.quiet} ${models(needs.quiet)} bez ceny wyciszone do zmiany daty cennika`)] : []}
+      {needs.quiet ? [line('pr-quiet', tr`${needs.quiet} ${models(needs.quiet)} bez ceny wyciszone do zmiany daty cennika`)] : []}
       <Box key="pr-act" flexDirection="row" flexWrap="wrap" gap={1}>
-        {p.act('pr-update', needs.unpriced.length ? 'Zaktualizuj cennik' : 'Odśwież cennik', 'again', needs.isNeeded ? 'main' : 'calm', prepare)}
+        {p.act('pr-update', needs.unpriced.length ? tr`Zaktualizuj cennik` : tr`Odśwież cennik`, 'again', needs.isNeeded ? 'main' : 'calm', prepare)}
       </Box>
-      {line('pr-net', 'Panel łączy się z siecią tylko tutaj: czyta stronę cennika Anthropic po „Tak” na karcie i zapisuje cennik po drugim „Tak”.')}
+      {line('pr-net', tr`Panel łączy się z siecią tylko tutaj: czyta stronę cennika Anthropic po „Tak” na karcie i zapisuje cennik po drugim „Tak”.`)}
       {/* The measured models of the whole project: where a saved price shows (live 2026-10-09: the session alone did not hold the model's records) */}
       {cd.models.length ? [
-        line('pr-models-h', 'Modele zmierzone w całym projekcie', THEME.title, true),
+        line('pr-models-h', tr`Modele zmierzone w całym projekcie`, THEME.title, true),
         q.list('pr-m', shown.map((m, i) => ({
           icon: COMMAND_ICONS.models!, hue: hueOf(i), name: m.model, share: m.usd === null ? null : m.usd / most,
-          note: `${m.records} ${plural(m.records, 'pomiar', 'pomiary', 'pomiarów')}${m.isPartial && m.usd !== null ? ' · częściowo' : ''}`,
+          note: `${tr.count(m.records, 'pomiar', 'pomiary', 'pomiarów')}${m.isPartial && m.usd !== null ? tr` · częściowo` : ''}`,
           end: [{ words: p.money(m.usd), tone: m.usd === null ? 'bad' as const : 't' as const }], label: `${m.model}: ${p.money(m.usd)}`,
         }))),
         ...(rest.length ? [line('pr-m-more', restWords(rest))] : []),

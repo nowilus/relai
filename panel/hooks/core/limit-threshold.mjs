@@ -13,7 +13,7 @@
 //
 // No `$`: the files come through `io`, so tests pass a fake and Node loads it as is.
 
-import { language } from './lang.mjs';
+import { language, pl } from './lang.mjs';
 
 /** @typedef {'five' | 'week'} LimitWindow */
 /** @typedef {'sesja' | 'projekt' | 'globalnie' | 'domyślny'} ThresholdSource */
@@ -184,4 +184,4 @@ export async function thresholdOf(io, where, window = 'five') {
 }
 
 /** The source in the words a person reads: "ta sesja", "ten projekt", "wszystkie projekty", "domyślny" */
-export const SOURCE_WORDS = Object.freeze({ sesja: 'ta sesja', projekt: 'ten projekt', globalnie: 'wszystkie projekty', 'domyślny': 'domyślny' });
+export const SOURCE_WORDS = Object.freeze({ sesja: pl('ta sesja'), projekt: pl('ten projekt'), globalnie: pl('wszystkie projekty'), 'domyślny': pl('domyślny') });

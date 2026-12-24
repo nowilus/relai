@@ -15,6 +15,10 @@
 // copy as plan-state.mjs (source here, synced copies in the plugins' hooks/core/).
 
 import { ARCHIVES, filesOf } from './doc-names.mjs';
+import { decimal, language, pl, translator } from './lang.mjs';
+import { EN } from './words-documents.mjs';
+
+const tr = translator(EN);
 
 /**
  * @typedef {{ path: string, bytes: number, mtimeMs: number }} FileEntry  path relative to the root, with "/"
@@ -232,8 +236,9 @@ export function shelf(files, x) {
     if (ARCHIVES.some((dir) => d.path.startsWith(dir))) return 'archive';
     return 'other';
   };
-  const order = /** @type {const} */ ([['core', 'Rdzeń', false], ['knowledge', 'Wiedza projektu', false], ['plan', 'Plan aktywny', false],
-    ['other', 'Pozostałe', false], ['plans', 'Inne plany', false], ['resources', 'Zasoby', true], ['archive', 'Archiwum', true]]);
+  // The titles stay Polish in the data: the tab says them in the project's language where it draws them
+  const order = /** @type {const} */ ([['core', pl('Rdzeń'), false], ['knowledge', pl('Wiedza projektu'), false], ['plan', pl('Plan aktywny'), false],
+    ['other', pl('Pozostałe'), false], ['plans', pl('Inne plany'), false], ['resources', pl('Zasoby'), true], ['archive', pl('Archiwum'), true]]);
   /** @param {Doc} a @param {Doc} b */
   const sort = (a, b) => Number(b.isChanged) - Number(a.isChanged) || Number(differs(b)) - Number(differs(a)) || a.path.localeCompare(b.path);
   const groups = order.map(([key, title, isFolded]) => ({ key, title, isFolded, docs: docs.filter((d) => groupOf(d) === key).sort(sort) }))
@@ -290,13 +295,14 @@ export function docTree(docs) {
   return root;
 }
 
-/** "12,4 KB". @param {number} bytes */
+/** "12,4 KB"; in an English project "12.4 KB". @param {number} bytes */
 export function kb(bytes) {
-  return `${(bytes / 1024).toFixed(1).replace('.', ',')} KB`;
+  return `${decimal((bytes / 1024).toFixed(1))} KB`;
 }
 
 /**
- * When a document was last edited, in words: "dziś 11:42", "wczoraj 18:05", "07.10".
+ * When a document was last edited, in words: "dziś 11:42", "wczoraj 18:05", "07.10"; an English project's older date is
+ * "2026-10-07".
  * @param {number} at @param {number} now  ms
  */
 export function edited(at, now) {
@@ -304,7 +310,8 @@ export function edited(at, now) {
   const day = (/** @type {Date} */ x) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
   const days = Math.round((day(n) - day(d)) / 86_400_000);
   const hm = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
-  if (days === 0) return `dziś ${hm}`;
-  if (days === 1) return `wczoraj ${hm}`;
+  if (days === 0) return tr`dziś ${hm}`;
+  if (days === 1) return tr`wczoraj ${hm}`;
+  if (language() === 'en') return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   return `${String(d.getDate()).padStart(2, '0')}.${String(d.getMonth() + 1).padStart(2, '0')}${d.getFullYear() === n.getFullYear() ? '' : '.' + d.getFullYear()}`;
 }
