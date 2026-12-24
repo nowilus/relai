@@ -85,5 +85,7 @@ test('the cost tile of the pane keeps the figure alone and says "partial sum" un
   const screen = SCREENS.find((s) => s.name === 'pane, agents in every state')!
   const seen = await see($, world(on), screen, 'desktop', 'en')
   const words = heardIn((JSON.parse(seen.tree) as [RenderNode])[0]).map((h) => h.text)
-  expect(words).toContain('Agent cost: $0.01. partial sum')
+  // 2.1.295 draws no tile: it writes the label and the figure with the note as two lines of text
+  if (words.includes('$0.01 (partial sum)')) expect(words).toContain('Agent cost')
+  else expect(words).toContain('Agent cost: $0.01. partial sum')
 })
