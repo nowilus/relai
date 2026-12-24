@@ -33,7 +33,7 @@ Autor: RelAI (Sonnet 5.6) + Lukasz
 - Testy na 2.1.355: panel 1065/1065, progress 44/44, cache-keeper 224/224, input-router 101/101, model-router 111/111, effort 89/89,
   Panel rdzenia 402/402, Spójność adapterów 3/3. Przebiegi zapisane przez `test-scope.js record`.
 - Testy na 2.1.295, po bieżącej wersji: panel pięć znanych porażek i żadnej nowej, progress jedna znana, pozostałe bez porażek.
-  Ten przebieg był po pierwszym komplecie poprawek; po nim zmienił się już tylko trailer commitów.
+  Panel szedł na 2.1.295 po wszystkich poprawkach; pozostałe mody przed ostatnią zmianą jednego zdania w `words-flow.mjs`, którego żaden z nich nie pokazuje.
 - `sync-panel-core.js --check` bez różnic, `words-check.js` zgodny, `claude plugin validate` przechodzi z ostrzeżeniami, `mods-parity.test.js` 18/18.
 - Podgląd w Edge przy 31, 46, 60 i 94 kolumnach, w obu językach i wyglądach (zrzuty w `strony/`). Obejrzane: rozwinięta angielska Mapa (ciemna),
   angielska Pomoc (jasna), pasek angielski (jasny) i polski (ciemny). Reszty zrzutów nikt nie oglądał. Na zrzucie paska przy 60 kolumnach status
