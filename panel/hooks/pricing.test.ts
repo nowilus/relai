@@ -152,7 +152,7 @@ describe('the price list in the RelAI panel', () => {
   test('the first "Tak" reads the page once and writes nothing; the second writes the list; the model then has a price', async ($, on) => {
     const calls = world(on, BASE)
     const ui = await open($, 'costs')
-    const listed = async () => heard((await ui.drawn()) as Any).split('Modele zmierzone w całym projekcie').at(-1)?.replace(/\s+/g, ' ') ?? ''
+    const listed = async () => heard((await ui.drawn()) as Any).split('Modele zmierzone w całym projekcie').at(-1)?.replace(/[\s·]+/g, ' ') ?? '' // in words the figures stand after a dot
     const before = await listed()
     expect(before).toMatch(/claude-fable-5-1 4 pomiary brak ceny/)
     await ui.press({ key: 'pr-update' })
@@ -182,7 +182,7 @@ describe('the price list in the RelAI panel', () => {
     const after = await listed()
     expect(after).toMatch(/claude-fable-5-1 4 pomiary \$20\.00/) // 4 × 100k output at $50 per million
     await splitBy(ui, 'models')
-    expect(heard((await ui.find({ key: 'cost-models' })) as Any)).toContain('claude-fable-5-1: $20.00')
+    expect(heard((await ui.find({ key: 'cost-models' })) as Any)).toMatch(/claude-fable-5-1(: | · .* · )\$20\.00/)
     await ui.unmount()
   })
 

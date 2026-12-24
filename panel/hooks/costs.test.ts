@@ -291,8 +291,8 @@ describe('the cost report', () => {
     expect(unsized.map((s) => s.alt)).toEqual([])
     // Every drawing carries its words; an empty text marks the copies under the pointer and the still of a moving one
     expect(svgs.filter((s) => s.alt === undefined).length).toBe(0)
-    // each list, scene, set of tiles, chart and ruler says something: no part of the tab is a picture without words
-    for (const [i, t] of trees.entries()) {
+    // where the engine draws in buttons (tabs-drawn.test.ts holds that this one does), each list, scene, set of tiles, chart and ruler says something: no part of the tab is a picture without words
+    if ([...inButtons].some((n) => n.type === 'Svg')) for (const [i, t] of trees.entries()) {
       const silent = [...walk(t as RenderNode)].filter((n) => /^(scene|cost-tiles|cost-(stages|models|agents|parts|turns)|sv-tiles|cost-limit-(five|week)-gauge|pr-m)$/.test(String((n as { key?: string }).key ?? (n.props as { key?: string }).key)))
         .filter((n) => ![...walk(n)].some((x) => x.type === 'Svg' && String((x.props as { alt?: string }).alt ?? '').trim()))
       expect([i, silent.length]).toEqual([i, 0])

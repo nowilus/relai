@@ -82,11 +82,13 @@ describe('the parts', () => {
     const ui = await open($, 94)
     await ui.press({ key: 'tab-costs' })
     expect(await openParts(ui)).toEqual(['spent'])
-    for (const id of ['saved', 'limits', 'context', 'pricing', 'spent'] as const) {
+    const hasContext = await has(ui, 'costs-context')
+    expect(hasContext).toBe(await isDrawingEngine($)) // both are newer than 2.1.295
+    for (const id of (['saved', 'limits', 'context', 'pricing', 'spent'] as const).filter((x) => x !== 'context' || hasContext)) {
       await ui.press({ key: `fold-costs:${id}` })
       expect(await openParts(ui)).toEqual([id])
       const words = heard(await ui.drawn())
-      for (const said of ['Wydane', '$3.40', 'Zaoszczędzone', '~$0.34', 'Limity planu', 'zostało 38 %', 'Kontekst', 'zajęte 20 %', 'Cennik']) expect(words).toContain(said)
+      for (const said of ['Wydane', '$3.40', 'Zaoszczędzone', '~$0.34', 'Limity planu', 'zostało 38 %', ...(hasContext ? ['Kontekst', 'zajęte 20 %'] : []), 'Cennik']) expect(words).toContain(said)
     }
     await ui.press({ key: 'fold-costs:spent' })
     expect(await openParts(ui)).toEqual([])

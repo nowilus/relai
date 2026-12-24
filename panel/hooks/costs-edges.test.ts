@@ -367,7 +367,7 @@ describe('narrow, wide, long and hostile', () => {
     }, { breakdown: { ...b, memoryFiles: [{ path: `a/${HOSTILE.replace('/', '')}`, tokens: 999_999 }] } })
     const { trees, words } = await readAll(await open($, 94))
     const sources = trees.flatMap(drawings).map((d) => String(P(d).source))
-    expect(sources.length).toBeGreaterThan(20)
+    expect(sources.length).toBeGreaterThan(await isDrawingEngine($) ? 20 : 5) // before 2.1.323 no picture in a button: the scene, the chart and the rulers
     for (const source of sources) {
       expect(source).not.toMatch(/<(img|b)\b/)
       expect(source).not.toMatch(/&(?!amp;|lt;|gt;|quot;|#\d+;)/)
