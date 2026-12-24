@@ -25,7 +25,7 @@ const isCount = (v: unknown): v is number => typeof v === 'number' && Number.isF
 
 /** The setting chosen in the form, as it stands now; '' when it is not known. */
 export function keeperNow(setting: string, o: Readonly<Record<string, unknown>>, limits: LimitRows | null): string {
-  const limit = (w: 'five' | 'week') => (limits ? tr`${limits[w].value} % (${tr(SOURCE_WORDS[limits[w].source])})` : '')
+  const limit = (w: 'five' | 'week') => (limits ? tr`${limits[w].value} % (${tr(SOURCE_WORDS[limits[w].source] ?? '')})` : '')
   switch (setting) {
     case 'ttl': return o.ttlMin === 0 ? tr`mod mierzy sam` : isCount(o.ttlMin) ? tr`${o.ttlMin} minut` : ''
     case 'straznik': return onOff(o.guard)
