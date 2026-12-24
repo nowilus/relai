@@ -76,6 +76,7 @@ export const NONE = '_'
 export type TabView = { scene: (most: number) => RenderChildren[], body: RenderChildren[] }
 
 // In the order of use (brief v2 §6.1): the cheat sheet and the phrases are one tab, "Pomoc"
+const SAID_MOST = 110 // letters of the words for the chat above "Tak" in a narrow pane
 export const TABS = [['now', 'Teraz'], ['commands', 'Komendy'], ['costs', 'Koszty'], ['savings', 'Oszczędności'], ['docs', 'Dokumenty'], ['map', 'Mapa'], ['help', 'Pomoc']] as const
 
 // Six words in a narrow pane are cut to "Dokum…", so there the tabs stand in two rows with their whole words (plan
@@ -251,10 +252,17 @@ export function parts(c: Ctx) {
       </Box>
     )
   }
-  // In a narrow pane the facts take a screen of their own, so there the question comes first, under what warns (NW1).
+  // In a narrow pane the facts take a screen of their own (NW1). What a person agrees to stays above "Tak": the title says
+  // which stage starts, the words for the chat stand there by their beginning and whole under the buttons; a card that
+  // writes keeps all its facts above.
   const confirmCard = (card: Card, decide: (said: 'tak' | 'nie') => void) => {
     const step = shown(card)
-    const rows = step.facts.map((f, i) => ({ isWarning: f.tone === 'warn', row: factRow(`confirm-f-${i}`, f) }))
+    const words = card.actions.find((a) => a.kind === 'submit')?.text
+    const said = step.facts.find((f) => f.value === words)
+    const isShort = isStacked && (card.start !== undefined || said !== undefined)
+    const isCut = said !== undefined && said.value.length > SAID_MOST
+    const rows = step.facts.flatMap((f, i) => (f === said && isShort && !isCut ? [] : [{ isWarning: f.tone === 'warn', row: factRow(`confirm-f-${i}`, f) }]))
+    const head = said && isShort ? [factRow('confirm-said', { ...said, value: isCut ? `${said.value.slice(0, SAID_MOST).trimEnd()}… (całość pod przyciskami)` : said.value })] : []
     const facts = (key: string, some: typeof rows) => (some.length ? [<Box key={key} flexDirection="column">{some.map((x) => x.row)}</Box>] : [])
     const ask = [
       <Box key="confirm-ask"><Text bold color={THEME.title}>{step.question}</Text></Box>,
@@ -264,12 +272,12 @@ export function parts(c: Ctx) {
       </Box>,
     ]
     const about = card.state === 'second' ? 'Drugi krok — zapis dopiero po tym potwierdzeniu.' : 'Nic nie pójdzie do czatu bez „Tak”.'
-    return sectionOf('confirm', stripHead('confirm', 'question', headingText('confirm')), isStacked ? '' : about, [
+    return sectionOf('confirm', stripHead('confirm', 'question', headingText('confirm')), isShort ? '' : about, [
       <Box key="confirm-card" flexDirection="column" gap={isGui ? 1 : 0} paddingX={isGui && !isStacked ? 2 : 1} paddingY={isGui ? 1 : 0}
         borderStyle="round" borderColor={flashBorder('confirm-yes', THEME.accent)} backgroundColor={THEME.cardOn}>
         <Text bold color={THEME.accentText}>{card.title}</Text>
-        {isStacked
-          ? [...facts('confirm-warnings', rows.filter((x) => x.isWarning)), ...ask, <Text key="confirm-about" color={THEME.body}>{about}</Text>, ...facts('confirm-facts', rows.filter((x) => !x.isWarning))]
+        {isShort
+          ? [...facts('confirm-warnings', rows.filter((x) => x.isWarning)), ...head, ...ask, <Text key="confirm-about" color={THEME.body}>{about}</Text>, ...facts('confirm-facts', rows.filter((x) => !x.isWarning))]
           : [...facts('confirm-facts', rows), ...ask]}
       </Box>,
     ])

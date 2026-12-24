@@ -173,7 +173,8 @@ function cleanBlock(c: Ctx, p: Parts, s: FormCtx): RenderChildren {
             <Text color={THEME.title}>{g.name}</Text>
             <Text color={THEME.body}>{`${g.count} poz. · ${(g.bytes / 1048576).toFixed(2).replace('.', ',')} MB`}</Text>
           </Box>
-          {p.act(`clean-pick-${g.id}`, g.isPicked ? 'Odznacz' : 'Zaznacz', g.isPicked ? 'no' : 'yes', 'calm', () => s.toggleClean(g.id))}
+          {/* The surface's own button: the list may be long, and a drawing in each row passes what the desktop draws at 18 rows */}
+          {p.btn(`clean-pick-${g.id}`, g.isPicked ? 'Odznacz' : 'Zaznacz', 'secondary', () => s.toggleClean(g.id))}
         </Box>
       ))}
       {clean.kept.length ? [<Text key="clean-kept-h" bold color={THEME.mark}>Chronione — poza wyborem</Text>,

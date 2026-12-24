@@ -63,6 +63,11 @@ type Standstill = { icon: 'map' | 'error' | 'question', title: string, note: str
 function standstill(s: NowCtx): Standstill {
   const { plan, work } = s.now
   if (plan.kind === 'unknown') return { icon: 'error', title: 'Planu nie da się odczytać', note: plan.reason, isPlanless: false }
+  if (plan.kind === 'ok' && work.unit === 'paczek') {
+    const isDone = isFinished(plan)
+    return { icon: 'map', title: isDone ? 'Odnoga jest skończona' : 'Żadna paczka nie czeka', isPlanless: false,
+      note: isDone ? `Każda paczka odnogi ${plan.plan} jest zamknięta. Wybierz niżej, nad czym pracujesz dalej.` : `Odnoga ${plan.plan} nie ma paczki do zrobienia. Szczegóły są na Mapie.` }
+  }
   if (plan.kind === 'ok') {
     if (isFinished(plan)) return { icon: 'map', title: 'Plan jest skończony', note: `Każdy etap planu ${plan.plan} jest zamknięty. Możesz przygotować następny.`, isPlanless: true }
     return { icon: 'map', title: 'Żaden etap nie czeka na start', note: `Plan ${plan.plan}${plan.planStatus ? `: ${statusWords(plan.planStatus)}` : ''}. Etapy są na Mapie.`, isPlanless: false }
@@ -72,6 +77,9 @@ function standstill(s: NowCtx): Standstill {
   if (s.active.kind === 'unknown') return { icon: 'error', title: 'Planu nie da się odczytać', note: s.active.reason, isPlanless: false }
   return { icon: 'map', title: 'Nie ma planu', note: 'Napisz, co ma powstać: Claude dopyta i napisze plan. Bez planu też możesz pracować.', isPlanless: true }
 }
+
+/** Git's word for a repository before its first commit: there is nothing to differ from. */
+const NO_COMMIT = /\bHEAD\b/
 
 export function nowTab(c: Ctx, p: Parts, s: NowCtx): TabView {
   const { Box, Text, Input } = c.el
@@ -87,7 +95,7 @@ export function nowTab(c: Ctx, p: Parts, s: NowCtx): TabView {
     const said = [
       `Projekt ${s.project.name}${s.project.branch ? `, gałąź ${s.project.branch}` : ''}.`,
       own ? `Plan ${own.plan}: ${own.closed} z ${own.stages} ${work.unit} zamkniętych${stage ? `, ${stage.id} ${statusWords(stage.status)}` : ''}.` : 'Bez planu.',
-      s.live.isWorking ? `Claude pracuje${helpers ? `, a z nim ${helpers}` : ''}.` : helpers ? `${crowd === 1 ? 'Pracuje' : 'Pracują'} ${helpers}.` : 'Nikt teraz nie pracuje.',
+      s.live.isWorking ? `Claude pracuje${helpers ? `, a z nim ${helpers}` : ''}.` : helpers ? `${plural(crowd, 'Pracuje', 'Pracują', 'Pracuje')} ${helpers}.` : 'Nikt teraz nie pracuje.',
     ].join(' ')
     return draw.scene(sceneNow({ px: p.px, project: s.project, stages: stages.length, isWorking: s.live.isWorking, agents: s.live.agents, most,
       tiles: (count: number) => roadTiles(stages, '', stage?.id ?? '', count) }), said)
@@ -145,7 +153,7 @@ export function nowTab(c: Ctx, p: Parts, s: NowCtx): TabView {
   )
 
   // ---------- what else goes on, each a way to its tab ----------
-  const limit = nearestLimit(s.limits)
+  const limit = nearestLimit(s.limits, s.at)
   const { changed, stageUsd, gitError } = s.figures
   const tiles: TrailTile[] = [
     { key: 't-cost', icon: PANEL_ICONS.costs!, hue: 'amber', label: 'Koszt tej sesji', value: s.costUsd === null ? 'jeszcze nieznany' : usd(s.costUsd),
@@ -153,7 +161,7 @@ export function nowTab(c: Ctx, p: Parts, s: NowCtx): TabView {
     ...(limit ? [{ key: 't-limit', icon: PANEL_ICONS.now!, hue: limit.left < 10 ? 'clay' as const : limit.left < 30 ? 'amber' as const : 'teal' as const,
       label: limit.name, value: `zostało ${limit.left} %`, note: resetWords(limit.resetsAt, s.at) || 'najbliższy z limitów planu', go: 'Koszty', press: () => s.go('costs') }] : []),
     { key: 't-docs', icon: PANEL_ICONS.docs!, hue: 'blue', label: 'Zmienione dokumenty', value: changed === null ? 'nie widać' : String(changed),
-      note: gitError ? 'git nie odpowiada albo nie ma go tutaj' : 'od ostatniego commita', go: 'Dokumenty', press: () => s.go('docs') },
+      note: gitError ? NO_COMMIT.test(gitError) ? 'nie ma tu jeszcze żadnego commita' : 'git nie odpowiada albo nie ma go tutaj' : 'od ostatniego commita', go: 'Dokumenty', press: () => s.go('docs') },
     ...(own && own.stages ? [{ key: 't-plan', icon: PANEL_ICONS.map!, hue: 'green' as const, label: work.unit === 'paczek' ? 'Postęp odnogi' : 'Postęp planu', value: `${own.closed} z ${own.stages}`,
       note: `${work.unit} zamkniętych`, go: 'Mapa', press: () => s.go('map') }] : []),
   ]

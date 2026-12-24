@@ -75,7 +75,7 @@ import { doubtCosts, freshen, readCosts, settleCosts } from './costs-watch'
 import { NO_PATHS, docsData, turnPaths } from './docs-shelf'
 import { changeLimit, limitRows, limitsUsed, savingsData } from './limits'
 import { barIo, fileConsent, launchViaNow, offersStart, prepareStage, stageFromLink, showSession, takeHandoff } from './stage-session'
-import { abandonCrew, confirmCrew, dropDraft, editCrew, editTask, loadClean, mutePricing, preparePlan, preparePricing, pressPhrase, runStep, saveMerges, sendCommand } from './pane-acts'
+import { abandonCrew, confirmCrew, dropDraft, editCrew, editTask, loadClean, mutePricing, PLAN_CARD, preparePlan, preparePricing, pressPhrase, runStep, saveMerges, sendCommand } from './pane-acts'
 import { carry, chooseFocus, followFocus, syncSession } from './session-focus'
 
 type $T = EngineInterface
@@ -387,7 +387,9 @@ function actsOf($: $T): Acts {
 }
 
 async function decide($: $T, card: Card, said: 'tak' | 'nie', names: Record<string, string | null>) {
-  return answerCard(actsOf($), card, said, names)
+  await answerCard(actsOf($), card, said, names)
+  // The words went out with "Tak": the field is free for the next plan; a failed send keeps them
+  if (said === 'tak' && card.title === PLAN_CARD && (await read($, sent)).kind !== 'error') await update($, fills, (m) => ({ ...m, [NEW_PLAN]: '' }))
 }
 
 // ---------- the next step on the plan bar (E8, bar-acts.ts) ----------
@@ -513,7 +515,7 @@ export const register: Register = (on) => {
     const docs = tab === 'docs' ? await docsData(host, key('docs'), pickNow, modeNow, changedNow.paths) : null
     // The cache keeper's form says what is set now (U22)
     const isKeeper = tab === 'commands' && picked === KEEPER
-    const options = isKeeper ? await keeperRows($).catch(() => ({})) : {}
+    const options = isKeeper ? await remember('keeper', key('limits'), () => keeperRows($)).catch(() => ({})) : {}
     const limits = costs || isKeeper ? await remember('limits', key('limits'), () => limitRows(host)).catch(() => null) : null
     const said = asSaid(last, working)
     const draw = (can: Can) => {

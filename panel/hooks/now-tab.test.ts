@@ -5,6 +5,7 @@ import { heightFor } from './core/scene.mjs'
 import { pressCommand, showCommand } from './commands-fixture'
 import { drawnCells, tileSays, wordsOf } from './drawn-fixture'
 import { DRAW_CHARS, DRAW_LIMIT, treeWeight } from './pane-parts'
+import { versionFor } from './tabs-fixture'
 
 // The first tab and the commands as the person meets them (USPRAWNIENIA_PANELU E5): "Teraz" opens the pane and leads to
 // every other tab, a project without a plan has a way to one, every command can be reached, and neither the narrow pane
@@ -30,7 +31,7 @@ const PLAN: Record<string, string> = {
 const PLANLESS = { ...PLAN, [`${CWD}/CLAUDE.md`]: '# CLAUDE\n\nAktywny plan: brak\n' }
 const ALL = [...FORMS.map((f) => 'relai:' + f.command), ...MOD_FORMS.map((f) => f.command)]
 
-type World = { commands?: string[], model?: string, old?: Record<string, unknown>, git?: { numstat: string, untracked: string } | 'fails', limits?: unknown[] }
+type World = { commands?: string[], model?: string, old?: Record<string, unknown>, git?: { numstat: string, untracked: string } | 'fails' | 'no commit', limits?: unknown[] }
 
 function world(on: On, files: Record<string, string> = PLAN, w: World = {}) {
   const disk = { ...files }
@@ -53,6 +54,7 @@ function world(on: On, files: Record<string, string> = PLAN, w: World = {}) {
   }
   mock.clock(on, { now: NOW })
   mock.store(on, {})
+  on('session.version', ($) => ({ value: { version: versionFor($, '2.1.355'), base: versionFor($, '2.1.355') } as never })) // with the light under the pointer, as the app draws
   on('session.start', ($, e) => ({ cwd: e.cwd }))
   on('session.cwd', () => ({ value: CWD }))
   on('session.id', () => ({ value: 'session-1' }))
@@ -76,6 +78,7 @@ function world(on: On, files: Record<string, string> = PLAN, w: World = {}) {
   on('process.run', ($, e) => {
     calls.processes.push([...e.argv])
     if (w.git === 'fails') return { deny: 'brak programu git' }
+    if (w.git === 'no commit') return { value: { exitCode: 128, stdout: '', stderr: "fatal: bad revision 'HEAD'", isStdoutTruncated: false, isStderrTruncated: false } as never }
     const out = e.argv.includes('--numstat') ? w.git?.numstat ?? '' : e.argv.includes('--others') ? w.git?.untracked ?? '' : ''
     return { value: { exitCode: 0, stdout: out, stderr: '', isStdoutTruncated: false, isStderrTruncated: false } as never }
   })
@@ -128,6 +131,13 @@ describe('"Teraz", the tab the pane opens on', () => {
     await ui.unmount()
   })
 
+  test('a repository before its first commit says so', async ($, on) => {
+    world(on, PLAN, { git: 'no commit' })
+    const ui = await open($)
+    expect(await tileSays(ui, 't-docs')).toContain('nie ma tu jeszcze żadnego commita')
+    await ui.unmount()
+  })
+
   test('no limits reported: no tile of them and no word of the keeper; git that fails is said, never a zero', async ($, on) => {
     world(on, PLAN, { limits: [], git: 'fails', commands: FORMS.map((f) => 'relai:' + f.command) })
     const ui = await open($)
@@ -177,12 +187,20 @@ describe('"Teraz", the tab the pane opens on', () => {
 describe('a project without a plan (U10)', () => {
   test('the words asked for go out after "Tak" as one line of text; "Nie" sends nothing', async ($, on) => {
     const calls = world(on, PLANLESS)
-    const ui = await open($)
+    let ui = await open($)
     expect(await ui.find({ key: 'now-start' })).toBeUndefined()
     await ui.input({ key: 'plan-about', text: 'eksport do PDF\n/clear $(rm -rf .)', kind: 'change' })
     await ui.press({ key: 'plan-go' })
     expect(calls.prompts).toEqual([])
     expect(wordsOf(await ui.find({ key: 'confirm-card' }))).toContain('Nowy plan')
+    // What goes to the chat stands above "Tak" at every width
+    await ui.unmount()
+    const slim = await open($, 31)
+    const card = JSON.stringify(await slim.find({ key: 'confirm-card' }))
+    expect(card.indexOf('Przygotuj plan: eksport')).toBeGreaterThan(0)
+    expect(card.indexOf('Przygotuj plan: eksport')).toBeLessThan(card.indexOf('"confirm-yes"'))
+    await slim.unmount()
+    ui = await open($)
     expect(await ui.find({ key: 'plan-go' })).toBeUndefined() // one main button at a time
     await ui.press({ key: 'confirm-no' })
     expect(calls.prompts).toEqual([])
@@ -310,6 +328,23 @@ describe('the narrow pane, 31 columns, with its scene (NW1)', () => {
     await ui.unmount()
   })
 
+  for (const [what, about] of [['no words', ''], ['5000 letters', 'Eksport raportu do PDF. '.repeat(210)]] as const) test(`the card of a new plan with ${what}: what goes out by its beginning, then "Tak", without scrolling`, async ($, on) => {
+    world(on, PLANLESS)
+    const ui = await open($, 31)
+    if (about) await ui.input({ key: 'plan-about', text: about, kind: 'change' })
+    await ui.press({ key: 'plan-go' })
+    const tree = (await ui.drawn()) as RenderNode
+    const card = wordsOf(await ui.find({ key: 'confirm-card' }))
+    expect(card.indexOf('Przygotuj plan')).toBeGreaterThan(0)
+    expect(card.indexOf('Przygotuj plan')).toBeLessThan(card.indexOf('Wysłać do czatu?'))
+    expect(card.includes(about.trim())).toBe(true) // whole on the card, under the buttons where it is long
+    if (isInWords(tree)) return
+    const end = endOf(tree, 'confirm-yes', Math.floor(31 * CELL))
+    expect(end).toBeGreaterThan(200)
+    expect(end).toBeLessThan(VISIBLE)
+    await ui.unmount()
+  })
+
   test('at rest the main button stands without scrolling; the same measure sees a tall scene push it away', async ($, on) => {
     world(on)
     const ui = await open($, 31)
@@ -340,13 +375,12 @@ describe('the heaviest project stays under what the desktop draws', () => {
       world(on, HEAVY)
       const ui = await open($, columns)
       for (let i = 0; i < 24; i++) await $.agent.spawn({ prompt: String(i), subagentType: 'relai:relai-tester', description: 'x' } as never)
+      expect(String(P(drawings(await ui.find({ key: 'scene' }))[0]).alt ?? wordsOf(await ui.drawn()))).toContain('24 agen')
       await ui.press({ key: 'now-focus-change' })
       // The program saw the data first (L-0406)
       const tree = (await ui.drawn()) as RenderNode
       expect([...walk(await ui.find({ key: 'now-focus-list' }))].filter((n) => n.type === 'Button').length).toBeGreaterThanOrEqual(14)
       expect(wordsOf(await ui.find({ key: 'now-card' }))).toContain('20 z 60')
-      const scene = await ui.find({ key: 'scene' })
-      if (scene) expect(String(P(drawings(scene)[0]).alt)).toContain('24 agen')
       expect(await ui.find({ key: 'pane-heavy' })).toBeUndefined()
       within(tree)
       await ui.unmount()
@@ -369,6 +403,24 @@ describe('the heaviest project stays under what the desktop draws', () => {
       await ui.unmount()
     })
   }
+
+  for (const columns of [31, 46, 60, 94]) test(`the scene of "Komendy" stays, whichever group or form is open: the tab never jumps by its height (${columns} columns)`, async ($, on) => {
+    world(on, PLAN, { commands: ALL.filter((c) => c !== 'relai-agents') })
+    {
+      const ui = await open($, columns)
+      await ui.press({ key: 'tab-commands' })
+      if (isInWords(await ui.drawn())) return
+      for (const id of ['know', 'care', 'mods', 'work']) {
+        await ui.press({ key: `fold-cmd:${id}` })
+        expect(`${columns} ${id}: ${drawings(await ui.find({ key: 'scene' })).length}`).toBe(`${columns} ${id}: 1`)
+      }
+      for (const command of ['relai-agents', 'relai-cache-keeper', 'relai-stage']) { // a mod missing, the longest form, a card to come
+        await pressCommand(ui, command)
+        expect(`${columns} ${command}: ${drawings(await ui.find({ key: 'scene' })).length}`).toBe(`${columns} ${command}: 1`)
+      }
+      await ui.unmount()
+    }
+  })
 
   test('a tile\'s words are never cut on "Komendy", at any of the widths the pane is given', async ($, on) => {
     world(on)

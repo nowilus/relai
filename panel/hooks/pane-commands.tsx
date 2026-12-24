@@ -99,13 +99,15 @@ export function commandsTab(c: Ctx, p: Parts, s: CommandsCtx): TabView {
   const [first = 'relai-stage', ...others] = FEATURED
   const listed = MOD_FORMS.filter((f) => !isOff(f.command)).length
   const total = FEATURED.length + GROUPS.reduce((n, g) => n + g.commands.length, 0)
+  const featured = isOff(first) ? null : { icon: iconOf(first), name: NAMES[first]?.[0] ?? first, hue: 'amber' as const }
+  const racks = [...GROUPS.filter((g) => isGroup(g.id)).map((g, i) => ({ label: LOOK[g.id as GroupId].label, tools: [...g.commands, ...(i === 0 ? others : [])].map(tool) })),
+    { label: LOOK.mods.label, tools: MOD_FORMS.map((f) => tool(f.command)) }]
+  // Full to the brim (the mods unfolded with the light under the pointer, a form open), the workshop lends its racks, the
+  // mods' first: they stand open right below, and the tab does not jump by a scene's height
+  const workshop = (most: number) => racks.map((_, lent) => racks.slice(0, racks.length - lent)).reduce<ReturnType<typeof sceneCommands>>((made, groups) => made ?? sceneCommands({ px: p.px, most, featured, groups }), null)
   const scene = (most: number): RenderChildren[] => draw.scene(
-    sceneCommands({
-      px: p.px, most, featured: isOff(first) ? null : { icon: iconOf(first), name: NAMES[first]?.[0] ?? first, hue: 'amber' },
-      groups: [...GROUPS.filter((g) => isGroup(g.id)).map((g, i) => ({ label: LOOK[g.id as GroupId].label, tools: [...g.commands, ...(i === 0 ? others : [])].map(tool) })),
-        { label: LOOK.mods.label, tools: MOD_FORMS.map((f) => tool(f.command)) }],
-    }),
-    `${total} ${plural(total, 'komenda', 'komendy', 'komend')} RelAI i ${MOD_FORMS.length} ${plural(MOD_FORMS.length, 'komenda', 'komendy', 'komend')} modów, z modów ${listed} w tej sesji.`)
+    workshop(most),
+    `${total} ${plural(total, 'komenda', 'komendy', 'komend')} RelAI i ${MOD_FORMS.length} ${plural(MOD_FORMS.length, 'komenda', 'komendy', 'komend')} modów, z tego ${listed} do użycia w tej sesji.`)
 
   const form = s.picked ? formOf(s.picked) : undefined
   return {

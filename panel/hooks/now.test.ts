@@ -50,9 +50,12 @@ describe('the plan limits', () => {
   const limit = (kind: string, percentUsed: number, resetsAt?: string) => ({ kind, percentUsed, ...(resetsAt ? { resetsAt } : {}) }) as never
 
   test('the nearest is the one with the least left; none reported, none shown', () => {
-    expect(nearestLimit([])).toBeNull()
-    const near = nearestLimit([limit('five_hour', 40), limit('seven_day', 82, new Date(at(10, 0, 28)).toISOString())])
+    const noon = at(12, 0)
+    expect(nearestLimit([], noon)).toBeNull()
+    const near = nearestLimit([limit('five_hour', 40), limit('seven_day', 82, new Date(at(10, 0, 28)).toISOString())], noon)
     expect(near).toEqual({ name: 'Limit tygodnia', left: 18, resetsAt: at(10, 0, 28) })
+    // Its hour passed in the night: the old 98 % is nobody's figure any more
+    expect(nearestLimit([limit('five_hour', 98, new Date(at(11, 0)).toISOString())], noon)).toBeNull()
   })
 
   test('the reset in words: the hour today, the day later on, nothing when passed or unknown', () => {

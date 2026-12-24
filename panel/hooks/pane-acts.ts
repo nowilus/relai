@@ -90,11 +90,13 @@ export async function pressPhrase(h: Host, phrase: string, text: string, effect:
 
 const PLAN_EFFECT = 'Claude dopyta o szczegóły i napisze plan w docs/plany. Niczego nie zbuduje, dopóki planu nie zaakceptujesz.'
 
+export const PLAN_CARD = 'Nowy plan'
+
 /** "Przygotuj plan…" (U10): the person's words, as text in one line, wait on a card; nothing in them is run. */
 export async function preparePlan(h: Host, about: string) {
   const words = about.replace(/\s+/g, ' ').trim()
   const r = phraseCard(await h.cardId(), words ? `Przygotuj plan: ${words}` : 'Przygotuj plan', PLAN_EFFECT)
-  await h.offer(r.kind === 'card' ? { ...r, card: { ...r.card, title: 'Nowy plan' } } : r)
+  await h.offer(r.kind === 'card' ? { ...r, card: { ...r.card, title: PLAN_CARD } } : r)
 }
 
 // One step of a confirmed card; a command goes by the name the session knows it under

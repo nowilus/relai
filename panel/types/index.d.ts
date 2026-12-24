@@ -86,7 +86,7 @@ declare module 'claude-code' {
        * the turn they belong to; only the documents tab reads it. */
       turnChanged: { turn: string, paths: string[] }
       /** USPRAWNIENIA_PANELU E5: who works in the session now, for the scene of "Teraz". */
-      live: { isWorking: boolean, agents: { id: string, role: string, hue: number }[] }
+      live: { isWorking: boolean, agents: { id: string, role: string, hue: number, at: number }[] }
       /** USPRAWNIENIA_PANELU E8: the /relai-stage this session ran last; isSent: its card is answered; ''
        * for a topic or a stage it did not name. */
       stageAsk: { session: string, topic: string, stage: string, isSent: boolean } | null

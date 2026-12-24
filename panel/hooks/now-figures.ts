@@ -43,8 +43,11 @@ export async function nowFigures(h: Host): Promise<Figures> {
 
 export type NearLimit = { name: string, left: number, resetsAt: number | null }
 
-/** The window with the least left; null when the engine reported none (no subscription, or no answer yet). */
-export function nearestLimit(limits: Session['rateLimits']): NearLimit | null {
+/**
+ * The window with the least left; null when the engine reported none (no subscription, or no answer yet). A window whose
+ * hour has passed started anew, and its new use is known with the next answer: until then it is left out.
+ */
+export function nearestLimit(limits: Session['rateLimits'], now: number): NearLimit | null {
   const used = limitsUsed(limits)
   const at = (kind: string) => {
     const t = Date.parse(limits.find((l) => l.kind === kind)?.resetsAt ?? '')
@@ -54,7 +57,7 @@ export function nearestLimit(limits: Session['rateLimits']): NearLimit | null {
     ...(used.five === null ? [] : [{ name: 'Limit 5 godzin', left: Math.max(0, 100 - used.five), resetsAt: at('five_hour') }]),
     ...(used.week === null ? [] : [{ name: 'Limit tygodnia', left: Math.max(0, 100 - used.week), resetsAt: at('seven_day') }]),
   ]
-  return all.reduce<NearLimit | null>((least, x) => (least === null || x.left < least.left ? x : least), null)
+  return all.filter((x) => x.resetsAt === null || x.resetsAt > now).reduce<NearLimit | null>((least, x) => (least === null || x.left < least.left ? x : least), null)
 }
 
 const two = (n: number) => String(n).padStart(2, '0')

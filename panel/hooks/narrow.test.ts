@@ -409,9 +409,10 @@ describe('the layout model itself (positive control, L-0181)', () => {
 describe('the heaviest of every tab stays under what the desktop draws', () => {
   const says = (words: string) => (tree: El[]) => tree.some((n) => textOf(n as unknown as RenderNode).includes(words))
   const SEEN: Record<typeof TABS[number], (tree: El[]) => boolean> = {
-    // The program saw the data first (L-0406): the plan's stage with its points, and every mod's tile in the open group
-    now: says('Ta sesja: '),
-    commands: (tree) => tree.filter((n) => n.type === 'Button' && nameOf(n).startsWith('cmd-')).length >= 3 + MOD_FORMS.length,
+    // The program saw the data first (L-0406): the project's plan on the card, and every mod's tile in the open group
+    now: (tree) => says('Ta sesja: ')(tree) && (says('PANEL_CODEX')(tree) || tree.some((n) => n.type === 'Svg' && String(P(n).alt).includes('PANEL_CODEX'))),
+    commands: (tree) => tree.filter((n) => n.type === 'Button' && nameOf(n).startsWith('cmd-')).length >= 3 + MOD_FORMS.length
+      && (!tree.some((n) => n.type === 'Button' && [...walk(n as unknown as RenderNode)].some((k) => k.type === 'Svg')) || tree.filter((n) => n.type === 'Svg' && String(P(n).source).length > 4_000).length >= 2), // the scene and the fields of tiles; in words none (tabs-drawn.test.ts asks for the look)
     costs: says('3 wywołania'), savings: says('Model Router: 1 zmiana'), docs: says('PROMPT_ETAP_1.md'), map: says('PROWADZENIE_END_TO_END'), help: says('/relai-backup'),
   }
   for (const tab of TABS) {
