@@ -3,8 +3,8 @@ import type { RenderElement } from 'claude-code'
 import { NUMSTAT_ARGV, UNTRACKED_ARGV } from './core/documents.mjs'
 import { heightFor } from './core/scene.mjs'
 import { DIFF as DIFF_LOOK, FILL_OF } from './core/theme.mjs'
-import { DOCS, docButtons, docPaths, docsWorld, endOf, folders, heavy, labelOf, openDocs, pathOf, pressDoc, pressFolder } from './documents-fixture'
-import { wordsOf } from './drawn-fixture'
+import { DOCS, NUMSTAT, docButtons, docPaths, docsWorld, endOf, folders, heavy, labelOf, openDocs, pathOf, pressDoc, pressFolder } from './documents-fixture'
+import { trailWords, wordsOf } from './drawn-fixture'
 import { DRAW_CHARS } from './pane-parts'
 import { CWD, P, drawings, has, isDrawingEngine, kids, mount, sceneSays, start, step, walk, within } from './tabs-fixture'
 import type { Engine, Ui } from './tabs-fixture'
@@ -153,12 +153,52 @@ describe('what a document opens on (U7)', () => {
   })
 
   test('written in this turn and already in a commit: the content, for there is no difference to show', async ($, on) => {
-    docsWorld(on, DOCS, { numstat: () => '', uses: { 't1:main': [{ name: 'Write', input: { file_path: `${CWD}/docs/STATE.md` } }] } })
+    docsWorld(on, DOCS, { diff: '', numstat: () => '', uses: { 't1:main': [{ name: 'Write', input: { file_path: `${CWD}/docs/STATE.md` } }] } })
     await start($)
     await step($, 't1')
     const ui = await openDocs($)
+    // Neither the heading nor the scene says it differs from the commit
+    expect(await words(ui, 'docs-turn')).not.toContain('Od ostatniego commita')
+    expect(await words(ui, 'docs-turn')).toContain('1 w tej turze')
+    expect(await sceneSays(ui)).toContain('0 ze zmianami od ostatniego commita, 1 z tej tury bez różnicy wobec niego: STATE.md')
     await pressDoc(ui, 'docs/STATE.md')
     expect(await markdown(ui)).toContain('# STATE')
+    await ui.press({ key: 'dw-diff-btn' })
+    expect(await words(ui, 'doc-window')).toContain('zmiana jest już zacommitowana albo git pomija ten plik')
+    await ui.unmount()
+  })
+
+  test('its changes until they are committed, then its content; the content read stays when Claude writes the file', async ($, on) => {
+    let counts = NUMSTAT
+    docsWorld(on, DOCS, { numstat: () => counts })
+    // The pane opened again reads the files again and keeps what was open
+    const again = async (ui: Ui) => { await ui.unmount(); return openDocs($) }
+    let ui = await openDocs($)
+    await pressDoc(ui, 'docs/STATE.md')
+    expect(await has(ui, 'dw-diff')).toBe(true)
+    counts = ''
+    ui = await again(ui)
+    expect(await words(ui, 'docs-controls')).toContain('Zmienione: 0')
+    expect(await markdown(ui)).toContain('# STATE')
+    await ui.press({ key: 'dw-close' })
+    await pressDoc(ui, 'docs/STATE.md')
+    counts = NUMSTAT
+    ui = await again(ui)
+    expect(await words(ui, 'docs-controls')).toContain('Zmienione: 2')
+    expect(await markdown(ui)).toContain('# STATE')
+    await ui.unmount()
+  })
+
+  // git counts no lines of a binary file ("-"), and its difference has no rows
+  test('a changed binary file: said to have changed, never "+0 –0" nor "bez zmian"', async ($, on) => {
+    docsWorld(on, DOCS, { numstat: () => ['-', '-', 'docs/zasoby/raport.pdf'].join(String.fromCharCode(9)), diff: 'Binary files a/docs/zasoby/raport.pdf and b/docs/zasoby/raport.pdf differ' })
+    const ui = await openDocs($)
+    const all = await words(ui)
+    expect(all).toContain('zmieniony')
+    expect(all).not.toContain('+0')
+    await pressDoc(ui, 'docs/zasoby/raport.pdf')
+    expect(await words(ui, 'doc-window')).toContain('Git widzi zmianę')
+    expect(await words(ui, 'doc-window')).not.toContain('Bez zmian')
     await ui.unmount()
   })
 })
@@ -475,6 +515,25 @@ describe('git gone', () => {
     expect(await words(ui, 'docs-git')).toContain('Nie ma tu jeszcze żadnego commita')
     await ui.unmount()
   })
+
+  // There `git diff HEAD` fails and `git ls-files` answers: the list has the new files, so nothing may deny it
+  test('before the first commit with new documents: the list, and no word against it', async ($, on) => {
+    docsWorld(on, DOCS, { gitError: "fatal: bad revision 'HEAD'", failing: '--numstat', untracked: 'docs/STATE.md' + String.fromCharCode(10) })
+    const ui = await openDocs($)
+    expect(await docPaths(ui)).toEqual(['docs/STATE.md'])
+    expect(await words(ui, 'docs-git')).toContain('widać tylko nowe dokumenty i te z tej tury')
+    expect(await words(ui, 'docs-turn')).not.toContain('Od ostatniego commita')
+    expect(await sceneSays(ui)).toContain('zmienione, o których wiadomo mimo błędu gita: 1 (STATE.md)')
+    await ui.unmount()
+  })
+
+  test('only the new ones unknown: the list may lack some, and it says so', async ($, on) => {
+    docsWorld(on, DOCS, { gitError: 'fatal: cannot read', failing: 'ls-files' })
+    const ui = await openDocs($)
+    expect((await docPaths(ui)).length).toBe(2)
+    expect(await words(ui, 'docs-git')).toContain('lista zmienionych może być niepełna')
+    await ui.unmount()
+  })
 })
 
 describe('what 0.26.1 left in the session', () => {
@@ -549,6 +608,23 @@ describe('before and after', () => {
     expect(await lost(ui, $, { ...BEFORE, 'drukowanie dokumentu': (u) => has(u, 'dw-print') })).toEqual(['drukowanie dokumentu'])
     await ui.unmount()
   })
+})
+
+// The end of a folder is its plan's number: "PLAN_O_DLUGIEJ_NAZWIE_…" four times over tells nobody which plan it is
+test('a tile keeps the end of its name and of its folder, at every width of the pane', async ($, on) => {
+  const plans = [10, 11, 12, 13].map((i) => `docs/plany/PLAN_O_DLUGIEJ_NAZWIE_${i}/PROMPT_ETAP_${i}.md`)
+  docsWorld(on, { ...DOCS, ...Object.fromEntries(plans.map((p) => [`${CWD}/${p}`, '# P'])) }, { numstat: () => plans.map((p) => [5, 1, p].join(String.fromCharCode(9))).join('\n') })
+  if (!(await isDrawingEngine($))) return
+  for (let columns = 54; columns <= 94; columns += 4) {
+    const ui = await openDocs($, columns)
+    const tiles = [...walk(await ui.drawn())].filter((n) => n.type === 'Svg').map((n) => trailWords(String(P(n).source))).filter((said) => said.some((w) => w.endsWith('.md')))
+    expect(tiles.length).toBe(4)
+    for (const said of tiles) {
+      const number = /1[0-3](?=[.]md$)/.exec(said.find((w) => w.endsWith('.md')) ?? '')?.[0]
+      expect([columns, number !== undefined && said.some((w) => w.startsWith('PLAN_O') && new RegExp(`_${number}( |$)`).test(w)), said]).toEqual([columns, true, said])
+    }
+    await ui.unmount()
+  }
 })
 
 test('a tile and a row say to a screen reader what they open, with the whole path', async ($, on) => {

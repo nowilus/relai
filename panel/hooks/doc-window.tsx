@@ -7,7 +7,7 @@ import { KINDS, diffRows, edited, kb } from './core/documents.mjs'
 import type { DiffView, Doc } from './core/documents.mjs'
 import { DIFF, THEME } from './core/theme.mjs'
 import type { OpenDoc } from './data'
-import { isJournal, pathRows } from './docs-words'
+import { isJournal, isUncounted, pathRows } from './docs-words'
 import type { DocMode } from './docs-words'
 import type { Ctx, Parts } from './pane-parts'
 import { PX_PER_COLUMN, trailDraw } from './trail-draw'
@@ -56,7 +56,7 @@ export function docWindow(c: Ctx, p: Parts, o: OpenDoc, look: Pick<TrailCard, 'i
           )
         })}
       </Box>,
-      ...(r.hidden || w.page > 0 || v.shown < v.hunks ? [line('dw-cut', `Pokazano ${rows.length ? `wiersze ${from + 1}–${from + rows.length}` : 'pustą stronę'} — całość: git diff HEAD -- ${d.path}`, THEME.mark)] : []),
+      ...(r.hidden || w.page > 0 || v.shown < v.hunks ? [line('dw-cut', `Pokazano ${rows.length ? `wiersze ${from + 1}–${from + rows.length}` : 'pustą stronę'} — całość: git diff HEAD -- ${/[^\w./-]/.test(d.path) ? `"${d.path}"` : d.path}`, THEME.mark)] : []),
       ...paging(r.hidden > 0 ? `Pokaż dalej (${Math.min(DIFF_PAGE, r.hidden)} z ${r.hidden} pozostałych)` : ''),
     ]
   }
@@ -79,8 +79,9 @@ export function docWindow(c: Ctx, p: Parts, o: OpenDoc, look: Pick<TrailCard, 'i
   }
 
   const nothing = d.isNew ? 'Nowy plik, jeszcze poza gitem: nie ma wcześniejszej wersji do porównania. Treść pokaże „Podgląd”.'
-    : d.isChanged ? 'Bez różnicy wobec ostatniego commita: zmiana jest już zacommitowana.'
-      : 'Bez zmian od ostatniego commita.'
+    : d.added !== null ? 'Git widzi zmianę, ale nie ma wierszy do pokazania: to plik binarny albo zmieniły się same prawa do pliku.'
+      : d.isChanged ? 'Bez różnicy wobec ostatniego commita: zmiana jest już zacommitowana albo git pomija ten plik.'
+        : 'Bez zmian od ostatniego commita.'
   const body = o.mode === 'preview' ? previewBlock()
     : o.diffError ? [line('dw-err', `⚠ ${o.diffError}`, THEME.accentText)]
       : !o.diff || o.diff.isEmpty ? [line('dw-none', nothing)]
@@ -109,6 +110,6 @@ export function docWindow(c: Ctx, p: Parts, o: OpenDoc, look: Pick<TrailCard, 'i
 
 /** What happened to a document, in words; '' when nothing did. */
 export function stateWords(d: Doc): string {
-  const count = d.isNew ? 'nowy' : d.added === null ? '' : `+${d.added} −${d.removed ?? 0}`
+  const count = d.isNew ? 'nowy' : d.added === null ? '' : isUncounted(d) ? 'zmieniony' : `+${d.added} −${d.removed ?? 0}`
   return [d.isChanged ? 'w tej turze' : '', count].filter(Boolean).join(' · ')
 }

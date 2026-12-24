@@ -24,7 +24,8 @@ export const NUMSTAT = '12\t3\tdocs/STATE.md\n94\t2\tdocs/DZIENNIK.md\n'
 export const DIFF = ['diff --git a/docs/STATE.md b/docs/STATE.md', 'index 1..2 100644', '--- a/docs/STATE.md', '+++ b/docs/STATE.md',
   '@@ -1,3 +1,3 @@', ' # STATE', '-Stan: E5', '+Stan: E6', ''].join('\n')
 
-export type DocsWorld = Host & { diff: string, git: string[][], gitError: string, old: Record<string, unknown>, uses: Record<string, { name: string, input: unknown }[]>, reads: string[] }
+/** `failing`: the one git question that ends in `gitError`; without it all of them do. */
+export type DocsWorld = Host & { diff: string, git: string[][], gitError: string, failing?: '--numstat' | 'ls-files', old: Record<string, unknown>, uses: Record<string, { name: string, input: unknown }[]>, reads: string[] }
 
 type Handler = ($: unknown, e: never) => unknown
 const answer = (stdout: string, exitCode = 0, stderr = '') => ({ value: { exitCode, stdout, stderr, isStdoutTruncated: false, isStderrTruncated: false } as never })
@@ -43,7 +44,7 @@ export function docsWorld(on: On, files: Record<string, string> = DOCS, given: P
   on('process.run', ($, e) => {
     if (e.argv[0] !== 'git') return base['process.run']!($, e as never) as never
     h.git.push([...e.argv])
-    if (h.gitError) return answer('', 128, h.gitError)
+    if (h.gitError && (!h.failing || e.argv.includes(h.failing))) return answer('', 128, h.gitError)
     return e.argv.includes('diff') && !e.argv.includes('--numstat') ? answer(h.diff) : base['process.run']!($, e as never) as never
   })
   // What an older panel left in $.state, bare as it wrote it

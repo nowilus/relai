@@ -4,8 +4,8 @@
 
 import { isEdited } from './core/documents.mjs'
 import type { Doc, TreeNode } from './core/documents.mjs'
-import { fit, measure } from './core/drawntext.mjs'
-import { plain } from './core/trailkit.mjs'
+import { fit } from './core/drawntext.mjs'
+import { plain, snug } from './core/trailkit.mjs'
 
 export type DocMode = 'diff' | 'preview'
 export type DocFilter = 'auto' | 'changed' | 'all'
@@ -32,32 +32,38 @@ export function shortFolders(paths: readonly string[]): ReadonlyMap<string, stri
   return new Map(paths.map((p) => [p, shortOf(foldersOf(p), namesakes.get(nameOf(p)) ?? []) || ROOT]))
 }
 
-/** Words cut in the middle: a name keeps its number and its extension, a folder both of its ends. */
-export function fitMiddle(raw: string, px: number, room: number): string {
+/**
+ * Words cut in the middle: a name keeps its number and its extension, a folder both of its ends. `most` is the size a tile
+ * tries first and shrinks to fit: the shrunk words are exactly as wide as the room, and every other time a rounding error
+ * makes the drawing cut their end (trailkit.mjs, `snug`), so what holds is asked of the drawing's own two functions.
+ */
+export function fitMiddle(raw: string, px: number, room: number, most = px): string {
   const words = plain(raw)
-  if (measure(words, px) <= room) return words
+  const holds = (w: string) => fit(w, snug(w, most, px, room), room) === w
+  if (holds(words)) return words
   const all = [...words]
   for (let kept = all.length - 1; kept > 2; kept--) {
     const head = Math.ceil(kept / 2)
     const cut = `${all.slice(0, head).join('')}…${all.slice(all.length - (kept - head)).join('')}`
-    if (measure(cut, px) <= room) return cut
+    if (holds(cut)) return cut
   }
   return fit(words, px, room)
 }
 
 /** A note of parts, the first one always there, the rest while there is room: never half a date. */
-export function noteOf(parts: readonly string[], px: number, room: number): string {
+export function noteOf(parts: readonly string[], px: number, room: number, most = px): string {
   const [first = '', ...rest] = parts.filter(Boolean).map((p) => plain(p))
   return rest.reduce<{ words: string, isFull: boolean }>((was, part) => {
     const next = `${was.words} · ${part}`
-    return was.isFull || measure(next, px) > room ? { ...was, isFull: true } : { words: next, isFull: false }
-  }, { words: fitMiddle(first, px, room), isFull: false }).words
+    return was.isFull || fitMiddle(next, px, room, most) !== next ? { ...was, isFull: true } : { words: next, isFull: false }
+  }, { words: fitMiddle(first, px, room, most), isFull: false }).words
 }
 
 // ---------- the open document ----------
 // Kept as "<mode>|<path>". Up to 0.26.1 the first part was the group it was opened from: then the mode is reckoned anew
 const isMode = (s: string): s is DocMode => s === 'diff' || s === 'preview'
-export const pickOf = (mode: DocMode, path: string): string => `${mode}|${path}`
+/** `mode` null: nobody chose it, so it follows the document (its changes until they are committed). */
+export const pickOf = (mode: DocMode | null, path: string): string => `${mode ?? ''}|${path}`
 export function pickedOf(pick: string): { mode: DocMode | null, path: string } {
   const at = pick.indexOf('|')
   const first = pick.slice(0, Math.max(0, at))
@@ -66,6 +72,28 @@ export function pickedOf(pick: string): { mode: DocMode | null, path: string } {
 
 /** What a document opens on: its changes when git knows some, else the document itself; "Podgląd" chosen by hand holds. */
 export const openingMode = (chosen: DocMode, d: Pick<Doc, 'isNew' | 'added'>): DocMode => (chosen === 'diff' && !d.isNew && d.added !== null ? 'diff' : 'preview')
+
+/** The pick of a pressed document. Its content stays the content when Claude writes the file under the reader's eyes. */
+export const pressedPick = (chosen: DocMode, d: Doc): string => pickOf(openingMode(chosen, d) === 'preview' ? 'preview' : null, d.path)
+
+// ---------- what is known of the changes ----------
+/** Git sees it differ from the last commit; a document written this turn and committed since does not. */
+export const isDiffering = (d: Pick<Doc, 'isNew' | 'added'>): boolean => d.isNew || d.added !== null
+/** Changed, with no line to count: a binary file, or its rights alone (git's "-" comes as 0). */
+export const isUncounted = (d: Pick<Doc, 'isNew' | 'added' | 'removed'>): boolean => !d.isNew && d.added === 0 && !d.removed
+
+/** The heading over the changed ones: it names the commit only when all of them differ from it. */
+export const changedTitle = (docs: readonly Doc[], gitError: string): string => (!gitError && docs.every(isDiffering) ? 'Od ostatniego commita' : 'Zmienione')
+
+const NAMED = 6
+/** The changed documents in one sentence, for the scene. */
+export function changedSaid(docs: readonly Doc[], gitError: string): string {
+  if (!docs.length) return gitError ? 'zmian nie widać' : '0 ze zmianami od ostatniego commita'
+  const names = `${docs.slice(0, NAMED).map((d) => d.name).join(', ')}${docs.length > NAMED ? ' i inne' : ''}`
+  if (gitError) return `zmienione, o których wiadomo mimo błędu gita: ${docs.length} (${names})`
+  const same = docs.filter((d) => !isDiffering(d)).length
+  return `${docs.length - same} ze zmianami od ostatniego commita${same ? `, ${same} z tej tury bez różnicy wobec niego` : ''}: ${names}`
+}
 
 // ---------- the filter ----------
 /**
@@ -137,10 +165,11 @@ function fromEnd(text: string, most: number): string[] {
 
 export const countOf = (n: TreeNode): number => n.docs.length + n.folders.reduce((sum, f) => sum + countOf(f), 0)
 
-/** Why no change can be seen, in plain words; git's own stand under them. */
-export const gitWords = (error: string): string => (/\bHEAD\b/.test(error)
-  ? 'Nie ma tu jeszcze żadnego commita, więc nie widać, co się zmieniło.'
-  : 'Git nie odpowiada albo nie ma go tutaj, więc nie widać, co się zmieniło.')
+/** Why changes cannot be seen, or not all of them (`hasSome`: the list still has a few); git's own words stand under it. */
+export function gitWords(error: string, hasSome: boolean): string {
+  if (/\bHEAD\b/.test(error)) return `Nie ma tu jeszcze żadnego commita, więc ${hasSome ? 'widać tylko nowe dokumenty i te z tej tury' : 'nie widać, co się zmieniło'}.`
+  return hasSome ? 'Git nie odpowiedział na wszystko, więc lista zmienionych może być niepełna.' : 'Git nie odpowiada albo nie ma go tutaj, więc nie widać, co się zmieniło.'
+}
 
 /** A path in rows that fit: cut after a slash, and inside a name longer than the row. */
 export function pathRows(path: string, room: number): string[] {

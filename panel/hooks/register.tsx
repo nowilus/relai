@@ -229,7 +229,7 @@ const PANE_TITLE = 'RelAI'
 
 const view = atom({ plugin: 'relai-panel', key: 'view' } as const, 'now' as PanelView)
 const selected = atom({ plugin: 'relai-panel', key: 'selected' } as const, '')
-// Who works now (live.ts): written only when it moves, read by "Teraz" alone, so no other drawing follows a turn
+// Who works now (live.ts): written only when it moves, read by "Teraz" and "Dokumenty" alone, so no other drawing follows a turn
 const live = atom({ plugin: 'relai-panel', key: 'live' } as const, AT_REST)
 const values = atom({ plugin: 'relai-panel', key: 'values' } as const, {} as Record<string, string>)
 const query = atom({ plugin: 'relai-panel', key: 'query' } as const, '')

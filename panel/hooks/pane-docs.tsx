@@ -1,6 +1,6 @@
 // relai-panel: the "Dokumenty" tab (PANEL_CLAUDE E6; in the trail look since USPRAWNIENIA_PANELU E6, part B, DESIGN.md
 // 4.1b). From the top: the shelf as a scene, the two switches, then the list they stand for. "Zmienione" holds nothing but
-// the documents changed since the last commit, the turn's first, the first of them as tiles (U8); "Wszystkie" holds the
+// the documents changed since the last commit or written this turn, the turn's first, the first of them as tiles (U8); "Wszystkie" holds the
 // groups, one open at a time. Either as folders too: the changed ones folder by folder, all of them as a way from folder
 // to folder. A list goes by pages, so every document can be reached and the drawing never outgrows the pane. An open
 // document's window stands right under it; one the list does not show stands above the list. Under a name its short
@@ -9,7 +9,7 @@
 import type { RenderChildren } from 'claude-code'
 import { docWindow, stateWords } from './doc-window'
 import type { WindowCtx } from './doc-window'
-import { ROOT, byFolder, compact, countOf, fitMiddle, gitWords, noteOf, openingMode, pageOf, pickOf, shownFilter, wayTo } from './docs-words'
+import { ROOT, byFolder, changedSaid, changedTitle, compact, countOf, fitMiddle, gitWords, isUncounted, noteOf, pageOf, pickOf, pressedPick, shownFilter, wayTo } from './docs-words'
 import type { DocFilter, DocMode } from './docs-words'
 import { edited, isEdited, kb } from './core/documents.mjs'
 import type { Doc, TreeNode } from './core/documents.mjs'
@@ -22,7 +22,7 @@ import type { Hue, PanelIcon } from './core/trail.mjs'
 import { isPlain } from './core/trailkit.mjs'
 import type { DocsData } from './data'
 import type { Ctx, Parts, TabView } from './pane-parts'
-import { PX_PER_COLUMN, trailDraw } from './trail-draw'
+import { trailDraw } from './trail-draw'
 import type { TrailRow, TrailTile } from './trail-draw'
 
 export type DocLayout = 'tiles' | 'tree'
@@ -50,7 +50,8 @@ const PAGE = 12
 const AFTER_TILES = PAGE - TILES
 
 const ROW = { words: 43, name: 12.5, note: 9.6 } as const // trail.mjs, list: what the icon and the gaps take, the sizes
-const TILE = { words: 59, name: 13, note: 9.2 } as const
+// trail.mjs, tile: its icon and gaps to a hair, as the words are measured against the very room it gives them
+const TILE = { words: 4 + 38 * 1.1 + 9, edge: 4, name: 13, nameMost: 17, note: 9.2, noteMost: 10.5 } as const
 const TWO_COLUMNS = 400 // px: trail-draw.tsx, tiles
 const EDGE = 4
 
@@ -70,7 +71,7 @@ export function docsView(c: Ctx, p: Parts, dd: DocsData, s: DocsCtx): TabView {
   const filter = shownFilter(s.filter, dd.edited.length, open?.doc ?? null)
   const folderOf = (d: Doc) => dd.folders.get(d.path) ?? ROOT
   const isOpen = (d: Doc) => open?.doc.path === d.path
-  const press = (d: Doc) => () => s.open(isOpen(d) ? '' : pickOf(openingMode(s.chosen, d), d.path))
+  const press = (d: Doc) => () => s.open(isOpen(d) ? '' : pressedPick(s.chosen, d))
   const labelOf = (d: Doc) => `${isOpen(d) ? 'Zamknij' : 'Otwórz'}: ${d.name} (${d.path}). ${[stateWords(d), edited(d.mtimeMs, dd.now), kb(d.bytes)].filter(Boolean).join(' · ')}`
 
   const windowOf = (): RenderChildren[] => {
@@ -84,7 +85,7 @@ export function docsView(c: Ctx, p: Parts, dd: DocsData, s: DocsCtx): TabView {
 
   // ---------- one document: a row of the trail, a tile, or words with a button ----------
   const ends = (d: Doc): TrailRow['end'] => (d.isNew ? [{ words: 'nowy', tone: 'ok' }]
-    : d.added === null ? [] : [{ words: `+${d.added}`, tone: 'ok' }, { words: `–${d.removed ?? 0}`, tone: 'bad' }])
+    : d.added === null ? [] : isUncounted(d) ? [{ words: 'zmieniony', tone: 'm' }] : [{ words: `+${d.added}`, tone: 'ok' }, { words: `–${d.removed ?? 0}`, tone: 'bad' }])
   const rowOf = (d: Doc, hasFolder: boolean): TrailRow => {
     const end = ends(d)
     const room = px - EDGE - ROW.words - end.reduce((n, e) => n + widthOf(e.words, ROW.name) + 7, 0)
@@ -95,10 +96,10 @@ export function docsView(c: Ctx, p: Parts, dd: DocsData, s: DocsCtx): TabView {
     }
   }
   const tileOf = (d: Doc): TrailTile => {
-    const room = (px >= TWO_COLUMNS ? Math.floor(px / 2) - 5 : px) - TILE.words
+    const room = (px >= TWO_COLUMNS ? Math.floor((px - 10) / 2) : px) - TILE.edge - TILE.words
     return {
-      key: `doc-${d.path}`, icon: iconOf(d), hue: hueOf(d), label: stateWords(d), value: fitMiddle(d.name, TILE.name, room),
-      note: noteOf([folderOf(d), edited(d.mtimeMs, dd.now), kb(d.bytes)], TILE.note, room), go: isOpen(d) ? 'Zamknij' : 'Otwórz', press: press(d),
+      key: `doc-${d.path}`, icon: iconOf(d), hue: hueOf(d), label: stateWords(d), value: fitMiddle(d.name, TILE.name, room, TILE.nameMost),
+      note: noteOf([folderOf(d), edited(d.mtimeMs, dd.now), kb(d.bytes)], TILE.note, room, TILE.noteMost), go: isOpen(d) ? 'Zamknij' : 'Otwórz', press: press(d),
     }
   }
   // The terminal, VS Code, an older app, or a name with a letter the face lacks: the same facts beside a button
@@ -107,7 +108,7 @@ export function docsView(c: Ctx, p: Parts, dd: DocsData, s: DocsCtx): TabView {
       <Button key={`doc-${d.path}`} onPress={press(d)}>{`${isOpen(d) ? '▾ ' : ''}${d.name}`}</Button>
       {[...(hasFolder ? [folderOf(d)] : []), ...(d.isChanged ? ['w tej turze'] : []), edited(d.mtimeMs, dd.now), kb(d.bytes)]
         .map((part, i) => <Text key={`doc-${i}-${d.path}`} color={THEME.body} wrap="truncate-middle">{part}</Text>)}
-      {ends(d).map((e, i) => <Text key={`doc-e${i}-${d.path}`} color={e.tone === 'ok' ? THEME.ok : THEME.accentText}>{e.words}</Text>)}
+      {ends(d).map((e, i) => <Text key={`doc-e${i}-${d.path}`} color={e.tone === 'ok' ? THEME.ok : e.tone === 'bad' ? THEME.accentText : THEME.body}>{e.words}</Text>)}
     </Box>
   )
   const isDrawn = (d: Doc) => c.isDrawn && isPlain([d.name, folderOf(d)])
@@ -116,7 +117,8 @@ export function docsView(c: Ctx, p: Parts, dd: DocsData, s: DocsCtx): TabView {
   let hasWindow = false
   const claimWindow = (): RenderChildren[] => { hasWindow = true; return windowOf() }
   type Item = { row: TrailRow | null, words: RenderChildren, doc: Doc | null }
-  const itemOf = (hasFolder: boolean) => (d: Doc): Item => (isDrawn(d) ? { row: rowOf(d, hasFolder), words: [], doc: d } : { row: null, words: wordsOf(d, hasFolder), doc: d })
+  /** Put together only for the page that shows it: a group may hold hundreds. */
+  const itemOf = (hasFolder: boolean) => (d: Doc) => (): Item => (isDrawn(d) ? { row: rowOf(d, hasFolder), words: [], doc: d } : { row: null, words: wordsOf(d, hasFolder), doc: d })
   /** Rows one after another: the drawn ones joined by one way, broken where something stands between them. */
   const rowsOf = (key: string, items: readonly Item[]): RenderChildren[] => {
     const isEnd = (it: Item) => !it.row || (it.doc !== null && isOpen(it.doc))
@@ -130,11 +132,11 @@ export function docsView(c: Ctx, p: Parts, dd: DocsData, s: DocsCtx): TabView {
     })
   }
   /** A list by pages; `before` stands over every page of it (the way to a folder). */
-  const listOf = (key: string, all: readonly Item[], most: number, before: readonly Item[] = []): RenderChildren[] => {
+  const listOf = (key: string, all: readonly (() => Item)[], most: number, before: readonly Item[] = []): RenderChildren[] => {
     const at = pageOf(all.length, most, s.list.key === key ? s.list.page : 0)
     const to = (page: number) => () => s.setList({ key, page })
     return [
-      <Box key={`list-${key}`} flexDirection="column">{rowsOf(`l-${key}`, [...before, ...all.slice(at.from, at.to)])}</Box>,
+      <Box key={`list-${key}`} flexDirection="column">{rowsOf(`l-${key}`, [...before, ...all.slice(at.from, at.to).map((make) => make())])}</Box>,
       ...(at.pages > 1 ? [<Box key="docs-pages" flexDirection="row" flexWrap="wrap" alignItems="center" columnGap={2} rowGap={c.isGui ? 1 : 0}>
         {at.page + 1 < at.pages ? [p.act('docs-next', `Następne (${all.length - at.to})`, 'down', 'calm', to(at.page + 1))] : []}
         {at.page > 0 ? [p.act('docs-prev', 'Poprzednie', 'up', 'calm', to(at.page - 1))] : []}
@@ -196,7 +198,7 @@ export function docsView(c: Ctx, p: Parts, dd: DocsData, s: DocsCtx): TabView {
     ) }
   }
   const changedByFolder = () => listOf('dirs', byFolder(dd.edited).flatMap((f) =>
-    [folderItem(f.dir, f.dir || ROOT, `${documents(f.docs.length)} ze zmianami`, true, null), ...f.docs.map(itemOf(true))]), PAGE)
+    [() => folderItem(f.dir, f.dir || ROOT, `${documents(f.docs.length)} ze zmianami`, true, null), ...f.docs.map(itemOf(true))]), PAGE)
   /** All of them: the open folders one under another, then what the last one holds. */
   const folderKey = (dir: string) => `docs:all:dir:${dir}`
   const insideOf = (n: TreeNode) => `${documents(countOf(n))}${n.edited ? ` · ${n.edited} ze zmianami` : ''}`
@@ -207,7 +209,7 @@ export function docsView(c: Ctx, p: Parts, dd: DocsData, s: DocsCtx): TabView {
       verb: isShown ? 'Zwiń' : 'Rozwiń', press: () => s.turn(Object.fromEntries(siblings.map((x) => [folderKey(x.dir), !isShown && x.dir === n.dir]))),
     })
     const inside = here.folders.map(compact)
-    return listOf(`dir:${here.dir}`, [...inside.map((n) => rowOfFolder(n, inside, false)), ...here.docs.map(itemOf(false))], PAGE,
+    return listOf(`dir:${here.dir}`, [...inside.map((n) => () => rowOfFolder(n, inside, false)), ...here.docs.map(itemOf(false))], PAGE,
       way.map((step) => rowOfFolder(step.node, step.siblings, true)))
   }
 
@@ -233,18 +235,17 @@ export function docsView(c: Ctx, p: Parts, dd: DocsData, s: DocsCtx): TabView {
         {choice('docs-l-tree', 'Foldery', s.layout === 'tree', 'pane', () => s.setLayout('tree'))}
       </Box>
       {dd.gitError ? [<Box key="docs-git" flexDirection="column">
-        <Text color={THEME.accentText}>{`⚠ ${gitWords(dd.gitError)}`}</Text>
+        <Text color={THEME.accentText}>{`⚠ ${gitWords(dd.gitError, dd.edited.length > 0)}`}</Text>
         <Text color={THEME.body}>{dd.gitError}</Text>
       </Box>] : []}
-      {filter === 'changed' && !isEmpty ? [draw.heading('docs-head', { icon: PANEL_ICONS.docs!, title: 'Od ostatniego commita', count: nTurn ? `${nTurn} w tej turze` : '', isOpen: null })] : []}
+      {filter === 'changed' && !isEmpty ? [draw.heading('docs-head', { icon: PANEL_ICONS.docs!, title: changedTitle(dd.edited, dd.gitError), count: nTurn ? `${nTurn} w tej turze` : '', isOpen: null })] : []}
     </Box>
   )
   const legend = dd.edited.length ? [<Box key="docs-legend"><Text color={THEME.body}>
     {'Plus i minus to wiersze dodane i usunięte od ostatniego commita. „W tej turze” to dokumenty zapisane przez Claude narzędziami Edit i Write; zapisu poleceniem powłoki panel nie widzi.'}
   </Text></Box>] : []
 
-  const names = dd.edited.slice(0, 6).map((d) => d.name).join(', ')
-  const said = `${documents(all)}, ${dd.gitError ? 'zmian nie widać' : `${dd.edited.length} ze zmianami od ostatniego commita${names ? `: ${names}${dd.edited.length > 6 ? ' i inne' : ''}` : ''}`}.`
+  const said = `${documents(all)}, ${changedSaid(dd.edited, dd.gitError)}.`
   return {
     scene: (most) => draw.scene(sceneDocs({
       px, most, isMoving: s.isWorking,
