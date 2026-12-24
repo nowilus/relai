@@ -242,7 +242,8 @@ export function costsTab(c: Ctx, p: Parts, s: CostsCtx): TabView {
       part('saved', PANEL_ICONS.savings!, tr`Zaoszczędzone`, saved.count, saved.content),
       ...(rows ? [part('limits', PANEL_ICONS.now!, tr`Limity planu`, limitCount(s.limits), () => limitsSection(c, p, s.limits, rows))] : []),
       ...(context ? [part('context', PANEL_ICONS.page!, tr`Kontekst`, tr`zajęte ${pct(context.used, context.window)}`, () => contextSection(c, p, q, context))] : []),
-      part('pricing', PANEL_ICONS.doc!, tr`Cennik`, pricingNeeds(cd).short || tr`z ${cd.prices.date}`, () => pricingSection(c, p, q, cd, s.preparePricing)),
+      // In English the date alone: "from" before it would cut the date at 31 columns, where the Polish "z" fits
+      part('pricing', PANEL_ICONS.doc!, tr`Cennik`, pricingNeeds(cd).short || (language() === 'en' ? cd.prices.date : tr`z ${cd.prices.date}`), () => pricingSection(c, p, q, cd, s.preparePricing)),
     ],
   }
 }

@@ -13,6 +13,7 @@ import { FLOW, THEME } from './core/theme.mjs'
 import { measure, wrap } from './core/drawntext.mjs'
 import { isPlain, plain } from './core/trailkit.mjs'
 import { language, translator } from './core/lang.mjs'
+import { sourceSaid } from './core/pricing.mjs'
 import { EN } from './core/words-map.mjs'
 import { MERGE_FILE, splitStage } from './core/flow.mjs'
 import type { Branch, MapStage, Merges, PlanNode } from './core/flow.mjs'
@@ -343,7 +344,7 @@ export function mapTab(c: Ctx, p: Parts, md: MapData, s: MapCtx): TabView {
         ))}</Box>,
       ])] : []),
       ...plans('archive', PANEL_ICONS.archive!, p.px < CARD.narrow ? tr`Archiwum` : tr`Archiwum planów`, md.nodes.filter((n) => n.place === 'archive'), tr`Ostatnio zamknięty na górze.`, inWords.includes('archive'), ARCHIVE_ROWS),
-      <Box key="map-foot"><Text dimColor>{tr`Koszty ze wszystkich zmierzonych sesji projektu (${nCalls(md.cost.total.records)}), według cen API z ${md.prices.date} (${md.prices.source}). Starsze pomiary nie mają zapisanego etapu.`}</Text></Box>,
+      <Box key="map-foot"><Text dimColor>{tr`Koszty ze wszystkich zmierzonych sesji projektu (${nCalls(md.cost.total.records)}), według cen API z ${md.prices.date} (${sourceSaid(md.prices.source)}). Starsze pomiary nie mają zapisanego etapu.`}</Text></Box>,
   ]
   const [first, ...lighter] = IN_WORDS
   return { scene, body: lighter.reduce((made, inWords) => (!c.isDrawn || isFitting(made) ? made : bodyWith(inWords)), bodyWith(first!)) }
