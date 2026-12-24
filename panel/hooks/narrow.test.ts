@@ -2,6 +2,7 @@ import { describe, expect, mock, test, type TestBody } from 'claude-code/testing
 import type { On, RenderNode, TurnStepResult } from 'claude-code'
 import { FORMS, MOD_FORMS } from './core/commands.mjs'
 import { PRICE_FILE, PRICING, PRICING_SOURCE, serializePriceFile } from './core/pricing.mjs'
+import { heard, readAll } from './costs-fixture'
 import { drawnCells } from './drawn-fixture'
 import { DRAW_CHARS, DRAW_LIMIT, treeWeight } from './pane-parts'
 
@@ -58,7 +59,7 @@ const FILES: Record<string, string> = {
   [`${CWD}/docs/KOMENDY.md`]: KOMENDY,
   [`${CWD}/docs/STATE.md`]: '# STATE\n\nStan na dziś.\n',
   [`${CWD}/docs/DZIENNIK.md`]: '# DZIENNIK\n\nWpisy.\n',
-  // The savings tab with its longest words (MODY_OSZCZEDZANIA E2): a describe with a helper, a LEFT OUT record and a bad line
+  // "Zaoszczędzone" with its longest words (MODY_OSZCZEDZANIA E2): a describe with a helper, a LEFT OUT record and a bad line
   [`${HOME}/.claude/relai/oszczednosci/rejestr/2026-10-08-session-1.jsonl`]: [
     JSON.stringify({ ts: '2026-10-08T10:00:00.000Z', session: 'session-1', tool_use_id: 't1', mod: 'relai-browser', action: 'describe', before: 1844, after: 300, measured: true, helper: { model: 'claude-haiku-5-5', in: 2000, out: 350 } }),
     JSON.stringify({ ts: '2026-10-08T10:01:00.000Z', session: 'session-1', tool_use_id: 't2', mod: 'relai-browser', action: 'shrink', before: 600000, after: 300 }),
@@ -325,7 +326,7 @@ export function layout(node: RenderNode, w: number, path: string, out: Finding[]
 }
 
 // ---------- the measurement ----------
-const TABS = ['now', 'commands', 'costs', 'savings', 'docs', 'map', 'help'] as const
+const TABS = ['now', 'commands', 'costs', 'docs', 'map', 'help'] as const
 type Ui = Awaited<ReturnType<typeof open>>
 
 function* walk(node: RenderNode): Generator<El> {
@@ -350,12 +351,18 @@ async function unfoldAll(ui: Ui) {
   }
 }
 
+/** The tab with everything unfolded; "Koszty" opens one part at a time, so it is a tree for each. */
+async function openedTrees(ui: Ui, tab: typeof TABS[number], isOpen: boolean): Promise<RenderNode[]> {
+  if (isOpen && tab === 'costs') return (await readAll(ui)).trees as RenderNode[]
+  if (isOpen) await unfoldAll(ui)
+  return [await ui.drawn()]
+}
+
 async function measure($: Engine, tab: typeof TABS[number], width: number, isOpen: boolean): Promise<Finding[]> {
   const ui = await open($, width)
   await ui.press({ key: `tab-${tab}` })
-  if (isOpen) await unfoldAll(ui)
   const out: Finding[] = []
-  layout(await ui.drawn(), width, tab, out)
+  for (const tree of await openedTrees(ui, tab, isOpen)) layout(tree, width, tab, out)
   await ui.unmount()
   return out
 }
@@ -413,7 +420,7 @@ describe('the heaviest of every tab stays under what the desktop draws', () => {
     now: (tree) => says('Ta sesja: ')(tree) && (says('PANEL_CODEX')(tree) || tree.some((n) => n.type === 'Svg' && String(P(n).alt).includes('PANEL_CODEX'))),
     commands: (tree) => tree.filter((n) => n.type === 'Button' && nameOf(n).startsWith('cmd-')).length >= 3 + MOD_FORMS.length
       && (!tree.some((n) => n.type === 'Button' && [...walk(n as unknown as RenderNode)].some((k) => k.type === 'Svg')) || tree.filter((n) => n.type === 'Svg' && String(P(n).source).length > 4_000).length >= 2), // the scene and the fields of tiles; in words none (tabs-drawn.test.ts asks for the look)
-    costs: says('3 wywołania'), savings: says('Model Router: 1 zmiana'), docs: says('PROMPT_ETAP_1.md'), map: says('PROWADZENIE_END_TO_END'), help: says('/relai-backup'),
+    costs: (tree) => heard(tree[0] as never).includes('Wydane'), docs: says('PROMPT_ETAP_1.md'), map: says('PROWADZENIE_END_TO_END'), help: says('/relai-backup'),
   }
   for (const tab of TABS) {
     test(tab, async ($, on) => {
@@ -421,12 +428,15 @@ describe('the heaviest of every tab stays under what the desktop draws', () => {
       for (const width of [31, 94]) {
         const ui = await open($, width)
         await ui.press({ key: `tab-${tab}` })
-        await unfoldAll(ui)
-        const tree = await ui.drawn()
-        expect(SEEN[tab]([...walk(tree)])).toBe(true)
-        expect(await ui.find({ key: 'pane-heavy' })).toBeUndefined()
-        expect(treeWeight(tree)).toBeLessThanOrEqual(DRAW_LIMIT)
-        expect(JSON.stringify(tree).length).toBeLessThanOrEqual(DRAW_CHARS)
+        const trees = await openedTrees(ui, tab, true)
+        // "Koszty" in all its parts: the calls in one, the ledger's longest words in another
+        if (tab === 'costs') for (const seen of ['3 wywołania', 'Model Router: 1 zmiana', 'Limit tygodnia', 'Modele zmierzone']) expect(trees.map((t) => heard(t as never)).join(' ')).toContain(seen)
+        for (const tree of trees) {
+          expect(SEEN[tab]([...walk(tree)])).toBe(true)
+          expect([...walk(tree)].some((n) => nameOf(n) === 'pane-heavy')).toBe(false)
+          expect(treeWeight(tree)).toBeLessThanOrEqual(DRAW_LIMIT)
+          expect(JSON.stringify(tree).length).toBeLessThanOrEqual(DRAW_CHARS)
+        }
         await ui.unmount()
       }
     })

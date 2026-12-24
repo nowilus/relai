@@ -6,7 +6,7 @@ import { LEDGER_DIR, parse as parseSavings } from './core/savings-ledger.mjs'
 import { join } from './fmt'
 import type { Host } from './host'
 import { bump } from './memo'
-import type { LimitRows, LimitWindow } from './pane-costs'
+import type { LimitRows, LimitWindow } from './cost-limits'
 import { localDay } from './pane-io'
 import type { Session } from './pane-io'
 import { failure } from './pane-parts'
@@ -39,7 +39,7 @@ const LIMIT_KIND: Readonly<Record<LimitWindow, string>> = { five: 'five_hour', w
 export function limitsUsed(limits: Session['rateLimits']): Record<LimitWindow, number | null> {
   const used = (w: LimitWindow) => {
     const p = limits.find((l) => l.kind === LIMIT_KIND[w])?.percentUsed
-    return typeof p === 'number' && Number.isFinite(p) ? Math.round(p) : null
+    return typeof p === 'number' && Number.isFinite(p) ? Math.max(0, Math.round(p)) : null
   }
   return { five: used('five'), week: used('week') }
 }

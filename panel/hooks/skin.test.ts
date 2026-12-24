@@ -83,15 +83,15 @@ describe('the pane in both appearances of the app (WYGLAD_PANELU E3)', () => {
   test('every tab not yet in the trail look stands on a filled sheet, its frame in the drawing, the copy hidden once (Aneks F)', async ($, on) => {
     world(on)
     const ui = await mount($, 'desktop')
-    for (const tab of ['now', 'commands']) {
+    for (const tab of ['now', 'commands', 'costs']) {
       await ui.press({ key: `tab-${tab}` })
       const tree = [...walk(await ui.drawn())]
       expect(tree.some((n) => n.type === 'Svg')).toBe(true)
       expect(tree.filter((n) => keyOf(n) === 'pane-sheet' || keyOf(n).endsWith(HIDDEN)).map(keyOf)).toEqual([])
-      const keys = tree.map(keyOf).filter((k) => /^(cmd|tab|t|now|fold|focus)-/.test(k))
+      const keys = tree.map(keyOf).filter((k) => /^(cmd|tab|t|now|fold|focus|cost|costs|sv|limit|pr|ctx)-/.test(k))
       expect(keys.filter((k, i) => keys.indexOf(k) !== i)).toEqual([])
     }
-    for (const tab of TABS.filter((t) => t !== 'now' && t !== 'commands')) {
+    for (const tab of TABS.filter((t) => t !== 'now' && t !== 'commands' && t !== 'costs')) {
       await ui.press({ key: `tab-${tab}` })
       const tree = [...walk(await ui.drawn())]
       const paper = tree.filter((n) => n.type === 'Svg' && String(P(n).alt).startsWith('kartka panelu RelAI'))

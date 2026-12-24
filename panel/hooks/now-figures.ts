@@ -7,6 +7,7 @@ import { MAX_DEPTH, NUMSTAT_ARGV, UNTRACKED_ARGV, kindOf, parseNumstat, parseUnt
 import { stageCostsOf } from './core/attribution.mjs'
 import { pricer } from './core/pricing.mjs'
 import { currentLedger } from './collector'
+import type { LimitNow } from './cost-limits'
 import type { Host } from './host'
 import { limitsUsed } from './limits'
 import type { Session } from './pane-io'
@@ -58,6 +59,16 @@ export function nearestLimit(limits: Session['rateLimits'], now: number): NearLi
     ...(used.week === null ? [] : [{ name: 'Limit tygodnia', left: Math.max(0, 100 - used.week), resetsAt: at('seven_day') }]),
   ]
   return all.filter((x) => x.resetsAt === null || x.resetsAt > now).reduce<NearLimit | null>((least, x) => (least === null || x.left < least.left ? x : least), null)
+}
+
+/** Both windows for "Koszty": the use and when it starts anew; the use of a window whose hour has passed is not known. */
+export function limitsNow(limits: Session['rateLimits'], now: number): LimitNow {
+  const used = limitsUsed(limits)
+  const one = (kind: string, percent: number | null) => {
+    const at = Date.parse(limits.find((l) => l.kind === kind)?.resetsAt ?? '')
+    return Number.isFinite(at) && at <= now ? { used: null, resets: '' } : { used: percent, resets: resetWords(Number.isFinite(at) ? at : null, now) }
+  }
+  return { five: one('five_hour', used.five), week: one('seven_day', used.week) }
 }
 
 const two = (n: number) => String(n).padStart(2, '0')

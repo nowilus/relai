@@ -6,6 +6,7 @@ import { visible } from './skin'
 import { stepRecord, serializeRecords, fileName } from './core/measure.mjs'
 import { pct } from './fmt'
 import { pressCommand, showCommand } from './commands-fixture'
+import { heard, openParts, readAll } from './costs-fixture'
 import { drawnCells, tileSays, wordsOf } from './drawn-fixture'
 
 // The side pane after brief v2 (AUDYT_MODOW Z2, docs/zasoby/PANEL_RELAI/STYL_PASKOW_CLAUDE.md
@@ -141,19 +142,19 @@ function height(node: RenderNode): number {
 }
 
 const FEATURED_V2 = ['relai-stage', 'relai-prompt', 'relai-tour']
-const TABS_IN_ORDER = ['Teraz', 'Komendy', 'Koszty', 'Oszczędności', 'Dokumenty', 'Mapa', 'Pomoc']
+const TABS_IN_ORDER = ['Teraz', 'Komendy', 'Koszty', 'Dokumenty', 'Mapa', 'Pomoc']
 const buttonsOf = (node: RenderNode | undefined) => [...walk(node)].filter((n) => n.type === 'Button')
 const labelsOf = (node: RenderNode | undefined) => buttonsOf(node).map((b) => String(props(b).label ?? textOf(b)))
 
 describe('the header and the "Teraz" bar (brief v2 §6.1–6.2)', () => {
-  test('the drawn title and the seven tabs in the order of use, keys 1 to 7; no sentence about 14 commands', async ($, on) => {
+  test('the drawn title and the six tabs in the order of use, keys 1 to 6; no sentence about 14 commands', async ($, on) => {
     world(on)
     for (const surface of ['desktop', 'terminal'] as const) {
       const ui = await open($, surface)
       const head = await ui.find({ key: 'pane-head' })
       const tabs = buttonsOf(head)
       expect(tabs.map((n) => String(props(n).label ?? textOf(n)).split(',')[0])).toEqual(TABS_IN_ORDER)
-      expect(tabs.map((n) => props(n).hotkey)).toEqual(['1', '2', '3', '4', '5', '6', '7']) // U23
+      expect(tabs.map((n) => props(n).hotkey)).toEqual(['1', '2', '3', '4', '5', '6']) // U23
       // The drawn tabs take the whole width and the app's bar names the pane; the words keep their heading
       expect(textOf(head).includes('Panel RelAI')).toBe(surface === 'terminal')
       expect(textOf(await ui.drawn())).not.toContain('komend RelAI')
@@ -355,39 +356,24 @@ function measured(): Record<string, string> {
 }
 
 describe('the costs tab (brief v2 §7, P3)', () => {
-  const SECTIONS = ['stages', 'turns', 'agents', 'models', 'pricing'] as const
-  const CONTENT: Record<string, string> = { stages: 'cost-stages', turns: 'cost-turns', agents: 'cost-agents-0', models: 'cost-models-0', pricing: 'cost-pricing' }
-
-  test('percents without hundredths; the five sections folded with a summary each, unfolded in $.state', async ($, on) => {
+  test('percents without hundredths; every part says its number under its milestone; the open one is kept in $.state', async ($, on) => {
     world(on, { ...FILES, ...measured() })
     for (const surface of ['terminal', 'desktop'] as const) {
       const ui = await open($, surface)
       await ui.press({ key: 'tab-costs' })
-      // The figure: drawn on a desktop (its alt), text on the terminal
-      const cache = await ui.find({ key: 'cost-cache' })
-      const figure = surface === 'desktop' ? String([...walk(cache)].find((n) => n.type === 'Svg')?.props?.alt ?? '') : textOf(cache)
-      expect(figure).toMatch(/^\d{1,3} %/)
-      expect(textOf(await ui.drawn())).not.toMatch(/\d\.\d\d ?%/)
-      for (const s of SECTIONS) {
-        const row = await ui.find({ key: `costs-${s}-row` })
-        expect(props(row).backgroundColor).toBeUndefined() // on the frame of the tab (E3)
-        expect(props(row).borderColor).toBe('subtle')
-        expect(textOf(await ui.find({ key: `costs-${s}-sum` })).length).toBeGreaterThan(3)
-        expect(props(await ui.find({ key: `fold-costs:${s}` })).label).toBe('▸ Rozwiń')
-        expect(await ui.find({ key: CONTENT[s]! })).toBeUndefined()
-        if (surface === 'desktop') expect([...walk(row)].some((n) => n.type === 'Svg')).toBe(true) // the drawn heading
-      }
-      expect(textOf(await ui.find({ key: 'costs-turns-sum' }))).toContain('3 wywołania w 3 turach')
-      expect(textOf(await ui.find({ key: 'costs-agents-sum' }))).toMatch(/\d+ %/)
-      await ui.press({ key: 'fold-costs:agents' })
-      expect(props(await ui.find({ key: 'fold-costs:agents' })).label).toBe('▾ Zwiń')
-      expect(textOf(await ui.find({ key: 'cost-agents-0' }))).toMatch(/\d{1,3} % sesji/)
+      const { words } = await readAll(ui)
+      expect(words).toMatch(/Z pamięci podręcznej: \d{1,3} %/)
+      expect(words).not.toMatch(/\d\.\d\d ?%/)
+      expect(words).toContain('3 wywołania w 3 turach')
+      const all = heard((await ui.drawn()) as never)
+      for (const said of ['Wydane', 'Zaoszczędzone', 'Limity planu', 'Cennik']) expect(all).toContain(said)
+      expect(await openParts(ui)).toEqual(['pricing'])
       await ui.unmount()
-      // Kept by the host: the pane mounted again shows it unfolded
+      // Kept by the host: the pane mounted again shows the same part
       const again = await $.ui.mount({ plugin: 'relai-panel', surface, ...pane(100) })
-      expect(await again.find({ key: 'cost-agents-0' })).toBeDefined()
-      await again.press({ key: 'fold-costs:agents' })
-      expect(await again.find({ key: 'cost-agents-0' })).toBeUndefined()
+      expect(await openParts(again)).toEqual(['pricing'])
+      await again.press({ key: 'fold-costs:pricing' })
+      expect(await openParts(again)).toEqual([])
       await again.press({ key: 'tab-commands' })
       await again.unmount()
     }
@@ -402,10 +388,9 @@ describe('the costs tab (brief v2 §7, P3)', () => {
     for (const surface of ['terminal', 'desktop'] as const) {
       const ui = await open($, surface, 40)
       await ui.press({ key: 'tab-costs' })
-      expect(minWidth(await ui.drawn())).toBeLessThanOrEqual(40)
-      for (const s of SECTIONS) await ui.press({ key: `fold-costs:${s}` })
-      expect(minWidth(await ui.drawn())).toBeLessThanOrEqual(40)
-      for (const s of SECTIONS) await ui.press({ key: `fold-costs:${s}` })
+      const { trees } = await readAll(ui)
+      expect(trees.length).toBeGreaterThan(5)
+      for (const tree of trees) expect(minWidth(tree as RenderNode)).toBeLessThanOrEqual(40)
       await ui.press({ key: 'tab-commands' })
       await ui.unmount()
     }

@@ -122,7 +122,7 @@ describe('"Teraz", the tab the pane opens on', () => {
     expect(words).toContain('odnowi się o 15:00')
     expect(await tileSays(ui, 't-docs')).toStartWith('Zmienione dokumenty: 3') // a picture is not a document
     expect(await tileSays(ui, 't-plan')).toStartWith('Postęp planu: 1 z 3')
-    for (const [tile, landmark] of [['t-cost', 'cost-foot'], ['t-limit', 'cost-foot'], ['t-docs', 'docs-turn'], ['t-plan', 'map-active']] as const) {
+    for (const [tile, landmark] of [['t-cost', 'cost-tiles'], ['t-limit', 'cost-tiles'], ['t-docs', 'docs-turn'], ['t-plan', 'map-active']] as const) {
       await ui.press({ key: 'tab-now' })
       expect(`${tile}: ${await ui.find({ key: landmark }) !== undefined}`).toBe(`${tile}: false`)
       await ui.press({ key: tile })

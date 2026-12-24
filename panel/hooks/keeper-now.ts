@@ -4,7 +4,7 @@
 
 import { SOURCE_WORDS } from './core/limit-threshold.mjs'
 import { tokens } from './fmt'
-import type { LimitRows } from './pane-costs'
+import type { LimitRows } from './cost-limits'
 
 export const KEEPER = 'relai-cache-keeper'
 

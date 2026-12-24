@@ -77,7 +77,7 @@ export type TabView = { scene: (most: number) => RenderChildren[], body: RenderC
 
 // In the order of use (brief v2 §6.1): the cheat sheet and the phrases are one tab, "Pomoc"
 const SAID_MOST = 110 // letters of the words for the chat above "Tak" in a narrow pane
-export const TABS = [['now', 'Teraz'], ['commands', 'Komendy'], ['costs', 'Koszty'], ['savings', 'Oszczędności'], ['docs', 'Dokumenty'], ['map', 'Mapa'], ['help', 'Pomoc']] as const
+export const TABS = [['now', 'Teraz'], ['commands', 'Komendy'], ['costs', 'Koszty'], ['docs', 'Dokumenty'], ['map', 'Mapa'], ['help', 'Pomoc']] as const
 
 // Six words in a narrow pane are cut to "Dokum…", so there the tabs stand in two rows with their whole words (plan
 // USPRAWNIENIA_PANELU, section 8). TAB_LEAST: the smallest letters of a tab, SLACK what its cell keeps free (trail.mjs, tabBar)
@@ -89,9 +89,10 @@ export function tabRows<T extends { words: string }>(px: number, tabs: readonly 
   return [tabs.slice(0, first), tabs.slice(first)].filter((row) => row.length > 0)
 }
 
-// The tab kept in $.state: a value from before Z2 ('sheet', 'phrases') opens "Pomoc", an unknown one the first tab
+// The tab kept in $.state: a value from before Z2 ('sheet', 'phrases') opens "Pomoc", the savings of 0.26.1 "Koszty"
+// (USPRAWNIENIA_PANELU, section 8), an unknown one the first tab
 export function tabOf(v: string): PanelView {
-  return TABS.some(([t]) => t === v) ? v as PanelView : v === 'sheet' || v === 'phrases' ? 'help' : 'now'
+  return TABS.some(([t]) => t === v) ? v as PanelView : v === 'sheet' || v === 'phrases' ? 'help' : v === 'savings' ? 'costs' : 'now'
 }
 
 // What the strip under the tabs says (pane-strip.tsx): a failure starts with what to do and keeps the
@@ -254,12 +255,13 @@ export function parts(c: Ctx) {
   }
   // In a narrow pane the facts take a screen of their own (NW1). What a person agrees to stays above "Tak": the title says
   // which stage starts, the words for the chat stand there by their beginning and whole under the buttons; a card that
-  // writes keeps all its facts above.
+  // writes keeps all its facts above. The price list's first step only reads a page, as its question says: all its facts are under.
   const confirmCard = (card: Card, decide: (said: 'tak' | 'nie') => void) => {
     const step = shown(card)
     const words = card.actions.find((a) => a.kind === 'submit')?.text
     const said = step.facts.find((f) => f.value === words)
-    const isShort = isStacked && (card.start !== undefined || said !== undefined)
+    const isRead = isStacked && typeof card.fetch === 'string' && card.state !== 'second'
+    const isShort = isRead || (isStacked && (card.start !== undefined || said !== undefined))
     const isCut = said !== undefined && said.value.length > SAID_MOST
     const rows = step.facts.flatMap((f, i) => (f === said && isShort && !isCut ? [] : [{ isWarning: f.tone === 'warn', row: factRow(`confirm-f-${i}`, f) }]))
     const head = said && isShort ? [factRow('confirm-said', { ...said, value: isCut ? `${said.value.slice(0, SAID_MOST).trimEnd()}… (całość pod przyciskami)` : said.value })] : []
@@ -277,13 +279,13 @@ export function parts(c: Ctx) {
         borderStyle="round" borderColor={flashBorder('confirm-yes', THEME.accent)} backgroundColor={THEME.cardOn}>
         <Text bold color={THEME.accentText}>{card.title}</Text>
         {isShort
-          ? [...facts('confirm-warnings', rows.filter((x) => x.isWarning)), ...head, ...ask, <Text key="confirm-about" color={THEME.body}>{about}</Text>, ...facts('confirm-facts', rows.filter((x) => !x.isWarning))]
+          ? [...facts('confirm-warnings', rows.filter((x) => x.isWarning && !isRead)), ...head, ...ask, <Text key="confirm-about" color={THEME.body}>{about}</Text>, ...facts('confirm-facts', rows.filter((x) => !x.isWarning || isRead))]
           : [...facts('confirm-facts', rows), ...ask]}
       </Box>,
     ])
   }
 
-  // Digits 1–7 while the pane holds the focus (U23, live 2026-12-23). "Tak" has no key on purpose: after a click in
+  // Digits 1–6 while the pane holds the focus (U23, live 2026-12-23). "Tak" has no key on purpose: after a click in
   // the pane the person's next words would go here, and their first letter would confirm the card
   const tabs = (tab: PanelView, choose: (v: PanelView) => void) => {
     if (!c.isDrawn) {

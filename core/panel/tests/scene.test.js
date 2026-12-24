@@ -221,6 +221,16 @@ test('the heaviest data is really drawn at the widest place', () => {
   assert.deepEqual(seen.help, { marks: BOARD_PHRASES });
 });
 
+test('the costs give their last things when the tab has few characters left, and the coin goes last', () => {
+  const shown = (most) => { const d = SCENES.costs(705, { most }); return d && [SEEN.costs(d.svg).objects, d.svg.length < most, d.svg.includes('ta sesja') || d.svg.includes(COSTS[0].title)]; };
+  const whole = SCENES.costs(705).svg.length;
+  const seen = [whole + 1, whole - 1, Math.round(whole * 0.6), Math.round(whole * 0.45), 500].map(shown);
+  assert.equal(seen[0][0], 4);
+  assert.ok(seen[1][0] < 4 && seen[1][0] >= 2, JSON.stringify(seen));
+  for (const x of seen.slice(0, 4)) if (x) assert.deepEqual(x.slice(1), [true, true], JSON.stringify(seen));
+  assert.equal(seen[4], null); // nothing fits: no scene, never a broken one
+});
+
 test('no document is lost: those that do not stand are counted', () => {
   for (const px of WIDTHS) {
     const { edited, rest } = books(HEAVY.docs(px).svg);
@@ -251,7 +261,8 @@ test('a scene past the budget of its tab does not stand', () => {
     const { length } = draw(450).svg;
     assert.equal(draw(450, { most: length + 1 })?.svg.length, length, name);
     assert.equal(draw(450, { most: 500 }), null, `${name}: hardly any room`);
-    if (!ROADS.includes(name)) assert.equal(draw(450, { most: length }), null, name);
+    // The roads and the costs give a thing away first: their own tests below
+    if (![...ROADS, 'costs'].includes(name)) assert.equal(draw(450, { most: length }), null, name);
   }
   const drawn = [1000, SVG_LIMIT].map((all) => sceneIn(450, () => ({ body: 'x'.repeat(all) }), SVG_LIMIT * 4) !== null);
   assert.deepEqual(drawn, [true, false], 'a budget does not lift the limit of the app');

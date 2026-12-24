@@ -1,10 +1,12 @@
 import { describe, expect, mock, test, type TestBody } from 'claude-code/testing'
 import type { On, RenderNode } from 'claude-code'
+import { heard, openPart } from './costs-fixture'
 import { PRICE_FILE, PRICING, serializePriceFile } from './core/pricing.mjs'
+import type { Any } from './tabs-fixture'
 
-// The "Oszczędności" tab (plan MODY_OSZCZEDZANIA, E2; R6): the ledger files under ~/.claude read
+// "Zaoszczędzone" on the Koszty tab (plan MODY_OSZCZEDZANIA, E2; R6): the ledger files under ~/.claude read
 // together, the sum to the token in each filter, a duplicate across files counted once, a bad line
-// and a LEFT OUT record said apart, every estimate labelled, and an empty ledger said in words.
+// and an unbelievable record said apart, every estimate labelled, and an empty ledger said in words.
 
 type Engine = Parameters<TestBody>[0]
 
@@ -64,14 +66,14 @@ function pane(columns: number) {
   }
 }
 
-const textOf = (node: RenderNode | undefined): string => node === undefined ? '' : typeof node === 'string' ? node
-  : ((node as { children?: RenderNode[] }).children ?? []).map(textOf).join('')
+const textOf = (node: RenderNode) => heard(node as Any).replaceAll(String.fromCharCode(0xa0), ' ')
 
 async function savings($: Engine, surface: 'terminal' | 'desktop') {
   await $.session.start({ cwd: CWD, surface, isInteractive: true })
   await $.command.run({ command: 'relai-panel' } as never)
   const ui = await $.ui.mount({ plugin: 'relai-panel', surface, ...pane(100) })
-  await ui.press({ key: 'tab-savings' })
+  await ui.press({ key: 'tab-costs' })
+  await openPart(ui, 'saved')
   return ui
 }
 
@@ -82,19 +84,18 @@ describe('the savings tab', () => {
       const ui = await savings($, surface)
       // this chat: 382 + 1152 + 1544 = 3078; the a2 duplicate in the second file counted once
       let all = textOf(await ui.drawn())
-      expect(all).toContain('3 rekordy w sumie, 3 078 tokenów mniej (szacunek) w tej sesji.')
-      expect(all).toContain('LEFT OUT): 1 rekord, 599 700 tokenów — poza sumą.')
-      expect(all).toContain('1 zła linia w rejestrze pominięte.')
-      expect(all).toContain('szacowane')
-      expect(all).toContain('SZACUNEK: 3 078 tokenów')
+      expect(all).toContain('3 zapisy, 3 078 tokenów mniej (szacunek) w tej sesji.')
+      expect(all).toContain('Odrzucone jako nieprawdopodobne: 1 zapis, 599 700 tokenów. Nie ma ich w sumie.')
+      expect(all).toContain('Pominięte uszkodzone linie rejestru: 1.')
+      expect(all).toContain('Tyle Claude nie czytał: 3 078 tokenów. szacunek')
       expect(all).toContain('zmierzone')
-      expect(all).toContain('2 000 tokenów wejścia i 350 tokenów wyjścia')
+      expect(all).toContain('przeczytały 2 000 tokenów i napisały 350 tokenów')
       await ui.press({ key: 'sv-f-today' })
       all = textOf(await ui.drawn())
-      expect(all).toContain('4 rekordy w sumie, 3 455 tokenów mniej (szacunek) dziś')
+      expect(all).toContain('4 zapisy, 3 455 tokenów mniej (szacunek) dziś')
       await ui.press({ key: 'sv-f-all' })
       all = textOf(await ui.drawn())
-      expect(all).toContain('5 rekordów w sumie, 4 055 tokenów mniej (szacunek) w całym rejestrze')
+      expect(all).toContain('5 zapisów, 4 055 tokenów mniej (szacunek) w całym rejestrze')
       await ui.press({ key: 'sv-f-chat' })
       await ui.unmount()
     }
@@ -106,8 +107,8 @@ describe('the savings tab', () => {
     for (const surface of ['desktop', 'terminal'] as const) {
       const ui = await savings($, surface)
       const all = textOf(await ui.drawn())
-      expect(all).toContain('Model Router (zmierzone): 1 zmiana modelu subagenta, te same tokeny na dwóch modelach: ~$')
-      expect(all).toContain('Bilans (szacowane + router − koszt helperów): ~$')
+      expect(all).toContain('Model Router (zmierzone): 1 zmiana modelu agenta, te same tokeny na dwóch modelach: ~$')
+      expect(all).toContain('Bilans: ~$')
       expect(all).not.toContain('~$0.00')
       await ui.unmount()
     }
@@ -118,7 +119,7 @@ describe('the savings tab', () => {
     world(on, { '2026-11-11-sesja-a.jsonl': route + '\n' })
     const ui = await savings($, 'desktop')
     const all = textOf(await ui.drawn())
-    expect(all).toContain('Model Router: 1 zmiana modelu subagenta, różnicy nie liczę. Bez ceny modelu w cenniku: 1 rekord.')
+    expect(all).toContain('Model Router: 1 zmiana modelu agenta, różnicy nie liczę. Bez ceny modelu w cenniku: 1 zapis.')
     expect(all).not.toContain('bez podziału cache')
     expect(all).toContain('Bilans: brak')
   })
@@ -130,8 +131,8 @@ describe('the savings tab', () => {
     for (const surface of ['desktop', 'terminal'] as const) {
       const ui = await savings($, surface)
       const all = textOf(await ui.drawn())
-      expect(all).toContain('Model Router: 2 zmiany modelu subagenta, różnicy nie liczę. Bez ceny modelu w cenniku: 1 rekord. Bez podziału cache (zapis sprzed jego rozdzielenia): 2 rekordy.')
-      expect(all).not.toContain('bez ceny w cenniku')
+      expect(all).toContain('Model Router: 2 zmiany modelu agenta, różnicy nie liczę. Bez ceny modelu w cenniku: 1 zapis. Bez podziału na pamięć podręczną (starszy zapis): 2 zapisy.')
+      expect(all).not.toContain('Bez ceny w cenniku:') // the helpers' own, all priced here
       await ui.unmount()
     }
   })
@@ -141,6 +142,7 @@ describe('the savings tab', () => {
     const ui = await savings($, 'desktop')
     const all = textOf(await ui.drawn())
     expect(all).toContain('Rejestr jest pusty')
-    expect(all).not.toContain('LEFT OUT')
+    expect(all).not.toContain('Odrzucone')
+    expect(all).toContain('jeszcze nic')
   })
 })

@@ -14,19 +14,19 @@ const [VALUE, LABEL, AIR, OVER] = [13, 10, 14, 26]; // sizes of the words, px be
 const drawingOf = (/** @type {CostObject} */ x) => (x.key === 'cost' ? coin() : x.key === 'cache' ? stopwatch(x.left, x.tone) : slurp(x.key, x.left, x.tone));
 
 /**
- * `objects` in the order of importance: the last ones leave first.
+ * `objects` in the order of importance: the last ones leave first, for room and for the characters the tab has left.
  * @param {{ px: number, objects: readonly CostObject[], most?: number }} o
  */
 export function sceneCosts(o) {
   const objects = o.objects.map((x) => ({ ...x, value: plain(x.value), label: plain(x.label) }));
   if (!objects.length || !isPlain(objects.flatMap((x) => [x.value, x.label]))) return null;
-  return sceneIn(o.px, (height) => {
+  return sceneIn(o.px, (height, keep) => {
     const hasWords = height >= WORDS_FROM;
     const tall = height - (hasWords ? 38 : 24);
     const k = tall / (TALL + OVER);
     const widthOf = (/** @type {CostObject} */ x) => Math.max(objectWidth(x.key) * k, measure(x.value, VALUE), hasWords ? measure(x.label, LABEL) : 0) + AIR;
     const wide = (/** @type {readonly CostObject[]} */ all) => all.reduce((s, x) => s + widthOf(x), 0);
-    let shown = objects;
+    let shown = objects.slice(0, Math.max(1, Math.ceil(objects.length * keep)));
     while (shown.length > 1 && wide(shown) > o.px) shown = shown.slice(0, -1);
     const air = (o.px - wide(shown)) / shown.length;
     const y = height - (hasWords ? 35 : 21);

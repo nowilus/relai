@@ -101,7 +101,7 @@ async function open($: Engine, surface: 'desktop' | 'terminal' | 'vscode' = 'des
   })
 }
 
-const TABS = ['now', 'commands', 'costs', 'savings', 'docs', 'map', 'help'] as const
+const TABS = ['now', 'commands', 'costs', 'docs', 'map', 'help'] as const
 const kids = (n: unknown): RenderNode[] => ((n as { children?: RenderNode[] }).children ?? []).flat(9) as RenderNode[]
 const keyOf = (n: RenderNode) => (n as { key?: string }).key ?? (n as { props?: { key?: string } }).props?.key ?? ''
 /** Is there an element with that key under `n`? */
@@ -325,7 +325,8 @@ describe('the version table (R1)', () => {
     expect(on('2.1.337').length).toBe(5)
     expect(on('2.1.352').length).toBe(5)
     expect(on('2.1.353')).toContain('hoverReveal')
-    expect(on('2.2.0').length).toBe(6)
+    expect(on('2.1.353')).toContain('contextRows')
+    expect(on('2.2.0').length).toBe(7)
   })
 
   test('the newer look asks for a size, the older one for bold alone', () => {

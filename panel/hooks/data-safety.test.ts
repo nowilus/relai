@@ -1,3 +1,4 @@
+import { heard } from './costs-fixture'
 import { wordsOf } from './drawn-fixture'
 import { describe, expect, mock, test, type TestBody } from 'claude-code/testing'
 import type { On } from 'claude-code'
@@ -115,6 +116,7 @@ async function turn($: Engine, turnId: string) {
   await $.turn.complete({ turnId, reason: 'completed', answer: '' } as never)
 }
 const textAt = async (ui: Ui, key: string) => (await ui.find({ key }))?.text ?? ''
+const allOf = async (ui: Ui) => heard((await ui.drawn()) as never) // the words of the drawings too
 const turnsIn = (text: string | undefined) => parseRecords(text ?? null).records.map((r) => r.turn).sort()
 
 describe('the measurements of one session in two windows (C1-5)', () => {
@@ -206,17 +208,17 @@ describe('the price list (C1-6, C1-16, the card)', () => {
   test('C1-6: a list saved on 2026-10-09 is older than the built-in one: its date is not shown, no update is urged', async ($, on) => {
     world(on, { ...BASE, [PRICES]: saved(Date.UTC(2026, 9, 9), '2026-10-09') })
     const ui = await open($, 'costs')
-    const head = await textAt(ui, 'fold-costs:pricing') + await textAt(ui, 'cost-foot')
-    expect(head).toContain(`Ceny API z ${PRICING.date}`)
+    const head = await allOf(ui)
+    expect(head).toContain(`cennika API z ${PRICING.date}`)
     expect(head).not.toContain('2026-10-09')
-    expect(head).not.toContain('cennik stary')
+    expect(head).not.toContain('Cennik wymaga uwagi')
     await ui.unmount()
   })
 
   test('C1-6, control: a list saved after the built-in one is the one shown', async ($, on) => {
     world(on, { ...BASE, [PRICES]: saved(PRICING.from + 1000, '2027-01-02') })
     const ui = await open($, 'costs')
-    expect(await textAt(ui, 'cost-foot')).toContain('Ceny API z 2027-01-02')
+    expect(await allOf(ui)).toContain('cennika API z 2027-01-02')
     await ui.unmount()
   })
 
@@ -413,10 +415,10 @@ describe('a tab reckons again only what moved (C3)', () => {
     const ui = await open($, 'help')
     reads.length = 0 // "Teraz", the tab the pane opens on, has its own read of the prices
     await ui.press({ key: 'tab-costs' })
-    expect(priceReads(reads)).toBe(1)
+    expect(priceReads(reads)).toBe(2) // once for what was spent, once for what was saved: two tabs before E6
     for (const tab of ['docs', 'help', 'costs', 'costs']) await ui.press({ key: 'tab-' + tab })
-    expect(await textAt(ui, 'cost-total')).toContain('Suma sesji')
-    expect(priceReads(reads)).toBe(1)
+    expect(await allOf(ui)).toContain('Zmierzone przez panel')
+    expect(priceReads(reads)).toBe(4) // the costs none again; the ledger of savings is read at each opening, as its own tab did
     await ui.unmount()
   })
 
@@ -428,15 +430,15 @@ describe('a tab reckons again only what moved (C3)', () => {
     disk[`${DIR}/2027-01-05-inna.jsonl`] = serializeRecords([rec('inna', 't1'), rec('inna', 't2')])
     await ui.press({ key: 'tab-help' })
     await ui.press({ key: 'tab-costs' })
-    expect(priceReads(reads)).toBe(2)
+    expect(priceReads(reads)).toBe(4)
     disk[PRICES] = serializePriceFile([], { date: '2027-01-02', source: 'test', from: PRICING.from + 1, models: { 'claude-opus-5-5': { input: 4, output: 40 } } })
     await ui.press({ key: 'tab-help' })
     await ui.press({ key: 'tab-costs' })
     // Three records measured under the saved list: 50 000 tokens at $40 each, the other session's too
-    expect(await textAt(ui, 'cost-foot')).toContain('2027-01-02')
-    expect(await textAt(ui, 'cost-total')).toContain('$2.00')
+    expect(await allOf(ui)).toContain('cennika API z 2027-01-02')
+    expect(await allOf(ui)).toContain('Zmierzone przez panel: $2.00')
     await turn($, 'moja-1')
-    expect(await textAt(ui, 'cost-total')).toContain('$4.00')
+    expect(await allOf(ui)).toContain('Zmierzone przez panel: $4.00')
     await ui.unmount()
   })
 
@@ -448,11 +450,11 @@ describe('a tab reckons again only what moved (C3)', () => {
       const { locked } = world(on, { ...BASE, [path]: there })
       locked.add(path)
       const ui = await open($, 'costs')
-      const short = await textAt(ui, 'cost-foot') + await textAt(ui, 'relai-pane')
+      const short = await allOf(ui)
       locked.clear()
       await ui.press({ key: 'tab-help' })
       await ui.press({ key: 'tab-costs' })
-      expect(await textAt(ui, 'cost-foot') + await textAt(ui, 'relai-pane')).not.toBe(short)
+      expect(await allOf(ui)).not.toBe(short)
       await ui.unmount()
     })
   }

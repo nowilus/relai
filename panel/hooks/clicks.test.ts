@@ -1,3 +1,4 @@
+import { heard } from './costs-fixture'
 import { wordsOf } from './drawn-fixture'
 import { describe, expect, mock, test, type TestBody } from 'claude-code/testing'
 import type { On } from 'claude-code'
@@ -405,6 +406,7 @@ describe('C1-9: the limit threshold goes to the keeper alone', () => {
     const { calls } = world(on, FILES, { commands: [...commands] })
     const ui = await open($)
     await ui.press({ key: 'tab-costs' })
+    await ui.press({ key: 'fold-costs:limits' })
     await ui.press({ key: 'limit-set-five-95' })
     expect(calls.commands.filter((c) => c !== 'relai-panel')).toEqual([...sent])
     if (sent.length === 0) expect(await said(ui)).toContain('w tej sesji go nie ma')
@@ -415,6 +417,7 @@ describe('C1-9: the limit threshold goes to the keeper alone', () => {
     world(on, FILES, { commands: [entry('relai-cache-keeper', KEEPER)], failCommand: 'relai-cache-keeper' })
     const ui = await open($)
     await ui.press({ key: 'tab-costs' })
+    await ui.press({ key: 'fold-costs:limits' })
     await ui.press({ key: 'limit-set-five-95' })
     // The harness turns a stub's throw into its own words; what matters is that they are passed on
     expect(await said(ui)).toContain('Nie zmieniono progu limitu: no implementation for command.run')
@@ -561,20 +564,22 @@ test('A1b: /relai-panel is registered to run mid-turn, names what the pane holds
   await $.session.start({ cwd: CWD, surface: 'desktop', isInteractive: true })
   const spec = calls.registered.find((c) => c.name === 'relai-panel')
   expect(spec?.immediate).toBe(true)
-  for (const [, label] of TABS) expect(String(spec?.description)).toContain(label) // every tab by its own name
+  expect(String(spec?.description).split(': ').at(-1)).toBe(TABS.map(([, label]) => label).join(', ')) // every tab by its own name, and none that is gone
   const r = await $.command.run({ command: 'relai-panel' })
   expect(calls.opens).toEqual(['relai-panel'])
   expect(r.text).toBeUndefined()
 })
 
-test('B3-19: "2 pozycje", "5 pozycji"', async ($, on) => {
+test('B3-19: "2 wywołania", "1 wywołanie", never "2 wywołań"', async ($, on) => {
   const usage = { input_tokens: 10, cache_read_input_tokens: 0, cache_creation_input_tokens: 0, output_tokens: 10, model: 'claude-opus-5-6' }
   const record = (n: number) => stepRecord({ session: 'session-1', turn: `t${n}`, index: 0, agent: null, model: 'claude-opus-5-6', at: NOW, usage, stage: `PANEL_X/E${n}`, task: null })
   const path = `${CWD}/.claude/relai/pomiary/${fileName(new Date(NOW), 'session-1')}`
   const { disk } = world(on, { ...FILES, [path]: serializeRecords([record(1), record(2)]) })
   const ui = await open($)
   await ui.press({ key: 'tab-costs' })
-  expect((await ui.find({ key: 'costs-stages-row' }))?.text).toContain('2 pozycje ·')
+  const all = heard((await ui.drawn()) as never)
+  expect(all).toContain('2 wywołania, 2 tury')
+  expect(all).toContain('1 wywołanie')
   expect(disk[path]).toBeDefined()
   await ui.unmount()
 })

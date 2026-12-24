@@ -19,7 +19,7 @@ export const rulerColor = (used: number, threshold: number): string =>
 
 export function usedWords(used: number | null, threshold: number): string {
   if (used === null) return 'brak danych o zużyciu'
-  return used >= threshold ? `zużyte ${used} % · ponad progiem` : `zużyte ${used} % · do progu ${threshold - used} pkt`
+  return used >= threshold ? `zużyte ${used} % · po ostrzeżeniu` : `zużyte ${used} % · ostrzeżenie za ${threshold - used} %`
 }
 
 // Measured in Chromium (12 px system-ui): a line box reaches 12.8 px above its baseline and 3.2 px
@@ -37,6 +37,6 @@ export function rulerSvg(used: number | null, threshold: number): string {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="${RULER_HEIGHT}"><style>text{font-family:system-ui,'Segoe UI',sans-serif}</style>`
     + `<rect x="0" y="${TRACK_Y}" width="100%" height="8" rx="4" fill="${THEME.lineOff}"/>${fill}`
     + `<rect x="${threshold}%" y="${NOTCH.y}" width="2" height="${NOTCH.h}" rx="1" transform="translate(-1 0)" fill="${THEME.title}"/>`
-    + `<text x="${threshold}%" y="13" ${lean} font-size="${FONT}" font-weight="600" fill="${THEME.title}">próg ${threshold} %</text>`
+    + `<text x="${threshold}%" y="13" ${lean} font-size="${FONT}" font-weight="600" fill="${THEME.title}">ostrzeżenie ${threshold} %</text>`
     + `<text x="1" y="${RULER_HEIGHT - 4}" font-size="${FONT}" fill="${THEME.body}">${usedWords(used, threshold)}</text></svg>`
 }

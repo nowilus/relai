@@ -14,6 +14,7 @@ const SINCE = {
   consentedSubmit: [2, 1, 333], // $.prompt.submit: consent
   placedToast: [2, 1, 333], // $.ui.toast: place
   tileButton: [2, 1, 337], // Button holding a Box
+  contextRows: [2, 1, 353], // $.session.usage: rows of the breakdown with `id`; tried on 2.1.353, absent on 2.1.295 (2026-12-24)
   hoverReveal: [2, 1, 353], // Box: hover with display and left; the oldest version it was tried on (trail-draw.test.tsx)
 } as const
 

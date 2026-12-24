@@ -164,7 +164,7 @@ describe('what a hurried hand does', () => {
     const host = world(on, PLANLESS)
     const ui = await open($)
     await ui.press({ key: 'plan-go' })
-    for (const tab of ['commands', 'costs', 'savings', 'docs', 'map', 'help']) {
+    for (const tab of ['commands', 'costs', 'docs', 'map', 'help']) {
       await ui.press({ key: `tab-${tab}` })
       expect(`${tab}: ${await has(ui, 'confirm-yes')}`).toBe(`${tab}: true`)
     }
