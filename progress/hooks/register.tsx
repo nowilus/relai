@@ -43,7 +43,7 @@ const MEASURE_DIR = '.claude/relai/pomiary'
 const tr = translator(EN)
 // Outside RelAI no project says which language: one sentence in both (as the panel does)
 const NOT_RELAI = 'Ten folder nie jest projektem RelAI, więc panel agentów nie ma czego pokazać. ' // pl:read
-  + 'This folder is not a RelAI project, so the agents pane has nothing to show.'
+  + 'This folder is not a RelAI project, so the agents panel has nothing to show.'
 const PANE_ID = 'relai-agents'
 const PANE_TITLE = 'RelAI Agents'
 

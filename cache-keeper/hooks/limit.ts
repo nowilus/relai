@@ -13,7 +13,7 @@
 // (core/process/tests/threshold.test.js); its imports are the synced core copies.
 
 import {
-  DEFAULTS, DEFAULT_THRESHOLD, DEFAULT_WEEK_THRESHOLD, SESSION_DIR, SESSION_KEY, SOURCE_WORDS, WINDOWS, findRow, firstFile, globalPaths, isThreshold,
+  DEFAULTS, DEFAULT_THRESHOLD, DEFAULT_WEEK_THRESHOLD, SESSION_DIR, SESSION_KEY, WINDOWS, findRow, firstFile, globalPaths, isThreshold,
   projectPaths, rowLabel, rowValue, sessionObject, sessionPath, sessionValue, thresholdOf, thresholdsOf,
 } from './relai/limit-threshold.mjs'
 import { decimal, language, pl, translator } from './relai/lang.mjs'
@@ -21,12 +21,12 @@ import { EN } from './relai/words-keeper-logic.mjs'
 
 const tr = translator(EN)
 
-// The source of a threshold in the words a person reads (SOURCE_WORDS of the core are the Polish keys)
+// The source of a threshold in the words a person reads; the core's SOURCE_WORDS carry no pl() for words-check.js to see
 const SOURCE_SAID: Readonly<Record<ThresholdSource, string>> = { sesja: pl('ta sesja'), projekt: pl('ten projekt'), globalnie: pl('wszystkie projekty'), 'domyślny': pl('domyślny') } // pl:read
 export const sourceWords = (source: ThresholdSource): string => tr(SOURCE_SAID[source])
 
 export {
-  DEFAULTS, DEFAULT_THRESHOLD, DEFAULT_WEEK_THRESHOLD, SESSION_DIR, SOURCE_WORDS, WINDOWS, globalPaths, isThreshold, projectPaths, rowValue, sessionPath,
+  DEFAULTS, DEFAULT_THRESHOLD, DEFAULT_WEEK_THRESHOLD, SESSION_DIR, WINDOWS, globalPaths, isThreshold, projectPaths, rowValue, sessionPath,
   sessionValue, thresholdOf, thresholdsOf,
 }
 

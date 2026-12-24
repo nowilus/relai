@@ -13,7 +13,7 @@ import { CALLS, SCREENS, SURFACES, call, figuresOf, see, spawn, world, type Scre
 
 const PAIRS: readonly Readonly<Record<string, string>>[] = [AGENT_PANE, AGENTS, DRAW, HEADINGS, MASCOTS]
 // The data of the screens (tasks, files, commands, models) is English in both projects, so none of it is a Polish word
-const DATA = ['claude', 'code', 'opus', 'sonnet', 'haiku', 'relai', 'agents', 'panel', 'box', 'model', 'status', 'md', 'skill', 'docs', 'proj', 'json', 'api', 'mcp', 'shop list items', 'state unavailable',
+const DATA = ['claude', 'code', 'opus', 'sonnet', 'haiku', 'relai', 'agents', 'panel', 'box', 'model', 'status', 'md', 'skill', 'docs', 'proj', 'json', 'api', 'mcp', 'shop list items', 'state unavailable', 'engine',
   // Written the same way in both languages: two roles, and the first letter of "Penguin" past the drawn figures
   'worker tester p',
   'Explore code-reviewer security-reviewer tdd-guide general-purpose architect writer manager developer claude',

@@ -143,3 +143,22 @@ cennika po angielsku: wtedy pozycję zdejmuje się z `NOT_YET`.
 
 `.claude/relai/work/USPRAWNIENIA_PANELU/E7/D/`: 68 MB, ponad 40 plików (drzewa przed i po, skrypty zmian, wyniki testów). Tester zostawił
 kopie i logi w katalogu scratchpad sesji. Kasowanie po „tak” Łukasza.
+
+## 8. Przegląd na Opusie
+
+Opus 5.6 przeczytał całą zmianę `d085a8a..6b5271b` i czytelników tekstów w `core/process/` i `adapters/claude-code/`. Znalezisk wysokich nie ma.
+
+- **Teksty czytane przez programy:** linia wznowienia, obie linie zgody, „Plik wznowienia:”, `ZAPIS GOTOWY`, wartości komend i klucze progu
+  zostają polskie. Zmieniły się frazy „let's continue” (zna ją `prompt-mode.js` i `session-title.js`) i „save my work” (zna ją skill
+  `relai-core`) oraz znacznik `HANDOFF READY`, który czyta tylko cache-keeper, w obu językach.
+- **Poprawione, średnie:** ten sam panel nazywał się raz „Panel” (przycisk), raz „pane” (podpowiedź, kafel, komenda, błąd). Teraz wszędzie
+  „panel”, jak w RelAI; kafel mówi „in panel” (zastępuje „in pane” z sekcji 4 i 5).
+- **Poprawione, niskie:** kilkanaście angielskich zdań („of 5 h limit”, „Older steps not kept: 1”, „pitfalls”, „rewrite ≈”, „so the state of
+  the cache is unknown” i podobne), nieużywany eksport `SOURCE_WORDS` w `limit.ts`, brakujący opis parametru w `agentfigure.mjs`.
+- **Zmienione testy:** dwa angielskie zdania w `english-answers.test.ts`; w `english.test.ts` paska agentów słowo „engine” z atrapy jest
+  jawnie daną testu, bo dotąd przepuszczała je tylko jedna z par.
+- **Polski bez zmian:** drzewa bazy i stanu końcowego, z tymi samymi danymi, identyczne: progress 66, cache-keeper 192.
+- **Testy na 2.1.355:** progress 159/159, cache-keeper 521/521, Panel rdzenia 402/402; `words-check.js` i `sync-panel-core.js --check` zgodne.
+  Mod panel i wersja 2.1.295 nie były puszczane ponownie.
+- **Podłożone defekty:** 11 (linia wznowienia, zgoda na commit, odpowiedź karty porównana z polskim słowem, zamknięta karta zimnego cache,
+  zamienione liczby, brak pary, liczba mnoga, ucięty kafel, `tr` przy ładowaniu modułu); testy wykryły wszystkie.

@@ -75,7 +75,7 @@ describe('the limit card', () => {
     await overLimit($, w, [null, KEEP_WORKING], [five(91), week(99)])
     expect(cards(w)).toContain(KEEP_WORKING)
     expect(JSON.parse(w.disk[SESSION_FILE] ?? '{}')).toMatchObject({ prog: 95, progTydzien: 99 })
-    expect(toasts(w).at(-1)).toBe('Work goes on. The next card comes above 5 h 95% · week 99%.')
+    expect(toasts(w).at(-1)).toBe('Work continues. The next card comes above 5 h 95% · week 99%.')
     expect(w.sent).toEqual([])
     // The raised threshold holds at 95 % and asks again past it
     w.limits = [five(95)]
@@ -197,7 +197,7 @@ describe('a message sent to a cold cache', () => {
     ['Send anyway', ['go on'], null],
     ['Compact first, then send', ['go on'], 'relai-cache-keeper: your message will be sent after compaction'],
     [FRESH, ["let's continue\n\nThen: go on"], 'relai-cache-keeper: a fresh RelAI chat instead of writing the cache again'],
-    ['Cancel', [], 'relai-cache-keeper: cancelled before writing a cold cache again'],
+    ['Cancel', [], 'relai-cache-keeper: canceled before writing a cold cache again'],
   ] as const
   for (const [answer, sent, drop] of ANSWERS) test(`"${answer}"`, async ($, on) => {
     const w = english(on)

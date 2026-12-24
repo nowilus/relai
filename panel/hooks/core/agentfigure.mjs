@@ -121,7 +121,7 @@ export function agentTileSvg(role, hue, o) {
 /** The head of a crowd: a round face with two ears and two eyes, 22 px wide. */
 const HEAD = '<circle cx="-7" cy="-7.5" r="4.2"/><circle cx="7" cy="-7.5" r="4.2"/><ellipse rx="10.5" ry="9.5"/>';
 const EYES = `<g fill="${INK}"><ellipse cx="-3.9" cy="-1" rx="1.5" ry="2"/><ellipse cx="3.9" cy="-1" rx="1.5" ry="2"/></g>`;
-/** The tile of those that do not fit: a crowd with "+94" on it. @param {number} count @returns {string} */
+/** The tile of those that do not fit: a crowd with "+94" on it. @param {number} count @param {string} [caption] @returns {string} */
 export function moreTileSvg(count, caption = 'w panelu') {
   const mid = TILE.width / 2;
   const badge = drawnCount(`+${count}`);
