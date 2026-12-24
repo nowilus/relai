@@ -3,6 +3,8 @@ import type { Register } from 'claude-code'
 import { consentRow, hasMarker, isHumanOrigin, isTwinActive, readConsent, settingsCandidates, withConsentRow } from './core/savings-gates.mjs'
 import { scanText } from './core/secret-scan.mjs'
 import { createLedgerQueue } from './ledger'
+import { drawPane } from './pane'
+import { howOf, withinBudget } from './trail-how'
 import { shouldCompress } from './auto.mjs'
 import { compressAuto, deepResearch, planResearch, publicUrl, quickResearch, scanContent, usageOf } from './workflow.mjs'
 import { REPORT_KEPT, isOwnReport, searchShape, toolText, withDeadline } from './runtime'
@@ -11,6 +13,7 @@ const MOD = 'relai-research'
 const onState = atom({ plugin: 'relai-research', key: 'on' } as const, true)
 const autoState = atom({ plugin: 'relai-research', key: 'auto' } as const, true)
 const statusState = atom({ plugin: 'relai-research', key: 'status' } as const, 'No research yet')
+let engine: string | null = null // the running Claude Code, for what the trail look may use (trail-how.ts)
 let cwd = '', claudeDir = '', root = '', session = 'unknown', question = ''
 let enabled = true, auto = true, human = false, twin = false, toldTwin = false
 let consent: 'yes' | 'no' | null = null
@@ -180,6 +183,7 @@ export const register: Register = (on) => {
       if (r.exitCode === 0 && !/[\r\n\x00]/.test(home) && (windows ? /^[A-Za-z]:\//.test(home) : home.startsWith('/'))) claudeDir = `${home}/.claude`
     } catch { /* Unknown twin state keeps the mod passive. */ }
     try { session = await $.session.id() } catch { session = 'unknown' }
+    engine = await $.session.version().then((v) => v.base ?? v.version, () => null)
     queue = createLedgerQueue({ read: p => $.fs.read(p), write: (p, t) => $.fs.write(p, t) }, claudeDir, session)
     await load($)
     await $.command.register({ name: MOD, description: 'Research: [deep] question; pane, on, off, auto, manual, stats, model <id>', immediate: true })
@@ -270,14 +274,11 @@ export const register: Register = (on) => {
     return { text: `relai-research: ${enabled ? 'on' : 'off'}; ${auto ? 'auto' : 'manual'}; helper ${model}; ${await read($, statusState)}` }
   })
   on('ui.render', { component: 'Pane', requestId: MOD }, async ($, e) => {
-    const { Box, Text, Button } = $.ui.resolve(e)
-    const isOn = await read($, onState), isAuto = await read($, autoState)
-    return <Box key="layout" flexDirection="column" paddingX={1} rowGap={1}>
-      <Text bold>RelAI Research</Text><Text>{await read($, statusState)}</Text>
-      <Text color="inactive">{isAuto ? 'Auto WebSearch notes' : 'Manual research only'}</Text>
-      <Button key="on" label={isOn ? 'Turn off' : 'Turn on'} onPress={() => setOption($, 'on', !isOn)} />
-      <Button key="auto" label={isAuto ? 'Use manual' : 'Enable auto'} onPress={() => setOption($, 'auto', !isAuto)} />
-      <Text color="inactive">/relai-research [deep] question | model id | stats</Text>
-    </Box>
+    const el = $.ui.resolve(e)
+    const isOn = await read($, onState), isAuto = await read($, autoState), said = await read($, statusState)
+    const how = howOf(el, { surface: e.surface, columns: e.props.bodyColumns, version: engine, aside: 2 })
+    return withinBudget(how, (x) => drawPane(el, x, {
+      isOn, isAuto, status: said, onOn: () => { void setOption($, 'on', !isOn) }, onAuto: () => { void setOption($, 'auto', !isAuto) },
+    }))
   })
 }
