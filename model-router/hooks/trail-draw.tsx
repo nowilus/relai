@@ -199,7 +199,7 @@ export function trailDraw(el: Table, how: TrailHow) {
       const d = Svg ? tabBar(px, tabs.map((t) => ({ icon: t.icon, hue: t.hue, label: t.words, isOn: t.isOn }))) : null
       if (!d) return <Box key="tabs" flexDirection="row" flexWrap="wrap" gap={1}>{tabs.map(words.tab)}</Box>
       const w = Math.floor(d.cell) - 4
-      return over('tabs', d, tabs.map((t) => (t.isOn ? `${t.words}, otwarta` : t.words)).join(', '),
+      return over('tabs', d, tabs.map((t) => (t.isOn ? tr`${t.words}, otwarta` : t.words)).join(', '),
         [tabs.map((t, i) => field({ key: t.key, label: t.words, w: d.cell, tall: d.height, aura: d.auras[i], lw: w, lh: d.height - 4, press: t.press, hotkey: t.hotkey }))])
     },
 

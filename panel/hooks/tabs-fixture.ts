@@ -41,14 +41,14 @@ export const versionFor = ($: unknown, asked: string): string =>
 export type Host = {
   disk: Record<string, string>, cwd: string, commands: string[], cost: unknown, limits: unknown[], version: string | null, clean: string
   numstat: (argv: readonly string[]) => string, untracked: string, branch: string
-  prompts: string[], ran: string[], clock: { advance: (ms: number) => Promise<unknown> }
+  describe: (name: string) => string, prompts: string[], ran: string[], clock: { advance: (ms: number) => Promise<unknown> }
 }
 
 export function world(on: On, files: Record<string, string> = PLAN, given: Partial<Host> = {}): Host {
   const clock = mock.clock(on, { now: NOW })
   mock.store(on, {})
   const host: Host = { disk: { ...files }, cwd: CWD, commands: ALL, cost: { usd: 3.4 }, limits: [{ kind: 'five_hour', percentUsed: 62, resetsAt: new Date(NOW + 180 * MIN).toISOString() }, { kind: 'seven_day', percentUsed: 40 }],
-    version: '2.1.355', clean: '{"grupy":[],"chronione":[]}', numstat: () => '', untracked: '', branch: 'main', prompts: [], ran: [], clock: clock as never, ...given }
+    version: '2.1.355', clean: '{"grupy":[],"chronione":[]}', numstat: () => '', untracked: '', branch: 'main', describe: (name) => `opis ${name}`, prompts: [], ran: [], clock: clock as never, ...given }
   const key = (path: string) => path.replace(/\\/g, '/')
   const has = (path: string) => key(path) in host.disk
   if (host.version) on('session.version', ($) => ({ value: { version: versionFor($, host.version ?? ''), base: versionFor($, host.version ?? '') } as never }))
@@ -77,7 +77,7 @@ export function world(on: On, files: Record<string, string> = PLAN, given: Parti
       : e.argv.includes('--show-current') || e.argv.includes('--abbrev-ref') ? host.branch : ''
     return { value: { exitCode: 0, stdout: out, stderr: '', isStdoutTruncated: false, isStderrTruncated: false } as never }
   })
-  on('command.list', () => ({ value: host.commands.map((name) => ({ name, description: `opis ${name}`, source: 'plugin' as const })) }))
+  on('command.list', () => ({ value: host.commands.map((name) => ({ name, description: host.describe(name), source: 'plugin' as const })) }))
   on('command.run', ($, e) => { host.ran.push(`${e.command} ${e.args ?? ''}`.trim()); return { text: 'ok' } })
   on('prompt.submit', ($, e) => { host.prompts.push(e.text); return { text: e.text } })
   on('ui.copy', () => ({ value: { isCopied: true } as never }))

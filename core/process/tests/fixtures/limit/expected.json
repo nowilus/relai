@@ -10,5 +10,6 @@
   "tydzien-sesja": { "five": { "value": 85, "source": "sesja" }, "week": { "value": 97, "source": "sesja" } },
   "tydzien-projekt": { "five": { "value": 92, "source": "projekt" }, "week": { "value": 96, "source": "projekt" } },
   "tydzien-globalnie": { "five": { "value": 88, "source": "projekt" }, "week": { "value": 95, "source": "globalnie" } },
-  "tydzien-wycofany": { "five": { "value": 90, "source": "domyślny" }, "week": { "value": 98, "source": "domyślny" } }
+  "tydzien-wycofany": { "five": { "value": 90, "source": "domyślny" }, "week": { "value": 98, "source": "domyślny" } },
+  "angielski-projekt": { "five": { "value": 91, "source": "projekt" }, "week": { "value": 94, "source": "globalnie" } }
 }
