@@ -5,7 +5,7 @@
 // ekspozycję"), the details unfolding under the picked row. Above them: the search with a label,
 // the filters with their counts and the bar of changes.
 
-import type { EngineInterface } from 'claude-code'
+import type { EngineInterface, RenderChildren } from 'claude-code'
 import { MOD_MODULE_WORD, STATE_WORD, eventsWord, headerOf, summaryOf } from './inventory'
 import type { Inventory, Item, PluginItem } from './inventory'
 import {
@@ -51,16 +51,19 @@ export type View = {
   ask: '' | 'on' | 'off'
   onAsk: (want: boolean) => void
   onDecide: (isYes: boolean, want: boolean) => void
+  /** The page of each group in the trail view, by its kind, and a press that turns it (NOWY_WYGLAD E4). */
+  pages: Readonly<Record<string, number>>
+  onPage: (kind: string, page: number) => void
 }
 
 export const titleOf = (i: Item): string => (i.kind === 'hook' ? i.script || i.command : i.id)
 /** The name a person knows: the id before its marketplace, or the hook's script. */
-const nameOf = (i: Item): string => (i.kind === 'hook' ? i.script || i.command : i.id.split('@')[0] ?? i.id)
-const isOnRow = (i: Item) => i.kind === 'hook' || i.state === 'on'
-const isChosen = (v: View, i: Item) => v.chosen !== undefined && itemKey(v.chosen) === itemKey(i)
+export const nameOf = (i: Item): string => (i.kind === 'hook' ? i.script || i.command : i.id.split('@')[0] ?? i.id)
+export const isOnRow = (i: Item) => i.kind === 'hook' || i.state === 'on'
+export const isChosen = (v: View, i: Item) => v.chosen !== undefined && itemKey(v.chosen) === itemKey(i)
 
 // The short note at a row's right edge: the events, or the hook's event
-function tailOf(i: Item): string {
+export function tailOf(i: Item): string {
   if (i.kind === 'hook') return i.event
   return i.events.length ? eventsWord(i.events.length) : ''
 }
@@ -115,7 +118,7 @@ function rule(v: View, key: string) {
 // word (P-043): a zero-width space after each separator gives it places to break in a narrow pane
 // (E4). The terminal breaks a long word by itself and gets the text as it is
 const ZWSP = String.fromCharCode(0x200b)
-const breakable = (v: View, s: string) => (v.Svg === null ? s : s.replace(/([/\\])/g, `$1${ZWSP}`))
+export const breakable = (v: View, s: string) => (v.Svg === null ? s : s.replace(/([/\\])/g, `$1${ZWSP}`))
 
 // One line of the details: the label muted, the value in text
 function line(v: View, key: string, label: string, value: string) {
@@ -161,7 +164,8 @@ function detailGroups(v: View, i: Item) {
   ]
 }
 
-function details(v: View, i: Item | undefined, grow: number) {
+/** `flip`: the switch or the lock of the details; the trail view brings its own. */
+export function details(v: View, i: Item | undefined, grow: number, flip: (i: Item) => RenderChildren = (x) => control(v, x, 'detail')) {
   const { Box, Text } = v.el
   if (!i) return <Box key="details" flexDirection="column" width={0} flexGrow={grow}><Text color={KEY.muted}>Wybierz pozycję z listy.</Text></Box>
   const k = itemKey(i)
@@ -170,7 +174,7 @@ function details(v: View, i: Item | undefined, grow: number) {
     <Box key="details" flexDirection="column" width={0} flexGrow={grow}>
       <Text key="d-title" bold color={KEY.text}><Text color={KIND_KEY[i.kind]}>{i.kind} </Text>{nameOf(i)}{label ? <Text color={KIND_KEY.project}> · {label}</Text> : null}</Text>
       {i.kind === 'hook' ? null : <Text key="d-desc" color={KEY.muted}>{i.description || '—'}</Text>}
-      <Box key="d-control" flexDirection="row" marginTop={1}>{control(v, i, 'detail')}</Box>
+      <Box key="d-control" flexDirection="row" marginTop={1}>{flip(i)}</Box>
       {i.kind !== 'hook' && i.isSelf ? <Text key="d-self" color={KEY.muted}>Wyłączysz go ręcznie: {selfCommand(i.id)}</Text> : null}
       {v.errors[k] ? <Text key="d-error" color={KEY.failed}>{v.errors[k]}</Text> : null}
       <Box key="d-groups" flexDirection="column" marginTop={1}>{detailGroups(v, i)}</Box>
@@ -305,7 +309,7 @@ function none(v: View) {
 
 // ---------- the body: the accordion in groups ----------
 
-const GROUPS = [['mod', 'Mody'], ['plugin', 'Pluginy'], ['hook', 'Hooki']] as const
+export const GROUPS = [['mod', 'Mody'], ['plugin', 'Pluginy'], ['hook', 'Hooki']] as const
 
 // A group's heading: its word in drawn letters (a drawing, as the pane's own section headings: Text has no
 // size), then its count; the terminal reads the word in mustard

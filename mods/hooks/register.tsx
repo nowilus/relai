@@ -16,12 +16,14 @@ import {
 } from './inventory'
 import type { DirEntry, Install, Inventory, PluginFiles, PluginItem } from './inventory'
 import {
-  DRAW_LIMIT, EMPTY_QUEUE, REFRESH_MS, SCOPE_KEY, enqueue, finish, flipCall, isFilter, isSettled, itemKey, lockOf,
+  DRAW_LIMIT, EMPTY_QUEUE, REFRESH_MS, SCOPE_KEY, enqueue, finish, flipCall, isFilter, isLight, isSettled, itemKey, lockOf,
   oppositeArgv, outcomeOf, pendingCount, scopeKey, scopePlan, scopeRowOf, snapshotOf, startNext, treeWeight, visible,
   withWorktreeLine,
 } from './cockpit'
 import type { Queue, ScopeCall, ScopeRow } from './cockpit'
 import { cockpit, mobileList } from './views'
+import { trailCockpit } from './trail-view'
+import { howOf } from './trail-how'
 import { KEY } from './look'
 import type { SvgTag, View } from './views'
 
@@ -44,10 +46,12 @@ const loaded = atom({ ...S, key: 'loaded' } as const, {} as Record<string, boole
 const wants = atom({ ...S, key: 'wants' } as const, {} as Record<string, boolean>)
 const tick = atom({ ...S, key: 'tick' } as const, 0)
 const ask = atom({ ...S, key: 'ask' } as const, '')
+const pages = atom({ ...S, key: 'pages' } as const, {} as Record<string, number>)
 // The module's own; a reload of its code starts them over (and cancels the timer's waits) and
 // session.start sets root again
 let root = ''
 let isCliAsked = false
+let engine: string | null = null // the running Claude Code, for what the trail view may use (trail-how.ts)
 let refresher: { cancel: () => void } | null = null
 
 const errorText = (err: unknown) => (err instanceof Error ? err.message : String(err))
@@ -332,6 +336,7 @@ export const register: Register = (on) => {
 
   on('session.start', async ($, e, next) => {
     root = await $.session.cwd()
+    engine = await $.session.version().then((v) => v.base ?? v.version, () => null)
     await update($, queue, () => EMPTY_QUEUE)
     await update($, ask, () => '')
     askCliVersion($)
@@ -362,9 +367,9 @@ export const register: Register = (on) => {
     // Drawings only where the surface draws them, decided by the surface (as relai-panel does)
     const Svg = ((e.surface === 'desktop' || e.surface === 'vscode') && 'Svg' in el ? el.Svg : null) as SvgTag
     // tick is read only so its write redraws the pane, which asks the files' times again (the refresh)
-    const [q, f, sel, qu, errs, said, version, cwd, was, asked] = await Promise.all([
+    const [q, f, sel, qu, errs, said, version, cwd, was, asked, turned] = await Promise.all([
       read($, query), read($, filterAtom), read($, selected), read($, queue), read($, errors), read($, note), read($, cli),
-      cwdOf($), read($, loaded), read($, ask), read($, tick),
+      cwdOf($), read($, loaded), read($, ask), read($, pages), read($, tick),
     ])
     const filter = isFilter(f) ? f : 'all'
     const shown = visible(inv.items, filter, q)
@@ -385,9 +390,19 @@ export const register: Register = (on) => {
       chosen: shown.find((i) => itemKey(i) === sel),
       onPress: (key, want) => { void press($, key, want).catch(() => undefined) },
       onPick: (key) => { void update($, selected, (was) => (was === key ? '' : key)) },
-      onFilter: (next) => { void update($, filterAtom, () => next) },
-      onQuery: (next) => { void update($, query, () => next) },
+      // Another filter or search is another list: it starts from its first page
+      onFilter: (next) => { void update($, filterAtom, () => next); void update($, pages, () => ({})) },
+      onQuery: (next) => { void update($, query, () => next); void update($, pages, () => ({})) },
+      pages: turned,
+      onPage: (kind, page) => { void update($, pages, (all) => ({ ...all, [kind]: page })) },
       onReload: () => { void reloadPlugins($).catch(() => undefined) },
+    }
+    // The trail look where the surface holds it (NOWY_WYGLAD E4); a list too long for it first loses the light under the
+    // pointer, then stands in the cockpit of words
+    const how = howOf(el, { surface: e.surface, columns: e.props.bodyColumns, version: engine })
+    for (const isLit of how.isLit ? [true, false] : [false]) {
+      const drawn = how.isDrawn ? trailCockpit(base, { ...how, isLit }) : null
+      if (drawn && isLight(drawn)) return drawn
     }
     const full = cockpit(base)
     // Past the budget the rows lose their drawings, the details keep theirs (R7, P-023 pkt 7)

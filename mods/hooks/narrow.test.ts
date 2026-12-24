@@ -76,7 +76,7 @@ const pane = (columns: number) => ({
   props: { title: 'RelAI Mods', isFocused: true, bodyColumns: columns, placement: 'dock' as const, scroll: { offset: 0, bodyRows: 60 }, view: {} },
 })
 
-async function open($: Engine, columns: number, surface: 'desktop' | 'terminal' = 'desktop') {
+async function open($: Engine, columns: number, surface: 'vscode' | 'terminal' = 'vscode') {
   await $.session.start({ cwd: CWD, surface, isInteractive: true })
   return $.ui.mount({ ...pane(columns), surface })
 }
@@ -241,7 +241,7 @@ function* walk(node: RenderNode): Generator<El> {
 const WIDTHS = [31, STACK_BELOW - 1, STACK_BELOW, 80, 94]
 
 // The pane folded, then every row unfolded one at a time (the accordion opens one)
-async function measure($: Engine, width: number, surface: 'desktop' | 'terminal'): Promise<string[]> {
+async function measure($: Engine, width: number, surface: 'vscode' | 'terminal'): Promise<string[]> {
   const ui = await open($, width, surface)
   const rows: string[] = []
   const at = (label: string, found: Finding[]) => found.forEach((f) => rows.push(`${surface} | ${width} | ${label} | ${f.what} | ${f.where}`))
@@ -319,11 +319,11 @@ describe('one layout of the rows per pane (E4, as relai-panel\'s STACK_BELOW)', 
 
 // The CSS model is the desktop's (P-043); the terminal breaks a long word by itself and is measured
 // live at 80 columns (E4)
-describe('the cockpit drawn whole at every width, folded and with each row unfolded (desktop)', () => {
-  test('desktop', async ($, on) => {
+describe('the cockpit drawn whole at every width, folded and with each row unfolded (VS Code, an older app)', () => {
+  test('vscode', async ($, on) => {
     world(on)
     const rows: string[] = []
-    for (const width of WIDTHS) rows.push(...await measure($, width, 'desktop'))
+    for (const width of WIDTHS) rows.push(...await measure($, width, 'vscode'))
     expect(rows).toEqual([])
   })
 })

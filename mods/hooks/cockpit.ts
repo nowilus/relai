@@ -347,5 +347,24 @@ export function treeWeight(node: unknown): number {
   return own + treeWeight(n.children ?? [])
 }
 
+/**
+ * Rows the drawn cockpit holds at once (NOWY_WYGLAD E4): a drawn row takes about 4 000 characters of the 280 000. This
+ * machine had 132 rows on 2026-12-24, as every project with RelAI switched on adds its own; a longer list turns pages.
+ */
+export const ROWS_DRAWN = 30
+export type Page = { from: number, to: number, page: number, last: number }
+
+/** The rows of one group that stand now: all of a short list, else a share of ROWS_DRAWN; a page past the end is the last one. */
+export function pageOf(count: number, total: number, groups: number, page: number): Page {
+  const size = total <= ROWS_DRAWN ? Math.max(1, count) : Math.floor(ROWS_DRAWN / Math.max(1, groups))
+  const last = Math.max(0, Math.ceil(count / size) - 1)
+  const at = Math.min(Math.max(0, page), last)
+  return { from: at * size, to: Math.min(count, (at + 1) * size), page: at, last }
+}
+
+/** The tree's second budget: characters of all of it (DESIGN.md 9), counted on what the engine gets. */
+export const TREE_CHARS = 280_000
+export const isLight = (tree: unknown): boolean => treeWeight(tree) <= DRAW_LIMIT && JSON.stringify(tree).length <= TREE_CHARS
+
 /** The terminal's switch glyph; on the desktop it stands in a row past the budget (R7). */
 export const glyphOf = (state: PluginState): string => (state === 'on' ? '●━━' : '━━○')

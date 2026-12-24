@@ -178,7 +178,7 @@ describe('cockpit', () => {
   test('lists every install with its header; Wyłączone shows the off mod and the plugin with no key', async ($, on) => {
     engine(on, 'ok')
     await $.session.start({ cwd: CWD, surface: 'desktop', isInteractive: true })
-    const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
+    const ui = await $.ui.mount({ ...PANE, surface: 'vscode' })
     expect((await ui.find({ type: 'Text', text: /włączone ·/ }))?.text).toBe('4/6 włączone · 1 hook własny')
     await ui.press({ key: 'filter-off' })
     expect(await ui.find({ type: 'Button', key: `flip-row-${FILETREE}` })).toBeTruthy()
@@ -193,7 +193,7 @@ describe('cockpit', () => {
   test('the search narrows the list', async ($, on) => {
     engine(on, 'ok')
     await $.session.start({ cwd: CWD, surface: 'desktop', isInteractive: true })
-    const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
+    const ui = await $.ui.mount({ ...PANE, surface: 'vscode' })
     await ui.input({ key: 'query', text: 'stop-me' })
     expect(await ui.findAll({ type: 'Button', text: /^[▸▾]$/ })).toHaveLength(1)
     expect(await ui.find({ type: 'Button', key: `pick-${FILETREE}` })).toBeFalsy()
@@ -203,7 +203,7 @@ describe('cockpit', () => {
   test('there and back: the bar shows 1 change, then disappears; N is the disk against the loaded state', async ($, on) => {
     const fake = engine(on, 'ok')
     await $.session.start({ cwd: CWD, surface: 'desktop', isInteractive: true })
-    const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
+    const ui = await $.ui.mount({ ...PANE, surface: 'vscode' })
     expect(await ui.find({ type: 'Text', text: /na przeładowanie/ })).toBeFalsy()
     await ui.press({ key: `flip-row-${FILETREE}` })
     expect(fake.calls).toEqual([{ argv: ['claude', 'plugin', 'enable', 'filetree@claude-code-filetree', '--scope', 'user'] }])
@@ -218,7 +218,7 @@ describe('cockpit', () => {
   test('Przeładuj asks for /reload-plugins; after it the engine has the disk and the bar is gone', async ($, on) => {
     const fake = engine(on, 'ok')
     await $.session.start({ cwd: CWD, surface: 'desktop', isInteractive: true })
-    const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
+    const ui = await $.ui.mount({ ...PANE, surface: 'vscode' })
     await ui.press({ key: `flip-row-${FILETREE}` })
     await ui.press({ key: 'reload' })
     expect((await ui.find({ type: 'Text', text: /Wpisz \/reload-plugins/ }))?.text).toBe('Wpisz /reload-plugins — aplikacja nie przeładowuje pluginów z panelu.')
@@ -237,7 +237,7 @@ describe('cockpit', () => {
   test('a failed call: the exit code under the row and in the details, the switch back to the disk', async ($, on) => {
     const fake = engine(on, 'fail')
     await $.session.start({ cwd: CWD, surface: 'desktop', isInteractive: true })
-    const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
+    const ui = await $.ui.mount({ ...PANE, surface: 'vscode' })
     await ui.press({ key: `pick-${FILETREE}` })
     await ui.press({ key: `flip-row-${FILETREE}` })
     expect(fake.calls).toHaveLength(1)
@@ -250,7 +250,7 @@ describe('cockpit', () => {
   test('a call past the limit: an error without a code, nothing counted', async ($, on) => {
     engine(on, 'hang')
     await $.session.start({ cwd: CWD, surface: 'desktop', isInteractive: true })
-    const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
+    const ui = await $.ui.mount({ ...PANE, surface: 'vscode' })
     await ui.press({ key: `flip-row-${FILETREE}` })
     expect((await ui.find({ type: 'Text', text: /^Błąd CLI \(bez kodu, limit 20 s\)/ }))?.text ?? '').toContain('timed out')
     expect(await ui.find({ type: 'Text', text: /na przeładowanie/ })).toBeFalsy()
@@ -260,7 +260,7 @@ describe('cockpit', () => {
   test('policy, an override and the cockpit itself have a lock and no switch; the hook a preview', async ($, on) => {
     const fake = engine(on, 'ok')
     await $.session.start({ cwd: CWD, surface: 'desktop', isInteractive: true })
-    const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
+    const ui = await $.ui.mount({ ...PANE, surface: 'vscode' })
     for (const k of [POLICY, OVER, SELF]) expect(await ui.find({ type: 'Button', key: `flip-row-${k}` })).toBeFalsy()
     // positive control: the plain mod beside them has its switch
     expect(await ui.find({ type: 'Button', key: `flip-row-${FILETREE}` })).toBeTruthy()
@@ -279,7 +279,7 @@ describe('cockpit', () => {
   test("another project's plugin: label with its folder, the CLI from its folder", async ($, on) => {
     const fake = engine(on, 'ok')
     await $.session.start({ cwd: CWD, surface: 'desktop', isInteractive: true })
-    const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
+    const ui = await $.ui.mount({ ...PANE, surface: 'vscode' })
     expect(await ui.find({ type: 'Text', text: /projekt Parkly/ })).toBeTruthy()
     await ui.press({ key: `flip-row-${SECURITY}` })
     expect(fake.calls).toEqual([{ argv: ['claude', 'plugin', 'enable', 'security-guidance@claude-plugins-official', '--scope', 'local'], cwd: 'C:/Users/Ktos/Desktop/Parkly' }])
@@ -289,7 +289,7 @@ describe('cockpit', () => {
   test('the details show the CLI version (R1) and the file a switch changes', async ($, on) => {
     engine(on, 'ok')
     await $.session.start({ cwd: CWD, surface: 'desktop', isInteractive: true })
-    const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
+    const ui = await $.ui.mount({ ...PANE, surface: 'vscode' })
     await ui.press({ key: `pick-${FILETREE}` })
     expect((await ui.find({ type: 'Text', text: /^CLI: / }))?.text).toBe('CLI: claude z PATH · 2.1.304 (Claude Code)')
     // the desktop's path carries a place to break after each separator (E4); the words stay the same
@@ -302,7 +302,7 @@ describe('cockpit', () => {
   test('no hex color outside the markup of a Svg; the drawings carry their palettes (positive control)', async ($, on) => {
     engine(on, 'ok')
     await $.session.start({ cwd: CWD, surface: 'desktop', isInteractive: true })
-    const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
+    const ui = await $.ui.mount({ ...PANE, surface: 'vscode' })
     const nodes = walk(await ui.drawn())
     const svgs = nodes.filter((n) => n.type === 'Svg')
     expect(svgs.length).toBeGreaterThan(3)
@@ -317,7 +317,7 @@ describe('cockpit', () => {
     const many = Object.fromEntries(Array.from({ length: 100 }, (_, n) => [`fake-${n}@many`, [{ scope: 'user', version: '1.0.0', installPath: `C:\\x\\fake-${n}` }]]))
     engine(on, 'ok', many)
     await $.session.start({ cwd: CWD, surface: 'desktop', isInteractive: true })
-    const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
+    const ui = await $.ui.mount({ ...PANE, surface: 'vscode' })
     await ui.press({ key: 'pick-plugin-fake-7@many-user-' })
     const tree = await ui.drawn()
     expect(treeWeight(tree)).toBeLessThanOrEqual(DRAW_LIMIT)
@@ -330,7 +330,7 @@ describe('cockpit', () => {
   test('six plugins draw a switch in every row that has one (control of the budget test)', async ($, on) => {
     engine(on, 'ok')
     await $.session.start({ cwd: CWD, surface: 'desktop', isInteractive: true })
-    const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
+    const ui = await $.ui.mount({ ...PANE, surface: 'vscode' })
     const switches = walk(await ui.drawn()).filter((n) => n.type === 'Svg' && String(n.props?.alt ?? '').startsWith('przełącznik'))
     expect(switches.length).toBeGreaterThan(2)
     await ui.unmount()
@@ -339,7 +339,7 @@ describe('cockpit', () => {
   test('the groups stand under drawn headings with their counts (E3 round 1: accordion with groups)', async ($, on) => {
     engine(on, 'ok')
     await $.session.start({ cwd: CWD, surface: 'desktop', isInteractive: true })
-    const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
+    const ui = await $.ui.mount({ ...PANE, surface: 'vscode' })
     const headings = walk(await ui.drawn()).filter((n) => n.type === 'Svg' && ['Mody', 'Pluginy', 'Hooki'].includes(String(n.props?.alt ?? '')))
     expect(headings.map((n) => n.props?.alt)).toEqual(['Mody', 'Pluginy', 'Hooki'])
     expect(await ui.find({ type: 'Text', text: '1/2 włączone' })).toBeTruthy()
@@ -354,7 +354,7 @@ describe('cockpit', () => {
   test('the details unfold under the picked row and fold on a second press', async ($, on) => {
     engine(on, 'ok')
     await $.session.start({ cwd: CWD, surface: 'desktop', isInteractive: true })
-    const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
+    const ui = await $.ui.mount({ ...PANE, surface: 'vscode' })
     expect(await ui.find({ type: 'Text', text: /^Przełącznik: / })).toBeFalsy()
     await ui.press({ key: `pick-${FILETREE}` })
     expect(await ui.find({ type: 'Text', text: /^Przełącznik: / })).toBeTruthy()
@@ -367,7 +367,7 @@ describe('cockpit', () => {
   test('the filters carry their counts; the search has a visible label', async ($, on) => {
     engine(on, 'ok')
     await $.session.start({ cwd: CWD, surface: 'desktop', isInteractive: true })
-    const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
+    const ui = await $.ui.mount({ ...PANE, surface: 'vscode' })
     expect((await ui.find({ type: 'Button', key: 'filter-off' }))?.text).toBe('Wyłączone 2')
     expect((await ui.find({ type: 'Button', key: 'filter-all' }))?.text).toBe('● Wszystko 7')
     await ui.unmount()
@@ -394,7 +394,7 @@ describe('cockpit', () => {
   test('a press carries the state it asked for: a row another chat already switched is skipped, no CLI call (E4)', async ($, on) => {
     const fake = engine(on, 'ok')
     await $.session.start({ cwd: CWD, surface: 'desktop', isInteractive: true })
-    const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
+    const ui = await $.ui.mount({ ...PANE, surface: 'vscode' })
     expect((await ui.find({ type: 'Button', key: `flip-row-${FILETREE}` }))?.text).toBe('Włącz')
     // the other chat turns filetree on between this draw and the press
     writeElsewhere(fake, 'filetree@claude-code-filetree', true)
@@ -413,7 +413,7 @@ describe('cockpit', () => {
     await $.session.start({ cwd: CWD, surface: 'desktop', isInteractive: true })
     await $.command.run({ command: 'relai-mods' })
     expect(fake.isOpen).toBe(true)
-    const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
+    const ui = await $.ui.mount({ ...PANE, surface: 'vscode' })
     await clock.settle()
     expect(await ui.find({ type: 'Text', text: /na przeładowanie/ })).toBeFalsy()
     writeElsewhere(fake, 'filetree@claude-code-filetree', true)
@@ -438,7 +438,7 @@ describe('cockpit', () => {
   test('a typed letter, a filter and a fold draw from memory: no read, list or exists (audit F1)', async ($, on) => {
     const fake = engine(on, 'ok')
     await $.session.start({ cwd: CWD, surface: 'desktop', isInteractive: true })
-    const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
+    const ui = await $.ui.mount({ ...PANE, surface: 'vscode' })
     expect((await ui.find({ type: 'Text', text: /włączone ·/ }))?.text).toBe('4/6 włączone · 1 hook własny')
     const before = { ...fake.n }
     await ui.input({ key: 'query', text: 's' })
@@ -457,7 +457,7 @@ describe('cockpit', () => {
     const clock = mock.clock(on)
     await $.session.start({ cwd: CWD, surface: 'desktop', isInteractive: true })
     await $.command.run({ command: 'relai-mods' })
-    const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
+    const ui = await $.ui.mount({ ...PANE, surface: 'vscode' })
     await clock.settle()
     const before = { ...fake.n }
     await clock.advance(REFRESH_MS)
@@ -478,7 +478,7 @@ describe('cockpit', () => {
     on('state.get', ($, e, next) => (isBroken && isQuery(e) ? { deny: 'stan niedostępny' } as never : next(e)))
     engine(on, 'ok')
     await $.session.start({ cwd: CWD, surface: 'desktop', isInteractive: true })
-    const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
+    const ui = await $.ui.mount({ ...PANE, surface: 'vscode' })
     expect((await ui.find({ type: 'Text', text: /włączone ·/ }))?.text).toBe('4/6 włączone · 1 hook własny')
     isBroken = true
     await ui.press({ key: 'filter-off' })
@@ -486,7 +486,7 @@ describe('cockpit', () => {
     expect(await ui.find({ type: 'Text', text: /komendą \/relai-mods/ })).toBeTruthy()
     await ui.unmount()
     isBroken = false
-    const again = await $.ui.mount({ ...PANE, surface: 'desktop' })
+    const again = await $.ui.mount({ ...PANE, surface: 'vscode' })
     expect(await again.find({ type: 'Text', text: /^⚠ Kokpit/ })).toBeFalsy()
     expect(await again.find({ type: 'Button', key: 'filter-all' })).toBeTruthy()
     await again.unmount()
@@ -513,7 +513,7 @@ describe('the row "RelAI w tym projekcie"', () => {
   test('the home folder has no row; a project folder has it (plan, section 8)', async ($, on) => {
     engine(on, 'ok', {}, HOME)
     await $.session.start({ cwd: HOME, surface: 'desktop', isInteractive: true })
-    const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
+    const ui = await $.ui.mount({ ...PANE, surface: 'vscode' })
     expect(await ui.find({ type: 'Button', key: 'scope-flip' })).toBeFalsy()
     expect(await ui.find({ type: 'Text', text: /RelAI w tym projekcie/ })).toBeFalsy()
     // positive control: the list itself is drawn in the home folder
@@ -524,7 +524,7 @@ describe('the row "RelAI w tym projekcie"', () => {
   test('global true, no local key: Włącz, Tak — the CLI refuses and the pair disable → enable writes true for each of four (L-0288)', async ($, on) => {
     const fake = engine(on, 'ok', ADDONS)
     await $.session.start({ cwd: CWD, surface: 'desktop', isInteractive: true })
-    const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
+    const ui = await $.ui.mount({ ...PANE, surface: 'vscode' })
     expect((await ui.find({ type: 'Text', text: /^RelAI w tym projekcie/ }))?.text).toBe('RelAI w tym projekcie ● włączony z ustawień globalnych')
     await ui.press({ key: 'scope-flip' })
     await ui.press({ key: 'scope-yes' })
@@ -542,7 +542,7 @@ describe('the row "RelAI w tym projekcie"', () => {
     const fake = engine(on, 'ok', ADDONS)
     fake.disk[LOCAL_FILE] = JSON.stringify({ enabledPlugins: Object.fromEntries(SET.map((id) => [id, true])) })
     await $.session.start({ cwd: CWD, surface: 'desktop', isInteractive: true })
-    const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
+    const ui = await $.ui.mount({ ...PANE, surface: 'vscode' })
     expect((await ui.find({ type: 'Button', key: 'scope-flip' }))?.text).toBe('Wyłącz')
     await ui.press({ key: 'scope-flip' })
     expect((await ui.find({ type: 'Text', text: /RelAI w tym projekcie\?$/ }))?.text).toBe('Wyłączyć RelAI w tym projekcie?')
@@ -558,7 +558,7 @@ describe('the row "RelAI w tym projekcie"', () => {
     const fake = engine(on, 'ok')
     fake.disk[LOCAL_FILE] = JSON.stringify({ enabledPlugins: { 'over@x': false, 'relai@relai': false } })
     await $.session.start({ cwd: CWD, surface: 'desktop', isInteractive: true })
-    const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
+    const ui = await $.ui.mount({ ...PANE, surface: 'vscode' })
     expect((await ui.find({ type: 'Text', text: /^RelAI w tym projekcie/ }))?.text).toBe('RelAI w tym projekcie ○ wyłączony')
     await ui.press({ key: 'scope-flip' })
     expect(fake.calls).toEqual([])
@@ -577,7 +577,7 @@ describe('the row "RelAI w tym projekcie"', () => {
   test('a plugin of the set not installed is skipped; relai-mods never runs, though installed', async ($, on) => {
     const fake = engine(on, 'ok')
     await $.session.start({ cwd: CWD, surface: 'desktop', isInteractive: true })
-    const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
+    const ui = await $.ui.mount({ ...PANE, surface: 'vscode' })
     await ui.press({ key: 'scope-flip' })
     await ui.press({ key: 'scope-yes' })
     const ids = [...new Set(fake.calls.map((c) => c.argv[3]))]
@@ -591,7 +591,7 @@ describe('the row "RelAI w tym projekcie"', () => {
     fake.disk['C:/proj/.git/HEAD'] = 'ref: refs/heads/main'
     fake.disk['C:/proj/.worktreeinclude'] = '.env\r\n'
     await $.session.start({ cwd: CWD, surface: 'desktop', isInteractive: true })
-    const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
+    const ui = await $.ui.mount({ ...PANE, surface: 'vscode' })
     await ui.press({ key: 'scope-flip' })
     expect(await ui.find({ type: 'Text', text: /do \.worktreeinclude$/ })).toBeTruthy()
     await ui.press({ key: 'scope-yes' })
@@ -604,7 +604,7 @@ describe('the row "RelAI w tym projekcie"', () => {
     fake.disk['C:/proj/.git/HEAD'] = 'ref: refs/heads/main'
     fake.disk['C:/proj/.worktreeinclude'] = UNREADABLE
     await $.session.start({ cwd: CWD, surface: 'desktop', isInteractive: true })
-    const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
+    const ui = await $.ui.mount({ ...PANE, surface: 'vscode' })
     await ui.press({ key: 'scope-flip' })
     await ui.press({ key: 'scope-yes' })
     expect(fake.disk['C:/proj/.worktreeinclude']).toBe(UNREADABLE)
@@ -618,7 +618,7 @@ describe('the row "RelAI w tym projekcie"', () => {
     const tree = engine(on, 'ok')
     tree.disk['C:/proj/.git'] = 'gitdir: C:/main/.git/worktrees/proj'
     await $.session.start({ cwd: CWD, surface: 'desktop', isInteractive: true })
-    const ui2 = await $.ui.mount({ ...PANE, surface: 'desktop' })
+    const ui2 = await $.ui.mount({ ...PANE, surface: 'vscode' })
     await ui2.press({ key: 'scope-flip' })
     await ui2.press({ key: 'scope-yes' })
     expect(localOf(tree)['relai@relai']).toBe(true)
@@ -629,7 +629,7 @@ describe('the row "RelAI w tym projekcie"', () => {
   test('a CLI error stays under the row, nothing written', async ($, on) => {
     const fake = engine(on, 'fail')
     await $.session.start({ cwd: CWD, surface: 'desktop', isInteractive: true })
-    const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
+    const ui = await $.ui.mount({ ...PANE, surface: 'vscode' })
     await ui.press({ key: 'scope-flip' })
     await ui.press({ key: 'scope-yes' })
     expect(fake.calls).toHaveLength(1)

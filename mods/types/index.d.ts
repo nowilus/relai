@@ -32,6 +32,8 @@ declare module 'claude-code' {
       tick: number
       /** The card of the row "RelAI w tym projekcie" waiting for "Tak": 'on', 'off', or '' for none (ZASIEG_PLUGINU E3). */
       ask: string
+      /** The page each group of a long list stands on in the drawn cockpit, by the group's kind; no entry is the first (NOWY_WYGLAD E4). */
+      pages: Record<string, number>
     }
   }
 }
