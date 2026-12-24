@@ -124,22 +124,22 @@ Rzecz potrzebna spoza listy → sygnał odchylenia: zapisujesz ją we wpisie jak
 Każdy punkt, który przeszedł, odhaczasz (`- [ ]` → `- [x]`) w **swoim wpisie**, nie w tym prompcie: trzy gałęzie zmieniałyby te same linie.
 Prompt odhacza sesja prowadząca po scaleniu.
 
-- [ ] Model sesji ma klasę `strong` albo wyższą, a E5 ma status `ZREALIZOWANY`.
-- [ ] Spis „przed → po”: każda akcja i liczba dawnej zakładki jest osiągalna; test wypisuje brakujące i ma przypadek, który musi paść.
-- [ ] Każdy punkt zakresu swojej części ma test zachowania.
-- [ ] Przy 31 kolumnach pytanie i pierwszy przycisk stoją bez przewijania, ze sceną (ryzyko NW1).
-- [ ] Najcięższe dane: program je widzi, rysunek < 131 072 znaków, zakładka ≤ 280 tys. znaków, waga ≤ 1 200.
-- [ ] Stan z 0.26.1 (zapisana zakładka, rozwinięcia, filtr, czekająca karta) otwiera się bez błędu.
-- [ ] Podgląd zakładek części w Edge przy sześciu szerokościach od 31 do 94 kolumn, ciemny i jasny; kontrast napisów co najmniej 4,5 : 1.
-- [ ] Testy: jednostkowe sekcji „Mod panel” i „Panel rdzenia” z `test-scope.js plan` (zdanie „Zakres testów: …” przed pierwszą komendą, każdy przebieg
+- [x] Model sesji ma klasę `strong` albo wyższą, a E5 ma status `ZREALIZOWANY`.
+- [x] Spis „przed → po”: każda akcja i liczba dawnej zakładki jest osiągalna; test wypisuje brakujące i ma przypadek, który musi paść.
+- [x] Każdy punkt zakresu swojej części ma test zachowania.
+- [x] Przy 31 kolumnach pytanie i pierwszy przycisk stoją bez przewijania, ze sceną (ryzyko NW1).
+- [x] Najcięższe dane: program je widzi, rysunek < 131 072 znaków, zakładka ≤ 280 tys. znaków, waga ≤ 1 200.
+- [x] Stan z 0.26.1 (zapisana zakładka, rozwinięcia, filtr, czekająca karta) otwiera się bez błędu.
+- [x] Podgląd zakładek części w Edge przy sześciu szerokościach od 31 do 94 kolumn, ciemny i jasny; kontrast napisów co najmniej 4,5 : 1.
+- [x] Testy: jednostkowe sekcji „Mod panel” i „Panel rdzenia” z `test-scope.js plan` (zdanie „Zakres testów: …” przed pierwszą komendą, każdy przebieg
       z `record`); panel także na 2.1.295, po bieżącej wersji (P-092), bez nowej porażki.
-- [ ] `sync-panel-core.js --check` bez różnic; `claude plugin validate panel` bez błędów; `mods-parity.test.js` przechodzi.
-- [ ] Raport testera i recenzenta we wpisie: co znaleźli, co poprawione, co zostaje i dlaczego.
-- [ ] Dowód negatywny: `git diff --stat main...HEAD` nie pokazuje plików zakładek innych części ani plików spoza `panel/`, `core/panel/`, kopii i tego planu.
-- [ ] Podstawy bezpieczeństwa na zmianie: wzorzec klucza nic nie zwraca; nazwy plików i treść dokumentów idą do rysunku jako kształty liter albo tekst,
+- [x] `sync-panel-core.js --check` bez różnic; `claude plugin validate panel` bez błędów; `mods-parity.test.js` przechodzi.
+- [x] Raport testera i recenzenta we wpisie: co znaleźli, co poprawione, co zostaje i dlaczego.
+- [x] Dowód negatywny: `git diff --stat main...HEAD` nie pokazuje plików zakładek innych części ani plików spoza `panel/`, `core/panel/`, kopii i tego planu.
+- [x] Podstawy bezpieczeństwa na zmianie: wzorzec klucza nic nie zwraca; nazwy plików i treść dokumentów idą do rysunku jako kształty liter albo tekst,
       nigdy jako znaczniki. Zależności etap nie dodaje.
-- [ ] Wpis części z kompletem dla sesji prowadzącej.
-- [ ] Katalog roboczy zmierzony (`find`/`du`), bez kasowania. Artefakty spoza katalogu wypisane z nazwy.
+- [x] Wpis części z kompletem dla sesji prowadzącej.
+- [x] Katalog roboczy zmierzony (`find`/`du`), bez kasowania. Artefakty spoza katalogu wypisane z nazwy.
 
 Pełny zestaw testów i sprawdzenie na dwóch wersjach całości robi sesja prowadząca po scaleniu. Claude Code 2.1.295 leży tylko w głównym folderze projektu:
 `<główny folder>/.claude/relai/work/USPRAWNIENIA_PANELU/cli-2.1.295/node_modules/.bin/claude`; tylko uruchamiasz, nic tam nie zapisujesz. Trzy sesje obciążają

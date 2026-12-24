@@ -8,6 +8,18 @@ Specyfikacja: `SPEC_PULAPKI.md`.
 
 ## Pułapki
 
+### P-100 — `usage({ breakdown })` zmienia kształt między wersjami, a zestaw testowy modów nie rysuje sam po zmianie stanu · 2026-12-24 · AKTYWNA
+
+- **Objaw i przyczyna:**
+  1. Wiersze `$.session.usage({ breakdown: 'summary' })` mają pole `id` dopiero od 2.1.353. Na 2.1.295 jest tylko `kind` i angielskie `name`.
+  2. Suma załączników w `messageBreakdown` nie zgadza się z wierszem Messages (71 tys. wobec 13 tys.), bo liczy też instrukcje.
+  3. Okno limitu po godzinie odnowienia ma stary procent, dopóki nie przyjdzie następna odpowiedź modelu.
+  4. W `plugin test` stan podstawiony przez `state.set` nie rysuje panelu od nowa, a drugi hook o tej samej nazwie jest odrzucany.
+  5. Silnik dokłada do oddanego drzewa 1–1,5 tys. znaków, więc zakładka zmierzona na 279,9 tys. przekracza 280.
+- **Obejście:** rozpoznawanie po `id` i `kind`, a bez `id` brak sekcji; załączników nie pokazywać jako części rozmowy; „brak danych o zużyciu” po
+  odnowieniu; `ui.redraw()` albo ponowne zamontowanie; 2 tys. znaków zapasu w `wholePane`.
+- **Zasięg:** Claude Code 2.1.295–2.1.355. Źródło: USPRAWNIENIA_PANELU E6.
+
 ### P-099 — `plugin test` nie znajduje `Text` po kluczu, a `git diff HEAD` pada przed pierwszym commitem · 2026-12-24 · AKTYWNA
 
 - **Objaw i przyczyna:**
@@ -29,7 +41,7 @@ Specyfikacja: `SPEC_PULAPKI.md`.
   na prawdziwym panelu moda.
 - **Zasięg:** Claude Code 2.1.355. Źródło: NOWY_WYGLAD E4.
 
-### P-097 — `validate-adapters.test.js` kopiuje całe repozytorium: pada przy otwartej przeglądarce i trwa minuty przy gałęziach w `.claude/worktrees/` · 2026-12-24 · AKTYWNA
+### P-097 — `validate-adapters.test.js` kopiuje całe repozytorium: pada przy otwartej przeglądarce i trwa minuty przy gałęziach w `.claude/worktrees/` · 2026-12-24 · NIEAKTUALNA 2026-12-24 — kopia repozytorium w teście pomija inne gałęzie i katalogi robocze (`isCopied`)
 
 - **Objaw:** `EBUSY`, gdy w `.claude/relai/work/` działa Edge ze swoim profilem. Przy trzech folderach gałęzi obok ten sam test trwał 230 s.
 - **Przyczyna:** pierwszy test kopiuje repozytorium do `%TEMP%` bez pominięcia `.claude/worktrees/` i `.claude/relai/work/`; drugi pomija

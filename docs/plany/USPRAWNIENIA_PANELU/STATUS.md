@@ -15,8 +15,8 @@ E1 i E2 planu [NOWY_WYGLAD](../NOWY_WYGLAD/STATUS.md), potem E5 (razem z E3 i E4
 | E8 | Paski nad polem | ZREALIZOWANY 2026-12-23 | [PROMPT_ETAP_8.md](PROMPT_ETAP_8.md) | dodany Aneksem B, rozszerzony Aneksem C (trzy paski rysowane od nowa); przed E4; wydanie dodatkowe: `relai` 3.13.0, panel 0.26.0 i sześć modów; poprawki 3.13.1, panel 0.26.1 |
 | E4 | Rama panelu | ZREALIZOWANY 2026-12-23 | [PROMPT_ETAP_4.md](PROMPT_ETAP_4.md) | pas pod zakładkami, tabela wersji, podział `register.tsx` osobnym commitem; niewydany, wyjdzie z wydaniem 2 (E6) |
 | E5 | „Teraz” i Komendy | ZREALIZOWANY 2026-12-24 | [PROMPT_ETAP_5.md](PROMPT_ETAP_5.md) | „Teraz” pierwsza i domyślna, Komendy w kaflach, zakładki z ikoną, wszystko w Szlaku; niewydany, w aplikacji jeszcze nieobejrzany; [WPIS_ETAP_5.md](WPIS_ETAP_5.md) |
-| E6 | Koszty, Dokumenty, Mapa, Pomoc | W TOKU | [PROMPT_ETAP_6.md](PROMPT_ETAP_6.md) | trzy części naraz na osobnych gałęziach (Aneks F); wydanie 2 po powrocie Łukasza |
-| E7 | Angielski i zamknięcie | OCZEKUJE | — | rusza po E6 bez czekania na wydanie 2 (Aneks F); wydanie 3 |
+| E6 | Koszty, Dokumenty, Mapa, Pomoc | ZREALIZOWANY 2026-12-24 | [PROMPT_ETAP_6.md](PROMPT_ETAP_6.md) | trzy części naraz: [A Koszty](WPIS_ETAP_6A.md), [B Dokumenty](WPIS_ETAP_6B.md), [C Mapa i Pomoc](WPIS_ETAP_6C.md); wydanie 2 przygotowane, niewydane, w aplikacji jeszcze nieobejrzane |
+| E7 | Angielski i zamknięcie | W TOKU | [PROMPT_ETAP_7.md](PROMPT_ETAP_7.md) | krok 1 (odczyt i słownik) w jednej sesji, krok 2 (napisy) w trzech naraz; wydanie 3 |
 
 Materiał źródłowy: [możliwości aplikacji](ROZPOZNANIE/A_mozliwosci.md), [wygoda](ROZPOZNANIE/B_ux.md),
 [kod](ROZPOZNANIE/C_kod.md), [próba i wzór](ROZPOZNANIE/D_proba_E3.md). Numery K i U z planu to punkty C1 i B3 tych raportów.
@@ -46,8 +46,12 @@ Materiał źródłowy: [możliwości aplikacji](ROZPOZNANIE/A_mozliwosci.md), [w
 - **Obejrzenie „Teraz” i Komend w aplikacji: wygląd, światło pod kursorem, jasny i ciemny, trzy panele obok siebie, klawisze 1–7
   (P-093), „Przygotuj plan…” w projekcie bez planu, postać agenta na scenie, obecne ustawienie w formularzu strażnika cache,
   przewinięcie do formularza** · źródło: wpis dziennika 2026-12-24 (E5) · **OTWARTA**
-- **Zgoda na skasowanie katalogu roboczego E5** (około 420 plików, 41 MB, w folderze jego gałęzi) · źródło: wpis dziennika 2026-12-24 (E5) ·
-  **OTWARTA**
+- **Zgoda na skasowanie katalogów roboczych E5** (około 420 plików, 41 MB) **i E6** (A: około 4400 plików, 228 MB; B: około 1700 plików, 85 MB;
+  C: około 1470 plików, 95 MB), w folderach ich gałęzi, oraz profilu `%TEMP%/relai-e6b-edge` (13 MB) · źródło: wpisy dziennika 2026-12-24
+  (E5, E6) · **OTWARTA**
+- **Obejrzenie Kosztów, Dokumentów, Mapy i Pomocy w aplikacji: ciemny i jasny, szeroki panel i trzy obok siebie, płynność przy wielu
+  rozwiniętych sekcjach, start etapu z Mapy, „Kontekst” zgodny z `/context`, przejście z „Oszczędności” z 0.26.1** · źródło: wpis dziennika
+  2026-12-24 (E6), listy w `WPIS_ETAP_6A.md`, `6B` i `6C` · **OTWARTA**
 - **Sekcja „Kontekst” w Kosztach** · źródło: plan, sekcja 9 · **ROZSTRZYGNIĘTA 2026-12-24 — „Tak, dodaj”**, część A etapu E6
 - **Wydanie 2: tag, wypchnięcie i publikacja** · źródło: plan, sekcja 9; Aneks F · **OTWARTA**, po obejrzeniu panelu przez Łukasza
 
@@ -88,3 +92,6 @@ Materiał źródłowy: [możliwości aplikacji](ROZPOZNANIE/A_mozliwosci.md), [w
   Panel 568 z 568 na 2.1.355 i 563 z 568 na 2.1.295. Niewydany. Zostaje obejrzenie w aplikacji i odbiór.
 - 2026-12-24 — Aneks F: Łukasz odchodzi od komputera i zleca E6 i E7 bez wydania, ze scalaniem na lokalny `main` (D-100).
   E6 rozpoczęty w trzech częściach.
+- 2026-12-24 — E6 zamknięty i scalony w trzech częściach (`f8571d7`, `e2478b5`, `e087e81`): sześć zakładek w Szlaku, Koszty z Oszczędnościami
+  i „Kontekstem”, prawdziwy filtr w Dokumentach, start etapu z Mapy. Kod starej kartki usunięty. Panel 809 z 809 na 2.1.355 i 804 z 809 na 2.1.295.
+- 2026-12-24 — E7 rozpoczęty: krok 1, odczyt angielskich dokumentów i słownik.
