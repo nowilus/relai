@@ -109,7 +109,7 @@ function savedContent(c: Ctx, p: Parts, q: CostParts, d: SavingsData, s: Savings
     const name = MOD_FORMS.find((f) => f.command === r.mod)?.title ?? r.mod
     return {
       icon: MOD_ICONS[MOD_ICON_NAMES[r.mod as keyof typeof MOD_ICON_NAMES] ?? ''] ?? PANEL_ICONS.savings!, hue: hueOf(i), name,
-      note: `${tr(ACTION_WORDS[r.action] ?? r.action)} · ${nRecords(r.count)}`, end: [{ words: nTokens(r.saved), tone: 't' }], share: Math.max(0, r.saved) / most, label: `${name}: ${nTokens(r.saved)}`,
+      note: `${Object.hasOwn(ACTION_WORDS, r.action) ? tr(ACTION_WORDS[r.action]!) : r.action} · ${nRecords(r.count)}`, end: [{ words: nTokens(r.saved), tone: 't' }], share: Math.max(0, r.saved) / most, label: `${name}: ${nTokens(r.saved)}`,
     }
   })
   const warnings = [

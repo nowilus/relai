@@ -16,9 +16,10 @@ import { PART_NAMES, callsAndShare, costParts, foldsFor, hueOf, openOf, restWord
 import type { CostParts } from './cost-rows'
 import type { ContextUse } from './core/context-use.mjs'
 import { COMMAND_ICONS } from './core/icons-commands.mjs'
+import { modelSaid } from './core/pricing.mjs'
 import { PANEL_ICONS } from './core/icons-panel.mjs'
 import { language, pl, translator } from './core/lang.mjs'
-import { MAIN_LABEL, UNKNOWN_MODEL, gapsInWords } from './core/measure.mjs'
+import { MAIN_LABEL, gapsInWords } from './core/measure.mjs'
 import type { Group } from './core/measure.mjs'
 import { sceneCosts } from './core/scene-costs.mjs'
 import type { CostObject } from './core/scene-costs.mjs'
@@ -59,7 +60,6 @@ const day = (at: number) => {
 }
 const nTurns = (n: number) => tr.count(n, 'tura', 'tury', 'tur')
 const agentName = (label: string) => (label === MAIN_LABEL ? tr`Główna rozmowa` : label.replace(/^subagent /, 'Agent '))
-const modelName = (label: string) => (label === UNKNOWN_MODEL ? tr(UNKNOWN_MODEL) : label)
 /** A share in the project's writing: "38 %", "38%". */
 const percent = (n: number) => tr`${n} %`
 
@@ -170,7 +170,7 @@ function splitOf(c: Ctx, p: Parts, q: CostParts, cd: CostData, split: Split): Re
   const most = Math.max(0.01, ...PART_NAMES.map(([k]) => rep.total.parts[k]))
   const partUsd = (k: (typeof PART_NAMES)[number][0]) => p.money(rep.total.usd === null ? null : rep.total.parts[k])
   if (split === 'stages') return stagesSection(c, p, q, cd)
-  if (split === 'models') return ranked(c, p, q, 'cost-models', COMMAND_ICONS.models!, rep.byModel.map((g) => ({ key: g.label, name: modelName(g.label), g })), total, 'models')
+  if (split === 'models') return ranked(c, p, q, 'cost-models', COMMAND_ICONS.models!, rep.byModel.map((g) => ({ key: g.label, name: modelSaid(g.label), g })), total, 'models')
   if (split === 'agents') return ranked(c, p, q, 'cost-agents', COMMAND_ICONS.crew!, rep.byAgent.map((g) => ({ key: g.label, name: agentName(g.label), g })), total, 'agents')
   if (split === 'turns') return callsSection(c, p, series, calls)
   return [q.list('cost-parts', PART_NAMES.map(([k, name, short], i) => ({
@@ -202,7 +202,7 @@ function notesOf(c: Ctx, s: CostsCtx): RenderChildren[] {
   const { Box, Text } = c.el
   const needs = pricingNeeds(cd)
   const { unpriced } = cd.report
-  const report = unpriced.length > 2 ? { ...cd.report, unpriced: [unpriced.join(', ')] } : cd.report // many models: one line, not one each
+  const report = unpriced.length > 2 ? { ...cd.report, unpriced: [unpriced.map(modelSaid).join(', ')] } : cd.report // many models: one line, not one each
   const notes = [
     ...(cd.writeError ? [['write-error', tr`Nie zapisano pomiarów do ${cd.writeError}. Kolejna próba przy następnym zapisie, kwoty tej sesji są w pamięci panelu.`] as const] : []),
     ...gapsInWords(report).map((w, i) => [`gap-${i}`, w] as const),

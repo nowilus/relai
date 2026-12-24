@@ -24,9 +24,14 @@
 
 import { daysBetween, makeCard, withSecond } from './decisions.mjs';
 import { language, pl, translator } from './lang.mjs';
+import { UNKNOWN_MODEL } from './measure.mjs';
+import { EN as MEASURE } from './words-measure.mjs';
 import { EN } from './words-pricing.mjs';
 
-const tr = translator(EN);
+const tr = translator(EN, MEASURE);
+
+/** A model's name as it is shown: the one of a record that names none is said in the project's words. @param {string} model */
+export const modelSaid = (model) => (model === UNKNOWN_MODEL ? tr(UNKNOWN_MODEL) : model);
 
 /**
  * @typedef {{ input: number, output: number, read?: number, write5m?: number, write1h?: number }} Rates
@@ -438,7 +443,7 @@ export function serializeMuted(was, models, date) {
 
 /** "claude-sonnet-5-5 — 4 rekordy bez ceny". @param {{ model: string, records: number }} u */
 export function unpricedWords(u) {
-  return tr`${u.model} — ${tr.count(u.records, 'rekord', 'rekordy', 'rekordów')} bez ceny`;
+  return tr`${modelSaid(u.model)} — ${tr.count(u.records, 'rekord', 'rekordy', 'rekordów')} bez ceny`;
 }
 
 const CATEGORIES = /** @type {const} */ ([['input', pl('wejście')], ['output', pl('wyjście')], ['read', pl('odczyt cache')], ['write5m', pl('zapis cache 5 min')], ['write1h', pl('zapis cache 1 h')]]);

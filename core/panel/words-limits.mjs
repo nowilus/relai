@@ -16,7 +16,7 @@ export const EN = Object.freeze({
 
   // The section and the ruler
   'Ostrzeżenie przy {1} % ({2}){3}.': 'Warning at {1}% ({2}){3}.',
-  ', limit {1}': ', the limit {1}',
+  ', limit {1}': '; the limit {1}',
   '{1}: ostrzeżenie przy {2} %, {3}': '{1}: warning at {2}%, {3}',
   '{1} %': '{1}%',
   'Inna…': 'Other…',
@@ -35,7 +35,7 @@ export const EN = Object.freeze({
   'włączone': 'on',
   'wyłączone': 'off',
   'mod mierzy sam': 'the mod measures it itself',
-  '{1} minut': '{1} minutes',
+  '{1} minut': '{1} min',
   '{1} tokenów': '{1} tokens',
   ' i ': ' and ',
   '{1} % ({2})': '{1}% ({2})',

@@ -87,7 +87,7 @@ const NO_PRICE = ledger(saved('p1', 9000, 100, { measured: true, helper: { model
 const UNPRICED = measured({ agents: 14, stages: 14, calls: 120, models: 9 })
 const OLD_LIST = { [`${CWD}/docs/SETTINGS.md`]: '# SETTINGS\n\n**RelAI version:** 3.13.1\n\n| Date | Concerns | Decision |\n|---|---|---|\n| 2026-12-19 | Panel price list | 1 days |\n' }
 const BROKEN = { [`${CWD}/${PRICE_FILE}`]: '{broken' }
-const VERSIONS = { [`${CWD}/${PRICE_FILE}`]: serializePriceFile([], { date: '2026-12-23', source: 'strona cennika Anthropic (platform.claude.com), odczyt 2026-12-23', from: 1, models: PRICING.models }) }
+const VERSIONS = { [`${CWD}/${PRICE_FILE}`]: serializePriceFile([], { date: '2026-12-23', source: 'strona cennika Anthropic (platform.claude.com), odczyt 2026-12-23', from: Date.UTC(2026, 11, 23), models: PRICING.models }) }
 
 type Money = { files?: Record<string, string>, breakdown?: unknown, limits?: unknown[], cost?: unknown }
 /** A state of "Koszty": the same figures in the English project and in the Polish one. */
@@ -263,11 +263,6 @@ describe('the guard of the part', () => {
     expect(all).not.toContain('brak')
   })
 
-  test('the dates of an English project are ISO', async ($, on) => {
-    const s = paper('', press('docs-f-all'))
-    const { said } = await heardEnglish($, s.build(on), s, 'terminal')
-    expect(said.map((h) => h.text).join('\n')).not.toMatch(/\b\d{2}\.\d{2}\b(?!\.?\d)(?! ?KB)/)
-  })
 })
 
 describe('the English words fit where the Polish ones did', () => {

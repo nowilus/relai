@@ -7,7 +7,7 @@ import type { CostParts } from './cost-rows'
 import { hueOf, restWords, topOf } from './cost-rows'
 import { COMMAND_ICONS } from './core/icons-commands.mjs'
 import { translator } from './core/lang.mjs'
-import { PRICE_FILE, sourceSaid, unpricedWords } from './core/pricing.mjs'
+import { PRICE_FILE, modelSaid, sourceSaid, unpricedWords } from './core/pricing.mjs'
 import { THEME } from './core/theme.mjs'
 import { EN } from './core/words-costs.mjs'
 import type { CostData } from './data'
@@ -54,9 +54,9 @@ export function pricingSection(c: Ctx, p: Parts, q: CostParts, cd: CostData, pre
       {cd.models.length ? [
         line('pr-models-h', tr`Modele zmierzone w całym projekcie`, THEME.title, true),
         q.list('pr-m', shown.map((m, i) => ({
-          icon: COMMAND_ICONS.models!, hue: hueOf(i), name: m.model, share: m.usd === null ? null : m.usd / most,
+          icon: COMMAND_ICONS.models!, hue: hueOf(i), name: modelSaid(m.model), share: m.usd === null ? null : m.usd / most,
           note: `${tr.count(m.records, 'pomiar', 'pomiary', 'pomiarów')}${m.isPartial && m.usd !== null ? tr` · częściowo` : ''}`,
-          end: [{ words: p.money(m.usd), tone: m.usd === null ? 'bad' as const : 't' as const }], label: `${m.model}: ${p.money(m.usd)}`,
+          end: [{ words: p.money(m.usd), tone: m.usd === null ? 'bad' as const : 't' as const }], label: `${modelSaid(m.model)}: ${p.money(m.usd)}`,
         }))),
         ...(rest.length ? [line('pr-m-more', restWords(rest))] : []),
       ] : []}
