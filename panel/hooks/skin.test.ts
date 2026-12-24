@@ -20,6 +20,7 @@ const FILES: Record<string, string> = {
 }
 const RAW = new Set([...Object.values(THEME), ...Object.values(DIFF)])
 const TABS = ['now', 'commands', 'costs', 'docs', 'map', 'help'] as const
+const TRAIL: readonly string[] = ['now', 'commands', 'map', 'help']
 
 function world(on: On) {
   mock.clock(on, { now: 1_000_000 })
@@ -79,11 +80,11 @@ describe('the pane in both appearances of the app (WYGLAD_PANELU E3)', () => {
     await ui.unmount()
   })
 
-  // "Teraz" and "Komendy" are in the trail look (USPRAWNIENIA_PANELU E5): on the pane itself, no sheet and no copy
+  // "Teraz", "Komendy" (USPRAWNIENIA_PANELU E5), "Mapa" and "Pomoc" (E6) are in the trail look: on the pane itself, no sheet and no copy
   test('every tab not yet in the trail look stands on a filled sheet, its frame in the drawing, the copy hidden once (Aneks F)', async ($, on) => {
     world(on)
     const ui = await mount($, 'desktop')
-    for (const tab of ['now', 'commands']) {
+    for (const tab of TRAIL) {
       await ui.press({ key: `tab-${tab}` })
       const tree = [...walk(await ui.drawn())]
       expect(tree.some((n) => n.type === 'Svg')).toBe(true)
@@ -91,7 +92,7 @@ describe('the pane in both appearances of the app (WYGLAD_PANELU E3)', () => {
       const keys = tree.map(keyOf).filter((k) => /^(cmd|tab|t|now|fold|focus)-/.test(k))
       expect(keys.filter((k, i) => keys.indexOf(k) !== i)).toEqual([])
     }
-    for (const tab of TABS.filter((t) => t !== 'now' && t !== 'commands')) {
+    for (const tab of TABS.filter((t) => !TRAIL.includes(t))) {
       await ui.press({ key: `tab-${tab}` })
       const tree = [...walk(await ui.drawn())]
       const paper = tree.filter((n) => n.type === 'Svg' && String(P(n).alt).startsWith('kartka panelu RelAI'))

@@ -1,25 +1,40 @@
-// relai-panel: "Pomoc" — the cheat sheet and the session phrases in one tab (brief v2 §6.1,
-// AUDYT_MODOW Z2, UX-10). One search over docs/KOMENDY.md narrows both: the phrases first — one
-// that only reads the project sent by a click as the person's own words, any other through a card
-// (USPRAWNIENIA_PANELU E1; a template completed first) — then the commands with
-// their aliases and what they do, each opening its form in the commands tab. Reckoned in
-// ./core/phrases.mjs; register.tsx does the send. No `$` here (P-023 pkt 10).
+// relai-panel: "Pomoc" — the session phrases and the cheat sheet in one tab (brief v2 §6.1, AUDYT_MODOW Z2, UX-10), in the
+// trail look (USPRAWNIENIA_PANELU E6; DESIGN.md 4.1b). From the top: the scene (the board with the phrases), one search
+// over everything below, the phrases as tiles — one that only reads the project is sent by a press as the person's own
+// words, any other through a card (E1) — those with a part to fill in, then three folded sections: what each phrase does
+// in full, the commands with their forms, the mods and when to use them. A search opens all three (U16).
+//
+// Words to be read stand in the surface's own text, which wraps: a drawn line would cut them. The words of the mods live
+// here, not in a project's docs/KOMENDY.md (POPRAWKI_MODOW E6); their commands are tiles on "Komendy" and are not listed
+// again as buttons. No `$` here (P-023 pkt 10).
 
+import type { RenderChildren } from 'claude-code'
+import { MOD_ICONS } from './core/icons-mods.mjs'
+import { PANEL_ICONS } from './core/icons-panel.mjs'
 import { THEME } from './core/theme.mjs'
 import { buildPhrase, isReadOnlyPhrase, searchSheet } from './core/phrases.mjs'
-import { MODS, MOD_FORMS } from './core/commands.mjs'
+import type { Phrase, SheetRow } from './core/phrases.mjs'
+import { FORMS, MODS, MOD_FORMS } from './core/commands.mjs'
 import type { Mod } from './core/commands.mjs'
-import type { Phrase } from './core/phrases.mjs'
-import type { PaneData } from './data'
-import type { Ctx, Parts } from './pane-parts'
 import { plural } from './core/measure.mjs'
+import { sceneHelp } from './core/scene-help.mjs'
+import type { PanelIcon } from './core/trail.mjs'
+import type { PaneData } from './data'
+import { TABS } from './pane-parts'
+import type { Ctx, Parts, TabView } from './pane-parts'
+import type { TrailCell } from './trail-draw'
+
+const wordsIn = (query: string) => query.toLowerCase().split(/\s+/).filter(Boolean)
+const formsOf = (m: Mod) => MOD_FORMS.filter((f) => f.mod === m.id)
+// A project's own command ('/relai-release') stands in docs/KOMENDY.md with no form in the panel: a button would lead nowhere
+const hasForm = (command: string) => [...FORMS, ...MOD_FORMS].some((f) => f.command === command)
 
 // The mods the search keeps: every word of the query in the mod's words or its commands
 export function searchMods(query: string): readonly Mod[] {
-  const words = query.toLowerCase().split(/\s+/).filter(Boolean)
+  const words = wordsIn(query)
   if (!words.length) return MODS
   return MODS.filter((m) => {
-    const hay = [m.id, m.title, m.what, m.when, ...MOD_FORMS.filter((f) => f.mod === m.id).flatMap((f) => [f.command, f.title, f.purpose])].join(' ').toLowerCase()
+    const hay = [m.id, m.title, m.what, m.when, ...formsOf(m).flatMap((f) => [`/${f.command}`, f.title, f.purpose])].join(' ').toLowerCase()
     return words.every((w) => hay.includes(w))
   })
 }
@@ -43,123 +58,142 @@ export type HelpCtx = {
   openForm: (command: string) => void
 }
 
-export function helpView(c: Ctx, parts: Parts, s: HelpCtx) {
-  const { el, isGui } = c
-  const { Box, Text, Input } = el
-  const { icon, mark, btn, isStacked, textAndAct, flashBorder, section, ruled, frame, well } = parts
+export function helpTab(c: Ctx, p: Parts, s: HelpCtx): TabView {
+  const { Box, Text, Input } = c.el
+  const { draw, act, btn, icon, textAndAct, well } = p
   const { data: d, query: q, fills: filled } = s
+  const gap = c.isGui ? 1 : 0
+  const isSearching = wordsIn(q).length > 0
 
-  // One click: the phrase is the button; its effect under it, the bubble at the top of the row
-  // (WYGLAD_PANELU E3, review 2026-10-15: centred, the bubble floated between the button and the words)
-  const readyCard = (p: Phrase, i: number) => {
-    const canSend = buildPhrase(p, '').isOk && d.hasRelai
+  // A section folded to its heading; while a search narrows it, it stands open and cannot be folded away
+  const folded = (id: string, art: PanelIcon, title: string, count: string, content: () => RenderChildren[]) => {
+    const key = `help:${id}`
+    const isOpen = isSearching || c.isUnfolded(key, false)
     return (
-      <Box key={`ph-${i}`} flexDirection="row" alignItems="flex-start" gap={isGui && !isStacked ? 2 : 1} paddingX={1}
-        {...frame(false)} borderColor={flashBorder(`phrase-${i}`, THEME.line)}>
-        {mark('phrases', THEME.mark, 32, 'fraza')}
-        <Box key={`ph-body-${i}`} flexDirection="column" gap={isGui ? 1 : 0} flexGrow={1} flexShrink={1} alignItems="flex-start">
-          {canSend
-            ? btn(`phrase-${i}`, p.phrase, 'secondary', () => s.pressPhrase(p.phrase, p.phrase, plainText(p.effect)), isReadOnlyPhrase(p.phrase) ? '✓ ' + p.phrase : undefined, true)
-            : <Text key={`phrase-text-${i}`} bold color={THEME.title}>{`„${p.phrase}”`}</Text>}
-          <Text color={THEME.body}>{plainText(p.effect)}</Text>
-        </Box>
+      <Box key={`help-${id}`} flexDirection="column" gap={gap}>
+        {draw.heading(`fold-${key}`, { icon: art, title, count, isOpen: isSearching ? null : isOpen }, isSearching ? undefined : () => c.fold(key, false))}
+        {isOpen ? content() : []}
       </Box>
     )
   }
-  // To complete: the same order as a command form — what it does, the field, the exact text, send;
-  // the field and what goes out stand in the column of the words. Nothing is said in the accent of
-  // an error before a word is typed (review 2026-10-15: "uzupełnij miejsce" at rest, three times)
-  const fillCard = (p: Phrase, i: number) => {
-    const value = filled[p.phrase] ?? ''
-    const built = buildPhrase(p, value)
-    const canSend = built.isOk && d.hasRelai
-    return (
-      <Box key={`ph-${i}`} flexDirection="row" alignItems="flex-start" gap={isGui && !isStacked ? 2 : 1} paddingX={1}
-        {...frame(false)} borderColor={flashBorder(`phrase-${i}`, THEME.line)}>
-        {mark('fill', THEME.accentText, 32, 'fraza do uzupełnienia')}
-        <Box key={`ph-title-${i}`} flexDirection="column" gap={isGui ? 1 : 0} flexGrow={1} flexShrink={1}>
-          <Box key={`ph-words-${i}`} flexDirection="column">
-            <Text bold color={THEME.title}>{`„${p.phrase}”`}</Text>
-            <Text color={THEME.body}>{plainText(p.effect)}</Text>
-          </Box>
-          <Input key={`fill-${i}`} label="Uzupełnij: " value={value} placeholder="w miejsce „…”"
-            onInput={(v) => s.setFill(p.phrase, v)}
-            onSubmit={(v) => s.setFill(p.phrase, v)} />
-          {value ? [<Box key={`ph-prev-${i}`} flexDirection="column">{well(`ph-well-${i}`, built.isOk ? built.text : (built.error ?? ''), built.isOk)}</Box>] : []}
-          {canSend ? [<Box key={`ph-act-${i}`} flexDirection="row">{btn(`phrase-${i}`, 'Przygotuj', 'primary', () => s.pressPhrase(p.phrase, built.text, plainText(p.effect)), undefined, true)}</Box>] : []}
-        </Box>
-      </Box>
-    )
-  }
-  // A command of the sheet: its first form bold, the other forms and what it does dimmer under it,
-  // the words cut at SHEET_WORDS (review 2026-10-15: "te teksty się tak zlewają")
-  const commandRow = (r: { command: string, forms: string[], what: string }) => (
-    <Box key={`sheet-${r.command}`} flexDirection="row" alignItems="flex-start" gap={isGui ? 2 : 1}
-      paddingX={1} {...frame(false)} borderColor={THEME.line}>
-      {icon(r.command, 32)}
-      {textAndAct(`sheet-main-${r.command}`,
-        <Box key={`sheet-text-${r.command}`} flexDirection="column" flexGrow={1} flexShrink={1}>
-          <Text bold color={THEME.title}>{r.forms[0] ?? r.command}</Text>
-          {r.forms.length > 1 ? [<Text key={`sheet-forms-${r.command}`} color={THEME.body} dimColor>{'także: ' + r.forms.slice(1).join(' · ')}</Text>] : []}
-          <Text color={THEME.body}>{cut(plainText(r.what), SHEET_WORDS)}</Text>
-        </Box>,
-        btn(`open-${r.command}`, 'Formularz', 'secondary', () => s.openForm(r.command)))}
+  const titled = (id: string, art: PanelIcon, title: string, about: string, items: RenderChildren[]) => (
+    <Box key={id} flexDirection="column" gap={gap}>
+      {draw.heading(`${id}-head`, { icon: art, title, count: '', isOpen: null })}
+      {about ? [<Text key={`${id}-about`} color={THEME.body}>{about}</Text>] : []}
+      {items}
     </Box>
   )
 
-  // POPRAWKI_MODOW E6 (Aneks D): one row per mod — what it does, when to use it, its commands, and
-  // "Formularz" for each command the session lists; a mod the session lacks is grey with its
-  // install line and no button. The words live here, not in docs/KOMENDY.md of a project.
-  const modRow = (m: Mod) => {
-    const forms = MOD_FORMS.filter((f) => f.mod === m.id)
-    const isOff = forms.every((f) => (d.names[f.command] ?? null) === null)
+  // ---------- the phrases ----------
+  type Placed = readonly [Phrase, number] // a phrase keeps its place in the sheet as its key, whatever the search leaves
+  const phraseCell = ([ph, i]: Placed): TrailCell => {
+    const isReading = isReadOnlyPhrase(ph.phrase)
+    const isSent = isReading && p.isFlash(`phrase-${i}`)
+    const effect = cut(plainText(ph.effect), SHEET_WORDS)
+    return {
+      key: `phrase-${i}`, label: `${isReading ? 'Wyślij' : 'Przygotuj'}: ${ph.phrase}. ${effect}`, icon: isSent ? PANEL_ICONS.done! : isReading ? PANEL_ICONS.search! : PANEL_ICONS.question!,
+      hue: isReading ? 'green' : 'amber', name: ph.phrase, note: isSent ? '✓ Wysłano do czatu' : `${isReading ? 'od razu' : 'po „Tak”'} · ${effect}`,
+      press: () => { s.pressPhrase(ph.phrase, ph.phrase, plainText(ph.effect)); c.flash(`phrase-${i}`) },
+    }
+  }
+  // Without the plugin in the session nothing is sent: the phrases stay to be read
+  const unsent = ([ph, i]: Placed) => (
+    <Box key={`ph-${i}`} flexDirection="column" paddingX={1}>
+      <Text bold color={THEME.title}>{`„${ph.phrase}”`}</Text>
+      <Text color={THEME.body}>{cut(plainText(ph.effect), SHEET_WORDS)}</Text>
+    </Box>
+  )
+  // To complete: what it does, the field, the exact text, the button. Nothing is said in the accent of an error before a
+  // word is typed (review 2026-10-15: "uzupełnij miejsce" at rest, three times)
+  const fillForm = ([ph, i]: Placed) => {
+    const value = filled[ph.phrase] ?? ''
+    const built = buildPhrase(ph, value)
     return (
-      <Box key={`mod-${m.id}`} flexDirection="row" alignItems="flex-start" gap={isGui ? 2 : 1}
-        paddingX={1} {...frame(false)} borderColor={THEME.line}>
-        {icon(m.id, 32)}
-        <Box key={`mod-text-${m.id}`} flexDirection="column" gap={isGui ? 1 : 0} flexGrow={1} flexShrink={1}>
-          <Text bold color={THEME.title} dimColor={isOff}>{isOff ? `${m.title} · niedostępny w tej sesji` : m.title}</Text>
-          <Text color={THEME.body} dimColor={isOff}>{m.what}</Text>
-          <Text color={THEME.body} dimColor={isOff}>{'Kiedy: ' + m.when}</Text>
-          {isOff
-            ? [<Text key={`mod-install-${m.id}`} color={THEME.body} dimColor>{'Instalacja: ' + m.install}</Text>]
-            : forms.map((f) => (
-                <Box key={`mod-cmd-${f.command}`} flexDirection="row" flexWrap="wrap" alignItems="center" columnGap={1}>
-                  <Text color={THEME.body}>{`/${f.command} · ${f.purpose}`}</Text>
-                  {(d.names[f.command] ?? null) !== null ? btn(`open-${f.command}`, 'Formularz', 'secondary', () => s.openForm(f.command)) : []}
-                </Box>
-              ))}
+      <Box key={`ph-${i}`} flexDirection="column" gap={gap} paddingX={1}>
+        <Box key={`ph-words-${i}`} flexDirection="column">
+          <Text bold color={THEME.title}>{`„${ph.phrase}”`}</Text>
+          <Text color={THEME.body}>{cut(plainText(ph.effect), SHEET_WORDS)}</Text>
         </Box>
+        <Input key={`fill-${i}`} label="Uzupełnij: " value={value} placeholder="w miejsce „…”"
+          onInput={(v) => s.setFill(ph.phrase, v)}
+          onSubmit={(v) => s.setFill(ph.phrase, v)} />
+        {value ? [<Box key={`ph-prev-${i}`} flexDirection="column">{well(`ph-well-${i}`, built.isOk ? built.text : (built.error ?? ''), built.isOk)}</Box>] : []}
+        {built.isOk && d.hasRelai ? [<Box key={`ph-act-${i}`} flexDirection="row">{act(`phrase-${i}`, 'Przygotuj…', 'play', 'main', () => s.pressPhrase(ph.phrase, built.text, plainText(ph.effect)))}</Box>] : []}
       </Box>
     )
   }
-  const mods = searchMods(q)
-  const modsSection = mods.length
-    ? [section('mods-mod', 'mods-mod', 'Komendy modów — „Formularz” otwiera formularz na górze zakładki Komendy.', [
-        <Box key="mod-rows" flexDirection="column" gap={isGui ? 1 : 0}>{mods.map(modRow)}</Box>])]
-    : []
+  const effectRow = ([ph, i]: Placed) => (
+    <Box key={`effect-${i}`} flexDirection="column" paddingX={1}>
+      <Text bold color={THEME.title}>{ph.phrases.map((x) => `„${x}”`).join(' albo ')}</Text>
+      <Text color={THEME.body}>{plainText(ph.effect)}</Text>
+    </Box>
+  )
 
-  if (d.sheet.reason) return [<Box key="sheet-reason"><Text color={THEME.body}>{d.sheet.reason}</Text></Box>, ...modsSection]
-  const hit = searchSheet(d.sheet, q)
-  // A phrase keeps its place in the sheet as its key, whatever the search leaves
-  const indexed = hit.phrases.map((p) => [p, d.sheet.phrases.indexOf(p)] as const)
-  const ready = indexed.filter(([p]) => !p.isTemplate).map(([p, i]) => readyCard(p, i))
-  const toFill = indexed.filter(([p]) => p.isTemplate).map(([p, i]) => fillCard(p, i))
-  const none = hit.commands.length + hit.phrases.length + mods.length === 0 ? [<Box key="sheet-none"><Text color={THEME.body}>Nic nie pasuje.</Text></Box>] : []
-  // Sections of the tab's sheet with a rule between each two (variant 3, Aneks F)
-  return ruled('help', [
-    <Box key="help-search" flexDirection="column">
-      <Input key="search" label="Szukaj: " value={q} placeholder="np. backup albo status"
-        onInput={(v) => s.setQuery(v)} onSubmit={(v) => s.setQuery(v)} />
-      <Text key="help-keys" color={THEME.body}>{'Klawisze 1–6 przełączają zakładki, gdy wcześniej klikniesz w panel.'}</Text>
-    </Box>,
-    ...(ready.length ? [section('phrases-ready', 'phrases-ready', 'Fraza, która tylko czyta projekt, idzie do czatu od razu. Każda inna czeka na „Tak” na karcie.', ready)] : []),
-    ...(toFill.length ? [section('phrases-fill', 'phrases-fill', 'Wpisz brakującą część, sprawdź podgląd i przygotuj kartę.', toFill)] : []),
-    // The sheet folded by default (Łukasz 2026-10-15: "Zwinięta domyślnie"): the commands are the
-    // commands tab's; a search unfolds it by itself
-    ...(hit.commands.length ? [parts.folded('help', 'sheet', `${hit.commands.length} ${plural(hit.commands.length, 'komenda', 'komendy', 'komend')} z docs/KOMENDY.md — „Formularz” otwiera formularz na górze zakładki Komendy`,
-      () => [<Box key="sheet-rows" flexDirection="column" gap={isGui ? 1 : 0}>{hit.commands.map(commandRow)}</Box>], false, 'sheet', q !== '')] : []),
-    ...modsSection,
-    ...none,
-  ])
+  // ---------- the commands and the mods ----------
+  // Their buttons are the surface's own: a drawn one costs 4.5 thousand characters, and a search of one letter opens all 25
+  // rows at once, with the field the person types in on the same tab
+  const reading = (key: string, art: string, words: RenderChildren[], button: RenderChildren) => (
+    <Box key={key} flexDirection="row" alignItems="flex-start" gap={c.isGui ? 2 : 1} paddingX={1}>
+      {icon(art, 32)}
+      {textAndAct(`${key}-main`, <Box key={`${key}-text`} flexDirection="column" flexGrow={1} flexShrink={1}>{words}</Box>, button)}
+    </Box>
+  )
+  // docs/KOMENDY.md may give a command two rows ("/relai-stage" alone and with a stage): the place in the sheet tells them apart
+  const commandRow = (r: SheetRow) => {
+    const isFirst = d.sheet.commands.findIndex((x) => x.command === r.command) === d.sheet.commands.indexOf(r)
+    const id = isFirst ? r.command : `${r.command}-${d.sheet.commands.indexOf(r)}`
+    return reading(`sheet-${id}`, r.command, [
+      <Text key="name" bold color={THEME.title}>{r.forms[0] ?? r.command}</Text>,
+      ...(r.forms.length > 1 ? [<Text key="forms" color={THEME.body}>{'także: ' + r.forms.slice(1).join(' · ')}</Text>] : []),
+      ...(r.what ? [<Text key="what" color={THEME.body}>{cut(plainText(r.what), SHEET_WORDS)}</Text>] : []),
+    ], hasForm(r.command) ? btn(`open-${id}`, 'Otwórz', 'secondary', () => s.openForm(r.command)) : <Text key={`typed-${id}`} color={THEME.body}>wpisujesz w czacie</Text>)
+  }
+  // What a mod is for and when: the form of its command stands on "Komendy", where a missing mod says how to get it
+  const modRow = (m: Mod) => {
+    const forms = formsOf(m)
+    const isOff = forms.every((f) => (d.names[f.command] ?? null) === null)
+    const asked = wordsIn(q)
+    const first = forms.find((f) => asked.length > 0 && asked.every((w) => `${f.command} ${f.title} ${f.purpose}`.toLowerCase().includes(w))) ?? forms[0]
+    return reading(`mod-${m.id}`, first?.command ?? m.id, [
+      <Text key="name" bold color={THEME.title}>{isOff ? `${m.title} · nie masz go w tej sesji` : m.title}</Text>,
+      <Text key="what" color={THEME.body}>{m.what}</Text>,
+      <Text key="when" color={THEME.body}>{'Kiedy: ' + m.when}</Text>,
+      <Text key="commands" color={THEME.body}>{`${plural(forms.length, 'Komenda', 'Komendy', 'Komendy')}: ${forms.map((f) => `/${f.command}`).join(' · ')}`}</Text>,
+    ], first ? btn(`open-mod-${m.id}`, isOff ? 'Jak go dodać' : 'Otwórz', 'secondary', () => s.openForm(first.command)) : [])
+  }
+
+  // ---------- the tab ----------
+  const hit = d.sheet.reason ? { commands: [], phrases: [] } : searchSheet(d.sheet, q)
+  const placed: Placed[] = hit.phrases.map((ph) => [ph, d.sheet.phrases.indexOf(ph)] as const)
+  const ready = placed.filter(([ph]) => !ph.isTemplate)
+  const isSendable = ([ph]: Placed) => d.hasRelai && buildPhrase(ph, '').isOk
+  const [cells, words] = [ready.filter(isSendable), ready.filter((x) => !isSendable(x))]
+  const toFill = placed.filter(([ph]) => ph.isTemplate)
+  const mods = searchMods(q)
+  const isNothing = hit.commands.length + placed.length + mods.length === 0
+
+  const all = d.sheet.phrases
+  const nReading = all.filter((ph) => isReadOnlyPhrase(ph.phrase)).length
+  const scene = (most: number) => draw.scene(sceneHelp({ px: p.px, most, phrases: all.map((ph) => ({ phrase: ph.phrase, isReading: isReadOnlyPhrase(ph.phrase) })) }),
+    all.length ? `Frazy sesji: ${all.length}. Kółko: fraza tylko czyta projekt (${nReading}). Romb: fraza idzie przez kartę (${all.length - nReading}).` : '')
+
+  return {
+    scene,
+    body: [
+      <Box key="help-search" flexDirection="column">
+        {d.sheet.reason ? [<Box key="sheet-reason"><Text color={THEME.body}>{d.sheet.reason}</Text></Box>] : []}
+        <Input key="search" label="Szukaj: " value={q} placeholder="np. backup albo status"
+          onInput={(v) => s.setQuery(v)} onSubmit={(v) => s.setQuery(v)} />
+      </Box>,
+      ...(ready.length ? [titled('phrases-ready', PANEL_ICONS.calls!, 'Gotowe frazy', '', // each tile says whether it goes at once or after "Tak"
+        [...(cells.length ? [<Box key="phrases-cells" flexDirection="column">{draw.grid('phrases-grid', cells.map(phraseCell))}</Box>] : []), ...words.map(unsent)])] : []),
+      ...(toFill.length ? [titled('phrases-fill', PANEL_ICONS.doc!, 'Do uzupełnienia', 'Wpisz brakującą część, sprawdź podgląd i przygotuj kartę.', toFill.map(fillForm))] : []),
+      ...(placed.length ? [folded('effects', PANEL_ICONS.lifebuoy!, 'Co robi każda fraza', String(placed.length), () => placed.map(effectRow))] : []),
+      ...(hit.commands.length ? [folded('sheet', PANEL_ICONS.commands!, 'Ściąga komend', `${hit.commands.length} · docs/KOMENDY.md`, () => [
+        <Text key="sheet-about" color={THEME.body}>„Otwórz” pokazuje formularz na górze zakładki Komendy.</Text>, ...hit.commands.map(commandRow)])] : []),
+      ...(mods.length ? [folded('mods', MOD_ICONS.mods!, 'Do czego jest który mod', String(mods.length), () => mods.map(modRow))] : []),
+      ...(isNothing ? [<Box key="sheet-none"><Text color={THEME.body}>Nic nie pasuje. Skróć szukane słowo albo wyczyść pole.</Text></Box>] : []),
+      <Box key="help-keys"><Text color={THEME.body}>{`Klawisze 1–${TABS.length} przełączają zakładki, gdy wcześniej klikniesz w panel.`}</Text></Box>,
+    ],
+  }
 }

@@ -23,8 +23,14 @@ export type Whole = {
   foldAll: () => void
 }
 
-// What the scene must leave of the tab's characters: the tree says more about a drawing than its markup alone
+/** A tab as it comes: in the trail look with its scene, or the elements of one still on the sheet. */
+export const viewOf = (view: TabView | RenderChildren): Pick<Whole, 'scene' | 'body'> =>
+  (view && typeof view === 'object' && 'scene' in view ? view : { scene: null, body: view as RenderChildren })
+
+// What is left free of the tab's characters: the tree says more about a drawing than its markup alone, and the engine adds
+// 1 to 1.5 thousand to the tree it is given (measured by the tester of E6)
 const SPARE = 2_000
+const isFree = (tree: RenderNode) => isDrawable(tree) && JSON.stringify(tree).length <= DRAW_CHARS - SPARE
 
 export function wholePane(el: Table, p: Parts, w: Whole, isDrawn: boolean): RenderNode {
   const { Box, Text } = el
@@ -48,9 +54,9 @@ export function wholePane(el: Table, p: Parts, w: Whole, isDrawn: boolean): Rend
   ) as RenderNode
   if (w.scene) {
     const bare = trail([])
-    const whole = trail(w.scene(DRAW_CHARS - JSON.stringify(bare).length - SPARE))
-    if (isDrawable(whole)) return whole
-    if (isDrawable(bare)) return bare
+    const whole = trail(w.scene(DRAW_CHARS - JSON.stringify(bare).length - 2 * SPARE))
+    if (isFree(whole)) return whole
+    if (isFree(bare)) return bare
   }
   const paneOf = (isFilled: boolean) => (
     <Box key="relai-pane" flexDirection="column" gap={1}>

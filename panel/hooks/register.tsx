@@ -50,13 +50,13 @@ import { planBar } from './plan-bar'
 import { band } from './band'
 import { QUIET, failure, parts, tabOf } from './pane-parts'
 import type { Ctx, Said } from './pane-parts'
-import { brokenPane, wholePane } from './pane-frame'
+import { brokenPane, viewOf, wholePane } from './pane-frame'
 import { answered, asSaid, strip } from './pane-strip'
 import { once } from './once'
 import { drawnFor } from './since'
 import type { Can } from './since'
 import { costsView } from './pane-costs'
-import { mapView } from './pane-map'
+import { mapTab } from './pane-map'
 import { docsView } from './pane-docs'
 import { commandsTab, foldsWith, openGroupOf } from './pane-commands'
 import type { GroupId } from './pane-commands'
@@ -64,7 +64,7 @@ import { INSTALL_TODO } from './command-form'
 import { KEEPER, keeperNow, keeperOptions } from './keeper-now'
 import { AT_REST, awake, joined, left, working as workingNow } from './live'
 import { nowFigures } from './now-figures'
-import { helpView } from './pane-help'
+import { helpTab } from './pane-help'
 import { savingsTab } from './pane-savings'
 import type { SavingsFilter } from './pane-savings'
 import { canStartStage, nowTab } from './pane-now'
@@ -555,15 +555,15 @@ export const register: Register = (on) => {
         toggleClean: (id) => { void update($, cleanList, (l) => (l ? togglePick(l, id) : l)) },
         prepareClean: (list) => { attempt($, NO_CARD, cardId($).then((id) => offer($, cleanCard(id, list)))) },
       }) : null
-      const body = trail ? trail.body : costs ? costsView(c, p, costs, {
+      const shownTab = trail ?? (costs ? costsView(c, p, costs, {
         session: S, launchVia: launchViaNow(), preparePricing: () => { attempt($, NO_CARD, preparePricing(host)) },
         limits, used: limitsUsed(S.rateLimits),
         changeLimit: (w, v) => { attempt($, 'Nie zmieniono progu limitu', changeLimit(host, w, v)) },
       }) : savings ? savingsTab(c, p, savings, {
         filter: savingsNow,
         setFilter: (f) => { void update($, savingsFilter, () => f) },
-      }) : map ? mapView(c, p, map, {
-        isUnfolded, fold, chosen, drafts: crewDrafts,
+      }) : map ? mapTab(c, p, map, {
+        chosen, drafts: crewDrafts, isAsked: pending !== null, unread: S.plan.kind === 'unknown' ? S.plan.reason : '', start: canStartStage(S) && !pending ? (stage) => { attempt($, NO_CARD, prepareStage(host, '', '', chat, stage)) } : null,
         togglePick: (id) => { void update($, picks, (x) => (x.includes(id) ? x.filter((y) => y !== id) : [...x, id])) },
         clearPicks: (run) => update($, picks, (x) => x.filter((y) => !y.startsWith(run + '/'))),
         // false: not saved, the reason said — the picked tasks then stay picked
@@ -580,7 +580,7 @@ export const register: Register = (on) => {
         setMode: (m) => { void update($, docMode, () => m) },
         setFilter: (f) => { void update($, docFilter, () => f) },
         setLayout: (l) => { void update($, docLayout, () => l) },
-      }) : helpView(c, p, {
+      }) : helpTab(c, p, {
         data: d, query: q, fills: filled,
         setQuery: (x) => { void update($, query, () => x) },
         pressPhrase: (phrase, text, effect) => {
@@ -590,9 +590,9 @@ export const register: Register = (on) => {
         setFill: (phrase, v) => { void update($, fills, (m) => ({ ...m, [phrase]: v })) },
         // Above the tiles, in sight at once (U3), whatever group it stands in
         openForm: (command) => { bump('now', 'limits'); void update($, selected, () => command).then(() => update($, view, () => 'commands' as const)).then(() => toStart($)) },
-      })
+      }))
       return wholePane(el, p, {
-        tab, choose, hasRelai: d.hasRelai, scene: trail ? trail.scene : null, body,
+        tab, choose, hasRelai: d.hasRelai, ...viewOf(shownTab),
         // An open form can be the heavy part too, a long /relai-clean list above all
         foldAll: () => { void update($, unfolded, () => ({})).then(() => update($, selected, () => '')) },
         strip: strip(c, p, {

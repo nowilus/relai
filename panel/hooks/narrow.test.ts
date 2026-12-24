@@ -338,7 +338,7 @@ function* walk(node: RenderNode): Generator<El> {
 // Every fold of the tab unfolded, a few rounds: an unfolded plan shows its stages' folds
 async function unfoldAll(ui: Ui) {
   const done = new Set<string>()
-  for (let round = 0; round < 4; round++) {
+  for (let round = 0; round < 12; round++) { // an open row ends its list, so the rows after it come under new keys
     const keys = [...walk(await ui.drawn())].filter((n) => n.type === 'Button').map(nameOf)
       .filter((k) => k.startsWith('fold-') && !k.endsWith('~u') && !done.has(k)) // never the sheet's hidden copy (P-044)
     if (!keys.length) return
@@ -413,7 +413,7 @@ describe('the heaviest of every tab stays under what the desktop draws', () => {
     now: (tree) => says('Ta sesja: ')(tree) && (says('PANEL_CODEX')(tree) || tree.some((n) => n.type === 'Svg' && String(P(n).alt).includes('PANEL_CODEX'))),
     commands: (tree) => tree.filter((n) => n.type === 'Button' && nameOf(n).startsWith('cmd-')).length >= 3 + MOD_FORMS.length
       && (!tree.some((n) => n.type === 'Button' && [...walk(n as unknown as RenderNode)].some((k) => k.type === 'Svg')) || tree.filter((n) => n.type === 'Svg' && String(P(n).source).length > 4_000).length >= 2), // the scene and the fields of tiles; in words none (tabs-drawn.test.ts asks for the look)
-    costs: says('3 wywołania'), savings: says('Model Router: 1 zmiana'), docs: says('PROMPT_ETAP_1.md'), map: says('PROWADZENIE_END_TO_END'), help: says('/relai-backup'),
+    costs: says('3 wywołania'), savings: says('Model Router: 1 zmiana'), docs: says('PROMPT_ETAP_1.md'), map: (tree) => says('PROWADZENIE_END_TO_END')(tree) || tree.some((n) => n.type === 'Svg' && String(P(n).alt).includes('PROWADZENIE_END_TO_END')), help: says('/relai-backup'),
   }
   for (const tab of TABS) {
     test(tab, async ($, on) => {

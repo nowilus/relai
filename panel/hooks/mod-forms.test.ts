@@ -1,6 +1,6 @@
 // The mods' commands in the pane (POPRAWKI_MODOW E6, Aneks D): a form for each mod command the
 // session lists, sent only on "Wyślij" with the exact text; a grey entry with the install line and
-// no send for a mod the session lacks; the "Mody" section of Pomoc with its search and "Formularz".
+// no send for a mod the session lacks; the mods of Pomoc, folded (U16), with the search that opens them.
 // Proof by effect: the engine stub records every command that reaches it.
 
 import { describe, expect, mock, test, type TestBody } from 'claude-code/testing'
@@ -121,18 +121,23 @@ describe('the mods group of the commands tab', () => {
 
 })
 
-describe('the "Mody" section of Pomoc', () => {
-  test('every mod has a row; a listed one opens its form, a missing one is grey with its install line', async ($, on) => {
+describe('the mods in Pomoc', () => {
+  test('folded at first (U16); then a row for every mod: one opens its form, a missing one says so and leads to its install line', async ($, on) => {
     const sent = world(on)
     const ui = await open($, 'terminal')
     await ui.press({ key: 'tab-help' })
+    for (const m of MODS) expect(await ui.find({ key: `mod-${m.id}` })).toBeUndefined()
+    await ui.press({ key: 'fold-help:mods' })
     for (const m of MODS) expect((await ui.find({ key: `mod-${m.id}` }))?.text).toContain(m.title)
-    expect((await ui.find({ key: 'mod-relai-effort' }))?.text).toContain('Instalacja: ' + (MODS.find((m) => m.id === 'relai-effort')?.install ?? '?'))
-    expect(await ui.find({ key: 'open-relai-effort' })).toBeUndefined()
+    expect((await ui.find({ key: 'mod-relai-effort' }))?.text).toContain('nie masz go w tej sesji')
+    expect((await ui.find({ key: 'mod-relai-cache-keeper' }))?.text).not.toContain('nie masz go')
+    await ui.press({ key: 'open-mod-relai-effort' })
+    expect((await ui.find({ key: 'install' }))?.text).toContain(MODS.find((m) => m.id === 'relai-effort')?.install ?? '?')
+    await ui.press({ key: 'tab-help' })
     expect((await ui.find({ key: 'mod-relai-cache-keeper' }))?.text).toContain('/relai-cache-keeper-handoff')
-    await ui.press({ key: 'open-relai-cache-keeper-handoff' })
-    expect((await ui.find({ key: 'preview' }))?.text).toContain('/relai-cache-keeper-handoff')
-    expect((await ui.find({ key: 'form-top' }))?.text).toContain('/relai-cache-keeper-handoff') // above the tiles, its group left folded (U3)
+    await ui.press({ key: 'open-mod-relai-cache-keeper' })
+    expect((await ui.find({ key: 'preview' }))?.text).toContain('/relai-cache-keeper')
+    expect((await ui.find({ key: 'form-top' }))?.text).toContain('/relai-cache-keeper') // above the tiles, its group left folded (U3)
     expect(await ui.find({ key: 'group-mods-cells' })).toBeUndefined()
     expect(mods(sent)).toEqual([])
     await ui.unmount()
@@ -148,6 +153,9 @@ describe('the "Mody" section of Pomoc', () => {
     await ui.input({ key: 'search', text: 'keepwarm' })
     expect(await ui.find({ key: 'mod-relai-cache-keeper' })).toBeDefined()
     expect(await ui.find({ key: 'mod-relai-research' })).toBeUndefined()
+    await ui.press({ key: 'open-mod-relai-cache-keeper' }) // the form of the command the words name, not the mod's first one
+    expect((await ui.find({ key: 'preview' }))?.text).toContain('/relai-cache-keeper-keepwarm')
+    await ui.press({ key: 'tab-help' })
     await ui.input({ key: 'search', text: 'nic-takiego' })
     expect(await ui.find({ key: 'sheet-none' })).toBeDefined()
     await ui.unmount()
