@@ -32,7 +32,7 @@ export const EN = Object.freeze({
 
   // The stage card
   '{1} z E{2}': '{1} of E{2}',
-  'nowa, obok tej — zapyta tam o start; ta sesja zostaje': 'new, beside this one: it asks there before the start; this session stays',
+  'nowa, obok tej — zapyta tam o start; ta sesja zostaje': 'new, beside this one: it asks there before starting; this session stays',
   'nowa, w osobnym oknie — komenda czeka w polu, Enter tam; ta sesja zostaje; zgoda ważna 10 min': 'new, in its own window: the command waits in the box, press Enter there; this session stays; the consent lasts 10 min',
   'świeża — /clear, potem komenda etapu': 'fresh: /clear, then the stage command',
   'ta — komenda idzie do czatu tej sesji': 'this one: the command goes to the chat of this session',
@@ -49,7 +49,7 @@ export const EN = Object.freeze({
   'punkt|punkty|punktów': 'check|checks',
   'Sesja': 'Session',
   'Uwaga': 'Note',
-  'etap w toku — komenda zapyta: dokończyć czy od nowa': 'in progress: the command asks if you finish it or start over',
+  'etap w toku — komenda zapyta: dokończyć czy od nowa': 'in progress: the command asks: finish it or start over',
   'Start etapu {1}': 'Start stage {1}',
   ' (bez promptu)': ' (no prompt)',
   'Zaczynamy?': 'Shall we start?',

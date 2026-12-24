@@ -310,9 +310,11 @@ describe('what goes to the chat', () => {
     await ui.press({ key: 'send' })
     await ui.press({ key: 'tab-now' })
     await ui.press({ key: 'now-start' })
+    expect(host.ran).toEqual(['relai:relai-audit porzadki']) // the card alone sends nothing
     await ui.press({ key: 'confirm-yes' })
-    expect(host.ran).toContain('relai:relai-audit porzadki')
-    expect(host.ran.some((r) => /^relai:relai-stage PANEL_X E2 --zgoda-panelu karta-/.test(r))).toBe(true)
+    const consents = host.ran.filter((r) => r.includes('relai-stage'))
+    expect(consents.length).toBe(1) // one "Yes", one consent
+    expect(consents[0]).toMatch(/^relai:relai-stage PANEL_X E2 --zgoda-panelu karta-/)
   })
 
   test('the decision of a clean-up and of a crew goes in English', async ($, on) => {

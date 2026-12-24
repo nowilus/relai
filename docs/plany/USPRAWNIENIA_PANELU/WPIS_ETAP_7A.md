@@ -97,6 +97,26 @@ Tester (osobny subagent, na kopii): 47 podłożonych defektów, istniejące test
 
 Recenzent (tylko odczyt): 0 wysokich, werdykt APPROVE.
 
+### Przegląd na Opusie
+
+Opus 5.6, po zamknięciu części, na całej zmianie od `d085a8a`: 0 wysokich, 2 średnie, reszta niska.
+
+| Znalezisko | Co z nim |
+|---|---|
+| Średnie: zdanie po otwarciu sesji kazało nacisnąć „Start”, a część C nazwała ten przycisk „Let’s start” | poprawione w `words-launch.mjs` |
+| Średnie: test zgody sprawdzał tylko, że komenda etapu poszła, nie że raz i dopiero po „Yes” | zaostrzony w `english-a.test.ts` |
+| Niskie: „stage (EN)” czytało się jak „po angielsku”; „Odznacz” miało inne słowo niż na Mapie; grupa „Upkeep and security” skracała się do „Care” | poprawione |
+| Niskie: ok. 20 sztywnych zdań („can run on that at most”, „like this one: on …”, „the interview again”, „how many last entries”) | poprawione |
+
+- To, co idzie do czatu: komendy, ich wartości i `--zgoda-panelu` te same w obu językach; `make a plan` zna skill planowania. Zgody nie czyta żadne
+  przetłumaczone słowo.
+- Polski bez zmian, policzone od nowa. Porównanie autora pomijało dwa ekrany załogi, odpowiedzi aplikacji, nieudane wysłania, odmowy, kartę cennika i wąski
+  panel. Teraz 559 drzew panelu (każdy ekran także przy 31 kolumnach) i 8278 wyników rdzenia (formularze, karty, błędy) jest identycznych.
+- Pary części A, B, C i D nie mają już dwóch angielskich zdań dla jednego polskiego w plikach części A; połączenie z każdą gałęzią nie daje konfliktu.
+- Siedem podłożonych defektów (zamienione modele, przetłumaczona wartość komendy, liczba pojedyncza, tytuł karty w stanie, inna fraza, komenda wysłana
+  dwa razy, polska etykieta): testy części A łapią wszystkie. Po poprawkach panel 1216/1216, `core/panel` 414/414. Wersji 2.1.295 ten przegląd nie powtarzał.
+- Zmiany poza podziałem (`register.tsx`, `pane-parts.tsx`, `installTodo()`) są potrzebne i najmniejsze.
+
 ## 6. Co sprawdzić w aplikacji
 
 - Angielski projekt: „Commands”, otwarty formularz „Plan stage”, karta startu etapu, „Prepare a plan…” i to, że po „Yes” do czatu idzie `make a plan …`.
@@ -118,7 +138,8 @@ Recenzent (tylko odczyt): 0 wysokich, werdykt APPROVE.
   i `when` przez `tr` z `words-commands.mjs`; `NAMES` i `GROUPS` przez `words-theme.mjs`.
 - `command-form.tsx` nie eksportuje już `INSTALL_TODO`, tylko `installTodo()` (zmienione dwie linie `register.tsx`, liczba linii ta sama: 798).
 - `UNREADABLE` z `files.ts` to teraz stała `pl()`.
-- Karty etapu piszą na pasku o przyciskach „Start” i „Open {1} beside” (`words-launch.mjs`): część C musi nazwać przyciski tak samo.
+- Zdania po otwarciu sesji nazywają przyciski paska „Let’s start” i „Open {1} beside” (`words-launch.mjs`), tak jak `words-bar.mjs` z części C. Zmiana
+  nazwy po jednej stronie wymaga zmiany po drugiej: `words-check` tego nie widzi.
 - `decisions.mjs` ma 798 linii z 800.
 
 `.claude/relai/work/USPRAWNIENIA_PANELU/E7/A/`: ok. 1500 plików, 182 MB (kopie panelu `before*`, `after*`, `only-a`, `preview-copy`, `tester/`, drzewa,

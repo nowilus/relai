@@ -6,7 +6,7 @@
 export const EN = Object.freeze({
   'pliku nie da się odczytać, więc panel go nie nadpisuje': 'the file cannot be read, so the panel does not overwrite it',
   'plik zmienił się od narysowania Mapy, więc panel go nie nadpisuje. Mapa jest już odświeżona, naciśnij jeszcze raz':
-    'the file changed since the Map was drawn, so the panel does not overwrite it. The Map is up to date now, press again',
+    'the file has changed since the Map was drawn, so the panel does not overwrite it. The Map is up to date now: press again',
   'Sprawdzam, których modeli brakuje w cenniku…': 'Checking which models the price list lacks…',
 
   // What went out
@@ -34,7 +34,7 @@ export const EN = Object.freeze({
   'Nie wczytano listy': 'The list did not load',
 
   // The crew
-  'Skład zmienisz tylko przed startem przebiegu i z poprawnym zadania.json.': 'A line-up can change only before the run starts and with a readable zadania.json.',
+  'Skład zmienisz tylko przed startem przebiegu i z poprawnym zadania.json.': 'You can change a line-up only before the run starts, and only if zadania.json can be read.',
   'Skład przebiegu {1} bez edycji: {2}': 'The line-up of run {1} cannot be edited: {2}',
   'Wpisz nazwę modelu bez spacji albo zostaw puste.': 'Type a model name without spaces, or leave it empty.',
   'Wybierz inną wartość z listy.': 'Choose another value from the list.',

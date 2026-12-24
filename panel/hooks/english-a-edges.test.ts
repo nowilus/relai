@@ -63,10 +63,10 @@ describe('a session of its own, in words', () => {
 
   test('the model the new session runs: each reason in English, the two models in their places', () => {
     const say = (required: string | null, session: string | null, md: string | null) => inEnglish(() => modelWords(required, session, md))
-    expect(inEnglish(() => weakWords('Opus 5.6', 'claude-sonnet-5-6', MODELS))).toBe('This session runs on Sonnet 5.6, so a new one can run on that at most, but the plan needs Opus 5.6')
-    expect(say(null, 'claude-opus-5-6', MODELS)).toBe('The plan names no model for the stage, so the new session will run like this one: on Opus 5.6')
-    expect(say('Fable 5.2', 'claude-opus-5-6', MODELS)).toBe('The app cannot open Fable 5.2 from this session, so the new session will run like this one: on Opus 5.6')
-    expect(say('Haiku 5.5', 'claude-opus-5-6', null)).toBe('The project has no list of models, so the new session will run like this one: on claude-opus-5-6')
+    expect(inEnglish(() => weakWords('Opus 5.6', 'claude-sonnet-5-6', MODELS))).toBe('This session runs on Sonnet 5.6, so a new one can be no stronger, but the plan needs Opus 5.6')
+    expect(say(null, 'claude-opus-5-6', MODELS)).toBe('The plan names no model for the stage, so the new session will run on Opus 5.6, like this one')
+    expect(say('Fable 5.2', 'claude-opus-5-6', MODELS)).toBe('The app cannot open Fable 5.2 from this session, so the new session will run on Opus 5.6, like this one')
+    expect(say('Haiku 5.5', 'claude-opus-5-6', null)).toBe('The project has no list of models, so the new session will run on claude-opus-5-6, like this one')
     expect(say('Haiku 5.5', null, MODELS)).toBe('Haiku 5.5 is not on the model list, so the new session will run on the default model of the app')
   })
 })
@@ -152,7 +152,7 @@ describe('a stage in a new session', () => {
 describe('a card that cannot be made', () => {
   const prepared = async (ui: Ui) => { await pressCommand(ui, 'relai-stage'); await ui.press({ key: 'prepare' }) }
   for (const [what, files, words] of [
-    ['no active plan', ENGLISH_PLANLESS, 'there is no active plan, type the TOPIC of a plan'],
+    ['no active plan', ENGLISH_PLANLESS, 'there is no active plan: type the TOPIC of a plan'],
     ['no stage left', englishWith(['COMPLETED', 'COMPLETED', 'PENDING']), 'plan PANEL_X has no stage to start'],
     ['a plan awaiting approval', englishWith(['PENDING', 'READY TO START', 'PENDING'], '**AWAITING APPROVAL**'), 'plan PANEL_X is awaiting approval, so no stage starts'],
   ] as const) test(`${what}: the reason is English`, async ($, on) => {
