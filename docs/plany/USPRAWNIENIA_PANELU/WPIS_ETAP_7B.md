@@ -110,3 +110,22 @@ Dwa osobne subagenty. Tester pracował na kopii: 33 podłożone defekty, 21 zła
 - Para „wywołanie|wywołania|wywołań”, „brak ceny”, „Zamknij” i kilka innych stoi też w plikach kroku 1 z tym samym angielskim.
 - `.claude/relai/work/USPRAWNIENIA_PANELU/E7/B/` w worktree: 1066 plików, 153 MB (drzewa przed i po, kopie moda, profile Edge, strony i zrzuty, `tester/`). Kasowanie po „tak” Łukasza.
   W `.claude/relai/` worktree leżą też skopiowane z głównego folderu `tools/` i `templates/`, poza gitem.
+
+## 8. Przegląd na Opusie
+
+Opus 5.6, 2026-12-24: przeczytana cała zmiana `d085a8a...a3b9232`. Znalezisk WYSOKICH nie ma.
+
+| Znalezisko | Co z nim |
+|---|---|
+| Średnie: drugi krok karty cennika mówił po angielsku „nieznany model” (`pricing.mjs`, wiersz „Nadal bez ceny” i powód „bez zmian”) | poprawione (`modelSaid`), nowy test |
+| Średnie: strażnik nie widział zamienionych liczb w zdaniu; z podłożonych zamian przeszły obie sprawdzone przed poprawką | sześć nowych testów w `english-b-edges.test.ts`; każda zamiana widoczna na ekranie pada |
+| Średnie: „limit 5 h” miał inne angielskie niż w części D | „5-hour limit”, jak w słowniczku i w części D |
+| Niskie: około 30 angielskich zdań sztywnych albo niejasnych („warning in 67%”, „the price list is untouched”, „60% weekly”, „the mod measures it itself”) | poprawione w pięciu plikach `words-*.mjs` |
+| Niskie: dwa testy „words inside `<text>`” miały tę samą, nic niemówiącą nazwę | nazwane |
+
+- **Polski bez zmian:** porównanie autora nie obejmowało nienazwanego modelu, braku pomiaru, progów z sesji i z ustawień wspólnych, limitu po ostrzeżeniu, nieudanego zapisu,
+  nieznanego katalogu domowego, wyciszonych modeli i drugiego kroku karty. Dołożone: 498 drzew (desktop, terminal, VS Code, 100 i 31 kolumn) i 36 grup słów z `core/panel/`
+  (karta cennika z każdą odmową, plik cennika, ostrzeżenia, luki, daty, rozmiary, kwoty). Baza `d085a8a` i gałąź są identyczne.
+- **Bez testu ekranu:** zdanie „Razem …, a suma sesji to …: błąd przypisania do etapów” pokazuje się tylko przy błędzie w kodzie; kolejność liczb sprawdzona wzrokiem.
+- **Testy na 2.1.355:** panel 1192/1192, `core/panel/tests` 402/402, `sync-panel-core.js --check` i `words-check.js` zgodne. Na 2.1.295 nie puszczane ponownie.
+- Dawne testy nie są ruszone; zmieniły się tylko oba pliki strażnika części B.

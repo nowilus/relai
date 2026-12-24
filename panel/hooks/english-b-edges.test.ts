@@ -6,7 +6,7 @@ import { edited, kb } from './core/documents.mjs'
 import { setLanguage } from './core/lang.mjs'
 import { compactRecord, fileName, gapsInWords, serializeRecords, stepRecord } from './core/measure.mjs'
 import type { MeasureRecord } from './core/measure.mjs'
-import { MUTED_FILE, PRICE_FILE, PRICING, pricingCard, pricingSecond, sourceSaid, staleWarning } from './core/pricing.mjs'
+import { MUTED_FILE, PRICE_FILE, PRICING, parsePriceFile, pricingCard, pricingSecond, sourceSaid, staleWarning } from './core/pricing.mjs'
 import { EN as CONTEXT } from './core/words-context.mjs'
 import { EN as COSTS } from './core/words-costs.mjs'
 import { EN as DOCS_WORDS } from './core/words-docs.mjs'
@@ -156,14 +156,14 @@ describe('Costs: the other parts', () => {
     await openPart(ui, 'limits')
     await ui.press({ key: 'limit-set-five-85' })
     const said = wordsOn(await ui.drawn())
-    expect(said).toContain('The relai-cache-keeper plugin changes the limit threshold')
+    expect(said).toContain('The relai-cache-keeper plugin sets the limit threshold')
     expect(said).not.toContain('Próg limitu')
     await ui.unmount()
   })
 
   for (const [name, more, sentence] of [
     ['off', { isAutoCompactEnabled: false }, 'Automatic compacting is off.'],
-    ['due', { autoCompactThreshold: 150_000 }, 'Claude compacts the conversation at the next opportunity.'],
+    ['due', { autoCompactThreshold: 150_000 }, 'Claude will compact the conversation at the next opportunity.'],
   ] as const) test(`the context with compacting ${name}`, async ($, on) => {
     const { found, said } = await costsHeard($, on, costsScreen(part('context')), { breakdown: { ...breakdownOf(), ...more } })
     expect(found).toEqual([])
@@ -271,6 +271,67 @@ describe('Documents: states the usual world does not hold', () => {
   })
 })
 
+describe('two figures in a sentence stand in their own places', () => {
+  const said = async ($: Engine, on: On, reach: Way, files: Record<string, string>, given: CostsGiven = {}) => {
+    const host = costsWorld(on, {}, given)
+    host.disk = { ...ENGLISH, ...files }
+    const ui = await open($, 100, 'terminal')
+    await ui.press({ key: 'tab-costs' })
+    await reach(ui, host, $)
+    return wordsOn(await ui.drawn())
+  }
+  const calls = measured({ agents: 1, stages: 1, calls: 40, models: 1 })
+
+  test('the limits in the scene and the axis of the chart', async ($, on) => {
+    const words = await said($, on, part('spent', 'cost-split-turns'), calls)
+    expect(words).toContain('5-hour limit: 38% left, resets at ')
+    const [, first = '', last = ''] = /(\d\d:\d\d) → (\d\d:\d\d) · tallest bar \$/.exec(words) ?? []
+    expect(first < last).toBe(true)
+  })
+
+  test('measuring that began in the middle of the session', async ($, on) => {
+    // The engine takes one hook an event: this one tells of a session half an hour older than the panel's first look
+    const rest = ((event: string, ...given: unknown[]) => (event === 'session.usage' ? undefined : (on as (...a: unknown[]) => unknown)(event, ...given))) as unknown as On
+    on('session.usage', () => ({ value: { startedAt: NOW - 30 * 60_000, context: { tokens: 1000, window: 1_000_000 }, rateLimits: [], cost: { usd: 8.08 } } }) as never)
+    const host = costsWorld(rest)
+    host.disk = { ...ENGLISH, ...recordFile(recordOf(1)) }
+    const ui = await open($, 100, 'terminal')
+    await ui.press({ key: 'tab-costs' })
+    await openPart(ui, 'spent')
+    expect(wordsOn(await ui.drawn())).toMatch(/The panel has measured since \d\d:\d\d, so \$\d\.\d\d from earlier turns has no breakdown\./)
+    await ui.unmount()
+  })
+
+  test('the price list: its day, then where it comes from', async ($, on) => {
+    expect(await said($, on, part('pricing'), calls)).toContain(`Price list from ${PRICING.date} · Anthropic API price list, read ${PRICING.date}`)
+  })
+
+  test('what the helpers read and wrote, and the mods beyond the list', async ($, on) => {
+    const mods = Array.from({ length: 14 }, (_, i) => saved(`m${i}`, 9000 + i, 0, { mod: `relai-mod-${i}` }))
+    const helper = saved('h', 1844, 300, { action: 'describe', measured: true, helper: { model: 'claude-haiku-5-5', in: 2000, out: 350 } })
+    const words = await said($, on, part('saved'), { ...calls, ...ledger(...mods, helper) })
+    expect(words).toContain('Measured: helper models read 2,000 tokens and wrote 350 tokens.')
+    expect(words).toContain('… 3 more, 19,545 tokens in total. The list shows the 12 largest.')
+  })
+
+  test('how much of the context is used', async ($, on) => {
+    const words = await said($, on, part('context'), calls, { breakdown: breakdownOf() })
+    if (await isDrawingEngine($)) expect(words).toContain('About 200k of 1.0M tokens used.')
+  })
+
+  test('the next page of a long diff', async ($, on) => {
+    const diff = ['@@ -1,90 +1,90 @@', ...Array.from({ length: 90 }, (_, i) => `+line ${i}`)].join('\n')
+    docsWorld(on, { ...ENGLISH, [`${CWD}/docs/STATE.md`]: '# STATE\n' }, { numstat: () => '90\t0\tdocs/STATE.md\n', diff })
+    const ui = await open($, 100, 'terminal')
+    await ui.press({ key: 'tab-docs' })
+    await ui.press({ key: 'doc-docs/STATE.md' })
+    const words = wordsOn(await ui.drawn())
+    expect(words).toContain('Showing lines 1–40. Full diff: git diff HEAD -- docs/STATE.md')
+    expect(words).toContain('Show more (40 of 51 left)')
+    await ui.unmount()
+  })
+})
+
 describe('the language is the project’s, not the first one the panel spoke', () => {
   for (const id of ['spent', 'saved', 'limits', 'context', 'pricing']) test(`Costs, ${id}: Polish, then English, then Polish again`, async ($, on) => {
     const files = { ...measured({ agents: 2, stages: 2, calls: 12, models: 2 }), ...ledger(saved('a1', 64_900, 267)) }
@@ -301,7 +362,7 @@ describe('the words themselves', () => {
 
   test('how much of a limit is used, and how much is left before the warning', () => {
     const said = () => [usedWords(23, 90), usedWords(95, 90), usedWords(null, 90)]
-    expect(inEnglish(said)).toEqual(['23% used · warning in 67%', '95% used · past the warning', 'usage not known'])
+    expect(inEnglish(said)).toEqual(['23% used · 67% until the warning', '95% used · past the warning', 'usage unknown'])
     expect(said()).toEqual(['zużyte 23 % · ostrzeżenie za 67 %', 'zużyte 95 % · po ostrzeżeniu', 'brak danych o zużyciu'])
   })
 
@@ -309,7 +370,7 @@ describe('the words themselves', () => {
     const rows = { five: { value: 90, source: 'domyślny' }, week: { value: 97, source: 'sesja' } } as const
     const options = { guard: true, alerts: false, ttlMin: 0, bigTokens: 150_000, warnMin: '10,5' }
     const said = () => ['straznik', 'alerty', 'ttl', 'prog', 'progi', 'limit-warn', 'limit-warn-week'].map((s) => keeperNow(s, options, rows))
-    expect(inEnglish(said)).toEqual(['on', 'off', 'the mod measures it itself', '150k tokens', '10 and 5 min', '90% (default)', '97% (this session)'])
+    expect(inEnglish(said)).toEqual(['on', 'off', 'measured by the mod', '150k tokens', '10 and 5 min', '90% (default)', '97% (this session)'])
     expect(said()).toEqual(['włączone', 'wyłączone', 'mod mierzy sam', '150k tokenów', '10 i 5 min', '90 % (domyślny)', '97 % (ta sesja)'])
   })
 
@@ -324,7 +385,7 @@ describe('the words themselves', () => {
     const mine = 'strona cennika Anthropic (platform.claude.com), odczyt 2026-12-23'
     const said = () => [sourceSaid(mine), sourceSaid('by hand'), staleWarning('2026-12-22', '2026-12-24', 1)]
     expect(inEnglish(said)).toEqual(['the Anthropic pricing page (platform.claude.com), read 2026-12-23', 'by hand',
-      'the price list of 2026-12-22 is 2 days old (threshold 1): amounts may not match today’s prices'])
+      'the price list from 2026-12-22 is 2 days old (threshold 1): amounts may not match today’s prices'])
     expect(said()[0]).toBe(mine)
   })
 })
@@ -352,17 +413,30 @@ describe('the price list card in English', () => {
     expect(said).toContain('claude-fable-9-1: 4 records with no price')
     expect(said).toContain('2 models, 0 price tiers, 0 rows rejected')
     expect(said).toContain('claude-x-1-0: not on the page')
-    expect(said).toContain('Save the price list of 2026-12-24 (2 models changed)?')
+    expect(said).toContain('Save the price list from 2026-12-24 (2 models changed)?')
     expect(JSON.stringify(actions)).not.toMatch(/odczyt|strona cennika/)
+  })
+
+  test('a model nobody named, after the read: beside a change, and when nothing changed', () => {
+    const nameless = { ...asked, unpriced: [{ model: 'nieznany model', records: 2 }] }
+    const read = { ok: true, status: 200, text: page(row('Claude Opus 5.6', 99, 199, 5, 8, 0.2)) }
+    const { second } = answered(read, nameless)
+    if (second.kind !== 'card') throw new Error(second.reason)
+    expect(second.card.second?.facts.map((f) => f.value)).toContain('an unknown model: not on the page')
+    const [write] = second.card.actions
+    const versions = parsePriceFile(write?.kind === 'write' ? write.text : null).versions
+    const date = asked.today
+    expect(answered(read, { ...nameless, versions } as unknown as typeof asked).second).toEqual({ kind: 'blocked',
+      reason: `the pricing page matches the list from ${date}; still no price for an unknown model (not on the page): nothing to save` })
   })
 
   const rows = row('Claude Opus 5.6', 1, 2, 3, 4, 5)
   const refusals: [string, Parameters<typeof pricingSecond>[1], string][] = [
-    ['no network', { error: 'offline' }, 'the pricing page was not read (offline): the price list is untouched'],
-    ['an error of the server', { ok: false, status: 503, text: '' }, 'the pricing page answered 503: the price list is untouched'],
-    ['no table', { ok: true, status: 200, text: '<html></html>' }, 'the page has no model price table: the price list is untouched'],
-    ['a row of another shape', { ok: true, status: 200, text: page(`${rows}<tr><td>x</td></tr>`) }, 'the page changed (1 row not recognized): the price list is untouched'],
-    ['no model', { ok: true, status: 200, text: page('<tr><th>Model</th></tr><td></td>') }, 'the model price table lists no models: the price list is untouched'],
+    ['no network', { error: 'offline' }, 'the pricing page could not be read (offline); the price list is unchanged'],
+    ['an error of the server', { ok: false, status: 503, text: '' }, 'the pricing page returned 503; the price list is unchanged'],
+    ['no table', { ok: true, status: 200, text: '<html></html>' }, 'the page has no model price table; the price list is unchanged'],
+    ['a row of another shape', { ok: true, status: 200, text: page(`${rows}<tr><td>x</td></tr>`) }, 'the page changed (1 row not recognized); the price list is unchanged'],
+    ['no model', { ok: true, status: 200, text: page('<tr><th>Model</th></tr><td></td>') }, 'the model price table lists no models; the price list is unchanged'],
   ]
   for (const [name, response, reason] of refusals) test(`a read that ends the card: ${name}`, () => {
     expect(answered(response).second).toEqual({ kind: 'blocked', reason })

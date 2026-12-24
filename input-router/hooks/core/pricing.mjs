@@ -551,7 +551,7 @@ export function pricingSecond(card, response, x) {
   const diff = diffModels(newest(lists).models, read);
   const still = x.unpriced.filter((u) => modelPrice(u.model, { ...PRICING, models: read }) === null);
   if (!diff.length) {
-    const tail = still.length ? tr`; nadal bez ceny: ${still.map((u) => u.model).join(', ')} — modelu nie ma na stronie` : '';
+    const tail = still.length ? tr`; nadal bez ceny: ${still.map((u) => modelSaid(u.model)).join(', ')} — modelu nie ma na stronie` : '';
     return { kind: 'blocked', reason: tr`strona cennika bez zmian wobec cennika z ${newest(lists).date}${tail} — nic do zapisu` };
   }
   const bare = (/** @type {string} */ m) => m.replace(/\[[^\]]*\]$/, '').replace(/-\d{8}$/, '');
@@ -569,7 +569,7 @@ export function pricingSecond(card, response, x) {
       ...(d.kind === 'zmieniony' ? { tone: /** @type {const} */ ('warn') } : {}),
     })),
     ...(rest.length ? [{ label: tr`Inne nowe`, value: tr`${tr.count(rest.length, 'model', 'modele', 'modeli')} spoza pomiarów: ${rest.map((d) => d.model).join(', ')}` }] : []),
-    ...still.map((u) => ({ label: tr`Nadal bez ceny`, value: tr`${u.model} — modelu nie ma na stronie`, tone: /** @type {const} */ ('warn') })),
+    ...still.map((u) => ({ label: tr`Nadal bez ceny`, value: tr`${modelSaid(u.model)} — modelu nie ma na stronie`, tone: /** @type {const} */ ('warn') })),
     { label: tr`Wcześniejsze kwoty`, value: tr`zostają przy stawkach, którymi je policzono` },
   ];
   const text = serializePriceFile(x.versions, { date: x.today, source: tr`${tr(PRICING_SOURCE)}, odczyt ${x.today}`, from: x.now, models: read });

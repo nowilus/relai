@@ -246,7 +246,7 @@ describe('Costs and Documents', () => {
 
 describe('the guard of the part', () => {
   // heardIn() reads letters drawn as shapes; the chart and the ruler write with <text>
-  for (const s of [money('', split('turns'), full), money('', part('limits'), full)]) test(`words inside <text> are English too: ${s.reach ? '' : 'none'}${s.build.length}`, async ($, on) => {
+  for (const s of [money('the chart of calls', split('turns'), full), money('the ruler of a limit', part('limits'), full)]) test(`${s.name}: words inside <text> are English too`, async ($, on) => {
     const { tree } = await heardEnglish($, s.build(on), s, 'desktop')
     const written = [...walk(tree)].filter((n) => n.type === 'Svg').flatMap((n) => [...String(P(n).source ?? '').matchAll(/<text\b[^>]*>([^<]*)</g)].map((m) => m[1] ?? ''))
     expect(written.filter((w) => /[ąćęłńóśźżĄĆĘŁŃÓŚŹŻ]|\b(ostrzeżenie|nowy|odpowiedzi|zapis|wywołań|tydzień|brak)\b| pami|\d %/.test(w))).toEqual([])
@@ -269,11 +269,9 @@ describe('the guard of the part', () => {
     const s = money('', split('models'), { files: UNPRICED })
     const { said } = await heardEnglish($, s.build(on), s, 'terminal')
     const all = said.map((h) => h.text).join('\n')
-    expect(all).toContain('no price')
     expect(all).toContain('no price for')
     expect(all).not.toContain('brak')
   })
-
 })
 
 describe('the English words fit where the Polish ones did', () => {

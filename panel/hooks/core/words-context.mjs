@@ -4,7 +4,7 @@
 export const EN = Object.freeze({
   // The rows of the breakdown
   'Rozmowa': 'Conversation',
-  'Instrukcje Claude Code': 'Claude Code’s instructions',
+  'Instrukcje Claude Code': 'Claude Code instructions',
   'Opisy narzędzi': 'Tool descriptions',
   'Narzędzia z dołączonych usług': 'Tools from connected services',
   'Instrukcje dołączonych usług': 'Instructions from connected services',
@@ -25,10 +25,10 @@ export const EN = Object.freeze({
 
   // The section
   'Samo skracanie rozmowy jest wyłączone.': 'Automatic compacting is off.',
-  'Claude skróci rozmowę przy najbliższej okazji.': 'Claude compacts the conversation at the next opportunity.',
-  'Claude sam skróci rozmowę przy około {1} ({2}).': 'Claude compacts the conversation by itself at about {1} ({2}).',
+  'Claude skróci rozmowę przy najbliższej okazji.': 'Claude will compact the conversation at the next opportunity.',
+  'Claude sam skróci rozmowę przy około {1} ({2}).': 'Claude will compact the conversation on its own at about {1} ({2}).',
   'Zajęte około {1} z {2} tokenów.': 'About {1} of {2} tokens used.',
   'około {1} tokenów': 'about {1} tokens',
   '{1} · około {2}': '{1} · about {2}',
-  'Najcięższe pozycje w środku': 'Largest items in it',
+  'Najcięższe pozycje w środku': 'Largest items inside',
 });

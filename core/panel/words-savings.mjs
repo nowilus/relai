@@ -17,7 +17,7 @@ export const EN = Object.freeze({
   'odpowiedzi usług bez pustych pól': 'service replies without empty fields',
   'skrócone odpowiedzi usług': 'shortened service replies',
   'notatki zamiast długich tekstów': 'notes instead of long texts',
-  'notatki użyte ponownie': 'notes used again',
+  'notatki użyte ponownie': 'notes reused',
   'zmieniony model agenta': 'agent’s model changed',
   'model agenta bez zmiany': 'agent’s model kept',
   'nieudany wybór modelu': 'model choice failed',
@@ -36,10 +36,10 @@ export const EN = Object.freeze({
   'wywołanie|wywołania|wywołań': 'call|calls',
 
   // The tiles
-  'Tyle Claude nie czytał': 'Claude did not have to read',
+  'Tyle Claude nie czytał': 'Claude did not read',
   'szacunek, brak ceny': 'estimate, no price',
   'szacunek: ~{1}': 'estimate: ~{1}',
-  'Koszt pomocników': 'Cost of helpers',
+  'Koszt pomocników': 'Helper cost',
   'brak ceny': 'no price',
   'zmierzone, żaden nie pracował': 'measured, none ran',
   'zmierzone, {1} {2}': 'measured, {1} {2}',
@@ -59,8 +59,8 @@ export const EN = Object.freeze({
   'Bez podziału na pamięć podręczną (starszy zapis): {1}.': 'No cache split (older format): {1}.',
   'Model Router: {1} modelu agenta, różnicy nie liczę.': 'Model Router changed an agent’s model ({1}); the difference is not counted.',
   'Model Router (zmierzone): {1} modelu agenta, te same tokeny na dwóch modelach: ~{2}.': 'Model Router (measured): {1} to an agent’s model, the same tokens priced on both models: ~{2}.',
-  'Bilansu nie ma: bez ceny któregoś modelu nie liczę, żeby nie zawyżyć.': 'No balance: a model has no price, so it is not worked out, to avoid overstating it.',
-  'Bilans jest ujemny: ~{1}. W sumie mody więcej dołożyły, niż oszczędziły.': 'The balance is negative: ~{1}. All in all the mods added more than they saved.',
+  'Bilansu nie ma: bez ceny któregoś modelu nie liczę, żeby nie zawyżyć.': 'No balance: one of the models has no price, and leaving it out would overstate the savings.',
+  'Bilans jest ujemny: ~{1}. W sumie mody więcej dołożyły, niż oszczędziły.': 'The balance is negative: ~{1}. Overall, the mods added more than they saved.',
   'Bilans to szacunek razem z różnicą z Model Routera, minus koszt pomocników.': 'The balance is the estimate plus Model Router’s difference, minus the cost of helpers.',
 
   // The part
@@ -70,7 +70,7 @@ export const EN = Object.freeze({
   'Odrzucone jako nieprawdopodobne: {1}, {2}. Nie ma ich w sumie.': 'Left out as implausible: {1}, {2}. Not in the total.',
   'Pominięte uszkodzone linie rejestru: {1}.': 'Damaged ledger lines skipped: {1}.',
   'Szacunek: tyle kosztowałby tekst, którego dzięki modom Claude nie musiał czytać. To inna miara niż „Wydane”.': 'Estimate: what it would have cost for Claude to read the text the mods spared it. This is not the same measure as “Spent”.',
-  'Rejestr jest pusty: żaden mod oszczędzania jeszcze nic nie zapisał.': 'The ledger is empty: no saving mod has written anything yet.',
+  'Rejestr jest pusty: żaden mod oszczędzania jeszcze nic nie zapisał.': 'The ledger is empty: no savings mod has written anything yet.',
   'Nic {1}. Wybierz inny zakres.': 'Nothing {1}. Choose another range.',
   '… jeszcze {1} razem {2}. Lista pokazuje {3} największych.': '… {1} more, {2} in total. The list shows the {3} largest.',
 });
