@@ -59,7 +59,8 @@ export type PaneData = {
 }
 
 export type OpenDoc = { mode: 'diff' | 'preview', doc: Doc, diff: DiffView | null, diffError: string, preview: string[] | null }
-export type DocsData = { changed: Doc[], edited: Doc[], groups: DocGroup[], tree: TreeNode, folders: ReadonlyMap<string, string>, now: number, gitError: string, open: OpenDoc | null }
+// `from`: the list the open document was opened from
+export type DocsData = { changed: Doc[], edited: Doc[], groups: DocGroup[], tree: TreeNode, folders: ReadonlyMap<string, string>, now: number, gitError: string, open: OpenDoc | null, from: 'changed' | 'all' | null }
 
 // "Teraz" (brief v2 §6.2, AUDYT_MODOW Z2): the active plan and its progress from the files
 // — a live crew run, else the stage prompt's boxes (./core/progress.mjs, this plugin's copy)

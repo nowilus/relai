@@ -73,7 +73,8 @@ const FOLD_HEAD = 28
 export const NONE = '_'
 
 /** A tab in the trail look: its scene, made last with the characters the rest leaves, and what stands under it. */
-export type TabView = { scene: (most: number) => RenderChildren[], body: RenderChildren[] }
+/** `lean`: the same body with the most of it in words, for when the drawn one does not fit even without the scene. */
+export type TabView = { scene: (most: number) => RenderChildren[], body: RenderChildren[], lean?: () => RenderChildren[] }
 
 // In the order of use (brief v2 §6.1): the cheat sheet and the phrases are one tab, "Pomoc"
 const SAID_MOST = 110 // letters of the words for the chat above "Tak" in a narrow pane

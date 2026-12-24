@@ -183,7 +183,7 @@ const agentTasks = atom({ plugin: 'relai-panel', key: 'agentTasks' } as const, {
 // argv (NUMSTAT_ARGV, UNTRACKED_ARGV, diffArgv): a read, no card needed.
 const turnChanged = atom({ plugin: 'relai-panel', key: 'turnChanged' } as const, NO_PATHS)
 
-// The open document, "<mode>|<path>" (docs-words.ts); '' for none. docMode: "Zmiany" or "Podgląd" as last chosen by hand; diffPage: its page
+// The open document, "<mode>@<list>|<path>" (docs-words.ts); '' for none. docMode: "Zmiany" or "Podgląd" as last chosen by hand; diffPage: its page
 const docPick = atom({ plugin: 'relai-panel', key: 'docPick' } as const, '')
 const docMode = atom({ plugin: 'relai-panel', key: 'docMode' } as const, 'diff' as 'diff' | 'preview')
 const docFilter = atom({ plugin: 'relai-panel', key: 'docFilter' } as const, 'auto' as DocFilter)
@@ -191,7 +191,7 @@ const docList = atom({ plugin: 'relai-panel', key: 'docList' } as const, { key: 
 const docLayout = atom({ plugin: 'relai-panel', key: 'docLayout' } as const, 'tiles' as 'tiles' | 'tree')
 // The savings tab's filter (MODY_OSZCZEDZANIA E2): this chat by default
 const savingsFilter = atom({ plugin: 'relai-panel', key: 'savingsFilter' } as const, 'chat' as SavingsFilter)
-const diffPage = atom({ plugin: 'relai-panel', key: 'diffPage' } as const, 0)
+const diffPage = atom({ plugin: 'relai-panel', key: 'diffPage' } as const, 0 as number | { of: 'diff' | 'preview', page: number })
 
 // git through a closed argv only; a failure is words, never a silent empty shelf. The timeout stays under the hook's own
 // budget (10 s, HookBudget): a git that hangs is said in the tab instead of taking the drawing down with it
@@ -592,9 +592,9 @@ export const register: Register = (on) => {
         openForm: (command) => { bump('now', 'limits'); void update($, selected, () => command).then(() => update($, view, () => 'commands' as const)).then(() => toStart($)) },
       })
       return wholePane(el, p, {
-        tab, choose, hasRelai: d.hasRelai, scene: (trail ?? shelf)?.scene ?? null, body,
-        // An open form can be the heavy part too, a long /relai-clean list above all
-        foldAll: () => { void update($, unfolded, () => ({})).then(() => update($, selected, () => '')) },
+        tab, choose, hasRelai: d.hasRelai, scene: (trail ?? shelf)?.scene ?? null, body, lean: shelf?.lean,
+        // An open form or document can be the heavy part too, a long /relai-clean list above all
+        foldAll: () => { void Promise.all([update($, unfolded, () => ({})), update($, docPick, () => '')]).then(() => update($, selected, () => '')) },
         strip: strip(c, p, {
           card: pending, said,
           decide: (answer) => { if (pending) attempt($, UNANSWERED, decide($, pending, answer, d.names)) },

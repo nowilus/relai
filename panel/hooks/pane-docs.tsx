@@ -9,8 +9,8 @@
 import type { RenderChildren } from 'claude-code'
 import { docWindow, stateWords } from './doc-window'
 import type { WindowCtx } from './doc-window'
-import { ROOT, byFolder, changedSaid, changedTitle, compact, countOf, fitMiddle, gitWords, isUncounted, noteOf, pageOf, pickOf, pressedPick, shownFilter, wayTo } from './docs-words'
-import type { DocFilter, DocMode } from './docs-words'
+import { ROOT, byFolder, changedSaid, changedTitle, compact, countOf, fitMiddle, gitWords, isUncounted, noteOf, pageKept, pageOf, pickOf, pressedPick, shownFilter, wayTo } from './docs-words'
+import type { DocFilter, DocMode, DocPage } from './docs-words'
 import { edited, isEdited, kb } from './core/documents.mjs'
 import type { Doc, TreeNode } from './core/documents.mjs'
 import { measure as widthOf } from './core/drawntext.mjs'
@@ -29,7 +29,7 @@ export type DocLayout = 'tiles' | 'tree'
 
 /** What the tab needs beyond its data: what was chosen by hand and the presses (register.tsx holds `$` and does each). */
 export type DocsCtx = {
-  chosen: DocMode, filter: DocFilter, layout: DocLayout, page: number
+  chosen: DocMode, filter: DocFilter, layout: DocLayout, page: number | DocPage
   list: ListPage
   isWorking: boolean // a turn under way: only then the scene may move
   open: (pick: string) => void // docs-words.ts, pickOf; '' closes
@@ -37,7 +37,7 @@ export type DocsCtx = {
   turn: (folds: Record<string, boolean>) => void
   setFilter: (f: DocFilter) => void
   setLayout: (l: DocLayout) => void
-  setPage: (n: number) => void
+  setPage: (p: DocPage) => void
   setList: (l: ListPage) => void
 }
 /** The list turned to another page, and that page; any other list stands at its first. */
@@ -61,24 +61,29 @@ const GROUP_ICONS: Readonly<Record<string, string>> = { core: 'core', plan: 'map
 const iconOf = (d: Doc): PanelIcon => PANEL_ICONS[/^html?$/.test(d.ext) ? 'page' : d.path.startsWith('docs/archiwum/') ? 'archive' : 'doc']!
 const hueOf = (d: Doc): Hue => (d.isChanged ? 'clay' : d.isNew ? 'green' : isEdited(d) ? 'amber' : 'teal')
 
+/** The tab with its list drawn, and the same tab with the list in words for when the drawing has no room (pane-frame.tsx). */
 export function docsView(c: Ctx, p: Parts, dd: DocsData, s: DocsCtx): TabView {
+  return { ...shelfView(c, p, dd, s, c.isDrawn), lean: () => shelfView(c, p, dd, s, false).body }
+}
+
+function shelfView(c: Ctx, p: Parts, dd: DocsData, s: DocsCtx, isListDrawn: boolean): TabView {
   const { Box, Text, Button } = c.el
   const { px } = p
   const open = dd.open
   // An open document needs the room of the light under the pointer; nothing moves by it
   const draw = open ? trailDraw(c.el, { px, isDrawn: c.isDrawn, isLit: false }) : p.draw
   const all = dd.groups.reduce((n, g) => n + g.docs.length, 0)
-  const filter = shownFilter(s.filter, dd.edited.length, open?.doc ?? null)
+  const filter = shownFilter(s.filter, dd.edited.length, dd.from)
   const folderOf = (d: Doc) => dd.folders.get(d.path) ?? ROOT
   const isOpen = (d: Doc) => open?.doc.path === d.path
-  const press = (d: Doc) => () => s.open(isOpen(d) ? '' : pressedPick(s.chosen, d))
+  const press = (d: Doc) => () => s.open(isOpen(d) ? '' : pressedPick(s.chosen, d, filter))
   const labelOf = (d: Doc) => `${isOpen(d) ? 'Zamknij' : 'Otwórz'}: ${d.name} (${d.path}). ${[stateWords(d), edited(d.mtimeMs, dd.now), kb(d.bytes)].filter(Boolean).join(' · ')}`
 
   const windowOf = (): RenderChildren[] => {
     if (!open) return []
     const w: WindowCtx = {
-      now: dd.now, isBlind: dd.gitError !== '', page: s.page, setPage: s.setPage,
-      show: (m) => s.show(pickOf(m, open.doc.path), m), close: () => s.open(''),
+      now: dd.now, isBlind: dd.gitError !== '', page: pageKept(s.page, open.mode), setPage: (page) => s.setPage({ of: open.mode, page }),
+      show: (m) => s.show(pickOf({ mode: m, from: dd.from, path: open.doc.path }), m), close: () => s.open(''),
     }
     return [docWindow(c, p, open, { icon: iconOf(open.doc), hue: hueOf(open.doc) }, w)]
   }
@@ -111,7 +116,7 @@ export function docsView(c: Ctx, p: Parts, dd: DocsData, s: DocsCtx): TabView {
       {ends(d).map((e, i) => <Text key={`doc-e${i}-${d.path}`} color={e.tone === 'ok' ? THEME.ok : e.tone === 'bad' ? THEME.accentText : THEME.body}>{e.words}</Text>)}
     </Box>
   )
-  const isDrawn = (d: Doc) => c.isDrawn && isPlain([d.name, folderOf(d)])
+  const isDrawn = (d: Doc) => isListDrawn && isPlain([d.name, folderOf(d)])
 
   // ---------- a list with the window of the open document inside it ----------
   let hasWindow = false
@@ -184,7 +189,7 @@ export function docsView(c: Ctx, p: Parts, dd: DocsData, s: DocsCtx): TabView {
     const verb = act?.verb ?? ''
     const room = px - EDGE - ROW.words - (verb ? widthOf(verb, ROW.name) + 7 : 0)
     const label = `${verb ? `${verb}: ` : ''}folder ${dir || ROOT}, ${inside}`
-    if (c.isDrawn && isPlain([name])) {
+    if (isListDrawn && isPlain([name])) {
       return { words: [], doc: null, row: {
         icon: PANEL_ICONS.folder!, hue: isAmber ? 'amber' : 'stone', name: fitMiddle(name, ROW.name, room), note: noteOf(inside.split(' · '), ROW.note, room),
         end: verb ? [{ words: verb, tone: 'run' }] : [], share: null, label, ...(act ? { press: act.press } : {}),

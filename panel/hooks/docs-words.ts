@@ -2,9 +2,8 @@
 // (U6), what is left of a long name or note in the room it has, what a document opens on (U7) and which list the filter
 // shows (U8). Pure: no `$`, no elements.
 
-import { isEdited } from './core/documents.mjs'
 import type { Doc, TreeNode } from './core/documents.mjs'
-import { fit } from './core/drawntext.mjs'
+import { fit, measure } from './core/drawntext.mjs'
 import { plain, snug } from './core/trailkit.mjs'
 
 export type DocMode = 'diff' | 'preview'
@@ -35,11 +34,11 @@ export function shortFolders(paths: readonly string[]): ReadonlyMap<string, stri
 /**
  * Words cut in the middle: a name keeps its number and its extension, a folder both of its ends. `most` is the size a tile
  * tries first and shrinks to fit: the shrunk words are exactly as wide as the room, and every other time a rounding error
- * makes the drawing cut their end (trailkit.mjs, `snug`), so what holds is asked of the drawing's own two functions.
+ * makes the drawing cut their end (trailkit.mjs, `snug`), so a cut has to hold at the very size the drawing will take.
  */
 export function fitMiddle(raw: string, px: number, room: number, most = px): string {
   const words = plain(raw)
-  const holds = (w: string) => fit(w, snug(w, most, px, room), room) === w
+  const holds = (w: string) => measure(w, snug(w, most, px, room)) <= room
   if (holds(words)) return words
   const all = [...words]
   for (let kept = all.length - 1; kept > 2; kept--) {
@@ -62,19 +61,26 @@ export function noteOf(parts: readonly string[], px: number, room: number, most 
 // ---------- the open document ----------
 // Kept as "<mode>|<path>". Up to 0.26.1 the first part was the group it was opened from: then the mode is reckoned anew
 const isMode = (s: string): s is DocMode => s === 'diff' || s === 'preview'
+/** Which list a document was opened from: that list stays under the reader; null: not known. */
+export type DocList = 'changed' | 'all'
+export type Picked = { mode: DocMode | null, from: DocList | null, path: string }
 /** `mode` null: nobody chose it, so it follows the document (its changes until they are committed). */
-export const pickOf = (mode: DocMode | null, path: string): string => `${mode ?? ''}|${path}`
-export function pickedOf(pick: string): { mode: DocMode | null, path: string } {
+export const pickOf = (p: Picked): string => `${p.mode ?? ''}${p.from ? `@${p.from}` : ''}|${p.path}`
+export function pickedOf(pick: string): Picked {
   const at = pick.indexOf('|')
-  const first = pick.slice(0, Math.max(0, at))
-  return { mode: isMode(first) ? first : null, path: pick.slice(at + 1) }
+  const [mode = '', from = ''] = pick.slice(0, Math.max(0, at)).split('@')
+  return { mode: isMode(mode) ? mode : null, from: from === 'changed' || from === 'all' ? from : null, path: pick.slice(at + 1) }
 }
 
 /** What a document opens on: its changes when git knows some, else the document itself; "Podgląd" chosen by hand holds. */
 export const openingMode = (chosen: DocMode, d: Pick<Doc, 'isNew' | 'added'>): DocMode => (chosen === 'diff' && !d.isNew && d.added !== null ? 'diff' : 'preview')
 
 /** The pick of a pressed document. Its content stays the content when Claude writes the file under the reader's eyes. */
-export const pressedPick = (chosen: DocMode, d: Doc): string => pickOf(openingMode(chosen, d) === 'preview' ? 'preview' : null, d.path)
+export const pressedPick = (chosen: DocMode, d: Doc, from: DocList): string => pickOf({ mode: openingMode(chosen, d) === 'preview' ? 'preview' : null, from, path: d.path })
+
+/** The page of the open document, and of which side of it: a page of the changes is none of the content's. */
+export type DocPage = { of: DocMode, page: number }
+export const pageKept = (kept: number | DocPage, mode: DocMode): number => (typeof kept === 'number' ? 0 : kept.of === mode ? kept.page : 0)
 
 // ---------- what is known of the changes ----------
 /** Git sees it differ from the last commit; a document written this turn and committed since does not. */
@@ -97,12 +103,12 @@ export function changedSaid(docs: readonly Doc[], gitError: string): string {
 
 // ---------- the filter ----------
 /**
- * The list the filter stands for. Until the person chooses: the changed ones when there are any, except while a document
- * without changes stands open, so a write of Claude's does not take the list from under the reader.
+ * The list the filter stands for. Until the person chooses: the changed ones when there are any, and while a document stands
+ * open the list it was opened from, so neither a write nor a commit takes the list from under the reader.
  */
-export function shownFilter(filter: DocFilter, edited: number, open: Doc | null): 'changed' | 'all' {
+export function shownFilter(filter: DocFilter, edited: number, from: DocList | null): DocList {
   if (filter !== 'auto') return filter
-  return edited > 0 && !(open && !isEdited(open)) ? 'changed' : 'all'
+  return edited > 0 && from !== 'all' ? 'changed' : 'all'
 }
 
 /** Documents folder by folder, the folders in the order their first document has. */
@@ -145,18 +151,20 @@ export function textPages(path: string, text: string, most = TEXT_PAGE): string[
   for (let rest = text; rest;) {
     const ahead = rest.slice(0, most + 1)
     const cuts = rest.length <= most ? [rest.length] : [ahead.lastIndexOf(HEADING) + 1, ahead.lastIndexOf(LINE, most - 1) + 1, most]
-    const end = cuts.find((at) => at > most / 4) ?? most
+    const end = whole(rest, cuts.find((at) => at > most / 4) ?? most)
     parts.push(rest.slice(0, end))
     rest = rest.slice(end)
   }
   return parts
 }
+/** A cut moved off the middle of a letter of two code units (an emoji). */
+const whole = (text: string, at: number): number => (at > 1 && /^[\udc00-\udfff]/.test(text.slice(at, at + 1)) ? at - 1 : at)
 function fromEnd(text: string, most: number): string[] {
   const parts: string[] = []
   for (let rest = text; rest;) {
     const least = Math.max(0, rest.length - most)
     const at = least ? rest.indexOf(HEADING, least) + 1 : 0
-    const from = at > 0 && at < rest.length - most / 4 ? at : least
+    const from = whole(rest, at > 0 && at < rest.length - most / 4 ? at : least)
     parts.push(rest.slice(from))
     rest = rest.slice(0, from)
   }

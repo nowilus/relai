@@ -68,7 +68,7 @@ declare module 'claude-code' {
       drafts: Shaped<Record<string, PanelCrewDraft>>
       /** E6, Aneks D: models whose "bez ceny" reminder the person turned down, keyed by model, with
        * the date of the price list it was turned down under; a new list date shows it again. */
-      /** E6, Aneks E: the open document, "<mode it was opened in>|<path>"; up to 0.26.1 the first part was
+      /** E6, Aneks E: the open document, "<mode chosen for it>@<list it was opened from>|<path>"; up to 0.26.1 the first part was
        * the group it was opened from. '' for none. */
       docPick: string
       /** "Zmiany" or "Podgląd" as last chosen by hand; a document without changes opens on its content. */
@@ -82,9 +82,9 @@ declare module 'claude-code' {
       savingsFilter: 'chat' | 'today' | 'all'
       /** USPRAWNIENIA_PANELU E6: the list of documents turned to another page, and that page from 0. */
       docList: { key: string, page: number }
-      /** AUDYT_MODOW Z3: the page of the open document, 0 for the first; back to 0 when another document
+      /** AUDYT_MODOW Z3: the page of the open document and of which side of it (a number: the first); back to 0 when another document
        * or the other side of it opens. */
-      diffPage: number
+      diffPage: number | { of: 'diff' | 'preview', page: number }
       /** AUDYT_MODOW Z4: the paths the writing tools of the main turn named (subagents' too), with
        * the turn they belong to; only the documents tab reads it. */
       turnChanged: { turn: string, paths: string[] }

@@ -41,7 +41,7 @@ export async function docsData(h: Host, key: string, pick: string, chosen: DocMo
   const doc = all.find((d) => d.path === picked.path)
   const mode = doc ? picked.mode ?? openingMode(chosen, doc) : 'diff'
   const open = doc ? await remember('doc', `${key}|${mode}|${doc.path}`, () => docOpen(h, all, doc, mode)) : null
-  return { ...s, now: await h.now(), open }
+  return { ...s, now: await h.now(), open, from: open ? picked.from : null }
 }
 
 /** The files a turn's tools named, for the shelf's "w tej turze". */

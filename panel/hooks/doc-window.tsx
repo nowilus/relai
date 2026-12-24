@@ -69,7 +69,7 @@ export function docWindow(c: Ctx, p: Parts, o: OpenDoc, look: Pick<TrailCard, 'i
     const at = Math.min(w.page, Math.max(0, pages - 1))
     const text = o.preview[at] ?? ''
     const cut = pages > 1 ? [line('dw-pcut', `Część ${at + 1} z ${pages}${isJournal(d.path) ? ', od najnowszych wpisów' : ''}.`, THEME.mark), ...paging(at + 1 < pages ? 'Pokaż dalej' : '')] : []
-    if (!text.trim()) return [line('dw-void', 'Ten plik jest pusty.')]
+    if (!text.trim()) return pages > 1 ? [line('dw-void', 'W tej części są same puste wiersze.'), ...cut] : [line('dw-void', 'Ten plik jest pusty.')]
     if (kind?.show === 'markdown') return [<Markdown key="dw-md" text={text} />, ...cut]
     return [
       // A desktop draws a link only to https (2.1.293): an HTML page shows as its source
