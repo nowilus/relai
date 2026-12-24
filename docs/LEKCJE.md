@@ -653,6 +653,13 @@ w wyzwalacz, przed pracą doczytujesz pełne brzmienie zasady z sekcji „Pełne
   a część prób z podłożonymi defektami trzeba było powtórzyć.
 - **Zasada (zasada 5):** zlecenie dla subagenta podaje mu własny podfolder na pliki tymczasowe.
 
+### L-0429 — Miarka szerokości wierzyła, że każdy rząd się zawinie, i pomijała okna, w których było źle · 2026-12-24 · AKTYWNA
+
+- **Trigger:** poprawka wąskich pasków po E7. Test paska planu mierzył rząd z `flexWrap` jak już zawinięty i nie sprawdzał okien poniżej 40 kolumn, bo tam
+  nie przechodził. Przyciski wychodziły poza okno od E8, a na odnodze z długą nazwą tytuł wystawał nawet przy 120 kolumnach.
+- **Zasada (zasada 4):** miarka układu zawija rząd tylko tam, gdzie coś ogranicza jego szerokość, tak jak aplikacja. Wyjątek w teście („od 40 kolumn”) to
+  znana usterka i dostaje wpis w dzienniku, nie sam warunek w kodzie.
+
 ## Lekcje zwinięte
 
 Pełne wpisy lekcji, których zasady żyją w destylacie „Zasady aktywne" (kompresja 2026-08-20).

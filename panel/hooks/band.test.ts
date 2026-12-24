@@ -219,8 +219,8 @@ describe('the plan bar, "Panel"', () => {
         const ui = await $.ui.mount({ plugin: 'relai-panel', surface, ...bar(columns) })
         const count = (await ui.findAll({ key: 'band-pane' })).length
         const width = minWidth(await ui.drawn())
-        // Two rows of a road are the bar's height; a wider tree would be cut by the window
-        if (count !== 1 || (columns >= 40 && width > columns)) wrong.push(`${surface} ${columns}: ${count} buttons, ${width} wide`)
+        // A wider tree would be cut by the window (every state and width of the drawn bar: plan-bar-width.test.ts)
+        if (count !== 1 || width > columns) wrong.push(`${surface} ${columns}: ${count} buttons, ${width} wide`)
         await ui.unmount()
       }
       expect(wrong).toEqual([])

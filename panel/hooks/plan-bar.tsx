@@ -48,10 +48,13 @@ const TILE_CELLS = STAGE_TILE.width / PX_PER_COLUMN + 0.1
 const PLACE: BarSize = { tile: TILE_CELLS, gap: 2, few: 5, stage: { least: 34, most: 60 }, step: { least: 46, most: 72 }, both: 41 }
 /** CSS px of the signpost: at most, and its share of a window that has no words beside the road. */
 const SIGN = { least: 60, most: 132, share: 0.28 } as const
-/** What the signpost may take: all that the shortest road and the words leave beside them, else its share. */
-function signPx(whole: number, stages: number): number {
+/** Tiles of the shortest road (plan-road.ts). */
+const LEAST_TILES = 4
+/** What the signpost may take in `full` cells, `whole` of them left of "Panel": all that the shortest road and the words leave beside them, else its share. */
+function signPx(whole: number, stages: number, full: number): number {
   const beside = (Math.floor(whole - PLACE.gap - PLACE.both - Math.min(stages, PLACE.few - 1) * TILE_CELLS) - 1) * PX_PER_COLUMN
-  return Math.floor(Math.min(SIGN.most, stages && beside >= SIGN.least ? beside : Math.max(SIGN.least, whole * PX_PER_COLUMN * SIGN.share)))
+  const byRoad = stages ? (full - Math.min(stages, LEAST_TILES) * TILE_CELLS) * PX_PER_COLUMN : SIGN.most
+  return Math.floor(Math.min(SIGN.most, byRoad, stages && beside >= SIGN.least ? beside : Math.max(SIGN.least, whole * PX_PER_COLUMN * SIGN.share)))
 }
 /** CSS px between two things on one line, and of the pipe that shows the points. */
 const GAP_PX = 9
@@ -59,6 +62,10 @@ const PIPE = { most: 340, least: 48 } as const
 /** Lines at most of what is said, so what a press came to is read whole; and the least room for words beside buttons. */
 const LINES = 3
 const LEAST_WORDS_PX = 170
+/** CSS px beside the signpost worth a line of words. */
+const LEAST_BESIDE_PX = 110
+/** CSS px a mention of another plan needs to say anything at the end of a line. */
+const LEAST_MENTION_PX = 48
 const SIZE = { title: 11, name: 13.5, words: 12 } as const
 
 const ICON: Readonly<Record<ActionKey, ButtonIcon>> = { pick: 'list', start: 'play', open: 'beside', show: 'eye', commit: 'push', session: 'beside' }
@@ -124,8 +131,10 @@ export function planBar(el: AnyTable, p: PlanBar): RenderElement {
     const wordsPx = isBeside ? forWords : maxPx
     const isRow = isJoined || isBeside
     const hintPx = forWords - (isRow && s.words ? (isBeside ? forWords : measure(s.words, SIZE.words)) + GAP_PX : 0)
+    // The app wraps a row only where a width bounds it: buttons too wide for one line would leave the window
+    const bound = buttonsPx(s.buttons) > maxPx ? { width: Math.floor(maxPx / PX_PER_COLUMN) } : {}
     return (
-      <Box key={s.key} flexDirection={isRow ? 'row' : 'column'} alignItems={isRow ? 'center' : 'flex-start'} columnGap={1} rowGap={0.1} flexShrink={0}>
+      <Box key={s.key} flexDirection={isRow ? 'row' : 'column'} alignItems={isRow ? 'center' : 'flex-start'} columnGap={1} rowGap={0.1} flexShrink={0} {...bound}>
         {s.words
           ? <Box key={s.wordsKey} flexDirection="column" flexShrink={0}>
               {wrap(s.words, SIZE.words, wordsPx, s.lines).map((line, i) => say(`line-${i}`, [{ words: line, tone: s.tone }], SIZE.words, wordsPx))}
@@ -145,32 +154,50 @@ export function planBar(el: AnyTable, p: PlanBar): RenderElement {
     const words = w.isAsking ? askingWords(w, isPicking)
       : w.focus?.kind === 'outside' ? tr`ta sesja: poza planem`
         : plan.kind === 'none' ? tr`brak aktywnego planu` : tr`plan nieznany: ${plan.reason}`
-    const post = p.project && Svg ? signpost(p.project.name, p.project.branch, signPx(whole, 0)) : null
-    if (post && Svg) {
-      const roomCells = whole - Math.ceil(post.width / PX_PER_COLUMN) - PLACE.gap
-      const roomPx = Math.floor(roomCells * PX_PER_COLUMN)
+    const post = p.project && Svg ? signpost(p.project.name, p.project.branch, signPx(whole, 0, full)) : null
+    const roomCells = post ? whole - Math.ceil(post.width / PX_PER_COLUMN) - PLACE.gap : whole
+    const roomPx = Math.floor(roomCells * PX_PER_COLUMN)
+    const where = !post && p.project ? [{ words: p.project.name, tone: 'here' as const }, ...(p.project.branch ? [{ words: p.project.branch, tone: 'm' as const }] : [])] : []
+    const sign = post && Svg ? <Box key="project" flexShrink={0}><Svg source={post.svg} alt={post.alt} width={post.width} height={post.height} /></Box> : null
+    const said = [...(words ? [{ key: 'words', words, tone: 't' as const }] : []), ...(w.mention ? [{ key: 'mention', words: w.mention, tone: 'm' as const }] : [])]
+    // Without a signpost they share one line, where only the last give way
+    const line: Words = [...where, ...said]
+    const isCut = (roomPx < LEAST_WORDS_PX && said.some((x) => measure(x.words, SIZE.words) > roomPx))
+      || (!sign && line.length > 1 && wordsSvg(line.slice(0, -1), SIZE.words).width + LEAST_MENTION_PX > roomPx)
+    if (isCut || (step !== null && buttonsPx(step.buttons) > roomPx)) {
+      // Where, what is said, what to do: under each other, each with the whole width. What is said stays beside the
+      // signpost where it can be read there: a line less
+      const fullPx = Math.floor(full * PX_PER_COLUMN)
+      const isSaidBeside = sign !== null && roomPx >= LEAST_BESIDE_PX && (!words || measure(words, SIZE.words) <= roomPx)
+      const saidIn = (px: number) => said.map((x) => say(x.key, [x], SIZE.words, px))
+      return (
+        <Box key="relai-band-frame" flexDirection="column" alignItems="flex-start" rowGap={0.1} paddingX={1}>
+          <Box key="plan-line" flexDirection="row" alignItems="center" justifyContent="space-between" columnGap={1} width={full} flexShrink={0}>
+            {sign && isSaidBeside
+              ? <Box key="beside" flexDirection="row" alignItems="center" columnGap={PLACE.gap} flexShrink={0}>{sign}<Box key="said" flexDirection="column" flexShrink={0}>{saidIn(roomPx)}</Box></Box>
+              : sign ?? (where.length ? say('where', where, SIZE.words, roomPx) : <Box key="where" />)}
+            <Box key="to-pane" flexShrink={0}>{button(pane)}</Box>
+          </Box>
+          {isSaidBeside ? null : saidIn(fullPx)}
+          {step ? drawStep(step, fullPx, isOneLine(step, fullPx)) : null}
+        </Box>
+      )
+    }
+    if (sign) {
       return atEnd(
         <Box key="plan" flexDirection="row" alignItems="center" columnGap={PLACE.gap} flexShrink={0}>
-          <Box key="project" flexShrink={0}><Svg source={post.svg} alt={post.alt} width={post.width} height={post.height} /></Box>
+          {sign}
           <Box key="beside" flexDirection="row" flexWrap="wrap" alignItems="center" justifyContent="space-between" columnGap={PLACE.gap} rowGap={0.1} width={roomCells} flexShrink={0}>
-            {words || w.mention
-              ? <Box key="said" flexDirection="column" flexShrink={0}>
-                  {words ? say('words', [{ words, tone: 't' }], SIZE.words, roomPx) : null}
-                  {w.mention ? say('mention', [{ words: w.mention, tone: 'm' }], SIZE.words, roomPx) : null}
-                </Box>
-              : null}
+            {said.length ? <Box key="said" flexDirection="column" flexShrink={0}>{said.map((x) => say(x.key, [x], SIZE.words, roomPx))}</Box> : null}
             {step ? drawStep(step, roomPx, isOneLine(step, roomPx)) : null}
           </Box>
         </Box>,
       )
     }
-    const where = p.project ? [{ words: p.project.name, tone: 'here' as const }, ...(p.project.branch ? [{ words: p.project.branch, tone: 'm' as const }] : [])] : []
-    const line: Words = [...where, ...(words ? [{ words, tone: 't' as const }] : []), ...(w.mention ? [{ words: w.mention, tone: 'm' as const }] : [])]
-    const maxPx = whole * PX_PER_COLUMN
     return atEnd(
       <Box key="plan" flexDirection="row" flexWrap="wrap" alignItems="center" justifyContent="space-between" columnGap={PLACE.gap} rowGap={0.1} width={whole} flexShrink={0}>
-        {line.length ? say('words', line, SIZE.words, maxPx) : null}
-        {step ? drawStep(step, maxPx, isOneLine(step, maxPx)) : null}
+        {line.length ? say('words', line, SIZE.words, roomPx) : null}
+        {step ? drawStep(step, roomPx, isOneLine(step, roomPx)) : null}
       </Box>,
     )
   }
@@ -182,7 +209,7 @@ export function planBar(el: AnyTable, p: PlanBar): RenderElement {
   const states = stages.map((s) => ({ id: s.id, state: stateOf(w, plan, s) }))
   // The signpost stands before the road and takes its place from the row, at any width: which project a window is in is
   // asked most where several narrow ones stand side by side
-  const sign = p.project && Svg && stages.length ? signpost(p.project.name, p.project.branch, signPx(whole, stages.length)) : null
+  const sign = p.project && Svg && stages.length ? signpost(p.project.name, p.project.branch, signPx(whole, stages.length, full)) : null
   const signCells = sign ? Math.ceil(sign.width / PX_PER_COLUMN) + 1 : 0
   const size = sign ? { ...PLACE, few: PLACE.few - 1 } : PLACE
   const beside = placeBar(stages.length, whole - signCells, size)
@@ -212,7 +239,9 @@ export function planBar(el: AnyTable, p: PlanBar): RenderElement {
     const pipe = points && Svg && px >= PIPE.least ? pointsPipe(points.done, points.total, Math.floor(Math.min(PIPE.most, px))) : null
     return pipe && Svg ? <Box key="points" flexShrink={0}><Svg source={pipe.svg} alt={tr`${points?.done} z ${points?.total}`} width={pipe.width} height={pipe.height} /></Box> : null
   }
-  const title: Words = [{ words: tr`${plan.closed} z ${plan.stages}`, tone: 'ok' }, { words: w.unit === 'paczek' ? tr`${plan.plan} · odnoga` : plan.plan, tone: 'm' }, ...(w.mention ? [{ words: w.mention, tone: 'm' as const }] : [])]
+  const own: Words = [{ words: tr`${plan.closed} z ${plan.stages}`, tone: 'ok' }, { words: w.unit === 'paczek' ? tr`${plan.plan} · odnoga` : plan.plan, tone: 'm' }]
+  /** Only the last words of a line give way: where the name alone fills it, the mention of another plan goes first. */
+  const titleFor = (maxPx: number): Words => (w.mention && wordsSvg(own, SIZE.title).width + LEAST_MENTION_PX < maxPx ? [...own, { words: w.mention, tone: 'm' }] : own)
   const nameParts = (maxPx: number): Words => (chosen
     ? [{ words: chosen.id, tone: state === 'wait' || state === 'skipped' ? 't' : noteTone }, { words: fit(chosen.name || plan.plan, SIZE.name, maxPx - measure(chosen.id, SIZE.name) - SIZE.name), tone: 't' }]
     : [{ words: fit(plan.plan, SIZE.name, maxPx), tone: 't' }])
@@ -245,7 +274,7 @@ export function planBar(el: AnyTable, p: PlanBar): RenderElement {
   const isByStage = isUnder && stagePx + panePx <= full * PX_PER_COLUMN
   const shown = !isStepShown || !step ? null : isUnder && !isByStage ? { ...step, buttons: [...step.buttons, pane] } : step
   const px = (cells: number) => Math.floor(cells * PX_PER_COLUMN)
-  const drawTitle = (maxPx: number) => say('plan-title', title, SIZE.title, maxPx)
+  const drawTitle = (maxPx: number) => say('plan-title', titleFor(maxPx), SIZE.title, maxPx)
   const body = (): RenderChildren => {
     if (place.kind === 'apart') {
       // At rest the last block says what comes after, so the bar keeps its shape when a step comes
@@ -281,7 +310,7 @@ export function planBar(el: AnyTable, p: PlanBar): RenderElement {
     )
   }
   const way = sign && Svg
-    ? <Box key="way" flexDirection="row" alignItems="center" columnGap={1} flexShrink={0}>
+    ? <Box key="way" flexDirection="row" alignItems="center" columnGap={sign.width / PX_PER_COLUMN + 1 + Math.min(stages.length, LEAST_TILES) * TILE_CELLS > full ? 0 : 1} flexShrink={0}>
         <Box key="project" flexShrink={0}><Svg source={sign.svg} alt={sign.alt} width={sign.width} height={sign.height} /></Box>
         {road}
       </Box>

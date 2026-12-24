@@ -910,3 +910,37 @@ Autor: RelAI (Opus 5.6) + Lukasz
 **Do zrobienia przez człowieka:**
 
 - Bez nowych pozycji; otwarte bramki stoją w `STATUS.md` obu planów. Próbny panel zdejmuje sesja prowadząca, gdy Łukasz skończy oglądać.
+
+### 2026-12-24 — Paski planu i cache mieszczą się w wąskim oknie
+
+Autor: RelAI (Opus 5.6) + Lukasz
+
+**Zrobione:**
+
+- Usterka z wpisu E7, poprawiona za zgodą Łukasza („tak”) przed wydaniem 2. Aplikacja zawija rząd tylko w ramce o podanej szerokości, a ramka przycisków jej nie miała.
+- **Pasek planu** (`plan-bar.tsx`): bez drogi etapów słowa i przyciski schodzą pod drogowskaz, gdy obok się nie mieszczą. Tytuł odnogi gubi najpierw wzmiankę
+  o innym planie, a drogowskaz zostawia miejsce najkrótszej drodze.
+- **Pasek cache** (`register.tsx`): „Nowa sesja” i „Zostań” schodzą pod słowa poniżej 57 kolumn w aplikacji i 46 w terminalu. Szerzej stoją obok, jak
+  w kalibracji z 2026-10-14.
+- Nowy test `panel/hooks/plan-bar-width.test.ts`: dziesięć stanów pracy, dwanaście kroków i kart, cztery drogowskazy, oba języki, okna 31–180 kolumn.
+  `band.test.ts` nie pomija już okien poniżej 40 kolumn. DESIGN 1.13, lekcja L-0429.
+
+**Zweryfikowane — jak dokładnie:**
+
+- Nowy test na kodzie sprzed poprawki: 641 zestawień stanu, języka i zakresu szerokości poza oknem; po poprawce 0. Test wąskiego paska cache: 52 porażki przed, 0 po.
+- Porównanie 4800 polskich pasków planu przy dziesięciu szerokościach: 4064 bez zmian, 403 wychodziły poza okno i już nie wychodzą, 333 mieściły się i też się zmieniły.
+  Od 60 kolumn zmiany dotyczą tytułu odnogi i pasków bez planu z szerokimi przyciskami.
+- Panel 1687 z 1687, cache-keeper 524 z 524 na 2.1.357. Na 2.1.295: panel 1682 z 1687 (pięć znanych), cache-keeper 524 z 524. Rdzeń panelu 414, adaptery 3,
+  kontrakt ustawień cache 1, bez porażek. `sync-panel-core.js --check`, `words-check.js` i `plugin validate` obu modów przechodzą.
+- Zrzuty w Edge przed i po: pasek planu przy 31 i 46 kolumnach w ciemnym i jasnym, pasek cache przy 31–90 w ciemnym. W aplikacji nikt ich jeszcze nie widział.
+- Strażnik polskich słów porównywał liczby po kolei i liczył każdą linię dwa razy, więc padł od samego złamania linii w innym miejscu. Teraz liczy raz, a test
+  kontrolny pilnuje, że zmieniona i zgubiona liczba dalej wychodzi.
+
+**Świadomie odłożone:**
+
+- Pasek agentów nie był mierzony tą miarką; usterki na nim nie zgłoszono.
+- Oceny wpływu nie robił osobny subagent, choć `test-scope.js` go zalecał: zamiast niej poszły pełne zestawy obu modów i rdzenia.
+
+**Do zrobienia przez człowieka:**
+
+- Obejrzeć paski w wąskim oknie razem z resztą (bramka „Obejrzenie…” w `STATUS.md`). OTWARTE.

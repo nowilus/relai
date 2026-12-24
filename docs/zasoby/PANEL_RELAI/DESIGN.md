@@ -1,6 +1,6 @@
 # DESIGN — panel RelAI i paski nad promptem (Claude Code, aplikacja desktopowa)
 
-Wersja: **1.12** · Data: 2026-12-24 (1.12: §5.1 — język projektu; 1.11: §4 — wszystkie zakładki w Szlaku, kartka jest historią, §4.1c — zasady zakładek po E5 i E6, §5–§7 i §9 uzgodnione z kodem; 1.10: §4.1b — Szlak we wspólnym kodzie, sześć scen, droga zapasowa, §5 — nagłówki literami Nunito; 1.9: §4.1b — Szlak, wygląd wybrany w NOWY_WYGLAD E1; 1.8: §4.1a — pas pod zakładkami, słowa i klawisze, §3.4 — „Panel” na pasku planu; 1.7: §3.6 — słój kontekstu pokazuje drogę do auto-compactu; 1.6: §3 — drogowskaz w każdym
+Wersja: **1.13** · Data: 2026-12-24 (1.13: §3.4 i §3.6 — wąskie okno: słowa i przyciski schodzą pod spód; 1.12: §5.1 — język projektu; 1.11: §4 — wszystkie zakładki w Szlaku, kartka jest historią, §4.1c — zasady zakładek po E5 i E6, §5–§7 i §9 uzgodnione z kodem; 1.10: §4.1b — Szlak we wspólnym kodzie, sześć scen, droga zapasowa, §5 — nagłówki literami Nunito; 1.9: §4.1b — Szlak, wygląd wybrany w NOWY_WYGLAD E1; 1.8: §4.1a — pas pod zakładkami, słowa i klawisze, §3.4 — „Panel” na pasku planu; 1.7: §3.6 — słój kontekstu pokazuje drogę do auto-compactu; 1.6: §3 — drogowskaz w każdym
 stanie, model agenta jako obiekt; 1.5: §3 — trzy paski rysowane od nowa: plan ze szlakiem etapów
 i następnym krokiem, agenci, cache z sześcioma obiektami; plan USPRAWNIENIA_PANELU E8, Aneksy B i C;
 1.4: §3 — przyciski paska postępu jako duchy z odstępem `xs`, krótkie etykiety poniżej 48 kolumn; 1.3: E5 — natywny dymek, siatka baterii, wiersz kontekstu
@@ -149,6 +149,11 @@ o słabszym modelu stoi przed kliknięciem. Decyduje czysta funkcja `nextStep`
 **„Panel”** stoi na pasku zawsze, jako cichy przycisk „Znaczek”, i otwiera `/relai-panel`. Nie dokłada wiersza: na wąskim
 pasku idzie na koniec linii z nazwą etapu, a gdy się tam nie mieści, do przycisków następnego kroku (`placeUnder`).
 
+**Wąskie okno.** Nic nie wychodzi poza okno ani nie zachodzi na „Panel”, od 31 kolumn w górę. Bez drogi etapów (brak planu, praca
+niewybrana, poza planem) słowa i przyciski stoją obok drogowskazu, dopóki się tam mieszczą. Potem schodzą pod niego na całą
+szerokość, a przyciski się zawijają. Wzmianka o innym planie znika z linii tytułu przed nazwą własnego planu. Aplikacja zawija
+rząd tylko w ramce o podanej szerokości, więc ramka z przyciskami dostaje szerokość. Pilnuje tego `plan-bar-width.test.ts`.
+
 ### 3.5 Agenci
 
 - Zwinięty pasek mówi, ilu agentów pracuje, ilu skończyło i ilu stanęło. Rozwinięty to też jeden rząd
@@ -172,7 +177,8 @@ pasku idzie na koniec linii z nazwą etapu, a gdy się tam nie mieści, do przyc
   część okna i podpis „kontekst”. Okno pochodzi z sesji, nigdy z tabeli modeli.
 - Pełne słowa stoją w natywnym dymku (`<title>`), a liczba zawsze obok obiektu.
 - Wiersz pod obiektami, także podpowiedź o nowej sesji, jest rysowany tym samym krojem: rada i liczby jasno, reszta
-  przygaszona. W wąskim oknie łamie się między słowami.
+  przygaszona. W wąskim oknie łamie się między słowami. Przyciski tego wiersza stoją obok słów, a schodzą pod nie dopiero
+  poniżej 57 kolumn (w terminalu 46), gdzie obok już by się nie zmieściły.
 
 ### 3.7 Litery i przyciski
 

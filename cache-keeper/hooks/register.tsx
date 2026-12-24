@@ -958,7 +958,12 @@ const COLUMN_GAP = 2 // cells between the grid's columns (brief v2 §5)
 const rowPx = (columns: number) => Math.max(10, columns - 2) * CELL_PX
 // What the event's two buttons take beside its words, with the app's badges of their keys
 const EVENT_BUTTONS_PX = 270
-const eventPx = (columns: number) => Math.max(140, rowPx(columns) - EVENT_BUTTONS_PX)
+// The least width of the words beside them, and the terminal's least window for both, in cells
+const EVENT_WORDS_PX = 140
+const EVENT_TERMINAL_CELLS = 46
+/** A window too narrow for the event's words and its buttons side by side: the buttons then stand under the words. */
+const isEventStacked = (columns: number, isDrawn: boolean) => (isDrawn ? rowPx(columns) < EVENT_WORDS_PX + EVENT_BUTTONS_PX : columns < EVENT_TERMINAL_CELLS)
+const eventPx = (columns: number) => (isEventStacked(columns, true) ? rowPx(columns) : rowPx(columns) - EVENT_BUTTONS_PX)
 
 // The event's words, drawn as every other word of the bars: a strong segment bright, the rest muted. A line too long
 // for its room breaks between words; a comma keeps to the figure before it, a dot between two phrases is a gap there.
@@ -1043,16 +1048,24 @@ function band($: $T, e: Resolved, columns: number, now: number) {
           </Box>
         )
         : <Box key="chip" flexShrink={1} flexDirection="row"><Text key="text" bold color={look}>{v.second.text}</Text></Box>
-    // The event never wraps its buttons under the text (calibration 2026-10-14, a narrow window):
-    // the lines shrink and wrap in their own column, the buttons keep their width on the right
+    // Beside the event's text its buttons never wrap (calibration 2026-10-14, a narrow window): the lines shrink and
+    // wrap in their own column, the buttons keep their width on the right. Where both do not fit, the buttons go under
     const buttons = secondButtons($, e, v.second.kind)
-    middle.push(
-      <Box key={`cache-${v.second.kind}`} flexDirection="row" flexWrap={v.second.lines ? 'nowrap' : 'wrap'} alignItems="center" columnGap={2} {...(isGui ? { marginTop: 1 } : {})}>
-        {v.second.lines
-          ? [lead, <Box key="buttons" flexShrink={0} flexDirection="row" columnGap={2}>{buttons}</Box>]
-          : [lead, ...buttons]}
-      </Box>,
-    )
+    const above = isGui ? { marginTop: 1 } : {}
+    middle.push(v.second.lines && isEventStacked(columns, Boolean(Svg))
+      ? (
+        <Box key={`cache-${v.second.kind}`} flexDirection="column" {...above}>
+          {lead}
+          <Box key="buttons" flexDirection="row" flexWrap="wrap" columnGap={2}>{buttons}</Box>
+        </Box>
+      )
+      : (
+        <Box key={`cache-${v.second.kind}`} flexDirection="row" flexWrap={v.second.lines ? 'nowrap' : 'wrap'} alignItems="center" columnGap={2} {...above}>
+          {v.second.lines
+            ? [lead, <Box key="buttons" flexShrink={0} flexDirection="row" columnGap={2}>{buttons}</Box>]
+            : [lead, ...buttons]}
+        </Box>
+      ))
   }
   if (Svg) return <Box key="relai-cache-card" flexDirection="column" paddingX={1}>{middle}</Box>
   return barCard(el, BAR_LOOK, isGui, columns, 'relai-cache-card', BAND.cache, middle, v.figure)

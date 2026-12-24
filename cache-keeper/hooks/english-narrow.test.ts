@@ -1,11 +1,11 @@
 import { expect, test } from 'claude-code/testing'
 import type { RenderNode } from 'claude-code'
-import { SCREENS, heardIn, see, world } from './english-fixture'
+import { SCREENS, figuresOf, heardIn, see, world } from './english-fixture'
 
 // The cache bar of an English project in a window of 31 columns, the narrowest the terminal's grid is measured at
 // (USPRAWNIENIA_PANELU E7): no word or button is cut that the Polish bar shows whole, and the bar grows no taller.
-// The row "start a new session" keeps its buttons beside its words and so needs 37–43 cells in either language; there
-// the English row may not ask for more than the Polish one.
+// The row "start a new session" kept its buttons beside its words at any width and left the window in both languages;
+// since the correction after E7 the buttons stand under the words there, so no bar is wider than its window.
 
 const COLUMNS = 31
 const COLUMN_PX = 7.5 // CSS px of a column of the app (register.tsx CELL_PX)
@@ -52,11 +52,27 @@ for (const s of SCREENS.filter((x) => !x.noBar)) for (const surface of ['termina
     const w = world(on)
     const [english, polish] = [await see($, w, { ...s, columns: COLUMNS }, surface, 'en'), await see($, w, { ...s, columns: COLUMNS }, surface, 'pl')]
       .map((seen) => (JSON.parse(seen.tree) as [RenderNode])[0]) as [RenderNode, RenderNode]
-    expect(narrowest(english)).toBeLessThanOrEqual(Math.max(COLUMNS, narrowest(polish)))
+    expect(narrowest(polish)).toBeLessThanOrEqual(COLUMNS)
+    expect(narrowest(english)).toBeLessThanOrEqual(COLUMNS)
     expect(measuresHeight(english)).toBeLessThanOrEqual(measuresHeight(polish))
     expect(cutWords(english)).toEqual([])
   })
 }
+
+// The words need 140 px and the buttons, with the app's badges of their keys, 270 (register.tsx): 410 px and the padding
+for (const surface of ['terminal', 'desktop'] as const) test(`a new session pays off (${surface}): the buttons beside the words where both fit, under them where not`, async ($, on) => {
+  const w = world(on)
+  const s = SCREENS.find((x) => x.name === 'a new session pays off')!
+  const wrong: string[] = []
+  for (const lang of ['pl', 'en'] as const) for (const columns of [31, 38, 45, 46, 56, 57, 60, 90]) {
+    const root = (JSON.parse((await see($, w, { ...s, columns }, surface, lang)).tree) as [RenderNode])[0]
+    const row = [...walk(root)].find((n) => String((n as { key?: unknown }).key ?? propsOf(n).key) === 'cache-event')
+    const isUnder = row !== undefined && propsOf(row).flexDirection === 'column'
+    if (!row || isUnder !== columns < (surface === 'desktop' ? 57 : 46)) wrong.push(`${lang} ${columns}: ${row ? (isUnder ? 'under' : 'beside') : 'no row'}`)
+    if (narrowest(root) > columns) wrong.push(`${lang} ${columns}: ${narrowest(root)} wide`)
+  }
+  expect(wrong).toEqual([])
+})
 
 test('the instrument sees a button and a label too long for the window (positive control)', () => {
   const button = { type: 'Button', props: { label: 'Keep the cache of this session warm' }, children: [] } as unknown as RenderNode
@@ -64,4 +80,14 @@ test('the instrument sees a button and a label too long for the window (positive
   expect(narrowest(row)).toBeGreaterThan(COLUMNS)
   const drawn = { type: 'Button', props: { label: 'x' }, children: [{ type: 'Svg', props: { width: 260 }, children: [] }] } as unknown as RenderNode
   expect(narrowest(drawn)).toBeGreaterThan(COLUMNS)
+})
+
+test('figures are compared through a line broken elsewhere, and a changed or lost one is still seen (positive control)', () => {
+  const line = (...parts: string[]) => [{ where: 'Svg', text: parts.join(' ') }, ...parts.map((text) => ({ where: 'Svg (letters)', text }))]
+  const whole = figuresOf([...line('po', '2', 'z limitu 5 h')])
+  expect(whole).toEqual(['2', '5'])
+  expect(figuresOf([...line('after', '2'), ...line('of 5 h limit')])).toEqual(whole)
+  expect(figuresOf([...line('after', '3'), ...line('of 5 h limit')])).not.toEqual(whole)
+  expect(figuresOf([...line('after'), ...line('of 5 h limit')])).not.toEqual(whole)
+  expect(figuresOf([{ where: 'Svg', text: 'the last 7 days' }, { where: 'Svg (letters)', text: 'days' }])).toEqual(['7']) // an alt that says more is heard
 })

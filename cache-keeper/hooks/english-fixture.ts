@@ -179,9 +179,16 @@ const HOUR = /(?:(?:\d{1,2}\.\d{2}|\d{4}-\d{2}-\d{2}) )?\d{2}:\d{2}/g
 const FIGURE = /\d+(?:\.\d+)*/g
 // The source of a price list is a Polish sentence with a date of its own, so an English project does not hear it
 const PRICE_LINE = /^(?:Cennik|Prices): .*$/gm
+/** Without the alt of a drawing that only repeats its letters: a line broken elsewhere would put the repeats in another order. */
+const heardOnce = (heard: readonly Heard[]): Heard[] => heard.filter((h, i) => {
+  if (h.where !== 'Svg') return true
+  const after = heard.slice(i + 1)
+  const end = after.findIndex((x) => x.where !== 'Svg (letters)')
+  return after.slice(0, end < 0 ? after.length : end).map((x) => x.text).join(' ') !== h.text
+})
 /** Every figure of a screen in the order it is met; the words of the two languages differ, the figures must not. */
 export const figuresOf = (heard: readonly Heard[]): string[] =>
-  heard.filter((h) => h.where !== 'command description').map((h) => h.text).join(' ').replace(PRICE_LINE, '').replace(HOUR, '').replace(/(\d),(\d)/g, '$1.$2').match(FIGURE) ?? []
+  heardOnce(heard).filter((h) => h.where !== 'command description').map((h) => h.text).join(' ').replace(PRICE_LINE, '').replace(HOUR, '').replace(/(\d),(\d)/g, '$1.$2').match(FIGURE) ?? []
 
 export type Screen = { name: string, build: ($: Engine, w: World) => Promise<unknown>, columns?: number, noBar?: boolean }
 
