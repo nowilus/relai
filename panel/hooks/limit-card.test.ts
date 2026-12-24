@@ -1,7 +1,10 @@
 import { describe, expect, mock, test, type TestBody } from 'claude-code/testing'
 import type { On, RenderNode } from 'claude-code'
+import { heard, openPart } from './costs-fixture'
 import { BAND, BAR } from './core/theme.mjs'
 import { presetsFor, rulerColor, rulerSvg, usedWords } from './limit-ruler'
+import { kids } from './tabs-fixture'
+import type { Any } from './tabs-fixture'
 
 // The plan-limit thresholds on the Koszty tab (LIMIT_CHECKPOINT E4, Aneks B; the ruler and the
 // value buttons of Aneks E, Łukasz's choice 2026-10-11): a row per window — its name and where the
@@ -58,18 +61,19 @@ async function costs($: Engine, surface: 'terminal' | 'desktop' = 'terminal', co
   await $.command.run({ command: 'relai-panel' } as never)
   const ui = await $.ui.mount({ plugin: 'relai-panel', surface, ...pane, props: { ...pane.props, bodyColumns: columns } })
   await ui.press({ key: 'tab-costs' })
+  await openPart(ui, 'limits')
   return ui
 }
 
 const words = (n: RenderNode | undefined): string[] => (n === undefined ? [] : typeof n === 'string' ? [n] : ((n as { children?: RenderNode[] }).children ?? []).flatMap(words))
 const propsOf = (n: RenderNode | undefined) => ((n as { props?: Record<string, unknown> } | undefined)?.props ?? {})
-// The value buttons of a window, in order, and which one is lit (a native Button: its label is a prop)
+// The value buttons of a window, in order, and which one is lit: in words by its dot, drawn by the picture of the main one
 async function buttons(ui: Awaited<ReturnType<typeof costs>>, w: 'five' | 'week') {
   const row = await ui.find({ key: `cost-limit-${w}` })
   const found: { label: string, variant: string }[] = []
   const walk = (n: RenderNode) => {
     if (typeof n === 'string') return
-    if (n.type === 'Button') found.push({ label: String(propsOf(n).label), variant: String(propsOf(n).variant ?? '') })
+    if (n.type === 'Button') found.push({ label: propsOf(n).label === undefined ? heard(n as Any).trim() : String(propsOf(n).label), variant: String(propsOf(n).variant ?? '') })
     for (const k of (n as { children?: RenderNode[] }).children ?? []) walk(k)
   }
   if (row) walk(row)
@@ -81,10 +85,10 @@ describe('the limit card on the Koszty tab (Aneks E: a ruler and value buttons)'
     world(on, { [SETTINGS]: settings() }, { limits: [{ kind: 'five_hour', percentUsed: 23 }, { kind: 'seven_day', percentUsed: 6 }] })
     const ui = await costs($)
     const five = words(await ui.find({ key: 'cost-limit-five' })).join(' ')
-    expect(five).toContain('limit 5 h')
-    expect(five).toContain('próg: domyślny')
-    expect(five).toContain('zużyte 23 % · do progu 67 pkt')
-    expect(words(await ui.find({ key: 'cost-limit-week' })).join(' ')).toContain('zużyte 6 % · do progu 92 pkt')
+    expect(five).toContain('Limit 5 godzin')
+    expect(five).toContain('Ostrzeżenie przy 90 % (wartość domyślna)')
+    expect(five).toContain('zużyte 23 % · ostrzeżenie za 67 %')
+    expect(words(await ui.find({ key: 'cost-limit-week' })).join(' ')).toContain('zużyte 6 % · ostrzeżenie za 92 %')
     await ui.unmount()
   })
 
@@ -96,7 +100,7 @@ describe('the limit card on the Koszty tab (Aneks E: a ruler and value buttons)'
       { label: '85 %', variant: 'secondary' }, { label: '● 90 %', variant: 'secondary' }, { label: '95 %', variant: 'secondary' }, { label: 'Inna…', variant: 'secondary' },
     ])
     expect((await buttons(ui, 'week')).map((b) => `${b.label}:${b.variant}`)).toEqual(['95 %:secondary', '● 97 %:secondary', '98 %:secondary', '99 %:secondary', 'Inna…:secondary'])
-    expect(words(await ui.find({ key: 'cost-limit-week' })).join(' ')).toContain('próg: ten projekt')
+    expect(words(await ui.find({ key: 'cost-limit-week' })).join(' ')).toContain('Ostrzeżenie przy 97 % (ustawione dla tego projektu)')
     // No "Zmień" any more: the values are the change
     expect((await ui.findAll({ type: 'Button' })).some((b) => b.props.label === 'Zmień')).toBe(false)
     await ui.unmount()
@@ -109,9 +113,8 @@ describe('the limit card on the Koszty tab (Aneks E: a ruler and value buttons)'
       [`${HOME}/.claude/relai/USTAWIENIA.md`]: settings('| 2026-10-11 | Próg limitu | 80 |'),
     })
     const ui = await costs($, 'desktop')
-    expect(words(await ui.find({ key: 'cost-limit-five' })).join(' ')).toContain('próg: ta sesja')
-    expect((await buttons(ui, 'five')).find((b) => b.label.startsWith('● '))?.label).toBe('● 85 %')
-    expect(words(await ui.find({ key: 'cost-limit-week' })).join(' ')).toContain('próg: ten projekt')
+    expect(words(await ui.find({ key: 'cost-limit-five' })).join(' ')).toContain('Ostrzeżenie przy 85 % (ustawione dla tej sesji)')
+    expect(words(await ui.find({ key: 'cost-limit-week' })).join(' ')).toContain('Ostrzeżenie przy 95 % (ustawione dla tego projektu)')
     await ui.unmount()
   })
 
@@ -129,6 +132,7 @@ describe('the limit card on the Koszty tab (Aneks E: a ruler and value buttons)'
     await ui.unmount()
     const again = await $.ui.mount({ plugin: 'relai-panel', surface: 'terminal', ...pane })
     await again.press({ key: 'tab-costs' }).catch(() => undefined)
+    await openPart(again, 'limits')
     expect((await buttons(again, 'week')).find((b) => b.label.startsWith('● '))?.label).toBe('● 99 %')
     await again.unmount()
   })
@@ -163,8 +167,8 @@ describe('the limit card on the Koszty tab (Aneks E: a ruler and value buttons)'
     expect(five.isInteractive).toBe(true)
     expect(String(five.source)).toContain(`width="95%"`)
     expect(String(five.source)).toContain(`fill="${CLAY}"`)
-    expect(String(five.source)).toContain('próg 90 %')
-    expect(String(five.alt)).toContain('zużyte 95 % · ponad progiem')
+    expect(String(five.source)).toContain('ostrzeżenie 90 %')
+    expect(String(five.alt)).toContain('zużyte 95 % · po ostrzeżeniu')
     const week = await ruler('week')
     expect(String(week.source)).toContain(`fill="${SAGE}"`)
     expect(String(week.source)).toContain('x="98%"')
@@ -182,8 +186,8 @@ describe('the limit card on the Koszty tab (Aneks E: a ruler and value buttons)'
 
 describe('the ruler alone', () => {
   test('the words: room to the threshold, past it, no data', () => {
-    expect(usedWords(23, 90)).toBe('zużyte 23 % · do progu 67 pkt')
-    expect(usedWords(90, 90)).toBe('zużyte 90 % · ponad progiem')
+    expect(usedWords(23, 90)).toBe('zużyte 23 % · ostrzeżenie za 67 %')
+    expect(usedWords(90, 90)).toBe('zużyte 90 % · po ostrzeżeniu')
     expect(usedWords(null, 90)).toBe('brak danych o zużyciu')
   })
 
@@ -202,8 +206,8 @@ describe('the ruler alone', () => {
   })
 
   test('the threshold label leans away from the edge it is near', () => {
-    expect(rulerSvg(23, 98)).toMatch(/<text[^>]*x="98%"[^>]*text-anchor="end"[^>]*>próg 98 %<\/text>/)
-    expect(rulerSvg(23, 5)).toMatch(/<text[^>]*x="5%"[^>]*text-anchor="start"[^>]*>próg 5 %<\/text>/)
+    expect(rulerSvg(23, 98)).toMatch(/<text[^>]*x="98%"[^>]*text-anchor="end"[^>]*>ostrzeżenie 98 %<\/text>/)
+    expect(rulerSvg(23, 5)).toMatch(/<text[^>]*x="5%"[^>]*text-anchor="start"[^>]*>ostrzeżenie 5 %<\/text>/)
     expect(rulerSvg(null, 90)).not.toContain('class="fill"')
   })
 })
@@ -247,16 +251,17 @@ describe('the limit card in a narrow pane', () => {
 })
 
 describe('the two rulers end in one column (E4, live 2026-10-15)', () => {
-  test('both windows\' buttons take the room of the wider set: the rulers are as long as each other', async ($, on) => {
-    // Live 2026-10-15 (WYGLAD_PANELU E4): five buttons by "limit 5 h", four by "limit tygodnia" —
-    // the 5 h ruler ended ~70 px before the week's (DESIGN.md 4.3: one column of buttons)
+  test('each ruler has a line of its own over its buttons, so both are as wide as the pane whatever the buttons are', async ($, on) => {
+    // Live 2026-10-15 (WYGLAD_PANELU E4): five buttons by "limit 5 h", four by "limit tygodnia" — with the buttons beside
+    // it the 5 h ruler ended ~70 px before the week's (DESIGN.md 4.3). In the trail look nothing stands beside a ruler
     world(on, { [SETTINGS]: settings('| 2026-10-11 | Próg limitu tygodnia | 97 |') })
     const ui = await costs($, 'desktop')
-    const act = async (w: 'five' | 'week') => propsOf(await ui.find({ key: `cost-limit-${w}-act` })).minWidth
     expect((await buttons(ui, 'five')).length).not.toBe((await buttons(ui, 'week')).length) // positive control: the sets differ
-    const five = await act('five')
-    expect(typeof five).toBe('number')
-    expect(await act('week')).toBe(five)
+    for (const w of ['five', 'week']) {
+      const parts = kids((await ui.find({ key: `cost-limit-${w}` })) as Any)
+      expect(parts.map((n) => String((n as { key?: string }).key ?? propsOf(n as RenderNode).key))).toEqual([`cost-limit-${w}-name`, `cost-limit-${w}-gauge`, `cost-limit-${w}-act`])
+      expect(propsOf((await ui.find({ key: `cost-limit-${w}` })) as RenderNode).flexDirection).toBe('column')
+    }
     await ui.unmount()
   })
 })

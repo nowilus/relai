@@ -1,3 +1,4 @@
+import { heard, readAll } from './costs-fixture'
 import { describe, expect, mock, test, type TestBody } from 'claude-code/testing'
 import type { On, RenderElement, RenderNode, TurnStepResult } from 'claude-code'
 import { fileName, serializeRecords, stepRecord } from './core/measure.mjs'
@@ -153,19 +154,19 @@ describe('the pane reads when a tab opens, not when it draws (Z3)', () => {
     n.prices = 0 // "Teraz", the tab the pane opens on, has its own read of the prices
     await ui.press({ key: 'tab-costs' })
     await clock.advance(1) // the plan bar's one look at git after the session's start (E8) is no redraw
-    expect(n.prices).toBe(1) // one pass of the costs' loader
-    expect(textOf(await ui.drawn())).toContain('Suma sesji')
+    expect(n.prices).toBe(2) // one pass of the costs' loader and one of the savings'
+    expect(heard((await ui.drawn()) as never)).toContain('Zmierzone przez panel')
     const before = { fs: n.fs, process: n.process }
     // A redraw from the host (the pane mounted again) and the end of any flash: from memory
     await ui.unmount()
     const again = await $.ui.mount({ plugin: 'relai-panel', surface: 'desktop', ...pane(100) })
     await clock.advance(1000)
-    expect(textOf(await again.drawn())).toContain('Suma sesji')
+    expect(heard((await again.drawn()) as never)).toContain('Zmierzone przez panel')
     expect({ fs: n.fs, process: n.process }).toEqual(before)
     // The tab chosen again asks what moved, and nothing did (USPRAWNIENIA_PANELU E2; what does move
     // is in data-safety.test.ts)
     await again.press({ key: 'tab-costs' })
-    expect(n.prices).toBe(1)
+    expect(n.prices).toBe(3) // the costs from memory; the savings look into their ledger at each opening, as their own tab did
     await again.unmount()
   })
 
@@ -279,15 +280,16 @@ describe('the drawn tree stays under its budget for the worst data (Z3)', () => 
   test('costs: a crew session of 14 agents, 14 stages and 400 calls', async ($, on) => {
     world(on, { ...BASE, ...crewSession(14, 14, 400) })
     const ui = await open($, 'costs')
-    // The worst drawing: every section unfolded (Z2 folds them by default, brief v2 §7)
-    for (const s of ['stages', 'turns', 'agents', 'models', 'pricing']) await ui.press({ key: `fold-costs:${s}` })
-    const tree = await ui.drawn()
-    const w = weight(tree)
-    expect(`${w.chars} jednostek, ${w.svgs} Svg`).toBe(`${Math.min(w.chars, TREE_BUDGET - 1)} jednostek, ${w.svgs} Svg`)
-    const text = textOf(tree)
-    expect(text).toContain('… jeszcze 2') // agents and stages past twelve, in one line each
-    expect(text).toMatch(/✓ Etapy i „poza etapem” razem \$[\d.,]+ = suma sesji/) // the check still sums every stage
-    expect(groundsOf(tree)).toEqual([])
+    // Every part and every split, one after the other: one of each is open at a time (USPRAWNIENIA_PANELU E6)
+    const { trees, words } = await readAll(ui)
+    expect(trees.length).toBeGreaterThan(5)
+    for (const tree of trees as RenderNode[]) {
+      const w = weight(tree)
+      expect(`${w.chars} jednostek, ${w.svgs} Svg`).toBe(`${Math.min(w.chars, TREE_BUDGET - 1)} jednostek, ${w.svgs} Svg`)
+      expect(groundsOf(tree)).toEqual([])
+    }
+    expect(words).toContain('… jeszcze 2') // agents and stages past twelve, in one line each
+    expect(words).toMatch(/Razem \$[\d.,]+, tyle samo co suma sesji/) // the check still sums every stage
     await ui.unmount()
   })
 })
@@ -342,7 +344,7 @@ describe('the panel during a turn (Z4)', () => {
     await step($, 't1', 0)
     await $.turn.complete({ answer: 'ok', durationMs: 1000, isAborted: false, turnId: 't1', reason: 'answer' } as never)
     await clock.settle()
-    expect(textOf(await ui.drawn())).toContain('Suma sesji')
+    expect(heard((await ui.drawn()) as never)).toContain('Zmierzone przez panel')
     expect(n.read.filter(old).length).toBe(3)
     const own = `${CWD}/.claude/relai/pomiary/${fileName(new Date(NOW), SESSION)}`
     expect(n.read.slice(mark).filter((p) => p.includes('/.claude/relai/pomiary/') && p !== own)).toEqual([])

@@ -15,6 +15,7 @@ import type { Ctx, Parts } from './pane-parts'
 const CHART_COLUMNS = 40 // a column's card weighs ~1.4 k characters
 const PLOT = 120
 type Part = (typeof CATS)[number][0]
+const IN_CARD: Record<Part, string> = { input: 'nowy tekst', cacheRead: 'z pamięci', cacheWrite: 'zapis pamięci', output: 'odpowiedzi' } // the card is narrow
 
 export const whoOf = (x: { agent: string | null, kind?: string }) => (x.kind === 'compact' ? 'skracanie rozmowy' : x.agent === null ? 'główna rozmowa' : `agent ${x.agent.slice(0, 8)}`)
 export const peakOf = (calls: readonly CallCost[]) => calls.reduce<CallCost | undefined>((best, x) => ((x.usd ?? -1) > (best?.usd ?? -1) ? x : best), undefined)
@@ -32,7 +33,7 @@ function pointsOf(p: Parts, calls: CallCost[], ranges: [number, number][]) {
       value,
       head: group.length === 1 ? `${from} · ${whoOf(group[0]!)}` : `${from === to ? from : `${from}–${to}`} · ${p.nCalls(group.length)}`,
       figure: p.money(value) + (priced.length < group.length && value !== null ? ' (częściowo)' : ''),
-      rows: CATS.map(([k, label, color]) => ({ color, label, value: `${tokens(sum(k))} · ${priced.length ? usd(sumUsd(k)) : '—'}` })),
+      rows: CATS.map(([k, , color]) => ({ color, label: IN_CARD[k], value: `${tokens(sum(k))} · ${priced.length ? usd(sumUsd(k)) : '—'}` })),
     }
   })
 }

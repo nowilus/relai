@@ -325,10 +325,9 @@ describe('the map tab', () => {
     expect(out).toContain('pomiary sprzed znacznika etapu')
     expect(out).toContain('1 wywołanie · wszystkie sesje projektu')
     await ui.press({ key: 'tab-costs' })
-    await ui.press({ key: 'fold-costs:stages' }) // folded by default since brief v2 §7 (Z2)
-    const check = textOf(await ui.find({ key: 'cost-stages' }))
+    const check = textOf(await ui.drawn()) // "Wydane" opens split by stages
     expect(check).toContain('PANEL_X · E2')
-    expect(check).toContain('✓ Etapy i „poza etapem” razem $')
+    expect(check).toMatch(/Razem \$[0-9.,]+, tyle samo co suma sesji/)
   })
 
   test('nothing overflows a pane of 40 columns', async ($, on) => {

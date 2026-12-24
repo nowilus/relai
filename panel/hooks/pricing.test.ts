@@ -1,4 +1,6 @@
+import { heard, openPart, splitBy } from './costs-fixture'
 import { drawnCells } from './drawn-fixture'
+import type { Any } from './tabs-fixture'
 import { describe, expect, mock, test, type TestBody } from 'claude-code/testing'
 import type { On, RenderNode, TurnStepResult } from 'claude-code'
 import { PRICE_FILE, PRICING, PRICING_PAGE } from './core/pricing.mjs'
@@ -95,15 +97,7 @@ async function open($: Engine, tab: string, surface: 'terminal' | 'desktop' = 'd
   await $.command.run({ command: 'relai-panel' })
   const ui = await $.ui.mount({ plugin: 'relai-panel', surface, ...pane(columns) })
   await ui.press({ key: 'tab-' + tab })
-  // Brief v2 §7 (AUDYT_MODOW Z2): the price list is a folded section of the costs tab; these tests
-  // read it, and the models whose figures it changes, unfolded (a press only where it is still
-  // folded: the fold is kept in $.state across the mounts of one test)
-  if (tab === 'costs') {
-    for (const s of ['pricing', 'models']) {
-      const b = await ui.find({ key: `fold-costs:${s}` })
-      if (b && String((b.props as { label?: string }).label).startsWith('▸')) await ui.press({ key: `fold-costs:${s}` })
-    }
-  }
+  if (tab === 'costs') await openPart(ui, 'pricing') // one of the tab's five parts, one open at a time
   return ui
 }
 
@@ -158,9 +152,9 @@ describe('the price list in the RelAI panel', () => {
   test('the first "Tak" reads the page once and writes nothing; the second writes the list; the model then has a price', async ($, on) => {
     const calls = world(on, BASE)
     const ui = await open($, 'costs')
-    const before = textOf(await ui.find({ key: 'pr-m-0' }))
-    expect(before).toContain('claude-fable-5-1')
-    expect(before).toContain('brak ceny')
+    const listed = async () => heard((await ui.drawn()) as Any).split('Modele zmierzone w całym projekcie').at(-1)?.replace(/\s+/g, ' ') ?? ''
+    const before = await listed()
+    expect(before).toMatch(/claude-fable-5-1 4 pomiary brak ceny/)
     await ui.press({ key: 'pr-update' })
     await ui.press({ key: 'confirm-yes' })
     expect(calls.fetches.length).toBe(1)
@@ -184,12 +178,11 @@ describe('the price list in the RelAI panel', () => {
     const box = textOf(await ui.find({ key: 'cost-pricing' }))
     expect(box).not.toContain('bez ceny')
     expect(box).toContain('Cennik z 2027-01-09')
-    expect(textOf(await ui.find({ key: 'cost-models-1' }))).toContain('$20.00') // 4 × 100k output at $50 per million
     // The project's list of models says it too, where the person looks after a save
-    const after = textOf(await ui.find({ key: 'pr-m-0' }))
-    expect(after).toContain('claude-fable-5-1')
-    expect(after).toContain('4 rekordy')
-    expect(after).toContain('$20.00')
+    const after = await listed()
+    expect(after).toMatch(/claude-fable-5-1 4 pomiary \$20\.00/) // 4 × 100k output at $50 per million
+    await splitBy(ui, 'models')
+    expect(heard((await ui.find({ key: 'cost-models' })) as Any)).toContain('claude-fable-5-1: $20.00')
     await ui.unmount()
   })
 

@@ -4,6 +4,8 @@ import type { On, RenderElement, RenderNode, TurnStepResult } from 'claude-code'
 import { RECORD_FIELDS } from './core/measure.mjs'
 import { BAND, THEME } from './core/theme.mjs'
 import { barRule } from './bar-card'
+import { heard, readAll, splitBy } from './costs-fixture'
+import type { Any } from './tabs-fixture'
 
 // The collector and the cost report of the RelAI panel (plan PANEL_CLAUDE, E3): every request of
 // the main loop and of subagents and each compaction to a file per session; sums without
@@ -81,17 +83,6 @@ async function settle($: Engine) {
   await ui.unmount()
 }
 
-// Brief v2 §7 (AUDYT_MODOW Z2): the sections under the tiles are folded by default and the fold is
-// kept in $.state. The report's tests read every section, as before Z2: each folded one is
-// unfolded (a press only where the button still says "Rozwiń", so a second mount keeps them open)
-type Mounted = { find: (q: { key: string }) => Promise<RenderNode | undefined>, press: (q: { key: string }) => Promise<unknown> }
-async function unfoldAll(ui: Mounted) {
-  for (const s of ['stages', 'turns', 'agents', 'models', 'pricing']) {
-    const b = await ui.find({ key: `fold-costs:${s}` })
-    if (b && typeof b !== 'string' && String((b.props as { label?: string }).label).startsWith('▸')) await ui.press({ key: `fold-costs:${s}` })
-  }
-}
-
 const lines = (text: string | undefined) => String(text ?? '').split('\n').filter(Boolean).map((l) => JSON.parse(l) as Record<string, unknown>)
 
 function pane(columns: number) {
@@ -167,7 +158,6 @@ describe('the cost report', () => {
     await $.command.run({ command: 'relai-panel' } as never)
     const ui = await $.ui.mount({ plugin: 'relai-panel', surface, ...pane(columns) })
     await ui.press({ key: 'tab-costs' })
-    await unfoldAll(ui)
     return ui
   }
 
@@ -178,22 +168,15 @@ describe('the cost report', () => {
     await step($, 'c6', 0, 'agent-1')
     for (const surface of ['desktop', 'terminal'] as const) {
       const ui = await costs($, surface)
-      const totalNode = await ui.find({ key: 'cost-total' })
-      const total = textOf(totalNode)
-      expect(total).toContain('Suma sesji')
+      const { words, trees } = await readAll(ui)
       // 0.439926 + 0.127083: the subagent's write at x1.25; a desktop draws it
-      const figure = [...walk(totalNode)].find((n) => (n.props as { alt?: string }).alt === '$0.57')
-      if (surface === 'desktop') expect(figure?.type).toBe('Svg')
-      else expect(total).toContain('$0.57')
-      expect(textOf(await ui.find({ key: 'legend-cacheWrite' }))).toContain('77.1k · $')
-      expect(await ui.find({ key: 'cost-agents-1-legend-output' })).toBeDefined() // the same legend on an agent
-      expect(await ui.find({ key: 'cost-agents-0' })).toBeDefined()
-      expect(textOf(await ui.find({ key: 'cost-agents-1' }))).toContain('subagent agent-1')
-      expect(textOf(await ui.find({ key: 'cost-models-0' }))).toContain('claude-opus-5-5')
-      const svgs = [...walk(await ui.drawn())].filter((n) => n.type === 'Svg')
-      if (surface === 'desktop') expect(svgs.some((n) => (n.props as { alt?: string }).alt === 'Koszty sesji')).toBe(true)
-      else expect(svgs).toEqual([])
-      if (surface === 'terminal') expect(textOf(await ui.drawn())).toContain('Koszty sesji')
+      expect(words).toMatch(/Zmierzone przez panel: \$0\.57\. 2 wywołania, 2 tury/)
+      expect(words).toContain('77.1k tokenów')
+      expect(words).toContain('Agent agent-1')
+      expect(words).toContain('Główna rozmowa')
+      expect(words).toContain('claude-opus-5-5')
+      const svgs = trees.flatMap((t) => [...walk(t as RenderNode)].filter((n) => n.type === 'Svg'))
+      if (surface === 'terminal') expect(svgs).toEqual([])
       await ui.unmount()
     }
   })
@@ -204,7 +187,7 @@ describe('the cost report', () => {
     await step($, 't1', 0)
     await step($, 't1', 1)
     const ui = await costs($, 'terminal')
-    expect(textOf(await ui.find({ key: 'cost-total' }))).toContain('suma częściowa')
+    expect(heard((await ui.find({ key: 'cost-tiles' })) as Any)).toContain('suma częściowa')
     expect(textOf(await ui.find({ key: 'gap-0' }))).toContain('1 wywołanie bez pomiaru')
     await ui.unmount()
   })
@@ -213,11 +196,13 @@ describe('the cost report', () => {
     world(on, BASE, {}, 8.08)
     await start($)
     const ui = await costs($, 'desktop')
-    expect(await ui.find({ key: 'cost-total' })).toBeUndefined()
     expect(textOf(await ui.find({ key: 'gap-0' }))).toContain('brak pomiarów')
-    expect(textOf(await ui.drawn())).not.toContain('$0')
-    expect(textOf(await ui.find({ key: 'cost-engine' }))).toContain('jeszcze nic nie zmierzył')
-    expect(textOf(await ui.find({ key: 'cost-project' }))).toContain('Brak pomiarów')
+    const all = heard((await ui.drawn()) as Any)
+    expect(all).not.toContain('Zmierzone przez panel')
+    expect(all).not.toContain('$0')
+    expect(all).toContain('$8.08')
+    expect(all).toContain('Panel jeszcze nic nie zmierzył')
+    expect(all).toContain('brak pomiarów w tym projekcie')
     await ui.unmount()
   })
 
@@ -229,17 +214,17 @@ describe('the cost report', () => {
     await step($, 't2', 0)
     for (const surface of ['desktop', 'terminal'] as const) {
       const ui = await costs($, surface)
-      const engine = textOf(await ui.find({ key: 'cost-engine' }))
-      expect(engine).toContain('Cała sesja (jak /cost)')
+      const said = heard((await ui.drawn()) as Any)
       // the collector began with the session: the rest is outside the conversation, not "earlier"
-      expect(engine).toMatch(/\$7\.\d\d to wywołania poza pracą sesji \(jej tytuł, inne pluginy\) — bez rozbicia/)
-      expect(engine).not.toContain('sprzed')
-      const cache = textOf(await ui.find({ key: 'cost-cache' }))
-      expect(cache).toMatch(/Zapłacone \$\d\.\d\d zamiast \$\d\.\d\d bez cache — oszczędność \$/)
+      expect(said).toMatch(/Kwota z Claude Code\. \$7\.\d\d to wywołania poza rozmową \(tytuł sesji, inne dodatki\), bez rozbicia/)
+      expect(said).not.toContain('z wcześniejszych tur')
+      expect(said).toMatch(/wyszło \$\d\.\d\d zamiast \$\d\.\d\d bez pamięci podręcznej/)
       // Whole percents since brief v2 §7 ("96 %"); a share short of the whole never reads 100 %
       // (calibration 2026-10-08, held by fmt.pct and its test in pane-v2.test.ts)
-      if (surface === 'terminal') expect(cache).toMatch(/^(\d{1,3}|<1) %wejścia z cache/)
-      expect(textOf(await ui.find({ key: 'cost-agents-0' }))).toMatch(/(\d{1,3}|<1) % sesji/)
+      expect(said).toMatch(/Z pamięci podręcznej: (\d{1,3}|<1) %\. oszczędność \$/)
+      await splitBy(ui, 'agents')
+      expect(heard((await ui.find({ key: 'cost-agents' })) as Any)).toMatch(/(\d{1,3}|<1) %/)
+      await splitBy(ui, 'turns')
       const turns = textOf(await ui.find({ key: 'cost-turns' }))
       expect(turns).toContain('Najwyższe $')
       expect(turns).toContain('3 wywołania w 3 turach')
@@ -249,8 +234,8 @@ describe('the cost report', () => {
         expect(svg?.isInteractive).toBe(true)
         expect((svg?.source?.match(/class="t t\d+"/g) ?? []).length).toBe(3) // a card per call
         expect((svg?.source?.match(/<circle /g) ?? []).length).toBe(12) // the legend's dots on each
-        expect(svg?.source).toContain('wątek główny')
-        expect(svg?.source).toContain('odczyt cache')
+        expect(svg?.source).toContain('główna rozmowa')
+        expect(svg?.source).toContain('z pamięci')
       }
       const chart = (await ui.find({ key: 'cost-turns-chart' })) as { children?: RenderNode[] } | undefined
       const drawn = (chart?.children ?? [])[0] as RenderElement | undefined
@@ -274,8 +259,8 @@ describe('the cost report', () => {
     await start($)
     await step($, 't1', 0)
     const ui = await costs($, 'terminal')
-    const engine = textOf(await ui.find({ key: 'cost-engine' }))
-    expect(engine).toMatch(/Kolektor działa od 21:00; \$7\.\d\d to tury sprzed tej chwili — bez rozbicia/)
+    const engine = heard((await ui.drawn()) as Any)
+    expect(engine).toMatch(/Panel mierzy od 21:00, więc \$7\.\d\d z wcześniejszych tur jest bez rozbicia/)
     expect(engine).not.toContain('poza rozmową')
     await ui.unmount()
   })
@@ -285,7 +270,7 @@ describe('the cost report', () => {
     await start($)
     await step($, 't1', 0)
     const ui = await costs($, 'terminal')
-    expect(textOf(await ui.find({ key: 'cost-engine' }))).toContain('zgodna z pomiarem kolektora')
+    expect(heard((await ui.drawn()) as Any)).toContain('zgadza się z pomiarem panelu')
     await ui.unmount()
   })
 
@@ -297,13 +282,16 @@ describe('the cost report', () => {
     await step($, 't1', 0)
     await step($, 'c6', 0, 'agent-1')
     const ui = await costs($, 'desktop')
-    // The tab's own drawings: the drawn tabs above the sheet say their words once and keep the rest empty (trail-draw.test.tsx)
-    const svgs = [...walk(await ui.find({ key: 'pane-sheet' }))].filter((n) => n.type === 'Svg').map((n) => n.props as { source?: string, alt?: string, width?: number })
-    const bars = svgs.filter((s) => /preserveAspectRatio="none"/.test(s.source ?? ''))
-    expect(bars.length).toBeGreaterThanOrEqual(4) // the total, 2 agents, 1 model
+    // The tab's own drawings: the drawn buttons above say their words once and keep the rest empty (trail-draw.test.tsx)
+    const { trees } = await readAll(ui)
+    const inButtons = new Set(trees.flatMap((t) => [...walk(t as RenderNode)].filter((n) => n.type === 'Button').flatMap((n) => [...walk(n)])))
+    const svgs = trees.flatMap((t) => [...walk(t as RenderNode)]).filter((n) => n.type === 'Svg' && !inButtons.has(n)).map((n) => n.props as { source?: string, alt?: string, width?: number })
+    expect(svgs.length).toBeGreaterThanOrEqual(10) // the scenes, the tiles, the lists, the chart and the rulers
     const unsized = svgs.filter((s) => s.width === undefined && !/^<svg[^>]* width="(\d+|100%)"/.test(s.source ?? ''))
     expect(unsized.map((s) => s.alt)).toEqual([])
-    expect(svgs.filter((s) => !s.alt || !s.alt.trim()).length).toBe(0)
+    // Every drawing carries its words; an empty text marks the copies under the pointer and the still of a moving one
+    expect(svgs.filter((s) => s.alt === undefined).length).toBe(0)
+    expect(svgs.filter((s) => s.alt?.trim()).length).toBeGreaterThanOrEqual(10)
     await ui.unmount()
   })
 
@@ -318,10 +306,9 @@ describe('the cost report', () => {
     await start($)
     await step($, 't1', 0)
     const ui = await costs($, 'terminal')
-    const project = textOf(await ui.find({ key: 'cost-project' }))
-    expect(project).toContain('$3.00') // three answers of 50k output tokens at $20 per million
-    expect(project).toContain('2 sesje z pomiarem od 07.10')
-    expect(project).toContain('dziś $1.00.')
+    const project = heard((await ui.find({ key: 'cost-tiles' })) as Any)
+    expect(project).toContain('Cały projekt: $3.00. 2 sesje z pomiarem od 07.10') // three answers of 50k output tokens at $20 per million
+    expect(project).toContain('Dzisiaj: $1.00')
     await ui.unmount()
   })
 
@@ -333,7 +320,9 @@ describe('the cost report', () => {
     await step($, 't1', 1)
     for (const surface of ['terminal', 'desktop'] as const) {
       const ui = await costs($, surface, 40)
-      expect(minWidth(await ui.drawn())).toBeLessThanOrEqual(40)
+      const { trees } = await readAll(ui)
+      expect(trees.length).toBeGreaterThan(5)
+      for (const t of trees) expect(minWidth(t as RenderNode)).toBeLessThanOrEqual(40)
       await ui.unmount()
     }
   })

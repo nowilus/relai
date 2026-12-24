@@ -136,3 +136,43 @@ export function endOf(tree: Any, key: string, px: number): number | null {
   place(tree as RenderNode, 0, px)
   return found
 }
+
+// ---------- the tab, part by part: one part stands open at a time, one split of "Wydane" too ----------
+const PARTS = ['spent', 'saved', 'limits', 'context', 'pricing'] as const
+const SPLITS = ['stages', 'models', 'agents', 'parts', 'turns'] as const
+/** What stands only in an open part. A Text has no key for ui.find, so it is looked for in the whole tree. */
+const MARK: Record<string, string> = { saved: 'sv-f-chat', limits: 'limit-change-five', context: 'cost-context', pricing: 'cost-pricing' }
+export type Tab = { drawn: () => Promise<unknown>, press: (q: { key: string }) => Promise<unknown> }
+export const keysOf = (tree: Any) => new Set([...walk(tree)].map((n) => String((n as { key?: string }).key ?? P(n).key ?? '')))
+export async function openParts(ui: Tab): Promise<string[]> {
+  const keys = keysOf((await ui.drawn()) as Any)
+  return PARTS.filter((id) => (id === 'spent' ? keys.has('cost-tiles') || keys.has('cost-project') : keys.has(MARK[id]!)))
+}
+export async function openPart(ui: Tab, id: string) {
+  if (!(await openParts(ui)).includes(id)) await ui.press({ key: `fold-costs:${id}` })
+}
+/** "Wydane" split one way, and what every one of its groups is made of. */
+export async function splitBy(ui: Tab, split: string) {
+  await openPart(ui, 'spent')
+  await ui.press({ key: `cost-split-${split}` })
+}
+
+/** Everything the tab can say and every button it has, part by part and split by split. */
+export async function readAll(ui: Tab): Promise<{ words: string, buttons: Set<string>, trees: Any[] }> {
+  const trees: Any[] = []
+  const drawn = async () => (await ui.drawn()) as Any
+  await ui.press({ key: 'tab-costs' })
+  await openPart(ui, 'spent')
+  if (!buttonsOf(await drawn()).includes('cost-split-stages')) trees.push(await drawn())
+  else for (const split of SPLITS) {
+    await splitBy(ui, split)
+    if (split === 'models' || split === 'agents') for (const k of buttonsOf(await drawn()).filter((x) => x.startsWith(`cost-${split}-`))) await ui.press({ key: k })
+    trees.push(await drawn())
+  }
+  for (const id of PARTS.slice(1)) {
+    if (!buttonsOf(await drawn()).includes(`fold-costs:${id}`)) continue
+    await openPart(ui, id)
+    trees.push(await drawn())
+  }
+  return { words: trees.map(heard).join('\n').replaceAll(String.fromCharCode(0xa0), ' '), buttons: new Set(trees.flatMap(buttonsOf)), trees }
+}

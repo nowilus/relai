@@ -3,7 +3,7 @@
 
 import { describe, expect, test, type TestBody } from 'claude-code/testing'
 import { MOD_FORMS } from './core/commands.mjs'
-import { breakdownOf, buttonsOf, costsWorld, describedImage, endOf, heard, leftBehind, ledger, measured, routed, saved } from './costs-fixture'
+import { breakdownOf, buttonsOf, costsWorld, describedImage, endOf, heard, keysOf, leftBehind, ledger, measured, openPart, openParts, readAll, routed, saved } from './costs-fixture'
 import { P, drawings, has, isDrawingEngine, kids, mount, open, sceneSays, start, walk, within } from './tabs-fixture'
 import type { Any } from './tabs-fixture'
 import { CARDS } from './cost-rows'
@@ -11,8 +11,6 @@ import { CARDS } from './cost-rows'
 type Engine = Parameters<TestBody>[0]
 type Ui = Awaited<ReturnType<typeof open>>
 
-const PARTS = ['spent', 'saved', 'limits', 'context', 'pricing'] as const
-const SPLITS = ['stages', 'models', 'agents', 'parts', 'turns'] as const
 const FILES = {
   ...measured({ agents: 4, stages: 3, calls: 40, models: 3 }),
   ...ledger(saved('a1', 64900, 267), saved('a2', 18440, 692, { mod: 'relai-input-router', action: 'notes' }), describedImage, routed('r1'), saved('a4', 600000, 300), '{"zla'),
@@ -28,34 +26,6 @@ const OLD_BUTTONS: Readonly<Record<string, string>> = {
   'tab-savings': 'fold-costs:saved', 'fold-costs:stages': 'cost-split-stages', 'fold-costs:turns': 'cost-split-turns', 'fold-costs:agents': 'cost-split-agents', 'fold-costs:models': 'cost-split-models',
 }
 
-const openPart = async (ui: Ui, id: string) => { if (!(await isOpen(ui, id))) await ui.press({ key: `fold-costs:${id}` }) }
-const MARK = { spent: 'cost-tiles', saved: 'sv-f-chat', limits: 'limit-change-five', context: 'cost-context', pricing: 'cost-pricing' } as const
-// A Text has no key for ui.find (P-099 candidate), so the open part is told from the whole tree
-const keysOf = (tree: Any) => new Set([...walk(tree)].map((n) => String((n as { key?: string }).key ?? P(n).key ?? '')))
-const isOpen = async (ui: Ui, id: string) => keysOf(await ui.drawn()).has(MARK[id as keyof typeof MARK])
-const openParts = async (ui: Ui) => { const keys = keysOf(await ui.drawn()); return PARTS.filter((id) => keys.has(MARK[id])) }
-
-/** Everything the tab can say and every button it has, part by part and split by split. */
-async function readAll(ui: Ui): Promise<{ words: string, buttons: Set<string>, trees: Any[] }> {
-  const trees: Any[] = []
-  await ui.press({ key: 'tab-costs' })
-  await openPart(ui, 'spent')
-  for (const split of SPLITS) {
-    await ui.press({ key: `cost-split-${split}` })
-    if (split === 'models' || split === 'agents') {
-      const rows = buttonsOf(await ui.drawn()).filter((k) => k.startsWith(`cost-${split}-`))
-      for (const k of rows) await ui.press({ key: k })
-      expect(rows.length).toBeGreaterThan(1)
-    }
-    trees.push(await ui.drawn())
-  }
-  for (const id of PARTS.slice(1)) {
-    if (!(await has(ui, `costs-${id}`))) continue
-    await openPart(ui, id)
-    trees.push(await ui.drawn())
-  }
-  return { words: trees.map(heard).join('\n').replaceAll(String.fromCharCode(0xa0), ' '), buttons: new Set(trees.flatMap(buttonsOf)), trees }
-}
 const missing = (words: string, figures: readonly string[]) => figures.filter((f) => !new RegExp(`(^|[^0-9.])${f.replace(/[$.~<]/g, (c) => `[${c}]`)}(?![0-9])`).test(words))
 
 describe('nothing of the two old tabs is lost', () => {

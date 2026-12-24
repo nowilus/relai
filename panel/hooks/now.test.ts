@@ -69,12 +69,12 @@ describe('the tabs', () => {
   test('one row where every word fits, two rows of whole words below; no tab is lost', () => {
     const tabs = TABS.map(([, words]) => ({ words }))
     const counts = (columns: number) => tabRows(Math.floor(columns * 7.5), tabs).map((r) => r.length)
-    expect(counts(31)).toEqual([4, 3])
-    expect(counts(94)).toEqual([7])
+    expect(counts(31)).toEqual([3, 3])
+    expect(counts(94)).toEqual([6])
   })
 
   test('a value kept by an older panel opens the same place, an unknown one the first tab', () => {
-    expect(['commands', 'costs', 'sheet', 'phrases', 'nieznana', ''].map(tabOf)).toEqual(['commands', 'costs', 'help', 'help', 'now', 'now'])
+    expect(['commands', 'costs', 'savings', 'sheet', 'phrases', 'nieznana', ''].map(tabOf)).toEqual(['commands', 'costs', 'costs', 'help', 'help', 'now', 'now'])
   })
 
   test('the group open in "Komendy": the first by default, one at a time, none after closing; old folds say nothing', () => {
