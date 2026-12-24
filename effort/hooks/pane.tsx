@@ -1,8 +1,16 @@
-// The pane's drawing: every setting as a button (the command is only a fallback). The chosen value
-// of a group is a secondary button with a dot (docs/zasoby/PANEL_RELAI/DESIGN.md, section 7).
+// The pane's drawing: every setting as a button (the command is only a fallback), in the trail look since NOWY_WYGLAD E4
+// (docs/zasoby/PANEL_RELAI/DESIGN.md, sections 4.1b and 7). One definition for every surface: trail-draw.tsx says each
+// piece in words where nothing can be drawn. The heading of a group names the value chosen in it.
+import type { Elements } from 'claude-code'
 import type { View } from '../types'
+import { MOD_ICONS } from './core/icons-mods.mjs'
+import { PANEL_ICONS } from './core/icons-panel.mjs'
+import type { PanelIcon } from './core/trail.mjs'
 import { THRESHOLDS, TIMEOUTS } from './settings'
 import { textsFor } from './texts'
+import { trailDraw } from './trail-draw'
+import type { TrailAct, TrailHow } from './trail-draw'
+import { pick } from './trail-how'
 
 export type Action =
   | { kind: 'on', value: boolean }
@@ -12,45 +20,50 @@ export type Action =
   | { kind: 'timeout', value: number }
   | { kind: 'back' }
 
-type Choice = { key: string, label: string, isChosen: boolean, action: Action }
+const NARROW = 400 // CSS px
 
-export function drawPane(ui: { Box: any, Text: any, Button: any }, v: View, act: (action: Action) => void) {
-  const { Box, Text, Button } = ui
+type Choice = { key: string, label: string, isChosen: boolean, action: Action }
+type Group = { key: string, title: string, icon: PanelIcon, sign: TrailAct['icon'], choices: Choice[] }
+
+export function drawPane(el: Elements['desktop'] | Elements['terminal'] | Elements['vscode'], how: TrailHow, v: View, act: (action: Action) => void) {
+  const { Box, Text } = el
+  const k = trailDraw(el, how)
   const t = textsFor(v.lang).pane
-  const button = (key: string, label: string, action: Action) => (
-    <Box key={`${key}~b`} flexShrink={0}><Button key={key} label={label} variant="secondary" onPress={() => act(action)} /></Box>
-  )
-  const group = (key: string, title: string, choices: Choice[]) => (
-    <Box key={key} flexDirection="column">
-      <Text color="inactive">{title}</Text>
-      <Box key={`${key}~r`} flexDirection="row" flexWrap="wrap" columnGap={1} rowGap={1}>
-        {choices.map((c) => button(c.key, c.isChosen ? `● ${c.label}` : c.label, c.action))}
-      </Box>
-    </Box>
-  )
   const isSession = v.level !== null
+  const now = t.now(v.level ?? v.base, v.base, isSession)
+  // A narrow card would cut the sentence about the level: there it stands below, in text
+  const isBelow = how.isDrawn && how.px < NARROW
+  const groups: Group[] = [
+    { key: 'threshold', title: t.threshold, icon: PANEL_ICONS.search!, sign: 'list', choices: THRESHOLDS.map((n) => ({ key: `threshold-${n}`, label: t.chars(n), isChosen: v.threshold === n, action: { kind: 'threshold', value: n } })) },
+    { key: 'timeout', title: t.timeout, icon: PANEL_ICONS.today!, sign: 'clock', choices: TIMEOUTS.map((n) => ({ key: `timeout-${n}`, label: t.minutes(n), isChosen: v.timeoutMin === n, action: { kind: 'timeout', value: n } })) },
+    { key: 'mode', title: t.mode, icon: PANEL_ICONS.palette!, sign: 'push', choices: [
+      { key: 'mode-card', label: t.card, isChosen: !v.auto, action: { kind: 'auto', value: false } },
+      { key: 'mode-auto', label: t.auto, isChosen: v.auto, action: { kind: 'auto', value: true } },
+    ] },
+    { key: 'asking', title: t.asking, icon: PANEL_ICONS.question!, sign: 'eye', choices: [
+      { key: 'ask', label: t.ask, isChosen: !v.muted, action: { kind: 'mute', value: false } },
+      { key: 'mute', label: t.mute, isChosen: v.muted, action: { kind: 'mute', value: true } },
+    ] },
+    { key: 'power', title: t.power, icon: MOD_ICONS.effort!, sign: 'halt', choices: [
+      { key: 'on', label: t.on, isChosen: v.on, action: { kind: 'on', value: true } },
+      { key: 'off', label: t.off, isChosen: !v.on, action: { kind: 'on', value: false } },
+    ] },
+  ]
   return (
     <Box key="layout" flexDirection="column" paddingX={1} rowGap={1}>
-      <Text color="text" bold>{t.title}</Text>
-      <Box key="now" flexDirection="column" rowGap={1}>
-        <Text color="text">{t.now(v.level ?? v.base, v.base, isSession)}</Text>
-        {isSession && <Box key="back~r" flexDirection="row">{button('back', t.back, { kind: 'back' })}</Box>}
-        <Text color="inactive">{v.status}</Text>
-      </Box>
-      {group('threshold', t.threshold, THRESHOLDS.map((n) => ({ key: `threshold-${n}`, label: t.chars(n), isChosen: v.threshold === n, action: { kind: 'threshold', value: n } })))}
-      {group('timeout', t.timeout, TIMEOUTS.map((n) => ({ key: `timeout-${n}`, label: t.minutes(n), isChosen: v.timeoutMin === n, action: { kind: 'timeout', value: n } })))}
-      {group('mode', t.mode, [
-        { key: 'mode-card', label: t.card, isChosen: !v.auto, action: { kind: 'auto', value: false } },
-        { key: 'mode-auto', label: t.auto, isChosen: v.auto, action: { kind: 'auto', value: true } },
-      ])}
-      {group('asking', t.asking, [
-        { key: 'ask', label: t.ask, isChosen: !v.muted, action: { kind: 'mute', value: false } },
-        { key: 'mute', label: t.mute, isChosen: v.muted, action: { kind: 'mute', value: true } },
-      ])}
-      {group('power', t.power, [
-        { key: 'on', label: t.on, isChosen: v.on, action: { kind: 'on', value: true } },
-        { key: 'off', label: t.off, isChosen: !v.on, action: { kind: 'on', value: false } },
-      ])}
+      {k.card('now', {
+        icon: MOD_ICONS.effort!, hue: v.on ? (isSession ? 'amber' : 'green') : 'stone', eyebrow: isBelow ? 'RelAI mod' : t.title, title: isBelow ? t.title : now, note: '', tone: 'm',
+        acts: isSession ? [{ key: 'back', label: t.back, icon: 'again', role: 'calm', press: () => act({ kind: 'back' }) }] : [],
+      })}
+      {isBelow ? <Text key="level" color="text">{now}</Text> : null}
+      {/* The status may name a file: text that wraps whole */}
+      <Text key="status" color="inactive">{v.status}</Text>
+      {groups.map((g) => (
+        <Box key={g.key} flexDirection="column" rowGap={how.isDrawn ? 1 : 0}>
+          {k.heading(`${g.key}~h`, { icon: g.icon, title: g.title, count: how.isDrawn ? g.choices.find((c) => c.isChosen)?.label ?? '' : '', isOpen: null })}
+          {k.acts(`${g.key}~r`, g.choices.map((c) => pick(how, { key: c.key, label: c.label, isOn: c.isChosen, icon: g.sign, press: () => act(c.action) })))}
+        </Box>
+      ))}
     </Box>
   )
 }

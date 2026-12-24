@@ -15,6 +15,7 @@ import type { Lang, Settings } from './settings'
 import { findStagePrompt, isStageCommand, parseStageArgs } from './stage'
 import type { StageArgs, StagePrompt } from './stage'
 import { textsFor } from './texts'
+import { howOf, withinBudget } from './trail-how'
 
 const MOD = 'relai-effort'
 const MINUTE = 60_000
@@ -25,6 +26,7 @@ const viewState = atom({ plugin: 'relai-effort', key: 'view' } as const, EMPTY, 
 // What one check did, for the ledger: without it nobody can tell how often the card shows (Aneks H, point 1)
 type Trace = { proposed: string | null, card: boolean, answer: string | null, detail: string, helper: HelperUsage | null }
 
+let engine: string | null = null // the running Claude Code, for what the trail look may use (trail-how.ts)
 let cwd = '', claudeDir = '', root = '', session = 'unknown', previous = '', base = 'unknown', judge = 'sonnet', judgeId = 'sonnet'
 let settings: Settings = readSettings(null)
 let lang: Lang = 'en', auto = false, muted = false, status = '', consent: 'yes' | 'no' | null = null, twin = false, toldTwin = false
@@ -262,6 +264,7 @@ export const register: Register = (on) => {
     claudeDir = await findClaudeDir($)
     forget(await $.session.id().catch(() => 'unknown'))
     base = 'unknown'
+    engine = await $.session.version().then((v) => v.base ?? v.version, () => null)
     // $.state outlives a reload of the mod and a compaction; its values count only for the same session
     const kept = await read($, viewState)
     if (kept.session === session) {
@@ -359,6 +362,8 @@ export const register: Register = (on) => {
   })
   on('ui.render', { component: 'Pane', requestId: MOD }, async ($, e) => {
     const view = await read($, viewState)
-    return drawPane($.ui.resolve(e), view, (action) => { void act($, action) })
+    const el = $.ui.resolve(e)
+    const how = howOf(el, { surface: e.surface, columns: e.props.bodyColumns, version: engine, aside: 2 })
+    return withinBudget(how, (x) => drawPane(el, x, view, (action) => { void act($, action) }))
   })
 }
