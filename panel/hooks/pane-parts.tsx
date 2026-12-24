@@ -77,7 +77,7 @@ export type TabView = { scene: (most: number) => RenderChildren[], body: RenderC
 
 // In the order of use (brief v2 §6.1): the cheat sheet and the phrases are one tab, "Pomoc"
 const SAID_MOST = 110 // letters of the words for the chat above "Tak" in a narrow pane
-export const TABS = [['now', 'Teraz'], ['commands', 'Komendy'], ['costs', 'Koszty'], ['savings', 'Oszczędności'], ['docs', 'Dokumenty'], ['map', 'Mapa'], ['help', 'Pomoc']] as const
+export const TABS = [['now', 'Teraz'], ['commands', 'Komendy'], ['costs', 'Koszty'], ['docs', 'Dokumenty'], ['map', 'Mapa'], ['help', 'Pomoc']] as const
 
 // Six words in a narrow pane are cut to "Dokum…", so there the tabs stand in two rows with their whole words (plan
 // USPRAWNIENIA_PANELU, section 8). TAB_LEAST: the smallest letters of a tab, SLACK what its cell keeps free (trail.mjs, tabBar)
@@ -89,9 +89,10 @@ export function tabRows<T extends { words: string }>(px: number, tabs: readonly 
   return [tabs.slice(0, first), tabs.slice(first)].filter((row) => row.length > 0)
 }
 
-// The tab kept in $.state: a value from before Z2 ('sheet', 'phrases') opens "Pomoc", an unknown one the first tab
+// The tab kept in $.state: a value from before Z2 ('sheet', 'phrases') opens "Pomoc", the savings of 0.26.1 "Koszty"
+// (USPRAWNIENIA_PANELU, section 8), an unknown one the first tab
 export function tabOf(v: string): PanelView {
-  return TABS.some(([t]) => t === v) ? v as PanelView : v === 'sheet' || v === 'phrases' ? 'help' : 'now'
+  return TABS.some(([t]) => t === v) ? v as PanelView : v === 'sheet' || v === 'phrases' ? 'help' : v === 'savings' ? 'costs' : 'now'
 }
 
 // What the strip under the tabs says (pane-strip.tsx): a failure starts with what to do and keeps the
@@ -283,7 +284,7 @@ export function parts(c: Ctx) {
     ])
   }
 
-  // Digits 1–7 while the pane holds the focus (U23, live 2026-12-23). "Tak" has no key on purpose: after a click in
+  // Digits 1–6 while the pane holds the focus (U23, live 2026-12-23). "Tak" has no key on purpose: after a click in
   // the pane the person's next words would go here, and their first letter would confirm the card
   const tabs = (tab: PanelView, choose: (v: PanelView) => void) => {
     if (!c.isDrawn) {

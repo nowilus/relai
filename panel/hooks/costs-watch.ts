@@ -80,8 +80,11 @@ export function settleCosts(h: Host): Promise<void> {
 // asked first whether anything moved
 export function freshen(tab: PanelView) {
   if (tab === 'help') return
-  if (tab === 'costs') doubtCosts()
+  if (tab === 'costs') {
+    doubtCosts()
+    return bump('limits', 'savings')
+  }
   if (tab === 'now') return bump('now', 'figures')
   if (tab === 'commands') return bump('now', 'limits')
-  bump(tab === 'costs' ? 'limits' : tab)
+  bump(tab)
 }

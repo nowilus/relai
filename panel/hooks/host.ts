@@ -24,6 +24,8 @@ export type Host = PaneIo & {
   model: EngineInterface['session']['model']
   cwd: EngineInterface['session']['cwd']
   repo: EngineInterface['session']['repo']
+  // what fills the conversation, as the engine estimates it here, and the person's own point of compaction (context-now.ts)
+  context: () => Promise<{ breakdown: unknown, compactPct: string | undefined }>
   // files
   exists: EngineInterface['fs']['exists']
   list: EngineInterface['fs']['list']

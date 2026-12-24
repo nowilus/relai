@@ -55,7 +55,7 @@ import { answered, asSaid, strip } from './pane-strip'
 import { once } from './once'
 import { drawnFor } from './since'
 import type { Can } from './since'
-import { costsView } from './pane-costs'
+import { costsTab } from './pane-costs'
 import { mapView } from './pane-map'
 import { docsView } from './pane-docs'
 import { commandsTab, foldsWith, openGroupOf } from './pane-commands'
@@ -63,9 +63,8 @@ import type { GroupId } from './pane-commands'
 import { INSTALL_TODO } from './command-form'
 import { KEEPER, keeperNow, keeperOptions } from './keeper-now'
 import { AT_REST, awake, joined, left, working as workingNow } from './live'
-import { nowFigures } from './now-figures'
+import { limitsNow, nowFigures } from './now-figures'
 import { helpView } from './pane-help'
-import { savingsTab } from './pane-savings'
 import type { SavingsFilter } from './pane-savings'
 import { canStartStage, nowTab } from './pane-now'
 import type { Host, SaidMore } from './host'
@@ -73,8 +72,9 @@ import { folders } from './files'
 import { collect, flush, projectRecords, writeErrorNow } from './collector'
 import { doubtCosts, freshen, readCosts, settleCosts } from './costs-watch'
 import { NO_PATHS, docsData, turnPaths } from './docs-shelf'
-import { changeLimit, limitRows, limitsUsed, savingsData } from './limits'
-import { barIo, fileConsent, launchViaNow, offersStart, prepareStage, stageFromLink, showSession, takeHandoff } from './stage-session'
+import { changeLimit, limitRows, savingsData } from './limits'
+import { contextNow } from './context-now'
+import { barIo, fileConsent, offersStart, prepareStage, stageFromLink, showSession, takeHandoff } from './stage-session'
 import { abandonCrew, confirmCrew, dropDraft, editCrew, editTask, loadClean, mutePricing, PLAN_CARD, preparePlan, preparePricing, pressPhrase, runStep, saveMerges, sendCommand } from './pane-acts'
 import { carry, chooseFocus, followFocus, syncSession } from './session-focus'
 
@@ -123,6 +123,7 @@ function hostOf($: $T): Host {
     model: () => $.session.model(),
     cwd: () => $.session.cwd(),
     repo: () => $.session.repo(),
+    context: async () => ({ breakdown: (await $.session.usage({ breakdown: 'summary' })).context?.breakdown, compactPct: await $.env.get('CLAUDE_AUTOCOMPACT_PCT_OVERRIDE').catch(() => undefined) }),
     exists: (path) => $.fs.exists(path),
     list: (path) => $.fs.list(path),
     stat: (path) => $.fs.stat(path),
@@ -188,7 +189,7 @@ const docMode = atom({ plugin: 'relai-panel', key: 'docMode' } as const, 'diff' 
 // The edited documents on top and the rest folded ("changed"), or every group open ("all"); tiles or a file tree
 const docFilter = atom({ plugin: 'relai-panel', key: 'docFilter' } as const, 'changed' as 'changed' | 'all')
 const docLayout = atom({ plugin: 'relai-panel', key: 'docLayout' } as const, 'tiles' as 'tiles' | 'tree')
-// The savings tab's filter (MODY_OSZCZEDZANIA E2): this chat by default
+// The filter of "Zaoszczędzone" (MODY_OSZCZEDZANIA E2): this chat by default
 const savingsFilter = atom({ plugin: 'relai-panel', key: 'savingsFilter' } as const, 'chat' as SavingsFilter)
 // The page of the open document's diff (AUDYT_MODOW Z3: DIFF_PAGE rows a drawing), 0 for the first
 const diffPage = atom({ plugin: 'relai-panel', key: 'diffPage' } as const, 0)
@@ -504,11 +505,11 @@ export const register: Register = (on) => {
     const key = (slot: TabSlot) => `${id}|${epochOf(slot)}`
     const isNow = tab === 'now'
     const now = isNow || tab === 'commands' ? await remember('now', key('now'), () => nowData(host)) : null
-    const [figures, crowd, at] = isNow ? await Promise.all([remember('figures', `${key('figures')}|${S.work.tag}`, () => nowFigures(host)), read($, live), $.clock.now()]) : [null, AT_REST, 0]
+    const at = await $.clock.now()
+    const [figures, crowd] = isNow ? await Promise.all([remember('figures', `${key('figures')}|${S.work.tag}`, () => nowFigures(host)), read($, live)]) : [null, AT_REST]
     const costs = tab === 'costs' ? await remember('costs', key('costs'), () => readCosts(host)) : null
     const map = tab === 'map' ? await remember('map', key('map'), () => mapData(host)) : null
-    const savings = tab === 'savings' ? await remember('savings', key('savings'), () => savingsData(host)) : null
-    const savingsNow = tab === 'savings' ? await read($, savingsFilter) : 'chat'
+    const [savings, savingsNow, context] = costs ? await Promise.all([remember('savings', key('savings'), () => savingsData(host)).catch(() => null), read($, savingsFilter), remember('context', key('context'), () => contextNow(host))]) : [null, 'chat' as const, null]
     const [pickNow, modeNow, filterNow, layoutNow, pageNow, changedNow] = tab === 'docs'
       ? await Promise.all([read($, docPick), read($, docMode), read($, docFilter), read($, docLayout), read($, diffPage), read($, turnChanged)])
       : ['', 'diff' as const, 'changed' as const, 'tiles' as const, 0, NO_PATHS]
@@ -526,7 +527,13 @@ export const register: Register = (on) => {
       // the tab keeps its place without its own main button: one at a time
       const shownStage = now?.plan.kind === 'ok' ? now.plan.stage?.id ?? '' : ''
       const bar = barNow()
-      const trail = now && figures ? nowTab(c, p, {
+      const trail = costs ? costsTab(c, p, {
+        costs, savings, context, session: S, isSavedKept: (kept as string) === 'savings', preparePricing: () => { attempt($, NO_CARD, preparePricing(host)) },
+        limits: { rows: limits, now: limitsNow(S.rateLimits, at), change: (w, v) => { attempt($, 'Nie zmieniono progu limitu', changeLimit(host, w, v)) } },
+        // A press leaves the kept "Oszczędności" of 0.26.1 behind, or the part would open again
+        setFolds: (folds) => { void Promise.all([update($, unfolded, (m) => ({ ...m, ...folds })), update($, view, () => 'costs' as const)]) },
+        savingsUi: { filter: savingsNow, setFilter: (f) => { void update($, savingsFilter, () => f) } },
+      }) : now && figures ? nowTab(c, p, {
         now, figures, active: S.plan, project: { name: bar.folder || basename(cwd), branch: bar.branch }, live: awake(crowd, at), costUsd: S.costUsd, limits: S.rateLimits, at, isAsked: pending !== null,
         start: canStartStage(S) && !pending ? () => { attempt($, NO_CARD, prepareStage(host, '', '', chat, shownStage)) } : null,
         plan: {
@@ -555,14 +562,7 @@ export const register: Register = (on) => {
         toggleClean: (id) => { void update($, cleanList, (l) => (l ? togglePick(l, id) : l)) },
         prepareClean: (list) => { attempt($, NO_CARD, cardId($).then((id) => offer($, cleanCard(id, list)))) },
       }) : null
-      const body = trail ? trail.body : costs ? costsView(c, p, costs, {
-        session: S, launchVia: launchViaNow(), preparePricing: () => { attempt($, NO_CARD, preparePricing(host)) },
-        limits, used: limitsUsed(S.rateLimits),
-        changeLimit: (w, v) => { attempt($, 'Nie zmieniono progu limitu', changeLimit(host, w, v)) },
-      }) : savings ? savingsTab(c, p, savings, {
-        filter: savingsNow,
-        setFilter: (f) => { void update($, savingsFilter, () => f) },
-      }) : map ? mapView(c, p, map, {
+      const body = trail ? trail.body : map ? mapView(c, p, map, {
         isUnfolded, fold, chosen, drafts: crewDrafts,
         togglePick: (id) => { void update($, picks, (x) => (x.includes(id) ? x.filter((y) => y !== id) : [...x, id])) },
         clearPicks: (run) => update($, picks, (x) => x.filter((y) => !y.startsWith(run + '/'))),
@@ -707,7 +707,7 @@ export const register: Register = (on) => {
     await syncSession(host)
     set(await readWork(host))
     // Any file may have moved under the turn's tools; the costs only with what they are made of
-    bump('now', 'figures', 'map', 'savings', 'docs', 'limits')
+    bump('now', 'figures', 'map', 'savings', 'context', 'docs', 'limits')
     doubtCosts()
     $.ui.invalidate('ui.render')
     // The next step after the answer has gone back: git and the session list never hold the turn's end
@@ -729,7 +729,7 @@ export const register: Register = (on) => {
       const at = await $.clock.now()
       const stage = S.work.tag
       // A /compact outside a turn has no turn.complete after it: the costs read again on their own
-      void collect(host, (session) => compactRecord({ session, agent: e.agentId ?? null, model: lastModel, at, usage, stage, task: e.agentId ? null : mainTask })).then(() => flush(host)).then(() => bump('costs', 'map'))
+      void collect(host, (session) => compactRecord({ session, agent: e.agentId ?? null, model: lastModel, at, usage, stage, task: e.agentId ? null : mainTask })).then(() => flush(host)).then(() => bump('costs', 'map', 'context'))
     }
     return r
   }).catch(($, e, next) => next(e))
