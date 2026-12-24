@@ -3,11 +3,10 @@ import type { On, RenderElement, RenderNode, TurnStepResult } from 'claude-code'
 import { serializeRecords, stepRecord } from './core/measure.mjs'
 import type { MeasureRecord } from './core/measure.mjs'
 import { priceRecord } from './core/pricing.mjs'
-import { headingArt } from './core/headings.mjs'
-import { RULE, THEME } from './core/theme.mjs'
-import { visible } from './skin'
-import { drawnCells } from './drawn-fixture'
-import { DRAW_LIMIT, isDrawable, treeWeight } from './pane-parts'
+import { THEME } from './core/theme.mjs'
+import { drawnCells, wordsOf } from './drawn-fixture'
+import { closedFolds, pressRow, rowSays, taskSays } from './map-fixture'
+import { DRAW_CHARS, DRAW_LIMIT, isDrawable, treeWeight } from './pane-parts'
 import { usd } from './fmt'
 
 // The map tab of the RelAI panel (plan PANEL_CLAUDE, E4): plans, stages, branches, crew runs with
@@ -165,6 +164,16 @@ async function unfold(ui: Awaited<ReturnType<typeof openMap>>, ...ids: string[])
   for (const id of ids) await ui.press({ key: `fold-map:${id}` })
 }
 
+// Every fold there is, as a person going down the tab would press them; how many were pressed
+async function unfoldEvery(ui: Awaited<ReturnType<typeof openMap>>): Promise<number> {
+  let pressed = 0
+  for (let next = await closedFolds(ui); next.length && pressed < 60; next = await closedFolds(ui)) {
+    await ui.press({ key: next[0]! })
+    pressed++
+  }
+  return pressed
+}
+
 const lines = (text: string | undefined) => String(text ?? '').split('\n').filter(Boolean).map((l) => JSON.parse(l) as Record<string, unknown>)
 
 describe('the collector tags each record with where the work belonged (E4)', () => {
@@ -191,47 +200,38 @@ describe('the collector tags each record with where the work belonged (E4)', () 
 
 describe('the map tab', () => {
   for (const surface of ['terminal', 'desktop'] as const) {
-    test(`plans, stages with sign and cost, the archived plan's seven stages (${surface})`, async ($, on) => {
+    test(`the plan's card, stages with their word and cost, the archived plan's seven stages (${surface})`, async ($, on) => {
       world(on, BASE)
       await start($)
       await step($, 'main-1')
       const ui = await openMap($, surface)
+      const plan = wordsOf(await ui.find({ key: 'map-plan' }))
+      for (const words of ['PANEL_X', 'zaakceptowany', '1 z 3 zamkniętych', 'E2 w toku', '1 odnoga, 1 otwarta']) expect(plan).toContain(words)
+      expect(plan).toMatch(/\$\d+\.\d\d/)
       await unfold(ui, 'active', 'archive')
-      const plan = textOf(await ui.find({ key: 'plan-PANEL_X' }))
-      expect(plan).toContain('zaakceptowany 2026-10-08 · zamknięte 1 z 3 etapów')
-      const now = textOf(await ui.find({ key: 'st-PANEL_X/E2' }))
-      expect(now).toContain('●')
+      expect(wordsOf(await ui.find({ key: 'map-active' }))).toContain('Plan zaakceptowany 2026-10-08.')
+      const now = await rowSays(ui, 'stage', 'PANEL_X/E2')
       expect(now).toContain('E2 · Mapa przepływu')
-      // The cost: a drawn figure on a desktop (its alt says the amount), text on the terminal
-      const row = [...walk(await ui.find({ key: 'st-PANEL_X/E2' }))]
-      const figureAlt = row.filter((n) => n.type === 'Svg').map((n) => String((n.props as { alt?: string }).alt ?? '')).join(' ')
-      expect(surface === 'desktop' ? figureAlt : now).toMatch(/\$\d+\.\d\d/)
-      expect(textOf(await ui.find({ key: 'st-PANEL_X/E3' }))).toContain('bez pomiaru')
+      expect(now).toContain('w toku')
+      expect(now).toMatch(/\$\d+\.\d\d/)
+      expect(await rowSays(ui, 'stage', 'PANEL_X/E3')).toContain('bez pomiaru')
       // Closed before the tag, with measurements of before E4 in the project: measured, untagged
-      const e1 = textOf(await ui.find({ key: 'st-PANEL_X/E1' }))
+      const e1 = await rowSays(ui, 'stage', 'PANEL_X/E1')
       expect(e1).toContain('sprzed znacznika')
       expect(e1).not.toContain('bez pomiaru')
       // The criterion of the plan, on the panel: seven stages, each closed, after unfolding
-      expect(textOf(await ui.find({ key: 'plan-PROWADZENIE_END_TO_END' }))).toContain('zamknięte 7 z 7 etapów')
-      await ui.press({ key: 'fold-plan:PROWADZENIE_END_TO_END' })
+      const old = await rowSays(ui, 'plan', 'PROWADZENIE_END_TO_END')
+      expect(old).toContain('7 z 7 zamkniętych')
+      expect(old).toContain('2026-09-24')
+      await pressRow(ui, 'plan', 'PROWADZENIE_END_TO_END')
       for (let i = 1; i <= 7; i++) {
-        const row = textOf(await ui.find({ key: `st-PROWADZENIE_END_TO_END/E${i}` }))
-        expect(row).toContain(`✓E${i} ·`)
+        const row = await rowSays(ui, 'stage', `PROWADZENIE_END_TO_END/E${i}`)
+        expect(row).toContain('zamknięty')
         // Closed 2026-09-24, before the first measurement (2026-10-08): never measured, not untagged
         expect(row).toContain('bez pomiaru')
         expect(row).not.toContain('sprzed znacznika')
       }
-      // The cost cell keeps its width; the name truncates first (terminal, live 2026-10-09)
-      const cell = await ui.find({ key: 'st-fig-PANEL_X/E2' })
-      expect((cell?.props as { flexShrink?: number } | undefined)?.flexShrink).toBe(0)
-      // The bar of stages: an Svg to hover on a desktop, segments of text on the terminal
-      const svgs = [...walk(await ui.drawn())].filter((n) => n.type === 'Svg').map((n) => String((n.props as { alt?: string }).alt ?? ''))
-      if (surface === 'desktop') expect(svgs.some((a) => a.includes('● E2 w toku'))).toBe(true)
-      else {
-        expect(svgs).toEqual([])
-        expect(textOf(await ui.find({ key: 'strip-PANEL_X' }))).toContain('█')
-        expect(textOf(await ui.drawn())).toContain('Mapa przepływu')
-      }
+      if (surface === 'terminal') expect([...walk(await ui.drawn())].filter((n) => n.type === 'Svg')).toEqual([])
     })
   }
 
@@ -239,55 +239,47 @@ describe('the map tab', () => {
     world(on, BASE)
     await start($)
     const ui = await openMap($, 'desktop')
-    for (let round = 0; round < 4; round++) {
-      const folds = [...walk(await ui.drawn())].filter((n) => n.type === 'Button' && String((n.props as { key?: string }).key ?? '').startsWith('fold-')
-        && !String((n.props as { key?: string }).key).endsWith('~u') && /Rozwiń|Szczegóły/.test(JSON.stringify(n)))
-      if (!folds.length) break
-      for (const f of folds) await ui.press({ key: String((f.props as { key?: string }).key) })
-    }
+    expect(await unfoldEvery(ui)).toBeGreaterThan(8) // sections, plans, stages
     const tree = await ui.drawn()
-    expect([...walk(tree)].some((n) => n.type === 'Svg' && String((n.props as { alt?: string }).alt).includes('E1'))).toBe(true) // the strip drew
+    if (!(await ui.find({ key: 'stage:PANEL_X/E1-row' }))) expect([...walk(tree)].some((n) => n.type === 'Svg' && String((n.props as { alt?: string }).alt).includes('E1'))).toBe(true)
     expect(groundsOf(tree)).toEqual([])
     await ui.unmount()
   })
 
-  test('a bar of segments lays no ground at all: in the frame alone it would stand out as a band (E4, live 2026-10-15)', async ($, on) => {
-    // Live 2026-10-15 (WYGLAD_PANELU E4): a tab too heavy for the filled sheet stands in its frame on
-    // the app's ground, and each bar's ground in the sheet's color stood out there as a lighter band
+  test('a branch hangs on the stage it came from, and opens with it', async ($, on) => {
     world(on, BASE)
     await start($)
-    const ui = await openMap($, 'desktop')
-    await unfold(ui, 'active')
-    const strips = [...walk(await ui.drawn())].filter((n) => n.type === 'Svg' && String((n.props as { source?: string }).source).includes('class="b b0"'))
-    expect(strips.length).toBeGreaterThan(0) // positive control: the active plan's bar drew
-    const grounds = strips.flatMap((n) => { const src = String((n.props as { source?: string }).source); const at = src.indexOf(GROUND); return at < 0 ? [] : [src.slice(at + GROUND.length, at + GROUND.length + 4)] })
-    expect(grounds.filter((g) => g !== 'none')).toEqual([])
-    await ui.unmount()
-  })
-
-  test('a branch hangs on the stage it came from', async ($, on) => {
-    world(on, BASE)
-    await start($)
-    const ui = await openMap($, 'terminal')
-    await unfold(ui, 'active')
-    expect(textOf(await ui.find({ key: 'st-PANEL_X/E2' }))).toContain('1 odnoga')
-    await ui.press({ key: 'fold-stage:PANEL_X/E2' })
-    const more = textOf(await ui.find({ key: 'st-more-PANEL_X/E2' }))
-    expect(more).toContain('Odnogi z tego etapu')
-    expect(more).toContain('↳ BOCZNY_WATEK · OTWARTA')
+    for (const surface of ['terminal', 'desktop'] as const) {
+      const ui = await openMap($, surface)
+      await unfold(ui, 'active')
+      expect(await rowSays(ui, 'stage', 'PANEL_X/E2')).toContain('1 odnoga, 1 otwarta')
+      await pressRow(ui, 'stage', 'PANEL_X/E2')
+      const more = textOf(await ui.find({ key: 'st-more-PANEL_X/E2' }))
+      expect(more).toContain('Odnogi z tego etapu')
+      expect(more).toContain('↳ BOCZNY_WATEK · OTWARTA')
+      expect(more).toContain('rzecz spoza zakresu')
+      await pressRow(ui, 'stage', 'PANEL_X/E2')
+      expect(await ui.find({ key: 'st-more-PANEL_X/E2' })).toBeUndefined()
+      await unfold(ui, 'active') // folded again for the next surface
+      await ui.unmount()
+    }
   })
 
   test('a crew run: waves, the parallel one said so, dependencies and states', async ($, on) => {
     world(on, BASE)
     await start($)
-    const ui = await openMap($, 'terminal')
-    await unfold(ui, 'crew')
-    const run = textOf(await ui.find({ key: `run-${RUN}` }))
-    expect(run).toContain('3 zadania · 2 fale')
-    expect(run).toContain('Fala 1 · równolegle')
-    expect(run).toContain('Fala 2 · pojedynczo')
-    expect(textOf(await ui.find({ key: `task-${RUN}/t3` }))).toContain('t3 · czeka · po: t1')
-    expect(textOf(await ui.find({ key: `task-${RUN}/t1` }))).toContain('✓')
+    for (const surface of ['terminal', 'desktop'] as const) {
+      const ui = await openMap($, surface)
+      if (!await ui.find({ key: `run-${RUN}` })) await unfold(ui, 'crew')
+      const run = wordsOf(await ui.find({ key: `run-${RUN}` }))
+      expect(run).toContain('3 zadania · 2 fale')
+      expect(run).toContain('Fala 1 · równolegle')
+      expect(run).toContain('Fala 2 · pojedynczo')
+      expect(await taskSays(ui, `${RUN}/t3`)).toContain('t3 · czeka · po: t1')
+      expect(await taskSays(ui, `${RUN}/t1`)).toContain('gotowe')
+      expect(await taskSays(ui, `${RUN}/t2`)).toContain('w toku')
+      await ui.unmount()
+    }
   })
 
   test('merging is a view: the panel writes its own file, the run files stay as they were', async ($, on) => {
@@ -296,23 +288,24 @@ describe('the map tab', () => {
     const ui = await openMap($, 'terminal')
     await unfold(ui, 'crew')
     await ui.press({ key: `pick-${RUN}/t1` })
+    expect(await taskSays(ui, `${RUN}/t1`)).toContain('zaznaczone')
     await ui.press({ key: `pick-${RUN}/t2` })
     await ui.press({ key: `merge-${RUN}` })
     const saved = JSON.parse(disk[MERGES] ?? '{}') as { groups: { tasks: string[] }[] }
     expect(saved.groups.map((g) => g.tasks)).toEqual([['t1', 't2']])
     expect(disk[`${RUN_DIR}/zadania.json`]).toBe(TASKS)
     expect(disk[`${RUN_DIR}/manifest.json`]).toBe(MANIFEST)
+    expect(await taskSays(ui, `${RUN}/g1`)).toContain('Rdzeń mapy + Testy rdzenia')
     const merged = textOf(await ui.find({ key: `task-${RUN}/g1` }))
-    expect(merged).toContain('Rdzeń mapy + Testy rdzenia')
     expect(merged).toContain('↳ t1 · Rdzeń mapy')
     expect(merged).toContain('↳ t2 · Testy rdzenia')
     // Given a stage on the map, the merged task says it; split, the tasks come back
     await ui.press({ key: `pick-${RUN}/g1` })
     await ui.select({ key: `assign-${RUN}`, value: 'PANEL_X/E2' })
-    expect(textOf(await ui.find({ key: `task-${RUN}/g1` }))).toContain('etap E2')
+    expect(await taskSays(ui, `${RUN}/g1`)).toContain('etap E2')
     await ui.press({ key: `split-${RUN}/g1` })
     expect(JSON.parse(disk[MERGES] ?? '{}').groups).toEqual([])
-    expect(textOf(await ui.find({ key: `task-${RUN}/t1` }))).toContain('Rdzeń mapy')
+    expect(await taskSays(ui, `${RUN}/t1`)).toContain('Rdzeń mapy')
   })
 
   test('outside any stage in words; the costs tab adds the rows up to the session', async ($, on) => {
@@ -336,7 +329,7 @@ describe('the map tab', () => {
     await step($, 'main-1')
     const ui = await openMap($, 'terminal', 40)
     await unfold(ui, 'active', 'crew', 'outside', 'archive')
-    await ui.press({ key: 'fold-stage:PANEL_X/E2' })
+    await pressRow(ui, 'stage', 'PANEL_X/E2')
     await ui.press({ key: `pick-${RUN}/t1` })
     const drawn = await ui.drawn()
     expect(drawn).toBeDefined()
@@ -371,17 +364,15 @@ function tagged(stages: (string | null | undefined)[]): MeasureRecord[] {
 // The cost the card must show, summed here record by record (the map sums through stageCosts)
 const sumOf = (records: MeasureRecord[]) => records.reduce((s, r) => s + (priceRecord(r).usd ?? 0), 0)
 const focusOn = (f: Record<string, string>) => ({ [FOCUS]: JSON.stringify({ ...f, source: 'manual', at: 1 }) })
-const keyOf = (node: RenderNode | undefined) => (node && typeof node !== 'string' ? String((node.props as { key?: string } | undefined)?.key ?? '') : '')
-// The tab's sections stand in one ruled column since WYGLAD_PANELU E3 (variant 3, Aneks F)
-const firstOfBody = async (ui: Awaited<ReturnType<typeof openMap>>) => keyOf(((await ui.find({ key: 'map-ruled' })) as { children?: RenderNode[] } | undefined)?.children?.[0])
+const labelOf = async (ui: Awaited<ReturnType<typeof openMap>>, key: string) => { const b = await ui.find({ key }); return String((b?.props as { label?: string } | undefined)?.label ?? '') || wordsOf(b) }
 
-// What a drawing weighs (the instrument of redraw.test.ts, verbatim) and its budget there
-const TREE_BUDGET = DRAW_LIMIT + 1 // what the desktop draws (pane-parts.tsx, probe 2026-10-15)
-// The weight the desktop's limit counts (treeWeight, measured 2026-10-15), not characters
-const weight = (node: RenderNode | undefined) => ({
-  chars: treeWeight(node),
-  svgs: [...walk(node)].filter((x) => x.type === 'Svg').length,
-})
+// Twelve closed plans of nine stages, as the heaviest archive of 2026-10-15
+const ARCHIVE = Object.fromEntries(Array.from({ length: 12 }, (_, p) => {
+  const name = `A${String(p + 1).padStart(2, '0')}`
+  const rows = Array.from({ length: 9 }, (_, i) => `| E${i + 1} | Etap numer ${i + 1} planu ${name} | ZREALIZOWANY 2026-09-${String(p + 10)} | — | |`)
+  return [`${CWD}/docs/archiwum/plany/${name}/STATUS.md`, [`# STATUS — plan ${name}`, '', `Plan: [PLAN.html](PLAN.html) · Status: **ZREALIZOWANY 2026-09-${p + 10}** (9/9 etapów)`, '',
+    '| Etap | Nazwa | Status | Prompt | Uwagi |', '|---|---|---|---|---|', ...rows].join('\n')]
+}))
 
 describe('the map tab, focused (Z14)', () => {
   test('a focus on a thread: "Ta sesja" first, the thread with its packets and its own cost', async ($, on) => {
@@ -392,17 +383,15 @@ describe('the map tab, focused (Z14)', () => {
     await start($)
     for (const surface of ['terminal', 'desktop'] as const) {
       const ui = await openMap($, surface)
-      expect(await firstOfBody(ui)).toBe('map-session')
+      const all = JSON.stringify(await ui.drawn())
+      expect(all.indexOf('"map-session"')).toBeGreaterThan(0)
+      expect(all.indexOf('"map-session"')).toBeLessThan(all.indexOf('"map-plan"'))
       const card = await ui.find({ key: 'map-session' })
-      expect(textOf(card)).toContain('X (odnoga)')
-      expect(textOf(card)).toContain('OTWARTA · zamknięte 2 z 4 paczek')
-      expect(textOf(card)).toContain('w toku: Z3 · Trzecia')
+      for (const words of ['X (odnoga)', 'otwarta', 'zamknięte 2 z 4 paczek', 'w toku Z3 · Trzecia', usd(sumOf(own))]) expect(wordsOf(card)).toContain(words)
       expect([...walk(card)].filter((n) => n.type === 'Button')).toEqual([]) // always unfolded
-      const svgs = [...walk(card)].filter((n) => n.type === 'Svg').map((n) => String((n.props as { alt?: string }).alt ?? ''))
-      if (surface === 'desktop') {
-        expect(svgs).toContain(usd(sumOf(own))) // the cost drawn, its alt the amount
-        expect(svgs.some((a) => a.includes('✓ Z1') && a.includes('● Z3') && a.includes('○ Z4'))).toBe(true) // the packets' bar
-      } else expect(textOf(card)).toContain(usd(sumOf(own)))
+      if (!await ui.find({ key: 'packets' })) await unfold(ui, 'packets')
+      const packets = wordsOf(await ui.find({ key: 'packets' }))
+      for (const words of ['Z1 · Pierwsza', 'gotowe', 'Z3 · Trzecia', 'w toku', 'Z4 · Czwarta', 'czeka']) expect(packets).toContain(words)
       await ui.unmount()
     }
   })
@@ -413,119 +402,146 @@ describe('the map tab, focused (Z14)', () => {
     world(on, { ...BASE, ...focusOn({ kind: 'plan', plan: 'PANEL_X', stage: 'E2' }), [OTHER]: serializeRecords(records) })
     await start($)
     const ui = await openMap($, 'terminal')
-    expect(await firstOfBody(ui)).toBe('map-session')
-    const card = textOf(await ui.find({ key: 'map-session' }))
-    expect(card).toContain('PANEL_X · E2')
-    expect(card).toContain('w toku · Mapa przepływu')
-    expect(card).toContain(usd(sumOf(own)))
-    expect(card).not.toContain('E1 · Szkielet') // the plan's stages stay in its own card, folded below
+    const card = wordsOf(await ui.find({ key: 'map-session' }))
+    for (const words of ['PANEL_X · E2', 'w toku', 'Mapa przepływu', usd(sumOf(own))]) expect(card).toContain(words)
+    expect(card).not.toContain('Szkielet') // the plan's stages stay in its own section, folded below
+    expect(await ui.find({ key: 'fold-map:packets' })).toBeUndefined()
   })
 
   test('no focus while the active plan runs in Codex: the card asks, pointing at "Wybierz pracę…"', async ($, on) => {
     world(on, { ...BASE, [`${CWD}/docs/plany/PANEL_X/STATUS.md`]: ACTIVE.replace('model: Opus', 'model wykonawczy etapów: **gpt-6.1-sol w Codeksie**') })
     await start($)
     const ui = await openMap($, 'terminal')
-    const card = textOf(await ui.find({ key: 'map-session' }))
-    expect(card).toContain('Praca tej sesji nie wybrana — „Wybierz pracę…” na pasku plan albo „Zmień” w Teraz.')
+    const card = wordsOf(await ui.find({ key: 'map-session' }))
+    expect(card).toContain('Nie wybrano pracy tej sesji')
+    expect(card).toContain('„Wybierz pracę…”')
     expect(card).not.toMatch(/\$\d/)
   })
 
-  test('the five sections folded by default, a line with a number each; an unfolded one kept in $.state', async ($, on) => {
+  test('the five sections folded by default, a heading with a number each; an unfolded one kept in $.state', async ($, on) => {
     const archived = tagged(['PROWADZENIE_END_TO_END/E3', 'PROWADZENIE_END_TO_END/E5'])
     world(on, { ...BASE, [`${CWD}/docs/plany/PANEL_Y/STATUS.md`]: PANEL_Y, [OTHER]: serializeRecords(archived) })
     await start($)
     const ui = await openMap($, 'desktop')
-    const content: Record<string, string> = { active: 'plan-PANEL_X', open: 'plan-PANEL_Y', crew: `run-${RUN}`, outside: 'out-0', archive: 'plan-PROWADZENIE_END_TO_END' }
-    for (const [id, inside] of Object.entries(content)) {
-      expect((await ui.find({ key: `fold-map:${id}` }))?.text).toBe('▸ Rozwiń')
-      expect(await ui.find({ key: inside })).toBeUndefined()
-      expect([...walk(await ui.find({ key: `map-${id}-row` }))].some((n) => n.type === 'Svg')).toBe(true) // the drawn heading
+    const inside: Record<string, string> = { active: 'stages-PANEL_X', open: 'open-plans', crew: `run-${RUN}`, outside: 'out-0', archive: 'archive-plans' }
+    for (const [id, key] of Object.entries(inside)) {
+      expect(await labelOf(ui, `fold-map:${id}`)).toContain('Rozwiń')
+      expect(await ui.find({ key })).toBeUndefined()
     }
-    expect(textOf(await ui.find({ key: 'map-active-sum' }))).toContain('PANEL_X · w toku · zamknięte 1 z 3 etapów')
-    expect(textOf(await ui.find({ key: 'map-open-sum' }))).toContain('1 plan')
-    expect(textOf(await ui.find({ key: 'map-crew-sum' }))).toBe('1 przebieg')
-    expect(textOf(await ui.find({ key: 'map-outside-sum' }))).toContain('1 wywołanie')
-    expect(textOf(await ui.find({ key: 'map-archive-sum' }))).toBe(`1 plan zamknięty · ${usd(sumOf(archived))}`)
+    const heading = async (id: string) => wordsOf(await ui.find({ key: `map-${id}` }))
+    expect(await heading('active')).toContain('Etapy planu')
+    expect(await heading('active')).toContain('3')
+    expect(await heading('open')).toContain('1 · bez pomiaru')
+    expect(await heading('crew')).toContain('Przebiegi załogi')
+    expect(await heading('outside')).toContain('1 wywołanie')
+    expect(await heading('archive')).toContain(`1 · ${usd(sumOf(archived))}`)
     await ui.press({ key: 'fold-map:archive' })
-    expect((await ui.find({ key: 'fold-map:archive' }))?.text).toBe('▾ Zwiń')
-    expect(await ui.find({ key: 'plan-PROWADZENIE_END_TO_END' })).toBeDefined()
+    expect(await labelOf(ui, 'fold-map:archive')).toContain('Zwiń')
+    expect(await rowSays(ui, 'plan', 'PROWADZENIE_END_TO_END')).toContain(usd(sumOf(archived)))
     await ui.unmount()
     // Kept by the host: the pane mounted again shows it unfolded
     const again = await $.ui.mount({ plugin: 'relai-panel', surface: 'desktop', ...pane(100) })
-    expect(await again.find({ key: 'plan-PROWADZENIE_END_TO_END' })).toBeDefined()
-    expect(await again.find({ key: 'plan-PANEL_X' })).toBeUndefined()
+    expect(await again.find({ key: 'archive-plans' })).toBeDefined()
+    expect(await again.find({ key: 'stages-PANEL_X' })).toBeUndefined()
     await again.unmount()
   })
+})
 
-  test('weight: twelve archived plans of nine stages, three crew runs and 400 calls, folded', async ($, on) => {
-    const archive = Object.fromEntries(Array.from({ length: 12 }, (_, p) => {
-      const name = `A${String(p + 1).padStart(2, '0')}`
-      const rows = Array.from({ length: 9 }, (_, i) => `| E${i + 1} | Etap numer ${i + 1} planu ${name} | ZREALIZOWANY 2026-09-${String(p + 10)} | — | |`)
-      return [`${CWD}/docs/archiwum/plany/${name}/STATUS.md`, [`# STATUS — plan ${name}`, '', `Status: **ZREALIZOWANY 2026-09-${p + 10}**`, '',
-        '| Etap | Nazwa | Status | Prompt | Uwagi |', '|---|---|---|---|---|', ...rows].join('\n')]
-    }))
-    const runs = Object.fromEntries(['2026-10-01_100000', '2026-10-02_100000', '2026-10-03_100000'].flatMap((run) => [
-      [`${CWD}/.claude/relai/work/CREW/${run}/zadania.json`, TASKS], [`${CWD}/.claude/relai/work/CREW/${run}/manifest.json`, MANIFEST]]))
-    const calls = tagged(Array.from({ length: 400 }, (_, i) => [`X/Z${(i % 4) + 1}`, `A${String((i % 12) + 1).padStart(2, '0')}/E${(i % 9) + 1}`, null, undefined][i % 4]))
-    world(on, { ...BASE, ...archive, ...runs, ...focusOn({ kind: 'branch', card: 'X' }), [`${CWD}/docs/fixy/X/ODNOGA.md`]: CARD_X, [OTHER]: serializeRecords(calls) })
+// The heaviest map in parts, each under a second (USPRAWNIENIA_PANELU E6): one test of all of it took three of the engine's
+// five seconds and fell on a busy computer. Every part first asks whether the program saw the data (L-0406).
+describe('the weight of the heaviest map', () => {
+  const RUNS = Object.fromEntries(['2026-10-01_100000', '2026-10-02_100000', '2026-10-03_100000'].flatMap((run) => [
+    [`${CWD}/.claude/relai/work/CREW/${run}/zadania.json`, TASKS], [`${CWD}/.claude/relai/work/CREW/${run}/manifest.json`, MANIFEST]]))
+  const calls = (stageAt: (i: number) => string | null | undefined) => serializeRecords(tagged(Array.from({ length: 400 }, (_, i) => stageAt(i))))
+  const own = (i: number) => `A${String((i % 12) + 1).padStart(2, '0')}/E${(i % 9) + 1}`
+  /** The folds a person left open last time, as the host keeps them: the pane draws them at once. A press after that needs a redraw. */
+  function left(on: On, keys: string[]) {
+    let [value, version] = [Object.fromEntries(keys.map((k) => [k, true])) as unknown, 1]
+    const isMine = (e: unknown) => { const x = e as { plugin?: string, key?: string }; return x.plugin === 'relai-panel' && x.key === 'unfolded' }
+    on('state.get', ($, e, next) => (isMine(e) ? { value: { value, version } } as never : next(e)))
+    on('state.set', ($, e, next) => {
+      if (!isMine(e)) return next(e)
+      value = (e as { value?: unknown }).value
+      version += 1
+      return { value: { isSet: true, version } } as never
+    })
+  }
+  const within = async (ui: Awaited<ReturnType<typeof openMap>>) => {
+    const tree = await ui.drawn()
+    expect(await ui.find({ key: 'pane-heavy' })).toBeUndefined()
+    expect(JSON.stringify(tree).length).toBeLessThanOrEqual(DRAW_CHARS)
+    expect(treeWeight(tree)).toBeLessThanOrEqual(DRAW_LIMIT)
+    expect([...walk(tree)].filter((n) => n.type === 'Svg' && String((n.props as { source?: string }).source).length >= 131_072)).toEqual([])
+  }
+  const heavy = (on: On) => world(on, { ...BASE, ...ARCHIVE, ...RUNS, ...focusOn({ kind: 'branch', card: 'X' }), [`${CWD}/docs/fixy/X/ODNOGA.md`]: CARD_X,
+    [OTHER]: calls((i) => [`X/Z${(i % 4) + 1}`, own(i), null, undefined][i % 4]) })
+
+  test('folded: twelve archived plans, four crew runs, 400 calls', async ($, on) => {
+    heavy(on)
     await start($)
     const ui = await openMap($, 'desktop')
-    const folded = weight(await ui.drawn())
-    // The Svg of a folded map: the five headings, the packets' bar and the cost.
-    // Under the 53 k the desktop was seen drawing (P-023 pkt 7)
-    const headings = ['map-session', 'map-active', 'map-crew', 'map-outside', 'map-archive'].filter((k) => headingArt(k) !== null).length
-    // WYGLAD_PANELU E3 (variant 3, Aneks F): a fading rule between each two of the six sections
-    const rules = [...walk(visible(await ui.drawn()) as RenderNode)].filter((x) => x.type === 'Svg' && (x.props as { alt?: string }).alt === RULE.alt).length
-    expect(rules).toBe(5)
-    // Aneks F: every tab stands on the filled sheet — its drawings (top, middles, end) and the hidden
-    // copy of the tab, whose drawings are hollow; the Svg the person sees are counted apart
-    const body = [...walk(visible(await ui.drawn()) as RenderNode)].find((x) => keyOf(x as RenderNode) === 'body')
-    const seen = [...walk(body as RenderNode)].filter((x) => x.type === 'Svg' && !String((x.props as { alt?: string }).alt).startsWith('kartka panelu')).length
-    expect(seen).toBe(headings + 2 + rules)
-    // under what the desktop draws, measured 2026-10-15 (DRAW_LIMIT; the 53 k of 2026-10-11 was only seen)
-    expect(`${folded.chars} jednostek`).toBe(`${Math.min(folded.chars, DRAW_LIMIT)} jednostek`)
-    await ui.press({ key: 'fold-map:archive' })
-    const unfolded = weight(await ui.drawn())
-    expect(unfolded.chars).toBeGreaterThan(folded.chars) // positive control: the archive drew
-    expect(`${unfolded.chars} jednostek, ${unfolded.svgs} Svg`).toBe(`${Math.min(unfolded.chars, TREE_BUDGET - 1)} jednostek, ${unfolded.svgs} Svg`)
+    expect(wordsOf(await ui.find({ key: 'map-archive' }))).toContain('13 · $')
+    expect(wordsOf(await ui.find({ key: 'map-crew' }))).toContain('4')
+    await within(ui)
     await ui.unmount()
   })
 
-  test('weight: every fold of the map unfolded, each archived plan and its stages too (E4, live 2026-10-15)', async ($, on) => {
-    // Live 2026-10-15 (WYGLAD_PANELU E4): every "Rozwiń" pressed left the pane blank ("has not drawn"),
-    // and the fold kept in $.state drew the same blank after every reload (P-023 pkt 7)
-    const archive = Object.fromEntries(Array.from({ length: 12 }, (_, p) => {
-      const name = `A${String(p + 1).padStart(2, '0')}`
-      const rows = Array.from({ length: 9 }, (_, i) => `| E${i + 1} | Etap numer ${i + 1} planu ${name} | ZREALIZOWANY 2026-09-${String(p + 10)} | — | |`)
-      return [`${CWD}/docs/archiwum/plany/${name}/STATUS.md`, [`# STATUS — plan ${name}`, '', `Status: **ZREALIZOWANY 2026-09-${p + 10}**`, '',
-        '| Etap | Nazwa | Status | Prompt | Uwagi |', '|---|---|---|---|---|', ...rows].join('\n')]
-    }))
-    const calls = tagged(Array.from({ length: 400 }, (_, i) => `A${String((i % 12) + 1).padStart(2, '0')}/E${(i % 9) + 1}`))
-    world(on, { ...BASE, ...archive, [OTHER]: serializeRecords(calls) })
+  test('the archive open: the eight closed last, the older ones by a press, none lost', async ($, on) => {
+    heavy(on)
     await start($)
     const ui = await openMap($, 'desktop')
-    const label = (b: RenderElement) => JSON.stringify(b)
-    let pressed = 0
-    const isHeavy = async () => (await ui.find({ key: 'pane-heavy' })) !== undefined
-    for (let round = 0; round < 8 && !(await isHeavy()); round++) {
-      const folds = [...walk(visible(await ui.drawn()) as RenderNode)]
-        .filter((x) => x.type === 'Button' && keyOf(x as RenderNode).startsWith('fold-') && label(x).includes('Rozwiń')).map((x) => keyOf(x as RenderNode))
-      if (!folds.length) break
-      for (const key of folds) {
-        if (await isHeavy()) break // the folds are gone, the way back stands in their place
-        await ui.press({ key })
-        pressed++
-      }
-    }
-    expect(pressed).toBeGreaterThan(3) // positive control: sections and plans unfolded one by one
-    const all = weight(await ui.drawn())
-    expect(`${all.chars} jednostek`).toBe(`${Math.min(all.chars, TREE_BUDGET - 1)} jednostek`)
+    await unfold(ui, 'archive')
+    expect(await rowSays(ui, 'plan', 'PROWADZENIE_END_TO_END')).not.toBe('') // closed last
+    expect(await rowSays(ui, 'plan', 'A01')).toBe('')
+    expect(await labelOf(ui, 'fold-map:archive-all')).toContain('Pokaż starsze: 5')
+    await within(ui)
+    await ui.press({ key: 'fold-map:archive-all' })
+    for (const name of ['A01', 'A12', 'PROWADZENIE_END_TO_END']) expect(await rowSays(ui, 'plan', name)).toContain('zamkniętych')
+    await within(ui)
+    await ui.unmount()
+  })
+
+  for (const part of [['A12', 'A11', 'A10'], ['A09', 'A08', 'A07', 'A06']]) test(`plans of the archive open one after another (${part.join(', ')}): the rows go over to words, nothing is lost`, async ($, on) => {
+    left(on, ['map:archive', ...part.slice(0, -1).map((name) => `plan:${name}`)]) // open from the last time, but the last one
+    heavy(on)
+    await start($)
+    const ui = await openMap($, 'desktop')
+    await pressRow(ui, 'plan', part.at(-1)!)
+    await ui.redraw()
+    for (const name of part) for (const i of [1, 9]) expect(await rowSays(ui, 'stage', `${name}/E${i}`)).toContain(`Etap numer ${i} planu ${name}`)
+    expect(await ui.find({ key: `stage:${part[0]}/E1-row` })).toBeDefined() // in words: a drawn row has no box of its own
+    await within(ui)
+    await ui.unmount()
+  })
+
+  test('every section open at once', async ($, on) => {
+    left(on, ['map:packets', 'map:active', 'map:crew', 'map:outside'])
+    heavy(on)
+    await start($)
+    const ui = await openMap($, 'desktop')
+    await unfold(ui, 'archive')
+    await ui.redraw()
+    for (const key of ['packets', 'stages-PANEL_X', `run-${RUN}`, 'out-0', 'archive-plans']) expect(`${key}: ${(await ui.find({ key })) !== undefined}`).toBe(`${key}: true`)
+    await within(ui)
+    await ui.unmount()
+  })
+
+  // Live 2026-10-15 (WYGLAD_PANELU E4): every "Rozwiń" pressed left the pane blank ("has not drawn"),
+  // and the fold kept in $.state drew the same blank after every reload (P-023 pkt 7)
+  test('every fold kept open from the last time, more than the desktop draws: the tabs and one way back, never a blank pane', async ($, on) => {
+    const plans = [...Object.keys(ARCHIVE).map((path) => path.split('/').at(-2)!), 'PROWADZENIE_END_TO_END']
+    left(on, ['map:active', 'map:crew', 'map:outside', 'map:archive', 'map:archive-all', ...plans.flatMap((n) => [`plan:${n}`, ...Array.from({ length: 9 }, (_, i) => `stage:${n}/E${i + 1}`)])])
+    heavy(on)
+    await start($)
+    const ui = await openMap($, 'desktop')
+    const tree = await ui.drawn()
     expect(await ui.find({ key: 'pane-heavy' })).toBeDefined() // the weight that blanked the pane was reached
-    // Never blank: the tabs and one way back, which folds everything and draws the map again
     expect(await ui.find({ key: 'tab-map' })).toBeDefined()
+    expect(await ui.find({ key: 'fold-all' })).toBeDefined()
+    expect(isDrawable(tree)).toBe(true)
     await ui.press({ key: 'fold-all' })
-    expect((await ui.find({ key: 'fold-map:archive' }))?.text).toBe('▸ Rozwiń')
-    expect(weight(await ui.drawn()).chars).toBeLessThanOrEqual(DRAW_LIMIT)
+    expect(await labelOf(ui, 'fold-map:archive')).toContain('Rozwiń')
+    await within(ui)
     await ui.unmount()
   })
 })

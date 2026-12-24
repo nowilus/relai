@@ -1,34 +1,41 @@
-// relai-panel: the map tab (E4, E5). The parts of every tab, nothing new: drawn headings, rounded
-// cards, the surface's own buttons, drawn figures. A state reads in its sign and its word (FLOW),
-// a stage's segment in the colors of the progress bar above the prompt (BAR), a cost as in the costs
-// tab.
+// relai-panel: the "Mapa" tab in the trail look (USPRAWNIENIA_PANELU E6; DESIGN.md 4.1b). From the top: the scene (the road
+// of the active plan and its branches), the session's own work, the active plan with the start of its next stage, then the
+// sections, each folded to its heading with its number (AUDYT_MODOW Z14): the stages, the other plans, the crew runs
+// (map-crew.tsx), what was measured outside any stage, the archive. A row pressed anywhere opens in its place. What the
+// card of the plan says is not said again under it (U21).
 //
-// AUDYT_MODOW Z14 (Aneks B): "Ta sesja" on top — the session's own work and its cost — and every
-// other section folded to one line with its number, as in the costs tab (pane-parts.tsx `folded`).
-//
-// Split out of register.tsx in E7 without a change of behavior; no `$` here (P-023 pkt 10).
+// A state reads in its word and its icon, never in a color alone. No `$` here (P-023 pkt 10).
 
-import { clip } from './fmt'
-import { BAR, FLOW, THEME } from './core/theme.mjs'
+import type { RenderChildren } from 'claude-code'
+import { COMMAND_ICONS } from './core/icons-commands.mjs'
+import { PANEL_ICONS } from './core/icons-panel.mjs'
+import { FLOW, THEME } from './core/theme.mjs'
+import { measure, wrap } from './core/drawntext.mjs'
+import { isPlain, plain } from './core/trailkit.mjs'
 import { plural } from './core/measure.mjs'
-import { hoverSegments, segmentText } from './core/charts.mjs'
-import { MERGE_FILE, assignPicked, mergePicked, splitGroup, splitStage } from './core/flow.mjs'
-import type { Branch, CrewRun, MapStage, MapTask, Merges, PlanNode } from './core/flow.mjs'
-import { ROLES, RUNTIMES } from './core/decisions.mjs'
+import { MERGE_FILE, splitStage } from './core/flow.mjs'
+import type { Branch, MapStage, Merges, PlanNode } from './core/flow.mjs'
 import type { CrewDraft } from './core/decisions.mjs'
-import type { MapData, MapSession } from './data'
-import { sumCost } from './data'
-import type { Packet } from './focus'
-import { CATS, NONE } from './pane-parts'
-import type { Ctx, Parts } from './pane-parts'
-import { PX_PER_COLUMN } from './trail-draw'
 import { statusWords } from './core/plan-state.mjs'
+import { sceneMap } from './core/scene-map.mjs'
+import type { StageState } from './core/stageart.mjs'
+import type { Hue, PanelIcon } from './core/trail.mjs'
+import { clip } from './fmt'
+import type { MapCost, MapData } from './data'
+import { sumCost } from './data'
+import { crewRuns, nTasks } from './map-crew'
+import { CATS, DRAW_CHARS, DRAW_LIMIT, parts, treeWeight } from './pane-parts'
+import type { Ctx, Parts, TabView } from './pane-parts'
+import { roadTiles } from './plan-road'
+import type { TrailCard, TrailRow } from './trail-draw'
 
-// What the tab needs beyond its data: the folds, the picked crew tasks, the crew drafts, and the
-// presses that change them (register.tsx holds `$` and does each)
+// What the tab needs beyond its data: the start of a stage, the picked crew tasks, the crew drafts, and the presses that
+// change them (register.tsx holds `$` and does each)
 export type MapCtx = {
-  isUnfolded: (key: string, byDefault: boolean) => boolean
-  fold: (key: string, byDefault: boolean) => void
+  /** The card "Tak / Nie" for a stage of the active plan, the same as from "Teraz"; null: not from this session, not now. */
+  start: ((stage: string) => void) | null
+  isAsked: boolean // a card waits above: its question is the one thing to answer
+  unread: string // why the active plan cannot be read; '' where it can, or there is none
   chosen: string[]
   togglePick: (id: string) => void
   clearPicks: (run: string) => Promise<unknown>
@@ -40,355 +47,298 @@ export type MapCtx = {
   confirmCrew: (run: string) => void
 }
 
-// "Ta sesja" while the session's work is not chosen: where to choose it (Z13 on the bar, Z12 in "Teraz")
-const ASKING = 'Praca tej sesji nie wybrana — „Wybierz pracę…” na pasku plan albo „Zmień” w Teraz.'
+type StageLook = { icon: PanelIcon, hue: Hue, state: StageState }
+const STAGE: Readonly<Record<string, StageLook>> = {
+  'ZREALIZOWANY': { icon: PANEL_ICONS.done!, hue: 'green', state: 'done' },
+  'W TOKU': { icon: PANEL_ICONS.working!, hue: 'amber', state: 'now' },
+  'GOTOWY DO STARTU': { icon: COMMAND_ICONS.stage!, hue: 'teal', state: 'ready' },
+  'POMINIĘTY': { icon: PANEL_ICONS.archive!, hue: 'stone', state: 'skipped' },
+}
+const WAITING: StageLook = { icon: PANEL_ICONS.doc!, hue: 'stone', state: 'wait' }
+const lookOf = (s: MapStage) => STAGE[s.status] ?? WAITING
+const READY = 'GOTOWY DO STARTU'
 
-// The line of facts under the session card's name: a thread's status, its packets closed and the one
-// in progress; a stage's status and name; outside, where its calls are counted
-function sessionFacts(ms: Exclude<MapSession, { kind: 'asking' | 'unknown' }>): string {
-  if (ms.kind === 'outside') return 'praca spoza planu — jej wywołania są w sekcji „Poza etapem”'
-  if (ms.kind === 'plan') return ms.stage ? [statusWords(ms.stage.status), ms.stage.name].filter(Boolean).join(' · ') : 'bez etapu w toku'
-  const done = ms.packets.filter((pk) => pk.isDone).length
-  const count = ms.packets.length ? `zamknięte ${done} z ${ms.packets.length} paczek` : 'karta bez paczek do odhaczenia'
-  const now = ms.now ? `w toku: ${ms.now.id}${ms.now.name ? ` · ${ms.now.name}` : ''}` : ''
-  return [ms.status ?? 'bez statusu', count, now].filter(Boolean).join(' · ')
+const isClosed = (s: MapStage) => s.status === 'ZREALIZOWANY' || s.status === 'POMINIĘTY'
+const closedOf = (node: PlanNode) => node.stages.filter(isClosed).length
+const currentOf = (node: PlanNode) => node.stages.find((s) => s.status === 'W TOKU') ?? node.stages.find((s) => s.status === READY)
+const closedWords = (node: PlanNode) => `${closedOf(node)} z ${node.stages.length} zamkniętych`
+const joined = (all: readonly (string | false | null | undefined)[]) => all.filter(Boolean).join(' · ')
+
+/** "2 odnogi, 1 otwarta": also for the branches whose stage the scene has no room for. */
+function branchWords(branches: readonly Branch[]): string {
+  const n = branches.length
+  const open = branches.filter((b) => b.status === 'OTWARTA').length
+  return n ? `${n} ${plural(n, 'odnoga', 'odnogi', 'odnóg')}${open ? `, ${open} ${plural(open, 'otwarta', 'otwarte', 'otwartych')}` : ''}` : ''
 }
 
-export function mapView(c: Ctx, p: Parts, md: MapData, s: MapCtx) {
-  const { el, Svg, isGui, width } = c
-  const { Box, Text, Input, Select } = el
-  const { btn, fixed, isStacked, textAndAct, flashBorder, section, ruled, folded, frame, figure, bar, costBox, line, money, nCalls, legend } = p
-  const { isUnfolded, fold } = s
-  const chosen = s.chosen
-  const crewDrafts = s.drafts
+const NARROW = 400 // CSS px: under it a row's cost stands with its note, so the name keeps the line
+const CARD = { narrow: 320, from: { narrow: 63, wide: 79 }, air: 6, note: 11.2, lines: 3 } as const // the same of a card (trail.mjs): where its words begin, the air at its end, the letters and the lines of its facts
+const ROW = { from: 44, air: 14, name: 12.5, note: 9.6 } as const // CSS px of a row of a list (trail.mjs): where its words begin, the air round a cost, the letters
 
-  type Cost = { usd: number | null, isPartial: boolean, records: number }
-  const stageLook = (status: string) => (FLOW.stage as Record<string, { mark: string, color: string, item: string }>)[status] ?? FLOW.unknown
+// A drawn row costs about 5.7 thousand characters, one in words 0.8, and the tab stands at about 95 at rest (measured on this
+// repository: 30 plans, 199 stages). What the tabs and a waiting question may take is left free; past the rest the lists go
+// over to words, the archive first, and nothing of them is lost.
+const FRAME = { chars: 75_000, weight: 150 } as const
+const ARCHIVE_ROWS = 8 // the plans closed last; the older ones by a press
+type SectionId = 'active' | 'open' | 'crew' | 'archive'
+const IN_WORDS: readonly (readonly SectionId[])[] = [[], ['archive'], ['archive', 'open'], ['archive', 'open', 'crew'], ['archive', 'open', 'crew', 'active']]
+const isFitting = (body: RenderChildren[]) => JSON.stringify(body).length <= DRAW_CHARS - FRAME.chars && treeWeight(body) <= DRAW_LIMIT - FRAME.weight
+
+type Item = { key: string, fold: string, isOpen: boolean, mark: string, icon: PanelIcon, hue: Hue, name: string, facts: string[], cost: string, under: RenderChildren[] }
+
+export function mapTab(c: Ctx, p: Parts, md: MapData, s: MapCtx): TabView {
+  const { Box, Text } = c.el
+  const { draw, act, line, money, nCalls, bar, legend } = p
+  const isNarrow = p.px < NARROW
+  const gap = c.isGui ? 1 : 0
+  const active = md.nodes.find((n) => n.place === 'active') ?? null
+
+  // ---------- the costs in words ----------
   // No record is "bez pomiaru"; records without a price are "brak ceny" (L-0147): two words
-  // A stage worked on before E4 was measured, only without a tag: "sprzed znacznika", its cost in
-  // the "Poza etapem" section (calibration 2026-10-09); a stage nothing measured: "bez pomiaru"
-  const costFig = (key: string, c: Cost | undefined, size: number, empty = 'bez pomiaru') => (c === undefined || c.records === 0
-    ? <Text key={key} color={THEME.body}>{empty}</Text>
-    : figure(key, money(c.usd), size, c.isPartial ? THEME.accentText : THEME.mark))
+  const moneyOf = (x: MapCost) => `${money(x.usd)}${x.isPartial ? ' (częściowo)' : ''}`
+  const costOf = (x: MapCost | undefined, empty = 'bez pomiaru') => (x === undefined || x.records === 0 ? empty : moneyOf(x))
+  const plansCost = (nodes: readonly PlanNode[]) => sumCost(md.cost.rows.filter((r) => nodes.some((n) => splitStage(r.tag)?.plan === n.name)).map((r) => r.group))
   // Only a stage closed on or after the first day of untagged measurements, or in progress: a stage
   // closed before the collector existed was never measured (live, 2026-10-09: PROWADZENIE_END_TO_END)
-  const isPreTag = (md: MapData, s: MapStage) => md.untaggedSince !== null
-    && (s.status === 'W TOKU' || (['ZREALIZOWANY', 'POMINIĘTY'].includes(s.status) && s.date !== null && s.date >= md.untaggedSince))
-  const nTasks = (n: number) => `${n} ${plural(n, 'zadanie', 'zadania', 'zadań')}`
-  const closedOf = (node: PlanNode) => node.stages.filter((s) => s.status === 'ZREALIZOWANY' || s.status === 'POMINIĘTY').length
+  const isPreTag = (x: MapStage) => md.untaggedSince !== null && (x.status === 'W TOKU' || (isClosed(x) && x.date !== null && x.date >= md.untaggedSince))
 
-  // One bar of segments, a stage of a plan or a packet of a thread each (Z14 shares it); hovering one
-  // shows its head and its name, the idle lines stand under the bar while nothing is hovered
-  type Seg = { item: string, head: string, alt: string, detail: string }
-  // PANEL_WASKI (decision 2026-10-14): what is in progress stands over the bar as text, which wraps;
-  // a drawing cannot, so under the bar it only holds the short hint and, on hover, the card
-  const segBar = (key: string, segs: readonly Seg[], caption: string, hint: string[], bg: string) => {
-    const colors = segs.map((s) => BAR.segment[s.item as keyof typeof BAR.segment] ?? BAR.segment.unknown)
-    if (!colors.length) return null
-    const art = Svg ? hoverSegments(segs.map((s, i) => ({ color: colors[i] ?? BAR.segment.unknown, head: s.head, detail: s.detail })),
-      { background: bg, text: THEME.title, muted: THEME.body, idle: hint, chars: Math.floor(((width - 8) * PX_PER_COLUMN) / 6.8) }) : null
-    if (Svg && art) {
-      return (
-        <Box key={key} flexDirection="column">
-          <Text bold color={THEME.title}>{caption}</Text>
-          <Svg key={`${key}-svg`} isInteractive source={art.svg} alt={segs.map((s) => s.alt).join(', ')} height={art.height} />
-        </Box>
-      )
+  // ---------- the scene ----------
+  const branchesAt = (node: PlanNode) => node.branches.flatMap((b) => { const at = node.stages.findIndex((x) => x.id === b.source); return at < 0 ? [] : [{ stage: b.source, isOpen: b.status === 'OTWARTA', at }] })
+  const scene = (most: number): RenderChildren[] => {
+    if (!active) return draw.scene(null, s.unread ? 'Planu nie da się odczytać.' : 'Nie ma aktywnego planu.')
+    const stages = active.stages.map((x) => ({ id: x.id, state: lookOf(x).state }))
+    const now = currentOf(active)
+    const said = `Plan ${active.name}: ${closedWords(active)}${now ? `, ${now.id} ${statusWords(now.status)}` : ''}${active.branches.length ? `, ${branchWords(active.branches)}` : ''}.`
+    return draw.scene(sceneMap({ px: p.px, stages: stages.length, closed: closedOf(active), branches: branchesAt(active), most, tiles: (count) => roadTiles(stages, '', now?.id ?? '', count) }), said)
+  }
+
+  // ---------- the session's own work (Z14) ----------
+  // Its name, its facts and the cost of its tagged measurements; a thread's packets are counted here and listed below
+  const packets = md.session?.kind === 'branch' ? md.session.packets : []
+  const packetsDone = packets.filter((x) => x.isDone).length
+  const points = (done: number, total: number) => (c.isDrawn && total ? { done, total } : {}) // in words the note counts
+  const sessionCard = (): TrailCard | null => {
+    const ms = md.session
+    if (!ms) return null
+    const base = { icon: PANEL_ICONS.now!, hue: 'teal' as const, eyebrow: 'Ta sesja', tone: 'm' as const, acts: [] }
+    if (ms.kind === 'asking') return { ...base, icon: PANEL_ICONS.question!, hue: 'amber', title: 'Nie wybrano pracy tej sesji', note: 'Naciśnij „Wybierz pracę…” na pasku planu albo „Zmień” na „Teraz”.' }
+    if (ms.kind === 'unknown') return { ...base, icon: PANEL_ICONS.error!, hue: 'clay', title: 'Nie odczytano pracy tej sesji', note: ms.reason }
+    const cost = `koszt tej pracy: ${costOf(ms.cost)}`
+    if (ms.kind === 'outside') return { ...base, title: 'Poza planem', note: joined([cost, 'szczegóły w sekcji „Poza etapem”']) }
+    if (ms.kind === 'plan') return { ...base, acts: cardStart(), title: ms.stage ? `${ms.plan} · ${ms.stage.id}` : ms.plan, note: joined([ms.stage ? statusWords(ms.stage.status) : 'bez etapu w toku', cost, ms.stage?.name]) }
+    const count = packets.length ? `zamknięte ${packetsDone} z ${packets.length} paczek` : 'karta bez paczek do odhaczenia'
+    return { ...base, title: `${ms.card} (odnoga)`, note: joined([ms.status ? ms.status.toLowerCase() : 'bez statusu', count, cost, ms.now && `w toku ${joined([ms.now.id, ms.now.name])}`]), ...points(packetsDone, packets.length) }
+  }
+
+  // ---------- the start of a stage ----------
+  const ready = active?.stages.filter((x) => x.status === READY) ?? []
+  const startAct = (key: string, stage: MapStage) => ({ key, label: `Uruchom etap ${stage.id}…`, icon: 'play' as const, role: 'main' as const, press: () => s.start?.(stage.id) })
+  // The one main button stands on the first card, so it needs no scrolling at 31 columns (NW1); a listed stage has a quiet one
+  const cardStart = () => (s.start && ready[0] ? [startAct('map-start', ready[0])] : [])
+  const planCard = (node: PlanNode): TrailCard => {
+    const now = currentOf(node)
+    return {
+      icon: PANEL_ICONS.map!, hue: 'amber', eyebrow: 'Aktywny plan', title: node.name, tone: 'm', ...points(closedOf(node), node.stages.length),
+      note: joined([statusWords(node.planStatus ?? 'status nieznany'), closedWords(node), costOf(plansCost([node])), now && `${now.id} ${statusWords(now.status)}`, branchWords(node.branches)]),
+      acts: md.session?.kind === 'plan' ? [] : cardStart(),
     }
-    const t = segmentText(colors, Math.max(6, width - 8))
-    return (
-      <Box key={key} flexDirection="row" flexWrap="wrap" columnGap={t.gap}>
-        {t.runs.map((r, i) => <Box key={`${key}-${i}`}><Text color={r.color}>{r.text}</Text></Box>)}
-      </Box>
-    )
+  }
+  // A card holds three lines of facts; where they take more, the whole of them stands under it
+  const whole = (key: string, x: TrailCard): RenderChildren[] => {
+    const isNarrowCard = p.px < CARD.narrow
+    const room = p.px - CARD.air - (isNarrowCard ? CARD.from.narrow : CARD.from.wide)
+    const isCut = c.isDrawn && wrap(plain(x.note), CARD.note, room, 99).length > CARD.lines
+    return [draw.card(key, x), ...(isCut ? [<Box key={`${key}-whole`} paddingX={1}><Text color={THEME.body}>{x.note}</Text></Box>] : [])]
+  }
+  const cards = [
+    ...[sessionCard()].flatMap((x) => (x ? whole('map-session', x) : [])),
+    ...whole('map-plan', active ? planCard(active)
+      : s.unread ? { icon: PANEL_ICONS.error!, hue: 'clay', eyebrow: 'Aktywny plan', title: 'Planu nie da się odczytać', note: s.unread, tone: 'm', acts: [] }
+      : { icon: PANEL_ICONS.map!, hue: 'stone', eyebrow: 'Aktywny plan', title: 'Nie ma aktywnego planu', note: 'Linia „Aktywny plan” w CLAUDE.md mówi „brak” albo jej nie ma. Nowy plan przygotujesz na „Teraz”.', tone: 'm', acts: [] }),
+    // Why there is no button (B3 nr 10), unless a card waits above
+    ...(ready.length && !s.start && !s.isAsked ? [<Box key="map-why"><Text color={THEME.body}>{`Etap ${ready[0]!.id} czeka na start${md.session?.kind === 'asking' ? '. Najpierw wybierz pracę tej sesji.' : ', ale ta sesja nie pracuje nad aktywnym planem. Zmienisz to na „Teraz”.'}`}</Text></Box>] : []),
+  ]
+
+  // ---------- rows that open in their place ----------
+  // A list is one drawing, so it ends at an open row, whose content comes next. A name the face lacks, and a surface that
+  // draws nothing, get the row in words with a button of its own: a native button keeps its label on one line
+  const rowOf = (o: Item): TrailRow => {
+    const note = joined([...o.facts.slice(0, 1), isNarrow && o.cost, ...o.facts.slice(1)])
+    return {
+      icon: o.icon, hue: o.hue, name: o.name, note, end: isNarrow ? [] : [{ words: o.cost, tone: o.cost.startsWith('$') ? 't' : 'm' }], share: null, isOpen: o.isOpen,
+      label: `${o.isOpen ? 'Zwiń' : 'Rozwiń'}: ${o.name}. ${joined([...o.facts, o.cost])}`, press: () => c.fold(o.fold, false),
+    }
+  }
+  const wordRow = (o: Item) => (
+    <Box key={`${o.key}-row`} flexDirection="row" paddingX={c.isGui ? 1 : 0}>
+      {p.textAndAct(`${o.key}-main`,
+        <Box key="words" flexDirection="column" flexGrow={1} flexShrink={1}>
+          <Text bold color={THEME.title}>{`${o.mark} ${o.name}`}</Text>
+          <Text color={THEME.body}>{joined([...o.facts, o.cost])}</Text>
+        </Box>,
+        p.btn(`fold-${o.key}`, o.isOpen ? '▾ Zwiń' : '▸ Rozwiń', 'secondary', () => c.fold(o.fold, false)))}
+    </Box>
+  )
+  // The drawing cuts what does not fit; opened, the row says it whole
+  const wholeWords = (o: Item) => {
+    const room = p.px - ROW.from - (isNarrow ? 0 : measure(plain(o.cost), ROW.name) + ROW.air)
+    const row = rowOf(o)
+    const isCut = (measure(plain(row.name), ROW.name) > room || measure(plain(row.note), ROW.note) > room)
+    return isCut ? [<Box key={`${o.key}-whole`} flexDirection="column" paddingX={1}><Text bold color={THEME.title}>{o.name}</Text><Text color={THEME.body}>{row.note}</Text></Box>] : []
+  }
+  const rows = (all: readonly Item[], isInWords: boolean): RenderChildren[] => {
+    const isDrawn = (o: Item) => c.isDrawn && !isInWords && isPlain([o.name, ...o.facts, o.cost].map(plain))
+    const segments = all.reduce<Item[][]>((made, o) => {
+      const last = made.at(-1)
+      const before = last?.at(-1)
+      return last && before && isDrawn(before) && isDrawn(o) && !before.under.length ? [...made.slice(0, -1), [...last, o]] : [...made, [o]]
+    }, [])
+    return segments.flatMap((part) => {
+      const [first, last] = [part[0]!, part.at(-1)!]
+      return [
+        isDrawn(first) ? draw.list(`fold-${first.key}`, part.map(rowOf)) : wordRow(first),
+        ...(last.isOpen && isDrawn(last) ? wholeWords(last) : []),
+        ...(last.under.length ? [<Box key={`${last.key}-under`} flexDirection="column" gap={gap}>{last.under}</Box>] : []),
+      ]
+    })
   }
 
-  // The stages of a plan as one bar of segments; hovering one shows its id, status and name
-  const strip = (key: string, node: PlanNode, bg: string) => {
-    const now = node.stages.find((s) => s.status === 'W TOKU') ?? node.stages.find((s) => s.status === 'GOTOWY DO STARTU')
-    const n = node.stages.length
-    const caption = now ? `Teraz: ${now.id} · ${now.name}` : `${n} ${plural(n, 'etap', 'etapy', 'etapów')}`
-    return segBar(key, node.stages.map((s) => {
-      const look = stageLook(s.status)
-      return { item: look.item, head: `${look.mark} ${s.id} · ${statusWords(s.status)}`, alt: `${look.mark} ${s.id} ${statusWords(s.status)}`, detail: s.name }
-    }), caption, ['najedź na segment,', 'żeby zobaczyć etap'], bg)
-  }
-
-  // The packets of a thread as the stages of a plan (Z14): closed, the one in progress, waiting
-  const packetBar = (key: string, packets: readonly Packet[], now: Packet | null, bg: string) => {
-    const caption = now ? `Teraz: ${now.id}${now.name ? ` · ${now.name}` : ''}` : 'wszystkie paczki zamknięte'
-    return segBar(key, packets.map((pk) => {
-      const state = pk.isDone ? 'done' : pk.id === now?.id ? 'running' : 'pending'
-      const look = FLOW.task[state]
-      return { item: state, head: `${look.mark} ${pk.id} · ${look.word}`, alt: `${look.mark} ${pk.id} ${look.word}`, detail: pk.name }
-    }), caption, ['najedź na segment,', 'żeby zobaczyć paczkę'], bg)
-  }
-
-  // "Ta sesja" (Z14, Aneks B): the session's work in one card in the active plan's look, always
-  // unfolded — its name, one line of facts, a thread's packets as a bar, the cost of its tagged
-  // measurements in drawn letters. Never the plan's stages: the plan's own card below has them.
-  const sessionCard = (ms: MapSession) => {
-    if (ms.kind === 'asking') return costBox('session-card', [line('session-ask', ASKING, THEME.accentText)], true)
-    if (ms.kind === 'unknown') return costBox('session-card', [line('session-unknown', `Nie odczytano pracy tej sesji: ${ms.reason}.`, THEME.accentText)], true)
-    const title = ms.kind === 'branch' ? `${ms.card} (odnoga)` : ms.kind === 'plan' ? (ms.stage ? `${ms.plan} · ${ms.stage.id}` : ms.plan) : 'poza planem'
-    const packets = ms.kind === 'branch' ? packetBar('session-packets', ms.packets, ms.now, 'none') : null
-    return costBox('session-card', [
-      <Box key="session-head" flexDirection="row" flexWrap="wrap" alignItems="center" columnGap={2}>
-        <Box key="session-name" flexDirection="column" flexGrow={1} flexShrink={1}>
-          <Text bold color={THEME.mark}>{title}</Text>
-          <Text color={THEME.body}>{sessionFacts(ms)}</Text>
-        </Box>
-        <Box key="session-fig" flexShrink={0}>{costFig('session-cost', ms.cost, 26)}</Box>
-      </Box>,
-      ...(packets ? [packets] : []),
-    ], true)
-  }
-
+  // ---------- a stage ----------
   const branchLine = (key: string, b: Branch) => {
     const look = b.status ? FLOW.branch[b.status as keyof typeof FLOW.branch] : FLOW.unknown
     const words = b.statusWords ? clip(b.statusWords, 48) + (b.status ? '' : ' (status spoza listy)') : 'bez statusu'
     return (
       <Box key={key} flexDirection="column">
         <Text bold color={look.color}>{`${look.mark} ${b.name} · ${words}`}</Text>
-        {b.about ? [<Text key={`${key}-a`} color={THEME.body}>{b.about}</Text>] : []}
+        {b.about ? [<Text key="about" color={THEME.body}>{b.about}</Text>] : []}
       </Box>
     )
   }
+  // A plan may stand both in docs/plany and in the archive: the archived one then has a key, and a fold, of its own
+  const keyOf = (node: PlanNode) => (node.place === 'archive' && md.nodes.some((x) => x !== node && x.name === node.name) ? `${node.name} (archiwum)` : node.name)
+  const stageItem = (node: PlanNode, x: MapStage): Item => {
+    const costTag = `${node.name}/${x.id}`
+    const tag = `${keyOf(node)}/${x.id}`
+    const fold = `stage:${tag}`
+    const isOpen = c.isUnfolded(fold, false)
+    const g = md.cost.rows.find((r) => r.tag === costTag)?.group
+    const branches = node.branches.filter((b) => b.source === x.id)
+    const tasks = md.runs.flatMap((r) => r.waves.flatMap((w) => w.tasks.filter((t) => t.stage === costTag).map((t) => ({ run: r.run, t }))))
+    // Where the cost went, what branched off, which tasks of a crew belong here
+    const more = () => (
+      <Box key={`st-more-${tag}`} flexDirection="column" gap={gap} paddingX={1}>
+        {g ? [
+          line(`st-c-${tag}`, `Koszt etapu · ${nCalls(g.records)}${g.isPartial ? ' · częściowo — część wywołań bez ceny' : ''}`, THEME.title, true),
+          bar(`st-bar-${tag}`, CATS.map(([k, label, color]) => ({ value: g.parts[k], color, label })), 6),
+          legend(`st-leg-${tag}`, g),
+        ] : line(`st-c-${tag}`, isPreTag(x)
+          ? `Sprzed znacznika: etap z okresu, gdy pomiar nie zapisywał etapu (od ${md.untaggedSince ?? ''}). Jego wywołania, jeśli były mierzone, są w sekcji „Poza etapem”, bez rozbicia na etapy.`
+          : 'Bez pomiaru: nie zapisano żadnego wywołania z tym etapem.')}
+        {branches.length ? [line(`st-b-${tag}`, 'Odnogi z tego etapu', THEME.mark, true), ...branches.map((b, i) => branchLine(`st-b-${tag}-${i}`, b))] : []}
+        {tasks.length ? [line(`st-t-${tag}`, 'Zadania załogi przypisane do etapu', THEME.mark, true),
+          ...tasks.map(({ run, t }) => line(`st-t-${tag}-${run}-${t.id}`, `${FLOW.task[t.status].mark} ${t.name} · ${FLOW.task[t.status].word} · przebieg ${run}`, FLOW.task[t.status].color))] : []}
+      </Box>
+    )
+    const canStart = s.start !== null && node === active && x.status === READY
+    const start = startAct(`map-start:${x.id}`, x)
+    const look = lookOf(x)
+    return {
+      key: `stage:${tag}`, fold, isOpen, icon: look.icon, hue: look.hue, name: `${x.id} · ${x.name}`,
+      mark: ((FLOW.stage as Record<string, { mark: string }>)[x.status] ?? FLOW.unknown).mark,
+      facts: [statusWords(x.status), branchWords(branches), tasks.length ? `${nTasks(tasks.length)} załogi` : ''].filter(Boolean),
+      cost: costOf(g, isPreTag(x) ? 'sprzed znacznika' : 'bez pomiaru'),
+      under: [
+        ...(canStart ? [<Box key={`start-${x.id}`} flexDirection="row" paddingX={1}>{act(start.key, start.label, start.icon, 'calm', start.press)}</Box>] : []),
+        ...(isOpen ? [more()] : []),
+      ],
+    }
+  }
+  // The stages of a plan, then the branches that came from no stage of it
+  const stagesOf = (node: PlanNode, isInWords: boolean): RenderChildren[] => {
+    const loose = node.branches.filter((b) => !node.stages.some((x) => x.id === b.source))
+    return [
+      <Box key={`stages-${keyOf(node)}`} flexDirection="column" gap={0}>{rows(node.stages.map((x) => stageItem(node, x)), isInWords)}</Box>,
+      ...(loose.length ? [<Box key={`loose-${keyOf(node)}`} flexDirection="column" paddingX={1}>
+        {line(`loose-head-${keyOf(node)}`, 'Odnogi spoza etapów tego planu', THEME.mark, true)}
+        {loose.map((b, i) => branchLine(`loose-${keyOf(node)}-${i}`, b))}
+      </Box>] : []),
+    ]
+  }
 
-  // A stage: its sign, id and name, what hangs on it, its cost; unfolded, where the cost went
-  const stageRow = (md: MapData, node: PlanNode, s: MapStage) => {
-    const tag = `${node.name}/${s.id}`
-    const key = 'stage:' + tag
-    const look = stageLook(s.status)
-    const isNow = s.status === 'W TOKU'
-    const isOpen = isUnfolded(key, false)
-    const g = md.cost.rows.find((r) => r.tag === tag)?.group
-    const branches = node.branches.filter((b) => b.source === s.id)
-    const tasks = md.runs.flatMap((r) => r.waves.flatMap((w) => w.tasks.filter((t) => t.stage === tag).map((t) => ({ run: r.run, t }))))
-    const facts = [statusWords(s.status), branches.length ? `${branches.length} ${plural(branches.length, 'odnoga', 'odnogi', 'odnóg')}` : '', tasks.length ? `${nTasks(tasks.length)} załogi` : ''].filter(Boolean).join(' · ')
-    const more = isOpen ? costBox(`st-more-${tag}`, [
-      ...(g ? [
-        line(`st-c-${tag}`, `Koszt etapu · ${nCalls(g.records)}${g.isPartial ? ' · częściowo — część wywołań bez ceny' : ''}`, THEME.title, true),
-        bar(`st-bar-${tag}`, CATS.map(([k, label, color]) => ({ value: g.parts[k], color, label })), 6),
-        legend(`st-leg-${tag}`, g),
-      ] : [line(`st-c-${tag}`, isPreTag(md, s)
-        ? `Sprzed znacznika: etap z okresu, gdy kolektor mierzył bez etapu w rekordzie (od ${md.untaggedSince ?? ''}) — jego wywołania, jeśli były mierzone, są w sekcji „Poza etapem”, bez rozbicia na etapy.`
-        : 'Bez pomiaru: kolektor nie zapisał żadnego wywołania z tym etapem.')]),
-      ...(branches.length ? [line(`st-b-${tag}`, 'Odnogi z tego etapu', THEME.mark, true), ...branches.map((b) => branchLine(`st-b-${tag}-${b.name}`, b))] : []),
-      ...(tasks.length ? [line(`st-t-${tag}`, 'Zadania załogi przypisane do etapu', THEME.mark, true),
-        ...tasks.map(({ run, t }) => line(`st-t-${tag}-${run}-${t.id}`, `${FLOW.task[t.status].mark} ${t.name} · przebieg ${run}`, FLOW.task[t.status].color))] : []),
-    ]) : null
+  // ---------- the other plans and the archive ----------
+  const planItem = (node: PlanNode, isInWords: boolean): Item => {
+    const fold = `plan:${keyOf(node)}`
+    const isOpen = c.isUnfolded(fold, false)
+    const isDone = node.place === 'archive'
+    return {
+      key: fold, fold, isOpen, icon: isDone ? PANEL_ICONS.archive! : PANEL_ICONS.map!, hue: isDone ? 'stone' : 'blue', mark: isDone ? '✓' : '○', name: node.name,
+      facts: [closedWords(node), [statusWords(node.planStatus ?? 'status nieznany'), node.closedOn].filter(Boolean).join(' '), branchWords(node.branches)].filter(Boolean),
+      cost: costOf(plansCost([node])), under: isOpen ? stagesOf(node, isInWords) : [],
+    }
+  }
+
+  // ---------- the sections ----------
+  const section = (id: string, icon: PanelIcon, title: string, count: string, content: () => RenderChildren[]) => {
+    const isOpen = c.isUnfolded(`map:${id}`, false)
     return (
-      <Box key={`st-${tag}`} flexDirection="column" gap={isGui ? 1 : 0}>
-        <Box key={`st-row-${tag}`} flexDirection="row" alignItems="center" gap={isGui ? 2 : 1} paddingX={1}
-          {...frame(isNow || isOpen)} borderColor={flashBorder(`fold-${key}`, isNow ? THEME.accent : THEME.line)}
-          backgroundColor={isNow ? THEME.cardOn : THEME.card} hover={{ borderColor: THEME.accent }}>
-          {fixed(<Text bold color={look.color}>{look.mark}</Text>)}
-          {/* The name wraps first; in a narrow pane the cost and the button go under it, and under
-              each other when even the two do not fit (PANEL_WASKI) */}
-          {textAndAct(`st-main-${tag}`,
-            <Box key={`st-text-${tag}`} flexDirection="column" flexGrow={1} flexShrink={1}>
-              <Text bold color={THEME.title}>{`${s.id} · ${s.name}`}</Text>
-              <Text color={look.color}>{facts}</Text>
-            </Box>,
-            // The cost never shrinks (terminal, 2026-10-09: "$4.5" over "4")
-            <Box key={`st-act-${tag}`} flexDirection="row" flexWrap="wrap" alignItems="center" columnGap={isGui ? 2 : 1} flexShrink={isStacked ? 1 : 0}>
-              <Box key={`st-fig-${tag}`} flexShrink={0}>{costFig(`st-cost-${tag}`, g, 20, isPreTag(md, s) ? 'sprzed znacznika' : 'bez pomiaru')}</Box>
-              {btn(`fold-${key}`, isOpen ? '▾ Zwiń' : '▸ Rozwiń', 'secondary', () => fold(key, false))}
-            </Box>)}
-        </Box>
-        {more ? [more] : []}
+      <Box key={`map-${id}`} flexDirection="column" gap={gap}>
+        {draw.heading(`fold-map:${id}`, { icon, title, count, isOpen }, () => c.fold(`map:${id}`, false))}
+        {isOpen ? content() : []}
       </Box>
     )
   }
-
-  // A plan: name, status, how many stages are closed, its cost; the bar of its stages; unfolded,
-  // a row per stage and the branches that came from no stage of it
-  const planCard = (md: MapData, node: PlanNode) => {
-    const isMain = node.place === 'active'
-    const key = 'plan:' + node.name
-    const isOpen = isUnfolded(key, isMain)
-    const closed = closedOf(node)
-    const c = sumCost(md.cost.rows.filter((r) => splitStage(r.tag)?.plan === node.name).map((r) => r.group))
-    const bg = isMain ? THEME.cardFeatured : THEME.card
-    const loose = node.branches.filter((b) => !node.stages.some((s) => s.id === b.source))
-    const status = [statusWords(node.planStatus ?? 'status nieznany'), node.closedOn ?? ''].filter(Boolean).join(' ')
-    return (
-      <Box key={`plan-${node.name}`} flexDirection="column" gap={isGui ? 1 : 0} paddingX={1}
-        {...frame(isMain)} borderColor={flashBorder(`fold-${key}`, isMain ? THEME.mark : THEME.line)} backgroundColor={bg}>
-        <Box key={`plan-head-${node.name}`} flexDirection="row" flexWrap="wrap" alignItems="center" columnGap={2}>
-          <Box key={`plan-name-${node.name}`} flexDirection="column" flexGrow={1} flexShrink={1}>
-            <Text bold color={isMain ? THEME.mark : THEME.title}>{node.name}</Text>
-            <Text color={THEME.body}>{`${status} · zamknięte ${closed} z ${node.stages.length} etapów`}</Text>
-          </Box>
-          {c.records > 0 ? costFig(`plan-cost-${node.name}`, c, isMain ? 26 : 20) : []}
-          {btn(`fold-${key}`, isOpen ? '▾ Zwiń' : '▸ Rozwiń', 'secondary', () => fold(key, isMain))}
-        </Box>
-        {/* The drawing lays no ground: a plan's tint made a box round it (Łukasz, light 2026-10-15:
-            "te dziwne podświetlenia"), the sheet's color a band where the tab stands in its frame (E4) */}
-        {strip(`strip-${node.name}`, node, 'none')}
-        {isOpen ? [
-          ...node.stages.map((s) => stageRow(md, node, s)),
-          ...(loose.length ? [<Box key={`loose-${node.name}`} flexDirection="column">
-            {line(`loose-h-${node.name}`, 'Odnogi spoza etapów tego planu', THEME.mark, true)}
-            {loose.map((b) => branchLine(`loose-${node.name}-${b.name}`, b))}
-          </Box>] : []),
-        ] : []}
-      </Box>
-    )
+  const plans = (id: SectionId, icon: PanelIcon, title: string, nodes: readonly PlanNode[], about: string, isInWords: boolean, most = nodes.length) => {
+    if (!nodes.length) return []
+    const isWhole = c.isUnfolded(`map:${id}-all`, false)
+    const shown = isWhole ? nodes : nodes.slice(0, most)
+    const cost = costOf(plansCost(nodes))
+    return [section(id, icon, title, p.px < CARD.narrow ? String(nodes.length) : `${nodes.length} · ${cost}`, () => [
+      line(`${id}-about`, `${about} ${nodes.length} ${plural(nodes.length, 'plan', 'plany', 'planów')}, koszt razem: ${cost}.`),
+      <Box key={`${id}-plans`} flexDirection="column">{rows(shown.map((n) => planItem(n, isInWords)), isInWords)}</Box>,
+      ...(nodes.length > most ? [<Box key={`${id}-all`} flexDirection="row" paddingX={1}>{act(`fold-map:${id}-all`, isWhole ? 'Pokaż mniej' : `Pokaż starsze: ${nodes.length - most}`, isWhole ? 'up' : 'down', 'calm', () => c.fold(`map:${id}-all`, false))}</Box>] : []),
+    ])]
   }
+  const outside = [md.cost.outside, md.cost.untagged].filter((b) => b.group.records > 0)
+  const outsideSum = sumCost(outside.map((b) => b.group))
+  const accepted = active?.closedOn ? ` Plan ${p.px < 320 ? `${active.name} ` : ''}${statusWords(active.planStatus ?? '')} ${active.closedOn}.` : ''
 
-  // A crew task: its sign, name, id and state, what it waits for, its stage and cost; a merged
-  // task lists the tasks it holds, each still readable
-  const taskChip = (md: MapData, run: CrewRun, t: MapTask) => {
-    const id = `${run.run}/${t.id}`
-    const look = FLOW.task[t.status]
-    const isPicked = chosen.includes(id)
-    const cost = md.tasks.find((x) => x.run === run.run && x.id === t.id)?.group
-    const stage = splitStage(t.stage)
-    const facts = [`${t.id} · ${look.word}`, t.deps.length ? `po: ${t.deps.join(', ')}` : '', stage ? `etap ${stage.stage}` : ''].filter(Boolean).join(' · ')
-    return (
-      <Box key={`task-${id}`} flexDirection="column" width="48%" flexGrow={1} minWidth={26} paddingX={1}
-        {...frame(isGui || isPicked)} borderColor={flashBorder(`pick-${id}`, isPicked ? THEME.accent : THEME.line)} backgroundColor={isPicked ? THEME.cardOn : THEME.card}>
-        <Box key={`task-head-${id}`} flexDirection="row" alignItems="center" columnGap={1}>
-          <Text bold color={look.color}>{look.mark}</Text>
-          <Box key={`task-text-${id}`} flexDirection="column" flexGrow={1} flexShrink={1}>
-            <Text bold color={THEME.title}>{t.name}</Text>
-            <Text color={THEME.body}>{facts}</Text>
-          </Box>
-          {cost ? costFig(`task-cost-${id}`, cost, 18) : []}
-        </Box>
-        {t.members.length > 1 ? t.members.map((x) => <Text key={`task-m-${id}-${x.id}`} color={FLOW.task[x.status].color}>{`  ↳ ${x.id} · ${x.name} ${FLOW.task[x.status].mark}`}</Text>) : []}
-        <Box key={`task-act-${id}`} flexDirection="row" flexWrap="wrap" gap={1}>
-          {btn(`pick-${id}`, isPicked ? 'Odznacz' : 'Zaznacz', 'secondary', () => s.togglePick(id))}
-          {t.isGroup ? btn(`split-${id}`, t.members.length > 1 ? 'Rozdziel' : 'Usuń przypisanie', 'secondary', () => { void s.saveMerges(md.merges, splitGroup(md.merges, t.id)) }) : []}
-        </Box>
-      </Box>
-    )
+  // A packet's row is not pressed, so nothing opens it: where the drawing would cut a name, all of them stand in words
+  const packetRows = (): RenderChildren => {
+    const nowId = md.session?.kind === 'branch' ? md.session.now?.id : undefined
+    const all = packets.map((x) => {
+      const state = x.isDone ? 'done' as const : x.id === nowId ? 'running' as const : 'pending' as const
+      return { x, name: joined([x.id, x.name]), task: FLOW.task[state], look: STAGE[state === 'done' ? 'ZREALIZOWANY' : state === 'running' ? 'W TOKU' : ''] ?? WAITING }
+    })
+    const isWhole = all.every((o) => measure(plain(o.name), ROW.name) + ROW.air + measure(plain(o.task.word), ROW.name) <= p.px - ROW.from)
+    if (c.isDrawn && isWhole) return draw.list('packets', all.map(({ x, name, task, look }): TrailRow => ({ icon: look.icon, hue: look.hue, name, note: '', end: [{ words: task.word, tone: x.isDone ? 'ok' : 'm' }], share: null, label: x.id })))
+    return <Box key="packets" flexDirection="column" paddingX={1}>{all.map(({ x, name, task }) => <Text key={x.id} color={task.color}>{`${task.mark} ${name} · ${task.word}`}</Text>)}</Box>
   }
-
-  // What the person can do with the tasks picked in a run: merge them, give them a stage
-  const runActions = (md: MapData, run: CrewRun) => {
-    const mine = chosen.filter((p) => p.startsWith(run.run + '/')).map((p) => p.slice(run.run.length + 1))
-    if (!mine.length) return null
-    const active = md.nodes.find((n) => n.place === 'active')
-    const clear = () => s.clearPicks(run.run)
-    const apply = (m: Merges) => { void s.saveMerges(md.merges, m).then((isSaved) => (isSaved ? clear() : undefined)) }
-    return (
-      <Box key={`run-act-${run.run}`} flexDirection="column" gap={isGui ? 1 : 0} paddingX={1} borderStyle="round" borderColor={THEME.accent} backgroundColor={THEME.cardOn}>
-        <Text bold color={THEME.title}>{`Zaznaczone: ${mine.join(', ')}`}</Text>
-        <Box key={`run-btn-${run.run}`} flexDirection="row" flexWrap="wrap" gap={1}>
-          {mine.length >= 2 ? btn(`merge-${run.run}`, 'Scal zaznaczone', 'primary', () => apply(mergePicked(md.merges, run.run, mine))) : []}
-          {btn(`unpick-${run.run}`, 'Wyczyść', 'secondary', () => { void clear() })}
-        </Box>
-        {active ? [<Select key={`assign-${run.run}`} label="Przypisz do etapu: " value={NONE}
-          options={[{ value: NONE, label: '— wybierz —' }, { value: '-', label: 'bez etapu' }, ...active.stages.map((s) => ({ value: `${active.name}/${s.id}`, label: `${s.id} · ${clip(s.name, 40)}` }))]}
-          onSelect={(v) => { if (v !== NONE) apply(assignPicked(md.merges, run.run, mine, v === '-' ? null : v)) }} />] : []}
-        <Text color={THEME.body}>Scalenie i przypisanie zapisują się w pliku panelu; pliki przebiegu zostają nietknięte.</Text>
-      </Box>
-    )
-  }
-
-  const runCard = (md: MapData, run: CrewRun) => {
-    const count = run.waves.reduce((s, w) => s + w.tasks.reduce((n, t) => n + Math.max(1, t.members.length), 0), 0)
-    return costBox(`run-${run.run}`, [
-      <Box key={`run-head-${run.run}`} flexDirection="row" flexWrap="wrap" alignItems="center" columnGap={2}>
-        <Text bold color={THEME.title}>{`Przebieg ${run.run}`}</Text>
-        <Text color={run.error ? THEME.accentText : THEME.body}>{run.error || `${nTasks(count)} · ${run.waves.length} ${plural(run.waves.length, 'fala', 'fale', 'fal')}`}</Text>
-      </Box>,
-      ...run.waves.map((w) => (
-        <Box key={`wave-${run.run}-${w.n}`} flexDirection="column">
-          <Text bold color={THEME.mark}>{`Fala ${w.n} · ${w.isParallel ? 'równolegle' : 'pojedynczo'}`}</Text>
-          <Box key={`wave-tasks-${run.run}-${w.n}`} flexDirection="row" flexWrap="wrap" gap={1}>{w.tasks.map((t) => taskChip(md, run, t))}</Box>
-        </Box>
-      )),
-      ...(run.conflicts.length ? [line(`run-conf-${run.run}`, `Wspólne pliki: ${run.conflicts.map((c) => `${c.second} czeka na ${c.first}`).join('; ')}`)] : []),
-      ...[runActions(md, run)].filter((x) => x !== null),
-      crewEditor(run.run),
-    ])
-  }
-
-  // The crew before "zaczynamy" (E5, 1c): role, tool and model of each task, from closed lists;
-  // the waves follow the draft. Only a run without manifest.json opens; "Zatwierdź" makes the card
-  const crewEditor = (run: string) => {
-    const draft = crewDrafts[run]
-    if (!draft) return <Box key={`crew-edit-${run}`} flexDirection="row">{btn(`crew-open-${run}`, 'Edytuj skład', 'secondary', () => s.editCrew(run))}</Box>
-    const change = (id: string, key: 'role' | 'runtime' | 'model', v: string) => s.editTask(run, id, key, v)
-    return (
-      <Box key={`crew-edit-${run}`} flexDirection="column" gap={isGui ? 1 : 0} paddingX={1} borderStyle="round" borderColor={THEME.accent} backgroundColor={THEME.cardOn}>
-        <Text bold color={THEME.title}>{`Skład przed startem · ${nTasks(draft.tasks.length)}`}</Text>
-        {draft.tasks.map((t) => (
-          <Box key={`crew-t-${run}-${t.id}`} flexDirection="column">
-            <Text bold color={THEME.mark}>{`${t.id} · ${t.title || 'bez tytułu'}`}</Text>
-            <Select key={`crew-role-${run}-${t.id}`} label="rola: " value={t.role || NONE}
-              options={[...(t.role ? [] : [{ value: NONE, label: '— wybierz —' }]), ...ROLES.map((x) => ({ value: x, label: x }))]}
-              onSelect={(v) => { if (v !== NONE) change(t.id, 'role', v) }} />
-            <Select key={`crew-rt-${run}-${t.id}`} label="narzędzie: " value={t.runtime || NONE}
-              options={[...(t.runtime ? [] : [{ value: NONE, label: '— wybierz —' }]), ...RUNTIMES.map((x) => ({ value: x, label: x }))]}
-              onSelect={(v) => { if (v !== NONE) change(t.id, 'runtime', v) }} />
-            <Input key={`crew-model-${run}-${t.id}`} label="model: " value={t.model} placeholder="np. opus, puste = domyślny"
-              onInput={(v) => change(t.id, 'model', v.trim())} /* kept at each letter, as every form field (C1-15) */
-              onSubmit={(v) => change(t.id, 'model', v.trim())} />
-          </Box>
-        ))}
-        <Box key={`crew-act-${run}`} flexDirection="row" flexWrap="wrap" gap={1}>
-          {btn(`crew-ok-${run}`, 'Zatwierdź skład', 'primary', () => s.confirmCrew(run))}
-          {btn(`crew-drop-${run}`, 'Porzuć zmiany', 'secondary', () => s.dropDraft(run))}
-        </Box>
-        <Text color={THEME.body}>Plik zadania.json zapisze się dopiero po „Tak” na karcie.</Text>
-      </Box>
-    )
-  }
-
-  // ---------- the folded sections (Z14): one line with a number each, as in the costs tab ----------
-  const plansCost = (nodes: readonly PlanNode[]) => sumCost(md.cost.rows.filter((r) => nodes.some((n) => splitStage(r.tag)?.plan === n.name)).map((r) => r.group))
-  // A sum with a call priced by no list reads "(częściowo)", as in the costs tab
-  const moneyOf = (c: Cost) => `${money(c.usd)}${c.isPartial ? ' (częściowo)' : ''}`
-  const withCost = (words: string, c: Cost) => `${words} · ${c.records > 0 ? moneyOf(c) : 'bez pomiaru'}`
-  const activeWords = (node: PlanNode) => {
-    const now = node.stages.find((s) => s.status === 'W TOKU') ?? node.stages.find((s) => s.status === 'GOTOWY DO STARTU')
-    return withCost(`${node.name} · ${statusWords(now ? now.status : (node.planStatus ?? 'status nieznany'))} · zamknięte ${closedOf(node)} z ${node.stages.length} etapów`, plansCost([node]))
-  }
-  const outsideBox = (b: { group: Cost, words: string }, i: number) => costBox(`out-${i}`, [
-    <Box key={`out-row-${i}`} flexDirection="row" flexWrap="wrap" alignItems="center" columnGap={2}>
-      {costFig(`out-fig-${i}`, b.group, 22)}
-      <Box key={`out-text-${i}`} flexDirection="column" flexShrink={1}>
-        {line(`out-t-${i}`, b.words, THEME.title, true)}
-        {line(`out-n-${i}`, `${nCalls(b.group.records)} · wszystkie sesje projektu`)}
-      </Box>
-    </Box>,
-  ])
-
-  // "Ta sesja" on top, always unfolded; every other section folded by default, its cards drawn only
-  // when the person unfolds it ("map:<id>" in $.state); a plan's own fold inside stays as it was
-  const draw = (md: MapData) => {
-    const active = md.nodes.filter((n) => n.place === 'active')
-    const others = md.nodes.filter((n) => n.place === 'open')
-    const archive = md.nodes.filter((n) => n.place === 'archive')
-    const outside = [md.cost.outside, md.cost.untagged].filter((b) => b.group.records > 0)
-    const outsideSum = sumCost(outside.map((b) => b.group))
-    const runs = md.runs.length
-    // Sections of the tab's sheet with a rule between each two (variant 3, Aneks F)
-    return ruled('map', [
-      ...(md.session ? [section('map-session', 'map-session', '', [sessionCard(md.session)])] : []),
-      folded('map', 'active', active.length ? active.map(activeWords).join(' · ') : 'brak aktywnego planu', () => [
-        line('map-about', `Plany, etapy i odnogi z plików STATUS.md; koszt etapu ze wszystkich zmierzonych sesji projektu (${nCalls(md.cost.total.records)}).`),
-        ...(active.length ? active.map((n) => planCard(md, n)) : [costBox('map-none', [line('map-none-t', 'Brak aktywnego planu — linia „Aktywny plan” w CLAUDE.md mówi „brak” albo jej nie ma.')])]),
-      ]),
-      ...(others.length ? [folded('map', 'open', withCost(`${others.length} ${plural(others.length, 'plan', 'plany', 'planów')}`, plansCost(others)), () => others.map((n) => planCard(md, n)))] : []),
+  const bodyWith = (inWords: readonly SectionId[]): RenderChildren[] => [
+      <Box key="map" flexDirection="column" rowGap={1}>{cards}</Box>,
+      ...(packets.length ? [section('packets', PANEL_ICONS.done!, 'Paczki odnogi', `${packetsDone} z ${packets.length}`, () => [
+        packetRows(),
+      ])] : []),
+      ...(active ? [section('active', COMMAND_ICONS.stage!, 'Etapy planu', String(active.stages.length), () => [
+        line('map-about', `Etapy i odnogi z pliku STATUS.md.${accepted}`), ...stagesOf(active, inWords.includes('active')),
+      ])] : []),
+      ...plans('open', PANEL_ICONS.folder!, 'Inne plany', md.nodes.filter((n) => n.place === 'open'), 'Otwarte plany poza aktywnym.', inWords.includes('open')),
       ...(md.merges.rejected ? [<Box key="merges-broken">{line('merges-broken-t', `⚠ ${MERGE_FILE} jest uszkodzony: scalenia i przypisania zadań mogą być niepełne, a panel nie zapisze nowych, dopóki pliku nie poprawisz albo nie usuniesz.`, THEME.accentText)}</Box>] : []),
-      folded('map', 'crew', runs ? `${runs} ${plural(runs, 'przebieg', 'przebiegi', 'przebiegów')}` : 'brak przebiegów', () => (runs
-        ? [line('crew-about', 'Fale i zależności z zadania.json, stan z manifest.json. Zaznacz zadania, żeby je scalić albo przypisać do etapu.'), ...md.runs.map((r) => runCard(md, r))]
-        : [costBox('crew-none', [line('crew-none-t', 'Brak przebiegów /relai-crew w tym projekcie — pojawią się tu z .claude/relai/work/CREW/.')])])),
-      ...(outside.length ? [folded('map', 'outside', `${moneyOf(outsideSum)} · ${nCalls(outsideSum.records)}`, () => [
-        line('outside-about', 'Każde wywołanie policzone; żadne nie trafia po cichu do najbliższego etapu.'), ...outside.map(outsideBox),
+      section('crew', COMMAND_ICONS.crew!, 'Przebiegi załogi', md.runs.length ? String(md.runs.length) : 'brak', () => {
+      const own = inWords.includes('crew') ? { ...c, isDrawn: false } : c
+      return crewRuns(own, own === c ? p : parts(own), md, s)
+    }),
+      ...(outside.length ? [section('outside', PANEL_ICONS.calls!, 'Poza etapem', `${moneyOf(outsideSum)} · ${nCalls(outsideSum.records)}`, () => [
+        line('outside-about', `Każde wywołanie jest policzone, żadne nie trafia po cichu do najbliższego etapu. Razem: ${moneyOf(outsideSum)}, ${nCalls(outsideSum.records)}.`),
+        <Box key="outside-rows" flexDirection="column">{outside.map((b, i) => (
+          <Box key={`out-${i}`} flexDirection="column" paddingX={1}>
+            {line(`out-t-${i}`, `${b.words}: ${moneyOf(b.group)}`, THEME.title, true)}
+            {line(`out-n-${i}`, `${nCalls(b.group.records)} · wszystkie sesje projektu`)}
+          </Box>
+        ))}</Box>,
       ])] : []),
-      ...(archive.length ? [folded('map', 'archive', withCost(`${archive.length} ${plural(archive.length, 'plan zamknięty', 'plany zamknięte', 'planów zamkniętych')}`, plansCost(archive)), () => [
-        line('archive-about', 'Ostatnio zamknięty na górze.'), ...archive.map((n) => planCard(md, n)),
-      ])] : []),
-      <Box key="map-foot"><Text dimColor>{`Ceny API z ${md.prices.date} (${md.prices.source}). Pomiary sprzed E4 nie mają znacznika etapu.`}</Text></Box>,
-    ])
-  }
-
-  return draw(md)
+      ...plans('archive', PANEL_ICONS.archive!, p.px < CARD.narrow ? 'Archiwum' : 'Archiwum planów', md.nodes.filter((n) => n.place === 'archive'), 'Ostatnio zamknięty na górze.', inWords.includes('archive'), ARCHIVE_ROWS),
+      <Box key="map-foot"><Text dimColor>{`Koszty ze wszystkich zmierzonych sesji projektu (${nCalls(md.cost.total.records)}), według cen API z ${md.prices.date} (${md.prices.source}). Starsze pomiary nie mają zapisanego etapu.`}</Text></Box>,
+  ]
+  const [first, ...lighter] = IN_WORDS
+  return { scene, body: lighter.reduce((made, inWords) => (!c.isDrawn || isFitting(made) ? made : bodyWith(inWords)), bodyWith(first!)) }
 }

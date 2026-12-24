@@ -1,6 +1,7 @@
 import { describe, expect, mock, test, type Plugin, type TestBody } from 'claude-code/testing'
 import type { On } from 'claude-code'
 import { pressCommand } from './commands-fixture'
+import { pressRow } from './map-fixture'
 
 // Promises the pane keeps per act (AUDYT_MODOW Z7): a keystroke in a field costs no file and no
 // process and at most one drawing; a send and the end of its flash read no file; the map tab runs
@@ -188,7 +189,7 @@ describe('a send and the end of its flash read no file (Z7)', () => {
 })
 
 describe('the map tab loads once and folds from memory (Z7)', () => {
-  test('opened once: one pass of its loader; a fold of a stage and of a plan reads nothing; chosen again: one pass more', { plugins: [PROBE] }, async ($, on) => {
+  test('opened once: one pass of its loader; a fold of a stage and of the stages of the plan reads nothing; chosen again: one pass more', { plugins: [PROBE] }, async ($, on) => {
     const { n } = world(on)
     const ui = await open($)
     // A pass of the map's loader reads a crew run's task list once ("Teraz" on the commands tab
@@ -199,8 +200,8 @@ describe('the map tab loads once and folds from memory (Z7)', () => {
     expect(passes()).toBe(1)
     await ui.press({ key: 'fold-map:active' }) // folded by default since Z14
     const before = { fs: n.fs, process: n.process, draws: n.draws }
-    await ui.press({ key: 'fold-stage:PANEL_X/E2' })
-    await ui.press({ key: 'fold-plan:PANEL_X' })
+    await pressRow(ui, 'stage', 'PANEL_X/E2')
+    await ui.press({ key: 'fold-map:active' })
     await ui.drawn()
     expect({ fs: n.fs - before.fs, process: n.process - before.process }).toEqual({ fs: 0, process: 0 })
     expect(passes()).toBe(1)

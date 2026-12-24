@@ -50,13 +50,13 @@ import { planBar } from './plan-bar'
 import { band } from './band'
 import { QUIET, failure, parts, tabOf } from './pane-parts'
 import type { Ctx, Said } from './pane-parts'
-import { brokenPane, wholePane } from './pane-frame'
+import { brokenPane, viewOf, wholePane } from './pane-frame'
 import { answered, asSaid, strip } from './pane-strip'
 import { once } from './once'
 import { drawnFor } from './since'
 import type { Can } from './since'
 import { costsTab } from './pane-costs'
-import { mapView } from './pane-map'
+import { mapTab } from './pane-map'
 import { docsView } from './pane-docs'
 import type { DocFilter } from './docs-words'
 import { commandsTab, foldsWith, openGroupOf } from './pane-commands'
@@ -65,7 +65,7 @@ import { INSTALL_TODO } from './command-form'
 import { KEEPER, keeperNow, keeperOptions } from './keeper-now'
 import { AT_REST, awake, joined, left, working as workingNow } from './live'
 import { limitsNow, nowFigures } from './now-figures'
-import { helpView } from './pane-help'
+import { helpTab } from './pane-help'
 import type { SavingsFilter } from './pane-savings'
 import { canStartStage, nowTab } from './pane-now'
 import type { Host, SaidMore } from './host'
@@ -562,16 +562,15 @@ export const register: Register = (on) => {
         toggleClean: (id) => { void update($, cleanList, (l) => (l ? togglePick(l, id) : l)) },
         prepareClean: (list) => { attempt($, NO_CARD, cardId($).then((id) => offer($, cleanCard(id, list)))) },
       }) : null
-      const shelf = docs ? docsView(c, p, docs, {
+      const shownTab = trail ?? (docs ? docsView(c, p, docs, {
         chosen: modeNow, filter: filterNow, layout: layoutNow, page: pageNow, list: listNow, isWorking: liveNow.isWorking,
         open: (at) => { void update($, diffPage, () => 0).then(() => update($, docPick, () => at)) },
         show: (at, m) => { void Promise.all([update($, docMode, () => m), update($, diffPage, () => 0)]).then(() => update($, docPick, () => at)) },
         turn: (x) => { void update($, unfolded, (m) => ({ ...m, ...x })) },
         setPage: (n) => { void update($, diffPage, () => n) }, setList: (l) => { void update($, docList, () => l) },
         setFilter: (f) => { void update($, docFilter, () => f) }, setLayout: (l) => { void update($, docLayout, () => l) },
-      }) : null
-      const body = trail ? trail.body : shelf ? shelf.body : map ? mapView(c, p, map, {
-        isUnfolded, fold, chosen, drafts: crewDrafts,
+      }) : map ? mapTab(c, p, map, {
+        chosen, drafts: crewDrafts, isAsked: pending !== null, unread: S.plan.kind === 'unknown' ? S.plan.reason : '', start: canStartStage(S) && !pending ? (stage) => { attempt($, NO_CARD, prepareStage(host, '', '', chat, stage)) } : null,
         togglePick: (id) => { void update($, picks, (x) => (x.includes(id) ? x.filter((y) => y !== id) : [...x, id])) },
         clearPicks: (run) => update($, picks, (x) => x.filter((y) => !y.startsWith(run + '/'))),
         // false: not saved, the reason said — the picked tasks then stay picked
@@ -580,7 +579,7 @@ export const register: Register = (on) => {
         editTask: (run, id, field, v) => { attempt($, `Nie zmieniono ${id}`, editTask(host, run, id, field, v)) },
         dropDraft: (run) => { attempt($, `Nie porzucono zmian przebiegu ${run}`, abandonCrew(host, run)) },
         confirmCrew: (run) => { attempt($, NO_CARD, confirmCrew(host, run)) },
-      }) : helpView(c, p, {
+      }) : helpTab(c, p, {
         data: d, query: q, fills: filled,
         setQuery: (x) => { void update($, query, () => x) },
         pressPhrase: (phrase, text, effect) => {
@@ -590,9 +589,9 @@ export const register: Register = (on) => {
         setFill: (phrase, v) => { void update($, fills, (m) => ({ ...m, [phrase]: v })) },
         // Above the tiles, in sight at once (U3), whatever group it stands in
         openForm: (command) => { bump('now', 'limits'); void update($, selected, () => command).then(() => update($, view, () => 'commands' as const)).then(() => toStart($)) },
-      })
+      }))
       return wholePane(el, p, {
-        tab, choose, hasRelai: d.hasRelai, scene: (trail ?? shelf)?.scene ?? null, body, lean: shelf?.lean,
+        tab, choose, hasRelai: d.hasRelai, ...viewOf(shownTab),
         // An open form or document can be the heavy part too, a long /relai-clean list above all
         foldAll: () => { void Promise.all([update($, unfolded, () => ({})), update($, docPick, () => '')]).then(() => update($, selected, () => '')) },
         strip: strip(c, p, {

@@ -8,7 +8,7 @@ import { HUES, INK, n } from './trailkit.mjs';
 import { WORDS_FROM, ground, heightFor, nest, sceneIn } from './scene.mjs';
 
 /** @typedef {import('./stageart.mjs').StageTile} StageTile */
-/** @typedef {{ stage: string | null, isOpen: boolean }} SideWay */
+/** `at` is the number in the plan of the stage a branch came from: a stage out of sight has its branch on the tile that counts it. @typedef {{ stage: string | null, isOpen: boolean, at?: number }} SideWay */
 
 const LEAST = 0.66; // the smallest road: a stage's number still reads
 const ABOVE = 27; // px over the road for the side paths
@@ -35,7 +35,7 @@ export function mapLayout(px, stages, hasSides, keep = 1) {
  * @param {{ px: number, stages: number, closed: number, tiles: (count: number) => readonly StageTile[], branches: readonly SideWay[], most?: number }} o
  */
 export function sceneMap(o) {
-  const isSeen = (/** @type {readonly StageTile[]} */ all) => o.branches.some((b) => all.some((t) => !t.count && t.id === b.stage));
+  const isSeen = (/** @type {readonly StageTile[]} */ all) => o.branches.some((b) => all.some((t, i) => isFrom(b, t, i === 0)));
   return sceneIn(o.px, (height, keep) => {
     const plain = mapLayout(o.px, o.stages, false, keep);
     if (!plain) return null;
@@ -46,7 +46,7 @@ export function sceneMap(o) {
     const shown = o.tiles(tiles);
     const road = shown.map((t, i) => nest(stageTileSvg(t), i * tile, top, tile, STAGE_TILE.height * k)).join('');
     const paths = !sides ? '' : shown.map((t, i) => {
-      const own = t.count ? [] : o.branches.filter((b) => b.stage === t.id);
+      const own = o.branches.filter((b) => isFrom(b, t, i === 0));
       if (!own.length) return '';
       const [x, y] = stagePlace(t.at);
       return side(i * tile + x * k, top + y * k, own.length, own.some((b) => b.isOpen), o.px);
@@ -54,6 +54,9 @@ export function sceneMap(o) {
     return { body: ground(o.px, height) + paths + road + (hasSum ? sum(o.px, height, o.closed, o.stages) : '') };
   }, o.most);
 }
+
+/** Does a branch leave the road at this tile: at its stage, or at the end that hides it. @param {SideWay} b @param {StageTile} t @param {boolean} isFirst */
+const isFrom = (b, t, isFirst) => (!t.count ? t.id === b.stage : b.at !== undefined && (isFirst ? b.at <= t.at : b.at >= t.at));
 
 /** A side path from a stage up to its sign: an open branch ends in an empty ring, a closed one in a full one with a tick. @param {number} x @param {number} y @param {number} count @param {boolean} isOpen @param {number} px */
 function side(x, y, count, isOpen, px) {
