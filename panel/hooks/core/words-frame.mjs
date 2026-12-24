@@ -19,7 +19,7 @@ export const EN = Object.freeze({
   '{1}… (całość pod przyciskami)': '{1}… (all of it below the buttons)',
   'Drugi krok — zapis dopiero po tym potwierdzeniu.': 'Second step: nothing is written before you confirm this one.',
   'Nic nie pójdzie do czatu bez „Tak”.': 'Nothing goes to the chat without “Yes”.',
-  'Tu zobaczysz pytanie przed zmianą i wynik każdego kliknięcia.': 'Here you see the question before a change and the result of every click.',
+  'Tu zobaczysz pytanie przed zmianą i wynik każdego kliknięcia.': 'Questions before a change and results of clicks appear here.',
   'Pracuję nad tym': 'Working on it',
   'Zrobione': 'Done',
   'Informacja': 'Note',

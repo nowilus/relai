@@ -582,3 +582,15 @@ describe('the command', () => {
     expect(n.opens).toEqual([])
   })
 })
+
+test('an English project: its settings make it a RelAI one and the pane takes its language', async ($, on) => {
+  const { [`${CWD}/docs/USTAWIENIA.md`]: _polish, ...rest } = FILES
+  world(on, { ...rest, [`${CWD}/docs/SETTINGS.md`]: '# SETTINGS\n\n**RelAI version:** 3.13.1\n' })
+  await start($)
+  await spawn($)
+  const ui = await $.ui.mount({ plugin: 'relai-progress', surface: 'terminal', ...PANE() })
+  const said = JSON.stringify(await ui.drawn())
+  expect(said).toContain('Agents of the session')
+  expect(said).not.toContain('Agenci sesji')
+  await ui.unmount()
+})

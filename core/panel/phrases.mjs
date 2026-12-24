@@ -34,6 +34,9 @@ export function isReadOnlyPhrase(phrase) {
   return READ_ONLY.includes(String(phrase).trim().toLowerCase().replace(/’/g, "'"));
 }
 
+/** The heading of a Polish sheet: its phrases stand in Polish quotes only. */
+const POLISH_PHRASES = /^## Frazy/; // pl:read
+
 /**
  * The table rows of one "## " section: the lines from its heading to the next "## ".
  * @param {string[]} all
@@ -51,15 +54,15 @@ function sectionRows(all, heading) {
 }
 
 /**
- * Phrases quoted in a cell („…" or „…”; in a cell without them “…” or "…"), examples in parentheses left out.
- * @param {string} cell
+ * Phrases quoted in a cell („…" or „…”; in an English sheet “…” or "…" too), examples in parentheses left out.
+ * @param {string} cell @param {boolean} [isEnglish]
  * @returns {string[]}
  */
-export function quoted(cell) {
+export function quoted(cell, isEnglish = false) {
   const bare = cell.replace(/\([^)]*\)/g, '');
   const said = (/** @type {RegExp} */ quotes) => [...bare.matchAll(quotes)].map((m) => (m[1] ?? '').trim()).filter(Boolean);
   const polish = said(/„([^"”]+)["”]/g); // pl:read
-  return polish.length ? polish : said(/[“"]([^“”"]+)["”]/g);
+  return polish.length || !isEnglish ? polish : said(/[“"]([^“”"]+)["”]/g);
 }
 
 /**
@@ -94,13 +97,14 @@ export function parseSheet(text) {
   if (phraseRows === null && commandRows === null) {
     return { phrases: [], commands: [], rejected: 0, reason: tr`docs/KOMENDY.md bez sekcji „Komendy” i „Frazy, które działają”` };
   }
+  const isEnglish = !all.some((l) => POLISH_PHRASES.test(l.trim()));
   let rejected = 0;
 
   /** @type {Phrase[]} */
   const phrases = [];
   for (const row of phraseRows ?? []) {
     const [said = '', effect = ''] = cells(row);
-    const list = quoted(said);
+    const list = quoted(said, isEnglish);
     const first = list[0];
     if (first === undefined) { rejected += 1; continue; }
     phrases.push({ phrases: list, phrase: first, isTemplate: first.includes(ELLIPSIS), effect });

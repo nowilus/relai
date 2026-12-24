@@ -46,6 +46,8 @@ test('the active plan line: English, bold, in a list, none', () => {
     assert.deepEqual(plan.parseActivePlan(`# CLAUDE\n\n${line}\n`), linked, line);
   }
   for (const line of ['Active plan: none', '**Active plan:** none', '**Active plan:** **none**', '**Aktywny plan:** brak']) assert.deepEqual(plan.parseActivePlan(line), { kind: 'none' }, line);
+  assert.equal(plan.parseActivePlan('- Aktywny plan: brak oznacza, że nie ma planu.\n\nAktywny plan: [X](docs/plany/X/STATUS.md)').kind, 'plan', 'a plain line before one in a list');
+  assert.equal(plan.parseActivePlan('Aktywny plan: brak\n\n- **Aktywny plan:** [X](docs/plany/X/STATUS.md)').kind, 'none');
   assert.equal(plan.parseActivePlan('Active plan: X, see STATE').kind, 'unknown');
   assert.equal(plan.parseActivePlan('Read the active plan: it is in docs.').kind, 'none');
 });
@@ -86,6 +88,7 @@ test('the cheat sheet: phrases in English quotes, commands and their rows', () =
   assert.equal(sheet.rejected, 0);
   assert.deepEqual(sheet.phrases.map((p) => [p.phrase, p.isTemplate]), [["let's continue", false], ['make a plan for …', true]]);
   assert.deepEqual(sheet.commands.map((c) => [c.command, c.what, c.when]), [['relai-stage', 'runs a stage', 'when ready']]);
+  assert.equal(phrases.parseSheet('## Frazy, które działają\n\n| Powiesz | Skutek |\n|---|---|\n| "zapisz" | x |\n').rejected, 1, 'a Polish sheet keeps its Polish quotes');
   assert.equal(phrases.isReadOnlyPhrase('status check'), phrases.isReadOnlyPhrase('sprawdź status'));
 });
 

@@ -7,7 +7,7 @@
 
 const POLISH_LETTER = /[ąćęłńóśźżĄĆĘŁŃÓŚŹŻ„]/;
 const EDGES = /^[^\p{L}\p{N}„/\\]+|[^\p{L}\p{N}/\\]+$/gu;
-const NO_WORD = /[\p{N}_/\\.@]|^relai-/u;
+const NO_WORD = /[\p{N}_\\.@:]|^\/|\/.*\/|^relai-/u;
 
 /** The words of a text, in small letters, names and paths left out. @param {string} text @returns {string[]} */
 export function wordsIn(text) {

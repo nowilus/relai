@@ -130,6 +130,32 @@ function lastCode(out) {
 const cooked = (raw) => raw.replace(/\\(?:u\{([0-9a-fA-F]+)\}|u([0-9a-fA-F]{4})|(\r?\n)|([\s\S]))/g, (_, braced, hex, newline, c) =>
   braced || hex ? String.fromCodePoint(parseInt(braced || hex, 16)) : newline ? '' : c === 'n' ? '\n' : c === 't' ? '\t' : c);
 
+/**
+ * Finds tr where a module runs it while it loads: outside every function. Fed with the code of a file piece by piece.
+ * @returns {(code: string) => number[]} the places in the piece
+ */
+function loadFinder() {
+  /** Each open bracket: is it the body of a function, and has an arrow been met in it since the last comma. */
+  let open = [{ isBody: false, isAfterArrow: false }];
+  return (code) => {
+    /** @type {number[]} */
+    const found = [];
+    for (const m of code.matchAll(/\n(?=(?:const|let|export|function|async|import|type|class)\b)|=>|\bfunction\b|\btr(?:\.(?:noun|count))?(?:\(|$)|[{}()[\],;]/g)) {
+      const last = open[open.length - 1] ?? { isBody: false, isAfterArrow: false };
+      const what = m[0];
+      if (what === '\n') open = [{ isBody: false, isAfterArrow: false }];
+      else if (what === '=>' || what === 'function') last.isAfterArrow = true;
+      else if (what.startsWith('tr')) {
+        if (!open.some((b) => b.isBody || b.isAfterArrow)) found.push(m.index);
+        if (what.endsWith('(')) open.push({ isBody: false, isAfterArrow: false });
+      } else if (what === ',' || what === ';') last.isAfterArrow = false;
+      else if (/[{([]/.test(what)) open.push({ isBody: what === '{' && /\)\s*$/.test(code.slice(0, m.index)), isAfterArrow: false });
+      else if (open.length > 1) open.pop();
+    }
+    return found;
+  };
+}
+
 /** The lines a `pl:read` mark covers. @param {string} source @param {Token[]} tokens */
 function readLines(source, tokens) {
   const lineOf = lineFinder(source);
@@ -173,6 +199,8 @@ function scan(source) {
   let forms = null; // the three forms of a noun under way
   let formsLine = 0;
   let isMarked = false; // inside pl( … )
+  let isChoosing = false; // inside tr(x ? 'one' : 'other')
+  const loads = loadFinder();
   const spoken = tokens.filter((t) => t.kind !== 'comment');
   spoken.forEach((t, k) => {
     const before = spoken[k - 1]?.kind === 'code' ? spoken[k - 1].text : '';
@@ -183,9 +211,9 @@ function scan(source) {
       if (/\bpl\(\s*$/.test(t.text)) isMarked = true;
       else if (/\)/.test(t.text)) isMarked = false;
       if (POLISH.test(t.text) && !read.has(line)) bare.push({ words: t.text.split('\n').find((l) => POLISH.test(l))?.trim() ?? '', line: lineOf(t.at + t.text.search(POLISH)) });
-      // At the start of a line a declaration runs when the module loads; a function's body does not
-      const top = /(?:^|\n)(?:export )?const \w+(?:: [^=\n]+)? = (?:[^\n]*[^\w\n.])?tr(?:\(|$)/.exec(t.text);
-      if (top && !/=>|function/.test(top[0])) early.push(lineOf(t.at + top.index + 1));
+      for (const at of loads(t.text)) early.push(lineOf(t.at + at));
+      if (/\btr\([^()]*\?\s*$/.test(t.text)) isChoosing = true;
+      else if (/\)/.test(t.text)) isChoosing = false;
       return;
     }
     if (t.kind === 'regex') { if (POLISH.test(t.text) && !read.has(line)) bare.push({ words: t.text, line }); return; }
@@ -195,6 +223,7 @@ function scan(source) {
       return;
     }
     if (t.kind === 'template' ? /\btr$/.test(before) : /\btr\(\s*$/.test(before)) { said.push({ how: 'tr', words: t.text, line }); return; }
+    if (isChoosing && t.kind === 'string') { said.push({ how: 'tr', words: t.text, line }); return; }
     if (isMarked) { said.push({ how: 'pl', words: t.text, line }); return; }
     if (POLISH.test(t.text) && !STATUS.test(t.text) && !read.has(line)) bare.push({ words: t.text, line });
   });

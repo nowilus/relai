@@ -34,9 +34,11 @@ export function utf8Bytes(text: string): number {
   return n
 }
 
-// The active plan's STATUS.md that CLAUDE.md names on its "Aktywny plan" line, or null
+// The active plan's STATUS.md that CLAUDE.md names on its "Aktywny plan" line, or null; a line in bold or in a list counts
+// when no plain one is there (as parseActivePlan of the core)
 export function activePlanStatus(claudeMd: string): string | null {
-  const line = String(claudeMd || '').split(/\r?\n/).find((l) => /^\s*(?:[-*>]\s+)?[*_]*(Aktywny plan|Active plan)[*_]*\s*:/i.test(l))
+  const all = String(claudeMd || '').split(/\r?\n/)
+  const line = all.find((l) => /^\s*(Aktywny plan|Active plan)\s*:/i.test(l)) ?? all.find((l) => /^\s*(?:[-*>]\s+)?[*_]*(Aktywny plan|Active plan)[*_]*\s*:.*STATUS\.md\)/i.test(l))
   const m = line?.match(/\]\(([^)\s]*STATUS\.md)\)/)
   return m && m[1] ? m[1].replace(/^\.\//, '') : null
 }

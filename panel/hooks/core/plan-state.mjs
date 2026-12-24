@@ -26,7 +26,7 @@ const PAUSED = 'WSTRZYMANY';
 export const PLAN_STATUSES = Object.freeze(['CZĘŚCIOWO ZREALIZOWANY', 'DO AKCEPTACJI', 'ZAAKCEPTOWANY', 'ZREALIZOWANY', PAUSED, 'W TOKU']);
 
 /** The line of CLAUDE.md that names the active plan, bold or in a list too, and what it says. */
-const ACTIVE_LINE = /^(?:[-*>]\s+)?[*_]*(?:Aktywny plan|Active plan)[*_]*\s*:[*_\s]*(.*)$/i;
+const ACTIVE_LINE = /^((?:[-*>]\s+)?[*_]*)(?:Aktywny plan|Active plan)[*_]*\s*:[*_\s]*(.*)$/i;
 const NO_PLAN = /^(?:brak|none\b)/i;
 /* pl:read-end */
 
@@ -81,12 +81,14 @@ export function ancestors(dir) {
 
 /**
  * The "Aktywny plan" line of CLAUDE.md: a plan link, "brak", or something unreadable. The same phrase
- * may stand in the prose above it: the first line that links a plan or says there is none decides.
+ * may stand in the prose above it: the first line that links a plan or says there is none decides, and one in bold or
+ * in a list only when no plain line does.
  * @param {string} claudeMd
  * @returns {{ kind: 'none' } | { kind: 'unknown', reason: string } | { kind: 'plan', plan: string, statusPath: string }}
  */
 export function parseActivePlan(claudeMd) {
-  const said = lines(claudeMd).map((l) => ACTIVE_LINE.exec(l)?.[1]).filter((s) => s !== undefined);
+  const named = lines(claudeMd).map((l) => ACTIVE_LINE.exec(l)).filter((m) => m !== null);
+  const said = [...named.filter((m) => !m[1]), ...named.filter((m) => m[1])].map((m) => m[2] ?? '');
   for (const rest of said) {
     if (NO_PLAN.test(rest)) return { kind: 'none' };
     const m = rest.match(/^\[([^\]]+)\]\(([^)\s]+STATUS\.md)\)/);

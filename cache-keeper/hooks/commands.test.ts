@@ -277,3 +277,15 @@ test('a threshold file that cannot be read for a moment keeps the threshold read
   w.disk[PROJECT_FILE] = 'Wersja RelAI: 2.8.0\n'
   expect(await run($, 'cache')).toContain('5 h 90 % (domyślny)')
 })
+
+test('an English project: the threshold goes to its SETTINGS.md under the English name, and the shared words are English', async ($, on) => {
+  const EN = 'C:/proj/docs/SETTINGS.md'
+  const w = project(on, { [EN]: 'RelAI version: 3.13.1\n\n| Date | Concerns | Decision |\n|---|---|---|\n' }, { 'Zasięg': 'Ten projekt' })
+  delete w.disk[PROJECT_FILE]
+  await startIn($)
+  expect(await run($, 'cache')).toContain('price unknown')
+  await run($, 'cache', 'limit-warn 85')
+  await w.clock.advance(200)
+  expect(w.disk[EN]).toContain('| 2026-10-11 | Limit threshold | 85 |')
+  expect(w.disk[PROJECT_FILE]).toBeUndefined()
+})

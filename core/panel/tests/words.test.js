@@ -52,6 +52,9 @@ test('the check finds a sentence without a pair, a bare Polish word and words sa
   assert.match(wrong("const f = (n) => tr.count(n, 'etap', 'etapy', 'etapów')\n").join('\n'), /bez pary: "etap\|etapy\|etapów"/);
   assert.match(wrong("const f = () => 'Zwiń'\n").join('\n'), /poza tr: "Zwiń"/);
   assert.match(wrong('const X = tr`Tak`\n', { Tak: 'Yes' }).join('\n'), /tr przy ladowaniu/);
+  assert.match(wrong("const X = {\n  a: () => tr('Tak'),\n  b: tr('Tak'),\n}\n", { Tak: 'Yes' }).join('\n'), /^x\.ts:6 tr przy ladowaniu[^\n]*$/, 'in the middle of an object, and only the one outside a function');
+  assert.deepEqual(wrong("export function f(a: string): string {\n  const { b } = g(a)\n  return tr('Tak') + b\n}\nconst m = [1].map((x) => tr('Tak'))\n", { Tak: 'Yes' }), []);
+  assert.match(wrong("const f = (x) => tr(x ? 'Tak' : 'Teraz')\n", { Tak: 'Yes' }).join('\n'), /bez pary: "Teraz"/);
   assert.deepEqual(wrong("const X = pl('Tak')\n", { Tak: 'Yes' }), []);
   assert.match(wrong("const X = pl('Nie')\n").join('\n'), /bez pary: "Nie"/);
   assert.deepEqual(wrong("const re = /Próg/ // pl:read\n// zażółć w komentarzu\n"), []);
@@ -72,6 +75,7 @@ test('the finder of Polish words: letters of Polish, words only Polish says, nev
   assert.deepEqual([...known].sort(), ['etap', 'koszty', 'planu', 'uruchom']);
   assert.deepEqual(polishIn('Koszty: the plan', known), ['koszty']);
   assert.deepEqual(polishIn('⚠ Zwiń', known), ['Zwiń']);
+  assert.deepEqual(polishIn('Koszty/plan', known), ['koszty']);
   assert.deepEqual(polishIn('docs/plany/etap.md, PROMPT_ETAP_2.md, /relai:relai-stage', known), []);
   assert.deepEqual(wordsIn('“Costs”, (2) stage-by-stage'), ['costs', 'stage', 'by', 'stage']);
 });
