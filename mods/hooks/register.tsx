@@ -16,14 +16,14 @@ import {
 } from './inventory'
 import type { DirEntry, Install, Inventory, PluginFiles, PluginItem } from './inventory'
 import {
-  DRAW_LIMIT, EMPTY_QUEUE, REFRESH_MS, SCOPE_KEY, enqueue, finish, flipCall, isFilter, isLight, isSettled, itemKey, lockOf,
-  oppositeArgv, outcomeOf, pendingCount, scopeKey, scopePlan, scopeRowOf, snapshotOf, startNext, treeWeight, visible,
+  EMPTY_QUEUE, REFRESH_MS, SCOPE_KEY, enqueue, finish, flipCall, isFilter, isSettled, itemKey, lockOf,
+  oppositeArgv, outcomeOf, pendingCount, scopeKey, scopePlan, scopeRowOf, snapshotOf, startNext, visible,
   withWorktreeLine,
 } from './cockpit'
 import type { Queue, ScopeCall, ScopeRow } from './cockpit'
 import { cockpit, mobileList } from './views'
 import { trailCockpit } from './trail-view'
-import { howOf } from './trail-how'
+import { DRAW_LIMIT, howOf, isLight, treeWeight } from './trail-how'
 import { KEY } from './look'
 import type { SvgTag, View } from './views'
 

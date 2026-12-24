@@ -1,6 +1,7 @@
 import { describe, expect, mock, test } from 'claude-code/testing'
 import type { TestBody } from 'claude-code/testing'
-import { DRAW_LIMIT, REFRESH_MS, treeWeight } from './cockpit'
+import { REFRESH_MS } from './cockpit'
+import { DRAW_LIMIT, treeWeight } from './trail-how'
 import { cliError, enabledOf, toggleArgv } from './inventory'
 
 type On = Parameters<TestBody>[1]

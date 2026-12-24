@@ -331,21 +331,7 @@ export function finish(q: Queue, key: string): Queue {
 
 export const isQueued = (q: Queue, key: string): boolean => q.running === key || q.waiting.includes(key)
 
-// ---------- the budget of the tree (P-023 pkt 7) ----------
-
-// The same weight as panel/hooks/pane-parts.tsx (the mod cannot import it, P-017): every element 1,
-// a drawing with markup 4 more; past DRAW_LIMIT the desktop draws nothing (probe 2026-10-15)
-export const DRAW_LIMIT = 1_200
-const SVG_WEIGHT = 4
-const HOLLOW_MOST = 200
-
-export function treeWeight(node: unknown): number {
-  if (Array.isArray(node)) return node.reduce((sum: number, n) => sum + treeWeight(n), 0)
-  if (!node || typeof node !== 'object' || !('type' in node)) return 0
-  const n = node as { type: string, props?: { source?: unknown }, children?: unknown[] }
-  const own = n.type === 'Svg' && String(n.props?.source ?? '').length > HOLLOW_MOST ? 1 + SVG_WEIGHT : 1
-  return own + treeWeight(n.children ?? [])
-}
+// ---------- the pages of a long list ----------
 
 /**
  * Rows the drawn cockpit holds at once (NOWY_WYGLAD E4): a drawn row takes about 4 000 characters of the 280 000. This
@@ -361,10 +347,6 @@ export function pageOf(count: number, total: number, groups: number, page: numbe
   const at = Math.min(Math.max(0, page), last)
   return { from: at * size, to: Math.min(count, (at + 1) * size), page: at, last }
 }
-
-/** The tree's second budget: characters of all of it (DESIGN.md 9), counted on what the engine gets. */
-export const TREE_CHARS = 280_000
-export const isLight = (tree: unknown): boolean => treeWeight(tree) <= DRAW_LIMIT && JSON.stringify(tree).length <= TREE_CHARS
 
 /** The terminal's switch glyph; on the desktop it stands in a row past the budget (R7). */
 export const glyphOf = (state: PluginState): string => (state === 'on' ? '●━━' : '━━○')

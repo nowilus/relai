@@ -31,6 +31,25 @@ export function howOf(el: Table, o: { surface: string, columns: number | undefin
   return { px: Math.floor(columns * PX_PER_COLUMN), isDrawn, isLit: isDrawn && canReveal(o.version) }
 }
 
+// ---------- the budgets of a tree (DESIGN.md 9, P-023 pkt 7) ----------
+
+/** Every element 1, a drawing with markup 4 more; past this the desktop draws nothing. */
+export const DRAW_LIMIT = 1_200
+/** Characters of the whole tree. */
+export const TREE_CHARS = 280_000
+const SVG_WEIGHT = 4
+const HOLLOW_MOST = 200
+
+export function treeWeight(node: unknown): number {
+  if (Array.isArray(node)) return node.reduce((sum: number, n) => sum + treeWeight(n), 0)
+  if (!node || typeof node !== 'object' || !('type' in node)) return 0
+  const n = node as { type: string, props?: { source?: unknown }, children?: unknown[] }
+  const own = n.type === 'Svg' && String(n.props?.source ?? '').length > HOLLOW_MOST ? 1 + SVG_WEIGHT : 1
+  return own + treeWeight(n.children ?? [])
+}
+
+export const isLight = (tree: unknown): boolean => treeWeight(tree) <= DRAW_LIMIT && JSON.stringify(tree).length <= TREE_CHARS
+
 export type Pick = { key: string, label: string, isOn: boolean, icon: TrailAct['icon'], press: () => void }
 /**
  * One value of a group, or a switch: the chosen one has a tick and the bright sign; in words it keeps the dot of the

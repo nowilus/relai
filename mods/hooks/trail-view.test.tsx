@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'claude-code/testing'
 import type { TestBody } from 'claude-code/testing'
-import { DRAW_LIMIT, ROWS_DRAWN, TREE_CHARS, pageOf } from './cockpit'
+import { ROWS_DRAWN, pageOf } from './cockpit'
+import { DRAW_LIMIT, TREE_CHARS } from './trail-how'
 import { budgetOf, buttonsOf, holdsHere, needsPx, readOf, walk } from './trail-fixture'
 import { PX_PER_COLUMN } from './trail-draw'
 
