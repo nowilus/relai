@@ -856,6 +856,11 @@ Autor: RelAI (Opus 5.6, wykonawcy części Sonnet 5.6) + Lukasz
 - Każdą część przeczytał recenzent na Opusie 5.6 (model sprawdzony w zapisie rozmowy). Wysokich znalezisk 0; średnie i słabe zdania poprawione.
 - Wzorzec klucza w diffie każdej gałęzi nic nie zwraca; `sync-panel-core.js --check` zgodny (85 plików), `plugin validate` trzech modów przechodzi.
 
+- Raport wydania (`release-check.js`, tylko odczyt, bez ciężkich zestawów): 24 kontrole, 0 czerwonych. Najpierw miał dwie uwagi, obie poprawione: przewodnik po
+  szablonach zmieniony w NOWY_WYGLAD E3 bez wpisu w rejestrze i kontrola nazw zakładek, która nie znała zapisu `pl()` z E7. Propozycje numerów: relai 3.14.0,
+  relai-panel 0.27.0, relai-progress 0.10.0, relai-cache-keeper 0.17.0, relai-mods 0.6.0, relai-browser 0.2.0, relai-input-router 0.4.0,
+  relai-model-router 0.3.0, relai-effort 0.5.0, relai-research 0.2.0. Numerów nie podbito.
+
 **Punkt, który nie przeszedł:**
 
 - Weryfikacja, punkt 1: części A–D napisał Sonnet 5.6, a etap wymaga klasy `strong`. Zmienna `CLAUDE_CODE_SUBAGENT_MODEL` kieruje subagenta na Sonneta,

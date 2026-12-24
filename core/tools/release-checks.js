@@ -420,7 +420,8 @@ function tabsPanelu(korzen) {
   const t = czytaj(korzen, 'panel/hooks/pane-parts.tsx');
   if (t === null) return null;
   const linia = t.split('\n').find((l) => /^export const TABS = \[/.test(l));
-  return linia ? [...linia.matchAll(/\['[a-z]+', '([^']+)'\]/g)].map((m) => m[1]) : null;
+  // Nazwa stoi w pl('...'), odkad panel mowi jezykiem projektu (USPRAWNIENIA_PANELU E7)
+  return linia ? [...linia.matchAll(/\['[a-z]+', (?:pl\()?'([^']+)'\)?\]/g)].map((m) => m[1]) : null;
 }
 
 function kontrolaFilmZakladki(ctx) {
