@@ -4,7 +4,7 @@ import { lexicon, polishIn } from './relai/polish.mjs'
 import { EN as DRAW } from './relai/words-draw.mjs'
 import { EN as LOGIC } from './relai/words-keeper-logic.mjs'
 import { EN as KEEPER } from './relai/words-keeper.mjs'
-import { SCREENS, SURFACES, run, see, start, turn, world, type Screen } from './english-fixture'
+import { SCREENS, SURFACES, figuresOf, run, see, start, turn, world, type Screen } from './english-fixture'
 
 // The guard of relai-cache-keeper in an English project (USPRAWNIENIA_PANELU E7): every state of its bar, its cards,
 // toasts, command replies, command descriptions and the prompts it sends say no Polish word. A screen is opened in the
@@ -14,8 +14,9 @@ const PAIRS: readonly Readonly<Record<string, string>>[] = [KEEPER, LOGIC, DRAW]
 // The data of the screens, and what both languages write the same way
 const DATA = ['claude', 'code', 'opus', 'cache', 'relai', 'plan', 'ping', 'guard', 'status', 'proj', 'md', 'docs', 'state', 'src', 'clear', 'go on', 'abc', 'zz', 'nothing',
   'summary', 'closed', 'resume', 'vetoed', 'auto', 'compact', 'compaction', 'handoff', 'skill', 'limit', 'checkpoint', 'core', 'keeper', 'pl', 'engine', 'plugin', 'implementation']
-// A screen waits here only for words of another part of step 2; none does
-const NOT_YET: readonly string[] = []
+// A screen waits here only for words of another part of step 2. parsePriceFile (core/panel/pricing.mjs, part B) says
+// what is wrong with a price list in Polish until part B gives it its English words
+const NOT_YET: readonly string[] = ['a price list of the wrong shape']
 
 // What a prompt carries in Polish on purpose: a program or a skill reads it letter by letter (handoff.ts). The guard
 // takes these out, and nothing else
@@ -37,10 +38,17 @@ async function polishOf($: Parameters<typeof see>[0], w: ReturnType<typeof world
 for (const name of NOT_YET) if (!SCREENS.some((s) => s.name === name)) throw new Error(`no screen is called ${name}`)
 
 for (const s of SCREENS) {
+  if (NOT_YET.includes(s.name)) {
+    test(`${s.name}: waits for the English words of another part`, async ($, on) => {
+      if (!(await polishOf($, world(on), s, 'desktop')).found.length) throw new Error(`"${s.name}" speaks English now: take it off the list`)
+    })
+    continue
+  }
   for (const surface of s.noBar ? (['desktop'] as const) : SURFACES) test(`${s.name} (${surface}): no Polish word in an English project`, async ($, on) => {
-    const { english, found } = await polishOf($, world(on), s, surface)
+    const { english, polish, found } = await polishOf($, world(on), s, surface)
     expect(english.heard.length).toBeGreaterThan(0) // an empty screen says no Polish word either
     expect(found).toEqual([])
+    expect(figuresOf(english.heard)).toEqual(figuresOf(polish.heard)) // a figure changed, lost or in another's place
     const drawings = [...english.tree.matchAll(/"source":"((?:[^"\\]|\\.)*)"/g)].map((m) => JSON.parse(`"${m[1]}"`).length as number)
     expect(Math.max(0, ...drawings)).toBeLessThan(LIMIT_SVG)
   })

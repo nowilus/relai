@@ -5,7 +5,7 @@ import { EN as AGENTS } from './core/words-agents.mjs'
 import { EN as DRAW } from './core/words-draw.mjs'
 import { EN as HEADINGS } from './core/words-headings.mjs'
 import { EN as MASCOTS } from './core/words-mascots.mjs'
-import { CALLS, SCREENS, SURFACES, call, see, spawn, world, type Screen } from './english-fixture'
+import { CALLS, SCREENS, SURFACES, call, figuresOf, see, spawn, world, type Screen } from './english-fixture'
 
 // The guard of relai-progress in an English project (USPRAWNIENIA_PANELU E7): every state of its pane and bar, on every
 // surface, says no Polish word. A screen is opened in the English project and then in the Polish one, which teaches the
@@ -21,6 +21,8 @@ const DATA = ['claude', 'code', 'opus', 'sonnet', 'haiku', 'relai', 'agents', 'p
 // A screen waits here only for words of another part of step 2. parsePriceFile (core/panel/pricing.mjs, part B) says
 // what is wrong with a price list in Polish until part B gives it its English words
 const NOT_YET: readonly string[] = ['pane, a price list of the wrong shape']
+// Shorter English titles leave this bar room for one more figure, so it says more than the Polish one
+const ROOMIER: readonly string[] = ['bar, open, many']
 
 const LIMIT_SVG = 131_072
 
@@ -29,7 +31,7 @@ async function polishOf($: Parameters<typeof see>[0], w: ReturnType<typeof world
   const english = await see($, w, s, surface, 'en')
   const polish = await see($, w, s, surface, 'pl')
   const known = lexicon([...PAIRS.flatMap((x) => Object.keys(x)), ...polish.heard.map((h) => h.text)], [...PAIRS.flatMap((x) => Object.values(x)), ...DATA])
-  return { english, found: english.heard.flatMap((h) => polishIn(h.text, known).map((word) => `${word} ← ${h.where}: ${h.text.slice(0, 120)}`)) }
+  return { english, polish, found: english.heard.flatMap((h) => polishIn(h.text, known).map((word) => `${word} ← ${h.where}: ${h.text.slice(0, 120)}`)) }
 }
 
 for (const name of NOT_YET) if (!SCREENS.some((s) => s.name === name)) throw new Error(`no screen is called ${name}`)
@@ -45,9 +47,10 @@ for (const s of SCREENS) {
     continue
   }
   for (const surface of SURFACES) test(`${s.name} (${surface}): no Polish word in an English project`, async ($, on) => {
-    const { english, found } = await polishOf($, world(on), s, surface)
+    const { english, polish, found } = await polishOf($, world(on), s, surface)
     expect(english.heard.length).toBeGreaterThan(0) // an empty screen says no Polish word either
     expect(found).toEqual([])
+    if (!ROOMIER.includes(s.name)) expect(figuresOf(english.heard)).toEqual(figuresOf(polish.heard)) // a figure changed, lost or in another's place
     const drawings = [...english.tree.matchAll(/"source":"((?:[^"\\]|\\.)*)"/g)].map((m) => JSON.parse(`"${m[1]}"`).length as number)
     expect(Math.max(0, ...drawings)).toBeLessThan(LIMIT_SVG)
   })

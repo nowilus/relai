@@ -65,7 +65,7 @@ export function withRow(text: string, value: number, today: string, window: Limi
 }
 
 // Saves a chosen threshold of one window in one scope; the session file keeps the other window's
-// value. Returns the path written, or an error in Polish.
+// value. Returns the path written, or an error in the project's language.
 export async function rememberThreshold(io: LimitIO, where: Where, value: number, scope: Scope, today: string, window: LimitWindow = 'five'): Promise<{ path?: string, error?: string }> {
   if (!isThreshold(value)) return { error: tr`próg limitu: liczba całkowita od 1 do 99` }
   if (scope === 'sesja') {

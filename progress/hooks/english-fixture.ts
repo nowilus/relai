@@ -154,6 +154,13 @@ export function heardIn(tree: unknown): Heard[] {
   return out
 }
 
+// "14.10 14:00" of a Polish screen as "2026-10-14 14:00" of an English one, and one decimal mark for both
+const POLISH_DAY = /(\d{1,2})\.(\d{2}) (?=\d{2}:\d{2})/g
+const FIGURE = /\d+(?:\.\d+)*/g
+/** Every figure of a screen in the order it is met; the words of the two languages differ, the figures must not. */
+export const figuresOf = (heard: readonly Heard[]): string[] =>
+  heard.filter((h) => h.where !== 'command description').map((h) => h.text).join(' ').replace(POLISH_DAY, '2026-$2-$1 ').replace(/(\d),(\d)/g, '$1.$2').match(FIGURE) ?? []
+
 export type Screen = { name: string, build?: ($: Engine, w: World) => Promise<unknown>, at: 'pane' | 'bar' | 'command', press?: string[], columns?: number, isOld?: boolean, hasSpace?: boolean }
 
 export const SCREENS: readonly Screen[] = [

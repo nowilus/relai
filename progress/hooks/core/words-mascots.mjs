@@ -18,6 +18,7 @@ export const EN = Object.freeze({
   'Architekt': 'Architect',
   'Analityk': 'Analyst',
   'Redaktor dokumentacji': 'Documentation writer',
+  'Code Reviewer': 'Code reviewer',
   'sowa': 'owl',
   'pies stróż': 'guard dog',
   'bóbr': 'beaver',

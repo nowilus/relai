@@ -48,7 +48,7 @@ export const AGENT_HUES = Object.freeze([
  */
 export const ROLES = Object.freeze({
   reviewer: {
-    role: 'Code Reviewer', animal: pl('sowa'),
+    role: pl('Code Reviewer'), animal: pl('sowa'),
     names: [pl('Sowa Zofia'), pl('Sowa Sabina'), pl('Sowa Stefania'), pl('Sowa Serafin'), pl('Sowa Sylwester')],
   },
   auditor: {
