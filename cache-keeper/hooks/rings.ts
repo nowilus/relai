@@ -8,8 +8,12 @@
 // rounded percent), so the band's stamp — these words — decides every redraw (Z4).
 
 import { BAND, BAR, KEY, RING, inkOf, leftColor } from './relai/theme.mjs'
+import { pl, translator } from './relai/lang.mjs'
+import { EN } from './relai/words-keeper-logic.mjs'
 import { clock, minutes, tokens } from './fmt'
-import { DEFAULT_THRESHOLD, SOURCE_WORDS, type ThresholdSource } from './limit'
+import { DEFAULT_THRESHOLD, dayText, sourceWords, type ThresholdSource } from './limit'
+
+const tr = translator(EN)
 
 export type MeasureName = 'cache' | 'five' | 'reset' | 'week' | 'ctx' | 'cost'
 // fill 0..1: the share left; null draws an empty object (never a seeming zero).
@@ -20,17 +24,17 @@ export type Measure = { name: MeasureName, fill: number | null, color: string, l
 export type Limit = { kind: string, percentUsed: number, resetsAt?: string }
 export type CacheLook = { kind: string, left: number, ttlMin: number, isAssumed: boolean, rewrite: string, keptUntil: number }
 
-export const MISSING = 'brak danych'
+export const MISSING = pl('brak danych')
 const MIN = 60_000
 const DAY = 24 * 60 * MIN
 const FIVE_HOURS = 5 * 60 * MIN
 
 /** The session's cost: the value in words ("$0.42", "brak danych"), `about` where it comes from. */
-export const costMeasure = (value: string, about: string): Measure => ({ name: 'cost', fill: 1, color: BAR.segment.done, label: 'sesja', value, a: `Koszt sesji: ${value}`, b: about })
+export const costMeasure = (value: string, about: string): Measure => ({ name: 'cost', fill: 1, color: BAR.segment.done, label: tr`sesja`, value, a: tr`Koszt sesji: ${value}`, b: about })
 
 const clamp = (v: number) => Math.max(0, Math.min(1, v))
 const two = (n: number) => String(n).padStart(2, '0')
-const missing = (name: MeasureName, label: string, a: string): Measure => ({ name, fill: null, color: RING.track, label, value: MISSING, a, b: MISSING })
+const missing = (name: MeasureName, label: string, a: string): Measure => ({ name, fill: null, color: RING.track, label, value: tr(MISSING), a, b: tr(MISSING) })
 
 // The time left as the bar shows it: seconds in the last minute, else minutes
 function leftText(left: number, tilde: string): { text: string, ms: number } {
@@ -46,41 +50,40 @@ function leftText(left: number, tilde: string): { text: string, ms: number } {
 // (stygnie, zimny, podtrzymany); cold is always clay. The card names the TTL, or the rewrite.
 export function cacheMeasure(c: CacheLook): Measure {
   if (c.kind === 'unknown') return missing('cache', 'cache', 'cache')
-  if (c.kind === 'cold') return { name: 'cache', fill: 0, color: leftColor(0, true), label: 'cache', value: 'zimny', a: `Zimny · od ${minutes(-c.left)}`, b: `zapis ≈ ${c.rewrite}` }
+  if (c.kind === 'cold') return { name: 'cache', fill: 0, color: leftColor(0, true), label: 'cache', value: tr`zimny`, a: tr`Zimny · od ${minutes(-c.left)}`, b: tr`zapis ≈ ${c.rewrite}` }
   const shown = leftText(Math.max(0, c.left), c.isAssumed ? '~' : '')
   const percent = (shown.ms / (c.ttlMin * MIN)) * 100
-  const b = `TTL ${c.ttlMin} min${c.isAssumed ? ' założony' : ''}`
+  const b = tr`TTL ${c.ttlMin} min${c.isAssumed ? tr` założony` : ''}`
   const look = { name: 'cache' as const, fill: clamp(percent / 100), color: leftColor(percent), label: 'cache', b }
-  if (c.kind === 'kept') return { ...look, value: `podtrzymany do ${clock(c.keptUntil)}`, a: `Podtrzymany · do ${clock(c.keptUntil)}` }
-  if (c.kind === 'cooling') return { ...look, value: `stygnie ${shown.text}`, a: `Stygnie · ${shown.text}` }
-  return { ...look, value: shown.text, a: `Ciepły · ${shown.text}` }
+  if (c.kind === 'kept') return { ...look, value: tr`podtrzymany do ${clock(c.keptUntil)}`, a: tr`Podtrzymany · do ${clock(c.keptUntil)}` }
+  if (c.kind === 'cooling') return { ...look, value: tr`stygnie ${shown.text}`, a: tr`Stygnie · ${shown.text}` }
+  return { ...look, value: shown.text, a: tr`Ciepły · ${shown.text}` }
 }
 
 // When a window resets, in local time: today the hour, tomorrow "jutro", later the date
 export function resetText(iso: string | undefined, now: number): string {
   const at = iso ? Date.parse(iso) : NaN
-  if (!Number.isFinite(at)) return 'reset nieznany'
+  if (!Number.isFinite(at)) return tr`reset nieznany`
   const midnight = (ts: number) => { const d = new Date(ts); return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime() }
   const days = Math.round((midnight(at) - midnight(now)) / DAY)
-  if (days <= 0) return `reset ${clock(at)}`
-  if (days === 1) return `reset jutro ${clock(at)}`
-  const d = new Date(at)
-  return `reset ${d.getDate()}.${two(d.getMonth() + 1)} ${clock(at)}`
+  if (days <= 0) return tr`reset ${clock(at)}`
+  if (days === 1) return tr`reset jutro ${clock(at)}`
+  return tr`reset ${`${dayText(at)} ${clock(at)}`}`
 }
 
 // A plan limit: the value is the percent used, the battery what is left of it. From the threshold
 // up (limit.ts, LIMIT_CHECKPOINT E1) the fill is clay whatever is left; a missing figure stays bare.
 // A battery that is not calm (mustard or clay) says under its label from which threshold, and whose
 // (Aneks D: "próg 90 % · ta sesja"); a calm one says nothing there.
-export function limitMeasure(name: 'five' | 'week', label: string, window: string, limit: Limit | undefined, now: number, threshold: number = DEFAULT_THRESHOLD, source: ThresholdSource = 'domyślny'): Measure {
+export function limitMeasure(name: 'five' | 'week', label: string, window: string, limit: Limit | undefined, now: number, threshold: number = DEFAULT_THRESHOLD, source: ThresholdSource = 'domyślny'): Measure { // pl:read
   if (!limit || !Number.isFinite(limit.percentUsed)) return missing(name, label, label)
   const used = Math.round(limit.percentUsed)
   const left = Math.max(0, 100 - used)
   const color = used >= threshold ? BAND.cache.color : leftColor(left)
   return {
-    name, fill: clamp(left / 100), color, label, value: `${used} %`,
-    a: `${used} % · ${window}`, b: `zużyte ${used} % · zostało ${left} % · ${resetText(limit.resetsAt, now)} · próg ${threshold} %`,
-    ...(color === BAR.segment.done ? {} : { note: `próg ${threshold} % · ${SOURCE_WORDS[source]}` }),
+    name, fill: clamp(left / 100), color, label, value: tr`${used} %`,
+    a: tr`${used} % · ${window}`, b: tr`zużyte ${used} % · zostało ${left} % · ${resetText(limit.resetsAt, now)} · próg ${threshold} %`,
+    ...(color === BAR.segment.done ? {} : { note: tr`próg ${threshold} % · ${sourceWords(source)}` }),
   }
 }
 
@@ -94,9 +97,9 @@ function span(ms: number): string {
 // is no alarm. No reset time, or one already past: an empty battery, never "0 min".
 export function resetMeasure(limit: Limit | undefined, now: number): Measure {
   const at = limit?.resetsAt ? Date.parse(limit.resetsAt) : NaN
-  if (!Number.isFinite(at) || at <= now) return missing('reset', 'reset za', 'Reset limitu 5 h')
+  if (!Number.isFinite(at) || at <= now) return missing('reset', tr`reset za`, tr`Reset limitu 5 h`)
   const left = span(at - now)
-  return { name: 'reset', fill: clamp((at - now) / FIVE_HOURS), color: BAR.segment.done, label: 'reset za', value: left, minutes: Math.max(1, Math.round((at - now) / MIN)), a: `Reset limitu 5 h za ${left}`, b: resetText(limit?.resetsAt, now) }
+  return { name: 'reset', fill: clamp((at - now) / FIVE_HOURS), color: BAR.segment.done, label: tr`reset za`, value: left, minutes: Math.max(1, Math.round((at - now) / MIN)), a: tr`Reset limitu 5 h za ${left}`, b: resetText(limit?.resetsAt, now) }
 }
 
 // A window in round units as the brief writes it: 1M, 200k
@@ -111,19 +114,19 @@ export function windowText(n: number): string {
 // choosing among three: a jar of the whole window with an arrow at it stood half full a step before compaction. No
 // threshold reported: the tokens used and their share of the window, the fill the share still free.
 export function contextMeasure(used: number, window: number, compactAt = 0): Measure {
-  if (!(used > 0)) return missing('ctx', 'kontekst', 'kontekst')
+  if (!(used > 0)) return missing('ctx', tr`kontekst`, tr`kontekst`)
   const words = tokens(used)
-  if (!(window > 0)) return { name: 'ctx', fill: null, color: RING.track, label: 'kontekst', value: words, a: `${words} · kontekst`, b: MISSING }
+  if (!(window > 0)) return { name: 'ctx', fill: null, color: RING.track, label: tr`kontekst`, value: words, a: tr`${words} · kontekst`, b: tr(MISSING) }
   const pct = Math.round(Math.min(1, used / window) * 100)
   const free = 100 - pct
-  const a = `${words} · kontekst`
-  const b = `zużyte ${words} z ${windowText(window)} · wolne ${free} %`
-  if (!(compactAt > 0 && compactAt <= window)) return { name: 'ctx', fill: clamp(free / 100), color: leftColor(free), label: 'kontekst', value: `${words} · ${pct} %`, a, b }
+  const a = tr`${words} · kontekst`
+  const b = tr`zużyte ${words} z ${windowText(window)} · wolne ${free} %`
+  if (!(compactAt > 0 && compactAt <= window)) return { name: 'ctx', fill: clamp(free / 100), color: leftColor(free), label: tr`kontekst`, value: tr`${words} · ${pct} %`, a, b }
   const left = Math.max(0, compactAt - used)
   const share = left > 0 ? Math.max(1, Math.round((left / compactAt) * 100)) : 0
   return {
-    name: 'ctx', fill: clamp(share / 100), color: leftColor(share), label: 'do compactu', value: left > 0 ? `${tokens(left)} · ${share} %` : 'zaraz',
-    note: `zajęte ${words} z ${tokens(compactAt)}`, a, b: `${b} · auto-compact przy ${tokens(compactAt)} · ${Math.round((compactAt / window) * 100)} %`,
+    name: 'ctx', fill: clamp(share / 100), color: leftColor(share), label: tr`do compactu`, value: left > 0 ? tr`${tokens(left)} · ${share} %` : tr`zaraz`,
+    note: tr`zajęte ${words} z ${tokens(compactAt)}`, a, b: tr`${b} · auto-compact przy ${tokens(compactAt)} · ${Math.round((compactAt / window) * 100)} %`,
   }
 }
 

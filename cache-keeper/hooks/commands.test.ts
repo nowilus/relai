@@ -280,7 +280,7 @@ test('a threshold file that cannot be read for a moment keeps the threshold read
 
 test('an English project: the threshold goes to its SETTINGS.md under the English name, and the shared words are English', async ($, on) => {
   const EN = 'C:/proj/docs/SETTINGS.md'
-  const w = project(on, { [EN]: 'RelAI version: 3.13.1\n\n| Date | Concerns | Decision |\n|---|---|---|\n' }, { 'Zasięg': 'Ten projekt' })
+  const w = project(on, { [EN]: 'RelAI version: 3.13.1\n\n| Date | Concerns | Decision |\n|---|---|---|\n' }, { 'Scope': 'This project' })
   delete w.disk[PROJECT_FILE]
   await startIn($)
   expect(await run($, 'cache')).toContain('price unknown')

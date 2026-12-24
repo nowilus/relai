@@ -16,7 +16,14 @@ import {
   DEFAULTS, DEFAULT_THRESHOLD, DEFAULT_WEEK_THRESHOLD, SESSION_DIR, SESSION_KEY, SOURCE_WORDS, WINDOWS, findRow, firstFile, globalPaths, isThreshold,
   projectPaths, rowLabel, rowValue, sessionObject, sessionPath, sessionValue, thresholdOf, thresholdsOf,
 } from './relai/limit-threshold.mjs'
-import { language } from './relai/lang.mjs'
+import { decimal, language, pl, translator } from './relai/lang.mjs'
+import { EN } from './relai/words-keeper-logic.mjs'
+
+const tr = translator(EN)
+
+// The source of a threshold in the words a person reads (SOURCE_WORDS of the core are the Polish keys)
+const SOURCE_SAID: Readonly<Record<ThresholdSource, string>> = { sesja: pl('ta sesja'), projekt: pl('ten projekt'), globalnie: pl('wszystkie projekty'), 'domyślny': pl('domyślny') } // pl:read
+export const sourceWords = (source: ThresholdSource): string => tr(SOURCE_SAID[source])
 
 export {
   DEFAULTS, DEFAULT_THRESHOLD, DEFAULT_WEEK_THRESHOLD, SESSION_DIR, SOURCE_WORDS, WINDOWS, globalPaths, isThreshold, projectPaths, rowValue, sessionPath,
@@ -25,7 +32,7 @@ export {
 
 // The shapes of the core's JSDoc, spelled out for TypeScript
 export type LimitWindow = 'five' | 'week'
-export type ThresholdSource = 'sesja' | 'projekt' | 'globalnie' | 'domyślny'
+export type ThresholdSource = 'sesja' | 'projekt' | 'globalnie' | 'domyślny' // pl:read
 export type Threshold = { value: number, source: ThresholdSource }
 export type Thresholds = Readonly<Record<LimitWindow, Threshold>>
 export type Where = { root: string, home: string, sessionId: string }
@@ -60,10 +67,10 @@ export function withRow(text: string, value: number, today: string, window: Limi
 // Saves a chosen threshold of one window in one scope; the session file keeps the other window's
 // value. Returns the path written, or an error in Polish.
 export async function rememberThreshold(io: LimitIO, where: Where, value: number, scope: Scope, today: string, window: LimitWindow = 'five'): Promise<{ path?: string, error?: string }> {
-  if (!isThreshold(value)) return { error: 'próg limitu: liczba całkowita od 1 do 99' }
+  if (!isThreshold(value)) return { error: tr`próg limitu: liczba całkowita od 1 do 99` }
   if (scope === 'sesja') {
     const file = sessionPath(where.root, where.sessionId)
-    if (!file) return { error: 'próg limitu: nieznany identyfikator sesji, nie zapisuję pliku sesji' }
+    if (!file) return { error: tr`próg limitu: nieznany identyfikator sesji, nie zapisuję pliku sesji` }
     const kept = sessionObject(await io.read(file)) ?? {}
     await io.write(file, JSON.stringify({ ...kept, [SESSION_KEY[window]]: value, data: today, zrodlo: 'sesja' }) + '\n')
     return { path: file }
@@ -72,21 +79,21 @@ export async function rememberThreshold(io: LimitIO, where: Where, value: number
   const kept = await firstFile(io, names)
   const file = kept?.path ?? names[language() === 'en' ? 1 : 0] ?? ''
   const next = kept === null ? (scope === 'globalnie' ? GLOBAL_HEADS[language()] + row(value, today, window) + '\n' : null) : withRow(kept.text, value, today, window)
-  if (next === null) return { error: `próg limitu: brak tabeli ustawień w ${file}` }
+  if (next === null) return { error: tr`próg limitu: brak tabeli ustawień w ${file}` }
   await io.write(file, next)
   return { path: file }
 }
 
-export const WINDOW_NAME: Readonly<Record<LimitWindow, string>> = { five: '5 h', week: 'tydzień' }
+export const WINDOW_NAME: Readonly<Record<LimitWindow, string>> = { five: '5 h', week: pl('tydzień') }
 
 // "85 % (ta sesja)" — the status line's and the toast's words
-export const thresholdText = (t: Threshold) => `${t.value} % (${SOURCE_WORDS[t.source]})`
+export const thresholdText = (t: Threshold) => tr`${t.value} % (${sourceWords(t.source)})`
 
 // `/cache limit-warn [N]` sets the 5-hour threshold, `/cache limit-warn-week [N]` the week's;
 // Polish keys too. Without N the cards ask for the number first (the panel's "Zmień" sends that).
 export const LIMIT_WARN_KEYS: Readonly<Record<LimitWindow, readonly string[]>> = {
-  five: ['limit-warn', 'prog-limitu', 'próg-limitu'],
-  week: ['limit-warn-week', 'limit-warn-tydzien', 'limit-warn-tydzień', 'prog-tygodnia', 'próg-tygodnia'],
+  five: ['limit-warn', 'prog-limitu', 'próg-limitu'], // pl:read
+  week: ['limit-warn-week', 'limit-warn-tydzien', 'limit-warn-tydzień', 'prog-tygodnia', 'próg-tygodnia'], // pl:read
 }
 
 export function limitWarnWindow(key: string): LimitWindow | null {
@@ -95,14 +102,14 @@ export function limitWarnWindow(key: string): LimitWindow | null {
 }
 
 // The window's words in a sentence: "limitu 5 h", "limitu tygodnia"
-export const WINDOW_OF: Readonly<Record<LimitWindow, string>> = { five: 'limitu 5 h', week: 'limitu tygodnia' }
+export const WINDOW_OF: Readonly<Record<LimitWindow, string>> = { five: pl('limitu 5 h'), week: pl('limitu tygodnia') }
 
 // The threshold card's header: the engine cuts a header at 12 characters ("Próg limitu " was all
 // that was left of "Próg limitu tygodnia" in plugin test, 2.1.295)
-export const THRESHOLD_HEADER: Readonly<Record<LimitWindow, string>> = { five: 'Próg 5 h', week: 'Próg tydzień' }
+export const THRESHOLD_HEADER: Readonly<Record<LimitWindow, string>> = { five: pl('Próg 5 h'), week: pl('Próg tydzień') }
 
 // The threshold card's ready answers per window (the week's hold its default 98, Łukasz 2026-10-11)
-export const THRESHOLD_CHOICES: Readonly<Record<LimitWindow, readonly string[]>> = { five: ['85 %', '90 %', '95 %'], week: ['95 %', '98 %', '99 %'] }
+export const THRESHOLD_CHOICES: Readonly<Record<LimitWindow, readonly string[]>> = { five: [pl('85 %'), pl('90 %'), pl('95 %')], week: [pl('95 %'), pl('98 %'), pl('99 %')] }
 
 // ---------- the card after a turn (LIMIT_CHECKPOINT E2) ----------
 // Past the threshold, while work goes on, a main turn's end asks once: work on, save the work, or
@@ -114,16 +121,16 @@ export const THRESHOLD_STEP = 5
 export const FEW_TURNS = 3 // fewer turns left than this and the card warns the save may not finish
 export const FOCUS_DIR = '.claude/relai/fokus'
 
-export const GO_ON = 'Pracuję dalej'
-export const SAVE = 'Zapisz pracę teraz'
-export const MUTE = 'Nie pytaj w tej sesji'
+export const GO_ON = pl('Pracuję dalej')
+export const SAVE = pl('Zapisz pracę teraz')
+export const MUTE = pl('Nie pytaj w tej sesji')
 export const CARD_OPTIONS: readonly string[] = [GO_ON, SAVE, MUTE]
 export const SCOPE_OPTIONS: readonly { label: string, scope: Scope }[] = [
-  { label: 'Ta sesja', scope: 'sesja' },
-  { label: 'Ten projekt', scope: 'projekt' },
-  { label: 'Wszystkie projekty', scope: 'globalnie' },
+  { label: pl('Ta sesja'), scope: 'sesja' },
+  { label: pl('Ten projekt'), scope: 'projekt' },
+  { label: pl('Wszystkie projekty'), scope: 'globalnie' },
 ]
-export const NO_SCOPE = 'Nie zapisuj' // the scope card's way out: nothing is written (Aneks B)
+export const NO_SCOPE = pl('Nie zapisuj') // the scope card's way out: nothing is written (Aneks B)
 
 export const nextSessionThreshold = (t: number): number => Math.min(MAX_THRESHOLD, t + THRESHOLD_STEP)
 
@@ -131,10 +138,10 @@ export const nextSessionThreshold = (t: number): number => Math.min(MAX_THRESHOL
 // says its card is off instead of promising one (Łukasz 2026-10-24: "przy 99 nic nie przerwie")
 export function thresholdTail(t: PerWindow): string {
   const off = WINDOWS.filter((w) => t[w] >= MAX_THRESHOLD)
-  const colour = 'od niego wskaźnik limitu ostrzega kolorem'
-  if (off.length === WINDOWS.length) return `${colour}; karta po turze wyłączona (próg ${MAX_THRESHOLD} %).`
-  if (!off.length) return `${colour}, a po turze przychodzi karta.`
-  return `${colour}, a po turze przychodzi karta (${off.map((w) => WINDOW_NAME[w]).join(', ')}: karta wyłączona przy ${MAX_THRESHOLD} %).`
+  const colour = tr`od niego wskaźnik limitu ostrzega kolorem`
+  if (off.length === WINDOWS.length) return tr`${colour}; karta po turze wyłączona (próg ${MAX_THRESHOLD} %).`
+  if (!off.length) return tr`${colour}, a po turze przychodzi karta.`
+  return tr`${colour}, a po turze przychodzi karta (${off.map((w) => tr(WINDOW_NAME[w])).join(', ')}: karta wyłączona przy ${MAX_THRESHOLD} %).`
 }
 
 // A threshold typed or chosen on the card: "85", "85 %", "85%"; anything else, or outside 1–99, is null
@@ -204,21 +211,23 @@ export type Card = { over: LimitRow[], windows: LimitWindow[], resetAt: number |
 
 // The engine's window names; any other kind is no window of this card
 export const KIND_WINDOW: Readonly<Record<string, LimitWindow>> = { five_hour: 'five', seven_day: 'week' }
-// Two decimals, Polish comma (L-0145)
-const percentText = (n: number) => n.toFixed(2).replace('.', ',') + ' %'
+// Two decimals with the project's decimal mark (L-0145)
+const percentText = (n: number) => decimal(n.toFixed(2)) + tr` %`
 const two = (n: number) => String(n).padStart(2, '0')
+
+// The day of a date that is not today: 14.10 in Polish, 2026-10-14 in English
+export function dayText(at: number): string {
+  const d = new Date(at)
+  return language() === 'en' ? `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}` : `${d.getDate()}.${two(d.getMonth() + 1)}`
+}
 
 function whenText(at: number, now: number): string {
   const d = new Date(at)
   const time = `${two(d.getHours())}:${two(d.getMinutes())}`
-  return new Date(now).toDateString() === d.toDateString() ? time : `${d.getDate()}.${two(d.getMonth() + 1)} ${time}`
+  return new Date(now).toDateString() === d.toDateString() ? time : `${dayText(at)} ${time}`
 }
 
-function turnsText(n: number): string {
-  const tens = n % 100
-  if (n === 1) return '1 tura'
-  return n % 10 >= 2 && n % 10 <= 4 && (tens < 12 || tens > 14) ? `${n} tury` : `${n} tur`
-}
+const turnsText = (n: number): string => tr.count(n, 'tura', 'tury', 'tur')
 
 const windowOf = (l: LimitRow): LimitWindow | null => KIND_WINDOW[l.kind] ?? null
 const resetOf = (l: LimitRow | undefined): number | null => {
@@ -252,15 +261,15 @@ export function cardDue(i: CardInput): Card | null {
   const resetAt = blockingReset(over)
   const five = over.find((l) => l.kind === 'five_hour')
   const turnsLeft = five && i.perTurn !== null && i.perTurn > 0 ? Math.max(0, Math.floor((100 - five.percentUsed) / i.perTurn)) : null
-  const named = (l: LimitRow) => `${WINDOW_NAME[windowOf(l) ?? 'five']} ${percentText(l.percentUsed)}`
+  const named = (l: LimitRow) => `${tr(WINDOW_NAME[windowOf(l) ?? 'five'])} ${percentText(l.percentUsed)}`
   const parts = [over.length === 1
-    ? `Limit planu ponad progiem ${i.thresholds[windows[0] ?? 'five']} %: ${named(over[0] as LimitRow)}.`
-    : `Limit planu ponad progami: ${over.map((l) => `${named(l)} (próg ${i.thresholds[windowOf(l) ?? 'five']} %)`).join(' · ')}.`]
-  if (resetAt === null) parts.push('Czas resetu nieznany.')
-  else parts.push(over.length > 1 ? `Reset ${whenText(resetAt, i.now)} — blokuje limit tygodnia.` : `Reset ${whenText(resetAt, i.now)}.`)
-  if (five) parts.push(turnsLeft === null ? 'Zapas tur: brak pomiaru tempa sesji.' : `Zapas: ok. ${turnsText(turnsLeft)} przy tempie tej sesji (SZACUNEK).`)
-  if (turnsLeft !== null && turnsLeft < FEW_TURNS) parts.push(`Uwaga: mniej niż ${FEW_TURNS} tury — zapis może nie zdążyć.`)
-  parts.push(`„${SAVE}” ${i.saveWords}.`, 'Pracować dalej czy zapisać pracę teraz?')
+    ? tr`Limit planu ponad progiem ${i.thresholds[windows[0] ?? 'five']} %: ${named(over[0] as LimitRow)}.`
+    : tr`Limit planu ponad progami: ${over.map((l) => tr`${named(l)} (próg ${i.thresholds[windowOf(l) ?? 'five']} %)`).join(' · ')}.`]
+  if (resetAt === null) parts.push(tr`Czas resetu nieznany.`)
+  else parts.push(over.length > 1 ? tr`Reset ${whenText(resetAt, i.now)} — blokuje limit tygodnia.` : tr`Reset ${whenText(resetAt, i.now)}.`)
+  if (five) parts.push(turnsLeft === null ? tr`Zapas tur: brak pomiaru tempa sesji.` : tr`Zapas: ok. ${turnsText(turnsLeft)} przy tempie tej sesji (SZACUNEK).`)
+  if (turnsLeft !== null && turnsLeft < FEW_TURNS) parts.push(tr`Uwaga: mniej niż ${FEW_TURNS} tury — zapis może nie zdążyć.`)
+  parts.push(tr`„${tr(SAVE)}” ${i.saveWords}.`, tr`Pracować dalej czy zapisać pracę teraz?`)
   return { over, windows, resetAt, turnsLeft, question: parts.join(' ') }
 }
 
@@ -298,10 +307,10 @@ export function resumeDue(phase: SavePhase, resetAt: number | null, now: number,
 
 // The cache bar's second row for the save, null when it has none
 export function saveRowText(phase: SavePhase, resetAt: number | null, now: number, hasFile = false): string | null {
-  if (phase === 'running') return 'zapis pracy trwa'
-  if (phase === 'przerwany') return 'zapis niepełny'
-  if (phase === 'resuming') return 'wznawiam pracę'
+  if (phase === 'running') return tr`zapis pracy trwa`
+  if (phase === 'przerwany') return tr`zapis niepełny`
+  if (phase === 'resuming') return tr`wznawiam pracę`
   if (phase !== 'czeka') return null
-  if (resumeDue(phase, resetAt, now, hasFile)) return resetAt === null ? 'zapis gotowy · reset nieznany' : 'limit odnowiony · praca czeka na wznowienie'
-  return resetAt === null ? 'zapis gotowy · reset nieznany' : `zapis gotowy · reset ${whenText(resetAt, now)}`
+  if (resumeDue(phase, resetAt, now, hasFile)) return resetAt === null ? tr`zapis gotowy · reset nieznany` : tr`limit odnowiony · praca czeka na wznowienie`
+  return resetAt === null ? tr`zapis gotowy · reset nieznany` : tr`zapis gotowy · reset ${whenText(resetAt, now)}`
 }

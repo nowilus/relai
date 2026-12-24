@@ -21,20 +21,24 @@ import { BAND, BAR, BAR_LOOK, CHIP_KEY, KEY } from './relai/theme.mjs'
 import { TERM, cacheMeasure, compactThreshold, contextMeasure, costMeasure, glyphColor, limitMeasure, measureGlyph, resetMeasure, termColumns, termRows, type Limit, type Measure } from './rings'
 
 import { findProject } from './relai/doc-names.mjs'
-import { setLanguage } from './relai/lang.mjs'
+import { pl, setLanguage, translator } from './relai/lang.mjs'
+import { EN } from './relai/words-keeper.mjs'
+import { EN as LIMIT_EN } from './relai/words-keeper-logic.mjs'
 import { ancestors, parseStatus } from './relai/plan-state.mjs'
-import { PLAIN_HANDOFF_PROMPT, RELAI_CONTINUE, RELAI_HANDOFF_PROMPT, continuePrompt, plainBody, relaiDiscardPrompt, relaiDone, relaiFreshPrompt, relaiResumePrompt, relaiSavePrompt, saveDone } from './handoff'
+import { continuePrompt, continueWords, plainBody, plainHandoffPrompt, relaiDiscardPrompt, relaiDone, relaiFreshPrompt, relaiHandoffPrompt, relaiResumePrompt, relaiSavePrompt, saveDone } from './handoff'
 import { PRICE_FILE } from './relai/pricing.mjs'
 import { BUILT_IN, priceSource, pricesFrom, ratesFor, requestCost, rewriteCost, totalInput, type Prices, type Usage } from './pricing'
 import { handoffEconomics, limitPace, type BarSegment, type CacheTemp, type HandoffInput, type HandoffVerdict, type LimitTurn } from './economics'
 import { RITUAL_FILES, activePlanStatus, dateText, estimatedLayer, measuredLayer, startKey, type MeasuredStart } from './start-layer'
 import {
   CARD_OPTIONS, DEFAULTS, GO_ON, MUTE, NO_SCOPE, SAVE, SCOPE_OPTIONS, THRESHOLD_CHOICES, THRESHOLD_HEADER, WINDOW_NAME, WINDOW_OF, cardDue, focusDocPath, focusFilePath, focusRef,
-  focusStatus, isWorkGoing, limitWarnWindow, nextSessionThreshold, rememberThreshold, resumeDue, resumePath, saveRowText, thresholdAnswer, thresholdTail, thresholdText,
+  focusStatus, isWorkGoing, limitWarnWindow, nextSessionThreshold, rememberThreshold, resumeDue, resumePath, saveRowText, sourceWords, thresholdAnswer, thresholdTail, thresholdText,
   thresholdsOf, type CardInput, type LimitIO, type LimitWindow, type SavePhase, type Thresholds,
 } from './limit'
 
 type $T = EngineInterface
+
+const tr = translator(LIMIT_EN, EN) // the constants of limit.ts are said here
 
 const TICK_MS = 30_000
 const FIVE_HOUR = 'five_hour'
@@ -112,7 +116,7 @@ let pinging = false // one fork at a time, however long it takes
 let skipPingUntil = 0 // after a reload the turn state is unknown for one tick
 let prices: Prices = BUILT_IN // the core's list laid over by the project's cennik.json (Z5)
 // The limit batteries warn from here, each window from its own (LIMIT_CHECKPOINT E1, Aneks C)
-let thresholds: Thresholds = { five: { value: DEFAULTS.five, source: 'domyślny' }, week: { value: DEFAULTS.week, source: 'domyślny' } }
+let thresholds: Thresholds = { five: { value: DEFAULTS.five, source: 'domyślny' }, week: { value: DEFAULTS.week, source: 'domyślny' } } // pl:read
 let hasResumeFile = false // the save's resume file (or, outside RelAI, its handoff file) is still there (E4)
 
 const set = (patch: Partial<Session>) => { S = { ...S, ...patch } }
@@ -219,7 +223,7 @@ async function loadThreshold($: $T) {
 // The project's start layer stays; a /clear (isFresh) has an empty conversation, so its first
 // main turn measures S again (Z9); a /resume does not.
 function resetSession($: $T, id: string, isFresh: boolean) {
-  stopKeepWarm($, 'nowa rozmowa')
+  stopKeepWarm($, pl('nowa rozmowa'))
   S = { ...FRESH, id, cwd: S.cwd, model: S.model, isRelai: S.isRelai, rateLimits: S.rateLimits, ctxWindow: S.ctxWindow, ctxCompact: S.ctxCompact, start: S.start, startSource: S.startSource, startPending: isFresh }
   if (H.phase !== 'continuing') H = IDLE
   // A save still running belonged to the ended conversation: its answer will not come
@@ -336,11 +340,11 @@ async function registerCommand($: $T, name: string, description: string, argumen
 // Refuses a cache already past its TTL: a ping there rewrites the whole context
 function startKeepWarm($: $T, now: number, hours: number): string {
   const left = msLeft(S.lastActivity, ttl(), now)
-  if (left === null) return 'Nie ma jeszcze czego podtrzymywać — w tej sesji nie było zapytania.'
-  if (left <= 0) return `Cache prawdopodobnie już wygasł (${minutes(-left)} temu) — ping zapisałby cały kontekst ponownie. Nie włączam.`
+  if (left === null) return tr`Nie ma jeszcze czego podtrzymywać — w tej sesji nie było zapytania.`
+  if (left <= 0) return tr`Cache prawdopodobnie już wygasł (${minutes(-left)} temu) — ping zapisałby cały kontekst ponownie. Nie włączam.`
   set({ keepWarm: true, keepWarmUntil: now + hours * 60 * MIN })
-  const assumed = ttlAssumed() ? ' Uwaga: TTL 60 min jest założony, nie zmierzony — przy krótszym TTL ping przyjdzie za późno (/cache ttl 5).' : ''
-  const text = `Podtrzymuję cache do ${clock(S.keepWarmUntil)}. Ping odczyta cache tuż przed wygaśnięciem.${assumed}`
+  const assumed = ttlAssumed() ? tr` Uwaga: TTL 60 min jest założony, nie zmierzony — przy krótszym TTL ping przyjdzie za późno (/cache ttl 5).` : ''
+  const text = `${tr`Podtrzymuję cache do ${clock(S.keepWarmUntil)}. Ping odczyta cache tuż przed wygaśnięciem.`}${assumed}`
   $.ui.toast(text, { timeoutMs: assumed ? 15_000 : 8000 })
   return text
 }
@@ -348,14 +352,16 @@ function startKeepWarm($: $T, now: number, hours: number): string {
 function stopKeepWarm($: $T, why: string) {
   if (!S.keepWarm) return
   set({ keepWarm: false })
-  $.ui.toast(`Podtrzymanie wyłączone (${why}). Pingi: ${S.pings}, ${usd(S.pingUsd)}.`, { timeoutMs: 10_000 })
+  $.ui.toast(tr`Podtrzymanie wyłączone (${tr(why)}). Pingi: ${S.pings}, ${usd(S.pingUsd)}.`, { timeoutMs: 10_000 })
 }
+
+const planLimit = (limit: Limit) => tr`limit planu ${limitsText([limit])} ≥ ${settings.maxLimitPercent}%`
 
 async function keepWarmStep($: $T, now: number) {
   if (!S.keepWarm) return
-  if (now >= S.keepWarmUntil) return stopKeepWarm($, 'minął limit czasu')
+  if (now >= S.keepWarmUntil) return stopKeepWarm($, pl('minął limit czasu'))
   const top = S.rateLimits.find((l) => l.percentUsed >= settings.maxLimitPercent)
-  if (top) return stopKeepWarm($, `limit planu ${limitsText([top])} ≥ ${settings.maxLimitPercent}%`)
+  if (top) return stopKeepWarm($, planLimit(top))
   if (pinging || S.working || now < skipPingUntil || !pingDue(now, S.lastActivity, ttl())) return
   pinging = true
   try {
@@ -363,12 +369,12 @@ async function keepWarmStep($: $T, now: number) {
     const usage = await $.session.usage().catch(() => null)
     if (usage?.rateLimits?.length) set({ rateLimits: usage.rateLimits })
     const fresh = S.rateLimits.find((l) => l.percentUsed >= settings.maxLimitPercent)
-    if (fresh) return stopKeepWarm($, `limit planu ${limitsText([fresh])} ≥ ${settings.maxLimitPercent}%`)
+    if (fresh) return stopKeepWarm($, planLimit(fresh))
     const reply = await $.model.fork({ prompt: 'relai-cache-keeper keep-alive ping. Reply with only: ok' }).catch(() => null)
-    if (!reply || !reply.isAnswered || !reply.usage) return stopKeepWarm($, 'ping bez odpowiedzi, cache mógł już wygasnąć')
+    if (!reply || !reply.isAnswered || !reply.usage) return stopKeepWarm($, pl('ping bez odpowiedzi, cache mógł już wygasnąć'))
     const u = reply.usage as Usage
     set({ pings: S.pings + 1, pingUsd: S.pingUsd + (requestCost(u, S.model, ttl(), prices) ?? 0) })
-    if (pingMissed(u)) return stopKeepWarm($, `ping zapisał ${tokens(u.cache_creation_input_tokens || 0)} tokenów zamiast odczytać cache`)
+    if (pingMissed(u)) return stopKeepWarm($, tr`ping zapisał ${tokens(u.cache_creation_input_tokens || 0)} tokenów zamiast odczytać cache`)
     set({ lastActivity: await $.clock.now() })
   } finally {
     pinging = false
@@ -385,9 +391,9 @@ function warnStep($: $T, now: number) {
   const due = dueWarning(left, settings.warnMin, announced)
   if (due === null) return
   set({ announcedFor: S.lastActivity, announced: [...announced, ...settings.warnMin.filter((m) => m >= due)] })
-  const assumed = ttlAssumed() ? ' (TTL założony, nie zmierzony)' : ''
+  const assumed = ttlAssumed() ? tr` (TTL założony, nie zmierzony)` : ''
   $.ui.toast(
-    `Cache ${tokens(S.ctx)} tokenów wygaśnie za ~${minutes(left)}${assumed}. Ponowny zapis ≈ ${usd(rewriteAt(S.ctx))}. /${names.keepwarm} albo przycisk „Podtrzymaj” na pasku podtrzyma go.`,
+    tr`Cache ${tokens(S.ctx)} tokenów wygaśnie za ~${minutes(left)}${assumed}. Ponowny zapis ≈ ${usd(rewriteAt(S.ctx))}. /${names.keepwarm} albo przycisk „Podtrzymaj” na pasku podtrzyma go.`,
     { timeoutMs: 15_000 },
   )
 }
@@ -430,22 +436,22 @@ async function tick($: $T) {
 
 async function startHandoff($: $T) {
   if (V.phase === 'running') {
-    $.ui.toast('Trwa zapis pracy — przekazanie po jego zakończeniu.')
+    $.ui.toast(tr`Trwa zapis pracy — przekazanie po jego zakończeniu.`)
     return
   }
   if (H.phase !== 'idle') {
-    $.ui.toast(H.phase === 'ready' ? `Przekazanie gotowe: /${names.handoff} dalej albo klawisz c na pasku.` : 'Przekazanie już trwa.')
+    $.ui.toast(H.phase === 'ready' ? tr`Przekazanie gotowe: /${names.handoff} dalej albo klawisz c na pasku.` : tr`Przekazanie już trwa.`)
     return
   }
   H = { ...IDLE, phase: 'running', relai: S.isRelai, notTurn: S.working ? S.turnId : '' }
   $.ui.invalidate('ui.render')
-  $.ui.toast(S.isRelai ? 'Przekazanie RelAI: synchronizacja dokumentów projektu, potem świeży czat.' : 'Przekazanie: Claude spisze stan sesji, potem świeży czat.')
+  $.ui.toast(S.isRelai ? tr`Przekazanie RelAI: synchronizacja dokumentów projektu, potem świeży czat.` : tr`Przekazanie: Claude spisze stan sesji, potem świeży czat.`)
   try {
-    await $.prompt.submit({ text: H.relai ? RELAI_HANDOFF_PROMPT : PLAIN_HANDOFF_PROMPT, asUser: true })
+    await $.prompt.submit({ text: H.relai ? relaiHandoffPrompt() : plainHandoffPrompt(), asUser: true })
   } catch (err) {
     H = IDLE
     $.ui.invalidate('ui.render')
-    $.ui.toast('Nie udało się wysłać promptu przekazania: ' + clip(String((err as Error)?.message || err), 100), { timeoutMs: 10_000 })
+    $.ui.toast(tr`Nie udało się wysłać promptu przekazania: ` + clip(String((err as Error)?.message || err), 100), { timeoutMs: 10_000 })
   }
 }
 
@@ -453,7 +459,7 @@ async function captureHandoff($: $T, answer: string, now: number) {
   if (H.relai) {
     if (!relaiDone(answer)) {
       H = IDLE
-      $.ui.toast('Synchronizacja dokumentów nie potwierdziła zakończenia — czat zostaje bez zmian.', { timeoutMs: 10_000 })
+      $.ui.toast(tr`Synchronizacja dokumentów nie potwierdziła zakończenia — czat zostaje bez zmian.`, { timeoutMs: 10_000 })
       return
     }
     setH({ phase: 'ready' })
@@ -461,7 +467,7 @@ async function captureHandoff($: $T, answer: string, now: number) {
     const body = plainBody(answer)
     if (!body) {
       H = IDLE
-      $.ui.toast('Tura zakończyła się bez przekazania — nic nie zapisano.', { timeoutMs: 10_000 })
+      $.ui.toast(tr`Tura zakończyła się bez przekazania — nic nie zapisano.`, { timeoutMs: 10_000 })
       return
     }
     const saved = await writeHandoff($, body, now)
@@ -479,15 +485,16 @@ async function writeHandoff($: $T, body: string, now: number): Promise<string> {
 }
 
 async function offerContinue($: $T) {
-  const answer = await $.ui.ask('Przekazanie gotowe. Wyczyścić ten czat i kontynuować w świeżym kontekście?', ['Wyczyść i kontynuuj', 'Zostań w tym czacie']).catch(() => '')
-  if (answer === 'Wyczyść i kontynuuj') await clearAndContinue($)
+  const go = tr`Wyczyść i kontynuuj`
+  const answer = await $.ui.ask(tr`Przekazanie gotowe. Wyczyścić ten czat i kontynuować w świeżym kontekście?`, [go, tr`Zostań w tym czacie`]).catch(() => '')
+  if (answer === go) await clearAndContinue($)
 }
 
 // True when the chat was cleared and the first prompt went (or waits in the composer)
 async function clearAndContinue($: $T, text?: string): Promise<boolean> {
-  const first = text ?? (H.relai ? RELAI_CONTINUE : continuePrompt(H.body, H.path))
+  const first = text ?? (H.relai ? continueWords() : continuePrompt(H.body, H.path))
   if (S.working) {
-    $.ui.toast('Claude jeszcze pracuje — wyczyść i kontynuuj po zakończeniu tury.', { timeoutMs: 8000 })
+    $.ui.toast(tr`Claude jeszcze pracuje — wyczyść i kontynuuj po zakończeniu tury.`, { timeoutMs: 8000 })
     return false
   }
   setH({ phase: 'continuing' })
@@ -496,7 +503,7 @@ async function clearAndContinue($: $T, text?: string): Promise<boolean> {
     await $.command.run({ command: 'clear', args: '' })
   } catch (err) {
     setH({ phase: text ? 'idle' : 'ready' })
-    $.ui.toast('Nie udało się uruchomić /clear: ' + clip(String((err as Error)?.message || err), 100), { timeoutMs: 10_000 })
+    $.ui.toast(tr`Nie udało się uruchomić /clear: ` + clip(String((err as Error)?.message || err), 100), { timeoutMs: 10_000 })
     return false
   }
   H = IDLE
@@ -505,7 +512,7 @@ async function clearAndContinue($: $T, text?: string): Promise<boolean> {
     await $.prompt.submit({ text: first, asUser: true })
   } catch {
     isSent = await $.prompt.fill({ text: first }).then((r) => !!r.isFilled, () => false)
-    $.ui.toast(isSent ? 'Czat wyczyszczony. Pierwszy prompt czeka w polu — naciśnij Enter.' : 'Czat wyczyszczony, ale pierwszego promptu nie udało się wysłać.', { timeoutMs: 10_000 })
+    $.ui.toast(isSent ? tr`Czat wyczyszczony. Pierwszy prompt czeka w polu — naciśnij Enter.` : tr`Czat wyczyszczony, ale pierwszego promptu nie udało się wysłać.`, { timeoutMs: 10_000 })
   }
   $.ui.invalidate('ui.render')
   return isSent
@@ -536,18 +543,18 @@ async function loadSave($: $T, now: number) {
 // local commit; elsewhere (or a folder name that gives no resume path) the general handoff
 async function startSave($: $T, resetAt: number | null) {
   if (V.phase === 'running' || H.phase !== 'idle') {
-    $.ui.toast(V.phase === 'running' ? 'Zapis pracy już trwa.' : 'Najpierw zakończ przekazanie — zapis pracy poczeka.')
+    $.ui.toast(V.phase === 'running' ? tr`Zapis pracy już trwa.` : tr`Najpierw zakończ przekazanie — zapis pracy poczeka.`)
     return
   }
   const before = V
   const path = S.isRelai ? resumePath(S.cwd) : null
   await keepSave($, { ...NO_SAVE, phase: 'running', relai: path !== null, resetAt, notTurn: S.working ? S.turnId : '', sessionId: S.id, startedAt: await $.clock.now() })
-  $.ui.toast(path ? 'Zapis pracy: testy, commit lokalny, dokumenty i plik wznowienia.' : 'Zapis pracy: Claude spisze przekazanie sesji do pliku.')
+  $.ui.toast(path ? tr`Zapis pracy: testy, commit lokalny, dokumenty i plik wznowienia.` : tr`Zapis pracy: Claude spisze przekazanie sesji do pliku.`)
   try {
-    await $.prompt.submit({ text: path ? relaiSavePrompt(path) : PLAIN_HANDOFF_PROMPT, asUser: true })
+    await $.prompt.submit({ text: path ? relaiSavePrompt(path) : plainHandoffPrompt(), asUser: true })
   } catch (err) {
     await keepSave($, before)
-    $.ui.toast('Nie udało się wysłać prośby o zapis pracy: ' + clip(String((err as Error)?.message || err), 100), { timeoutMs: 10_000 })
+    $.ui.toast(tr`Nie udało się wysłać prośby o zapis pracy: ` + clip(String((err as Error)?.message || err), 100), { timeoutMs: 10_000 })
   }
 }
 
@@ -558,14 +565,14 @@ async function captureSave($: $T, answer: string, now: number) {
     const isDone = saveDone(answer)
     await keepSave($, { ...V, phase: isDone ? 'czeka' : 'przerwany' })
     await checkResumeFile($)
-    if (!isDone) $.ui.toast('Zapis pracy nie potwierdził zakończenia — sprawdź commit i dokumenty.', { timeoutMs: 10_000 })
+    if (!isDone) $.ui.toast(tr`Zapis pracy nie potwierdził zakończenia — sprawdź commit i dokumenty.`, { timeoutMs: 10_000 })
     return
   }
   const body = plainBody(answer)
   const path = body ? await writeHandoff($, body, now) : ''
   await keepSave($, { ...V, phase: path ? 'czeka' : 'przerwany', path })
   await checkResumeFile($)
-  if (!path) $.ui.toast('Tura zakończyła się bez przekazania — zapis niepełny.', { timeoutMs: 10_000 })
+  if (!path) $.ui.toast(tr`Tura zakończyła się bez przekazania — zapis niepełny.`, { timeoutMs: 10_000 })
 }
 
 // ---------- the resume (LIMIT_CHECKPOINT E4) ----------
@@ -615,17 +622,18 @@ async function resumeAfterCard($: $T) {
   if (!file || (V.relai && !rel)) return
   const id = S.id
   const question = V.relai
-    ? `Wznowić pracę? Wyczyszczę ten czat i wyślę „${RELAI_CONTINUE} — plik wznowienia: ${rel}”. Claude zacznie od listy „Co dalej”, a po wznowieniu skasuje plik.`
-    : `Wznowić pracę? Wyczyszczę ten czat i wyślę przekazanie zapisane w ${file}.`
-  const answer = await $.ui.ask(question, { header: 'Wznów pracę', options: ['Wznów', 'Nie teraz'] }).catch(() => '')
-  if (answer !== 'Wznów') return
+    ? tr`Wznowić pracę? Wyczyszczę ten czat i wyślę „kontynuujemy pracę — plik wznowienia: ${rel}”. Claude zacznie od listy „Co dalej”, a po wznowieniu skasuje plik.`
+    : tr`Wznowić pracę? Wyczyszczę ten czat i wyślę przekazanie zapisane w ${file}.`
+  const go = tr`Wznów`
+  const answer = await $.ui.ask(question, { header: tr`Wznów pracę`, options: [go, tr`Nie teraz`] }).catch(() => '')
+  if (answer !== go) return
   if (!canAct(id)) {
-    $.ui.toast('W międzyczasie coś się zaczęło — wznów pracę, gdy czat będzie wolny.', { timeoutMs: 8000 })
+    $.ui.toast(tr`W międzyczasie coś się zaczęło — wznów pracę, gdy czat będzie wolny.`, { timeoutMs: 8000 })
     return
   }
   const text = V.relai && rel ? relaiResumePrompt(rel) : await $.fs.read(file).then((body) => continuePrompt(String(body), file), () => '')
   if (!text) {
-    $.ui.toast(`Nie udało się przeczytać ${file} — nic nie wysłano.`, { timeoutMs: 10_000 })
+    $.ui.toast(tr`Nie udało się przeczytać ${file} — nic nie wysłano.`, { timeoutMs: 10_000 })
     return
   }
   const before = V
@@ -652,19 +660,20 @@ async function discardAfterCard($: $T) {
   const id = S.id
   // The request is one turn in this chat: after a long wait its cache is likely cold (said on the card)
   const question = rel
-    ? `Odrzucić zapisaną pracę? Wyślę do tego czatu krótką prośbę o skasowanie ${rel} (jedna tura; po długiej przerwie cache może być zimny). Commity i dokumenty zostają, fraza wznowienia nie pójdzie.`
-    : 'Odrzucić zapisaną pracę? Przekazanie zostaje w archiwum relai-cache-keeper, przycisk „Wznów pracę” zniknie.'
-  const answer = await $.ui.ask(question, { header: 'Odrzuć', options: ['Odrzuć', 'Zostaw'] }).catch(() => '')
-  if (answer !== 'Odrzuć') return
+    ? tr`Odrzucić zapisaną pracę? Wyślę do tego czatu krótką prośbę o skasowanie ${rel} (jedna tura; po długiej przerwie cache może być zimny). Commity i dokumenty zostają, fraza wznowienia nie pójdzie.`
+    : tr`Odrzucić zapisaną pracę? Przekazanie zostaje w archiwum relai-cache-keeper, przycisk „Wznów pracę” zniknie.`
+  const drop = tr`Odrzuć`
+  const answer = await $.ui.ask(question, { header: tr`Odrzuć`, options: [drop, tr`Zostaw`] }).catch(() => '')
+  if (answer !== drop) return
   if (!canAct(id)) {
-    $.ui.toast('W międzyczasie coś się zaczęło — odrzuć, gdy czat będzie wolny.', { timeoutMs: 8000 })
+    $.ui.toast(tr`W międzyczasie coś się zaczęło — odrzuć, gdy czat będzie wolny.`, { timeoutMs: 8000 })
     return
   }
   if (rel) {
     try {
       await $.prompt.submit({ text: relaiDiscardPrompt(rel), asUser: true })
     } catch (err) {
-      $.ui.toast('Nie udało się wysłać prośby o skasowanie: ' + clip(String((err as Error)?.message || err), 100), { timeoutMs: 10_000 })
+      $.ui.toast(tr`Nie udało się wysłać prośby o skasowanie: ` + clip(String((err as Error)?.message || err), 100), { timeoutMs: 10_000 })
       return
     }
   }
@@ -677,17 +686,17 @@ async function discardAfterCard($: $T) {
 async function compactThenSend($: $T, text: string) {
   const failed = await $.session.compact().then(
     (r) => ('skip' in r && r.skip ? r.skip : ''),
-    (err) => String((err as Error)?.message || err) || 'błąd kompakcji',
+    (err) => String((err as Error)?.message || err) || tr`błąd kompakcji`,
   )
   if (failed) {
-    $.ui.toast(`Kompakcja nie powiodła się (${clip(failed, 100)}) — nic nie wysłano.`, { timeoutMs: 10_000 })
+    $.ui.toast(tr`Kompakcja nie powiodła się (${clip(failed, 100)}) — nic nie wysłano.`, { timeoutMs: 10_000 })
     return
   }
   try {
     await $.prompt.submit({ text, asUser: true })
   } catch {
     const filled = await $.prompt.fill({ text }).then((r) => !!r.isFilled, () => false)
-    $.ui.toast(filled ? 'Kompakcja gotowa. Wiadomość czeka w polu — naciśnij Enter.' : 'Kompakcja gotowa, ale wiadomości nie udało się wysłać.', { timeoutMs: 10_000 })
+    $.ui.toast(filled ? tr`Kompakcja gotowa. Wiadomość czeka w polu — naciśnij Enter.` : tr`Kompakcja gotowa, ale wiadomości nie udało się wysłać.`, { timeoutMs: 10_000 })
   }
 }
 
@@ -731,8 +740,8 @@ function cardInput(now: number, isWorking: boolean): CardInput {
     limits: S.rateLimits, thresholds: { five: thresholds.five.value, week: thresholds.week.value }, asked: S.limitAsked, isMuted: S.limitMuted, isWorking,
     perTurn: limitPace(S.limitTurns, S.ctx > 0 ? S.ctx : 1)?.now ?? null, now,
     saveWords: S.isRelai && resumePath(S.cwd)
-      ? 'wyśle frazę „zapisz pracę”: testy, commit lokalny (zgoda z tej karty, bez pusha), dokumenty projektu i plik wznowienia'
-      : 'spisze przekazanie sesji do pliku (projekt bez RelAI — wariant ogólny, jak /handoff)',
+      ? tr`wyśle frazę „zapisz pracę”: testy, commit lokalny (zgoda z tej karty, bez pusha), dokumenty projektu i plik wznowienia`
+      : tr`spisze przekazanie sesji do pliku (projekt bez RelAI — wariant ogólny, jak /handoff)`,
   }
 }
 
@@ -744,7 +753,7 @@ function cardInput(now: number, isWorking: boolean): CardInput {
 let choosing = false // one series of threshold cards at a time
 async function chooseThreshold($: $T, window: LimitWindow, opts: { first?: boolean, value?: number, fromCard?: boolean } = {}) {
   if (choosing || (carding && !opts.fromCard)) {
-    $.ui.toast('Karta limitu już czeka na odpowiedź — próg zmienisz po niej.', { timeoutMs: 8000 })
+    $.ui.toast(tr`Karta limitu już czeka na odpowiedź — próg zmienisz po niej.`, { timeoutMs: 8000 })
     return
   }
   choosing = true
@@ -758,31 +767,31 @@ async function chooseThreshold($: $T, window: LimitWindow, opts: { first?: boole
     let value = opts.value ?? null
     if (value === null) {
       const lead = opts.first
-        ? `Pierwsza karta limitu w tej sesji. Od ilu procent zużycia ${WINDOW_OF[window]} pytać o zapis pracy?`
-        : `Od ilu procent zużycia ${WINDOW_OF[window]} wskaźnik ma zmienić kolor, a po turze przyjść karta?`
-      const typed = await $.ui.ask(`${lead} Teraz ${thresholdText(current)}; własną liczbę 1–99 wpisz w polu „Inne”.`,
-        { header: THRESHOLD_HEADER[window], options: THRESHOLD_CHOICES[window] }).catch(() => '')
+        ? tr`Pierwsza karta limitu w tej sesji. Od ilu procent zużycia ${tr(WINDOW_OF[window])} pytać o zapis pracy?`
+        : tr`Od ilu procent zużycia ${tr(WINDOW_OF[window])} wskaźnik ma zmienić kolor, a po turze przyjść karta?`
+      const typed = await $.ui.ask(tr`${lead} Teraz ${thresholdText(current)}; własną liczbę 1–99 wpisz w polu „Inne”.`,
+        { header: tr(THRESHOLD_HEADER[window]), options: THRESHOLD_CHOICES[window].map((c) => tr(c)) }).catch(() => '')
       if (!typed || (await sessionNow()) !== id) return
       value = thresholdAnswer(typed)
       if (value === null) {
-        $.ui.toast(`Próg ${WINDOW_OF[window]}: liczba całkowita od 1 do 99 — zostaje ${current.value} %.`, { timeoutMs: 10_000 })
+        $.ui.toast(tr`Próg ${tr(WINDOW_OF[window])}: liczba całkowita od 1 do 99 — zostaje ${current.value} %.`, { timeoutMs: 10_000 })
         return
       }
     }
     const scopes = SCOPE_OPTIONS.filter((s) => S.isRelai || s.scope !== 'projekt')
-    const answer = await $.ui.ask(`Gdzie zapamiętać próg ${WINDOW_OF[window]} ${value} %?`,
-      { header: 'Zasięg', options: [...scopes.map((s) => s.label), NO_SCOPE] }).catch(() => '')
-    const scope = scopes.find((s) => s.label === answer)?.scope
+    const answer = await $.ui.ask(tr`Gdzie zapamiętać próg ${tr(WINDOW_OF[window])} ${value} %?`,
+      { header: tr`Zasięg`, options: [...scopes.map((s) => tr(s.label)), tr(NO_SCOPE)] }).catch(() => '')
+    const scope = scopes.find((s) => tr(s.label) === answer)?.scope
     if (!scope || (await sessionNow()) !== id) return
     const today = dateText(await $.clock.now())
-    const saved = await rememberThreshold(limitIO($), where, value, scope, today, window).catch(() => ({ error: 'próg limitu: zapis nie powiódł się' }))
+    const saved = await rememberThreshold(limitIO($), where, value, scope, today, window).catch(() => ({ error: tr`próg limitu: zapis nie powiódł się` }))
     await loadThreshold($)
     $.ui.invalidate('ui.render')
     if (saved.error) return $.ui.toast(saved.error, { timeoutMs: 10_000 })
     const after = thresholds[window]
     // The session file outranks the project's and the global row: say when it still decides
-    const held = after.value !== value ? ` Obowiązuje nadal ${thresholdText(after)} — ma pierwszeństwo.` : ''
-    $.ui.toast(`Próg ${WINDOW_OF[window]}: ${value} % (${SCOPE_OPTIONS.find((s) => s.scope === scope)?.label.toLowerCase()}).${held}`, { timeoutMs: 8000 })
+    const held = after.value !== value ? tr` Obowiązuje nadal ${thresholdText(after)} — ma pierwszeństwo.` : ''
+    $.ui.toast(`${tr`Próg ${tr(WINDOW_OF[window])}: ${value} % (${tr(SCOPE_OPTIONS.find((s) => s.scope === scope)?.label ?? '').toLowerCase()}).`}${held}`, { timeoutMs: 8000 })
   } finally {
     choosing = false
   }
@@ -815,23 +824,23 @@ async function limitCheckpoint($: $T) {
     const card = cardDue(cardInput(now, true))
     if (!card || S.id !== id) return
     set({ limitAsked: { ...S.limitAsked, ...Object.fromEntries(card.windows.map((w) => [w, thresholds[w].value])) } })
-    const answer = await $.ui.ask(card.question, { header: 'Limit planu', options: CARD_OPTIONS }).catch(() => '')
+    const answer = await $.ui.ask(card.question, { header: tr`Limit planu`, options: CARD_OPTIONS.map((o) => tr(o)) }).catch(() => '')
     if (S.id !== id) return
-    if (answer === GO_ON) {
+    if (answer === tr(GO_ON)) {
       // Each window past its threshold goes 5 points up in this session only (plan, section 8)
       let error = ''
       for (const w of card.windows) {
         const saved = await rememberThreshold(limitIO($), where, nextSessionThreshold(thresholds[w].value), 'sesja', dateText(now), w)
-          .catch(() => ({ error: 'próg limitu: nie udało się zapisać pliku sesji' }))
+          .catch(() => ({ error: tr`próg limitu: nie udało się zapisać pliku sesji` }))
         error ||= saved.error ?? ''
       }
       await loadThreshold($)
-      const nextAt = card.windows.length > 1 ? card.windows.map((w) => `${WINDOW_NAME[w]} ${thresholds[w].value} %`).join(' · ') : `${thresholds[card.windows[0] ?? 'five'].value} %`
-      $.ui.toast(error || `Pracujemy dalej. Następna karta po przekroczeniu ${nextAt}.`, { timeoutMs: 8000 })
-    } else if (answer === SAVE) {
+      const nextAt = card.windows.length > 1 ? card.windows.map((w) => `${tr(WINDOW_NAME[w])} ${tr`${thresholds[w].value} %`}`).join(' · ') : tr`${thresholds[card.windows[0] ?? 'five'].value} %`
+      $.ui.toast(error || tr`Pracujemy dalej. Następna karta po przekroczeniu ${nextAt}.`, { timeoutMs: 8000 })
+    } else if (answer === tr(SAVE)) {
       isSaving = true
       resetAt = card.resetAt
-    } else if (answer === MUTE) {
+    } else if (answer === tr(MUTE)) {
       set({ limitMuted: true })
     }
   } finally {
@@ -849,18 +858,18 @@ async function limitCheckpoint($: $T) {
 function statusText(now: number): string {
   const st = state(now)
   const lines = [
-    `relai-cache-keeper: kontekst ${tokens(S.ctx)} tokenów, model ${S.model || 'nieznany'}, okno cache ${ttl()} min (${settings.ttlMin ? 'ustawione ręcznie' : S.ttlMeasured ? 'zmierzone' : 'założone — brak pomiaru'}).`,
+    tr`relai-cache-keeper: kontekst ${tokens(S.ctx)} tokenów, model ${S.model || tr`nieznany`}, okno cache ${ttl()} min (${settings.ttlMin ? tr`ustawione ręcznie` : S.ttlMeasured ? tr`zmierzone` : tr`założone — brak pomiaru`}).`,
   ]
-  if (st.kind === 'unknown') lines.push('W tej sesji nie było jeszcze zapytania, stan cache nieznany.')
-  if (st.kind === 'warm' || st.kind === 'cooling') lines.push(`Cache ciepły jeszcze ~${minutes(st.left)}.`)
-  if (st.kind === 'cold') lines.push(`Cache prawdopodobnie zimny od ${minutes(-st.left)}. Następna wiadomość zapisze go ponownie za ≈ ${usd(rewriteAt(S.ctx))}.`)
-  if (S.keepWarm) lines.push(`Podtrzymanie do ${clock(S.keepWarmUntil)}: ${S.pings} pingów, ${usd(S.pingUsd)}.`)
-  if (S.rateLimits.length) lines.push(`Limity planu: ${limitsText(S.rateLimits)}.`)
-  lines.push(`Próg limitu: 5 h ${thresholdText(thresholds.five)} · tydzień ${thresholdText(thresholds.week)} — ${thresholdTail({ five: thresholds.five.value, week: thresholds.week.value })}`)
-  lines.push(`Sesja ≈ ${usd(S.costUsd)} (hipotetycznie wg cennika API). Ponowne zapisy cache: ${S.rewrites} (${usd(S.rewriteUsd)}).`)
-  lines.push(`Strażnik: ${settings.guard ? 'on' : 'off'} od ${tokens(settings.bigTokens)}. Alerty: ${settings.alerts ? 'on' : 'off'} od ${tokens(settings.alertTokens)}, progi ${settings.warnMin.join(' i ')} min. Projekt RelAI: ${S.isRelai ? 'tak' : 'nie'}.`)
-  lines.push(`Ustawienia: /${names.cache} ttl 5|60|auto · straznik on|off · prog 150k · alerty on|off · progi 10,5 · godziny 4 · limit 90 · limit-warn 85|90|95 · limit-warn-week 95|98|99 · zwrot ${settings.paybackTurns} (1–${MAX_PAYBACK_TURNS} wiadomości)`)
-  lines.push(`Cennik: ${priceSource(prices)}. Koniec odliczania nie dowodzi utraty cache — to prognoza z TTL.`)
+  if (st.kind === 'unknown') lines.push(tr`W tej sesji nie było jeszcze zapytania, stan cache nieznany.`)
+  if (st.kind === 'warm' || st.kind === 'cooling') lines.push(tr`Cache ciepły jeszcze ~${minutes(st.left)}.`)
+  if (st.kind === 'cold') lines.push(tr`Cache prawdopodobnie zimny od ${minutes(-st.left)}. Następna wiadomość zapisze go ponownie za ≈ ${usd(rewriteAt(S.ctx))}.`)
+  if (S.keepWarm) lines.push(tr`Podtrzymanie do ${clock(S.keepWarmUntil)}: ${S.pings} pingów, ${usd(S.pingUsd)}.`)
+  if (S.rateLimits.length) lines.push(tr`Limity planu: ${limitsText(S.rateLimits)}.`)
+  lines.push(tr`Próg limitu: 5 h ${thresholdText(thresholds.five)} · tydzień ${thresholdText(thresholds.week)} — ${thresholdTail({ five: thresholds.five.value, week: thresholds.week.value })}`)
+  lines.push(tr`Sesja ≈ ${usd(S.costUsd)} (hipotetycznie wg cennika API). Ponowne zapisy cache: ${S.rewrites} (${usd(S.rewriteUsd)}).`)
+  lines.push(tr`Strażnik: ${settings.guard ? 'on' : 'off'} od ${tokens(settings.bigTokens)}. Alerty: ${settings.alerts ? 'on' : 'off'} od ${tokens(settings.alertTokens)}, progi ${settings.warnMin.join(tr` i `)} min. Projekt RelAI: ${S.isRelai ? tr`tak` : tr`nie`}.`)
+  lines.push(tr`Ustawienia: /${names.cache} ttl 5|60|auto · straznik on|off · prog 150k · alerty on|off · progi 10,5 · godziny 4 · limit 90 · limit-warn 85|90|95 · limit-warn-week 95|98|99 · zwrot ${settings.paybackTurns} (1–${MAX_PAYBACK_TURNS} wiadomości)`)
+  lines.push(tr`Cennik: ${priceSource(prices)}. Koniec odliczania nie dowodzi utraty cache — to prognoza z TTL.`)
   lines.push('', reckon(now).report)
   return lines.join('\n')
 }
@@ -874,8 +883,8 @@ type Resolved = Parameters<$T['ui']['resolve']>[0]
 
 // The figure on the right: the session's cost, the only place above the prompt it stands
 // (Aneks Z11, brief v3 §10.5); never a seeming zero
-const costFigure = (): readonly [string, string] => (S.costUsd === null ? ['brak danych', 'kosztu'] : [usd(S.costUsd), 'sesja'])
-const costWords = (): readonly [string, string] => (S.costUsd === null ? ['brak', 'aplikacja nie podała kosztu'] : [usd(S.costUsd), 'hipotetycznie, według cennika API'])
+const costFigure = (): readonly [string, string] => (S.costUsd === null ? [tr`brak danych`, tr`kosztu`] : [usd(S.costUsd), tr`sesja`])
+const costWords = (): readonly [string, string] => (S.costUsd === null ? [tr`brak`, tr`aplikacja nie podała kosztu`] : [usd(S.costUsd), tr`hipotetycznie, według cennika API`])
 
 // The cache bar's second row (brief v2 §1): only while its reason lasts, one at a time. A handoff
 // the person must answer first, then one under way; a cooling cache before the Z9 event (minutes
@@ -894,16 +903,12 @@ function eventRow(text: string): Second {
   return { kind: 'event', text, lines: verdict?.kind === 'handoff' ? verdict.lines : [[{ text, strong: true }]] }
 }
 
-const pingsText = (n: number) => {
-  const tens = n % 100
-  const word = n === 1 ? 'ping' : n % 10 >= 2 && n % 10 <= 4 && (tens < 12 || tens > 14) ? 'pingi' : 'pingów'
-  return `${n} ${word}`
-}
+const pingsText = (n: number) => tr.count(n, 'ping', 'pingi', 'pingów')
 
 function secondRow(now: number, kind: string): Second | null {
-  if (H.phase === 'ready') return { kind: 'ready', text: 'przekazanie gotowe' }
-  if (H.phase === 'running') return { kind: 'running', text: 'przekazanie trwa' }
-  if (H.phase === 'continuing') return { kind: 'running', text: 'czyszczę czat i kontynuuję' }
+  if (H.phase === 'ready') return { kind: 'ready', text: tr`przekazanie gotowe` }
+  if (H.phase === 'running') return { kind: 'running', text: tr`przekazanie trwa` }
+  if (H.phase === 'continuing') return { kind: 'running', text: tr`czyszczę czat i kontynuuję` }
   // The save (E3): under way, then waiting for the limit's reset, or cut short; after the reset,
   // with the resume file still there, "Wznów pracę" (E4)
   const save = saveRowText(V.phase, V.resetAt, now, hasResumeFile)
@@ -913,10 +918,10 @@ function secondRow(now: number, kind: string): Second | null {
       : resumeDue(V.phase, V.resetAt, now, hasResumeFile) ? 'resume' : 'saved'
     return { kind, text: save }
   }
-  if (kind === 'cooling') return { kind: 'cooling', text: `stygnie · ponowny zapis ≈ ${usd(rewriteAt(S.ctx))}` }
+  if (kind === 'cooling') return { kind: 'cooling', text: tr`stygnie · ponowny zapis ≈ ${usd(rewriteAt(S.ctx))}` }
   const event = eventText(now)
   if (event) return eventRow(event)
-  if (kind === 'kept') return { kind: 'kept', text: `podtrzymany do ${clock(S.keepWarmUntil)} · ${pingsText(S.pings)} · ${usd(S.pingUsd)}` }
+  if (kind === 'kept') return { kind: 'kept', text: tr`podtrzymany do ${clock(S.keepWarmUntil)} · ${pingsText(S.pings)} · ${usd(S.pingUsd)}` }
   return null
 }
 
@@ -928,9 +933,9 @@ function bandView(now: number) {
   // The order and the words of brief v3 §10.4
   const measures: Measure[] = [
     cacheMeasure({ kind: st.kind, left: st.left, ttlMin: ttl(), isAssumed, rewrite: usd(rewriteAt(S.ctx)), keptUntil: S.keepWarmUntil }),
-    limitMeasure('five', 'limit 5 h', '5 h', five, now, thresholds.five.value, thresholds.five.source),
+    limitMeasure('five', tr`limit 5 h`, '5 h', five, now, thresholds.five.value, thresholds.five.source),
     resetMeasure(five, now),
-    limitMeasure('week', 'limit tygodnia', 'tydzień', S.rateLimits.find((l) => l.kind === SEVEN_DAY), now, thresholds.week.value, thresholds.week.source),
+    limitMeasure('week', tr`limit tygodnia`, tr`tydzień`, S.rateLimits.find((l) => l.kind === SEVEN_DAY), now, thresholds.week.value, thresholds.week.source),
     contextMeasure(S.ctx, S.ctxWindow, S.ctxCompact),
   ]
   return { measures, figure: costFigure(), second: secondRow(now, st.kind) }
@@ -1061,16 +1066,16 @@ function secondButtons($: $T, e: Resolved, kind: SecondKind) {
   // Every button of a row is the native primary (WYGLAD_PANELU E1: the secondary is as tall but sinks
   // into the dark bar — measured 25 px both — so it read lower; Łukasz chose "Oba jako primary"; before,
   // C5 with a framed secondary); the row's order still names its main action
-  const handoff = button({ key: 'handoff', label: 'Nowa sesja', icon: 'plus', role: 'main', hotkey: 'h', onPress: () => startHandoff($) })
+  const handoff = button({ key: 'handoff', label: tr`Nowa sesja`, icon: 'plus', role: 'main', hotkey: 'h', onPress: () => startHandoff($) })
   if (kind === 'ready') {
     return [
-      button({ key: 'continue', label: 'Wyczyść i kontynuuj', icon: 'again', role: 'main', hotkey: 'c', onPress: () => clearAndContinue($) }),
-      button({ key: 'stay-ready', label: 'Zostań', icon: 'pin', role: 'calm', hotkey: 'z', onPress: () => { H = IDLE; $.ui.invalidate('ui.render') } }),
+      button({ key: 'continue', label: tr`Wyczyść i kontynuuj`, icon: 'again', role: 'main', hotkey: 'c', onPress: () => clearAndContinue($) }),
+      button({ key: 'stay-ready', label: tr`Zostań`, icon: 'pin', role: 'calm', hotkey: 'z', onPress: () => { H = IDLE; $.ui.invalidate('ui.render') } }),
     ]
   }
   if (kind === 'cooling') {
     return [
-      button({ key: 'keepwarm', label: 'Podtrzymaj', icon: 'clock', role: 'main', hotkey: 'p', onPress: async () => {
+      button({ key: 'keepwarm', label: tr`Podtrzymaj`, icon: 'clock', role: 'main', hotkey: 'p', onPress: async () => {
         const text = startKeepWarm($, await $.clock.now(), settings.keepWarmHours)
         if (!S.keepWarm) $.ui.toast(text, { timeoutMs: 10_000 })
         $.ui.invalidate('ui.render')
@@ -1080,21 +1085,21 @@ function secondButtons($: $T, e: Resolved, kind: SecondKind) {
   }
   if (kind === 'event') {
     // "Zostań" dismisses the event for this context size (Z9)
-    return [handoff, button({ key: 'stay', label: 'Zostań', icon: 'pin', role: 'calm', hotkey: 'z', onPress: () => {
+    return [handoff, button({ key: 'stay', label: tr`Zostań`, icon: 'pin', role: 'calm', hotkey: 'z', onPress: () => {
       set({ stayCtx: S.ctx })
       $.ui.invalidate('ui.render')
     } })]
   }
-  if (kind === 'kept') return [button({ key: 'stop', label: 'Zatrzymaj', icon: 'halt', role: 'stop', onPress: () => { stopKeepWarm($, 'wyłączone ręcznie'); $.ui.invalidate('ui.render') } })]
+  if (kind === 'kept') return [button({ key: 'stop', label: tr`Zatrzymaj`, icon: 'halt', role: 'stop', onPress: () => { stopKeepWarm($, pl('wyłączone ręcznie')); $.ui.invalidate('ui.render') } })]
   // After the limit's reset (E4): resume from the file, or let it go; each asks on a card first
   if (kind === 'resume') {
     return [
-      button({ key: 'resume', label: 'Wznów pracę', icon: 'play', role: 'main', onPress: () => resumeWork($) }),
-      button({ key: 'discard', label: 'Odrzuć', icon: 'bin', role: 'stop', onPress: () => discardSave($) }),
+      button({ key: 'resume', label: tr`Wznów pracę`, icon: 'play', role: 'main', onPress: () => resumeWork($) }),
+      button({ key: 'discard', label: tr`Odrzuć`, icon: 'bin', role: 'stop', onPress: () => discardSave($) }),
     ]
   }
   // A save cut short stays until a new save or until it is closed here (E4)
-  if (kind === 'broken') return [button({ key: 'close-broken', label: 'Zamknij', icon: 'no', role: 'calm', onPress: () => keepSave($, NO_SAVE) })]
+  if (kind === 'broken') return [button({ key: 'close-broken', label: tr`Zamknij`, icon: 'no', role: 'calm', onPress: () => keepSave($, NO_SAVE) })]
   return []
 }
 
@@ -1118,9 +1123,9 @@ export const register: Register = (on) => {
     await loadStartLayer($)
     verdict = null
     names = {
-      cache: await registerCommand($, 'relai-cache-keeper', 'Stan cache promptu i ustawienia relai-cache-keeper', '[ttl 5|60|auto] [straznik on|off] [prog 150k] [alerty on|off] [progi 10,5] [limit-warn 90] [limit-warn-week 98] [zwrot 20]'),
-      keepwarm: await registerCommand($, 'relai-cache-keeper-keepwarm', 'Podtrzymuj cache tej sesji (domyślnie 4 h)', '[godziny|off]'),
-      handoff: await registerCommand($, 'relai-cache-keeper-handoff', 'Przekazanie do świeżego czatu', '[dalej]'),
+      cache: await registerCommand($, 'relai-cache-keeper', tr`Stan cache promptu i ustawienia relai-cache-keeper`, '[ttl 5|60|auto] [straznik on|off] [prog 150k] [alerty on|off] [progi 10,5] [limit-warn 90] [limit-warn-week 98] [zwrot 20]'),
+      keepwarm: await registerCommand($, 'relai-cache-keeper-keepwarm', tr`Podtrzymuj cache tej sesji (domyślnie 4 h)`, tr`[godziny|off]`),
+      handoff: await registerCommand($, 'relai-cache-keeper-handoff', tr`Przekazanie do świeżego czatu`, tr`[dalej]`),
     }
     // Old entry points stay available when free; canonical commands never compete with them.
     const listed = await $.command.list()
@@ -1180,28 +1185,30 @@ export const register: Register = (on) => {
     const isCold = left !== null && left <= 0 && !S.keepWarm
     if (!settings.guard || !fromUser || !isCold || S.ctx < settings.bigTokens || e.turnId || e.text.trim().startsWith('/')) return next(e)
     const cost = usd(rewriteAt(S.ctx))
-    const fresh = 'Świeży czat RelAI (/clear + „kontynuujemy pracę”)'
-    const compactFirst = 'Najpierw compact, potem wyślij'
-    const options = ['Wyślij mimo to', compactFirst, ...(S.isRelai ? [fresh] : []), 'Anuluj']
+    const fresh = tr`Świeży czat RelAI (/clear + „kontynuujemy pracę”)`
+    const compactFirst = tr`Najpierw compact, potem wyślij`
+    const anyway = tr`Wyślij mimo to`
+    const cancel = tr`Anuluj`
+    const options = [anyway, compactFirst, ...(S.isRelai ? [fresh] : []), cancel]
     // A dismissed question (Esc) rejects the ask: it means "Anuluj", never a paid rewrite (Z5)
     const answer = await $.ui.ask(
-      `Cache prawdopodobnie wygasł ${minutes(-(left ?? 0))} temu. Wysłanie zapisze ponownie ${tokens(S.ctx)} tokenów kontekstu (≈ ${cost} wg cennika API). Co zrobić?`,
+      tr`Cache prawdopodobnie wygasł ${minutes(-(left ?? 0))} temu. Wysłanie zapisze ponownie ${tokens(S.ctx)} tokenów kontekstu (≈ ${cost} wg cennika API). Co zrobić?`,
       options,
-    ).catch(() => 'Anuluj')
-    if (answer === 'Wyślij mimo to') return next(e)
+    ).catch(() => cancel)
+    if (answer === anyway) return next(e)
     if (answer === compactFirst) {
       // The engine refuses $.session.compact inside prompt.submit (it would wait on the turn this
       // hook holds; 2.1.295): the message waits, the compaction runs after, then it is sent
       later($, () => compactThenSend($, e.text))
-      $.ui.toast('Najpierw kompakcja, potem wyślę tę wiadomość.', { timeoutMs: 8000 })
-      return { drop: 'relai-cache-keeper: wiadomość wyślę po kompakcji' }
+      $.ui.toast(tr`Najpierw kompakcja, potem wyślę tę wiadomość.`, { timeoutMs: 8000 })
+      return { drop: tr`relai-cache-keeper: wiadomość wyślę po kompakcji` }
     }
     if (answer === fresh) {
       later($, () => clearAndContinue($, relaiFreshPrompt(e.text)))
-      return { drop: 'relai-cache-keeper: świeży czat RelAI zamiast ponownego zapisu cache' }
+      return { drop: tr`relai-cache-keeper: świeży czat RelAI zamiast ponownego zapisu cache` }
     }
-    $.ui.toast('Nie wysłano. Przekazanie do świeżego czatu omija ponowny zapis.', { timeoutMs: 8000 })
-    return { drop: 'relai-cache-keeper: anulowano przed ponownym zapisem zimnego cache' }
+    $.ui.toast(tr`Nie wysłano. Przekazanie do świeżego czatu omija ponowny zapis.`, { timeoutMs: 8000 })
+    return { drop: tr`relai-cache-keeper: anulowano przed ponownym zapisem zimnego cache` }
   }).catch(($, e, next) => next(e))
 
   on('turn.start', async ($, e, next) => {
@@ -1266,7 +1273,7 @@ export const register: Register = (on) => {
       const isResumed = e.reason === 'answer'
       hasResumeFile = false
       await keepSave($, isResumed ? NO_SAVE : { ...V, phase: 'czeka' })
-      if (!isResumed) $.ui.toast('Wznowienie nie dokończyło tury — plik wznowienia zostaje, przycisk wróci.', { timeoutMs: 10_000 })
+      if (!isResumed) $.ui.toast(tr`Wznowienie nie dokończyło tury — plik wznowienia zostaje, przycisk wróci.`, { timeoutMs: 10_000 })
     }
     await saveSnap($, now)
     $.ui.invalidate('ui.render')
@@ -1302,12 +1309,12 @@ export const register: Register = (on) => {
     if (e.command !== 'relai-cache-keeper-handoff' && ownedAliases && !ownedAliases.has(e.command)) return next(e)
     const arg = String(e.args || '').trim().toLowerCase()
     if (arg === 'dalej' || arg === 'continue') {
-      if (H.phase !== 'ready') return { text: `Brak gotowego przekazania. Najpierw /${names.handoff}.` }
+      if (H.phase !== 'ready') return { text: tr`Brak gotowego przekazania. Najpierw /${names.handoff}.` }
       later($, () => clearAndContinue($))
-      return { text: 'Czyszczę czat i kontynuuję z przekazaniem.' }
+      return { text: tr`Czyszczę czat i kontynuuję z przekazaniem.` }
     }
     later($, () => startHandoff($))
-    return { text: S.isRelai ? 'Przekazanie RelAI: synchronizacja dokumentów, potem pytanie o świeży czat.' : 'Przekazanie: spisanie stanu sesji, potem pytanie o świeży czat.' }
+    return { text: S.isRelai ? tr`Przekazanie RelAI: synchronizacja dokumentów, potem pytanie o świeży czat.` : tr`Przekazanie: spisanie stanu sesji, potem pytanie o świeży czat.` }
   })
 
   on('command.run', { command: ['relai-cache-keeper', 'cache', 'ckp-cache'] }, async ($, e, next) => {
@@ -1324,10 +1331,10 @@ export const register: Register = (on) => {
       const raw = rest.join(' ').trim()
       const value = raw ? thresholdAnswer(raw) : null
       if (raw && value === null) {
-        return { text: `${key.toLowerCase()}: liczba całkowita od 1 do 99, np. ${THRESHOLD_CHOICES[window].map((c) => c.replace(' %', '')).join(', ')}\n\n${statusText(now)}` }
+        return { text: `${tr`${key.toLowerCase()}: liczba całkowita od 1 do 99, np. ${THRESHOLD_CHOICES[window].map((c) => c.replace(' %', '')).join(', ')}`}\n\n${statusText(now)}` }
       }
       later($, () => chooseThreshold($, window, value === null ? {} : { value }))
-      return { text: value === null ? `Próg ${WINDOW_OF[window]}: wybierz wartość i zasięg na kartach.` : `Próg ${WINDOW_OF[window]} ${value} %: wybierz na karcie, gdzie go zapamiętać.` }
+      return { text: value === null ? tr`Próg ${tr(WINDOW_OF[window])}: wybierz wartość i zasięg na kartach.` : tr`Próg ${tr(WINDOW_OF[window])} ${value} %: wybierz na karcie, gdzie go zapamiętać.` }
     }
     const result = applySetting(settings, key, rest.join(' '))
     if (result.error) return { text: `${result.error}\n\n${statusText(now)}` }
@@ -1340,7 +1347,7 @@ export const register: Register = (on) => {
       await $.store.set('settings', settings)
       await $.store.set(MIGRATED, [...CONFIG_KEYS])
     }
-    catch (err) { return { text: `Nie zapisano ustawienia: ${String(err)}` } }
+    catch (err) { return { text: tr`Nie zapisano ustawienia: ${String(err)}` } }
     $.ui.invalidate('ui.render')
     return { text: statusText(now) }
   })
@@ -1350,9 +1357,9 @@ export const register: Register = (on) => {
     const now = await $.clock.now()
     const arg = String(e.args || '').trim().toLowerCase()
     if (arg === 'off' || (arg === '' && S.keepWarm)) {
-      stopKeepWarm($, 'wyłączone ręcznie')
+      stopKeepWarm($, pl('wyłączone ręcznie'))
       $.ui.invalidate('ui.render')
-      return { text: 'Podtrzymanie wyłączone.' }
+      return { text: tr`Podtrzymanie wyłączone.` }
     }
     const hours = Number(arg) > 0 ? Math.min(12, Number(arg)) : settings.keepWarmHours
     const text = startKeepWarm($, now, hours)

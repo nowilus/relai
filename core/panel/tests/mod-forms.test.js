@@ -27,17 +27,22 @@ function marketMods() {
 /**
  * Registrations in one hooks module's source: $.command.register({ name, description, argumentHint })
  * with a literal or a const name, and the cache keeper's registerCommand($, name, description, hint).
+ * A mod that speaks two languages writes the same Polish sentence as tr`...`: that source is what a
+ * form carries, so both spellings are read.
  * @param {string} src
  */
 function registrationsIn(src) {
   const consts = new Map([...src.matchAll(/const ([A-Z_]+) = '([^']+)'/g)].map((m) => [m[1], m[2]]));
+  const text = "(?:'([^']*)'|tr`([^`]*)`)";
+  const single = new RegExp(`\\$\\.command\\.register\\(\\{ name: (?:'([^']+)'|([A-Z_]+)), description: ${text}(?:, argumentHint: ${text})?`, 'g');
+  const keeper = new RegExp(`registerCommand\\(\\$, '([^']+)', ${text}, ${text}\\)`, 'g');
   const out = [];
-  for (const m of src.matchAll(/\$\.command\.register\(\{ name: (?:'([^']+)'|([A-Z_]+)), description: '([^']*)'(?:, argumentHint: '([^']*)')?/g)) {
+  for (const m of src.matchAll(single)) {
     const name = m[1] ?? consts.get(m[2] ?? '');
-    if (name) out.push({ command: name, description: m[3] ?? '', argumentHint: m[4] ?? '' });
+    if (name) out.push({ command: name, description: m[3] ?? m[4] ?? '', argumentHint: m[5] ?? m[6] ?? '' });
   }
-  for (const m of src.matchAll(/registerCommand\(\$, '([^']+)', '([^']*)', '([^']*)'\)/g)) {
-    out.push({ command: m[1] ?? '', description: m[2] ?? '', argumentHint: m[3] ?? '' });
+  for (const m of src.matchAll(keeper)) {
+    out.push({ command: m[1] ?? '', description: m[2] ?? m[3] ?? '', argumentHint: m[4] ?? m[5] ?? '' });
   }
   return out;
 }
