@@ -1,318 +1,255 @@
-// relai-panel: the documents tab (E6, Aneks E).
-//
-// Split out of register.tsx in E7 without a change of behavior; no `$` here (P-023 pkt 10).
+// relai-panel: the "Dokumenty" tab (PANEL_CLAUDE E6; in the trail look since USPRAWNIENIA_PANELU E6, part B, DESIGN.md
+// 4.1b). From the top: the shelf as a scene, the two switches, then the list they stand for. "Zmienione" holds nothing but
+// the documents changed since the last commit, the turn's first, the first of them as tiles (U8); "Wszystkie" holds the
+// groups, one open at a time. Either as folders too: the changed ones folder by folder, all of them as a way from folder
+// to folder. A list goes by pages, so every document can be reached and the drawing never outgrows the pane. An open
+// document's window stands right under it; one the list does not show stands above the list. Under a name its short
+// folder (U6). No `$` here (P-023 pkt 10).
 
-import { THEME, DIFF, FOLDER } from './core/theme.mjs'
-import { plural } from './core/measure.mjs'
-import { KINDS, diffRows, docIcon, edited, folderIcon, isEdited, kb } from './core/documents.mjs'
-import type { DiffView, Doc, TreeNode } from './core/documents.mjs'
 import type { RenderChildren } from 'claude-code'
-import type { DocsData, OpenDoc } from './data'
-import type { Ctx, Parts } from './pane-parts'
+import { docWindow, stateWords } from './doc-window'
+import type { WindowCtx } from './doc-window'
+import { ROOT, byFolder, compact, countOf, fitMiddle, gitWords, noteOf, openingMode, pageOf, pickOf, shownFilter, wayTo } from './docs-words'
+import type { DocFilter, DocMode } from './docs-words'
+import { edited, isEdited, kb } from './core/documents.mjs'
+import type { Doc, TreeNode } from './core/documents.mjs'
+import { measure as widthOf } from './core/drawntext.mjs'
+import { PANEL_ICONS } from './core/icons-panel.mjs'
+import { plural } from './core/measure.mjs'
+import { sceneDocs } from './core/scene-docs.mjs'
+import { THEME } from './core/theme.mjs'
+import type { Hue, PanelIcon } from './core/trail.mjs'
+import { isPlain } from './core/trailkit.mjs'
+import type { DocsData } from './data'
+import type { Ctx, Parts, TabView } from './pane-parts'
+import { PX_PER_COLUMN, trailDraw } from './trail-draw'
+import type { TrailRow, TrailTile } from './trail-draw'
 
-export type DocMode = 'diff' | 'preview'
-export type DocFilter = 'changed' | 'all'
 export type DocLayout = 'tiles' | 'tree'
 
-// What the tab needs beyond its data: the open document and the three switches, the folds, and the
-// presses that change them (register.tsx holds `$` and does each)
+/** What the tab needs beyond its data: what was chosen by hand and the presses (register.tsx holds `$` and does each). */
 export type DocsCtx = {
-  pick: string
-  mode: DocMode
-  filter: DocFilter
-  layout: DocLayout
-  page: number
-  isUnfolded: (key: string, byDefault: boolean) => boolean
-  fold: (key: string, byDefault: boolean) => void
-  toggleDoc: (id: string) => void
-  closeDoc: () => void
-  setMode: (m: DocMode) => void
+  chosen: DocMode, filter: DocFilter, layout: DocLayout, page: number
+  list: ListPage
+  isWorking: boolean // a turn under way: only then the scene may move
+  open: (pick: string) => void // docs-words.ts, pickOf; '' closes
+  show: (pick: string, m: DocMode) => void // "Zmiany" or "Podgląd" pressed: for this document and the next ones
+  turn: (folds: Record<string, boolean>) => void
   setFilter: (f: DocFilter) => void
   setLayout: (l: DocLayout) => void
   setPage: (n: number) => void
+  setList: (l: ListPage) => void
 }
+/** The list turned to another page, and that page; any other list stands at its first. */
+export type ListPage = { key: string, page: number }
 
-// The bounds of one drawing (AUDYT_MODOW Z3, P-023 pkt 7: a tree too big vanishes from the desktop
-// without a word): tiles as the tree draws rows — TILES_PER_GROUP a group, TILES the tab, then a
-// line with how many are left — and the diff by pages of DIFF_PAGE rows. An open document takes
-// the room of the tiles (a page of its diff weighs ~120 k, a tile ~2.8 k): TILES_OPEN while it is.
-const TILES_PER_GROUP = 40
-const TILES = 60
-const TILES_OPEN = 16
-// 60 since WYGLAD_PANELU E3: the desktop's limit is elements, not characters (probe 2026-10-15) — a
-// page of 200 rows with 128 tiles weighed 1 729 of the 1 200 it draws
-const DIFF_PAGE = 60
+// What one drawing of the tab may hold (P-023 pkt 7), measured 2026-12-24 in characters of 280 thousand: the tabs 48, a tile
+// 21, a group's heading 10, a list 13 and 5 for each row, a page of an open document up to 50
+const TILES = 4
+const PAGE = 12
+const AFTER_TILES = PAGE - TILES
 
-export function docsView(c: Ctx, p: Parts, dd: DocsData, s: DocsCtx) {
-  const { el, Svg, isGui } = c
-  const { Box, Text, Button } = el
-  const { btn, flashBorder, section, ruled, frame, costBox, line } = p
-  const { isUnfolded, fold } = s
+const ROW = { words: 43, name: 12.5, note: 9.6 } as const // trail.mjs, list: what the icon and the gaps take, the sizes
+const TILE = { words: 59, name: 13, note: 9.2 } as const
+const TWO_COLUMNS = 400 // px: trail-draw.tsx, tiles
+const EDGE = 4
 
-  // A shelf of tiles (calibration 2026-10-09, variant A of four), then on the person's words of
-  // the same day: the edited documents on top — the turn's first, then those changed since the
-  // last commit — and every group folded under them ("Zmienione"), or the groups open
-  // ("Wszystkie"); tiles or a file tree. A tile is the document's icon with its type (MD, HTML,
-  // PDF…), its name, size and last edit, and the lines it changed. Nothing more until a document
-  // is opened: its window stands under the group or folder it came from — the diff drawn row by
-  // row as code review draws it, or the document itself.
-  const { Code, Markdown } = el
-  const iconLook = (d: Doc) => (d.isChanged
-    ? { paper: THEME.cardOn, edge: THEME.accent, badge: THEME.accent, ink: THEME.cardOn }
-    : d.added !== null || d.isNew
-      ? { paper: THEME.card, edge: THEME.mark, badge: THEME.mark, ink: THEME.card }
-      : { paper: THEME.card, edge: THEME.line, badge: THEME.line, ink: THEME.title })
-  const typeLabel = (d: Doc) => KINDS[d.ext]?.label ?? d.ext.toUpperCase()
-  const docGlyph = (key: string, d: Doc, px: number) => (Svg
-    ? <Svg key={key} source={docIcon(d.ext, iconLook(d), px)} alt={`${d.name}${d.isChanged ? ' — zmieniony w tej turze' : ''}`} width={Math.round((px * 40) / 48)} height={px} />
-    : <Text key={key} bold color={iconLook(d).edge}>{`[${typeLabel(d)}]`}</Text>)
-  const lines = (key: string, d: Doc) => (d.isNew ? [<Text key={key} color={THEME.ok}>nowy</Text>] : d.added === null ? [] : [
-    <Box key={key} flexDirection="row" columnGap={1} flexShrink={0}>
-      <Text color={THEME.ok}>{`+${d.added}`}</Text>
-      <Text color={THEME.accentText}>{`−${d.removed ?? 0}`}</Text>
-    </Box>,
-  ])
-  const openDoc = (group: string, d: Doc) => {
-    s.toggleDoc(`${group}|${d.path}`)
+const DOCUMENTS = ['dokument', 'dokumenty', 'dokumentów'] as const
+const documents = (n: number) => `${n} ${plural(n, ...DOCUMENTS)}`
+const GROUP_ICONS: Readonly<Record<string, string>> = { core: 'core', plan: 'map', plans: 'map', resources: 'palette', archive: 'archive' }
+const iconOf = (d: Doc): PanelIcon => PANEL_ICONS[/^html?$/.test(d.ext) ? 'page' : d.path.startsWith('docs/archiwum/') ? 'archive' : 'doc']!
+const hueOf = (d: Doc): Hue => (d.isChanged ? 'clay' : d.isNew ? 'green' : isEdited(d) ? 'amber' : 'teal')
+
+export function docsView(c: Ctx, p: Parts, dd: DocsData, s: DocsCtx): TabView {
+  const { Box, Text, Button } = c.el
+  const { px } = p
+  const open = dd.open
+  // An open document needs the room of the light under the pointer; nothing moves by it
+  const draw = open ? trailDraw(c.el, { px, isDrawn: c.isDrawn, isLit: false }) : p.draw
+  const all = dd.groups.reduce((n, g) => n + g.docs.length, 0)
+  const filter = shownFilter(s.filter, dd.edited.length, open?.doc ?? null)
+  const folderOf = (d: Doc) => dd.folders.get(d.path) ?? ROOT
+  const isOpen = (d: Doc) => open?.doc.path === d.path
+  const press = (d: Doc) => () => s.open(isOpen(d) ? '' : pickOf(openingMode(s.chosen, d), d.path))
+  const labelOf = (d: Doc) => `${isOpen(d) ? 'Zamknij' : 'Otwórz'}: ${d.name} (${d.path}). ${[stateWords(d), edited(d.mtimeMs, dd.now), kb(d.bytes)].filter(Boolean).join(' · ')}`
+
+  const windowOf = (): RenderChildren[] => {
+    if (!open) return []
+    const w: WindowCtx = {
+      now: dd.now, isBlind: dd.gitError !== '', page: s.page, setPage: s.setPage,
+      show: (m) => s.show(pickOf(m, open.doc.path), m), close: () => s.open(''),
+    }
+    return [docWindow(c, p, open, { icon: iconOf(open.doc), hue: hueOf(open.doc) }, w)]
   }
-  const docTile = (group: string, d: Doc, pick: string) => {
-    const id = `${group}|${d.path}`
-    const isOpen = pick === id
-    const isHot = d.isChanged || isOpen
-    return (
-      <Box key={`tile-${id}`} flexDirection="column" alignItems="center" width={20} paddingX={1} paddingY={isGui ? 1 : 0}
-        {...frame(isGui || isOpen)} borderColor={flashBorder(`open-${id}`, isHot ? THEME.accent : THEME.line)}
-        backgroundColor={isHot ? THEME.cardOn : THEME.card} hover={{ borderColor: THEME.accent }}>
-        {docGlyph(`tile-i-${id}`, d, 48)}
-        <Text bold color={THEME.title} wrap="truncate-middle">{d.name}</Text>
-        <Text color={THEME.body}>{`${kb(d.bytes)} · ${edited(d.mtimeMs, dd.now)}`}</Text>
-        {lines(`tile-n-${id}`, d)}
-        {btn(`open-${id}`, isOpen ? 'Zamknij' : 'Otwórz', 'secondary', () => openDoc(group, d))}
-      </Box>
-    )
+
+  // ---------- one document: a row of the trail, a tile, or words with a button ----------
+  const ends = (d: Doc): TrailRow['end'] => (d.isNew ? [{ words: 'nowy', tone: 'ok' }]
+    : d.added === null ? [] : [{ words: `+${d.added}`, tone: 'ok' }, { words: `–${d.removed ?? 0}`, tone: 'bad' }])
+  const rowOf = (d: Doc, hasFolder: boolean): TrailRow => {
+    const end = ends(d)
+    const room = px - EDGE - ROW.words - end.reduce((n, e) => n + widthOf(e.words, ROW.name) + 7, 0)
+    return {
+      icon: iconOf(d), hue: hueOf(d), name: fitMiddle(d.name, ROW.name, room), end, isOpen: isOpen(d), label: labelOf(d), press: press(d),
+      note: noteOf([hasFolder ? folderOf(d) : '', d.isChanged ? 'w tej turze' : '', edited(d.mtimeMs, dd.now), kb(d.bytes)], ROW.note, room),
+      share: null, // no way gone here, so no flag for a long folder to run into (trail.mjs, `gone`)
+    }
   }
-  // Bounded like the tree: the edited on top take their tiles first, the groups below what is left
-  const tileLimit = dd.open ? TILES_OPEN : TILES
-  let tilesLeft = tileLimit
-  const shelfRow = (group: string, list: Doc[], pick: string): RenderChildren[] => {
-    const shown = list.slice(0, Math.max(0, Math.min(TILES_PER_GROUP, tilesLeft)))
-    tilesLeft -= shown.length
-    const hidden = list.length - shown.length
+  const tileOf = (d: Doc): TrailTile => {
+    const room = (px >= TWO_COLUMNS ? Math.floor(px / 2) - 5 : px) - TILE.words
+    return {
+      key: `doc-${d.path}`, icon: iconOf(d), hue: hueOf(d), label: stateWords(d), value: fitMiddle(d.name, TILE.name, room),
+      note: noteOf([folderOf(d), edited(d.mtimeMs, dd.now), kb(d.bytes)], TILE.note, room), go: isOpen(d) ? 'Zamknij' : 'Otwórz', press: press(d),
+    }
+  }
+  // The terminal, VS Code, an older app, or a name with a letter the face lacks: the same facts beside a button
+  const wordsOf = (d: Doc, hasFolder: boolean): RenderChildren => (
+    <Box key={`doc-${d.path}-row`} flexDirection="row" flexWrap="wrap" columnGap={1}>
+      <Button key={`doc-${d.path}`} onPress={press(d)}>{`${isOpen(d) ? '▾ ' : ''}${d.name}`}</Button>
+      {[...(hasFolder ? [folderOf(d)] : []), ...(d.isChanged ? ['w tej turze'] : []), edited(d.mtimeMs, dd.now), kb(d.bytes)]
+        .map((part, i) => <Text key={`doc-${i}-${d.path}`} color={THEME.body} wrap="truncate-middle">{part}</Text>)}
+      {ends(d).map((e, i) => <Text key={`doc-e${i}-${d.path}`} color={e.tone === 'ok' ? THEME.ok : THEME.accentText}>{e.words}</Text>)}
+    </Box>
+  )
+  const isDrawn = (d: Doc) => c.isDrawn && isPlain([d.name, folderOf(d)])
+
+  // ---------- a list with the window of the open document inside it ----------
+  let hasWindow = false
+  const claimWindow = (): RenderChildren[] => { hasWindow = true; return windowOf() }
+  type Item = { row: TrailRow | null, words: RenderChildren, doc: Doc | null }
+  const itemOf = (hasFolder: boolean) => (d: Doc): Item => (isDrawn(d) ? { row: rowOf(d, hasFolder), words: [], doc: d } : { row: null, words: wordsOf(d, hasFolder), doc: d })
+  /** Rows one after another: the drawn ones joined by one way, broken where something stands between them. */
+  const rowsOf = (key: string, items: readonly Item[]): RenderChildren[] => {
+    const isEnd = (it: Item) => !it.row || (it.doc !== null && isOpen(it.doc))
+    const runs = items.reduce<Item[][]>((all, it) => {
+      const last = all.at(-1)
+      return last && it.row && !isEnd(last.at(-1)!) ? [...all.slice(0, -1), [...last, it]] : [...all, [it]]
+    }, [])
+    return runs.flatMap((run, i) => {
+      const last = run.at(-1)!
+      return [last.row ? draw.list(`${key}-${i}`, run.flatMap((it) => (it.row ? [it.row] : []))) : last.words, ...(last.doc && isOpen(last.doc) ? claimWindow() : [])]
+    })
+  }
+  /** A list by pages; `before` stands over every page of it (the way to a folder). */
+  const listOf = (key: string, all: readonly Item[], most: number, before: readonly Item[] = []): RenderChildren[] => {
+    const at = pageOf(all.length, most, s.list.key === key ? s.list.page : 0)
+    const to = (page: number) => () => s.setList({ key, page })
     return [
-      <Box key={`shelf-${group}`} flexDirection="row" flexWrap="wrap" gap={1}>{shown.map((d) => docTile(group, d, pick))}</Box>,
-      ...(hidden > 0 ? [<Box key={`more-${group}`}>
-        <Text color={THEME.body}>{`… jeszcze ${hidden} ${plural(hidden, 'dokument', 'dokumenty', 'dokumentów')} — panel rysuje ${TILES_PER_GROUP} kafli na grupę, ${tileLimit} na zakładkę${dd.open ? ' przy otwartym dokumencie' : ''}; zwiń inne grupy albo przełącz na Drzewo`}</Text>
+      <Box key={`list-${key}`} flexDirection="column">{rowsOf(`l-${key}`, [...before, ...all.slice(at.from, at.to)])}</Box>,
+      ...(at.pages > 1 ? [<Box key="docs-pages" flexDirection="row" flexWrap="wrap" alignItems="center" columnGap={2} rowGap={c.isGui ? 1 : 0}>
+        {at.page + 1 < at.pages ? [p.act('docs-next', `Następne (${all.length - at.to})`, 'down', 'calm', to(at.page + 1))] : []}
+        {at.page > 0 ? [p.act('docs-prev', 'Poprzednie', 'up', 'calm', to(at.page - 1))] : []}
+        <Text color={THEME.body}>{`${at.from + 1}–${at.to} z ${all.length}`}</Text>
       </Box>] : []),
     ]
   }
-  // The file tree as an editor's explorer draws it (calibration 2026-10-09, "jak w VS Code"): a
-  // row is a folder icon, open or closed, or a document's icon at tree size, then the name — a
-  // folder's with its chevron — as a plain Button: a folder unfolds, a document opens its window
-  // under its row. An edited name is bold, an edited folder carries a dot and a count.
-  // A Button, not a Markdown link (AUDYT_MODOW Z10, probe tree-probe 2026-10-10): on the desktop a
-  // second click on a link drawn in a pane never reached the plugin, only a focus move did, until
-  // the person clicked elsewhere; every click on a Button arrived and redrew in ~3 ms.
-  const TREE_PX = 20
-  const TREE_PER_DIR = 40
-  const TREE_ROWS = 60
-  // Folders in mustard (FOLDER, both looks in the drawing); an edited one keeps its clay dot. A
-  // desktop draws a Button's label in its own color (probe tree-probe F: only the hover color
-  // holds), so the color lives in the icon.
-  const folderColors = (isOpen: boolean, dot: string | null) => ({
-    fill: isOpen ? FOLDER.dark.front : FOLDER.dark.closed, edge: FOLDER.dark.back, dot,
-    light: { fill: isOpen ? FOLDER.light.front : FOLDER.light.closed, edge: FOLDER.light.back },
+
+  // ---------- "Zmienione" ----------
+  const tilesOf = (docs: readonly Doc[]): RenderChildren[] => {
+    const cols = px >= TWO_COLUMNS ? 2 : 1
+    const plain = docs.filter(isDrawn)
+    const at = plain.findIndex(isOpen)
+    const cut = at < 0 ? plain.length : (Math.floor(at / cols) + 1) * cols
+    const field = (key: string, some: readonly Doc[]) => (some.length ? [draw.tiles(key, some.map(tileOf))] : [])
+    return [
+      ...field('docs-tiles', plain.slice(0, cut)), ...(at < 0 ? [] : claimWindow()), ...field('docs-tiles-rest', plain.slice(cut)),
+      ...docs.filter((d) => !isDrawn(d)).flatMap((d) => [wordsOf(d, true), ...(isOpen(d) ? claimWindow() : [])]),
+    ]
+  }
+  const changedList = (): RenderChildren[] => [
+    <Box key="docs-tiles-box" flexDirection="column" rowGap={c.isDrawn ? 1 : 0}>{tilesOf(dd.edited.slice(0, TILES))}</Box>,
+    ...(dd.edited.length > TILES ? listOf('changed', dd.edited.slice(TILES).map(itemOf(true)), AFTER_TILES) : []),
+  ]
+
+  // ---------- "Wszystkie" ----------
+  const groupKey = (key: string) => `docs:all:${key}`
+  // One open at a time: the first the person left open, the core until any was turned (0.26.1 kept several)
+  const isKept = dd.groups.some((g) => c.isUnfolded(groupKey(g.key), true) === c.isUnfolded(groupKey(g.key), false))
+  const opened = isKept ? dd.groups.find((g) => c.isUnfolded(groupKey(g.key), false)) : dd.groups[0]
+  const turnGroup = (key: string) => () => s.turn(Object.fromEntries(dd.groups.map((g) => [groupKey(g.key), g.key === key && opened?.key !== key])))
+  const groups = (): RenderChildren[] => dd.groups.map((g) => {
+    const isShown = g.key === opened?.key
+    const nEdited = g.docs.filter(isEdited).length
+    return (
+      <Box key={`group-${g.key}`} flexDirection="column" rowGap={c.isGui ? 1 : 0}>
+        {draw.heading(`fold-${groupKey(g.key)}`, { icon: PANEL_ICONS[GROUP_ICONS[g.key] ?? 'doc']!, title: g.title, count: `${g.docs.length}${nEdited ? ` · ${nEdited} ze zmianami` : ''}`, isOpen: isShown }, turnGroup(g.key))}
+        {isShown ? listOf(g.key, g.docs.map(itemOf(true)), PAGE) : []}
+      </Box>
+    )
   })
-  const treeButton = (key: string, label: string, isBold: boolean, onPress: () => void) => (
-    <Button key={key} plain onPress={() => onPress()}><Text bold={isBold}>{label}</Text></Button>
-  )
-  const folderRow = (n: TreeNode, depth: number, isOpen: boolean, foldKey: string, byDefault: boolean) => (
-    <Box key={`dir-${n.dir}`} flexDirection="row" alignItems="center" columnGap={1} paddingLeft={depth * 2} paddingRight={1}
-      hover={{ backgroundColor: THEME.cardOn }}>
-      {Svg ? [<Box key={`dir-i-${n.dir}`} flexShrink={0}>
-        <Svg key={`dir-g-${n.dir}`} source={folderIcon(isOpen, folderColors(isOpen, n.edited ? THEME.accent : null), TREE_PX)}
-          alt={`folder ${n.name}${isOpen ? ', otwarty' : ''}`} width={Math.round((TREE_PX * 24) / 20)} height={TREE_PX} />
-      </Box>] : []}
-      <Box key={`dir-t-${n.dir}`} flexShrink={1}>{treeButton(`dir-l-${n.dir}`, `${isOpen ? '▾' : '▸'} ${n.name}${Svg ? '' : '/'}`, n.edited > 0, () => fold(foldKey, byDefault))}</Box>
-      {n.edited ? [<Text key={`dir-n-${n.dir}`} color={THEME.mark}>{String(n.edited)}</Text>] : []}
-    </Box>
-  )
-  // A document's row; on top of the tree it says its folder too, the one word more it needs there
-  const fileRow = (prefix: string, group: string, d: Doc, depth: number, pick: string, note = '') => {
-    const isOpen = pick === `${group}|${d.path}`
-    return (
-      <Box key={`${prefix}-${d.path}`} flexDirection="row" alignItems="center" columnGap={1} paddingLeft={depth * 2 + 2} paddingRight={1}
-        {...(isOpen ? { backgroundColor: THEME.cardOn } : {})} hover={{ backgroundColor: THEME.cardOn }}>
-        <Box key={`${prefix}-i-${d.path}`} flexShrink={0}>{docGlyph(`${prefix}-g-${d.path}`, d, TREE_PX)}</Box>
-        <Box key={`${prefix}-t-${d.path}`} flexShrink={1}>{treeButton(`${prefix}-l-${d.path}`, d.name, isEdited(d), () => openDoc(group, d))}</Box>
-        {note ? [<Text key={`${prefix}-d-${d.path}`} color={THEME.body} wrap="truncate-middle">{note}</Text>] : []}
-        {lines(`${prefix}-n-${d.path}`, d)}
-      </Box>
-    )
-  }
-  // The diff as code review draws it, row by row: old and new line numbers in a quiet gutter,
-  // the marker, the text; an added row on sage, a removed one on clay (DIFF, contrast tested)
-  // By pages of DIFF_PAGE rows (Z3): "Pokaż dalej" draws the next page instead of a longer one
-  const diffBlock = (v: DiffView, path: string) => {
-    const from = s.page * DIFF_PAGE
-    const r = diffRows(v.source, from + DIFF_PAGE)
-    const rows = r.rows.slice(from)
-    const num = (n: number | null) => (n === null ? '' : String(n)).padStart(4, ' ')
-    const paging = [
-      ...(r.hidden > 0 ? [btn('dw-more', `Pokaż dalej (${Math.min(DIFF_PAGE, r.hidden)} z ${r.hidden} pozostałych)`, 'secondary', () => s.setPage(s.page + 1))] : []),
-      ...(s.page > 0 ? [btn('dw-first', 'Od początku', 'secondary', () => s.setPage(0))] : []),
-    ]
-    return [
-      <Box key="dw-diff" flexDirection="column">
-        {rows.map((x, j) => { const i = from + j; return (x.kind === 'hunk'
-          ? <Box key={`dr-${i}`} paddingX={1} marginTop={j ? 1 : 0}><Text color={DIFF.hunk} wrap="truncate">{x.text}</Text></Box>
-          : <Box key={`dr-${i}`} flexDirection="row" columnGap={1} paddingX={1}
-              {...(x.kind === 'add' ? { backgroundColor: DIFF.addBg } : x.kind === 'del' ? { backgroundColor: DIFF.delBg } : {})}>
-              <Box key={`dr-g-${i}`} flexShrink={0}><Text color={DIFF.gutter}>{`${num(x.old)} ${num(x.new)}`}</Text></Box>
-              <Box key={`dr-m-${i}`} flexShrink={0}><Text bold color={x.kind === 'add' ? DIFF.addText : x.kind === 'del' ? DIFF.delText : DIFF.gutter}>{x.kind === 'add' ? '+' : x.kind === 'del' ? '−' : ' '}</Text></Box>
-              <Box key={`dr-t-${i}`} flexGrow={1} flexShrink={1}><Text color={x.kind === 'add' ? DIFF.addText : x.kind === 'del' ? DIFF.delText : DIFF.ctxText}>{x.text === '' ? ' ' : x.text}</Text></Box>
-            </Box>) })}
-      </Box>,
-      ...(r.hidden || s.page > 0 || v.shown < v.hunks ? [line('dw-cut', `Pokazano ${rows.length ? `wiersze ${from + 1}–${from + rows.length}` : 'pustą stronę'} — całość: git diff HEAD -- ${path}`, THEME.mark)] : []),
-      ...(paging.length ? [<Box key="dw-paging" flexDirection="row" flexWrap="wrap" gap={1}>{paging}</Box>] : []),
-    ]
-  }
-  // What "Podgląd" draws: Markdown drawn, text as code in its language, a binary file in words
-  const previewBlock = (o: OpenDoc) => {
-    const d = o.doc
-    const kind = KINDS[d.ext]
-    if (kind?.show === 'none') return [line('dw-bin', `Plik ${typeLabel(d)} — panel nie rysuje go w środku; otwórz ${d.path} poza panelem.`)]
-    if (o.preview === null) return [line('dw-nofile', `⚠ Nie można odczytać ${d.path}`, THEME.accentText)]
-    const cut = o.preview.cut ? [line('dw-pcut', o.preview.isTail
-      ? `Pokazano koniec dokumentu (najnowsze wpisy); wcześniejsze ${kb(o.preview.cut)} w pliku.`
-      : `Pokazano początek dokumentu; dalsze ${kb(o.preview.cut)} w pliku.`, THEME.mark)] : []
-    if (kind?.show === 'markdown') return [<Markdown key="dw-md" text={o.preview.text} />, ...cut]
-    // A desktop draws a link only to https (2.1.293): an HTML page shows as its source
-    return [
-      ...(d.ext === 'html' || d.ext === 'htm' ? [line('dw-html', `Źródło HTML; pełny widok: otwórz ${d.path} w przeglądarce.`)] : []),
-      <Code key="dw-src" source={o.preview.text} {...(kind?.language ? { language: kind.language } : {})} wrap="wrap" />, ...cut,
-    ]
-  }
-  // The open document: its path and facts, "Zmiany" / "Podgląd", then the diff or the document
-  const docWindow = (o: OpenDoc, mode: 'diff' | 'preview') => {
-    const d = o.doc
-    const body = mode === 'diff'
-      ? o.diffError ? [line('dw-err', '⚠ ' + o.diffError, THEME.accentText)]
-        : !o.diff || o.diff.isEmpty ? [line('dw-none', d.isNew
-          ? 'Nowy plik, jeszcze poza gitem: nie ma wcześniejszej wersji do porównania. Treść pokaże „Podgląd”.'
-          : d.isChanged
-            ? 'Bez różnicy wobec ostatniego commita: zmiana jest już zacommitowana.'
-            : 'Bez zmian od ostatniego commita.')]
-        : diffBlock(o.diff, d.path)
-      : previewBlock(o)
-    return (
-      <Box key="doc-window" flexDirection="column" gap={isGui ? 1 : 0} paddingX={isGui ? 2 : 1} paddingY={isGui ? 1 : 0}
-        borderStyle="round" borderColor={THEME.accent} backgroundColor={THEME.cardOn}>
-        <Box key="dw-head" flexDirection="row" flexWrap="wrap" alignItems="center" columnGap={2}>
-          {docGlyph('dw-icon', d, 32)}
-          <Box key="dw-title" flexDirection="column" flexGrow={1} flexShrink={1}>
-            <Text bold color={THEME.title} wrap="truncate-middle">{d.path}</Text>
-            <Box key="dw-facts" flexDirection="row" flexWrap="wrap" columnGap={1}>
-              <Text color={THEME.body}>{`${kb(d.bytes)} · edytowany ${edited(d.mtimeMs, dd.now)}${d.isChanged ? ' · zmieniony w tej turze' : ''}`}</Text>
-              {lines('dw-lines', d)}
-            </Box>
-          </Box>
-        </Box>
-        <Box key="dw-modes" flexDirection="row" flexWrap="wrap" gap={1}>
-          {btn('dw-diff-btn', mode === 'diff' ? '● Zmiany' : 'Zmiany', 'secondary', () => s.setMode('diff'))}
-          {btn('dw-preview-btn', mode === 'preview' ? '● Podgląd' : 'Podgląd', 'secondary', () => s.setMode('preview'))}
-          {btn('dw-close', 'Zamknij', 'secondary', () => s.closeDoc())}
-        </Box>
-        <Box key="dw-body" flexDirection="column">{body}</Box>
-      </Box>
-    )
-  }
-  // A folded section's head: its name, how many documents and how many edited, "Rozwiń" / "Zwiń"
-  const foldHead = (key: string, title: string, list: Doc[], isOpen: boolean, byDefault: boolean, indent = 0) => {
-    const nEdited = list.filter(isEdited).length
-    return (
-      <Box key={`${key}-head`} flexDirection="row" flexWrap="wrap" alignItems="center" columnGap={2} paddingLeft={indent}>
-        <Text bold color={THEME.mark} wrap="truncate-middle">{title}</Text>
-        <Text color={THEME.body}>{`${list.length} ${plural(list.length, 'dokument', 'dokumenty', 'dokumentów')}${nEdited ? ` · ${nEdited} ze zmianami` : ''}`}</Text>
-        {btn(`fold-${key}`, isOpen ? '▾ Zwiń' : '▸ Rozwiń', 'secondary', () => fold(key, byDefault))}
-      </Box>
-    )
-  }
-  const draw = (dd: DocsData, pick: string, mode: DocMode, filter: DocFilter, layout: DocLayout) => {
-    const under = (group: string) => (dd.open && dd.open.group === group ? [docWindow(dd.open, mode)] : [])
-    const nTurn = dd.changed.length
-    const nEdited = dd.edited.length
-    const controls = (
-      <Box key="docs-controls" flexDirection="row" flexWrap="wrap" gap={1}>
-        {btn('docs-f-changed', filter === 'changed' ? '● Zmienione' : 'Zmienione', 'secondary', () => s.setFilter('changed'))}
-        {btn('docs-f-all', filter === 'all' ? '● Wszystkie' : 'Wszystkie', 'secondary', () => s.setFilter('all'))}
-        <Text color={THEME.line}>│</Text>
-        {btn('docs-l-tiles', layout === 'tiles' ? '● Kafle' : 'Kafle', 'secondary', () => s.setLayout('tiles'))}
-        {btn('docs-l-tree', layout === 'tree' ? '● Drzewo' : 'Drzewo', 'secondary', () => s.setLayout('tree'))}
-      </Box>
-    )
-    // The edited ones on top, in either layout: the turn's first, then since the last commit
-    const top = costBox('docs-turn', [
-      line('docs-turn-h', nEdited
-        ? `Zmienione · ${nEdited}${nTurn ? ` · ${nTurn} w tej turze` : ''}`
-        : 'Żaden dokument nie ma zmian od ostatniego commita', nEdited ? THEME.mark : THEME.body, true),
-      ...(nEdited ? layout === 'tiles' ? shelfRow('edited', dd.edited, pick)
-        : [<Box key="docs-turn-rows" flexDirection="column">
-          {dd.edited.slice(0, TREE_PER_DIR).map((d) => fileRow('top', 'edited', d, 0, pick, d.path.includes('/') ? d.path.slice(0, d.path.lastIndexOf('/')) : ''))}
-        </Box>, ...(nEdited > TREE_PER_DIR ? [line('docs-turn-more', `… jeszcze ${nEdited - TREE_PER_DIR} ${plural(nEdited - TREE_PER_DIR, 'dokument', 'dokumenty', 'dokumentów')} ze zmianami — panel rysuje ${TREE_PER_DIR} wierszy na górze`)] : [])] : []),
-      line('docs-turn-n', 'W tej turze: z narzędzi Edit i Write modelu (zapisu poleceniem powłoki nie widzi). Liczby linii: od ostatniego commita.'),
-    ], nEdited > 0)
-    // "Zmienione": every group folded under the edited ones; "Wszystkie": the groups as they come
-    const isOpenBy = (key: string, natural: boolean) => isUnfolded(`docs:${filter}:${key}`, filter === 'all' && natural)
-    let rowsLeft = TREE_ROWS
-    const body = layout === 'tiles'
-      ? dd.groups.flatMap((g) => {
-        const isOpen = isOpenBy(g.key, !g.isFolded)
-        return [
-          <Box key={`docs-g-${g.key}`} flexDirection="column" gap={isGui ? 1 : 0} paddingX={1}>
-            {foldHead(`docs:${filter}:${g.key}`, g.title, g.docs, isOpen, filter === 'all' && !g.isFolded)}
-            {isOpen ? shelfRow(g.key, g.docs, pick) : []}
-          </Box>,
-          ...(isOpen ? under(g.key) : []),
-        ]
-      })
-      : [<Box key="docs-tree" flexDirection="column" {...frame(isGui)} borderColor={THEME.line} backgroundColor={THEME.card}>
-        {treeRows(dd.tree, 0)}
-      </Box>]
-    // The project's root unfolded: its folders, then CLAUDE.md and AGENTS.md; every folder folded
-    // until pressed, in either filter (calibration 2026-10-09: "foldery zawsze zwinięte")
-    // Bounded (calibration 2026-10-09: the archive unfolded drew ~1300 elements, 680 KB, and the
-    // pane stopped showing): TREE_PER_DIR documents a folder, TREE_ROWS rows the tree, then a line
-    function treeRows(n: TreeNode, depth: number): RenderChildren[] {
-      const out: RenderChildren[] = []
-      let skipped = 0
-      for (const f of n.folders) {
-        if (rowsLeft <= 0) { skipped += 1; continue }
-        const isOpen = isOpenBy('dir:' + f.dir, false)
-        rowsLeft -= 1
-        out.push(folderRow(f, depth, isOpen, `docs:${filter}:dir:${f.dir}`, false), ...(isOpen ? treeRows(f, depth + 1) : []))
-      }
-      const shown = n.docs.slice(0, Math.max(0, Math.min(TREE_PER_DIR, rowsLeft)))
-      rowsLeft -= shown.length
-      for (const d of shown) out.push(fileRow('row', 'tree', d, depth, pick), ...under('tree').filter(() => dd.open?.doc.path === d.path))
-      const hidden = n.docs.length - shown.length + skipped
-      if (hidden > 0) {
-        out.push(<Box key={`more-${n.dir || 'root'}`} paddingLeft={depth * 2 + 2}>
-          <Text color={THEME.body}>{`… jeszcze ${hidden} ${plural(hidden, 'pozycja', 'pozycje', 'pozycji')} — panel rysuje ${TREE_ROWS} wierszy drzewa, po ${TREE_PER_DIR} na folder; zwiń inne foldery albo otwórz ${n.dir || 'katalog'} w edytorze`}</Text>
-        </Box>)
-      }
-      return out
+
+  // ---------- by folders ----------
+  const folderItem = (dir: string, name: string, inside: string, isAmber: boolean, act: { verb: string, press: () => void } | null): Item => {
+    const verb = act?.verb ?? ''
+    const room = px - EDGE - ROW.words - (verb ? widthOf(verb, ROW.name) + 7 : 0)
+    const label = `${verb ? `${verb}: ` : ''}folder ${dir || ROOT}, ${inside}`
+    if (c.isDrawn && isPlain([name])) {
+      return { words: [], doc: null, row: {
+        icon: PANEL_ICONS.folder!, hue: isAmber ? 'amber' : 'stone', name: fitMiddle(name, ROW.name, room), note: noteOf(inside.split(' · '), ROW.note, room),
+        end: verb ? [{ words: verb, tone: 'run' }] : [], share: null, label, ...(act ? { press: act.press } : {}),
+      } }
     }
-    // Sections of the tab's sheet with a rule between them (variant 3, Aneks F)
-    return ruled('docs', [
-      section('docs', 'docs', 'Zmienione na górze; otwórz dokument, żeby zobaczyć jego zmiany albo treść.', [
-        controls,
-        ...(dd.gitError ? [line('docs-git', `⚠ ${dd.gitError} — bez liczb linii`, THEME.accentText)] : []),
-        top,
-        ...under('edited'),
-      ]),
-      <Box key="docs-body" flexDirection="column" gap={isGui ? 1 : 0}>{body}</Box>,
-    ])
+    return { row: null, doc: null, words: (
+      <Box key={`dir-${dir}-row`} flexDirection="row" flexWrap="wrap" columnGap={1}>
+        {act ? [<Button key={`dir-${dir}`} onPress={act.press}>{`${verb === 'Zwiń' ? '▾' : '▸'} ${name}/`}</Button>] : [<Text key={`dir-${dir}`} bold>{`${name}/`}</Text>]}
+        <Text color={THEME.body}>{inside}</Text>
+      </Box>
+    ) }
+  }
+  const changedByFolder = () => listOf('dirs', byFolder(dd.edited).flatMap((f) =>
+    [folderItem(f.dir, f.dir || ROOT, `${documents(f.docs.length)} ze zmianami`, true, null), ...f.docs.map(itemOf(true))]), PAGE)
+  /** All of them: the open folders one under another, then what the last one holds. */
+  const folderKey = (dir: string) => `docs:all:dir:${dir}`
+  const insideOf = (n: TreeNode) => `${documents(countOf(n))}${n.edited ? ` · ${n.edited} ze zmianami` : ''}`
+  const treeList = (): RenderChildren[] => {
+    const way = wayTo(dd.tree, (dir) => c.isUnfolded(folderKey(dir), false))
+    const here = way.at(-1)?.node ?? dd.tree
+    const rowOfFolder = (n: TreeNode, siblings: readonly TreeNode[], isShown: boolean) => folderItem(n.dir, n.name, insideOf(n), n.edited > 0, {
+      verb: isShown ? 'Zwiń' : 'Rozwiń', press: () => s.turn(Object.fromEntries(siblings.map((x) => [folderKey(x.dir), !isShown && x.dir === n.dir]))),
+    })
+    const inside = here.folders.map(compact)
+    return listOf(`dir:${here.dir}`, [...inside.map((n) => rowOfFolder(n, inside, false)), ...here.docs.map(itemOf(false))], PAGE,
+      way.map((step) => rowOfFolder(step.node, step.siblings, true)))
   }
 
-  return draw(dd, s.pick, s.mode, s.filter, s.layout)
+  // ---------- what the list is, and what to do when it is empty ----------
+  const isEmpty = filter === 'changed' && !dd.edited.length
+  const tree = () => <Box key="docs-tree" flexDirection="column" rowGap={c.isGui ? 1 : 0}>{filter === 'changed' ? changedByFolder() : treeList()}</Box>
+  const word = (key: string, words: string) => <Box key={key}><Text color={THEME.body}>{words}</Text></Box>
+  const list = !all ? [word('docs-none', 'Nie ma tu jeszcze dokumentów. Panel szuka ich w folderze docs/, a obok niego bierze CLAUDE.md i AGENTS.md.')]
+    : isEmpty ? [word('docs-empty', dd.gitError ? 'Wybierz „Wszystkie”, żeby zobaczyć dokumenty bez liczby zmian.' : 'Żaden dokument nie zmienił się od ostatniego commita. Wybierz „Wszystkie”, żeby je przejrzeć.')]
+      : s.layout === 'tree' ? [tree()] : filter === 'changed' ? changedList() : groups()
+  // Opened, and then folded away, filtered out or past the last row: the window still stands, above the list
+  const lost = open && !hasWindow ? windowOf() : []
+
+  const nTurn = dd.changed.length
+  const choice = (key: string, words: string, isOn: boolean, icon: 'list' | 'pane', go: () => void) =>
+    p.act(key, !c.isDrawn && isOn ? `● ${words}` : words, isOn ? 'yes' : icon, 'calm', go)
+  const top = (
+    <Box key="docs-turn" flexDirection="column" rowGap={c.isGui ? 1 : 0}>
+      <Box key="docs-controls" flexDirection="row" flexWrap="wrap" columnGap={2} rowGap={c.isGui ? 1 : 0}>
+        {choice('docs-f-changed', `Zmienione: ${dd.edited.length}`, filter === 'changed', 'list', () => s.setFilter('changed'))}
+        {choice('docs-f-all', `Wszystkie: ${all}`, filter === 'all', 'list', () => s.setFilter('all'))}
+        {choice('docs-l-tiles', 'Lista', s.layout === 'tiles', 'pane', () => s.setLayout('tiles'))}
+        {choice('docs-l-tree', 'Foldery', s.layout === 'tree', 'pane', () => s.setLayout('tree'))}
+      </Box>
+      {dd.gitError ? [<Box key="docs-git" flexDirection="column">
+        <Text color={THEME.accentText}>{`⚠ ${gitWords(dd.gitError)}`}</Text>
+        <Text color={THEME.body}>{dd.gitError}</Text>
+      </Box>] : []}
+      {filter === 'changed' && !isEmpty ? [draw.heading('docs-head', { icon: PANEL_ICONS.docs!, title: 'Od ostatniego commita', count: nTurn ? `${nTurn} w tej turze` : '', isOpen: null })] : []}
+    </Box>
+  )
+  const legend = dd.edited.length ? [<Box key="docs-legend"><Text color={THEME.body}>
+    {'Plus i minus to wiersze dodane i usunięte od ostatniego commita. „W tej turze” to dokumenty zapisane przez Claude narzędziami Edit i Write; zapisu poleceniem powłoki panel nie widzi.'}
+  </Text></Box>] : []
+
+  const names = dd.edited.slice(0, 6).map((d) => d.name).join(', ')
+  const said = `${documents(all)}, ${dd.gitError ? 'zmian nie widać' : `${dd.edited.length} ze zmianami od ostatniego commita${names ? `: ${names}${dd.edited.length > 6 ? ' i inne' : ''}` : ''}`}.`
+  return {
+    scene: (most) => draw.scene(sceneDocs({
+      px, most, isMoving: s.isWorking,
+      groups: dd.groups.map((g) => ({ key: g.key, docs: g.docs.map((d) => ({ path: d.path, name: d.name, isEdited: isEdited(d), isHot: d.isChanged, isNew: d.isNew })) })),
+    }), said),
+    body: [top, ...lost, <Box key="docs-body" flexDirection="column" rowGap={1}>{list}</Box>, ...legend],
+  }
 }

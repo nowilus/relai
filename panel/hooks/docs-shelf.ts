@@ -4,6 +4,8 @@
 import { MAX_DEPTH, NUMSTAT_ARGV, UNTRACKED_ARGV, kindOf, parseNumstat, parseUntracked, shelf } from './core/documents.mjs'
 import type { FileEntry } from './core/documents.mjs'
 import type { DocsData } from './data'
+import { openingMode, pickedOf, shortFolders } from './docs-words'
+import type { DocMode } from './docs-words'
 import { join } from './fmt'
 import type { Host } from './host'
 import { remember } from './memo'
@@ -28,12 +30,17 @@ async function docsShelf(h: Host, changed: readonly string[]): Promise<Shelf> {
   const [counts, untracked] = await Promise.all([h.git(NUMSTAT_ARGV), h.git(UNTRACKED_ARGV)])
   const { plan } = h.session()
   const planDir = plan.kind === 'ok' && plan.statusPath.includes('/') ? plan.statusPath.slice(0, plan.statusPath.lastIndexOf('/')) : null
-  return { ...shelf(files, { planDir, changed: [...changed], counts: parseNumstat(counts.text), untracked: parseUntracked(untracked.text) }), gitError: counts.error || untracked.error }
+  return { folders: shortFolders(files.map((f) => f.path)), ...shelf(files, { planDir, changed: [...changed], counts: parseNumstat(counts.text), untracked: parseUntracked(untracked.text) }), gitError: counts.error || untracked.error }
 }
 
-export async function docsData(h: Host, key: string, pick: string, mode: 'diff' | 'preview', changed: readonly string[]): Promise<DocsData> {
+/** `chosen`: "Zmiany" or "Podgląd" as last chosen by hand; a document without changes opens on its content all the same. */
+export async function docsData(h: Host, key: string, pick: string, chosen: DocMode, changed: readonly string[]): Promise<DocsData> {
   const s = await remember('docs', key, () => docsShelf(h, changed))
-  const open = pick ? await remember('doc', `${key}|${pick}|${mode}`, () => docOpen(h, s, pick, mode)) : null
+  const picked = pickedOf(pick)
+  const all = s.groups.flatMap((g) => g.docs)
+  const doc = all.find((d) => d.path === picked.path)
+  const mode = doc ? picked.mode ?? openingMode(chosen, doc) : 'diff'
+  const open = doc ? await remember('doc', `${key}|${mode}|${doc.path}`, () => docOpen(h, all, doc, mode)) : null
   return { ...s, now: await h.now(), open }
 }
 

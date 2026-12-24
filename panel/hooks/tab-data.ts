@@ -7,7 +7,9 @@ import { parseSheet } from './core/phrases.mjs'
 import { aggregate, plural, requestSeries, turnSeries } from './core/measure.mjs'
 import { digestOf, measuredModels, modelCosts, projectSummary, unpricedModels } from './core/digest.mjs'
 import { MUTED_FILE, PRICE_FILE, cacheEffect, listPicker, newest, parseMuted, parsePriceFile, priceLists, pricer, staleDays, staleWarning } from './core/pricing.mjs'
-import { KINDS, diffArgv, diffView, previewOf } from './core/documents.mjs'
+import { KINDS, diffArgv, diffView } from './core/documents.mjs'
+import type { Doc } from './core/documents.mjs'
+import { textPages } from './docs-words'
 import { stageCostsOf, taskCostsOf } from './core/attribution.mjs'
 import type { StageCosts } from './core/attribution.mjs'
 import { MERGE_FILE, crewRun, flowMap, parseMerges, splitStage } from './core/flow.mjs'
@@ -143,21 +145,17 @@ export type Shelf = Omit<DocsData, 'now' | 'open'>
 
 // The document open under the shelf: only what its mode draws — its diff (one git) or its text
 // (one read), never both
-export async function docOpen(io: PaneIo, s: Shelf, pick: string, mode: 'diff' | 'preview'): Promise<OpenDoc | null> {
-  const [group = '', path = ''] = pick.split('|')
-  const all = s.groups.flatMap((g) => g.docs)
-  const doc = all.find((d) => d.path === path)
-  if (!doc) return null
+export async function docOpen(io: PaneIo, all: readonly Doc[], doc: Doc, mode: 'diff' | 'preview'): Promise<OpenDoc> {
   // A document git does not track has no earlier version to differ from: the window says so
-  if (mode === 'diff' && doc.isNew) return { group, doc, diff: null, diffError: '', preview: null }
+  if (mode === 'diff' && doc.isNew) return { mode, doc, diff: null, diffError: '', preview: null }
   if (mode === 'diff') {
     const argv = diffArgv(doc.path, all)
     const diff = argv ? await io.git(argv) : { text: '', error: 'ścieżka spoza listy dokumentów' }
-    return { group, doc, diff: diff.error ? null : diffView(diff.text), diffError: diff.error, preview: null }
+    return { mode, doc, diff: diff.error ? null : diffView(diff.text), diffError: diff.error, preview: null }
   }
   // A binary file (PDF) is neither read nor drawn: its window says so
   const text = KINDS[doc.ext]?.show === 'none' ? null : await readRel(io, doc.path)
-  return { group, doc, diff: null, diffError: '', preview: text === null ? null : previewOf(doc.path, text) }
+  return { mode, doc, diff: null, diffError: '', preview: text === null ? null : textPages(doc.path, text) }
 }
 
 // ---------- the commands tab ----------

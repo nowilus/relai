@@ -58,6 +58,7 @@ import type { Can } from './since'
 import { costsView } from './pane-costs'
 import { mapView } from './pane-map'
 import { docsView } from './pane-docs'
+import type { DocFilter } from './docs-words'
 import { commandsTab, foldsWith, openGroupOf } from './pane-commands'
 import type { GroupId } from './pane-commands'
 import { INSTALL_TODO } from './command-form'
@@ -182,15 +183,14 @@ const agentTasks = atom({ plugin: 'relai-panel', key: 'agentTasks' } as const, {
 // argv (NUMSTAT_ARGV, UNTRACKED_ARGV, diffArgv): a read, no card needed.
 const turnChanged = atom({ plugin: 'relai-panel', key: 'turnChanged' } as const, NO_PATHS)
 
-// The document open under the shelf: "<group>|<path>"; '' for none
+// The open document, "<mode>|<path>" (docs-words.ts); '' for none. docMode: "Zmiany" or "Podgląd" as last chosen by hand; diffPage: its page
 const docPick = atom({ plugin: 'relai-panel', key: 'docPick' } as const, '')
 const docMode = atom({ plugin: 'relai-panel', key: 'docMode' } as const, 'diff' as 'diff' | 'preview')
-// The edited documents on top and the rest folded ("changed"), or every group open ("all"); tiles or a file tree
-const docFilter = atom({ plugin: 'relai-panel', key: 'docFilter' } as const, 'changed' as 'changed' | 'all')
+const docFilter = atom({ plugin: 'relai-panel', key: 'docFilter' } as const, 'auto' as DocFilter)
+const docList = atom({ plugin: 'relai-panel', key: 'docList' } as const, { key: '', page: 0 })
 const docLayout = atom({ plugin: 'relai-panel', key: 'docLayout' } as const, 'tiles' as 'tiles' | 'tree')
 // The savings tab's filter (MODY_OSZCZEDZANIA E2): this chat by default
 const savingsFilter = atom({ plugin: 'relai-panel', key: 'savingsFilter' } as const, 'chat' as SavingsFilter)
-// The page of the open document's diff (AUDYT_MODOW Z3: DIFF_PAGE rows a drawing), 0 for the first
 const diffPage = atom({ plugin: 'relai-panel', key: 'diffPage' } as const, 0)
 
 // git through a closed argv only; a failure is words, never a silent empty shelf. The timeout stays under the hook's own
@@ -509,9 +509,9 @@ export const register: Register = (on) => {
     const map = tab === 'map' ? await remember('map', key('map'), () => mapData(host)) : null
     const savings = tab === 'savings' ? await remember('savings', key('savings'), () => savingsData(host)) : null
     const savingsNow = tab === 'savings' ? await read($, savingsFilter) : 'chat'
-    const [pickNow, modeNow, filterNow, layoutNow, pageNow, changedNow] = tab === 'docs'
-      ? await Promise.all([read($, docPick), read($, docMode), read($, docFilter), read($, docLayout), read($, diffPage), read($, turnChanged)])
-      : ['', 'diff' as const, 'changed' as const, 'tiles' as const, 0, NO_PATHS]
+    const [pickNow, modeNow, filterNow, layoutNow, pageNow, changedNow, liveNow, listNow] = tab === 'docs'
+      ? await Promise.all([read($, docPick), read($, docMode), read($, docFilter), read($, docLayout), read($, diffPage), read($, turnChanged), read($, live), read($, docList)])
+      : ['', 'diff' as const, 'auto' as const, 'tiles' as const, 0, NO_PATHS, AT_REST, { key: '', page: 0 }]
     const docs = tab === 'docs' ? await docsData(host, key('docs'), pickNow, modeNow, changedNow.paths) : null
     // The cache keeper's form says what is set now (U22)
     const isKeeper = tab === 'commands' && picked === KEEPER
@@ -555,7 +555,15 @@ export const register: Register = (on) => {
         toggleClean: (id) => { void update($, cleanList, (l) => (l ? togglePick(l, id) : l)) },
         prepareClean: (list) => { attempt($, NO_CARD, cardId($).then((id) => offer($, cleanCard(id, list)))) },
       }) : null
-      const body = trail ? trail.body : costs ? costsView(c, p, costs, {
+      const shelf = docs ? docsView(c, p, docs, {
+        chosen: modeNow, filter: filterNow, layout: layoutNow, page: pageNow, list: listNow, isWorking: liveNow.isWorking,
+        open: (at) => { void update($, diffPage, () => 0).then(() => update($, docPick, () => at)) },
+        show: (at, m) => { void Promise.all([update($, docMode, () => m), update($, diffPage, () => 0)]).then(() => update($, docPick, () => at)) },
+        turn: (x) => { void update($, unfolded, (m) => ({ ...m, ...x })) },
+        setPage: (n) => { void update($, diffPage, () => n) }, setList: (l) => { void update($, docList, () => l) },
+        setFilter: (f) => { void update($, docFilter, () => f) }, setLayout: (l) => { void update($, docLayout, () => l) },
+      }) : null
+      const body = trail ? trail.body : shelf ? shelf.body : costs ? costsView(c, p, costs, {
         session: S, launchVia: launchViaNow(), preparePricing: () => { attempt($, NO_CARD, preparePricing(host)) },
         limits, used: limitsUsed(S.rateLimits),
         changeLimit: (w, v) => { attempt($, 'Nie zmieniono progu limitu', changeLimit(host, w, v)) },
@@ -572,14 +580,6 @@ export const register: Register = (on) => {
         editTask: (run, id, field, v) => { attempt($, `Nie zmieniono ${id}`, editTask(host, run, id, field, v)) },
         dropDraft: (run) => { attempt($, `Nie porzucono zmian przebiegu ${run}`, abandonCrew(host, run)) },
         confirmCrew: (run) => { attempt($, NO_CARD, confirmCrew(host, run)) },
-      }) : docs ? docsView(c, p, docs, {
-        pick: pickNow, mode: modeNow, filter: filterNow, layout: layoutNow, page: pageNow, isUnfolded, fold,
-        toggleDoc: (id) => { void update($, diffPage, () => 0).then(() => update($, docPick, (x) => (x === id ? '' : id))) },
-        closeDoc: () => { void update($, diffPage, () => 0).then(() => update($, docPick, () => '')) },
-        setPage: (n) => { void update($, diffPage, () => n) },
-        setMode: (m) => { void update($, docMode, () => m) },
-        setFilter: (f) => { void update($, docFilter, () => f) },
-        setLayout: (l) => { void update($, docLayout, () => l) },
       }) : helpView(c, p, {
         data: d, query: q, fills: filled,
         setQuery: (x) => { void update($, query, () => x) },
@@ -592,7 +592,7 @@ export const register: Register = (on) => {
         openForm: (command) => { bump('now', 'limits'); void update($, selected, () => command).then(() => update($, view, () => 'commands' as const)).then(() => toStart($)) },
       })
       return wholePane(el, p, {
-        tab, choose, hasRelai: d.hasRelai, scene: trail ? trail.scene : null, body,
+        tab, choose, hasRelai: d.hasRelai, scene: (trail ?? shelf)?.scene ?? null, body,
         // An open form can be the heavy part too, a long /relai-clean list above all
         foldAll: () => { void update($, unfolded, () => ({})).then(() => update($, selected, () => '')) },
         strip: strip(c, p, {

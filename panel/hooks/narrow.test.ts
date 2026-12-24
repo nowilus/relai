@@ -1,3 +1,4 @@
+import { pressDoc } from './documents-fixture'
 import { describe, expect, mock, test, type TestBody } from 'claude-code/testing'
 import type { On, RenderNode, TurnStepResult } from 'claude-code'
 import { FORMS, MOD_FORMS } from './core/commands.mjs'
@@ -413,7 +414,7 @@ describe('the heaviest of every tab stays under what the desktop draws', () => {
     now: (tree) => says('Ta sesja: ')(tree) && (says('PANEL_CODEX')(tree) || tree.some((n) => n.type === 'Svg' && String(P(n).alt).includes('PANEL_CODEX'))),
     commands: (tree) => tree.filter((n) => n.type === 'Button' && nameOf(n).startsWith('cmd-')).length >= 3 + MOD_FORMS.length
       && (!tree.some((n) => n.type === 'Button' && [...walk(n as unknown as RenderNode)].some((k) => k.type === 'Svg')) || tree.filter((n) => n.type === 'Svg' && String(P(n).source).length > 4_000).length >= 2), // the scene and the fields of tiles; in words none (tabs-drawn.test.ts asks for the look)
-    costs: says('3 wywołania'), savings: says('Model Router: 1 zmiana'), docs: says('PROMPT_ETAP_1.md'), map: says('PROWADZENIE_END_TO_END'), help: says('/relai-backup'),
+    costs: says('3 wywołania'), savings: says('Model Router: 1 zmiana'), docs: (tree) => says('STATUS.md')(tree) || tree.some((n) => n.type === 'Button' && labelOf(n).includes('STATUS.md')), map: says('PROWADZENIE_END_TO_END'), help: says('/relai-backup'),
   }
   for (const tab of TABS) {
     test(tab, async ($, on) => {
@@ -446,4 +447,23 @@ describe('every tab drawn whole in a narrow split pane, folded and unfolded (des
       expect(rows).toEqual([])
     })
   }
+})
+
+describe('an open document in a narrow split pane (desktop)', () => {
+  for (const widths of [WIDTHS.slice(0, 6), WIDTHS.slice(6)]) test(`its card, its buttons and its whole path, ${widths[0]}–${widths.at(-1)} columns`, async ($, on) => {
+    world(on)
+    const rows: string[] = []
+    for (const width of widths) {
+      const ui = await open($, width)
+      await ui.press({ key: 'tab-docs' })
+      await ui.press({ key: 'docs-f-all' })
+      if (!(await ui.find({ key: 'list-archive' }))) await ui.press({ key: 'fold-docs:all:archive' })
+      if (!(await ui.find({ key: 'doc-window' }))) await pressDoc(ui, 'docs/archiwum/plany/PROWADZENIE_END_TO_END/STATUS.md')
+      const found: Finding[] = []
+      layout((await ui.find({ key: 'doc-window' })) as RenderNode, width, 'docs', found)
+      rows.push(...found.map((f) => `${width} | ${f.what} | ${f.where}`))
+      await ui.unmount()
+    }
+    expect(rows).toEqual([])
+  })
 })

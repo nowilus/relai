@@ -3,6 +3,8 @@ import type { On, RenderElement, RenderNode, TurnStepResult } from 'claude-code'
 import { fileName, serializeRecords, stepRecord } from './core/measure.mjs'
 import type { MeasureRecord } from './core/measure.mjs'
 import { NUMSTAT_ARGV } from './core/documents.mjs'
+import { docPaths, folders, pressDoc, pressFolder } from './documents-fixture'
+import { wordsOf } from './drawn-fixture'
 import { DRAW_LIMIT, treeWeight } from './pane-parts'
 import { THEME } from './core/theme.mjs'
 
@@ -178,9 +180,10 @@ describe('the pane reads when a tab opens, not when it draws (Z3)', () => {
     expect(n.process).toBe(2) // the line counts and the new documents, once
     const before = { fs: n.fs, process: n.process }
     for (const k of ['docs-f-all', 'docs-l-tree', 'docs-l-tiles', 'fold-docs:all:archive', 'docs-f-changed']) await ui.press({ key: k })
+    expect(await docPaths(ui)).toEqual(['docs/STATE.md'])
     expect({ fs: n.fs, process: n.process }).toEqual(before)
     // "Otwórz": its diff, one git and no read of the file; "Podgląd": the file, no git
-    await ui.press({ key: 'open-edited|docs/STATE.md' })
+    await pressDoc(ui, 'docs/STATE.md')
     expect(n.process).toBe(3)
     expect(n.read.filter((p) => p.endsWith('docs/STATE.md')).length).toBe(0)
     expect(textOf(await ui.find({ key: 'doc-window' }))).toContain('docs/STATE.md')
@@ -203,51 +206,8 @@ describe('the pane reads when a tab opens, not when it draws (Z3)', () => {
 })
 
 describe('the drawn tree stays under its budget for the worst data (Z3)', () => {
-  test('documents: an archive of 128, every group open, a diff of 400 lines open under it', async ($, on) => {
-    const files: Record<string, string> = { ...BASE }
-    for (let i = 0; i < 128; i++) files[`${CWD}/docs/archiwum/plany/P${Math.floor(i / 8)}/D${String(i).padStart(3, '0')}.md`] = '# D\n'
-    // The first one as big as the journal: its preview is cut, never drawn whole
-    files[`${CWD}/docs/archiwum/plany/P0/D000.md`] = Array.from({ length: 3000 }, (_, i) => `### 2026-10-${String((i % 28) + 1).padStart(2, '0')} — wpis ${i}\n\nTreść wpisu z listą zmian i ścieżkami plików.\n`).join('\n')
-    for (let i = 0; i < 45; i++) files[`${CWD}/docs/zasoby/Z${String(i).padStart(2, '0')}.html`] = '<html></html>'
-    for (let i = 0; i < 30; i++) files[`${CWD}/docs/fixy/F${String(i).padStart(2, '0')}.md`] = '# F\n'
-    const numstat = Object.keys(files).filter((p) => p.endsWith('.md') || p.endsWith('.html')).map((p) => `4\t1\t${p.slice(CWD.length + 1)}`).join('\n')
-    const diff = ['@@ -1,400 +1,400 @@', ...Array.from({ length: 400 }, (_, i) => `${i % 3 === 0 ? '+' : i % 3 === 1 ? '-' : ' '}wiersz ${i} dziennika z treścią wpisu, ścieżką docs/plany/X/STATUS.md i datą`)].join('\n')
-    world(on, files, { numstat, diff })
-    const ui = await open($, 'docs')
-    await ui.press({ key: 'docs-f-all' })
-    for (const g of ['resources', 'archive']) await ui.press({ key: `fold-docs:all:${g}` })
-    await ui.press({ key: 'open-edited|docs/archiwum/plany/P0/D000.md' })
-    const tree = await ui.drawn()
-    const w = weight(tree)
-    expect(`${w.chars} jednostek, ${w.svgs} Svg`).toBe(`${Math.min(w.chars, TREE_BUDGET - 1)} jednostek, ${w.svgs} Svg`)
-    expect(textOf(tree)).toContain('… jeszcze') // the tiles past the limit, in words
-    // Too heavy to be drawn twice: the sheet keeps its frame and loses its fill, the tab stays (Aneks F)
-    expect((await ui.find({ key: 'pane-sheet' }))?.props?.borderStyle).toBe('round')
-    expect(await ui.find({ key: 'pane-sheet~u' })).toBeUndefined()
-    expect(textOf(await ui.find({ key: 'doc-window' }))).toContain('Pokazano wiersze 1–60')
-    expect(String((await ui.find({ key: 'dw-more' }))?.props?.label)).toContain('Pokaż dalej (60 z 341 pozostałych)')
-    // The next page of the diff: the rows after the first page, the budget still held
-    await ui.press({ key: 'dw-more' })
-    const next = await ui.drawn()
-    // The hunk's header is the first row: page two holds the diff's lines 59–118
-    expect(textOf(next)).toContain('wiersz 118 dziennika')
-    expect(textOf(next)).not.toContain('wiersz 58 dziennika')
-    expect(textOf(await ui.find({ key: 'doc-window' }))).toContain('Pokazano wiersze 61–120')
-    expect(weight(next).chars).toBeLessThan(TREE_BUDGET)
-    // The document itself instead of its diff: as big as the journal, under the same budget
-    await ui.press({ key: 'dw-preview-btn' })
-    const preview = await ui.drawn()
-    expect(textOf(preview)).toContain('Pokazano początek dokumentu')
-    expect(weight(preview).chars).toBeLessThan(TREE_BUDGET)
-    // Closed: the tiles take their room again, the ones past the limit said in words
-    await ui.press({ key: 'dw-close' })
-    const shelf = await ui.drawn()
-    expect(weight(shelf).chars).toBeLessThan(TREE_BUDGET)
-    expect(textOf(shelf)).toContain('60 na zakładkę')
-    await ui.unmount()
-  })
-
-  test('documents: the project’s own tree of 2026-10-10, every folder unfolded, each folder a Button that opens and closes', async ($, on) => {
+  // The heaviest documents, 460 of them with a long difference and the journal open: documents.test.ts
+  test('documents: the project’s own tree of 2026-10-10, down to the deepest folder and back, each one a Button', async ($, on) => {
     // The list of docs/ on the day an unfolded archive stopped drawing (216 files, 128 in the archive)
     const files: Record<string, string> = { ...BASE }
     for (const p of REAL_DOCS) files[`${CWD}/${p}`] = '# x\n'
@@ -255,24 +215,17 @@ describe('the drawn tree stays under its budget for the worst data (Z3)', () => 
     const ui = await open($, 'docs')
     await ui.press({ key: 'docs-l-tree' })
     await ui.press({ key: 'docs-f-all' })
-    const folders = async () => (((await ui.find({ key: 'docs-tree' }))?.children ?? []) as RenderElement[])
-      .map((n) => String((n.props as { key?: unknown }).key)).filter((k) => k.startsWith('dir-')).map((k) => k.slice(4))
-    const press = (dir: string) => ui.press({ key: `dir-l-${dir}` })
-    // Every folder drawn unfolded, the deepest too, until the tree's rows run out
-    const done = new Set<string>()
-    for (let dir = (await folders())[0]; dir !== undefined; dir = (await folders()).find((d) => !done.has(d))) {
-      done.add(dir)
-      await press(dir)
+    const way = ['docs', 'docs/archiwum', 'docs/archiwum/plany', 'docs/archiwum/plany/PIERWSI_UZYTKOWNICY', 'docs/archiwum/plany/PIERWSI_UZYTKOWNICY/zapis']
+    for (const [i, dir] of way.entries()) {
+      while (!(await folders(ui)).includes(dir)) await ui.press({ key: 'docs-next' }) // on a later page
+      await pressFolder(ui, dir)
+      expect((await folders(ui)).slice(0, i + 1)).toEqual(way.slice(0, i + 1)) // the way stands over what the last one holds
+      expect(weight(await ui.drawn()).chars).toBeLessThan(TREE_BUDGET)
     }
-    const tree = await ui.drawn()
-    expect(weight(tree).chars).toBeLessThan(TREE_BUDGET)
-    expect(await folders()).toContain('docs/archiwum/dziennik') // the archive unfolded is drawn
-    expect(textOf(tree)).toContain('… jeszcze') // and what the rows leave out is said
-    // A press folds what it unfolded: the archive closes, its folders leave the tree
-    await press('docs/archiwum')
-    expect(await folders()).not.toContain('docs/archiwum/dziennik')
-    await press('docs/archiwum')
-    expect(await folders()).toContain('docs/archiwum/dziennik')
+    expect(await docPaths(ui)).toContain('docs/archiwum/plany/PIERWSI_UZYTKOWNICY/zapis/01-inicjalizacja.txt')
+    await pressFolder(ui, 'docs/archiwum')
+    expect(await folders(ui)).not.toContain('docs/archiwum/plany')
+    expect(await folders(ui)).toContain('docs/zasoby')
     await ui.unmount()
   })
 
@@ -309,7 +262,7 @@ describe('the panel during a turn (Z4)', () => {
     // The documents tab hears of the turn's write through its own state, the bands above the
     // prompt are not drawn again for it
     expect(n.invalidate - before.invalidate).toBe(0)
-    expect(textOf(await ui.find({ key: 'docs-turn' }))).toContain('w tej turze')
+    expect(wordsOf(await ui.find({ key: 'docs-turn' }))).toContain('w tej turze')
     expect(n.read.filter((p) => p === STATUS).length - before.status).toBe(0)
     expect(n.written.length - before.written).toBe(0)
     // A stage turned mid-turn: its file moved, the next step reads it
