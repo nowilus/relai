@@ -192,6 +192,9 @@ describe('a project without a plan (U10)', () => {
     expect(calls.commands.filter((c) => c !== 'relai-panel')).toEqual([]) // nothing in the words ran
     expect(calls.processes.every((a) => a[0] === 'git')).toBe(true)
     await ui.unmount()
+    const narrow = await open($, 31)
+    expect(wordsOf(await narrow.find({ key: 'now-card' }))).not.toContain('…') // the way out is said whole at the least width
+    await narrow.unmount()
   })
 
   test('the field left empty prepares a plan all the same; a project with a plan has no such button (control)', async ($, on) => {
@@ -377,6 +380,11 @@ describe('the heaviest project stays under what the desktop draws', () => {
         const cut = wordsOf(await ui.find({ key: `group-${id}-cells` })).split('…').length - 1
         expect(`${columns} ${id}: ${cut}`).toBe(`${columns} ${id}: 0`)
       }
+      // The headings too, a mod's open form with its long command among them
+      await pressCommand(ui, 'relai-cache-keeper-keepwarm')
+      const heads = wordsOf(await ui.find({ key: 'body' })).split('…').length - 1
+      expect(`${columns} nagłówki: ${heads}`).toBe(`${columns} nagłówki: 0`)
+      await ui.press({ key: 'close' })
       await ui.unmount()
     }
   })

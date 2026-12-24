@@ -70,7 +70,7 @@ function standstill(s: NowCtx): Standstill {
   if (work.isAsking) return { icon: 'question', title: 'Nie wybrano pracy tej sesji', note: `${work.mention ?? work.label}. Wybierz niżej, nad czym tu pracujesz.`, isPlanless: false }
   if (s.active.kind === 'ok') return { icon: 'map', title: 'Ta sesja pracuje poza planem', note: `Aktywny plan: ${s.active.plan}. Żeby uruchomić jego etap, zmień niżej pracę tej sesji.`, isPlanless: false }
   if (s.active.kind === 'unknown') return { icon: 'error', title: 'Planu nie da się odczytać', note: s.active.reason, isPlanless: false }
-  return { icon: 'map', title: 'Nie ma planu', note: 'Napisz, co ma powstać. Claude dopyta o szczegóły i dopiero potem napisze plan. Możesz też pracować bez planu.', isPlanless: true }
+  return { icon: 'map', title: 'Nie ma planu', note: 'Napisz, co ma powstać: Claude dopyta i napisze plan. Bez planu też możesz pracować.', isPlanless: true }
 }
 
 export function nowTab(c: Ctx, p: Parts, s: NowCtx): TabView {

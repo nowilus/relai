@@ -60,7 +60,7 @@ export function drawer(c: Ctx, p: Parts, s: FormCtx, form: Form, look: { icon: P
   const title = MOD_FORMS.find((f) => f.command === command)?.title ?? NAMES[command]?.[0] ?? command
   const framed = (edge: string, items: RenderChildren[]) => (
     <Box key="form" flexDirection="column" rowGap={isGui ? 1 : 0}>
-      {p.draw.heading('form-title', { icon: look.icon, title, count: `/${command}`, isOpen: null })}
+      {p.draw.heading('form-title', { icon: look.icon, title, count: p.isStacked && command.length > 14 ? '' : `/${command}`, isOpen: null })}
       <Box key="form-body" flexDirection="column" gap={isGui ? 1 : 0} paddingX={isGui && !p.isStacked ? 2 : 1} paddingY={isGui ? 1 : 0}
         borderStyle="round" borderColor={edge} backgroundColor={THEME.cardOn}>
         {items}

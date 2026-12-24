@@ -42,6 +42,9 @@ const LOOK = {
 export type GroupId = keyof typeof LOOK
 const isGroup = (id: string): id is GroupId => id in LOOK
 
+const NARROW = 270 // px: under it a heading holds a title of 20 letters and nothing beside it
+const LONG_TITLE = 20
+
 /** The fold of a group, kept with the pane's other folds. */
 export const GROUP_FOLD = 'cmd:'
 /** The group open now: the first one until the person has turned any. */
@@ -81,8 +84,9 @@ export function commandsTab(c: Ctx, p: Parts, s: CommandsCtx): TabView {
   }
   const field = (key: string, cells: TrailCell[]) => <Box key={key} flexDirection="column">{draw.grid(`${key}-grid`, cells)}</Box>
 
-  const group = (id: GroupId, title: string, count: string, cells: () => TrailCell[]): RenderChildren => {
+  const group = (id: GroupId, full: string, count: string, cells: () => TrailCell[]): RenderChildren => {
     const isOpen = s.group === id
+    const title = p.px < NARROW && full.length > LONG_TITLE ? LOOK[id].label : full // never cut
     return (
       <Box key={`group-${id}`} flexDirection="column" rowGap={c.isGui ? 1 : 0}>
         {draw.heading(`fold-${GROUP_FOLD}${id}`, { icon: LOOK[id].icon, title, count, isOpen }, () => s.openGroup(isOpen ? '' : id))}
