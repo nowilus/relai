@@ -129,7 +129,7 @@ export function mapTab(c: Ctx, p: Parts, md: MapData, s: MapCtx): TabView {
     const cost = tr`koszt tej pracy: ${costOf(ms.cost)}`
     if (ms.kind === 'outside') return { ...base, title: tr`Poza planem`, note: joined([cost, tr`szczegóły w sekcji „Poza etapem”`]) }
     if (ms.kind === 'plan') return { ...base, acts: cardStart(), title: ms.stage ? `${ms.plan} · ${ms.stage.id}` : ms.plan, note: joined([ms.stage ? statusWords(ms.stage.status) : tr`bez etapu w toku`, cost, ms.stage?.name]) }
-    const count = packets.length ? tr`zamknięte ${packetsDone} z ${packets.length} paczek` : tr`karta bez paczek do odhaczenia`
+    const count = packets.length ? tr`zamknięte ${packetsDone} z ${packets.length} ${tr.noun(packets.length, 'paczek', 'paczek', 'paczek')}` : tr`karta bez paczek do odhaczenia`
     return { ...base, title: tr`${ms.card} (odnoga)`, note: joined([ms.status ? (language() === 'en' ? statusWords(ms.status) : ms.status.toLowerCase()) : tr`bez statusu`, count, cost, ms.now && tr`w toku ${joined([ms.now.id, ms.now.name])}`]), ...points(packetsDone, packets.length) }
   }
 

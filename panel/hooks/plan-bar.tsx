@@ -218,7 +218,7 @@ export function planBar(el: AnyTable, p: PlanBar): RenderElement {
     : [{ words: fit(plan.plan, SIZE.name, maxPx), tone: 't' }])
   /** The stage in two lines under the plan's name, or in one: then the name gives way to how far it is. */
   const about = (maxPx: number, isShort: boolean): RenderChildren => {
-    const said = points ? (isShort ? tr`${points.done} z ${points.total}` : tr`${points.done} z ${points.total} punktów`) : note
+    const said = points ? (isShort ? tr`${points.done} z ${points.total}` : tr`${points.done} z ${points.total} ${tr.noun(points.total, 'punktów', 'punktów', 'punktów')}`) : note
     const saidPx = measure(said, SIZE.words) + GAP_PX
     const namePx = isShort ? maxPx - saidPx : maxPx
     const name = nameParts(namePx)

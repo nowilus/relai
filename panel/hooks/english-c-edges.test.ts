@@ -165,7 +165,7 @@ const EN_RUNNING: Record<string, string> = { ...EN_FILES, [STATUS_EN]: englishWi
 const POLISH_LETTERS = /[ąćęłńóśźż]/i
 /** Everything the bar says that is in Polish letters. */
 const polishOnBar = async (ui: Ui) => heardIn(await ui.drawn()).map((h) => h.text).filter((t) => POLISH_LETTERS.test(t))
-const COMMIT_PROMPT = 'Commit and push. First check the scope: git status and git diff. The folder may hold changes from other sessions: commit only the files of this work, list the rest and ask what to do with it. Follow the project’s rules for the commit message. At the end push the commits to the remote repository and report the result.'
+const COMMIT_PROMPT = 'Commit and push. First check the scope: git status and git diff. The folder may hold changes from other sessions: commit only the files that belong to this work, list the rest and ask what to do with them. Write the commit message by the project’s rules. Finally, push the commits to the remote repository and report the result.'
 const dirty = { records: ['# branch.oid abc', '# branch.head main', '# branch.upstream origin/main', '# branch.ab +0 -0', CHANGED] }
 
 describe('presses of the bar in an English project', () => {
@@ -227,7 +227,7 @@ describe('presses of the bar in an English project', () => {
     await turn($, w)
     const ui = await mount($)
     await ui.press({ key: 'band-commit' })
-    expect(w.calls.prompts[0]?.text.startsWith('Commit. First check')).toBe(true)
+    expect(w.calls.prompts[0]?.text.startsWith('Make a commit. First check')).toBe(true)
     expect(w.calls.prompts[0]?.text).not.toContain('push')
     await ui.unmount()
   })
@@ -249,7 +249,7 @@ describe('presses of the bar in an English project', () => {
     const ui = await mount($)
     w.state.git = { records: ['# branch.oid abc', '# branch.head main', '# branch.upstream origin/main', '# branch.ab +0 -0'] }
     await ui.press({ key: 'band-commit' })
-    expect(await words(ui)).toContain('Nothing is left to save; nothing was sent')
+    expect(await words(ui)).toContain('There is nothing left to commit; nothing was sent')
     await ui.unmount()
   })
 
@@ -297,7 +297,7 @@ describe('presses of the bar in an English project', () => {
     w.disk[STATUS_EN] = EN_RUNNING[STATUS_EN]!
     w.bump(STATUS_EN)
     await ui.press({ key: 'band-start' })
-    expect(await words(ui)).toContain('That stage no longer waits for consent; nothing was sent')
+    expect(await words(ui)).toContain('That stage is no longer waiting for consent; nothing was sent')
     await ui.unmount()
   })
 
@@ -310,7 +310,7 @@ describe('presses of the bar in an English project', () => {
     expect(await words(ui)).toContain('Another session is waiting for you: “Bridge”')
     await ui.press({ key: 'band-session' })
     const said = await words(ui)
-    expect(said).toContain('You will find it in the list of sessions on the left. The session could not be opened beside this one')
+    expect(said).toContain('You will find it in the session list on the left. The session was not opened alongside')
     await ui.unmount()
   })
 
@@ -380,12 +380,12 @@ describe('a card with a warning, and the second step of a card', () => {
     setLanguage('en')
     try {
       expect(hintOf(warned)).toBe('the card has a warning — “Yes” is in the panel')
-      expect(hintOf(second)).toBe('second step — nothing goes on without “Yes”')
+      expect(hintOf(second)).toBe('second step — nothing goes ahead without “Yes”')
       const work = { plan: { kind: 'none' }, mention: null } as never
       const drawn = JSON.stringify(band(table as never, true, 100, work, () => undefined, waiting(warned)))
-      expect(drawn).toContain('"label":"See"')
+      expect(drawn).toContain('"label":"View"')
       const bar = JSON.stringify(planBar(table as never, { columns: 160, work, waiting: waiting(warned), next: null, points: null, chosen: '', project: null, onStage: () => undefined, onPane: () => undefined }))
-      expect(bar).toContain('See')
+      expect(bar).toContain('View')
       expect(bar).not.toContain('Zobacz')
     } finally { setLanguage('pl') }
   })
@@ -396,6 +396,31 @@ const oldPlans = (count: number, dir: string, head: string, stage: string) => Ob
 const OLD_EN = () => ({ ...ENGLISH, ...oldPlans(10, 'docs/archive/plans', 'COMPLETED', '| Stage | Name | Status |\n|---|---|---|\n| E1 | Stone | COMPLETED 2026-09-24 |') })
 const heard = async (ui: Ui2) => heardIn(await ui.drawn()).map((h) => h.text)
 const openMap = async ($: Parameters<typeof open>[0], columns = 100) => { const ui = await open($, columns); await ui.press({ key: 'tab-map' }); return ui }
+
+describe('a count of one', () => {
+  test('the bar says "0 of 1 check", the Polish one what it always said', () => {
+    const table = { Box: (p: never) => p, Text: (p: never) => p, Button: (p: never) => p, Svg: (p: never) => p }
+    const stage = { id: 'E1', name: 'Stone', status: 'W TOKU' }
+    const work = { plan: { kind: 'ok', plan: 'PANEL_X', statusPath: 'x', planStatus: null, stage, stages: 1, closed: 0, list: [stage] }, unit: 'etapów', mention: null, focus: null, isAsking: false } as never
+    const said = (total: number) => JSON.stringify(planBar(table as never, { columns: 160, work, waiting: null, next: null, points: { stage: 'E1', done: 0, total }, chosen: '', project: null, onStage: () => undefined, onPane: () => undefined }))
+    expect(said(1)).toContain('"0 z 1 punktów"')
+    setLanguage('en')
+    try {
+      expect(said(1)).toContain('"0 of 1 check"')
+      expect(said(3)).toContain('"0 of 3 checks"')
+    } finally { setLanguage('pl') }
+  })
+
+  test('the map says "0 of 1 packet done" and "1 of 2 packets done"', async ($, on) => {
+    const host = tabsWorld(on, onCard(ENGLISH, 'SIDE_ROAD', '# Branch\n\nStatus: **OPEN**\n\n- [ ] Z1 first\n'))
+    for (const [text, words] of [[null, '0 of 1 packet done'], [CARD_EN, '1 of 2 packets done']] as const) {
+      if (text !== null) host.disk = onCard(ENGLISH, 'SIDE_ROAD', text)
+      const ui = await openMap($)
+      expect((await heard(ui)).join('\n')).toContain(words)
+      await ui.unmount()
+    }
+  })
+})
 
 describe('states behind a press', () => {
   test('a long archive: "Show older" and "Show less"', async ($, on) => {

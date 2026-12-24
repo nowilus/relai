@@ -7,7 +7,7 @@ export const EN = Object.freeze({
   'Wyślij': 'Send',
   'Przygotuj': 'Prepare',
   '✓ Wysłano do czatu': '✓ Sent to the chat',
-  'od razu': 'at once',
+  'od razu': 'right away',
   'po „Tak”': 'after “Yes”',
   '„{1}”': '“{1}”',
   ' albo ': ' or ',
@@ -24,7 +24,7 @@ export const EN = Object.freeze({
   // The search
   'Szukaj: ': 'Search: ',
   'np. backup albo status': 'e.g. backup or status',
-  'Nic nie pasuje. Skróć szukane słowo albo wyczyść pole.': 'Nothing matches. Shorten the word or clear the field.',
+  'Nic nie pasuje. Skróć szukane słowo albo wyczyść pole.': 'Nothing matches. Try a shorter word or clear the field.',
 
   // The commands and the mods
   'Ściąga komend': 'Command cheat sheet',
@@ -38,5 +38,5 @@ export const EN = Object.freeze({
   'Kiedy: {1}': 'When: {1}',
   'Komenda|Komendy|Komendy': 'Command|Commands',
   'Jak go dodać': 'How to add it',
-  'Klawisze 1–{1} przełączają zakładki, gdy wcześniej klikniesz w panel.': 'Keys 1–{1} switch the tabs once you have clicked in the panel.',
+  'Klawisze 1–{1} przełączają zakładki, gdy wcześniej klikniesz w panel.': 'Keys 1–{1} switch the tabs after you click in the panel.',
 });

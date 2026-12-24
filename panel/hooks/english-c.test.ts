@@ -196,6 +196,23 @@ describe('what part C says itself', () => {
     expect(heardIn(await ui.drawn()).map((h) => h.text).join('\n')).toContain('OLD_PLAN')
   })
 
+  test('a crew run in English means what it does in Polish: who waits for whom, what failed, what goes together', async ($, on) => {
+    const host = world(on, ENGLISH_MAP)
+    const said: Record<string, string> = {}
+    for (const [lang, files] of [['en', ENGLISH_MAP], ['pl', POLISH_MAP]] as const) {
+      host.disk = { ...files }
+      const ui = await open($)
+      await ui.press({ key: 'tab-map' })
+      await openCrew(ui)
+      said[lang] = heardIn(await ui.drawn()).map((h) => h.text).join('\n')
+      await ui.unmount()
+    }
+    for (const [lang, words] of [
+      ['pl', ['Wspólne pliki: t2 czeka na t1', 't1 · gotowe', 't2 · w toku · po: t1', 't3 · nieudane · po: t1', 'Fala 1 · pojedynczo', 'Fala 2 · równolegle']],
+      ['en', ['Shared files: t2 waits for t1', 't1 · done', 't2 · in progress · after: t1', 't3 · failed · after: t1', 'Wave 1 · one at a time', 'Wave 2 · in parallel']],
+    ] as const) for (const w of words) expect(said[lang]).toContain(w)
+  })
+
   test('a card waiting on the bar is answered by "Yes" and "No" and said so', async () => {
     setLanguage('en')
     const card = { title: 'CARD', facts: [], state: 'first' } as never
@@ -218,7 +235,7 @@ describe('what part C says itself', () => {
     expect(commitLabel(REPO)).toBe('Commit and push')
     expect(repoWords(REPO)).toBe('2 uncommitted files, 1 unpushed commit in the folder')
     expect(commitPrompt(REPO)).toContain('Commit and push. First check the scope: git status and git diff.')
-    expect(commitPrompt({ ...REPO, hasRemote: false })).toContain('Commit. First check')
+    expect(commitPrompt({ ...REPO, hasRemote: false })).toContain('Make a commit. First check')
     expect(stepOf({ consent: { stage: 'E2' } })).toEqual({ kind: 'next', tone: 'info', words: 'E2 is waiting for your consent', actions: [{ key: 'start', label: 'Let’s start' }] })
     expect(stepOf({ ready: READY_STAGE })?.words).toBe('Next in PANEL_X: E3')
     expect(stepOf({ ready: READY_STAGE })?.actions.map((a) => a.label)).toEqual(['Open E3 beside'])

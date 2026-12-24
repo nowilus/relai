@@ -48,7 +48,6 @@ Autor: RelAI (Sonnet 5.6) + Lukasz
 - Zdania na pasie po naciśnięciach z Mapy i Pomocy (`pane-acts.ts`, `card-answer.ts`) — część A.
 - `drawnWords` w `drawn-fixture.ts` nie czyta liter wewnątrz scen (scena ma apostrofy), więc strażnik ich nie widzi. Plik wspólny.
   Scenę Mapy sprawdza osobny test w `english-c-edges.test.ts`. Propozycja: poprawka w `drawn-fixture.ts` przy domknięciu.
-- „0 of 1 checks” i „0 of 1 packets done” przy jednym elemencie: zostaje.
 
 **Do zrobienia przez człowieka:**
 
@@ -80,7 +79,7 @@ Autor: RelAI (Sonnet 5.6) + Lukasz
 ## 5. Co sprawdzić w aplikacji
 
 - Angielski projekt: Mapa z rozwiniętymi sekcjami, przebieg załogi, Pomoc; pasek planu przy wąskim i szerokim oknie.
-- Pasek przy ok. 60 kolumnach: czy status nie zachodzi na „Panel”.
+- Pasek w oknie na 31 i 46 kolumn bez wybranego planu: przyciski wychodzą za okno albo na „Panel” (sekcja 6a, starsza usterka).
 - Ten projekt: Mapa, Pomoc i pasek wyglądają jak przed zmianą.
 
 ## 6. Tester i recenzent
@@ -90,7 +89,7 @@ Autor: RelAI (Sonnet 5.6) + Lukasz
 | Recenzent, średnie: polski status odnogi wielkimi literami na angielskiej Mapie | poprawione; test |
 | Recenzent, średnie: status z karty odnogi zostawał po polsku na pasku i na Mapie | poprawione; cztery ekrany w strażniku |
 | Recenzent, niskie: „unsaved” i dziewięć sztywnych zdań | poprawione |
-| Recenzent, niskie: liczba pojedyncza „of 1” | zostaje |
+| Recenzent, niskie: liczba pojedyncza „of 1” | poprawione w przeglądzie na Opusie (6a) |
 | Tester, średnie: strażnik nie czyta słów w scenach | test sceny Mapy dodany; poprawka fixtury odłożona |
 | Tester, średnie: po naciśnięciu na Mapie i w Pomocy pas odpowiada po polsku | część A |
 | Tester, niskie: brak testów naciśnięć paska, commita, karty z ostrzeżeniem, archiwum | dodane: `english-c-edges.test.ts` (57 testów) |
@@ -98,8 +97,31 @@ Autor: RelAI (Sonnet 5.6) + Lukasz
 Z 35 podłożonych defektów 16 łapały testy przed testerem, 12 kolejnych łapią jego testy. Trzy zostają niezłapane: `tr` przy „Otwieram E…”, para
 zdania o naciśnięciu (silnik testów nie pokazuje `consent`) i zapasowe „aplikacja odmówiła”. Cztery nic nie zmieniają na ekranie.
 
+## 6a. Przegląd na Opusie
+
+Opus 5.6, 2026-12-24, cały diff `d085a8a...bd15644`. Znalezisk wysokich nie ma.
+
+- **Poprawione, średnie:** testy nie łapały odwróconego sensu w przebiegu załogi („t2 waits for t1”, „failed”, „in parallel”). Doszedł test, który
+  czyta te same zdania po polsku i po angielsku.
+- **Poprawione, niskie:** „0 of 1 check” i „0 of 1 packet done” mają liczbę pojedynczą; polskie zdania bez zmian. Około dwudziestu angielskich
+  zdań jest prostszych, w tym polecenie commita w czacie („Make a commit.”). Dwa zdania o sesji obok mówią tak samo jak część A.
+- **Polski bez zmian:** porównanie z sekcji 2 nie miało między innymi przebiegów z błędem, uszkodzonych scaleń, długiego archiwum, sesji na odnodze
+  i większości kroków paska. Dołożone: 5747 drzew sprzed zmiany i po niej, wszystkie identyczne.
+- **Status zachodzący na „Panel” przy 60 kolumnach to błąd podglądu.** Pasek rysowano dla 110 kolumn w ramce na 60, więc przycisk jednego paska
+  wchodził na sąsiedni. Przy zgodnej szerokości, od 60 do 180 kolumn, na 2640 paskach w każdym języku nie ma ani jednego zachodzenia.
+- **Prawdziwa usterka, starsza niż ta część, w obu językach:** przy 31 kolumnach przyciski kroku wychodzą za okno, gdy sesja nie ma planu albo jest poza
+  nim (najgorzej „Otwórz E3 obok” z „Commit i push”: 77,5 px po polsku, 91,5 px po angielsku). Przy 46 kolumnach „Otwórz E3 obok” zachodzi na „Panel”,
+  gdy praca nie jest wybrana. Na odnodze przy 31 kolumnach wychodzi też linia tytułu z „Panel”.
+  Propozycja: w `drawStep` (`plan-bar.tsx`) dać ramce kroku szerokość `maxPx`, żeby przyciski się zawijały, a w wąskim oknie bez planu postawić słowa pod
+  drogowskazem, jak pod drogą. Zmienia to polski wygląd, więc czeka na osobną decyzję.
+- **Niskie, zostaje:** dwa zadania o tym samym `id` w przebiegu i „Edytuj skład” dają zakładkę, której aplikacja nie rysuje (dwa pola o jednym kluczu);
+  tak było przed zmianą. `docs/archive/plans/` nie ma wzoru w żadnym szablonie; odczyt nie szkodzi, gdy katalogu nie ma.
+- **Testy:** panel 1068/1068 na 2.1.355, testy rdzenia panelu bez porażek, `sync-panel-core.js --check` i `words-check.js` zgodne. Wersji 2.1.295 i pozostałych
+  modów po tym przeglądzie nie puszczano; w modach zmieniło się jedno zdanie w kopii `words-flow.mjs`.
+
 ## 7. Scalanie
 
+- Stan z 2026-12-24 wieczorem: próbne scalenie z każdą z części A, B i D z osobna przechodzi bez konfliktów, a wspólne polskie zdania mają to samo angielskie.
 - **Po części A:** w `pane-help.tsx` dopisać do `translator(EN)` pary tytułów i opisów modów (wywołania `tr(m.title)`, `tr(m.what)`,
   `tr(m.when)` już stoją), te same pary do `PAIRS` w `english-c.test.ts`, i opróżnić `NOT_YET`. Test „waits for its English words” sam upadnie,
   gdy słowa się pojawią. Jeśli część A tłumaczy wewnątrz `commands.mjs`, `tr` w `pane-help` przepuści gotowy angielski.
