@@ -58,6 +58,7 @@ import type { Can } from './since'
 import { costsTab } from './pane-costs'
 import { mapView } from './pane-map'
 import { docsView } from './pane-docs'
+import type { DocFilter } from './docs-words'
 import { commandsTab, foldsWith, openGroupOf } from './pane-commands'
 import type { GroupId } from './pane-commands'
 import { INSTALL_TODO } from './command-form'
@@ -183,16 +184,15 @@ const agentTasks = atom({ plugin: 'relai-panel', key: 'agentTasks' } as const, {
 // argv (NUMSTAT_ARGV, UNTRACKED_ARGV, diffArgv): a read, no card needed.
 const turnChanged = atom({ plugin: 'relai-panel', key: 'turnChanged' } as const, NO_PATHS)
 
-// The document open under the shelf: "<group>|<path>"; '' for none
+// The open document, "<mode>@<list>|<path>" (docs-words.ts); '' for none. docMode: "Zmiany" or "Podgląd" as last chosen by hand; diffPage: its page
 const docPick = atom({ plugin: 'relai-panel', key: 'docPick' } as const, '')
 const docMode = atom({ plugin: 'relai-panel', key: 'docMode' } as const, 'diff' as 'diff' | 'preview')
-// The edited documents on top and the rest folded ("changed"), or every group open ("all"); tiles or a file tree
-const docFilter = atom({ plugin: 'relai-panel', key: 'docFilter' } as const, 'changed' as 'changed' | 'all')
+const docFilter = atom({ plugin: 'relai-panel', key: 'docFilter' } as const, 'auto' as DocFilter)
+const docList = atom({ plugin: 'relai-panel', key: 'docList' } as const, { key: '', page: 0 })
 const docLayout = atom({ plugin: 'relai-panel', key: 'docLayout' } as const, 'tiles' as 'tiles' | 'tree')
 // The filter of "Zaoszczędzone" (MODY_OSZCZEDZANIA E2): this chat by default
 const savingsFilter = atom({ plugin: 'relai-panel', key: 'savingsFilter' } as const, 'chat' as SavingsFilter)
-// The page of the open document's diff (AUDYT_MODOW Z3: DIFF_PAGE rows a drawing), 0 for the first
-const diffPage = atom({ plugin: 'relai-panel', key: 'diffPage' } as const, 0)
+const diffPage = atom({ plugin: 'relai-panel', key: 'diffPage' } as const, 0 as number | { of: 'diff' | 'preview', page: number })
 
 // git through a closed argv only; a failure is words, never a silent empty shelf. The timeout stays under the hook's own
 // budget (10 s, HookBudget): a git that hangs is said in the tab instead of taking the drawing down with it
@@ -230,7 +230,7 @@ const PANE_TITLE = 'RelAI'
 
 const view = atom({ plugin: 'relai-panel', key: 'view' } as const, 'now' as PanelView)
 const selected = atom({ plugin: 'relai-panel', key: 'selected' } as const, '')
-// Who works now (live.ts): written only when it moves, read by "Teraz" alone, so no other drawing follows a turn
+// Who works now (live.ts): written only when it moves, read by "Teraz" and "Dokumenty" alone, so no other drawing follows a turn
 const live = atom({ plugin: 'relai-panel', key: 'live' } as const, AT_REST)
 const values = atom({ plugin: 'relai-panel', key: 'values' } as const, {} as Record<string, string>)
 const query = atom({ plugin: 'relai-panel', key: 'query' } as const, '')
@@ -510,9 +510,9 @@ export const register: Register = (on) => {
     const costs = tab === 'costs' ? await remember('costs', key('costs'), () => readCosts(host)) : null
     const map = tab === 'map' ? await remember('map', key('map'), () => mapData(host)) : null
     const [savings, savingsNow, context] = costs ? await Promise.all([remember('savings', key('savings'), () => savingsData(host)).catch(() => null), read($, savingsFilter), remember('context', key('context'), () => contextNow(host))]) : [null, 'chat' as const, null]
-    const [pickNow, modeNow, filterNow, layoutNow, pageNow, changedNow] = tab === 'docs'
-      ? await Promise.all([read($, docPick), read($, docMode), read($, docFilter), read($, docLayout), read($, diffPage), read($, turnChanged)])
-      : ['', 'diff' as const, 'changed' as const, 'tiles' as const, 0, NO_PATHS]
+    const [pickNow, modeNow, filterNow, layoutNow, pageNow, changedNow, liveNow, listNow] = tab === 'docs'
+      ? await Promise.all([read($, docPick), read($, docMode), read($, docFilter), read($, docLayout), read($, diffPage), read($, turnChanged), read($, live), read($, docList)])
+      : ['', 'diff' as const, 'auto' as const, 'tiles' as const, 0, NO_PATHS, AT_REST, { key: '', page: 0 }]
     const docs = tab === 'docs' ? await docsData(host, key('docs'), pickNow, modeNow, changedNow.paths) : null
     // The cache keeper's form says what is set now (U22)
     const isKeeper = tab === 'commands' && picked === KEEPER
@@ -562,7 +562,15 @@ export const register: Register = (on) => {
         toggleClean: (id) => { void update($, cleanList, (l) => (l ? togglePick(l, id) : l)) },
         prepareClean: (list) => { attempt($, NO_CARD, cardId($).then((id) => offer($, cleanCard(id, list)))) },
       }) : null
-      const body = trail ? trail.body : map ? mapView(c, p, map, {
+      const shelf = docs ? docsView(c, p, docs, {
+        chosen: modeNow, filter: filterNow, layout: layoutNow, page: pageNow, list: listNow, isWorking: liveNow.isWorking,
+        open: (at) => { void update($, diffPage, () => 0).then(() => update($, docPick, () => at)) },
+        show: (at, m) => { void Promise.all([update($, docMode, () => m), update($, diffPage, () => 0)]).then(() => update($, docPick, () => at)) },
+        turn: (x) => { void update($, unfolded, (m) => ({ ...m, ...x })) },
+        setPage: (n) => { void update($, diffPage, () => n) }, setList: (l) => { void update($, docList, () => l) },
+        setFilter: (f) => { void update($, docFilter, () => f) }, setLayout: (l) => { void update($, docLayout, () => l) },
+      }) : null
+      const body = trail ? trail.body : shelf ? shelf.body : map ? mapView(c, p, map, {
         isUnfolded, fold, chosen, drafts: crewDrafts,
         togglePick: (id) => { void update($, picks, (x) => (x.includes(id) ? x.filter((y) => y !== id) : [...x, id])) },
         clearPicks: (run) => update($, picks, (x) => x.filter((y) => !y.startsWith(run + '/'))),
@@ -572,14 +580,6 @@ export const register: Register = (on) => {
         editTask: (run, id, field, v) => { attempt($, `Nie zmieniono ${id}`, editTask(host, run, id, field, v)) },
         dropDraft: (run) => { attempt($, `Nie porzucono zmian przebiegu ${run}`, abandonCrew(host, run)) },
         confirmCrew: (run) => { attempt($, NO_CARD, confirmCrew(host, run)) },
-      }) : docs ? docsView(c, p, docs, {
-        pick: pickNow, mode: modeNow, filter: filterNow, layout: layoutNow, page: pageNow, isUnfolded, fold,
-        toggleDoc: (id) => { void update($, diffPage, () => 0).then(() => update($, docPick, (x) => (x === id ? '' : id))) },
-        closeDoc: () => { void update($, diffPage, () => 0).then(() => update($, docPick, () => '')) },
-        setPage: (n) => { void update($, diffPage, () => n) },
-        setMode: (m) => { void update($, docMode, () => m) },
-        setFilter: (f) => { void update($, docFilter, () => f) },
-        setLayout: (l) => { void update($, docLayout, () => l) },
       }) : helpView(c, p, {
         data: d, query: q, fills: filled,
         setQuery: (x) => { void update($, query, () => x) },
@@ -592,9 +592,9 @@ export const register: Register = (on) => {
         openForm: (command) => { bump('now', 'limits'); void update($, selected, () => command).then(() => update($, view, () => 'commands' as const)).then(() => toStart($)) },
       })
       return wholePane(el, p, {
-        tab, choose, hasRelai: d.hasRelai, scene: trail ? trail.scene : null, body,
-        // An open form can be the heavy part too, a long /relai-clean list above all
-        foldAll: () => { void update($, unfolded, () => ({})).then(() => update($, selected, () => '')) },
+        tab, choose, hasRelai: d.hasRelai, scene: (trail ?? shelf)?.scene ?? null, body, lean: shelf?.lean,
+        // An open form or document can be the heavy part too, a long /relai-clean list above all
+        foldAll: () => { void Promise.all([update($, unfolded, () => ({})), update($, docPick, () => '')]).then(() => update($, selected, () => '')) },
         strip: strip(c, p, {
           card: pending, said,
           decide: (answer) => { if (pending) attempt($, UNANSWERED, decide($, pending, answer, d.names)) },

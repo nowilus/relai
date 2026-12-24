@@ -68,20 +68,23 @@ declare module 'claude-code' {
       drafts: Shaped<Record<string, PanelCrewDraft>>
       /** E6, Aneks D: models whose "bez ceny" reminder the person turned down, keyed by model, with
        * the date of the price list it was turned down under; a new list date shows it again. */
-      /** E6, Aneks E: the document open under the shelf, "<group>|<path>" (the group it was opened
-       * from, so its window stands under that group); '' for none. */
+      /** E6, Aneks E: the open document, "<mode chosen for it>@<list it was opened from>|<path>"; up to 0.26.1 the first part was
+       * the group it was opened from. '' for none. */
       docPick: string
-      /** What the open document shows: its changes since the last commit, or the document itself. */
+      /** "Zmiany" or "Podgląd" as last chosen by hand; a document without changes opens on its content. */
       docMode: 'diff' | 'preview'
-      /** "changed": the edited documents on top and every group folded; "all": the groups open. */
-      docFilter: 'changed' | 'all'
-      /** The shelf as tiles in RelAI groups, or as a file tree by folder. */
+      /** "changed": the edited documents alone; "all": every group; "auto", until the person chooses: the
+       * edited ones when there are any. */
+      docFilter: 'auto' | 'changed' | 'all'
+      /** Either list as tiles and rows ("tiles"), or as a tree of folders. */
       docLayout: 'tiles' | 'tree'
       /** MODY_OSZCZEDZANIA E2: the filter of "Zaoszczędzone" on "Koszty" — this chat, today, or the whole ledger. */
       savingsFilter: 'chat' | 'today' | 'all'
-      /** AUDYT_MODOW Z3: the page of the open document's diff, 0 for the first; back to 0 when
-       * another document opens. */
-      diffPage: number
+      /** USPRAWNIENIA_PANELU E6: the list of documents turned to another page, and that page from 0. */
+      docList: { key: string, page: number }
+      /** AUDYT_MODOW Z3: the page of the open document and of which side of it (a number: the first); back to 0 when another document
+       * or the other side of it opens. */
+      diffPage: number | { of: 'diff' | 'preview', page: number }
       /** AUDYT_MODOW Z4: the paths the writing tools of the main turn named (subagents' too), with
        * the turn they belong to; only the documents tab reads it. */
       turnChanged: { turn: string, paths: string[] }

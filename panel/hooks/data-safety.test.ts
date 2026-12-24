@@ -1,4 +1,5 @@
 import { heard } from './costs-fixture'
+import { pressDoc } from './documents-fixture'
 import { wordsOf } from './drawn-fixture'
 import { describe, expect, mock, test, type TestBody } from 'claude-code/testing'
 import type { On } from 'claude-code'
@@ -337,9 +338,10 @@ describe('documents, merges and the crew', () => {
   test('C1-12: a document git does not track is on top as new, and its window says there is nothing to compare', async ($, on) => {
     world(on)
     const ui = await open($, 'docs')
-    expect(await textAt(ui, 'docs-turn')).toContain('Zmienione · 1')
-    expect(await textAt(ui, 'tile-edited|docs/STATE.md')).toContain('nowy')
-    await ui.press({ key: 'open-edited|docs/STATE.md' })
+    expect(wordsOf(await ui.find({ key: 'docs-controls' }))).toContain('Zmienione: 1')
+    expect(wordsOf(await ui.find({ key: 'docs-tiles-box' }))).toContain('nowy')
+    await pressDoc(ui, 'docs/STATE.md')
+    await ui.press({ key: 'dw-diff-btn' }) // it opens on its content (U7)
     expect(await textAt(ui, 'doc-window')).toContain('jeszcze poza gitem')
     await ui.unmount()
   })

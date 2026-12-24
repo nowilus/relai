@@ -10,7 +10,7 @@ import type { requestSeries } from './core/measure.mjs'
 import type { modelCosts, projectSummary } from './core/digest.mjs'
 import type { StageCosts, taskCosts } from './core/attribution.mjs'
 import type { CrewRun, Merges, PlanNode } from './core/flow.mjs'
-import type { DiffView, Doc, Group as DocGroup, TreeNode, previewOf } from './core/documents.mjs'
+import type { DiffView, Doc, Group as DocGroup, TreeNode } from './core/documents.mjs'
 import type { Sheet } from './core/phrases.mjs'
 import type { PlanState, Stage } from './core/plan-state.mjs'
 import type { Progress } from './core/progress.mjs'
@@ -58,8 +58,9 @@ export type PaneData = {
   sheet: Sheet
 }
 
-export type OpenDoc ={ group: string, doc: Doc, diff: DiffView | null, diffError: string, preview: ReturnType<typeof previewOf> | null }
-export type DocsData = { changed: Doc[], edited: Doc[], groups: DocGroup[], tree: TreeNode, now: number, gitError: string, open: OpenDoc | null }
+export type OpenDoc = { mode: 'diff' | 'preview', doc: Doc, diff: DiffView | null, diffError: string, preview: string[] | null }
+// `from`: the list the open document was opened from
+export type DocsData = { changed: Doc[], edited: Doc[], groups: DocGroup[], tree: TreeNode, folders: ReadonlyMap<string, string>, now: number, gitError: string, open: OpenDoc | null, from: 'changed' | 'all' | null }
 
 // "Teraz" (brief v2 §6.2, AUDYT_MODOW Z2): the active plan and its progress from the files
 // — a live crew run, else the stage prompt's boxes (./core/progress.mjs, this plugin's copy)

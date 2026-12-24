@@ -20,6 +20,7 @@ export type Whole = {
   strip: RenderChildren // the question, the work or the result (pane-strip.tsx)
   body: RenderChildren
   scene: TabView['scene'] | null // a tab in the trail look (pane-parts.tsx, TabView); null: a tab on the sheet
+  lean?: TabView['lean'] // the body in words, when the drawn one does not fit (a card waiting over an open document)
   foldAll: () => void
 }
 
@@ -39,11 +40,11 @@ export function wholePane(el: Table, p: Parts, w: Whole, isDrawn: boolean): Rend
   ]
   // A tab in the trail look stands on the pane itself. The scene gives way first (DESIGN.md 4.1b): it is made last,
   // with what the rest leaves of the tab's characters, and a tab that does not fit with it stands without it
-  const trail = (scene: RenderChildren[]) => retone(
+  const trail = (scene: RenderChildren[], body = w.body) => retone(
     <Box key="relai-pane" flexDirection="column" gap={1}>
       {head()}
       {scene}
-      <Box key="body" flexDirection="column" gap={1}>{w.body}</Box>
+      <Box key="body" flexDirection="column" gap={1}>{body}</Box>
     </Box>,
   ) as RenderNode
   if (w.scene) {
@@ -51,6 +52,8 @@ export function wholePane(el: Table, p: Parts, w: Whole, isDrawn: boolean): Rend
     const whole = trail(w.scene(DRAW_CHARS - JSON.stringify(bare).length - SPARE))
     if (isDrawable(whole)) return whole
     if (isDrawable(bare)) return bare
+    const light = w.lean ? trail([], w.lean()) : null
+    if (light && isDrawable(light)) return light
   }
   const paneOf = (isFilled: boolean) => (
     <Box key="relai-pane" flexDirection="column" gap={1}>
