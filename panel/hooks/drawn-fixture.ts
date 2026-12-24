@@ -60,6 +60,12 @@ export function wordsOf(node: unknown): string {
   return n.type === 'Text' ? inside.join('') : inside.filter(Boolean).join(' ')
 }
 
+/** What a tile says: the whole sentence of a drawn one is its button's label; in words it stands in the row beside the button. */
+export async function tileSays(ui: { find: (q: { key: string }) => Promise<unknown> }, key: string): Promise<string> {
+  const label = String(((await ui.find({ key })) as { props?: { label?: string } } | undefined)?.props?.label ?? '')
+  return label.includes(': ') ? label : wordsOf(await ui.find({ key: `${key}-row` }))
+}
+
 /** The cells a drawn button takes, its drawing's width; null for a native one, sized by its label. */
 export function drawnCells(node: RenderNode): number | null {
   if (typeof node === 'string') return null

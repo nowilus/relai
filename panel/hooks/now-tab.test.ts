@@ -3,7 +3,7 @@ import type { On, RenderElement, RenderNode } from 'claude-code'
 import { FORMS, MODS, MOD_FORMS } from './core/commands.mjs'
 import { heightFor } from './core/scene.mjs'
 import { pressCommand, showCommand } from './commands-fixture'
-import { drawnCells, wordsOf } from './drawn-fixture'
+import { drawnCells, tileSays, wordsOf } from './drawn-fixture'
 import { DRAW_CHARS, DRAW_LIMIT, treeWeight } from './pane-parts'
 
 // The first tab and the commands as the person meets them (USPRAWNIENIA_PANELU E5): "Teraz" opens the pane and leads to
@@ -117,8 +117,8 @@ describe('"Teraz", the tab the pane opens on', () => {
     expect(words).toContain('Limit 5 godzin')
     expect(words).toContain('zostało 38 %')
     expect(words).toContain('odnowi się o 15:00')
-    expect(String(P(await ui.find({ key: 't-docs' })).label)).toStartWith('Zmienione dokumenty: 3') // a picture is not a document
-    expect(String(P(await ui.find({ key: 't-plan' })).label)).toStartWith('Postęp planu: 1 z 3')
+    expect(await tileSays(ui, 't-docs')).toStartWith('Zmienione dokumenty: 3') // a picture is not a document
+    expect(await tileSays(ui, 't-plan')).toStartWith('Postęp planu: 1 z 3')
     for (const [tile, landmark] of [['t-cost', 'cost-foot'], ['t-limit', 'cost-foot'], ['t-docs', 'docs-turn'], ['t-plan', 'map-active']] as const) {
       await ui.press({ key: 'tab-now' })
       expect(`${tile}: ${await ui.find({ key: landmark }) !== undefined}`).toBe(`${tile}: false`)
@@ -133,7 +133,7 @@ describe('"Teraz", the tab the pane opens on', () => {
     const ui = await open($)
     expect(await ui.find({ key: 't-limit' })).toBeUndefined()
     expect(await ui.find({ key: 'now-keeper' })).toBeUndefined()
-    expect(String(P(await ui.find({ key: 't-docs' })).label)).toStartWith('Zmienione dokumenty: nie widać. git nie odpowiada')
+    expect(await tileSays(ui, 't-docs')).toStartWith('Zmienione dokumenty: nie widać. git nie odpowiada')
     await ui.unmount()
   })
 
@@ -154,7 +154,8 @@ describe('"Teraz", the tab the pane opens on', () => {
     })
     on('turn.complete', () => ({ text: '' }) as never)
     const ui = await open($)
-    const said = async () => String(P(drawings(await ui.find({ key: 'scene' }))[0]).alt)
+    // The scene's alt, or its sentence where nothing is drawn (2.1.295)
+    const said = async () => String(P(drawings(await ui.find({ key: 'scene' }))[0]).alt ?? wordsOf(await ui.drawn()))
     const step = async (turnId: string, agentId?: string) => {
       const s = $.turn.step({ turnId, index: 0, model: 'claude-opus-5-6', messageCount: 1, ...(agentId ? { agentId } : {}) } as never)
       for await (const _chunk of s) { /* the engine's */ }
@@ -288,6 +289,8 @@ function endOf(tree: RenderNode, key: string, px: number): number | null {
   place(tree, 0, px)
   return found
 }
+// 2.1.295 draws no picture in a Button, so the tab stands in words there and no scene pushes anything
+const isInWords = (tree: Any) => ![...walk(tree)].some((n) => n.type === 'Button' && drawnCells(n) !== null)
 const VISIBLE = 480 // half of a small laptop's window (trail-draw.test.tsx, NW1)
 
 describe('the narrow pane, 31 columns, with its scene (NW1)', () => {
@@ -296,6 +299,7 @@ describe('the narrow pane, 31 columns, with its scene (NW1)', () => {
     const ui = await open($, 31)
     await ui.press({ key: 'now-start' })
     const tree = (await ui.drawn()) as RenderNode
+    if (isInWords(tree)) return expect(drawings(await ui.find({ key: 'now' }))).toEqual([])
     expect(drawings(await ui.find({ key: 'scene' })).map((n) => P(n).height)).toEqual([heightFor(31 * CELL)]) // the scene is there
     const end = endOf(tree, 'confirm-yes', Math.floor(31 * CELL))
     expect(end).toBeGreaterThan(100)
@@ -307,6 +311,7 @@ describe('the narrow pane, 31 columns, with its scene (NW1)', () => {
     world(on)
     const ui = await open($, 31)
     const tree = (await ui.drawn()) as RenderNode
+    if (isInWords(tree)) return expect(drawings(await ui.find({ key: 'now' }))).toEqual([])
     const end = endOf(tree, 'now-start', Math.floor(31 * CELL))
     expect(end).toBeGreaterThan(heightFor(31 * CELL) + 100)
     expect(end).toBeLessThan(VISIBLE)

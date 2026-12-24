@@ -174,9 +174,9 @@ describe('a send and the end of its flash read no file (Z7)', () => {
     const before = { reads: n.read.length, draws: n.draws }
     await ui.press({ key: 'send' })
     expect(n.commands).toContain('relai:relai-backup')
-    expect((await ui.find({ key: 'send' }))?.props.label).toBe('Wysłano') // drawn: the mark stands beside the word
+    expect((await ui.find({ key: 'send' }))?.props.label).toMatch(/^(✓ )?Wysłano$/) // drawn, the mark stands beside the word
     await clock.advance(1_000) // past FLASH_MS: the label is back
-    expect((await ui.find({ key: 'send' }))?.props.label).not.toBe('Wysłano')
+    expect((await ui.find({ key: 'send' }))?.props.label).not.toMatch(/Wysłano/)
     expect(n.read.slice(before.reads)).toEqual([])
     // Positive control: the flash was drawn and undrawn (the drawing counter moved twice at least),
     // and the same read counter moves on the tab chosen again

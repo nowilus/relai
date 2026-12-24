@@ -133,7 +133,7 @@ describe('the RelAI motif of the pane', () => {
     await pressCommand(ui, 'relai-tour')
     expect(await border()).toBe(EDGE_OF[THEME.accent]) // the card's own flash is on its row, not on the form
     await ui.press({ key: 'send' })
-    expect((await ui.find({ key: 'send' }))?.props.label).toBe('Wysłano') // the mark is drawn beside it
+    expect((await ui.find({ key: 'send' }))?.props.label).toMatch(/^(✓ )?Wysłano$/) // drawn, the mark stands beside the word
     expect(await border()).toBe(EDGE_OF[THEME.pressed])
     await clock.advance(1000)
     expect((await ui.find({ key: 'send' }))?.props.label).toBe('Wyślij do czatu')

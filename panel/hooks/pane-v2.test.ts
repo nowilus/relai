@@ -1,12 +1,12 @@
 import { describe, expect, mock, test, type TestBody } from 'claude-code/testing'
 import type { On, RenderElement, RenderNode } from 'claude-code'
 import { FORMS } from './core/commands.mjs'
-import { THEME } from './core/theme.mjs'
+import { NAMES, THEME } from './core/theme.mjs'
 import { visible } from './skin'
 import { stepRecord, serializeRecords, fileName } from './core/measure.mjs'
 import { pct } from './fmt'
 import { pressCommand, showCommand } from './commands-fixture'
-import { drawnCells, wordsOf } from './drawn-fixture'
+import { drawnCells, tileSays, wordsOf } from './drawn-fixture'
 
 // The side pane after brief v2 (AUDYT_MODOW Z2, docs/zasoby/PANEL_RELAI/STYL_PASKOW_CLAUDE.md
 // §6, §7): the header with the tabs in one row, the "Teraz" bar with one main action, the
@@ -253,10 +253,9 @@ describe('"Etap planu" in "Polecane teraz" when the active plan runs in another 
   const hintOf = async (files: Record<string, string>, $: Engine, on: On) => {
     const { calls } = world(on, files)
     const ui = await open($)
-    // The stage's tile says it: its whole sentence is the button's label
+    // The stage's tile says it, after its name
     await showCommand(ui, 'relai-stage')
-    const label = String(props(await ui.find({ key: 'cmd-relai-stage' })).label)
-    const hint = label.split('(/relai-stage). ')[1] ?? `brak kafla: ${label}`
+    const hint = (await tileSays(ui, 'cmd-relai-stage')).replace(/^Otwórz: |\(\/relai-stage\)\. /g, '').replace('Etap planu ', '')
     return { calls, ui, hint }
   }
 
@@ -295,10 +294,10 @@ describe('the commands tab (USPRAWNIENIA_PANELU E5, U14)', () => {
     expect(featured).toEqual(FEATURED_V2.map((c) => `cmd-${c}`))
     for (const { command } of FORMS) {
       expect(`${command}: ${await showCommand(ui, command)}`).toBe(`${command}: true`)
-      const tile = await ui.find({ key: `cmd-${command}` })
-      const label = String(props(tile).label)
-      expect(label.startsWith('Otwórz: ')).toBe(true)
-      expect(label).toContain(`(/${command}). `)
+      const label = await tileSays(ui, `cmd-${command}`)
+      // A drawn tile says the command and what a press does; in words its name and purpose stand side by side
+      if (label.includes(': ')) expect(label).toMatch(new RegExp(`^Otwórz: .+ [(]/${command}[)][.] `))
+      expect(label).toContain(NAMES[command]?.[0] ?? '?')
       expect(label.endsWith('Niedostępna w tej sesji')).toBe(command === 'relai-adopt')
     }
     await ui.unmount()
@@ -312,10 +311,12 @@ describe('the commands tab (USPRAWNIENIA_PANELU E5, U14)', () => {
     expect(all.indexOf('"form-top"')).toBeGreaterThan(0)
     expect(all.indexOf('"form-top"')).toBeLessThan(all.indexOf('"group-featured"'))
     expect(props(await ui.find({ key: 'form-body' })).borderColor).toBe('claude')
-    expect(String(props(await ui.find({ key: 'cmd-relai-backup' })).label)).toStartWith('Zamknij: ')
+    const label = async () => (await tileSays(ui, 'cmd-relai-backup')).split(': ')
+    const isDrawn = (await label()).length > 1 // 2.1.295 stands in words: the form's own "Zamknij" is the way back
+    if (isDrawn) expect((await label())[0]).toBe('Zamknij')
     await pressCommand(ui, 'relai-backup')
     expect(await ui.find({ key: 'form' })).toBeUndefined()
-    expect(String(props(await ui.find({ key: 'cmd-relai-backup' })).label)).toStartWith('Otwórz: ')
+    if (isDrawn) expect((await label())[0]).toBe('Otwórz')
     await ui.unmount()
   })
 
