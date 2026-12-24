@@ -4,7 +4,7 @@
 
 import type { RenderChildren } from 'claude-code'
 import type { CostParts } from './cost-rows'
-import { hueOf } from './cost-rows'
+import { hueOf, restWords, topOf } from './cost-rows'
 import { COMMAND_ICONS } from './core/icons-commands.mjs'
 import { plural } from './core/measure.mjs'
 import { PRICE_FILE, unpricedWords } from './core/pricing.mjs'
@@ -33,6 +33,7 @@ export function pricingSection(c: Ctx, p: Parts, q: CostParts, cd: CostData, pre
   const pr = cd.prices
   const needs = pricingNeeds(cd)
   const most = Math.max(0.01, ...cd.models.map((m) => m.usd ?? 0))
+  const { shown, rest } = topOf(cd.models, (m) => m.usd)
   return [
     <Box key="cost-pricing" flexDirection="column" gap={c.isGui ? 1 : 0}>
       {line('pr-date', `Cennik z ${pr.date} · ${pr.source}`, THEME.title, true)}
@@ -50,11 +51,12 @@ export function pricingSection(c: Ctx, p: Parts, q: CostParts, cd: CostData, pre
       {/* The measured models of the whole project: where a saved price shows (live 2026-10-09: the session alone did not hold the model's records) */}
       {cd.models.length ? [
         line('pr-models-h', 'Modele zmierzone w całym projekcie', THEME.title, true),
-        q.list('pr-m', [...cd.models].sort((a, b) => (b.usd ?? 0) - (a.usd ?? 0)).map((m, i) => ({
+        q.list('pr-m', shown.map((m, i) => ({
           icon: COMMAND_ICONS.models!, hue: hueOf(i), name: m.model, share: m.usd === null ? null : m.usd / most,
           note: `${m.records} ${plural(m.records, 'pomiar', 'pomiary', 'pomiarów')}${m.isPartial && m.usd !== null ? ' · częściowo' : ''}`,
           end: [{ words: p.money(m.usd), tone: m.usd === null ? 'bad' as const : 't' as const }], label: `${m.model}: ${p.money(m.usd)}`,
         }))),
+        ...(rest.length ? [line('pr-m-more', restWords(rest))] : []),
       ] : []}
     </Box>,
   ]

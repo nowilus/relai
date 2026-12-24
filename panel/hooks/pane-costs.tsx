@@ -51,8 +51,9 @@ const day = (at: number) => { const d = new Date(at); return `${String(d.getDate
 const nTurns = (n: number) => `${n} ${plural(n, 'tura', 'tury', 'tur')}`
 const agentName = (label: string) => (label === MAIN_LABEL ? 'Główna rozmowa' : label.replace(/^subagent /, 'Agent '))
 
+const engineOf = (s: CostsCtx) => (Number.isFinite(s.session.costUsd) ? s.session.costUsd : null)
 /** The session's cost: the engine's counter, else what the panel measured. */
-const costOf = (s: CostsCtx) => s.session.costUsd ?? (s.costs.report.records ? s.costs.report.total.usd : null)
+const costOf = (s: CostsCtx) => engineOf(s) ?? (s.costs.report.records ? s.costs.report.total.usd : null)
 
 function objectsOf(s: CostsCtx): CostObject[] {
   const cost = costOf(s)
@@ -66,7 +67,7 @@ function objectsOf(s: CostsCtx): CostObject[] {
   }
   const cached = pct(effect.fromCache, 1)
   return [
-    ...(cost === null ? [] : [{ key: 'cost' as const, left: 1, tone: 'ok' as const, value: usd(cost), label: 'ta sesja', title: `Koszt tej sesji: ${usd(cost)}, ${s.session.costUsd === null ? `zmierzony przez panel według cennika API z ${prices.date}` : 'kwota z Claude Code'}` }]),
+    ...(cost === null ? [] : [{ key: 'cost' as const, left: 1, tone: 'ok' as const, value: usd(cost), label: 'ta sesja', title: `Koszt tej sesji: ${usd(cost)}, ${engineOf(s) === null ? `zmierzony przez panel według cennika API z ${prices.date}` : 'kwota z Claude Code'}` }]),
     ...limit('five', 'limit 5 h'),
     ...limit('week', 'tydzień'),
     ...(report.records && effect.inputTokens ? [{ key: 'cache' as const, left: effect.fromCache, tone: effect.fromCache < SOME ? 'mid' as const : 'ok' as const, value: cached, label: 'z cache', title: `Z pamięci podręcznej (cache): ${cached} tekstu wysłanego do Claude` }] : []),
@@ -76,7 +77,8 @@ function objectsOf(s: CostsCtx): CostObject[] {
 // The engine's counter beside the panel's measure: why the two differ, in one sentence
 function engineWords(s: CostsCtx): string {
   const { report: rep, records } = s.costs
-  const { costUsd: engine, startedAt, loadedAt } = s.session
+  const { startedAt, loadedAt } = s.session
+  const engine = engineOf(s)
   if (engine === null) return rep.records ? 'Claude Code nie podał kosztu tej sesji, więc to suma zmierzona przez panel.' : 'Claude Code nie podał kosztu tej sesji, a panel jeszcze nic nie zmierzył.'
   if (rep.records === 0) return 'Kwota z Claude Code. Panel jeszcze nic nie zmierzył, więc nie pokaże, na co poszła.'
   const apart = engine - (rep.total.usd ?? 0)

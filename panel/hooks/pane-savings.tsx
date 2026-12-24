@@ -59,7 +59,7 @@ function tilesOf(v: View): TrailTile[] {
   const { helper, router } = v
   const tile = (key: string, icon: string, hue: TrailTile['hue'], label: string, value: string, note: string): TrailTile => ({ key, icon: PANEL_ICONS[icon]!, hue, label, value, note, go: '' })
   return [
-    tile('sv-estimated', 'savings', 'green', 'Tyle Claude nie czytał', nTokens(v.saved), v.estimatedUsd === null ? 'szacunek, brak ceny' : `szacunek: ~${usd(v.estimatedUsd)}`),
+    tile('sv-estimated', 'savings', 'green', 'Tyle Claude nie czytał', nTokens(v.saved), v.estimatedUsd === null ? 'szacunek, brak ceny' : `szacunek: ~${signed(v.estimatedUsd)}`),
     tile('sv-measured', 'working', 'amber', 'Koszt pomocników', helper.unpriced > 0 ? 'brak ceny' : usd(helper.calls === 0 ? 0 : helper.usd),
       helper.calls === 0 ? 'zmierzone, żaden nie pracował' : `zmierzone, ${helper.calls} ${plural(helper.calls, 'wywołanie', 'wywołania', 'wywołań')}`),
     ...(router.calls ? [tile('sv-router', 'calls', 'blue', 'Tańszy model agenta', router.unpriced > 0 ? 'brak ceny' : `~${signed(router.usd)}`, `zmierzone, ${nChanges(router.calls)}`)] : []),
@@ -86,7 +86,7 @@ function detailsOf(v: View, filter: SavingsFilter): { key: string, text: string,
   ...netOf(v)]
 }
 const netOf = (v: View) => (v.netUsd === null ? [{ key: 'sv-net-said', text: 'Bilansu nie ma: bez ceny któregoś modelu nie liczę, żeby nie zawyżyć.' }]
-  : v.netUsd < 0 ? [{ key: 'sv-net-said', text: `Bilans jest ujemny (~${signed(v.netUsd)}): pomocnicy kosztowali więcej, niż mody oszczędziły.`, isBad: true }]
+  : v.netUsd < 0 ? [{ key: 'sv-net-said', text: `Bilans jest ujemny: ~${signed(v.netUsd)}. W sumie mody więcej dołożyły, niż oszczędziły.`, isBad: true }]
   : v.router.calls > 0 ? [{ key: 'sv-net-said', text: 'Bilans to szacunek razem z różnicą z Model Routera, minus koszt pomocników.' }] : [])
 
 /** The part: the number its milestone shows, and what it holds. */
@@ -95,7 +95,7 @@ export function savingsPart(c: Ctx, p: Parts, q: CostParts, d: SavingsData | nul
   const v = savingsView(d.records, { filter: s.filter, session: d.session, isToday: d.isToday, mainModel: d.mainModel, lists: d.lists })
   const isEmpty = v.records === 0 && v.leftOut.count === 0 && v.helper.calls === 0
   return {
-    count: isEmpty ? 'jeszcze nic' : v.estimatedUsd === null ? 'brak ceny' : `~${usd(v.estimatedUsd)}${COUNT_RANGE[s.filter]}`,
+    count: isEmpty ? 'jeszcze nic' : v.estimatedUsd === null ? 'brak ceny' : `~${signed(v.estimatedUsd)}${COUNT_RANGE[s.filter]}`,
     content: () => savedContent(c, p, q, d, s, v, isEmpty),
   }
 }

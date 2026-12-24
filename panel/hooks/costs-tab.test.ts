@@ -298,7 +298,7 @@ describe('what is not known is said, never a zero', () => {
     const ui = await open($, 94, 'terminal')
     await ui.press({ key: 'tab-costs' })
     await openPart(ui, 'saved')
-    expect(heard(await ui.drawn())).toMatch(/Bilans jest ujemny [(]~−[$][0-9.]+[)]: pomocnicy kosztowali więcej/)
+    expect(heard(await ui.drawn())).toMatch(/Bilans jest ujemny: ~−[$][0-9.]+[.]/)
   })
 })
 

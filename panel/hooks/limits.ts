@@ -39,7 +39,7 @@ const LIMIT_KIND: Readonly<Record<LimitWindow, string>> = { five: 'five_hour', w
 export function limitsUsed(limits: Session['rateLimits']): Record<LimitWindow, number | null> {
   const used = (w: LimitWindow) => {
     const p = limits.find((l) => l.kind === LIMIT_KIND[w])?.percentUsed
-    return typeof p === 'number' && Number.isFinite(p) ? Math.round(p) : null
+    return typeof p === 'number' && Number.isFinite(p) ? Math.max(0, Math.round(p)) : null
   }
   return { five: used('five'), week: used('week') }
 }
