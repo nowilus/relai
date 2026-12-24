@@ -11,8 +11,6 @@ import type { Alias, Pref, Tier, Tiers } from './judge'
 export const CREW_TOOL = 'crew_models'
 /** At most this many tasks on one card, and this many judge calls at once. */
 export const CREW_MAX_TASKS = 12
-/** DESIGN.md 6 (P-043): under this many columns the crew pane puts each button under its words. */
-export const STACK_BELOW = 48
 export const CREW_JUDGES_AT_ONCE = 3
 const ID_RE = /^[A-Za-z0-9._-]{1,40}$/
 
