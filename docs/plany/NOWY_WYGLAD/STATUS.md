@@ -8,15 +8,23 @@ Plan: [PLAN.html](PLAN.html) · Utworzony: 2026-12-23 · Status planu: **ZAAKCEP
 |---|---|---|---|---|
 | E1 | Wzór w aplikacji | ZREALIZOWANY 2026-12-23 | [PROMPT_ETAP_1.md](PROMPT_ETAP_1.md) | wybrany „Szlak”: [WZOR.md](WZOR.md); Aneks A |
 | E2 | Rysunki i wspólny kod | ZREALIZOWANY 2026-12-24 | [PROMPT_ETAP_2.md](PROMPT_ETAP_2.md) | Szlak, sześć scen, 48 ikon i nagłówki Nunito we wspólnym kodzie; niewydany |
-| E3 | Plany HTML | GOTOWY DO STARTU | [PROMPT_ETAP_3.md](PROMPT_ETAP_3.md) | równolegle z E4 i z E5 planu USPRAWNIENIA_PANELU, na własnej gałęzi (Aneks B); ten sam szablon dla pakietu przekazania |
-| E4 | Pozostałe mody | GOTOWY DO STARTU | [PROMPT_ETAP_4.md](PROMPT_ETAP_4.md) | równolegle z E3 i z E5 planu USPRAWNIENIA_PANELU, na własnej gałęzi (Aneks B); panel agentów, kokpit, pięć modów |
+| E3 | Plany HTML | ZREALIZOWANY 2026-12-24 | [PROMPT_ETAP_3.md](PROMPT_ETAP_3.md) | nowy szablon planów i pakietu przekazania w stylu Szlaku, Nunito, jasny i ciemny, druk; niewydany; [WPIS_ETAP_3.md](WPIS_ETAP_3.md) |
+| E4 | Pozostałe mody | ZREALIZOWANY 2026-12-24 | [PROMPT_ETAP_4.md](PROMPT_ETAP_4.md) | siedem modów ma panele w Szlaku, osiem paneli razem; niewydany, w aplikacji jeszcze nieobejrzany; [WPIS_ETAP_4.md](WPIS_ETAP_4.md) |
 | E5 | Logo, README i wydanie | OCZEKUJE | — | wydanie 1; po E7 planu USPRAWNIENIA_PANELU |
 | E6 | Strona | OCZEKUJE | — | kontrole strony wracają (D-97) |
 | E7 | Film i zamknięcie | OCZEKUJE | — | wydanie 2; po nim plan LEKKA_INSTALACJA |
 
 ## Bramki manualne
 
-- **Zgoda na scalenie gałęzi E3, E4 i E5 panelu z `main`** · źródło: wpis dziennika 2026-12-24 (E2), Aneks B · **OTWARTA**
+- **Zgoda na scalenie gałęzi E3, E4 i E5 panelu z `main`** · źródło: wpis dziennika 2026-12-24 (E2), Aneks B · **OTWARTA dla E5
+  panelu**; E3 i E4 ROZSTRZYGNIĘTE 2026-12-24 — „Scal E3”, „Scal E4”
+- **Odbiór wyglądu planów HTML przez Łukasza** · źródło: wpis dziennika 2026-12-24 (E3) · **ROZSTRZYGNIĘTA 2026-12-24 — „Scal E3”**
+  na pytanie „Scalić E3 z tym wyglądem planów na main?”
+- **Zgoda na skasowanie katalogów roboczych E3** (849 plików, 184 MB) **i E4** (201 plików, 26 MB), w folderach ich gałęzi · źródło: wpisy
+  dziennika 2026-12-24 (E3, E4) · **OTWARTA**
+- **Obejrzenie paneli siedmiu modów w aplikacji, ciemny i jasny wygląd** · źródło: wpis dziennika 2026-12-24 (E4) · **OTWARTA**
+- **Słowo na przełączniku ramki w panelu agentów („Ramka: rysunek”, dziś znaczy drogę bez ramki)** · źródło: wpis dziennika 2026-12-24
+  (E4) · **OTWARTA**
 
 ## Dziennik wdrożenia
 
@@ -37,3 +45,7 @@ Plan: [PLAN.html](PLAN.html) · Utworzony: 2026-12-23 · Status planu: **ZAAKCEP
   21 układów w aplikacji bez usterek. Łukasz: „przyjmuje”. Niewydany.
 - 2026-12-24 — Aneks B („Trzy etapy naraz”): E3 i E4 ruszają razem z E5 planu USPRAWNIENIA_PANELU, każdy w swojej sesji
   i gałęzi. Prompty wygenerowane.
+- 2026-12-24 — E3 zamknięty i scalony (`7288df8`): szablon planów w stylu Szlaku, 41 rysunków, pismo Nunito 38 KB zamiast sześciu plików
+  120 KB. Trzy próbne plany bez ubytku treści, 184–240 KB. Łukasz: „Scal E3”.
+- 2026-12-24 — E4 zamknięty i scalony (`57238d1`): panel agentów, kokpit modów i sześć małych paneli w Szlaku, te same dane i przyciski co
+  przed etapem. Łukasz: „Scal E4”. Obejrzenie w aplikacji po scaleniu E5 panelu.

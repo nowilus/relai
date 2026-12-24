@@ -277,6 +277,28 @@ export function requiredModel(statusMd) {
   return null;
 }
 
+// The stage prompt names its one executor (SPEC_PROMPT_ETAPU): the header first, then the control line
+const PROMPT_MODEL = [/Wykonawca:\s*\*\*([^*]+)\*\*/, /w tym narzędziu:\s*\*\*([^*]+)\*\*/];
+const ANY_MODEL = /\b(?:Opus|Sonnet|Haiku|Fable|gpt-\d)/gi;
+
+/**
+ * The model of one stage: its prompt, else the plan's metric line. A plan may name two ("Opus 5.6,
+ * etapy mechaniczne Sonnet 5.6"), and only the prompt says which one this stage is for. Two models in
+ * the prompt's own words count as none — never a guess.
+ * @param {string | null | undefined} promptText
+ * @param {string} statusMd
+ * @returns {string | null}
+ */
+export function stageModel(promptText, statusMd) {
+  const text = String(promptText ?? '').replace(/\s*\r?\n(?:>\s?)?\s*/g, ' ');
+  for (const re of PROMPT_MODEL) {
+    const v = (text.match(re)?.[1] ?? '').split('(')[0]?.trim().replace(/^Claude\s+/i, '') ?? '';
+    const name = v.match(MODEL_NAME)?.[1];
+    if (name && v.match(ANY_MODEL)?.length === 1) return name;
+  }
+  return requiredModel(statusMd);
+}
+
 /** Weight of a class: a session of the same or a higher one works on (CLAUDE.md, "Reguły procesu"). */
 const CLASS_RANK = Object.freeze({ cheap: 0, balanced: 1, strong: 2 });
 const FAMILY = /^(opus|sonnet|haiku|fable)((?: \d{1,2}){0,2})(?: |$)/;
@@ -455,7 +477,7 @@ export function stageCard(x) {
   const prompt = promptLink(x.statusMd, s.id, x.statusPath);
   /** @type {Fact[]} */
   const facts = [
-    modelFact(requiredModel(x.statusMd), x.sessionModel, x.modelsMd ?? null),
+    modelFact(stageModel(x.promptText, x.statusMd), x.sessionModel, x.modelsMd ?? null),
     { label: 'Plan', value: `${topic} · ${planStatus ?? 'status nierozpoznany'}` },
     { label: 'Etap', value: `${ofAll(stages, s.id)} · ${s.name} · ${statusWords(s.status)}`, ...(s.status === 'GOTOWY DO STARTU' ? {} : { tone: /** @type {const} */ ('warn') }) },
     { label: 'Katalog roboczy', value: dir.isDerived ? `${dir.path} (prompt go nie podaje)` : dir.path },

@@ -5,7 +5,7 @@
 // and holds `$`. Opening beside is not the consent to start the stage (D-35): nothing here writes
 // or reads .claude/relai/zgoda-etapu/.
 
-import { modelFact, modelList, modelMatch, requiredModel, samePath, stageArgs, stripConsent } from './core/decisions.mjs'
+import { modelFact, modelList, modelMatch, samePath, stageArgs, stripConsent } from './core/decisions.mjs'
 import { parseStatus } from './core/plan-state.mjs'
 import { FOCUS_DIR } from './focus'
 
@@ -19,11 +19,34 @@ export const hasTool = (names: readonly string[], server: string, tool: string) 
 
 // ---------- the model and the effort ----------
 
-/** The id start_session takes for the plan's model, by the project's list; null when the list has none. */
-export function modelIdOf(statusMd: string, modelsMd: string | null): string | null {
-  const required = requiredModel(statusMd)
-  if (required === null) return null
-  return modelList(modelsMd).find((m) => m.id !== '' && modelMatch(required, m.name) === 'match')?.id ?? null
+const listed = (required: string | null, modelsMd: string | null) =>
+  modelList(modelsMd).find((m) => m.id !== '' && modelMatch(required, m.name) === 'match')
+
+// This session's model as an id. The engine's own id goes first, without its window ("[1m]"): a project's
+// old list ("Opus 5") must not send the new session back to an older model. A name is looked up.
+function ownModel(session: string | null, modelsMd: string | null): { id: string, name: string } | null {
+  const said = (session ?? '').replace(/\[[^\]]*\]\s*$/, '').trim()
+  if (said === '') return null
+  const list = modelList(modelsMd).filter((m) => m.id !== '')
+  if (/^claude-[a-z0-9.-]+$/.test(said)) return { id: said, name: list.find((m) => m.id === said)?.name ?? said }
+  const m = list.find((x) => x.alias === said.toLowerCase() || modelMatch(said, x.name) === 'match')
+  return m ? { id: m.id, name: m.name } : null
+}
+
+// start_session takes the same family or a cheaper one and ignores anything higher
+const FAMILIES = ['haiku', 'sonnet', 'opus', 'fable']
+const rankOf = (model: string | null) => FAMILIES.findIndex((f) => (model ?? '').toLowerCase().includes(f))
+const isAbove = (required: string | null, session: string | null) => rankOf(session) >= 0 && rankOf(required) > rankOf(session)
+
+/**
+ * The id start_session takes: the stage's model by the project's list, else this session's own — also
+ * when this session is on that model, or below it. Never left out when either is known: without a
+ * model the app starts its subagent one (P-096).
+ */
+export function modelIdOf(required: string | null, modelsMd: string | null, session: string | null): string | null {
+  const own = ownModel(session, modelsMd)?.id ?? null
+  if (own !== null && (modelMatch(required, session) === 'match' || isAbove(required, session))) return own
+  return listed(required, modelsMd)?.id ?? own
 }
 
 const EFFORT = /\/effort\s+(low|medium|high|xhigh|max)\b/
@@ -35,11 +58,23 @@ export function effortOf(statusMd: string, promptText: string | null): string | 
 }
 
 /** The app starts no session on a stronger model than the one that asks: said before the press, '' when fine. */
-export function weakWords(statusMd: string, session: string | null, modelsMd: string | null): string {
-  const required = requiredModel(statusMd)
+export function weakWords(required: string | null, session: string | null, modelsMd: string | null): string {
   if (required === null || session === null || modelFact(required, session, modelsMd).tone !== 'warn') return ''
   const name = modelList(modelsMd).find((m) => m.id === session)?.name ?? session
   return `Ta sesja działa na ${name}, więc nowa ruszy najwyżej na nim, a plan wymaga ${required}`
+}
+
+/** What the row says of the new session's model: too weak a session, or a model the plan did not name; '' when fine. */
+export function modelWords(required: string | null, session: string | null, modelsMd: string | null): string {
+  const weak = weakWords(required, session, modelsMd)
+  if (weak !== '' || modelMatch(required, session) === 'match') return weak
+  const own = ownModel(session, modelsMd)
+  const isHigher = own !== null && isAbove(required, session)
+  if (listed(required, modelsMd) && !isHigher) return ''
+  const why = required === null ? 'Plan nie wskazuje modelu etapu'
+    : isHigher ? `Z tej sesji aplikacja nie otworzy ${required}`
+      : modelsMd === null ? 'Projekt nie ma listy modeli' : `Na liście modeli nie ma ${required}`
+  return `${why}, więc nowa sesja ruszy ${own ? `jak ta: na ${own.name}` : 'na domyślnym modelu aplikacji'}`
 }
 
 // ---------- a stage that may start ----------

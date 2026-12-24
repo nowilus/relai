@@ -1,7 +1,7 @@
 // relai-panel: a stage opened in a session of its own and what the plan bar presses through, moved
 // out of register.tsx (USPRAWNIENIA_PANELU E4) without a change of behavior. No `$` here (P-023 pkt 10).
 
-import { consentFile, consentOf, consentPath, isClosedStage, stageArgs, stageCard, stageToStart, usedConsent, withConsent } from './core/decisions.mjs'
+import { consentFile, consentOf, consentPath, isClosedStage, stageArgs, stageCard, stageModel, stageToStart, usedConsent, withConsent } from './core/decisions.mjs'
 import type { Action } from './core/decisions.mjs'
 import { promptLink } from './core/progress.mjs'
 import { readNext } from './bar-acts'
@@ -80,13 +80,17 @@ async function dropFocus(h: Host) {
   if (text !== null) await h.write(path, usedHandoff(text, await h.now())).catch(() => undefined)
 }
 
-// The model and the effort the plan names for the stage (P-084): the app's default is another one
+// The model and the effort of the stage, else this session's model (P-084, P-096): the app's default is another one
 async function planOptions(h: Host, a: { topic: string, stage: string }): Promise<{ model: string | null, effort: string | null }> {
   const path = statusPathOf(a.topic)
   const statusMd = await h.read(join(h.session().cwd, path))
-  if (statusMd === null) return { model: null, effort: null }
-  const link = promptLink(statusMd, a.stage, path)
-  return { model: modelIdOf(statusMd, await h.read(join(h.session().cwd, '.claude/relai/MODELE-claude-code.md'))), effort: effortOf(statusMd, link ? await h.read(join(h.session().cwd, link)) : null) }
+  const link = statusMd === null ? null : promptLink(statusMd, a.stage, path)
+  const [promptText, modelsMd, session] = await Promise.all([
+    link ? h.read(join(h.session().cwd, link)) : null,
+    h.read(join(h.session().cwd, '.claude/relai/MODELE-claude-code.md')),
+    h.model().catch(() => null),
+  ])
+  return { model: modelIdOf(stageModel(promptText, statusMd ?? ''), modelsMd, session), effort: effortOf(statusMd ?? '', promptText) }
 }
 
 // Beside this session (P-087), then on its own, so archiving this one never takes it along (P-084).

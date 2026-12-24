@@ -808,6 +808,42 @@ w wyzwalacz, przed pracą doczytujesz pełne brzmienie zasady z sekcji „Pełne
 - **Zasada (zasada 5):** skrypt jednorazowy nie jest wyjątkiem. Tekst z backslashem powstaje narzędziem Write, a ścieżka stoi
   w argumencie polecenia.
 
+### L-0412 — Reguła dla telefonu dopisana nad regułą bazową nie działała · 2026-12-24 · AKTYWNA
+
+- **Trigger:** NOWY_WYGLAD E3. Poprawka nagłówka trafiła do istniejącego bloku `@media`, który stoi wyżej niż reguły `.tyt-sek`. Przy tej
+  samej wadze wygrała późniejsza reguła i na telefonie były dwie kreski.
+- **Zasada (zasada 4):** regułę dla szerokości dopisujesz pod regułą bazową, a po zmianie robisz zrzut tej szerokości.
+
+### L-0413 — Miernik kontrastu nie widział tła z pseudoelementu · 2026-12-24 · AKTYWNA
+
+- **Trigger:** NOWY_WYGLAD E3. Numer etapu na bursztynowym kręgu z `::after` miernik zgłosił jako 1,06 : 1, choć jest czytelny.
+- **Zasada (zasada 5):** tło z `::before` i `::after` wchodzi do miernika, a zmianę miernika potwierdza podłożony zły kolor.
+
+### L-0414 — Zmiana źródła rozjechała kopię generowaną, a testy jednostkowe milczały · 2026-12-24 · AKTYWNA
+
+- **Trigger:** NOWY_WYGLAD E3. Po zmianie `relai-handover.md` kopia dla Codeksa została stara przy 35 na 35 testów. Wykryły to dopiero
+  `generate-skills.js --verify` i `validate-adapters.js`.
+- **Zasada (zasada 4):** po zmianie pliku, z którego coś się generuje, od razu uruchamiasz kontrolę kopii, a folder kopii wpisujesz
+  do zakresu etapu.
+
+### L-0415 — Układ wiersza wybrany przed policzeniem, ile wierszy jest naprawdę · 2026-12-24 · AKTYWNA
+
+- **Trigger:** NOWY_WYGLAD E4. Kokpit miał na tej maszynie 132 pozycje, a jeden wiersz z przyciskami kosztuje 14–17 tys. znaków, więc
+  budżet panelu kończył się przy 14 wierszach.
+- **Zasada (zasada 6):** najpierw liczysz pozycje w prawdziwym projekcie i koszt jednego wiersza, potem wybierasz układ i stopnie
+  zapasowe, w których nic z treści nie znika.
+
+### L-0416 — Test kluczy przycisków nie widział, że przycisk przestał mówić, co się dzieje · 2026-12-24 · AKTYWNA
+
+- **Trigger:** NOWY_WYGLAD E4. Przełącznik w kokpicie miał ten sam klucz i skutek, ale trwająca zmiana była niewidoczna. Znalazł to
+  recenzent, nie test.
+- **Zasada (zasada 4):** dla każdego stanu przejściowego (kolejka, czekanie, błąd) test sprawdza słowo, które czyta człowiek.
+
+### L-0417 — Nowy import w modzie złamał test rdzenia spoza jego folderu · 2026-12-24 · AKTYWNA
+
+- **Trigger:** NOWY_WYGLAD E4. `sync.test.js` pilnował listy ikon na mod i opisywał stan sprzed etapu.
+- **Zasada (zasada 4):** przed testami szukasz w `core/panel/tests` nazw plików, które mod zaczął importować.
+
 ## Lekcje zwinięte
 
 Pełne wpisy lekcji, których zasady żyją w destylacie „Zasady aktywne" (kompresja 2026-08-20).

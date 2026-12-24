@@ -213,6 +213,43 @@ test('model: kilka modeli albo brak modelu to cisza, nie zgadywanie', () => {
   assert.equal(d.requiredModel(line('[PLAN.html](PLAN.html) · utworzony 2026-10-12 · Aneks A (autor: Opus 5.5)')), null);
 });
 
+test('model etapu: prompt etapu przed planem, bo plan z dwoma modelami nie mówi, który jest dla którego etapu', () => {
+  const plan = (m) => `# STATUS — plan X\n\nPlan: [PLAN.html](PLAN.html) · Utworzony: 2026-12-24 · Model wykonawczy etapów: ${m}\n`;
+  // The real line of a plan whose E2 opened on Sonnet (2026-12-24)
+  const mixed = plan('Opus 5.6, etapy mechaniczne Sonnet 5.6 (ustawienie projektu z 2026-09-28: złożone Opus, mechaniczne Sonnet), makiety Codex');
+  assert.equal(d.requiredModel(mixed), null, 'control: the plan alone does not say');
+  const cases = [
+    ['Plan: X • Etap: **E2 z E8** • Wykonawca: **Opus 5.6** (plan: złożone Opus 5.6, mechaniczne Sonnet 5.6), `/effort medium`', 'Opus 5.6'],
+    ['Plan: X • Etap: **E6 z E8** • Wykonawca: **Sonnet 5.6** (plan: złożone Opus 5.6)', 'Sonnet 5.6'],
+    ['• Wykonawca: **Opus 5.5 do wszystkiego (z `docs/USTAWIENIA.md`, ustalony w Claude Code)**', 'Opus 5.5'],
+    ['• Wykonawca: **Claude Opus 5.5** (`STATUS.md`: E16)', 'Opus 5.5'],
+    ['• Wykonawca: **gpt-6.1-sol w Codeksie**', 'gpt-6.1-sol'],
+    // A class instead of a name: the control line names the model, here wrapped inside its quote
+    ['• Wykonawca: **model klasy wyważony** (STATUS)\n\n> **Kontrola modelu:** ten etap wymaga modelu klasy **balanced**; w tym\n> narzędziu: **Sonnet 5.6** (lista modeli)', 'Sonnet 5.6'],
+  ];
+  for (const [prompt, want] of cases) {
+    assert.equal(d.stageModel(prompt, mixed), want, prompt);
+    assert.equal(d.stageModel(prompt.replace(/\n/g, '\r\n'), mixed), want, 'CRLF: ' + prompt);
+  }
+});
+
+test('model etapu: prompt milczy albo wymienia dwa modele — decyduje plan, a gdy i on milczy, null', () => {
+  const plan = (m) => `Plan: [PLAN.html](PLAN.html) · Model wykonawczy etapów: ${m}\n`;
+  for (const prompt of [null, '', '# PROMPT', '• Wykonawca: **Opus 5.6 dla kodu, Sonnet 5.6 dla testów**']) {
+    assert.equal(d.stageModel(prompt, plan('Opus 5.6 w Claude Code')), 'Opus 5.6');
+    assert.equal(d.stageModel(prompt, plan('Opus 5.6, reszta Sonnet 5.6')), null);
+  }
+});
+
+test('karta etapu ostrzega według modelu z promptu, gdy plan ma dwa modele', () => {
+  const statusMd = '# STATUS — plan X\n\nPlan: [PLAN.html](PLAN.html) · Status planu: **ZAAKCEPTOWANY 2026-12-24** · Model wykonawczy etapów: Opus 5.6, mechaniczne Sonnet 5.6\n\n| Etap | Nazwa | Status | Prompt | Uwagi |\n|---|---|---|---|---|\n| E2 | Baza | GOTOWY DO STARTU | [PROMPT_ETAP_2.md](PROMPT_ETAP_2.md) | |';
+  const modelsMd = 'list-date: 2026-12-22\nstrong: Opus 5.6 | alias: opus | id: claude-opus-5-6\nbalanced: Sonnet 5.6 | alias: sonnet | id: claude-sonnet-5-6';
+  const card = d.stageCard({ id: 'karta-1', statusMd, statusPath: 'docs/plany/X/STATUS.md', promptText: 'Wykonawca: **Opus 5.6**', sessionModel: 'claude-sonnet-5-6', modelsMd, isFresh: false });
+  assert.equal(card.kind, 'card');
+  assert.equal(card.card.facts[0].tone, 'warn');
+  assert.match(card.card.facts[0].value, /plan wymaga: Opus 5\.6/);
+});
+
 test('karta etapu na realnym STATUS.md i PROMPT_ETAP_5.md', () => {
   const r = d.stageCard({ id: ID, statusMd: statusWithE5('GOTOWY DO STARTU'), statusPath: STATUS_PATH, stage: 'E5', promptText: REAL_PROMPT, sessionModel: 'claude-opus-5-5', isFresh: true });
   assert.equal(r.kind, 'card');

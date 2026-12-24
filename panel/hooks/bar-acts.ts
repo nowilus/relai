@@ -9,14 +9,14 @@ import type { PaneIo } from './pane-io'
 import { readRel } from './pane-io'
 import { countedOf, statusPathOf, executorTool } from './focus'
 import { promptLink, stageProgress } from './core/progress.mjs'
-import { topicOf } from './core/decisions.mjs'
+import { stageModel, topicOf } from './core/decisions.mjs'
 import type { BarSaid, NextInput, Opened, Ready } from './next-step'
 import type { RepoState } from './repo-state'
 import { REMOTE_ARGV, STATUS_ARGV, UNSENT_ARGV, commitLabel, commitPrompt, parseGitStatus, repoState } from './repo-state'
 import type { WaitingSession } from './beside'
 import {
   LIST_TOOL, OPENED_PATH, OPENED_TTL_MS, OPEN_TOOL, SESSIONS_SERVER, WINDOW_SERVER, answerText, askedOf, effortOf, hasTool, modelIdOf,
-  isConsented, openedFile, openedOf, overFile, readyStage, waitingSession, weakWords,
+  modelWords, isConsented, openedFile, openedOf, overFile, readyStage, waitingSession, weakWords,
 } from './beside'
 import type { Started } from './launch'
 import { START_TOOL_NAME, besideWords } from './launch'
@@ -96,11 +96,15 @@ async function readReady(a: BarIo): Promise<{ ready: Ready | null, opened: Opene
   const isOther = work.plan.kind !== 'ok' || topicOf(work.plan.statusPath) !== topic
   const link = promptLink(statusMd, stage.id, plan.statusPath)
   const [promptText, modelsMd, model, tools] = await Promise.all([link ? readRel(a.io, link) : null, readRel(a.io, MODELS), a.model(), a.tools()])
+  const required = stageModel(promptText, statusMd)
+  const isBeside = tools.includes(START_TOOL_NAME)
   return {
     ready: {
       topic, stage: stage.id, name: stage.name, isOther,
-      model: modelIdOf(statusMd, modelsMd), effort: effortOf(statusMd, promptText), warn: weakWords(statusMd, model, modelsMd),
-      isBeside: tools.includes(START_TOOL_NAME),
+      model: modelIdOf(required, modelsMd, model), effort: effortOf(statusMd, promptText),
+      // A link carries no model, so nothing is promised of it there
+      warn: (isBeside ? modelWords : weakWords)(required, model, modelsMd),
+      isBeside,
     },
     opened: trace ? { stage: stage.id, session: trace.session } : null,
   }
@@ -119,8 +123,9 @@ async function readConsent(a: BarIo): Promise<{ stage: string } | null> {
     await a.keepAsk({ ...ask, isSent: true })
     return null
   }
-  const [modelsMd, model] = await Promise.all([readRel(a.io, MODELS), a.model()])
-  return weakWords(statusMd, model, modelsMd) === '' ? { stage: stage.id } : null
+  const link = promptLink(statusMd, stage.id, statusPathOf(ask.topic))
+  const [promptText, modelsMd, model] = await Promise.all([link ? readRel(a.io, link) : null, readRel(a.io, MODELS), a.model()])
+  return weakWords(stageModel(promptText, statusMd), model, modelsMd) === '' ? { stage: stage.id } : null
 }
 
 // How far the session's own stage is, from the boxes of its prompt, as "Teraz" counts them

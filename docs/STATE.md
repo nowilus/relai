@@ -1,6 +1,6 @@
 # STATE — RelAI
 
-Stan na: 2026-12-24 (RelAI 3.13.1; NOWY_WYGLAD E2 zamknięty, niewydany; trzy etapy naraz: E5 planu USPRAWNIENIA_PANELU oraz E3 i E4 planu NOWY_WYGLAD)
+Stan na: 2026-12-24 (RelAI 3.13.1; NOWY_WYGLAD E2, E3 i E4 zamknięte, niewydane; na osobnej gałęzi trwa E5 planu USPRAWNIENIA_PANELU)
 
 ## Gdzie jesteśmy
 
@@ -18,7 +18,7 @@ Na maszynie Łukasza `relai` 3.13.1 stoi w zakresie `user` i lokalnie w tym repo
 w PATH to 2.1.355 (od 2.1.354 aliasy `opus` i `sonnet` uruchamiają modele 5.6). Tryb „RelAI tylko
 w projektach” jest dostępny (`relai-scope.js apply`), ale nie jest włączony.
 
-Aktywny plan: NOWY_WYGLAD (E3 i E4), równolegle z E5 planu USPRAWNIENIA_PANELU (D-99). Główny model pracy to Opus 5.6, subagentów Sonnet 5.6 (D-95); na 5.6 skille wyzwalają się
+Aktywny plan: NOWY_WYGLAD (E2–E4 zamknięte); teraz trwa E5 planu USPRAWNIENIA_PANELU (D-99). Główny model pracy to Opus 5.6, subagentów Sonnet 5.6 (D-95); na 5.6 skille wyzwalają się
 14 na 14 ([pomiar](archiwum/pomiary/EVAL_TRIGGERS_2026-12-21.md)), a 12 z 13 zachowań przeszło bez poprawek.
 PANEL_CODEX wstrzymany 2026-10-27 decyzją Łukasza.
 Push do `main` uruchamia testy rdzenia i adapterów (`testy.yml`), chyba że zmienia tylko `docs/` albo `site/`. Opinii spoza projektu nadal nie ma.
@@ -145,14 +145,16 @@ Push do `main` uruchamia testy rdzenia i adapterów (`testy.yml`), chyba że zmi
 
 - **Aktywny plan: [NOWY_WYGLAD](plany/NOWY_WYGLAD/STATUS.md)** — ZAAKCEPTOWANY 2026-12-23, 7 etapów, Opus 5.6: styl pasków
   w całym RelAI. E1 zamknięty: wybrany „Szlak” ([WZOR.md](plany/NOWY_WYGLAD/WZOR.md)). E2 zamknięty 2026-12-24, niewydany:
-  Szlak, sześć scen i 48 ikon we wspólnym kodzie, nagłówki Nunito w panelu i kokpicie. E3 (plany HTML) i E4 (pozostałe
-  mody) gotowe do startu, równolegle z E5 panelu, każdy na własnej gałęzi (D-99).
+  Szlak, sześć scen i 48 ikon we wspólnym kodzie, nagłówki Nunito w panelu i kokpicie. E3 zamknięty
+  2026-12-24, niewydany: plany HTML i pakiet przekazania w stylu Szlaku. E4 zamknięty tego samego dnia, niewydany:
+  osiem paneli siedmiu modów w Szlaku, czeka na obejrzenie w aplikacji. E5 (logo, README, wydanie) po E7 panelu.
 - **Przeplata się z nim [USPRAWNIENIA_PANELU](plany/USPRAWNIENIA_PANELU/STATUS.md)** — ZAAKCEPTOWANY 2026-12-22, 8 etapów:
   E1, E2 i E8 wydane, E3 i E4 zamknięte. E4 (2026-12-23, niewydany): pytanie, praca i wynik w jednym pasie pod zakładkami,
-  „Panel” na pasku planu, klawisze 1–6, tabela wersji silnika, `register.tsx` podzielony. E5 gotowy do startu, po nim E6 i E7. Zakres: E5 („Teraz” i kafle
+  „Panel” na pasku planu, klawisze 1–6, tabela wersji silnika, `register.tsx` podzielony. E5 trwa na własnej gałęzi, po nim E6 i E7. Zakres: E5 („Teraz” i kafle
   Komend, [odmiana A](plany/USPRAWNIENIA_PANELU/ROZPOZNANIE/D_proba_E3.md)), E6 (pozostałe zakładki, wydanie 2)
   i E7 (angielski). W wydanym 0.26.1 „Zamknij” w formularzu komendy nie działa, a „Zaczynamy”
-  zostaje na pasku po odmowie; obie poprawki czekają w repo na wydanie 2.
+  zostaje na pasku po odmowie; „Otwórz E… obok” gubi model, gdy plan wymienia dwa (P-096). Wszystkie trzy poprawki
+  czekają w repo na wydanie 2.
 - **Po całej przebudowie: [LEKKA_INSTALACJA](plany/LEKKA_INSTALACJA/STATUS.md)** (kolejność: decyzja Łukasza
   2026-12-23; przed startem aneks z nową bazą) — ZAAKCEPTOWANY 2026-12-03, 5 etapów, Opus 5.6, baza
   `v3.12.0` (Aneks A): dystrybucja G1 wariantem B — plugin `relai` instaluje się z podkatalogu `plugin/` (ok. 4,8 MB zamiast 123 MB na wersję), narzędzie sprzątania

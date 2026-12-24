@@ -14,7 +14,7 @@ E1 i E2 planu [NOWY_WYGLAD](../NOWY_WYGLAD/STATUS.md), potem E5 (razem z E3 i E4
 | E3 | Próba na żywo i wzór | ZREALIZOWANY 2026-12-22 | [PROMPT_ETAP_3.md](PROMPT_ETAP_3.md) | wybrana odmiana A „kafle z opisem”; przyczyny karty z E2 nie znaleziono, zabezpieczenie wydane z E8 w panelu 0.26.0 |
 | E8 | Paski nad polem | ZREALIZOWANY 2026-12-23 | [PROMPT_ETAP_8.md](PROMPT_ETAP_8.md) | dodany Aneksem B, rozszerzony Aneksem C (trzy paski rysowane od nowa); przed E4; wydanie dodatkowe: `relai` 3.13.0, panel 0.26.0 i sześć modów; poprawki 3.13.1, panel 0.26.1 |
 | E4 | Rama panelu | ZREALIZOWANY 2026-12-23 | [PROMPT_ETAP_4.md](PROMPT_ETAP_4.md) | pas pod zakładkami, tabela wersji, podział `register.tsx` osobnym commitem; niewydany, wyjdzie z wydaniem 2 (E6) |
-| E5 | „Teraz” i Komendy | GOTOWY DO STARTU | [PROMPT_ETAP_5.md](PROMPT_ETAP_5.md) | według [WZOR.md](../NOWY_WYGLAD/WZOR.md); równolegle z E3 i E4 planu NOWY_WYGLAD, na własnej gałęzi (Aneks E) |
+| E5 | „Teraz” i Komendy | W TOKU | [PROMPT_ETAP_5.md](PROMPT_ETAP_5.md) | według [WZOR.md](../NOWY_WYGLAD/WZOR.md); równolegle z E3 i E4 planu NOWY_WYGLAD, na własnej gałęzi (Aneks E) |
 | E6 | Koszty, Dokumenty, Mapa, Pomoc | OCZEKUJE | — | wydanie 2 |
 | E7 | Angielski i zamknięcie | OCZEKUJE | — | wydanie 3 |
 

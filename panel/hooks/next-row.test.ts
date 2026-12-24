@@ -33,6 +33,9 @@ const FILES: Record<string, string> = {
   [`${CWD}/docs/plany/PANEL_X/PROMPT_ETAP_2.md`]: '# PROMPT\n\nWykonawca: **Opus 5.6** — `/effort high`\n',
   [`${CWD}/.claude/relai/MODELE-claude-code.md`]: MODELS,
 }
+// Live 2026-12-24 (PAMIETAJ E2): the plan named two models, the bar passed none, the app took Sonnet
+const MIXED = status('GOTOWY DO STARTU').replace('**Opus 5.6 w Claude Code** (klasa `strong`)', 'Opus 5.6, etapy mechaniczne Sonnet 5.6 (ustawienie projektu)')
+const PROMPT = `${CWD}/docs/plany/PANEL_X/PROMPT_ETAP_2.md`
 const RUNNING = { ...FILES, [STATUS_FILE]: status('W TOKU') }
 
 const APP = ['mcp__ccd_session__start_session', 'mcp__ccd_window__open_session_in', 'mcp__ccd_session_mgmt__detach_session', 'mcp__ccd_session_mgmt__list_sessions']
@@ -169,6 +172,33 @@ describe('"Otwórz E… obok"', () => {
     expect(detachCall?.args).toEqual({ session_id: NEW_ID })
     expect(await words(ui)).toContain('E2 stoi obok')
     expect(await buttons(ui)).toEqual(['Pokaż'])
+    await ui.unmount()
+  })
+
+  const CASES: [string, string, string, string][] = [
+    ['the stage prompt decides when the plan names two', '# PROMPT\n\nWykonawca: **Sonnet 5.6** (plan: złożone Opus) — `/effort high`\n', 'claude-sonnet-5-6', ''],
+    ['neither names one: this session’s model, said in the row', '# PROMPT\n', 'claude-opus-5-6', 'nowa sesja ruszy jak ta: na Opus 5.6'],
+  ]
+  for (const [name, prompt, model, said] of CASES) {
+    test(`the model: ${name}`, async ($, on) => {
+      expect(MIXED).toContain('etapy mechaniczne') // positive control: the plan's line did change
+      const w = world(on, { ...FILES, [STATUS_FILE]: MIXED, [PROMPT]: prompt })
+      await start($, w)
+      const ui = await mount($)
+      if (said) expect(await words(ui)).toContain(said)
+      else expect(await words(ui)).not.toContain('ruszy')
+      await ui.press({ key: 'band-open' })
+      expect(w.calls.mcp.find((c) => c.tool === 'start_session')?.args.model).toBe(model)
+      await ui.unmount()
+    })
+  }
+
+  test('a link carries no model: the row promises none', async ($, on) => {
+    const w = world(on, { ...FILES, [STATUS_FILE]: MIXED, [PROMPT]: '# PROMPT\n' }, { tools: [] })
+    await start($, w)
+    const ui = await mount($)
+    expect(await buttons(ui)).toEqual(['Otwórz E2 w nowej sesji']) // positive control: the stage is offered
+    expect(await words(ui)).not.toContain('ruszy')
     await ui.unmount()
   })
 
@@ -442,6 +472,20 @@ describe('"Zaczynamy"', () => {
     await start($, w)
     await turn($, w, { tools: [{ name: 'Skill', input: { skill: 'relai:relai-stage' } }] })
     const ui = await mount($)
+    expect(await buttons(ui)).toEqual(['Zaczynamy'])
+    await ui.unmount()
+  })
+
+  test('a plan of two models: the stage prompt says whether this session is strong enough for "Zaczynamy"', async ($, on) => {
+    const w = world(on, { ...FILES, [STATUS_FILE]: MIXED }, { model: 'claude-sonnet-5-6' })
+    await start($, w)
+    await typed($, 'PANEL_X E2')
+    await turn($, w)
+    const ui = await mount($)
+    expect(await buttons(ui)).not.toContain('Zaczynamy') // the prompt asks for Opus 5.6
+    w.disk[PROMPT] = '# PROMPT\n\nWykonawca: **Sonnet 5.6**\n'
+    w.bump(PROMPT)
+    await turn($, w)
     expect(await buttons(ui)).toEqual(['Zaczynamy'])
     await ui.unmount()
   })

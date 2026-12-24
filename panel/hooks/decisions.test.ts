@@ -398,6 +398,19 @@ describe('decisions in the RelAI panel', () => {
     await ui.unmount()
   })
 
+  test('the card passes the model of the stage prompt when the plan names two (P-096)', async ($, on) => {
+    const mixed = STATUS.replace('model wykonawczy: Opus, w Claude Code', 'model wykonawczy: Opus 5.5, etapy mechaniczne Sonnet 5.5')
+    expect(mixed).toContain('etapy mechaniczne') // positive control
+    const files = { ...FILES, [`${CWD}/docs/plany/PANEL_X/STATUS.md`]: mixed, [`${CWD}/docs/plany/PANEL_X/PROMPT_ETAP_2.md`]: `Wykonawca: **Sonnet 5.5**\n\n${PROMPT}` }
+    const calls = world(on, files, 'claude-opus-5-5', { os: 'Windows_NT', tools: ['Read', 'mcp__ccd_session__start_session'] })
+    const ui = await open($)
+    await ui.press({ key: 'cmd-relai-stage' })
+    await ui.press({ key: 'prepare' })
+    await ui.press({ key: 'confirm-yes' })
+    expect(calls.mcp.map((c) => c.args.model)).toEqual(['claude-sonnet-5-5'])
+    await ui.unmount()
+  })
+
   test('the stage opened from the bar minutes ago: the card starts no second session, gives no consent and says where it is', async ($, on) => {
     const at = new Date(2026, 9, 9, 12, 0).getTime()
     const trace = JSON.stringify({ topic: 'PANEL_X', stage: 'E2', cwd: CWD, at, by: 'pasek', session: 'local_e2' })

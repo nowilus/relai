@@ -2,7 +2,7 @@ import { describe, expect, test } from 'claude-code/testing'
 import type { NextInput, Ready } from './next-step'
 import { ASKING, nextStep } from './next-step'
 import { commitLabel, commitPrompt, parseGitStatus, repoState, repoWords } from './repo-state'
-import { OPENED_TTL_MS, askedOf, effortOf, modelIdOf, openedFile, openedOf, overFile, readyStage, sessionIdOf, waitingSession, weakWords } from './beside'
+import { OPENED_TTL_MS, askedOf, effortOf, modelIdOf, modelWords, openedFile, openedOf, overFile, readyStage, sessionIdOf, waitingSession, weakWords } from './beside'
 import { isAtLeast } from './since'
 import { startSessionArgs } from './launch'
 
@@ -133,16 +133,55 @@ describe('the stage, the model and the effort', () => {
   })
 
   test('the model’s id by the project’s list, the effort from the stage prompt before the plan’s line', () => {
-    expect(modelIdOf(READY_MD, MODELS)).toBe('claude-opus-5-6')
-    expect(modelIdOf(READY_MD, null)).toBeNull() // no list: the app's default, never a guess
+    expect(modelIdOf('Opus 5.6', MODELS, 'claude-fable-5-2')).toBe('claude-opus-5-6')
+    expect(modelIdOf('Sonnet 5.6', MODELS, 'claude-opus-5-6')).toBe('claude-sonnet-5-6') // a stage meant for the cheaper one
     expect(effortOf(READY_MD, '> Wykonawca: **Opus 5.6** — `/effort xhigh`. Zalecany `/effort`: `high`')).toBe('xhigh')
     expect(effortOf(READY_MD.replace('(klasa', 'na effort medium (klasa'), null)).toBe('medium')
     expect(effortOf(READY_MD, null)).toBeNull()
   })
 
+  test('no model named, or one the list lacks: this session’s own, since the app would take its subagent model', () => {
+    for (const required of [null, 'Opus 5.5']) {
+      expect(modelIdOf(required, MODELS, 'claude-opus-5-6')).toBe('claude-opus-5-6')
+      expect(modelIdOf(required, MODELS, 'claude-opus-5-6[1m]')).toBe('claude-opus-5-6')
+      expect(modelIdOf(required, MODELS, 'Opus 5.6')).toBe('claude-opus-5-6') // the name /model shows
+      expect(modelIdOf(required, null, 'claude-opus-5-6')).toBe('claude-opus-5-6')
+      expect(modelIdOf(required, MODELS, null)).toBeNull()
+      expect(modelIdOf(required, MODELS, 'nieznany')).toBeNull() // no id to pass: never a guess
+    }
+  })
+
+  test('a project’s old list never sends the new session back to an older model', () => {
+    const OLD = 'list-date: 2026-09-03\n\nstrong: Opus 5 | alias: opus | id: claude-opus-5\nbalanced: Sonnet 5 | alias: sonnet | id: claude-sonnet-5'
+    expect(modelIdOf('Opus 5', OLD, 'claude-fable-5-2')).toBe('claude-opus-5') // positive control: the list is read
+    for (const required of [null, 'Opus', 'Opus 5.6']) expect(modelIdOf(required, OLD, 'claude-opus-5-6')).toBe('claude-opus-5-6')
+    expect(modelWords(null, 'claude-opus-5-6', OLD)).toContain('na claude-opus-5-6')
+  })
+
+  test('a model above this session’s is one the app ignores: its own goes instead, and the row says so', () => {
+    const WITH_FABLE = `${MODELS}\nstrong: Fable 5.2 | alias: fable | id: claude-fable-5-2`
+    expect(modelIdOf('Fable 5.2', WITH_FABLE, 'claude-opus-5-6')).toBe('claude-opus-5-6')
+    expect(modelWords('Fable 5.2', 'claude-opus-5-6', WITH_FABLE)).toBe('Z tej sesji aplikacja nie otworzy Fable 5.2, więc nowa sesja ruszy jak ta: na Opus 5.6')
+    expect(modelIdOf('Opus 5.6', MODELS, 'claude-sonnet-5-6')).toBe('claude-sonnet-5-6')
+  })
+
+  test('this session on the very model the plan asks for: nothing to say, whatever the list holds', () => {
+    expect(modelWords('Opus 5.5', 'claude-opus-5-5', MODELS)).toBe('')
+    expect(modelWords('Opus 5.6', 'claude-opus-5-6', null)).toBe('')
+    expect(modelWords('Sonnet 5.6', 'claude-opus-5-6', null)).toBe('Projekt nie ma listy modeli, więc nowa sesja ruszy jak ta: na claude-opus-5-6')
+  })
+
+  test('the row says whose model the new session takes when the plan names none', () => {
+    expect(modelWords(null, 'claude-opus-5-6', MODELS)).toBe('Plan nie wskazuje modelu etapu, więc nowa sesja ruszy jak ta: na Opus 5.6')
+    expect(modelWords('Opus 5.5', 'claude-opus-5-6', MODELS)).toBe('Na liście modeli nie ma Opus 5.5, więc nowa sesja ruszy jak ta: na Opus 5.6')
+    expect(modelWords('Opus 5.6', 'claude-opus-5-6', MODELS)).toBe('')
+    expect(modelWords(null, null, MODELS)).toBe('Plan nie wskazuje modelu etapu, więc nowa sesja ruszy na domyślnym modelu aplikacji')
+    expect(modelWords('Opus 5.6', 'claude-sonnet-5-6', MODELS)).toContain('ruszy najwyżej na nim')
+  })
+
   test('only a weaker class is warned of', () => {
-    expect(weakWords(READY_MD, 'claude-sonnet-5-6', MODELS)).toBe('Ta sesja działa na Sonnet 5.6, więc nowa ruszy najwyżej na nim, a plan wymaga Opus 5.6')
-    for (const m of ['claude-opus-5-6', 'claude-opus-5-5', 'claude-fable-5-2', 'nieznany', null]) expect(weakWords(READY_MD, m, MODELS)).toBe('')
+    expect(weakWords('Opus 5.6', 'claude-sonnet-5-6', MODELS)).toBe('Ta sesja działa na Sonnet 5.6, więc nowa ruszy najwyżej na nim, a plan wymaga Opus 5.6')
+    for (const m of ['claude-opus-5-6', 'claude-opus-5-5', 'claude-fable-5-2', 'nieznany', null]) expect(weakWords('Opus 5.6', m, MODELS)).toBe('')
   })
 
   test('what /relai-stage names: both, one, or neither; the token never counts', () => {

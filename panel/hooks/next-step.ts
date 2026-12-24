@@ -19,7 +19,7 @@ export type Ready = {
   isOther: boolean // of another plan than the bar draws: its name then stands in the words
   model: string | null // the id the app takes; null leaves the app's default
   effort: string | null
-  warn: string // this session's model is too weak to open the one the plan asks for; '' when fine
+  warn: string // what to know of the new session's model: this one is too weak, or the plan names none; '' when fine
   isBeside: boolean // the app opens and places sessions; false: the link opens the window
 }
 

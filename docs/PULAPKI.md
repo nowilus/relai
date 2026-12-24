@@ -8,6 +8,37 @@ Specyfikacja: `SPEC_PULAPKI.md`.
 
 ## Pułapki
 
+### P-098 — Trzy ciche odmowy silnika przy rysowaniu i testach modów · 2026-12-24 · AKTYWNA
+
+- **Objaw i przyczyna:**
+  1. `Svg` o szerokości 0 odrzuca cały panel z komunikatem o górnej granicy („at most 4096”). Pusty rysunek ma mieć 1 px.
+  2. Zmienna o nazwie `on` w hooku, także w środku funkcji, wyłącza cały mod („"on" is declared again (shadowed)”). Pole obiektu
+     `on:` jest w porządku.
+  3. W teście `ui.press` naciska tylko przyciski moda, nie hooka zapisanego w teście, a pierwsze użycie `$` zamyka rejestrację:
+     `on(...)` po nim rzuca błąd.
+- **Obejście:** szerokość co najmniej 1; inna nazwa zmiennej; w teście wszystkie `on(...)` na początku, a skutek naciśnięcia sprawdzany
+  na prawdziwym panelu moda.
+- **Zasięg:** Claude Code 2.1.355. Źródło: NOWY_WYGLAD E4.
+
+### P-097 — `validate-adapters.test.js` kopiuje całe repozytorium: pada przy otwartej przeglądarce i trwa minuty przy gałęziach w `.claude/worktrees/` · 2026-12-24 · AKTYWNA
+
+- **Objaw:** `EBUSY`, gdy w `.claude/relai/work/` działa Edge ze swoim profilem. Przy trzech folderach gałęzi obok ten sam test trwał 230 s.
+- **Przyczyna:** pierwszy test kopiuje repozytorium do `%TEMP%` bez pominięcia `.claude/worktrees/` i `.claude/relai/work/`; drugi pomija
+  tylko `work`.
+- **Obejście:** profil przeglądarki poza repozytorium; foldery gałęzi usunięte po scaleniu. Naprawa w samym teście: pominąć oba foldery.
+- **Zasięg:** `adapters/codex/tests/validate-adapters.test.js`. Źródło: NOWY_WYGLAD E3 i pomiar po scaleniu.
+
+### P-096 — Sesja otwarta przez `start_session` bez podanego modelu rusza na modelu subagentów, nie na modelu sesji, z której ją otwarto · 2026-12-24 · AKTYWNA
+
+- **Objaw:** „Otwórz E2 obok” w projekcie ExpensesManager otworzyło etap na Sonnet 5.6, choć sesja i plan były na Opus 5.6.
+  To samo spotkało trzy sesje etapów otwarte tego dnia narzędziem bez pola `model`.
+- **Przyczyna:** bez pola `model` aplikacja bierze `CLAUDE_CODE_SUBAGENT_MODEL` z ustawień użytkownika; tak mówi wynik
+  `start_session` („the configured subagent model”). Panel do 0.26.1 nie podawał modelu, gdy linia planu wymieniała dwa,
+  np. „Opus 5.6, etapy mechaniczne Sonnet 5.6”. Aplikacja nie bierze też mocniejszego modelu niż model sesji otwierającej.
+- **Obejście:** `start_session` zawsze dostaje `model`. Panel czyta go z promptu etapu, potem z planu, a na końcu podaje model
+  bieżącej sesji i mówi o tym na pasku. W starszej wersji: przełącz model w nowej sesji przed „Zaczynamy”.
+- **Zasięg:** aplikacja z Claude Code 2.1.355, `relai-panel` do 0.26.1. Powiązane: P-084.
+
 ### P-095 — Kliknięcie w modzie nie otwiera panelu, gdy obsługa nie oddaje obietnicy `$.ui.open` · 2026-12-24 · AKTYWNA
 
 - **Objaw:** `onPress` wołał `void openPane($)`. Kliknięcie dochodziło, a panel się nie otwierał i nie było żadnego błędu.
