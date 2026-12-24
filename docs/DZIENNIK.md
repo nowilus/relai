@@ -944,3 +944,27 @@ Autor: RelAI (Opus 5.6) + Lukasz
 **Do zrobienia przez człowieka:**
 
 - Obejrzeć paski w wąskim oknie razem z resztą (bramka „Obejrzenie…” w `STATUS.md`). OTWARTE.
+
+### 2026-12-24 — Prompt E5 planu NOWY_WYGLAD i trzy decyzje przed wydaniem
+
+Autor: RelAI (Opus 5.6) + Lukasz
+
+**Zrobione:**
+
+- `PROMPT_ETAP_5.md` planu NOWY_WYGLAD (logo, README, wydanie). E5 ma status GOTOWY DO STARTU.
+- Decyzje Łukasza (D-101): nowy znak w stylu pasków, jedno wydanie na końcu E5, numer 4.0.0. Aneks G w planie USPRAWNIENIA_PANELU łączy jego wydania 2 i 3 z tym wydaniem.
+- Poprawka wąskich pasków z poprzedniego wpisu ma commit `d3e0b0b`.
+
+**Zweryfikowane — jak dokładnie:**
+
+- Każda ścieżka z promptu sprawdzona skryptem w repo; stan wyjściowy spisany z plików, nie z planu. Wpis E4 mówił o starych zrzutach paneli w README, a README
+  i przewodnik nie mają żadnego zrzutu panelu: prompt mówi, jak jest.
+- Walidator adapterów przechodzi. Kodu ta zmiana nie dotyka, więc testów nie uruchamiałem.
+
+**Świadomie odłożone:**
+
+- Ikona pluginu dla katalogu wtyczek (`plugin validate` ostrzega o jej braku): nowy znak by się nadał, ale plan jej nie przewiduje. Do pytania w E5 po wyborze znaku.
+
+**Do zrobienia przez człowieka:**
+
+- —

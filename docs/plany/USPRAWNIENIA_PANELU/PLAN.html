@@ -422,7 +422,7 @@ footer .pis{font-family:var(--pis); font-size:1.2rem; color:var(--glina); margin
 
 <section id="s10">
   <svg class="pinezka" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="7" fill="#5f8a68"/><circle cx="9.5" cy="6.5" r="2.2" fill="rgba(255,255,255,.5)"/><path d="M12 16v6" stroke="#456338" stroke-width="2" stroke-linecap="round"/></svg>
-  <div class="tyt-sek"><span class="nr">10</span><h2>Aneksy</h2><span class="szept">sześć</span></div>
+  <div class="tyt-sek"><span class="nr">10</span><h2>Aneksy</h2><span class="szept">siedem</span></div>
   <p>Po akceptacji sekcje 1–9 są zamrożone. Zmiany trafiają wyłącznie tutaj, jako datowane aneksy. Zmiana celu albo wybranego wariantu oznacza nowy plan z linkiem do tego.</p>
   <h3>Aneks A — 2026-12-22: E3 zaczyna się od karty, która zostaje po „Tak”</h3>
   <p><b>Powód.</b> Łukasz sprawdził wydany panel 0.25.1 na żywo. „Tak” na karcie etapu otworzyło jedną nową sesję, ale karta została w panelu i na pasku, a wyniku nie było widać. W testach ten sam przebieg działa, więc usterkę widać tylko w aplikacji.</p>
@@ -493,6 +493,12 @@ footer .pis{font-family:var(--pis); font-size:1.2rem; color:var(--glina); margin
   <p><b>Ryzyko.</b> Gdy układ E6 się nie spodoba, część napisów z E7 trzeba będzie poprawić. Zabezpieczenie: każda część i E7 to osobne scalenia, które da się cofnąć; punkt powrotu to commit <code>3413aa3</code>.</p>
   <p><b>Bez zmian.</b> Cel planu, wygląd Szlaku, zakres E7 i osobna zgoda na każde wydanie.</p>
   <p><b>Zgoda:</b> „E5, E6 i E7, bez wydania”, „Tak, na lokalny main”, „Do 95%” limitu tygodnia, „Tak, dodaj” w sprawie sekcji „Kontekst” (Łukasz, 2026-12-24).</p>
+  <h3>Aneks G — 2026-12-24: wydania 2 i 3 wychodzą jako jedno, razem z nowym logo</h3>
+  <p><b>Powód.</b> E4–E7 skończyły się bez wydania, a plan NOWY_WYGLAD doszedł do swojego wydania w E5. Dwa wydania jedno po drugim kazałyby zespołowi aktualizować dwa razy.</p>
+  <p><b>Zmiana.</b> Wydania 2 i 3 tego planu wychodzą razem z E5 planu NOWY_WYGLAD, jako <code>relai</code> 4.0.0 i dziewięć modów. Przed nim Łukasz ogląda panel, paski i mody w aplikacji. Ten plan zamyka się po tym wydaniu i odbiorze.</p>
+  <p><b>Bez zmian.</b> Cel planu, zakres etapów i osobna zgoda na każdy krok wydania.</p>
+  <p><b>Ryzyko.</b> Nowy panel trafia do zespołu później, a wydanie jest większe. Zabezpieczenie: pełne testy na bieżącej wersji aplikacji i na 2.1.295 oraz raport wydania bez czerwonych pozycji.</p>
+  <p><b>Zgoda:</b> „Razem, na końcu E5” i „4.0.0” (Łukasz, 2026-12-24).</p>
 </section>
 
 <footer>

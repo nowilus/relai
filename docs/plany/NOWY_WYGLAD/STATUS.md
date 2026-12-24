@@ -10,7 +10,7 @@ Plan: [PLAN.html](PLAN.html) · Utworzony: 2026-12-23 · Status planu: **ZAAKCEP
 | E2 | Rysunki i wspólny kod | ZREALIZOWANY 2026-12-24 | [PROMPT_ETAP_2.md](PROMPT_ETAP_2.md) | Szlak, sześć scen, 48 ikon i nagłówki Nunito we wspólnym kodzie; niewydany |
 | E3 | Plany HTML | ZREALIZOWANY 2026-12-24 | [PROMPT_ETAP_3.md](PROMPT_ETAP_3.md) | nowy szablon planów i pakietu przekazania w stylu Szlaku, Nunito, jasny i ciemny, druk; niewydany; [WPIS_ETAP_3.md](WPIS_ETAP_3.md) |
 | E4 | Pozostałe mody | ZREALIZOWANY 2026-12-24 | [PROMPT_ETAP_4.md](PROMPT_ETAP_4.md) | siedem modów ma panele w Szlaku, osiem paneli razem; niewydany, w aplikacji jeszcze nieobejrzany; [WPIS_ETAP_4.md](WPIS_ETAP_4.md) |
-| E5 | Logo, README i wydanie | OCZEKUJE | — | wydanie 1; po E7 planu USPRAWNIENIA_PANELU |
+| E5 | Logo, README i wydanie | GOTOWY DO STARTU | [PROMPT_ETAP_5.md](PROMPT_ETAP_5.md) | wydanie 1, wspólne z panelem: `relai` 4.0.0 i dziewięć modów (D-101) |
 | E6 | Strona | OCZEKUJE | — | kontrole strony wracają (D-97) |
 | E7 | Film i zamknięcie | OCZEKUJE | — | wydanie 2; po nim plan LEKKA_INSTALACJA |
 
@@ -25,6 +25,9 @@ Plan: [PLAN.html](PLAN.html) · Utworzony: 2026-12-23 · Status planu: **ZAAKCEP
 - **Obejrzenie paneli siedmiu modów w aplikacji, ciemny i jasny wygląd** · źródło: wpis dziennika 2026-12-24 (E4) · **OTWARTA**
 - **Słowo na przełączniku ramki w panelu agentów („Ramka: rysunek”, dziś znaczy drogę bez ramki)** · źródło: wpis dziennika 2026-12-24
   (E4) · **OTWARTA**
+- **Logo: odświeżyć obecny znak czy narysować nowy** · źródło: plan, sekcja 9 · **ROZSTRZYGNIĘTA 2026-12-24 — „Nowy znak w stylu pasków”** (D-101)
+- **Numer wydania w E5** · źródło: plan, sekcja 9 · **ROZSTRZYGNIĘTA 2026-12-24 — „4.0.0”**, jedno wydanie „Razem, na końcu E5” (D-101)
+- **Zgoda na zlecenie arkusza znaku dla Codeksa** · źródło: plan, sekcja 9 · **OTWARTA**, pytanie padnie w E5 przed wysłaniem
 
 ## Dziennik wdrożenia
 
@@ -49,3 +52,5 @@ Plan: [PLAN.html](PLAN.html) · Utworzony: 2026-12-23 · Status planu: **ZAAKCEP
   120 KB. Trzy próbne plany bez ubytku treści, 184–240 KB. Łukasz: „Scal E3”.
 - 2026-12-24 — E4 zamknięty i scalony (`57238d1`): panel agentów, kokpit modów i sześć małych paneli w Szlaku, te same dane i przyciski co
   przed etapem. Łukasz: „Scal E4”. Obejrzenie w aplikacji po scaleniu E5 panelu.
+- 2026-12-24 — E7 planu USPRAWNIENIA_PANELU zamknięty, więc E5 gotowy do startu. Łukasz wybrał nowy znak, jedno wspólne wydanie i numer 4.0.0;
+  `PROMPT_ETAP_5.md` wygenerowany.

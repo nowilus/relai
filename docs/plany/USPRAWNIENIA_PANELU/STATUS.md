@@ -61,7 +61,8 @@ Materiał źródłowy: [możliwości aplikacji](ROZPOZNANIE/A_mozliwosci.md), [w
 - **Paski w bardzo wąskim oknie (31–46 kolumn): przyciski wychodzą poza okno albo zachodzą na „Panel”** · źródło: wpis dziennika
   2026-12-24 (E7) · dotyczy też „Zostań” na pasku cache przy 31 · **ROZSTRZYGNIĘTA 2026-12-24 — „tak”, poprawione**: słowa i przyciski schodzą
   pod spód; do obejrzenia razem z resztą pasków
-- **Wydanie 2: tag, wypchnięcie i publikacja** · źródło: plan, sekcja 9; Aneks F · **OTWARTA**, po obejrzeniu panelu przez Łukasza
+- **Wydanie 2: tag, wypchnięcie i publikacja** · źródło: plan, sekcja 9; Aneks F · **OTWARTA**, po obejrzeniu panelu przez Łukasza; wychodzi razem
+  z E5 planu NOWY_WYGLAD jako `relai` 4.0.0 (Aneks G)
 
 ## Dziennik wdrożenia
 
@@ -113,3 +114,4 @@ Materiał źródłowy: [możliwości aplikacji](ROZPOZNANIE/A_mozliwosci.md), [w
 - 2026-12-24 — E7 zamknięty: Łukasz dostał galerię ekranów i próbny panel w aplikacji i przyjął etap („Przyjmuję E7”) mimo punktu 1
   Weryfikacji. Wszystkie etapy są zrealizowane; plan zostaje otwarty do wydania 2 i odbioru, bramki wyżej.
 - 2026-12-24 — poprawka po E7, za zgodą Łukasza: pasek planu i pasek cache mieszczą się w oknie od 31 kolumn. Panel 1687 z 1687, cache 524 z 524.
+- 2026-12-24 — Aneks G („Razem, na końcu E5”): wydania 2 i 3 wychodzą jako jedno, w E5 planu NOWY_WYGLAD. Potem odbiór i zamknięcie tego planu.
