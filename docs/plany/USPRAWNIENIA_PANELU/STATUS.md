@@ -16,7 +16,7 @@ E1 i E2 planu [NOWY_WYGLAD](../NOWY_WYGLAD/STATUS.md), potem E5 (razem z E3 i E4
 | E4 | Rama panelu | ZREALIZOWANY 2026-12-23 | [PROMPT_ETAP_4.md](PROMPT_ETAP_4.md) | pas pod zakładkami, tabela wersji, podział `register.tsx` osobnym commitem; niewydany, wyjdzie z wydaniem 2 (E6) |
 | E5 | „Teraz” i Komendy | ZREALIZOWANY 2026-12-24 | [PROMPT_ETAP_5.md](PROMPT_ETAP_5.md) | „Teraz” pierwsza i domyślna, Komendy w kaflach, zakładki z ikoną, wszystko w Szlaku; niewydany, w aplikacji jeszcze nieobejrzany; [WPIS_ETAP_5.md](WPIS_ETAP_5.md) |
 | E6 | Koszty, Dokumenty, Mapa, Pomoc | ZREALIZOWANY 2026-12-24 | [PROMPT_ETAP_6.md](PROMPT_ETAP_6.md) | trzy części naraz: [A Koszty](WPIS_ETAP_6A.md), [B Dokumenty](WPIS_ETAP_6B.md), [C Mapa i Pomoc](WPIS_ETAP_6C.md); wydanie 2 przygotowane, niewydane, w aplikacji jeszcze nieobejrzane |
-| E7 | Angielski i zamknięcie | W TOKU | [PROMPT_ETAP_7.md](PROMPT_ETAP_7.md) | krok 1 (odczyt i słownik) w jednej sesji, krok 2 (napisy) w trzech naraz; wydanie 3 |
+| E7 | Angielski i zamknięcie | W TOKU | [PROMPT_ETAP_7.md](PROMPT_ETAP_7.md) | krok 1 (odczyt i słownik) w jednej sesji, krok 2 (napisy) w czterech częściach naraz; wydanie 3 |
 
 Materiał źródłowy: [możliwości aplikacji](ROZPOZNANIE/A_mozliwosci.md), [wygoda](ROZPOZNANIE/B_ux.md),
 [kod](ROZPOZNANIE/C_kod.md), [próba i wzór](ROZPOZNANIE/D_proba_E3.md). Numery K i U z planu to punkty C1 i B3 tych raportów.
@@ -95,3 +95,7 @@ Materiał źródłowy: [możliwości aplikacji](ROZPOZNANIE/A_mozliwosci.md), [w
 - 2026-12-24 — E6 zamknięty i scalony w trzech częściach (`f8571d7`, `e2478b5`, `e087e81`): sześć zakładek w Szlaku, Koszty z Oszczędnościami
   i „Kontekstem”, prawdziwy filtr w Dokumentach, start etapu z Mapy. Kod starej kartki usunięty. Panel 809 z 809 na 2.1.355 i 804 z 809 na 2.1.295.
 - 2026-12-24 — E7 rozpoczęty: krok 1, odczyt angielskich dokumentów i słownik.
+- 2026-12-24 — E7, krok 1 scalony (`1db43d3`): panel czyta dokumenty angielskiego projektu, słownik w `core/panel/`, dwaj strażnicy polskich
+  słów, rama i „Teraz” po angielsku. Panel 916 z 916 na 2.1.355 i 911 z 916 na 2.1.295 (pięć znanych). [WPIS_ETAP_7_1.md](WPIS_ETAP_7_1.md).
+- 2026-12-24 — E7, krok 2 rozpoczęty w czterech częściach zamiast trzech: `progress/` i `cache-keeper/` wydzielone z części C do części D, bo to
+  osobne mody z własnymi testami, a rozłączne pliki pozwalają pracować naraz.
