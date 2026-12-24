@@ -12,12 +12,13 @@ import type { BarButton, Tone, Words } from './bar-draw'
 import { askingWords, hintOf } from './band'
 import type { NextRow, Waiting } from './band'
 import type { Work } from './focus'
-import { translator, pl } from './core/lang.mjs'
+import { language, translator, pl } from './core/lang.mjs'
 import { EN } from './core/words-bar.mjs'
 import type { ActionKey } from './next-step'
 import { hasWarning } from './core/decisions.mjs'
 import { drawnButton, type ButtonIcon } from './core/drawnbutton.mjs'
 import { fit, isDrawable, measure, wordsSvg, wrap } from './core/drawntext.mjs'
+import { statusWords } from './core/plan-state.mjs'
 import type { Stage } from './core/plan-state.mjs'
 import { placeBar, placeUnder, roadTiles, type BarSize } from './plan-road'
 import { signpost } from './core/signpost.mjs'
@@ -62,8 +63,6 @@ const SIZE = { title: 11, name: 13.5, words: 12 } as const
 
 const ICON: Readonly<Record<ActionKey, ButtonIcon>> = { pick: 'list', start: 'play', open: 'beside', show: 'eye', commit: 'push', session: 'beside' }
 const STATE: Readonly<Record<string, StageState>> = { ZREALIZOWANY: 'done', POMINIĘTY: 'skipped', 'W TOKU': 'now', 'GOTOWY DO STARTU': 'ready' } // pl:read
-// A closed plan's status stands in the note where no stage can: its Polish word in small letters, as the others
-const PLAN_NOTE: Readonly<Record<string, string>> = { ZREALIZOWANY: pl('zrealizowany') } // pl:read
 const NOTE: Readonly<Record<StageState, string>> = { done: pl('zamknięty'), skipped: pl('pominięty'), now: pl('w toku'), ready: pl('gotowy do startu'), wait: pl('czeka') }
 const NOTE_TONE: Readonly<Record<StageState, Tone>> = { done: 'ok', skipped: 'm', now: 'here', ready: 'run', wait: 'm' }
 const STEP_TONE = { info: 't', ok: 'ok', error: 'bad' } as const
@@ -205,8 +204,9 @@ export function planBar(el: AnyTable, p: PlanBar): RenderElement {
   const state = chosen ? stateOf(w, plan, chosen) : 'wait'
   const read = p.points
   const points = read && chosen && state === 'now' && read.stage === chosen.id && read.total > 0 ? read : null
-  const planned = PLAN_NOTE[plan.planStatus ?? ''] ?? (plan.planStatus ?? 'status nieznany').toLowerCase()
-  const note = chosen ? tr(NOTE[state]) : tr(planned)
+  // With no stage, the plan's own status, or a branch card's: in Polish in small letters as it stands
+  const planned = plan.planStatus ?? 'status nieznany'
+  const note = chosen ? tr(NOTE[state]) : language() === 'en' ? statusWords(planned) : planned.toLowerCase()
   const noteTone = chosen ? NOTE_TONE[state]! : 'run'
   const drawPipe = (px: number) => {
     const pipe = points && Svg && px >= PIPE.least ? pointsPipe(points.done, points.total, Math.floor(Math.min(PIPE.most, px))) : null

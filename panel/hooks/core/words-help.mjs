@@ -16,7 +16,7 @@ export const EN = Object.freeze({
   'Przygotuj…': 'Prepare…',
   'Frazy sesji: {1}. Kółko: fraza tylko czyta projekt ({2}). Romb: fraza idzie przez kartę ({3}).':
     'Session phrases: {1}. A circle: the phrase only reads the project ({2}). A diamond: the phrase goes through a card ({3}).',
-  'Gotowe frazy': 'Ready phrases',
+  'Gotowe frazy': 'Ready-made phrases',
   'Do uzupełnienia': 'To fill in',
   'Wpisz brakującą część, sprawdź podgląd i przygotuj kartę.': 'Type the missing part, check the preview and prepare the card.',
   'Co robi każda fraza': 'What each phrase does',

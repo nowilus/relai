@@ -34,7 +34,7 @@ const manifest = JSON.stringify({ runId: RUN, tasks: [{ id: 't1', status: 'done'
 const archived = (title: string, status: string, stage: string) => `# STATUS — plan ${title}\n\nPlan: [PLAN.html](PLAN.html) · **${status} 2026-09-24**\n\n| ${stage} |\n`
 const ENGLISH_MAP = {
   ...ENGLISH,
-  [`${CWD}/docs/plany/SECOND_ROAD/STATUS.md`]: '# STATUS\n\nPlan: [PLAN.html](PLAN.html) · **ON HOLD 2026-12-10** · Execution model for stages: Opus, in Claude Code\n\n| Stage | Name | Status |\n|---|---|---|\n| E1 | Gravel | PENDING |\n\n## Branches\n\n| Branch | What it is about | Source stage | Status |\n|---|---|---|---|\n| LOOSE_END | A thread from nowhere | E9 | CLOSED 2026-12-02 |\n',
+  [`${CWD}/docs/plany/SECOND_ROAD/STATUS.md`]: '# STATUS\n\nPlan: [PLAN.html](PLAN.html) · **ON HOLD 2026-12-10** · Execution model for stages: Opus, in Claude Code\n\n| Stage | Name | Status |\n|---|---|---|\n| E1 | Gravel | PENDING |\n\n## Branches\n\n| Branch | What it is about | Source stage | Status |\n|---|---|---|---|\n| LOOSE_END | A thread from nowhere | E9 | CLOSED 2026-12-02 |\n| OTHER_END | A thread the command wrote | E9 | **OTWARTA** |\n',
   [`${CWD}/docs/archive/plans/OLD_PLAN/STATUS.md`]: archived('OLD_PLAN', 'COMPLETED', 'Stage | Name | Status |\n|---|---|---|\n| E1 | Ancient stone | COMPLETED 2026-09-24'),
   [`${RUN_DIR}/zadania.json`]: tasks(['Core work', 'Core checks', 'Panel work']),
   [`${RUN_DIR}/manifest.json`]: manifest,
@@ -58,6 +58,9 @@ const priced = (screens: Screen[]): Screen[] => screens.map((s) => (s.tab === 'm
 const sheetOf = <T extends Record<string, string>>(files: T, path: string, head: readonly string[], rows: readonly string[]) => ({ ...files, [`${CWD}/${path}`]: [...head, ...rows].join('\n') })
 const OWN_EN = sheetOf(ENGLISH, 'docs/COMMANDS.md', ['# COMMANDS', '', '## Commands', '', '| Command | What it does | When |', '|---|---|---|'], ['| `/relai-release` | checks whether a release may go out | before a release |', '', '## Phrases that work', '', '| You say | What happens |', '|---|---|', '| “status check” | a short report |', '| “make a plan for …” | a plan appears in docs/plany |'])
 const OWN_PL = sheetOf(POLISH, 'docs/KOMENDY.md', ['# KOMENDY', '', '## Komendy', '', '| Komenda | Co robi | Kiedy |', '|---|---|---|'], ['| `/relai-release` | sprawdza, czy można wydać | przed wydaniem |', '', '## Frazy, które działają', '', '| Powiesz | Co się stanie |', '|---|---|', '| „sprawdź status” | krótki raport |', '| „przygotuj plan …” | plan w docs/plany |'])
+
+// The session works on a branch whose card carries a Polish status, with packets and without
+const carded = (packets: string) => ({ ...ENGLISH, ...focusFile({ kind: 'branch', card: 'SIDE_ROAD' }), [`${CWD}/docs/fixy/SIDE_ROAD/ODNOGA.md`]: `# BRANCH SIDE_ROAD\n\nStatus: **OTWARTA**\n\n${packets}` })
 
 // A run not yet started: its crew can be edited
 const unstarted = <T extends Record<string, string>>(files: T) => Object.fromEntries(Object.entries(files).filter(([k]) => !k.endsWith('manifest.json'))) as T
@@ -111,6 +114,10 @@ const SCREENS: Screen[] = priced([
   { name: 'Map: a plan that cannot be read', tab: 'map', english: unread(ENGLISH), polish: unread(POLISH) },
   { name: 'Map: no plan', tab: 'map', english: ENGLISH_PLANLESS, polish: POLISH_PLANLESS, reach: unfoldAll() },
   { name: 'Map: the narrowest pane', tab: 'map', columns: 31, english: ENGLISH_MAP, polish: POLISH_MAP, reach: unfoldAll() },
+  { name: 'Map: the work on a branch', tab: 'map', english: carded('## Verification\n\n- [ ] P1 first\n') },
+  { name: 'Map: the work on a branch without packets', tab: 'map', english: carded('') },
+  { name: 'Plan bar: a branch', tab: 'bar', english: carded('## Verification\n\n- [ ] P1 first\n') },
+  { name: 'Plan bar: a branch without packets', tab: 'bar', english: carded('') },
   { name: 'Help', tab: 'help' },
   { name: 'Help: every phrase in full', tab: 'help', reach: unfoldAll(['fold-help:mods', 'fold-help:sheet']) },
   { name: 'Help: the cheat sheet', tab: 'help', english: OWN_EN, polish: OWN_PL, reach: unfoldAll(['fold-help:mods']) },
@@ -176,7 +183,7 @@ describe('what part C says itself', () => {
     await ui.press({ key: 'tab-help' })
     await ui.press({ key: 'fold-help:mods' })
     const said = heardIn(await ui.drawn()).map((h) => h.text)
-    expect(said).toContain('What each mod is for')
+    expect(said.some((t) => t.startsWith('What each mod is for'))).toBe(true) // 2.1.295 writes the count into the heading
     expect(said.some((t) => t.startsWith('When: '))).toBe(true)
     expect(said.some((t) => t.startsWith('Command'))).toBe(true)
   })
@@ -209,7 +216,7 @@ describe('what part C says itself', () => {
   test('the next step and what goes to the chat are English in an English project', () => {
     setLanguage('en')
     expect(commitLabel(REPO)).toBe('Commit and push')
-    expect(repoWords(REPO)).toBe('2 unsaved files, 1 unpushed commit in the folder')
+    expect(repoWords(REPO)).toBe('2 uncommitted files, 1 unpushed commit in the folder')
     expect(commitPrompt(REPO)).toContain('Commit and push. First check the scope: git status and git diff.')
     expect(commitPrompt({ ...REPO, hasRemote: false })).toContain('Commit. First check')
     expect(stepOf({ consent: { stage: 'E2' } })).toEqual({ kind: 'next', tone: 'info', words: 'E2 is waiting for your consent', actions: [{ key: 'start', label: 'Let’s start' }] })

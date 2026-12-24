@@ -10,12 +10,6 @@ export const EN = Object.freeze({
   'gotowy do startu': 'ready to start',
   'czeka': 'waiting',
   'etapów poza widokiem: {1}': 'stages out of view: {1}',
-  'status nieznany': 'status unknown',
-  'zaakceptowany': 'accepted',
-  'do akceptacji': 'awaiting approval',
-  'częściowo zrealizowany': 'partially done',
-  'wstrzymany': 'on hold',
-  'zrealizowany': 'done',
   '{1} z {2}': '{1} of {2}',
   '{1} z {2} punktów': '{1} of {2} checks',
   '{1} · odnoga': '{1} · branch',
@@ -53,7 +47,7 @@ export const EN = Object.freeze({
   'Otwórz obok': 'Open beside',
 
   // What the folder holds
-  'niezapisany plik|niezapisane pliki|niezapisanych plików': 'unsaved file|unsaved files',
+  'niezapisany plik|niezapisane pliki|niezapisanych plików': 'uncommitted file|uncommitted files',
   'niewysłany commit|niewysłane commity|niewysłanych commitów': 'unpushed commit|unpushed commits',
   '{1} w folderze': '{1} in the folder',
   'Commit i push': 'Commit and push',
@@ -63,7 +57,7 @@ export const EN = Object.freeze({
   'Najpierw sprawdź zakres: git status i git diff.': 'First check the scope: git status and git diff.',
   'W folderze mogą być zmiany z innych sesji: do commita wchodzą tylko pliki tej pracy, a resztę wymień i zapytaj, co z nią zrobić.':
     'The folder may hold changes from other sessions: commit only the files of this work, list the rest and ask what to do with it.',
-  'Wiadomość commita według reguł projektu.': 'Write the commit message by the rules of the project.',
+  'Wiadomość commita według reguł projektu.': 'Follow the project’s rules for the commit message.',
   'Na końcu wyślij commity do zdalnego repozytorium i podaj wynik.': 'At the end push the commits to the remote repository and report the result.',
 
   // What a press came to
@@ -78,11 +72,11 @@ export const EN = Object.freeze({
   'aplikacja nie oddała listy sesji': 'the app returned no list of sessions',
   'Znajdziesz ją na liście sesji po lewej.': 'You will find it in the list of sessions on the left.',
   'aplikacja odmówiła': 'the app refused',
-  'Nie otwarto sesji obok': 'The session was not opened beside',
+  'Nie otwarto sesji obok': 'The session could not be opened beside this one',
   'Nie ma już czego zapisać, nic nie wysłano': 'Nothing is left to save; nothing was sent',
   'Naciśnięto „{1}” na pasku RelAI': 'Pressed “{1}” on the RelAI bar',
   'Napisz polecenie w czacie.': 'Type the request in the chat.',
   'Nie wysłano „{1}”': '“{1}” was not sent',
   'Spróbuj ponownie.': 'Try again.',
-  'Nie wykonano kliknięcia': 'The press did not work',
+  'Nie wykonano kliknięcia': 'The click did not work',
 });

@@ -8,5 +8,5 @@ export const EN = Object.freeze({
   'powtórzone id: {1}': 'repeated id: {1}',
   'cykl zależności: {1}': 'a cycle of dependencies: {1}',
   'zadania.json nieczytelny albo pusty': 'zadania.json is unreadable or empty',
-  'plik jest uszkodzony, więc panel go nie nadpisuje. Popraw go ręcznie albo usuń': 'the file is damaged, so the panel does not write over it. Fix it by hand or delete it',
+  'plik jest uszkodzony, więc panel go nie nadpisuje. Popraw go ręcznie albo usuń': 'the file is damaged, so the panel will not overwrite it. Fix it by hand or delete it',
 });

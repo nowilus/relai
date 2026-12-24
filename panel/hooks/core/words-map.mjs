@@ -23,7 +23,7 @@ export const EN = Object.freeze({
   'Ta sesja': 'This session',
   'Nie wybrano pracy tej sesji': 'This session has no work chosen',
   'Naciśnij „Wybierz pracę…” na pasku planu albo „Zmień” na „Teraz”.': 'Press “Choose work…” on the plan bar, or “Change” on “Now”.',
-  'Nie odczytano pracy tej sesji': 'The work of this session was not read',
+  'Nie odczytano pracy tej sesji': 'Could not read the work of this session',
   'koszt tej pracy: {1}': 'cost of this work: {1}',
   'Poza planem': 'Outside the plan',
   'szczegóły w sekcji „Poza etapem”': 'details under “Outside stages”',
@@ -32,13 +32,9 @@ export const EN = Object.freeze({
   'karta bez paczek do odhaczenia': 'the card has no packets to tick off',
   '{1} (odnoga)': '{1} (branch)',
   'bez statusu': 'no status',
-  'otwarta': 'open',
-  'zamknięta': 'closed',
-  'przeniesiona': 'moved',
   'w toku {1}': 'in progress: {1}',
   'Uruchom etap {1}…': 'Start stage {1}…',
   'Aktywny plan': 'Active plan',
-  'status nieznany': 'status unknown',
   'Planu nie da się odczytać': 'The plan cannot be read',
   'Nie ma aktywnego planu': 'There is no active plan',
   'Linia „Aktywny plan” w CLAUDE.md mówi „brak” albo jej nie ma. Nowy plan przygotujesz na „Teraz”.': 'The “Active plan” line in CLAUDE.md says “none” or is missing. Prepare a new plan on “Now”.',
@@ -61,7 +57,7 @@ export const EN = Object.freeze({
   'Zadania załogi przypisane do etapu': 'Crew tasks assigned to this stage',
   'przebieg {1}': 'run {1}',
   ' (status spoza listy)': ' (status not on the list)',
-  'Odnogi spoza etapów tego planu': 'Branches from no stage of this plan',
+  'Odnogi spoza etapów tego planu': 'Branches not tied to a stage of this plan',
 
   // The sections
   'Paczki odnogi': 'Branch packets',
@@ -84,9 +80,9 @@ export const EN = Object.freeze({
   '{1} · wszystkie sesje projektu': '{1} · all sessions of the project',
   'Archiwum': 'Archive',
   'Archiwum planów': 'Plan archive',
-  'Ostatnio zamknięty na górze.': 'The plan closed last is on top.',
+  'Ostatnio zamknięty na górze.': 'Most recently closed first.',
   'Koszty ze wszystkich zmierzonych sesji projektu ({1}), według cen API z {2} ({3}). Starsze pomiary nie mają zapisanego etapu.':
-    'Costs of all measured sessions of the project ({1}), by API prices of {2} ({3}). Older measurements have no stage recorded.',
+    'Costs of all measured sessions of the project ({1}), at API prices from {2} ({3}). Older measurements have no stage recorded.',
 
   // What a call of a stage cost, by its four parts
   'wejście': 'input',

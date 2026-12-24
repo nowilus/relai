@@ -12,7 +12,7 @@ import { PANEL_ICONS } from './core/icons-panel.mjs'
 import { FLOW, THEME } from './core/theme.mjs'
 import { measure, wrap } from './core/drawntext.mjs'
 import { isPlain, plain } from './core/trailkit.mjs'
-import { translator } from './core/lang.mjs'
+import { language, translator } from './core/lang.mjs'
 import { EN } from './core/words-map.mjs'
 import { MERGE_FILE, splitStage } from './core/flow.mjs'
 import type { Branch, MapStage, Merges, PlanNode } from './core/flow.mjs'
@@ -130,7 +130,7 @@ export function mapTab(c: Ctx, p: Parts, md: MapData, s: MapCtx): TabView {
     if (ms.kind === 'outside') return { ...base, title: tr`Poza planem`, note: joined([cost, tr`szczegóły w sekcji „Poza etapem”`]) }
     if (ms.kind === 'plan') return { ...base, acts: cardStart(), title: ms.stage ? `${ms.plan} · ${ms.stage.id}` : ms.plan, note: joined([ms.stage ? statusWords(ms.stage.status) : tr`bez etapu w toku`, cost, ms.stage?.name]) }
     const count = packets.length ? tr`zamknięte ${packetsDone} z ${packets.length} paczek` : tr`karta bez paczek do odhaczenia`
-    return { ...base, title: tr`${ms.card} (odnoga)`, note: joined([ms.status ? tr(ms.status.toLowerCase()) : tr`bez statusu`, count, cost, ms.now && tr`w toku ${joined([ms.now.id, ms.now.name])}`]), ...points(packetsDone, packets.length) }
+    return { ...base, title: tr`${ms.card} (odnoga)`, note: joined([ms.status ? (language() === 'en' ? statusWords(ms.status) : ms.status.toLowerCase()) : tr`bez statusu`, count, cost, ms.now && tr`w toku ${joined([ms.now.id, ms.now.name])}`]), ...points(packetsDone, packets.length) }
   }
 
   // ---------- the start of a stage ----------
@@ -209,7 +209,9 @@ export function mapTab(c: Ctx, p: Parts, md: MapData, s: MapCtx): TabView {
   // ---------- a stage ----------
   const branchLine = (key: string, b: Branch) => {
     const look = b.status ? FLOW.branch[b.status as keyof typeof FLOW.branch] : FLOW.unknown
-    const words = b.statusWords ? clip(b.statusWords, 48) + (b.status ? '' : tr` (status spoza listy)`) : tr`bez statusu`
+    // RelAI's commands write Polish statuses into an English STATUS.md too: those are said, an English one stands as written
+    const said = b.status && language() === 'en' && b.statusWords.startsWith(b.status) ? statusWords(b.statusWords) : b.statusWords
+    const words = b.statusWords ? clip(said, 48) + (b.status ? '' : tr` (status spoza listy)`) : tr`bez statusu`
     return (
       <Box key={key} flexDirection="column">
         <Text bold color={look.color}>{`${look.mark} ${b.name} · ${words}`}</Text>
