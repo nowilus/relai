@@ -50,6 +50,16 @@ export function treeWeight(node: unknown): number {
 
 export const isLight = (tree: unknown): boolean => treeWeight(tree) <= DRAW_LIMIT && JSON.stringify(tree).length <= TREE_CHARS
 
+/** The tree of `draw` with all the drawing its budget holds: first without the light under the pointer, at last in words. */
+export function withinBudget<T>(how: TrailHow, draw: (how: TrailHow) => T): T {
+  const some = [how, { ...how, isLit: false }].filter((x) => x.isDrawn)
+  for (const x of some) {
+    const tree = draw(x)
+    if (isLight(tree)) return tree
+  }
+  return draw({ ...how, isDrawn: false, isLit: false })
+}
+
 export type Pick = { key: string, label: string, isOn: boolean, icon: TrailAct['icon'], press: () => void }
 /**
  * One value of a group, or a switch: the chosen one has a tick and the bright sign; in words it keeps the dot of the

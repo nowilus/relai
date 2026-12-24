@@ -107,7 +107,7 @@ export function trailRows(el: Table, how: TrailHow, key: string, stops: readonly
           <Box key="sides" flexDirection="column" flexShrink={0}>
             {some.map((s) => (s.sides.length === 1 && s.sides[0]?.isTall ? s.sides[0].el : (
               <Box key={`${s.key}~s`} flexDirection="row" flexShrink={0}>
-                {empty('lane', 0, LANE)}
+                {empty('lane', 1, LANE)}
                 <Box key="col" flexDirection="column" flexShrink={0}>{empty('drop', 1, 6)}<Box key="row" flexDirection="row" flexShrink={0}>{sidesOf(s).flatMap((x, k) => (k ? [empty(`g${k}`, GAP, 1), x] : [x]))}</Box></Box>
               </Box>
             )))}
