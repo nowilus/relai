@@ -3,8 +3,8 @@
 
 import { describe, expect, test, type TestBody } from 'claude-code/testing'
 import { MOD_FORMS } from './core/commands.mjs'
-import { breakdownOf, buttonsOf, costsWorld, describedImage, endOf, heard, keysOf, leftBehind, ledger, measured, openPart, openParts, readAll, routed, saved } from './costs-fixture'
-import { P, drawings, has, isDrawingEngine, kids, mount, open, sceneSays, start, walk, within } from './tabs-fixture'
+import { breakdownOf, buttonsOf, costsWorld, describedImage, heard, keysOf, leftBehind, ledger, measured, openPart, openParts, readAll, routed, saved } from './costs-fixture'
+import { P, drawings, endOf, has, isDrawingEngine, kids, mount, open, sceneSays, start, walk, within } from './tabs-fixture'
 import type { Any } from './tabs-fixture'
 import { CARDS } from './cost-rows'
 

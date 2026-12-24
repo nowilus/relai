@@ -2,7 +2,7 @@ import { expect, mock, type TestBody } from 'claude-code/testing'
 import type { On, RenderElement, RenderNode } from 'claude-code'
 import { FORMS, MOD_FORMS } from './core/commands.mjs'
 import { holdsDrawing } from './bar-draw'
-import { isBarOfWords, wordsOf } from './drawn-fixture'
+import { drawnCells, isBarOfWords, wordsOf } from './drawn-fixture'
 import { focusPath } from './focus'
 import { DRAW_CHARS, DRAW_LIMIT, treeWeight } from './pane-parts'
 
@@ -122,6 +122,42 @@ export async function isDrawingEngine($: Engine): Promise<boolean> {
   const isInWords = await isBarOfWords(band as never)
   await band.unmount()
   return !isInWords
+}
+
+// ---------- how tall it stands ----------
+export const CELL = 7.5
+const LINE = 20
+const keyOf = (n: RenderNode) => String((n as { key?: string }).key ?? P(n).key ?? '')
+/** How far down the pane the element under `key` ends, CSS px, its texts broken at the pane's width; null: not there. */
+export function endOf(tree: Any, key: string, px: number): number | null {
+  let found: number | null = null
+  const room = (p: Record<string, unknown>, side: 'X' | 'Y') => Number(p[`padding${side}`] ?? p.padding ?? 0)
+  const place = (n: RenderNode, top: number, w: number): number => {
+    const tall = heightOf(n, top, w)
+    if (typeof n !== 'string' && keyOf(n) === key) found = top + tall
+    return tall
+  }
+  const heightOf = (n: RenderNode, top: number, w: number): number => {
+    if (typeof n === 'string') return 0
+    const p = P(n)
+    if (n.type === 'Svg') return Number(p.height ?? 0)
+    if (n.type === 'Button') return drawnCells(n) === null ? 28 : Number(P(kids(n).find((k) => P(k).height !== undefined)).height)
+    if (n.type === 'Input' || n.type === 'Select') return 28
+    if (n.type === 'Text') return Math.ceil((wordsOf(n).length * 6.8) / Math.max(1, w)) * LINE
+    const border = p.borderStyle ? 2 : 0
+    const inner = w - 2 * (room(p, 'X') * CELL + border)
+    const start = top + room(p, 'Y') * LINE + border
+    const flow = kids(n).filter((k) => P(k).position !== 'absolute')
+    const isRow = p.flexDirection === 'row' && !(p.flexWrap === 'wrap' && flow.every((k) => typeof k !== 'string' && k.type === 'Box'))
+    const gap = Number(p.rowGap ?? p.gap ?? 0) * LINE
+    let at = start
+    flow.forEach((k, i) => { if (!isRow) at += (i ? gap : 0) + place(k, at + (i ? gap : 0), inner) })
+    const body = isRow ? Math.max(0, ...flow.map((k) => place(k, start, inner))) : at - start
+    for (const over of kids(n).filter((k) => P(k).position === 'absolute')) place(over, start + Number(P(over).top ?? 0) * LINE, inner)
+    return body + 2 * (room(p, 'Y') * LINE + border)
+  }
+  if (tree) place(tree, 0, px)
+  return found
 }
 
 export const drawings = (tree: Any) => [...walk(tree)].filter((n) => n.type === 'Svg')

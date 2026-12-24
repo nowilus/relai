@@ -103,40 +103,6 @@ export function leftBehind(on: On, old: Record<string, unknown>): Record<string,
   return held
 }
 
-const CELL = 7.5
-const LINE = 20
-/** How far down the pane the element under `key` ends, CSS px (the model of now-tab.test.ts); null: not there. */
-export function endOf(tree: Any, key: string, px: number): number | null {
-  let found: number | null = null
-  const place = (n: RenderNode, top: number, w: number): number => {
-    const tall = tallOf(n, top, w)
-    if (typeof n !== 'string' && String((n as { key?: string }).key ?? P(n).key ?? '') === key) found = top + tall
-    return tall
-  }
-  const tallOf = (n: RenderNode, top: number, w: number): number => {
-    if (typeof n === 'string') return 0
-    const p = P(n)
-    const image = kids(n).find((k) => P(k).height !== undefined)
-    if (n.type === 'Svg') return Number(p.height ?? 0)
-    if (n.type === 'Button') return image ? Number(P(image).height) : 28
-    if (n.type === 'Text') return Math.ceil((wordsOf(n).length * 6.8) / Math.max(1, w)) * LINE
-    const border = p.borderStyle ? 2 : 0
-    const [padX, padY] = [Number(p.paddingX ?? p.padding ?? 0), Number(p.paddingY ?? p.padding ?? 0)]
-    const inner = w - 2 * (padX * CELL + border)
-    const start = top + padY * LINE + border
-    const flow = kids(n).filter((k) => P(k).position !== 'absolute')
-    const isRow = p.flexDirection === 'row' && !(p.flexWrap === 'wrap' && flow.every((k) => typeof k !== 'string' && k.type === 'Box'))
-    const gap = Number(p.rowGap ?? p.gap ?? 0) * LINE
-    let at = start
-    flow.forEach((k, i) => { if (!isRow) at += (i ? gap : 0) + place(k, at + (i ? gap : 0), inner) })
-    const body = isRow ? Math.max(0, ...flow.map((k) => place(k, start, inner))) : at - start
-    for (const over of kids(n).filter((k) => P(k).position === 'absolute')) place(over, start + Number(P(over).top ?? 0) * LINE, inner)
-    return body + 2 * (padY * LINE + border)
-  }
-  place(tree as RenderNode, 0, px)
-  return found
-}
-
 // ---------- the tab, part by part: one part stands open at a time, one split of "Wydane" too ----------
 const PARTS = ['spent', 'saved', 'limits', 'context', 'pricing'] as const
 const SPLITS = ['stages', 'models', 'agents', 'parts', 'turns'] as const

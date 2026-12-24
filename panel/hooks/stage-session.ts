@@ -21,14 +21,9 @@ import { canOf } from './since'
 // them), then the session itself — the app's start_session when the session offers it, else the
 // deep link through the system's URL handler, no shell. The window of "Tak" keeps its conversation.
 
-// What the last look at the tools found, for the Koszty tab's line; null before the first look
-let launchVia: 'link' | 'app' | null = null
-export const launchViaNow = () => launchVia
-
 export async function offersStart(h: Host): Promise<boolean> {
   const tools = await h.tools().catch(() => [])
-  launchVia = hasStartSession(tools.map((t) => t.name)) ? 'app' : 'link'
-  return launchVia === 'app'
+  return hasStartSession(tools.map((t) => t.name))
 }
 
 async function platform(h: Host) {

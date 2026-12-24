@@ -91,22 +91,25 @@ export function list(w, rows, part = { isStart: true, isEnd: true }) {
       : p.say(o.name, 12.5, x, mid + 4.4, ink('t'), room);
     const lit = o.isOpen ? `<rect x="1" y="1" width="${w - 2}" height="${h - 3}" rx="9" fill="${HUES[o.hue][1]}" opacity=".2"/>` : '';
     const ring = `<circle cx="${n(cx)}" cy="${n(mid)}" r="${n(px * 0.62)}" fill="var(--card2)" stroke="${INK}" stroke-width="2"/>`;
-    return `<g transform="translate(0 ${i * h})">${later(i, 0.04)}${lit}${way(cx, h, part.isStart && i === 0, part.isEnd && i === all.length - 1)}${ring}${o.share === null ? '' : gone(w, h, x, o.share, o.hue)}${p.put(o.icon, cx, mid, px * 0.86, true)}${words}${ends.body}</g></g>`;
+    return `<g transform="translate(0 ${i * h})">${later(i, 0.04)}${lit}${way(cx, h, part.isStart && i === 0, part.isEnd && i === all.length - 1)}${ring}${o.share === null ? '' : gone(w, h, x, o.share, o.hue, o.note ? x + Math.min(room.max, measure(o.note, 9.6)) : 0)}${p.put(o.icon, cx, mid, px * 0.86, true)}${words}${ends.body}</g></g>`;
   }).join('');
   const svg = p.done(w, h * all.length, body);
   if (svg.length >= MAX_CHARS) return null;
   return { svg, width: w, height: h * all.length, row: h, auras: all.map((o) => aura(w, h, { hue: o.hue, cx, mid, r: px * 0.62 })) };
 }
 
-/** The way gone under a row, a flag at its end. @param {number} w @param {number} h @param {number} x @param {number} raw @param {Hue} hue */
-function gone(w, h, x, raw, hue) {
+/**
+ * The way gone under a row, a flag at its end; where the words over it reach `wordsTo`, the flag stays low, under them.
+ * @param {number} w @param {number} h @param {number} x @param {number} raw @param {Hue} hue @param {number} wordsTo
+ */
+function gone(w, h, x, raw, hue, wordsTo) {
   const b = HUES[hue][1];
   const share = Math.max(0.02, Math.min(1, raw));
   const to = n(x + (w - x - 14) * share);
   const path = (/** @type {number} */ e) => `M${n(x)} ${h - 6}q${n((e - x) / 4)} -3.4 ${n((e - x) / 2)} 0t${n((e - x) / 2)} 0`;
   return `<path d="${path(w - 14)}" fill="none" stroke="var(--road)" stroke-opacity=".5" stroke-width="2.4" stroke-dasharray="1 5" stroke-linecap="round"/>`
     + `<g class="gr"><path d="${path(to)}" fill="none" stroke="${INK}" stroke-width="6" stroke-linecap="round"/><path d="${path(to)}" fill="none" stroke="${b}" stroke-width="3.4" stroke-linecap="round"/></g>`
-    + `<path d="M${to} ${h - 6}v-12h8l-2.2 3 2.2 3h-8" fill="${b}" stroke="${INK}" stroke-width="1.5" stroke-linejoin="round"/>`;
+    + `<path d="M${to} ${h - 6}${to < wordsTo + 3 ? 'v-6h6l-1.6 1.6 1.6 1.6h-6' : 'v-12h8l-2.2 3 2.2 3h-8'}" fill="${b}" stroke="${INK}" stroke-width="1.5" stroke-linejoin="round"/>`;
 }
 
 const HEAD = Object.freeze({ height: 34, font: 14.5 });

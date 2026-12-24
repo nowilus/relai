@@ -1,14 +1,13 @@
 import { describe, expect, mock, test, type TestBody } from 'claude-code/testing'
 import type { On, RenderElement, RenderNode } from 'claude-code'
 import { FORMS } from './core/commands.mjs'
-import { DIFF, SHEET_DRAW, THEME } from './core/theme.mjs'
+import { DIFF, THEME } from './core/theme.mjs'
 import { HIDDEN, rekey, retone, visible } from './skin'
 import { treeWeight } from './pane-parts'
 import { pressCommand } from './commands-fixture'
 
 // WYGLAD_PANELU E3 (Aneks E, P-044): the pane follows the app's appearance by itself. Texts and
-// frames in theme keys, every drawing in both palettes, a filled sheet under the light tabs and a
-// frame alone around the heavy ones; on the terminal no sheet at all.
+// frames in theme keys, every drawing in both palettes, every tab on the pane itself.
 
 type Engine = Parameters<TestBody>[0]
 
@@ -20,7 +19,6 @@ const FILES: Record<string, string> = {
 }
 const RAW = new Set([...Object.values(THEME), ...Object.values(DIFF)])
 const TABS = ['now', 'commands', 'costs', 'docs', 'map', 'help'] as const
-const TRAIL: readonly string[] = ['now', 'commands', 'costs', 'docs', 'map', 'help']
 
 function world(on: On) {
   mock.clock(on, { now: 1_000_000 })
@@ -80,33 +78,17 @@ describe('the pane in both appearances of the app (WYGLAD_PANELU E3)', () => {
     await ui.unmount()
   })
 
-  // "Teraz", "Komendy" (USPRAWNIENIA_PANELU E5), "Mapa" and "Pomoc" (E6) are in the trail look: on the pane itself, no sheet and no copy
-  test('every tab not yet in the trail look stands on a filled sheet, its frame in the drawing, the copy hidden once (Aneks F)', async ($, on) => {
+  // The trail look (USPRAWNIENIA_PANELU E5, E6): no sheet, so no hidden copy of a tab either
+  test('every tab stands on the pane itself: a drawing, no sheet and no copy, no key given twice', async ($, on) => {
     world(on)
     const ui = await mount($, 'desktop')
-    for (const tab of TRAIL) {
+    for (const tab of TABS) {
       await ui.press({ key: `tab-${tab}` })
       const tree = [...walk(await ui.drawn())]
-      expect(tree.some((n) => n.type === 'Svg')).toBe(true)
-      expect(tree.filter((n) => keyOf(n) === 'pane-sheet' || keyOf(n).endsWith(HIDDEN)).map(keyOf)).toEqual([])
+      expect(`${tab}: ${tree.some((n) => n.type === 'Svg')}`).toBe(`${tab}: true`)
+      expect(tree.filter((n) => keyOf(n) === 'pane-sheet' || keyOf(n).endsWith(HIDDEN)).map((n) => `${tab}: ${keyOf(n)}`)).toEqual([])
       const keys = tree.map(keyOf).filter((k) => /^(cmd|tab|t|now|fold|focus|cost|costs|sv|limit|pr|ctx)-/.test(k))
-      expect(keys.filter((k, i) => keys.indexOf(k) !== i)).toEqual([])
-    }
-    for (const tab of TABS.filter((t) => !TRAIL.includes(t))) {
-      await ui.press({ key: `tab-${tab}` })
-      const tree = [...walk(await ui.drawn())]
-      const paper = tree.filter((n) => n.type === 'Svg' && String(P(n).alt).startsWith('kartka panelu RelAI'))
-      const sheet = tree.find((n) => keyOf(n) === 'pane-sheet')
-      // no Box border round the sheet: a border clipped the fill inside it (a seam, Łukasz 2026-10-15)
-      expect(`${tab}: ${String(P(sheet!).borderStyle)}`).toBe(`${tab}: undefined`)
-      expect(`${tab}: ${paper.length}`).toBe(`${tab}: ${2 + SHEET_DRAW.middles}`) // the top, the middles, the end
-      expect(paper.every((n) => Number(P(n).height) <= 4096)).toBe(true) // the engine's most
-      expect(paper.every((n) => String(P(n).source).includes('width="100%"'))).toBe(true)
-      // never a sandwich in a sandwich: one hidden copy at most
-      expect(`${tab}: ${tree.filter((n) => keyOf(n).endsWith(HIDDEN + HIDDEN)).length}`).toBe(`${tab}: 0`)
-      expect(`${tab}: ${tree.filter((n) => keyOf(n) === `pane-sheet${HIDDEN}`).length}`).toBe(`${tab}: 1`)
-      // no two elements share a key, hidden copy included
-      const keys = tree.map(keyOf).filter(Boolean)
+      expect(keys.length).toBeGreaterThan(0)
       expect(keys.filter((k, i) => keys.indexOf(k) !== i)).toEqual([])
     }
     await ui.unmount()

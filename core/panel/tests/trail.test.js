@@ -17,7 +17,7 @@ const { HUES, MAX_CHARS, SMALL_ICON, VARS, iconSvg } = require('../trailkit.mjs'
 const { LIST_ROWS, card, columnsAt, grid, heading, list, tabBar, tile } = require('../trail.mjs');
 
 const WIDTHS = [232, 300, 345, 405, 450, 502, 640, 705];
-const TABS = ['now', 'commands', 'costs', 'savings', 'docs', 'map', 'help'];
+const TABS = ['now', 'commands', 'costs', 'docs', 'map', 'help'];
 const OUTSIDE = String.fromCharCode(0x6f22); // a letter the face does not have
 const LONG = 'Bardzo długa nazwa planu przebudowy całego panelu razem z ikonami i resztą wyglądu aplikacji';
 const count = (s, re) => (s.match(re) ?? []).length;
@@ -110,7 +110,7 @@ const rowsOf = (all, name, note = 'docs/plany') => Array.from({ length: all }, (
   icon: ICON, hue: Object.keys(HUES)[i % 6], name: `${name} ${i}`, note: i % 2 ? '' : note, end: [{ words: '12 min', tone: 'm' }, { words: '$4.20', tone: 't' }], share: 1 / (i + 1), isOpen: i === 1,
 }));
 const cellsOf = (all, name, note = 'co robi') => Array.from({ length: all }, () => ({ icon: ICON, hue: 'blue', name, note }));
-const tabsOf = (label = '') => TABS.map((t, i) => ({ icon: ofTab(t), hue: TAB_ICONS[t][1], label: label || ['Teraz', 'Komendy', 'Koszty', 'Oszczędności', 'Dokumenty', 'Mapa', 'Pomoc'][i], isOn: i === 3 }));
+const tabsOf = (label = '') => TABS.map((t, i) => ({ icon: ofTab(t), hue: TAB_ICONS[t][1], label: label || ['Teraz', 'Komendy', 'Koszty', 'Dokumenty', 'Mapa', 'Pomoc'][i], isOn: i === 3 }));
 /** Every piece with the same words in each of its places. @type {Record<string, (w: number, words: string) => any>} */
 const PIECES = {
   tile: (w, words) => { const t = tile(w, { icon: ICON, hue: 'amber', label: words, value: words, note: words, go: 'Koszty' }); return t && { ...t, svg: t.base }; },
@@ -302,4 +302,36 @@ test('every word colour reads on the sheet and on a card, in both looks', () => 
   assert.ok(Math.abs(contrast('#ffffff', '#000000') - 21) < 1e-9);
   assert.deepEqual(faint(VARS), []);
   assert.deepEqual(faint({ ...VARS, m: ['#5d5a51', '#5d5a51'] }), ['m on sheet in dark', 'm on card2 in dark']);
+});
+
+/** The top of the flag and the baseline of the note of an only row, px from the top of the row. */
+function flagAndNote(w, note, share) {
+  const { svg } = list(w, [{ ...rowsOf(1, 'Etap')[0], note, share }]);
+  const flag = /M([\d.]+) (\d+)v-(\d+)h[68]l/.exec(svg);
+  assert.ok(flag, 'no flag');
+  const lines = [...svg.matchAll(/<g fill=.var\(--[a-z]+\).[^>]*translate\(([\d.]+) ([\d.]+)\)/g)].map((m) => Number(m[2]));
+  return { top: Number(flag[2]) - Number(flag[3]), note: Math.max(...lines) };
+}
+
+test('the flag of a small share stays under the note it would stand on', () => {
+  const note = '12 wywołań · 3% sesji';
+  for (const w of [225, 340, 700]) {
+    const low = flagAndNote(w, note, 0.03);
+    assert.ok(low.top > low.note, `${w}: flag from ${low.top}, note on ${low.note}`);
+  }
+  // Past the note the flag has its full height, so the check above measures something
+  const tall = flagAndNote(700, note, 0.9);
+  assert.ok(tall.top < tall.note);
+});
+
+test('words made smaller to fit their room are not cut by the rounding', async () => {
+  const { snug } = await import('../trailkit.mjs');
+  const { fit, measure } = await import('../drawntext.mjs');
+  const cut = [];
+  for (const words of ['USPRAWNIENIA_PANELU', 'docs/plany/NOWY_WYGLAD', 'Koszty i oszczędności', 'PROWADZENIE_END_TO_END']) {
+    const whole = measure(words, 12);
+    for (let room = whole * 0.8; room < whole; room += 0.37) if (fit(words, snug(words, 12, 9, room), room) !== words) cut.push(`${words} at ${room}`);
+  }
+  assert.deepEqual(cut, []);
+  assert.notEqual(fit('USPRAWNIENIA_PANELU', 12, 40), 'USPRAWNIENIA_PANELU'); // the face does cut what has no room
 });

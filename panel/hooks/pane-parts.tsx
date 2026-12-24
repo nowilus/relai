@@ -1,6 +1,6 @@
 // relai-panel: the parts every tab of the pane draws with — drawn headings and icons, the surface's
-// own buttons with their flash, sections, cards, the well of the exact text, the confirmation card
-// and the tabs, and the figures, bars and legends the costs and the map share (E8, E3, E5).
+// own buttons with their flash, the well of the exact text, the confirmation card and the tabs, and
+// the bars and legends the costs and the map share (E8, E3, E5).
 //
 // Split out of register.tsx in E7 without a change of behavior: the same elements, the same keys.
 // No `$` here (P-023 pkt 10: the engine refuses a module that hands `$` to a function from another
@@ -8,8 +8,7 @@
 
 import type { Elements, RenderChildren } from 'claude-code'
 import { pct, tokens, usd } from './fmt'
-import { COST_COLORS, MOD_ICON_NAMES, NAMES, RULE, SHEET, SHEET_DRAW, TAB_ICONS, THEME, glyph, iconName, sheetEndSvg, sheetMiddleSvg, sheetTopSvg } from './core/theme.mjs'
-import { HIDDEN, rekey } from './skin'
+import { COST_COLORS, MOD_ICON_NAMES, NAMES, TAB_ICONS, THEME, iconName } from './core/theme.mjs'
 import { headingArt, headingText } from './core/headings.mjs'
 import { COMMAND_ICONS } from './core/icons-commands.mjs'
 import { MOD_ICONS } from './core/icons-mods.mjs'
@@ -17,7 +16,7 @@ import { PANEL_ICONS } from './core/icons-panel.mjs'
 import type { ButtonIcon, ButtonRole } from './core/drawnbutton.mjs'
 import type { Hue } from './core/trail.mjs'
 import { iconSvg } from './core/trailkit.mjs'
-import { measure, wordArt } from './core/drawntext.mjs'
+import { measure } from './core/drawntext.mjs'
 import { plural } from './core/measure.mjs'
 import type { Group } from './core/measure.mjs'
 import { blocks, stackBar } from './core/charts.mjs'
@@ -48,8 +47,8 @@ export const STACK_BELOW = 48
 // What the desktop draws of a pane's tree, measured (probe relai-szata-sonda 0.9.x, 2026-10-15; P-023
 // pkt 7): not characters — 250 k in ~100 rows drew — but elements: 1 260 drew, 1 344 vanished without
 // a word, and a drawing weighs more (400 rows with 150 Svg vanished; 726 elements with 121 Svg too).
-// The weight: every element 1, a drawing with markup SVG_WEIGHT more (a hollow one, the sheet's copy,
-// counts as an element). A tree past DRAW_LIMIT loses the sheet's fill, never the tab.
+// The weight: every element 1, a drawing with markup SVG_WEIGHT more (a hollow one counts as an
+// element). A tree past DRAW_LIMIT loses its scene first (pane-frame.tsx), never the tab.
 export const DRAW_LIMIT = 1_200
 const SVG_WEIGHT = 4
 const HOLLOW_MOST = 200 // characters: a drawing this short is a hollow outline (skin.ts)
@@ -66,8 +65,6 @@ export function treeWeight(node: unknown): number {
 // SZACUNEK between the measured points.
 export const DRAW_CHARS = 280_000
 export const isDrawable = (node: unknown): boolean => treeWeight(node) <= DRAW_LIMIT && JSON.stringify(node).length <= DRAW_CHARS
-// The column of a folded row's heading, in cells: the widest heading ("Wywołania w czasie") fits
-const FOLD_HEAD = 28
 
 // The Select of a choice cannot hold an empty value: '' travels as this one
 export const NONE = '_'
@@ -155,11 +152,6 @@ export function parts(c: Ctx) {
     if (Svg && art) return fixed(<Svg key={`icon-${cmd}`} source={iconSvg(art, px).svg} alt={NAMES[cmd]?.[0] ?? cmd} width={px} height={px} />)
     return fixed(<Text color={THEME.accent}>●</Text>)
   }
-  const mark = (name: string, color: string, px: number, alt: string) => {
-    const source = glyph(name, color, px)
-    if (Svg && source) return fixed(<Svg key={`g-${name}-${px}`} source={source} alt={alt} width={px} height={px} />)
-    return fixed(<Text color={color}>●</Text>)
-  }
   // Every control is the surface's own button (calibration 2026-10-08): a `plain` button in a
   // painted box inverts under the pointer and that cannot be turned off, so the brand stays in
   // the cards and the press answers by itself: the control's card flashes and, where a press
@@ -180,7 +172,6 @@ export function parts(c: Ctx) {
   }
   const flashBorder = (key: string, rest: string) => (isFlash(key) ? THEME.pressed : rest)
   // A section: its heading, one line saying what it is for, then its cards
-  const section = (key: string, head: string, about: string, items: RenderChildren[]) => sectionOf(key, heading(head), about, items)
   const sectionOf = (key: string, head: RenderChildren, about: string, items: RenderChildren[]) => (
     <Box key={key} flexDirection="column" gap={isGui ? 1 : 0}>
       {head}
@@ -197,42 +188,6 @@ export function parts(c: Ctx) {
   // waits for the person's decision, and those boxes set their own; Łukasz 2026-10-15: "nadal mają
   // te takie dziwne jakieś bordery")
   const frame = (isOn: boolean) => (!isGui && isOn ? { borderStyle: 'round' } : {})
-  // A section folded to one row (brief v2 §7): its heading, one line with its key number,
-  // "▸ Rozwiń" / "▾ Zwiń"; unfolded, its content under the row. Folded by default and kept in
-  // $.state as "<prefix>:<id>". Shared by the costs (Z2) and the map (AUDYT_MODOW Z14): a folded
-  // section draws none of its content, which keeps the tree light (P-023 pkt 7).
-  // `head` names the heading when it is not "<prefix>-<id>"; `isNaturallyOpen` unfolds it
-  // until the person folds it (Pomoc: the sheet opens by itself while a search narrows it).
-  const folded = (prefix: string, id: string, summary: string, content: () => RenderChildren[], isAlert = false, head = `${prefix}-${id}`, isNaturallyOpen = false) => {
-    const isOpen = c.isUnfolded(`${prefix}:${id}`, isNaturallyOpen)
-    const sum = <Box key={`${prefix}-${id}-sum`} flexShrink={1}><Text color={isAlert ? THEME.mark : THEME.body}>{summary}</Text></Box>
-    const foldBtn = btn(`fold-${prefix}:${id}`, isOpen ? '▾ Zwiń' : '▸ Rozwiń', 'secondary', () => c.fold(`${prefix}:${id}`, isNaturallyOpen))
-    return (
-      <Box key={`${prefix}-${id}`} flexDirection="column" gap={isGui ? 1 : 0}>
-        {/* The heading and the summary wrap on the left, the button keeps the right (PANEL_WASKI).
-            In a narrow pane the heading and the button take the top line and the summary the whole
-            width under them: a long word of it ("(platform.claude.com),") pushed the button past
-            the card's edge (live 2026-10-14, 31 columns) */}
-        <Box key={`${prefix}-${id}-row`} flexDirection={isStacked ? 'column' : 'row'} {...(isStacked ? {} : { alignItems: 'center' as const })} columnGap={2} paddingX={1}
-          {...frame(false)} borderColor={isAlert ? THEME.accent : THEME.line} backgroundColor={THEME.card}>
-          {isStacked
-            ? [<Box key={`${prefix}-${id}-top`} flexDirection="row" alignItems="center" justifyContent="space-between" columnGap={2}>
-                {/* In a Box the drawing is scaled to the room left by the button; standing
-                    straight in the row it kept its width (live 2026-10-14: "Rozwiń" past the card) */}
-                <Box key={`${prefix}-${id}-head`} flexShrink={1}>{heading(head)}</Box>
-                {foldBtn}
-              </Box>, sum]
-            // The heading in a column of one width, so every summary of a tab starts at one edge
-            // (review 2026-10-15: five summaries, five left edges)
-            : [<Box key={`${prefix}-${id}-words`} flexDirection="row" flexWrap="wrap" alignItems="center" columnGap={2} flexGrow={1} flexShrink={1}>
-                <Box key={`${prefix}-${id}-head`} width={FOLD_HEAD} flexShrink={0}>{heading(head)}</Box>
-                {sum}
-              </Box>, foldBtn]}
-        </Box>
-        {isOpen ? content() : []}
-      </Box>
-    )
-  }
   // The exact text that goes to the chat, in a well of its own
   const well = (key: string, text: string, isOk: boolean) => (
     <Box key={key} paddingX={1} {...frame(false)} borderColor={THEME.line} backgroundColor={THEME.card}>
@@ -303,14 +258,9 @@ export function parts(c: Ctx) {
     return <Box key="tab-rows" flexDirection="column">{tabRows(px, all).map((row, i) => <Box key={`tab-row-${i}`} flexDirection="column">{draw.tabs(row)}</Box>)}</Box>
   }
 
-  // ---------- figures, bars and cards of the costs and the map ----------
+  // ---------- bars and lines of the costs and the map ----------
   // Drawings are geometry only (charts.mjs); every word stands in a box the surface lays out.
   const barCols = Math.max(10, Math.min(width - 6, 60))
-  const figure = (key: string, text: string, size: number, color: string) => {
-    const art = Svg && /\d/.test(text) ? wordArt(text, size, color) : null // "brak ceny" stays words
-    if (Svg && art) return <Svg key={key} source={art.svg} alt={text} width={art.width} height={art.height} />
-    return <Text key={key} bold color={color}>{text}</Text>
-  }
   // A bar says in its alt what it draws: each slice's share, in words
   const shares = (slices: { value: number, label: string }[]) => {
     const sum = slices.reduce((s, x) => s + x.value, 0)
@@ -321,13 +271,6 @@ export function parts(c: Ctx) {
     const runs = blocks(slices, barCols)
     return <Box key={key} flexDirection="row">{runs.length ? runs.map((r, i) => <Text key={`${key}-${i}`} color={r.color}>{r.text}</Text>) : [<Text key={`${key}-0`} color={THEME.lineOff}>{'░'.repeat(barCols)}</Text>]}</Box>
   }
-  const costBox = (key: string, items: RenderChildren[], isMain = false, grow = false) => (
-    <Box key={key} flexDirection="column" gap={isGui ? 1 : 0} paddingX={1}
-      {...(grow ? { flexGrow: 1 } : {})}
-      {...frame(isMain)} borderColor={isMain ? THEME.mark : THEME.line} backgroundColor={isMain ? THEME.cardFeatured : THEME.card}>
-      {items}
-    </Box>
-  )
   const line = (key: string, text: string, color: string = THEME.body, bold = false) => <Text key={key} color={color} bold={bold}>{text}</Text>
   const money = (n: number | null) => (n === null ? 'brak ceny' : usd(n))
   const nCalls = (n: number) => `${n} ${plural(n, 'wywołanie', 'wywołania', 'wywołań')}`
@@ -345,49 +288,7 @@ export function parts(c: Ctx) {
     </Box>
   )
 
-  // ---------- the sheet under a tab (WYGLAD_PANELU E3, Aneks E–F; P-044) ----------
-  // One "Warsztat" sheet under every tab that follows the app's appearance (Łukasz 2026-10-15: "zawsze
-  // wypełnione"): the tab in flow, hidden under the drawings, sizes it; the two drawings — fill and
-  // frame in one line, so no pixel between them — cover it; the tab itself is drawn over them. No Box
-  // border: a border clipped the fill inside it and left a seam. Never nested: a sandwich in a
-  // sandwich would draw its tab four times. The terminal has no Svg: the tab as it is.
-  const sheet = (key: string, children: RenderChildren[], isFilled = true) => {
-    // One margin inside the sheet for every tab (review 2026-10-15: "brakuje w ogóle jakichś
-    // paddingów"); a narrow pane (stacked rows) keeps one cell a side, so 40 columns hold every row
-    const inner = { flexDirection: 'column' as const, gap: 1, paddingX: isStacked ? 1 : 2, paddingY: 1 }
-    if (!Svg) return <Box key={key} flexDirection="column" gap={isGui ? 1 : 0}>{children}</Box>
-    // Too heavy to be drawn twice (register.tsx, DRAW_LIMIT): the frame alone, no fill
-    if (!isFilled) return <Box key={key} borderStyle="round" borderColor={SHEET.frame} {...inner}>{children}</Box>
-    return (
-      <Box key={key} flexDirection="column" position="relative" overflow="hidden">
-        <Box key={`${key}${HIDDEN}`} {...inner}>{rekey(children, HIDDEN)}</Box>
-        {/* In a column, so the drawing takes the slot's width (in a row it kept ~375 px, probe 0.7.0) */}
-        <Box key={`${key}-paper`} position="absolute" top={0} left={0} right={0} bottom={1} overflow="hidden" flexDirection="column">
-          <Svg key={`${key}-paper-svg`} source={sheetTopSvg()} alt="kartka panelu RelAI" height={SHEET_DRAW.piece} />
-          {Array.from({ length: SHEET_DRAW.middles }, (_, i) => <Svg key={`${key}-paper-svg-${i}`} source={sheetMiddleSvg()} alt="kartka panelu RelAI: ciąg dalszy" height={SHEET_DRAW.piece} />)}
-        </Box>
-        <Box key={`${key}-paper-end`} position="absolute" left={0} right={0} bottom={0} height={1} overflow="hidden" flexDirection="column" justifyContent="flex-end">
-          <Svg key={`${key}-paper-end-svg`} source={sheetEndSvg()} alt="kartka panelu RelAI: dół" height={SHEET_DRAW.end} />
-        </Box>
-        <Box key={`${key}-top`} position="absolute" top={0} left={0} right={0} {...inner}>{children}</Box>
-      </Box>
-    )
-  }
-
-  // The rule between the sections of a sheet (variant 3, accepted 2026-10-15): the hairline fading
-  // at both ends that stands between the bars above the prompt, in both palettes. None on a terminal.
-  const rule = (key: string) => (Svg
-    ? <Box key={key} flexDirection="column"><Svg key={`${key}-svg`} source={RULE.svg} alt={RULE.alt} height={RULE.height} /></Box>
-    : null)
-  // Sections one under another, a rule between each two (variant 3: "jedna kartka"); the rule's own
-  // 22 px of air is the whole gap, so the commands still fit a desktop's height (pane-v2.test.ts)
-  const ruled = (prefix: string, items: RenderChildren[]) => [
-    <Box key={`${prefix}-ruled`} flexDirection="column">
-      {items.flatMap((it, i) => (i === 0 ? [it] : [rule(`${prefix}-rule-${i}`), it])).filter((x) => x !== null)}
-    </Box>,
-  ]
-
-  return { px, draw, act, stripHead, sheet, rule, ruled, heading, fixed, isStacked, textAndAct, icon, mark, isFlash, btn, flashBorder, section, frame, folded, look, well, factRow, confirmCard, tabs, barCols, figure, bar, costBox, line, money, nCalls, legend }
+  return { px, draw, act, stripHead, heading, isStacked, textAndAct, icon, isFlash, btn, flashBorder, frame, look, well, confirmCard, tabs, barCols, bar, line, money, nCalls, legend }
 }
 
 export type Parts = ReturnType<typeof parts>

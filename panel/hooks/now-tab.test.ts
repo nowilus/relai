@@ -5,7 +5,7 @@ import { heightFor } from './core/scene.mjs'
 import { pressCommand, showCommand } from './commands-fixture'
 import { drawnCells, tileSays, wordsOf } from './drawn-fixture'
 import { DRAW_CHARS, DRAW_LIMIT, treeWeight } from './pane-parts'
-import { versionFor } from './tabs-fixture'
+import { CELL, endOf, versionFor } from './tabs-fixture'
 
 // The first tab and the commands as the person meets them (USPRAWNIENIA_PANELU E5): "Teraz" opens the pane and leads to
 // every other tab, a project without a plan has a way to one, every command can be reached, and neither the narrow pane
@@ -106,7 +106,6 @@ function* walk(n: Any): Generator<RenderElement> {
   yield n
   for (const k of kids(n)) yield* walk(k)
 }
-const keyOf = (n: Any) => String((n as { key?: string } | undefined)?.key ?? P(n).key ?? '')
 const drawings = (tree: Any) => [...walk(tree)].filter((n) => n.type === 'Svg')
 
 describe('"Teraz", the tab the pane opens on', () => {
@@ -276,40 +275,6 @@ describe('every command can be reached', () => {
   })
 })
 
-// ---------- how tall it stands ----------
-const CELL = 7.5
-const LINE = 20
-/** How far down the pane the element under `key` ends, CSS px, its texts broken at the pane's width; null: not there. */
-function endOf(tree: RenderNode, key: string, px: number): number | null {
-  let found: number | null = null
-  const room = (p: Record<string, unknown>, side: 'X' | 'Y') => Number(p[`padding${side}`] ?? p.padding ?? 0)
-  const place = (n: RenderNode, top: number, w: number): number => {
-    const tall = heightOf(n, top, w)
-    if (typeof n !== 'string' && keyOf(n) === key) found = top + tall
-    return tall
-  }
-  const heightOf = (n: RenderNode, top: number, w: number): number => {
-    if (typeof n === 'string') return 0
-    const p = P(n)
-    if (n.type === 'Svg') return Number(p.height ?? 0)
-    if (n.type === 'Button') return drawnCells(n) === null ? 28 : Number(P(kids(n).find((k) => P(k).height !== undefined)).height)
-    if (n.type === 'Input' || n.type === 'Select') return 28
-    if (n.type === 'Text') return Math.ceil((wordsOf(n).length * 6.8) / Math.max(1, w)) * LINE
-    const border = p.borderStyle ? 2 : 0
-    const inner = w - 2 * (room(p, 'X') * CELL + border)
-    const start = top + room(p, 'Y') * LINE + border
-    const flow = kids(n).filter((k) => P(k).position !== 'absolute')
-    const isRow = p.flexDirection === 'row' && !(p.flexWrap === 'wrap' && flow.every((k) => typeof k !== 'string' && k.type === 'Box'))
-    const gap = Number(p.rowGap ?? p.gap ?? 0) * LINE
-    let at = start
-    flow.forEach((k, i) => { if (!isRow) at += (i ? gap : 0) + place(k, at + (i ? gap : 0), inner) })
-    const body = isRow ? Math.max(0, ...flow.map((k) => place(k, start, inner))) : at - start
-    for (const over of kids(n).filter((k) => P(k).position === 'absolute')) place(over, start + Number(P(over).top ?? 0) * LINE, inner)
-    return body + 2 * (room(p, 'Y') * LINE + border)
-  }
-  place(tree, 0, px)
-  return found
-}
 // 2.1.295 draws no picture in a Button, so the tab stands in words there and no scene pushes anything
 const isInWords = (tree: Any) => ![...walk(tree)].some((n) => n.type === 'Button' && drawnCells(n) !== null)
 const VISIBLE = 480 // half of a small laptop's window (trail-draw.test.tsx, NW1)

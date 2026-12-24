@@ -1,6 +1,6 @@
 # DESIGN — panel RelAI i paski nad promptem (Claude Code, aplikacja desktopowa)
 
-Wersja: **1.10** · Data: 2026-12-24 (1.10: §4.1b — Szlak we wspólnym kodzie, sześć scen, droga zapasowa, §5 — nagłówki literami Nunito; 1.9: §4.1b — Szlak, wygląd wybrany w NOWY_WYGLAD E1; 1.8: §4.1a — pas pod zakładkami, słowa i klawisze, §3.4 — „Panel” na pasku planu; 1.7: §3.6 — słój kontekstu pokazuje drogę do auto-compactu; 1.6: §3 — drogowskaz w każdym
+Wersja: **1.11** · Data: 2026-12-24 (1.11: §4 — wszystkie zakładki w Szlaku, kartka jest historią, §4.1c — zasady zakładek po E5 i E6, §5–§7 i §9 uzgodnione z kodem; 1.10: §4.1b — Szlak we wspólnym kodzie, sześć scen, droga zapasowa, §5 — nagłówki literami Nunito; 1.9: §4.1b — Szlak, wygląd wybrany w NOWY_WYGLAD E1; 1.8: §4.1a — pas pod zakładkami, słowa i klawisze, §3.4 — „Panel” na pasku planu; 1.7: §3.6 — słój kontekstu pokazuje drogę do auto-compactu; 1.6: §3 — drogowskaz w każdym
 stanie, model agenta jako obiekt; 1.5: §3 — trzy paski rysowane od nowa: plan ze szlakiem etapów
 i następnym krokiem, agenci, cache z sześcioma obiektami; plan USPRAWNIENIA_PANELU E8, Aneksy B i C;
 1.4: §3 — przyciski paska postępu jako duchy z odstępem `xs`, krótkie etykiety poniżej 48 kolumn; 1.3: E5 — natywny dymek, siatka baterii, wiersz kontekstu
@@ -190,9 +190,12 @@ pasek tekstowy z tymi samymi danymi i akcjami. Pasek cache nie ma rysunków w pr
 się też w starszej aplikacji i w VS Code; terminal i telefon dostają tekst. Każda nowa treść musi
 trafić do obu wersji.
 
-## 4. Panel — kompozycja (wariant 3 „jedna kartka”, zaakceptowany 2026-10-15)
+## 4. Panel — kompozycja
 
-### 4.1 Szkielet
+**Obowiązują 4.1a, 4.1b i 4.1c.** Od E6 planu USPRAWNIENIA_PANELU (2026-12-24) każda zakładka stoi na samym panelu, bez kartki.
+Sekcje 4.1 i 4.2 opisują układ wydany do `relai-panel` 0.26.1 i zostają jako historia; kodu kartki w panelu już nie ma.
+
+### 4.1 Szkielet kartki — historia (do 0.26.1)
 
 ```
 Panel RelAI (Nunito)  [Komendy] [Koszty] [Dokumenty] [Mapa] [Pomoc]     ← nagłówek, poza kartką
@@ -218,7 +221,7 @@ Panel RelAI (Nunito)  [Komendy] [Koszty] [Dokumenty] [Mapa] [Pomoc]     ← nag�
 
 ### 4.1a Nowy układ — odmiana A „kafle z opisem” (wybór Łukasza 2026-12-22)
 
-Pas działa od E4 planu USPRAWNIENIA_PANELU (2026-12-23), kafle od E5; do E5 i E6 wnętrze zakładek wygląda według 4.1.
+Pas działa od E4 planu USPRAWNIENIA_PANELU (2026-12-23), kafle od E5. Wygląd kafli i list opisuje 4.1b.
 Wzór i pomiary: [D_proba_E3.md](../../plany/USPRAWNIENIA_PANELU/ROZPOZNANIE/D_proba_E3.md).
 
 - **Jedno miejsce na pytanie, „Pracuję nad tym” i wynik:** pas pod zakładkami (`panel/hooks/pane-strip.tsx`), taki sam na
@@ -232,16 +235,14 @@ Wzór i pomiary: [D_proba_E3.md](../../plany/USPRAWNIENIA_PANELU/ROZPOZNANIE/D_p
   etapu ma jeden zapis (`statusWords`), a miejsce rozmowy nazywa się „sesja”; „czat” to pole, do którego idzie wiadomość.
 - **Klawisze 1–6** przełączają zakładki po kliknięciu w panel. „Tak” celowo nie ma klawisza.
 - **Nowsza cecha silnika** wchodzi tylko przez tabelę `panel/hooks/since.ts`, z rysunkiem bez niej (P-091).
-- Obraz sceny z planu NOWY_WYGLAD stanie pod pasem, nad treścią zakładki (4.1b).
-- **Kafle „Teraz” i Komend mają ramkę** (`promptBorder`) i są klikalne w całości. To wyjątek od „bez ramek” z 4.1
-  i od „kliknięcie tylko na `Button`” z 7: kafel jest `Button` z `Box` w środku, od Claude Code 2.1.337.
+- Scena stoi pod pasem, nad treścią zakładki (4.1b).
+- **Kafel i wiersz listy klika się w całości:** rysunek leży w `Box`, a na nim przezroczysty `Button` (P-094). Ramki nie mają.
 - Przycisk ani kafel nie podmienia sesji, na którą człowiek patrzy. Nową sesję otwiera „Otwórz obok”.
 - Układ sprawdza pomiar prostokątów w aplikacji (`D_wzor/uklad.ps1`), także przy szerokościach pośrednich.
 
-### 4.1b Szlak — wygląd wybrany w NOWY_WYGLAD E1 (2026-12-23), wchodzi z E2 i z E5–E6 panelu
+### 4.1b Szlak — wygląd wybrany w NOWY_WYGLAD E1 (2026-12-23), w panelu od E5 i E6
 
-Od E2 rysunki są we wspólnym kodzie, a dzisiejszy panel ma nowe ikony komend i modów oraz nagłówki; układ zakładek
-dalej według 4.1 i 4.2, zmienią go E5 i E6. Wzór, uwagi Łukasza, progi i kod: [WZOR.md](../../plany/NOWY_WYGLAD/WZOR.md).
+Rysunki są we wspólnym kodzie, a wszystkie sześć zakładek i panele siedmiu modów z niego korzystają. Wzór, uwagi Łukasza, progi i kod: [WZOR.md](../../plany/NOWY_WYGLAD/WZOR.md).
 
 - **Kolejność zakładki:** zakładki z ikoną, pytanie, scena, karta tego, co trwa, kafle, listy. Barwy spokojne, ikony mniejsze.
 - **Scena** ma 100 px od 420 px szerokości, 84 px od 300 i 66 px od 200; niżej jej nie ma. Pokazuje tylko dane, które
@@ -251,20 +252,25 @@ dalej według 4.1 i 4.2, zmienią go E5 i E6. Wzór, uwagi Łukasza, progi i kod
   | Zakładka | Plik | Co pokazuje | Co odchodzi najpierw |
   |---|---|---|---|
   | Teraz | `scene-now.mjs` | drogowskaz (projekt, gałąź), szlak etapów, Claude i agenci przy pracy | dalsze figury, potem dalsze etapy; reszta agentów jako `+N` |
-  | Koszty | `scene-costs.mjs` | koszt sesji (moneta), limity (słoje), cache (stoper) | ostatni obiekt w kolejności ważności |
+  | Koszty | `scene-costs.mjs` | koszt sesji (moneta), limity (słoje), udział tekstu z cache (stoper) | ostatni obiekt w kolejności ważności |
   | Dokumenty | `scene-docs.mjs` | regał: książka to dokument, wysunięta to zmieniona | książki z końca grupy, liczone jako `+N` |
   | Komendy | `scene-commands.mjs` | warsztat: narzędzie to komenda, polecana z przodu, niedostępna przygaszona | podpisy grup, potem ostatnie grupy jako `+N` |
   | Mapa | `scene-map.mjs` | cały szlak planu, odnogi jako ścieżki w bok, „N z M zamkniętych” | licznik, potem etapy dalekie od bieżącego |
   | Pomoc | `scene-help.mjs` | tablica z pięcioma frazami; kółko czyta, romb idzie przez kartę | wielkość liter, potem frazy jako `+N` |
 - **Gotowe części** są w `core/panel/trail.mjs` (`tile`, `list`, `heading`, `card`, `tabBar`, `grid`, `aura`), a jako elementy
-  z polami do kliknięcia w `panel/hooks/trail-draw.tsx`. E5 i E6 biorą je stamtąd i nie rysują własnych. Lista dłuższa niż
+  z polami do kliknięcia w `panel/hooks/trail-draw.tsx`. Zakładki i mody biorą je stamtąd i nie rysują własnych. Lista dłuższa niż
   24 wiersze idzie w kilku rysunkach, bo silnik nie pokazuje rysunku od 131 072 znaków (P-089).
 - **Droga zapasowa:** każda część ma wersję słowami i zwykłym przyciskiem. Staje ona w terminalu, VS Code, na telefonie,
   w 2.1.295 i wtedy, gdy nazwa ma znak spoza kroju. Dane i akcje są te same. Światło pod kursorem wchodzi przez `hoverReveal`
   w `since.ts`.
 - **Element to przystanek:** ikona w kole, obok słowa. Droga łączy przystanki jednej grupy, zaczyna się na pierwszym
   i kończy na ostatnim. Bez ramek i kart w kartach.
-- **Lista jest wykresem:** przebyta droga z chorągiewką pokazuje udział w największej pozycji.
+- **Lista jest wykresem:** przebyta droga z chorągiewką pokazuje udział w największej pozycji. Gdy opis wiersza sięga chorągiewki,
+  staje niska, pod nim. Lista bez udziału (dokumenty, etapy) nie ma jej wcale.
+- **Wiersz z więcej niż jednym przyciskiem** to `trailRows` z `mods/hooks/trail-rows.tsx`: przyciski stoją obok, a gdy na wiersz
+  zostałoby mniej niż 180 px, schodzą pod wiersze w całej liście naraz.
+- **W modach** rysunek, szerokość i światło ustala `howOf` w `trail-how.ts`, a budżetu pilnuje `withinBudget` (najpierw odchodzi
+  światło, potem rysunki od 13., 9. i 5. wiersza, na końcu wszystkie).
 - **Nagłówek sekcji** to kamień milowy i linia trawy na całą szerokość; liczba po prawej.
 - **Każda funkcja ma własną ikonę** (48, arkusze `GRAFIKI/panel-1.webp` do `panel-4.webp`; kształty w `core/panel/icons-commands.mjs`,
   `icons-mods.mjs` i `icons-panel.mjs`). Mod bierze tylko plik, którego używa. Do 34 px i w listach wersja uproszczona.
@@ -273,7 +279,27 @@ dalej według 4.1 i 4.2, zmienią go E5 i E6. Wzór, uwagi Łukasza, progi i kod
 - **Słowa** rysowane Nunito najpierw się zmniejszają, dopiero potem dostają wielokropek. Kontrast co najmniej 4,5 : 1.
 - **Szerokość liczysz z 7,5 px na kolumnę** (P-024, sprostowanie 2026-12-23) i sprawdzasz prostokątami w aplikacji.
 
-### 4.2 Kartka z wypełnieniem („kanapka”, P-044) — wersja 1.1
+### 4.1c Zakładki po E5 i E6 (2026-12-24) — zasady, które wyszły z budowy
+
+- **Najpierw koszt części, potem układ.** Kafel to ok. 21 tys. znaków rysunku, nagłówek 10, lista 13 i 5 na wiersz, same zakładki 48,
+  a zakładka ma 280 tys. Wiersz słowami kosztuje 0,8 tys.
+- **Jedna duża grupa otwarta naraz:** grupy Komend, części Kosztów, grupy Dokumentów. Zamknięta mówi w nagłówku swoją główną liczbę.
+  Sekcje Mapy i Pomocy są zwinięte i mogą być otwarte razem.
+- **Kolejność ustępowania, gdy brakuje budżetu:** scena maleje i pokazuje mniej, potem znika; potem lista przechodzi na wiersze słowami
+  (`lean` w `TabView`, na Mapie od archiwum); dopiero na końcu stoi „za dużo sekcji” ze „Zwiń wszystko”. Żaden wiersz nie ginie.
+  `wholePane` zostawia 2 tys. znaków wolnych, bo silnik dokłada do drzewa 1–1,5 tys.
+- **Pasek zakładek:** jeden rząd, gdy wszystkie słowa mieszczą się przy 8,6 px, inaczej dwa rzędy pełnych słów (próg ok. 55 kolumn).
+- **Główny przycisk stoi na pierwszej karcie**, powyżej 480 px przy 31 kolumnach, razem ze sceną. Sprawdza to test każdej zakładki.
+- **Karta pytająca w wąskim panelu:** ostrzeżenia, początek tekstu dla czatu, pytanie, przyciski, a szczegóły pod nimi. Karta, która zapisuje
+  na dysku, ma wszystkie fakty nad „Tak”; karta, której „Tak” tylko czyta, może mieć je pod.
+- **Ucięty fakt ma gdzieś całość:** karta trzyma tytuł w dwóch liniach i notatkę w trzech, a resztę mówi zwykłym tekstem pod sobą; ucięty
+  wiersz mówi całość po rozwinięciu. Nazwa pliku skraca się w środku i zachowuje numer oraz rozszerzenie, folder oba końce.
+- **Kafel frazy** mówi „od razu” albo „po „Tak””; barwa jest dodatkiem. Kafel niedostępnej komendy jest kamienny, mówi dlaczego
+  i nadal się otwiera.
+- **Odnoga ukrytego etapu** ma znak na kafelku, który liczy ukryte etapy.
+- **Nagłówek poniżej 270 px** bierze krótką nazwę zamiast wielokropka.
+
+### 4.2 Kartka z wypełnieniem („kanapka”, P-044) — historia (do 0.26.1)
 
 Tło w `Box` nie idzie za wyglądem, więc wypełnienie rysuje `Svg`, a `Svg` maluje się **nad**
 zwykłą treścią — także nad treścią z `position="relative"` stojącą po nim (sonda 0.7.0). Każda
@@ -319,6 +345,8 @@ jeden dla wszystkich zakładek (Łukasz: „brakuje w ogóle jakichś paddingów
 - Nagłówki sekcji i liczby kosztów — literami Nunito jako `Svg` (`wordArt` w `core/panel/drawntext.mjs`; spis nagłówków to
   `HEADINGS` w `theme.mjs`, rysuje je `headings.mjs`). Generatora nie ma: nowy nagłówek to jeden wiersz w `HEADINGS`.
   Słowa bez cyfry („brak ceny”) i dłuższy tekst zmienny w czasie — krojem powierzchni.
+- Strzałki `→` nie ma w kroju: w rysunku stoi „to”, w słowach strzałka. Wybrana wartość w rysunku ma ptaszka i jasny
+  przycisk, w słowach kropkę `●`.
 - `Text` nie ma rozmiaru (Claude Code 2.1.295): małe podpisy rysuje `Svg`, słowa pasków litery z 3.7.
 - Stan słowem **i** znakiem (`✓ zrealizowany`, `● w toku`), nigdy samym kolorem.
 - Procenty w kosztach bez setnych; kwoty `usd()`; „x/y” tylko gdy y jest celem.
@@ -385,13 +413,12 @@ jeden dla wszystkich zakładek (Łukasz: „brakuje w ogóle jakichś paddingów
   rysunków z hoverem waży więcej, niż liczy waga (E4: waga 1 045, 338 tys. znaków — pusty panel).
   Zakładka, która nie mieści się nawet w samej ramce, pokazuje zakładki, jedno zdanie i
   „Zwiń wszystko” — **nigdy pusty panel**, także po przeładowaniu z zapamiętanym rozwinięciem.
-- Długie listy stronicowane: diff dokumentu po **60** wierszy, kafle i drzewo z limitem i linią
-  „… jeszcze N”.
+- Długie listy stronicowane: dokumenty po **12**, diff po **40** wierszy (przy 60 znikała scena), treść dokumentu częściami po ok.
+  24 tys. znaków, kokpit modów po ok. 30 wierszy. Inne listy: 12 pozycji i jedno zdanie o reszcie.
 - Sekcje ciężkie zwinięte domyślnie (stan w `$.state`), zwinięta sekcja nie rysuje treści.
 - **Pojedynczy `Svg` ≤ 131 072 znaki** (granica silnika), a cały pasek nad polem mieści się w drugim
   budżecie: figurka agenta waży ~11 tys. znaków, dlatego sekcja ma najwyżej sześć w rzędzie, a panel
   agentów rysuje pierwsze dziesięć kart (`DRAWN_CARDS`), starsze słowami.
-- Kanapka liczy się w wadze; za ciężka zakładka traci wypełnienie, nie znika (4.2).
 - Dane zakładki z pamięci (`remember`), nie przy każdym rysowaniu.
 
 ## 10. Klucze elementów
@@ -423,14 +450,14 @@ jeden dla wszystkich zakładek (Łukasz: „brakuje w ogóle jakichś paddingów
 
 ## 12. Lista kontrolna przed oddaniem
 
-- [ ] Kształt zgodny z zaakceptowanym zrzutem (kartka, sekcje, linie, ramki tylko przy decyzji).
-- [ ] Przyciski w jednej kolumnie; ten sam margines wiersza wszędzie.
+- [ ] Kształt zgodny z zaakceptowanym wzorem (4.1b i 4.1c): scena, karta, kafle, listy; ramka tylko przy decyzji.
+- [ ] Główny przycisk powyżej 480 px przy 31 kolumnach.
 - [ ] Ciemny i jasny wygląd, pełne okno i wąski panel (< 48 kolumn), najdłuższe dane.
 - [ ] Żaden tekst ani przycisk poza swoim obrysem (`narrow.test.ts`, 40 kolumn, wysokość).
 - [ ] Tekst tylko w kluczach z tabeli 2.1; nowy kolor ma decyzję w `theme.mjs` (test rdzenia).
 - [ ] Każdy `Svg` z niepustym `alt` i jasną paletą.
 - [ ] Najechanie nie zmienia wysokości ani układu spoczynku (dymek tylko z `<title>`).
-- [ ] Klucze unikalne; budżet drzewa ≤ 210 k na najgorszych danych.
+- [ ] Klucze unikalne; zakładka ≤ 280 tys. znaków i waga ≤ 1 200 na najgorszych danych, które test najpierw liczy.
 - [ ] `claude plugin validate` i `plugin test` binarką aplikacji (P-024), rdzeń `node --test`,
       `sync-panel-core.js --check`.
 - [ ] Terminal, VS Code i starsza aplikacja: odpowiednik tekstowy, testy zielone (3.8).

@@ -110,28 +110,9 @@ export const HEADINGS = Object.freeze([
   ...GROUPS.map((g) => ({ key: 'group-' + g.id, text: g.title, size: 18, color: ROOT.musztarda })),
   { key: 'sheet', text: 'Ściąga', size: 18, color: ROOT.musztarda },
   { key: 'phrases', text: 'Frazy sesji', size: 18, color: ROOT.musztarda },
-  { key: 'phrases-ready', text: 'Jednym kliknięciem', size: 16, color: mix(ROOT.glina, ROOT.kartka, 0.25) },
-  { key: 'phrases-fill', text: 'Do uzupełnienia', size: 16, color: mix(ROOT.glina, ROOT.kartka, 0.25) },
   { key: 'costs', text: 'Koszty sesji', size: 18, color: ROOT.musztarda },
-  { key: 'costs-turns', text: 'Wywołania w czasie', size: 16, color: mix(ROOT.glina, ROOT.kartka, 0.25) },
-  { key: 'costs-agents', text: 'Agenci', size: 16, color: mix(ROOT.glina, ROOT.kartka, 0.25) },
-  { key: 'costs-models', text: 'Modele', size: 16, color: mix(ROOT.glina, ROOT.kartka, 0.25) },
-  // The map tab (E4): one main heading, the rest a size down, as in the costs tab
-  { key: 'map-active', text: 'Aktywny plan', size: 16, color: mix(ROOT.glina, ROOT.kartka, 0.25) },
-  { key: 'map-open', text: 'Inne plany', size: 16, color: mix(ROOT.glina, ROOT.kartka, 0.25) },
-  { key: 'map-crew', text: 'Przebiegi załogi', size: 16, color: mix(ROOT.glina, ROOT.kartka, 0.25) },
-  { key: 'map-outside', text: 'Poza etapem', size: 16, color: mix(ROOT.glina, ROOT.kartka, 0.25) },
-  { key: 'map-archive', text: 'Archiwum planów', size: 16, color: mix(ROOT.glina, ROOT.kartka, 0.25) },
-  // The session's own work on top of the map (AUDYT_MODOW Z14, Aneks B)
-  { key: 'map-session', text: 'Ta sesja', size: 16, color: mix(ROOT.glina, ROOT.kartka, 0.25) },
-  { key: 'costs-stages', text: 'Etapy', size: 16, color: mix(ROOT.glina, ROOT.kartka, 0.25) },
   // The confirmation card (E5): above every tab while it waits for "Tak"
   { key: 'confirm', text: 'Do potwierdzenia', size: 18, color: ROOT.musztarda },
-  // The documents tab and the price list in the costs tab (E6)
-  { key: 'docs', text: 'Dokumenty projektu', size: 18, color: ROOT.musztarda },
-  { key: 'costs-pricing', text: 'Cennik', size: 16, color: mix(ROOT.glina, ROOT.kartka, 0.25) },
-  // The savings tab (plan MODY_OSZCZEDZANIA, E2)
-  { key: 'savings', text: 'Oszczędności modów', size: 18, color: ROOT.musztarda },
   // relai-progress's pane (E9, calibration 2026-10-09: the same motif as relai-panel's)
   { key: 'progress', text: 'Postęp etapu', size: 18, color: ROOT.musztarda },
   { key: 'agents', text: 'Agenci sesji', size: 18, color: ROOT.musztarda },
@@ -375,27 +356,12 @@ export const BAR_LOOK = Object.freeze({
 /** A chip of a second row in theme keys: its words in the state's color, no surface of its own. */
 export const CHIP_KEY = Object.freeze({ warn: KEY.running, ok: KEY.done, run: KEY.accent, info: KEY.text });
 
-/** Small line glyphs of the pane's own controls (tabs, phrase cards), 24×24, in one color. */
-const GLYPH_PATHS = Object.freeze({
-  commands: '<rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="3.5"/>',
-  sheet: '<path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5c-3.5-.5-6.5 0-8.5 1.5z"/><path d="M12 6.5v13"/>',
-  phrases: '<path d="M5 4.5h14a2.5 2.5 0 0 1 2.5 2.5v7a2.5 2.5 0 0 1-2.5 2.5h-7l-4.5 3.5v-3.5H5A2.5 2.5 0 0 1 2.5 14V7A2.5 2.5 0 0 1 5 4.5z"/>',
-  fill: '<path d="M5 4.5h14a2.5 2.5 0 0 1 2.5 2.5v7a2.5 2.5 0 0 1-2.5 2.5h-7l-4.5 3.5v-3.5H5A2.5 2.5 0 0 1 2.5 14V7A2.5 2.5 0 0 1 5 4.5z"/><path d="M7.5 11h.01M12 11h.01M16.5 11h.01" stroke-width="3"/>',
-});
-
-/** A glyph as an SVG document; null for a name the pane does not know. @param {string} name @param {string} color @param {number} px */
-export function glyph(name, color, px) {
-  const paths = /** @type {Record<string, string>} */ (GLYPH_PATHS)[name];
-  if (!paths) return null;
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="${px}" height="${px}"><g fill="none" stroke="${color}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${paths}</g></svg>`;
-}
-
 /** The key of a command's drawn icon (icons-commands.mjs): `relai-stage` -> `stage`. */
 export const iconName = (/** @type {string} */ command) => command.replace(/^relai-/, '');
 
 /** Which drawn icon (icons-panel.mjs) and colour each tab has; no two tabs share an icon. @type {Readonly<Record<string, readonly [string, 'amber' | 'teal' | 'blue' | 'green' | 'clay' | 'stone']>>} */
 export const TAB_ICONS = Object.freeze({
-  now: ['today', 'amber'], commands: ['commands', 'clay'], costs: ['costs', 'teal'], savings: ['savings', 'green'],
+  now: ['today', 'amber'], commands: ['commands', 'clay'], costs: ['costs', 'teal'],
   docs: ['docs', 'blue'], map: ['map', 'amber'], help: ['lifebuoy', 'clay'],
 });
 
@@ -409,9 +375,8 @@ export const MOD_ICON_NAMES = Object.freeze({
 /**
  * The pane in both appearances of the app (plan WYGLAD_PANELU, E3, Aneks E; P-042, P-044). A mod
  * cannot read the appearance, so the pane never chooses: text and frames go by theme keys, which
- * the desktop paints itself, and the "Warsztat" sheet under each tab and every drawing carry both
- * palettes in CSS, the light one under `@media (prefers-color-scheme: light)`. Look accepted by
- * Łukasz on 2026-10-15: variant 3 "one sheet", its frame in `subtle`.
+ * the desktop paints itself, and every drawing carries both palettes in CSS, the light one under
+ * `@media (prefers-color-scheme: light)`.
  */
 
 /** What the desktop paints for the keys the pane uses, sampled 2026-10-15 (probe 0.6.0): for the contrast tests only. */
@@ -420,25 +385,10 @@ export const KEY_SAMPLE = Object.freeze({
   light: Object.freeze({ text: '#0b0b0b', inactive: '#52514e', subtle: '#888781', success: '#2a6113', error: '#812a29', warning: '#6b4510', claude: '#b76345', promptBorder: '#cecece', diffAddedDimmed: '#dbebda', diffRemovedDimmed: '#f1d5dd' }),
 });
 
-/** The sheet each tab stands on: today's card in the dark, the template's paper in the light. */
+/** The ground a card and the contrast tests count with: today's card in the dark, the template's paper in the light. */
 export const SHEET = Object.freeze({
-  // edge: the desktop's own `subtle` in each appearance (sampled 2026-10-15): soft on the dark sheet,
-  // a clear line on the light one (Łukasz: frame "11b" in light, "11a" in dark)
-  dark: Object.freeze({ sheet: THEME.card, edge: '#898781' }),
-  light: Object.freeze({ sheet: ROOT.kartka, edge: '#888781' }),
-  frame: 'subtle',
-});
-
-/**
- * Folders of the document tree in mustard, as an explorer draws them (calibration 2026-10-10: "żeby
- * nie były takie szare"): a closed one whole with a darker tab line, an open one with its back
- * darker and its front lighter. The light look has its own palette in the drawing: the closed body
- * is the text's mark (`THEME.mark`), which the light look darkens for text, and a folder of that and
- * its tab line read as a dark block (Łukasz 2026-10-15: "wygląda to jak taki ciemny prostokąt").
- */
-export const FOLDER = Object.freeze({
-  dark: Object.freeze({ closed: ROOT.musztarda, back: mix(ROOT.musztarda, '#000000', 0.35), front: mix(ROOT.musztarda, ROOT.kartka, 0.25) }),
-  light: Object.freeze({ closed: '#e3b04a', back: '#b5832a', front: '#efc976' }),
+  dark: Object.freeze({ sheet: THEME.card }),
+  light: Object.freeze({ sheet: ROOT.kartka }),
 });
 
 /** The key each text role reads in (4.5:1 on both sheets; `claude` is too weak for text: 3.7 / 4.2). */
@@ -461,7 +411,7 @@ export const EDGE_OF = Object.freeze({
   [DIFF.addText]: 'success', [DIFF.delText]: 'error', [DIFF.gutter]: 'subtle', [DIFF.addBg]: 'subtle', [DIFF.delBg]: 'subtle',
 });
 
-/** A raw fill of the pane and what stands for it: null — the sheet shows through; a key — a fill that follows the app. */
+/** A raw fill of the pane and what stands for it: null — the pane shows through; a key — a fill that follows the app. */
 export const FILL_OF = Object.freeze({
   ...Object.fromEntries(Object.values(THEME).map((c) => [c, null])),
   ...Object.fromEntries(Object.values(DIFF).map((c) => [c, null])),
@@ -502,44 +452,4 @@ export function twoTone(svg) {
   if (!rules.length) return svg;
   const end = svg.indexOf('>') + 1;
   return `${svg.slice(0, end)}<style>@media (prefers-color-scheme: light){${rules.join('')}}</style>${svg.slice(end)}`;
-}
-
-/**
- * The sheet under a tab, its frame drawn with its fill (Łukasz 2026-10-15: "nie może być nawet jednego
- * piksela między borderem a wypełnieniem"; probe relai-szata-sonda 0.7.0–0.8.0, P-044). Two drawings,
- * each `width="100%"` (the slot's width, P-044 pkt 3) in a Box of a column: the top one runs past its
- * own bottom, so it shows the top edge, the sides and the top corners; the end one starts above its
- * own top, so it shows the bottom edge and corners. Stacked, the two meet in one fill and one line.
- */
-// The engine takes a drawing of at most 4096 px a side: the sheet's height is the top and `middles`
-// drawings of `piece` px under it (5 × 4000 px: the tallest tab drawn whole, documents unfolded).
-export const SHEET_DRAW = Object.freeze({ piece: 4000, middles: 4, end: 400, radius: 10 });
-
-const sheetCss = (geometry) => '<style>'
-  + `.s{fill:${SHEET.dark.sheet};stroke:${SHEET.dark.edge};stroke-width:1px}`
-  + `@media (prefers-color-scheme: light){.s{fill:${SHEET.light.sheet};stroke:${SHEET.light.edge}}}`
-  + `.s{${geometry}}</style>`;
-
-/** The top of the sheet: top edge, sides, top corners; its bottom never shows. */
-export function sheetTopSvg() {
-  const r = SHEET_DRAW.radius;
-  return '<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">'
-    + sheetCss(`x:0.5px;y:0.5px;width:calc(100% - 1px);height:calc(100% + ${r * 3}px);rx:${r}px;ry:${r}px`)
-    + '<rect class="s"/></svg>';
-}
-
-/** A middle piece of the sheet, under the top: the sides only, both its ends past the drawing. */
-export function sheetMiddleSvg() {
-  const r = SHEET_DRAW.radius;
-  return '<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">'
-    + sheetCss(`x:0.5px;y:-${r * 3}px;width:calc(100% - 1px);height:calc(100% + ${r * 6}px);rx:${r}px;ry:${r}px`)
-    + '<rect class="s"/></svg>';
-}
-
-/** The end of the sheet: bottom edge and corners; its top never shows. */
-export function sheetEndSvg() {
-  const r = SHEET_DRAW.radius;
-  return '<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">'
-    + sheetCss(`x:0.5px;y:-${r * 3}px;width:calc(100% - 1px);height:calc(100% + ${r * 3 - 0.5}px);rx:${r}px;ry:${r}px`)
-    + '<rect class="s"/></svg>';
 }

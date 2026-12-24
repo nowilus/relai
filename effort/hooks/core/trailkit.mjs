@@ -114,8 +114,10 @@ export const blank = (w, h) => light(`<svg xmlns="http://www.w3.org/2000/svg" wi
 /** Signs the letters do not hold, said with ones they do. @param {string} words */
 export const plain = (words) => words.replaceAll(String.fromCharCode(0x2212), '–').replaceAll(String.fromCharCode(0xa0), ' ');
 export const isPlain = (/** @type {readonly string[]} */ words) => words.every((w) => isDrawable(w));
+// A hair under the exact fit: the rounding of the sum of letters (1e-14) made `fit` cut the last one off
+const HAIR = 0.999;
 /** The size words are said at: smaller before they are cut, down to `least`. @param {string} words @param {number} px @param {number} least @param {number} room */
-export const snug = (words, px, least, room) => Math.max(least, Math.min(px, (px * room) / Math.max(1, measure(words, px))));
+export const snug = (words, px, least, room) => Math.max(least, Math.min(px, (px * room * HAIR) / Math.max(1, measure(words, px))));
 
 export const arrow = (/** @type {number} */ x, /** @type {number} */ y, /** @type {string} */ color, w = 2.2) =>
   `<path d="M${n(x)} ${n(y)}h9m-3.6 -3.8l3.8 3.8 -3.8 3.8" fill="none" stroke="${color}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;

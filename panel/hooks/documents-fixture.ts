@@ -114,7 +114,8 @@ export function heavy(changed = true): { files: Record<string, string>, numstat:
   return { files, numstat, diff: ['@@ -1,400 +1,400 @@', ...rows].join('\n') }
 }
 
-// ---------- how tall it stands (the measure of now-tab.test.ts) ----------
+// ---------- how tall it stands ----------
+// Not the measure of tabs-fixture.ts: that one gives each button of a wrapping row a line of its own, and "Dokumenty" has four in one
 const CELL = 7.5
 const LINE = 20
 /** How far down the pane the element under `key` ends, CSS px, its texts broken at the pane's width; null: not there. */
@@ -133,14 +134,14 @@ export function endOf(tree: RenderNode, key: string, px: number): number | null 
     const flow = kids(n).filter((k) => P(k).position !== 'absolute')
     if (p.flexDirection === 'row' && p.flexWrap === 'wrap') { // buttons side by side while they fit
       const wide = (k: RenderNode) => { const b = [...walk(k)].find((x) => x.type === 'Button'); return b ? (drawnCells(b) ?? 12) * CELL : inner }
-      const rowTall = 28
+      const rowTall = 28 + Number(p.rowGap ?? p.gap ?? 0) * LINE // with the air under it
       let [x, y] = [0, 0]
       for (const k of flow) {
         if (x > 0 && x + wide(k) > inner) { x = 0; y += rowTall }
         place(k, start + y, inner)
         x += wide(k) + 2 * CELL
       }
-      return y + rowTall
+      return y + 28
     }
     const isRow = p.flexDirection === 'row' && p.flexWrap !== 'wrap'
     const gap = Number(p.rowGap ?? p.gap ?? 0) * LINE

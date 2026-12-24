@@ -14,8 +14,6 @@
 // Pure logic only; the mod lists the files, runs the process and draws. Same ESM rule and same
 // copy as plan-state.mjs (source here, synced copies in the plugins' hooks/core/).
 
-import { letters, measure } from './drawntext.mjs';
-
 /**
  * @typedef {{ path: string, bytes: number, mtimeMs: number }} FileEntry  path relative to the root, with "/"
  * @typedef {{ path: string, name: string, ext: string, bytes: number, mtimeMs: number,
@@ -195,28 +193,6 @@ export function diffRows(source, max = DIFF_ROWS) {
   return { rows: rows.slice(0, max), hidden: Math.max(0, rows.length - max), added, removed };
 }
 
-/**
- * The document as the Markdown element draws it, within what one drawing holds: whole when it
- * fits, else cut at a heading — the journal from its end (its newest entries), any other from
- * its start; `cut` says how much was left out.
- * @param {string} path @param {string | null} text @param {number} [max]
- * @returns {{ text: string, cut: number, isTail: boolean }}
- */
-export function previewOf(path, text, max = DRAW_CHARS) {
-  const all = String(text ?? '');
-  if (all.length <= max) return { text: all, cut: 0, isTail: false };
-  const isTail = /(^|\/)DZIENNIK\.md$/i.test(path);
-  if (isTail) {
-    const from = all.length - max;
-    const at = all.indexOf('\n#', from);
-    const start = at === -1 ? from : at + 1;
-    return { text: all.slice(start), cut: start, isTail };
-  }
-  const at = all.lastIndexOf('\n#', max);
-  const end = at > 0 ? at : max;
-  return { text: all.slice(0, end), cut: all.length - end, isTail };
-}
-
 /** Whether a document differs from the last commit, a new one included. @param {Pick<Doc, 'isNew' | 'added'>} d */
 const differs = (d) => d.isNew || d.added !== null;
 
@@ -312,47 +288,6 @@ export function docTree(docs) {
   return root;
 }
 
-/** The link a tree row's name carries: an https address no one serves (.invalid), pressed in the panel. */
-export const TREE_LINK = 'https://relai.invalid/';
-
-/** @param {'dir' | 'doc'} kind @param {string} path */
-export function treeHref(kind, path) {
-  return `${TREE_LINK}${kind}/${path.split('/').map(encodeURIComponent).join('/')}`;
-}
-
-/** What a pressed tree link names, or null for any other link. @param {string} href @returns {{ kind: 'dir' | 'doc', path: string } | null} */
-export function treeTarget(href) {
-  if (!String(href).startsWith(TREE_LINK)) return null;
-  const rest = String(href).slice(TREE_LINK.length);
-  const m = /^(dir|doc)\/(.*)$/.exec(rest);
-  if (!m || m[2] === undefined) return null;
-  try {
-    return { kind: /** @type {'dir' | 'doc'} */ (m[1]), path: m[2].split('/').map(decodeURIComponent).join('/') };
-  } catch {
-    return null;
-  }
-}
-
-/**
- * A folder icon, closed or open, as an explorer draws one; a dot in its corner when something in
- * it is edited.
- * it is edited. `light`: the body and edge in the light look, a media rule of the drawing's own.
- * @param {boolean} isOpen @param {{ fill: string, edge: string, dot: string | null, light?: { fill: string, edge: string } }} c @param {number} px  height
- */
-export function folderIcon(isOpen, c, px) {
-  const w = Math.round((px * 24) / 20);
-  const shape = isOpen
-    ? `<path class="e" d="M2 5.5A1.5 1.5 0 0 1 3.5 4h5l2 2h8A1.5 1.5 0 0 1 20 7.5V9H6.2a1.5 1.5 0 0 0-1.4 1L2 17.5z" fill="${c.edge}"/>`
-      + `<path class="f" d="M4.8 10a1.5 1.5 0 0 1 1.4-1H22a1 1 0 0 1 .95 1.3l-2.4 7.2a1.5 1.5 0 0 1-1.4 1H3a1 1 0 0 1-.95-1.3z" fill="${c.fill}"/>`
-    : `<path class="f" d="M2 5.5A1.5 1.5 0 0 1 3.5 4h5l2 2h9A1.5 1.5 0 0 1 21 7.5v9a1.5 1.5 0 0 1-1.5 1.5h-16A1.5 1.5 0 0 1 2 16.5z" fill="${c.fill}"/>`
-      + `<path class="e" d="M2 8h19" stroke="${c.edge}" stroke-width="1.2"/>`;
-  const dot = c.dot ? `<circle cx="20" cy="5" r="3.2" fill="${c.dot}"/>` : '';
-  const light = c.light
-    ? `<style>@media (prefers-color-scheme: light){.f{fill:${c.light.fill}}.e{${isOpen ? 'fill' : 'stroke'}:${c.light.edge}}}</style>`
-    : '';
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 20" width="${w}" height="${px}">${light}${shape}${dot}</svg>`;
-}
-
 /** "12,4 KB". @param {number} bytes */
 export function kb(bytes) {
   return `${(bytes / 1024).toFixed(1).replace('.', ',')} KB`;
@@ -370,28 +305,4 @@ export function edited(at, now) {
   if (days === 0) return `dziś ${hm}`;
   if (days === 1) return `wczoraj ${hm}`;
   return `${String(d.getDate()).padStart(2, '0')}.${String(d.getMonth() + 1).padStart(2, '0')}${d.getFullYear() === n.getFullYear() ? '' : '.' + d.getFullYear()}`;
-}
-
-/** The badge of an icon, in the icon's 42 × 48 units. */
-const BADGE = Object.freeze({ x: 6, y: 24, w: 30, h: 15, pad: 3, max: 12, cap: 0.7 });
-
-/**
- * A document icon: a page with a folded corner and a badge with the file's type (MD, HTML, PDF…)
- * in drawn letters — no font and no <text> in the SVG; the label's width is
- * the sum of the letters' advances, scaled down into the badge when it is long
- * (L-0137: text placed by a guess at its width overflows).
- * @param {string} ext  a key of KINDS
- * @param {{ paper: string, edge: string, badge: string, ink: string }} c
- * @param {number} px  height; the width is 5/6 of it
- */
-export function docIcon(ext, c, px) {
-  const w = Math.round((px * 40) / 48);
-  const label = (KINDS[ext] ?? { label: ext.toUpperCase().slice(0, 4) }).label;
-  // Rounded down to what is drawn: a label never exceeds its badge by a rounding
-  const font = Math.floor(Math.min(BADGE.max, ((BADGE.w - 2 * BADGE.pad) * BADGE.max) / Math.max(1, measure(label, BADGE.max))) * 100) / 100;
-  const name = letters(label, font, { x: BADGE.x + BADGE.w / 2, y: BADGE.y + (BADGE.h + BADGE.cap * font) / 2, isCentred: true, attrs: `fill="${c.ink}"` });
-  const page = `<path d="M7 3h20l10 10v31a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z" fill="${c.paper}" stroke="${c.edge}" stroke-width="2" stroke-linejoin="round"/>`
-    + `<path d="M27 3v8a2 2 0 0 0 2 2h8" fill="none" stroke="${c.edge}" stroke-width="2" stroke-linejoin="round"/>`;
-  const badge = `<rect x="${BADGE.x}" y="${BADGE.y}" width="${BADGE.w}" height="${BADGE.h}" rx="3" fill="${c.badge}"/>`;
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 42 48" width="${w}" height="${px}">${page}${badge}${name}</svg>`;
 }

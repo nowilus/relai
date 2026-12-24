@@ -108,14 +108,17 @@ potem ponowne uruchomienie aplikacji. Czwarty plugin, kokpit pluginów i hooków
   cache stygnie, przekazanie gotowe albo przejście do nowej sesji się opłaca (pasek
   mówi, ile kosztuje wiadomość tu i tam, i po ilu wiadomościach odrobisz przekazanie; przycisk
   „Nowa sesja”).
-- **`/relai-panel`** — panel z paskiem „Teraz” (etap i następny punkt, jedna akcja główna)
-  i zakładkami: Komendy (dwie polecane, dwanaście wierszy z nazwą komendy, formularz pod
-  wierszem), Koszty (sekcje zwinięte, rozwijane; karta „Próg limitu” — dla 5 h i tygodnia
-  linijka: ile zużyte, kreska progu i ile do niego zostało, skąd próg; przyciski wartości
-  — klik pyta o zasięg: ta sesja / ten projekt / wszystkie projekty / nie zapisuj; „Inna…”
-  najpierw o liczbę), Dokumenty (zmienione na górze, diff od ostatniego
-  commita, podgląd; plik jeszcze poza gitem ma znak „nowy”), Mapa (plany, etapy, odnogi, przebiegi załogi i koszt każdego etapu), Pomoc
-  (ściąga komend i frazy sesji).
+- **`/relai-panel`** — panel z sześcioma zakładkami, klawisze 1–6 po kliknięciu w panel:
+  - **Teraz** — etap, punkty weryfikacji i jeden główny przycisk, koszt sesji, najbliższy limit, zmienione dokumenty; bez planu
+    pole „Co ma powstać” i „Przygotuj plan…”;
+  - **Komendy** — kafle: polecane, trzy grupy i mody (jedna grupa otwarta naraz); formularz staje nad kaflami, a brakujący mod
+    daje linię instalacji z „Kopiuj polecenie”;
+  - **Koszty** — „Wydane”, „Zaoszczędzone”, „Limity planu” (ile zużyte, próg i ile do niego zostało; klik w wartość pyta o zasięg:
+    ta sesja, ten projekt, wszystkie projekty), „Kontekst” (co zajmuje pamięć rozmowy, od Claude Code 2.1.353) i „Cennik”;
+  - **Dokumenty** — „Zmienione” albo „Wszystkie”, lista albo foldery; zmieniony otwiera się na zmianach od ostatniego commita, pozostałe
+    na treści; plik jeszcze poza gitem ma znak „nowy”;
+  - **Mapa** — plany, etapy, odnogi, przebiegi załogi i koszt każdego etapu; gotowy etap uruchomisz też stąd, tą samą kartą „Tak / Nie”;
+  - **Pomoc** — frazy sesji („od razu” albo „po „Tak””), ściąga komend i co robi który mod; wyszukiwanie otwiera wszystko.
 - **`/cache`** — stan cache, ustawienia i rachunek „kontynuować czy nowa sesja”; `/cache zwrot N`
   ustawia próg w wiadomościach (domyślnie 20, od 1 do 50); `/cache limit-warn [N]` i `/cache limit-warn-week [N]` to
   zapasowa droga do tych samych kart progu co przyciski w Kosztach.
@@ -158,7 +161,7 @@ z `token-saving-mods` i zapisuje zysk oraz koszt pomocnika do rejestru oszczędn
 - **`/relai-research <pytanie>`** — badanie w tle, raport przychodzi jako wiadomość;
   `deep <pytanie>` wymusza części dla agentów; `pane`, `on|off`, `auto|manual`, `model <id>`,
   `stats`.
-- **Zakładka „Oszczędności”** w `/relai-panel` — filtr „Ten czat / Dziś / Wszystko”: zmierzony
+- **„Zaoszczędzone” w zakładce Koszty** (`/relai-panel`) — filtr „Ten czat / Dziś / Wszystko”: zmierzony
   koszt pomocników, szacowane tokeny, których Claude nie przeczytał, wycena Model Routera
   i bilans; bez ceny któregoś modelu bilans nie jest liczony.
 

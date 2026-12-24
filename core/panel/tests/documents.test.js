@@ -2,7 +2,7 @@
 
 // Dokumenty w panelu RelAI (plan PANEL_CLAUDE, E6, Aneks E): polka kafli z grupami, znacznik
 // "zmieniony w tej turze" z toolUses, liczby linii i diff od ostatniego commita przez dwa zamkniete
-// argv git, podglad w granicy jednego rysunku silnika.
+// argv git.
 
 const assert = require('node:assert/strict');
 const { spawnSync } = require('node:child_process');
@@ -10,8 +10,6 @@ const path = require('node:path');
 const test = require('node:test');
 
 const doc = require('../documents.mjs');
-const { measure } = require('../drawntext.mjs');
-const { CAP } = require('../letters.mjs');
 
 const ROOT = path.resolve(__dirname, '..', '..', '..');
 const git = (argv) => spawnSync(argv[0], argv.slice(1), { cwd: ROOT, encoding: 'utf8' });
@@ -103,49 +101,14 @@ test('diff rows as code review draws them: numbers, markers, counts; beyond the 
   assert.deepEqual([capped.rows.length, capped.hidden], [3, 3]);
 });
 
-test('the preview within one drawing: whole, else the journal from its end, any other from its start', () => {
-  assert.deepEqual(doc.previewOf('docs/STATE.md', '# A\n\ntekst'), { text: '# A\n\ntekst', cut: 0, isTail: false });
-  const long = Array.from({ length: 40 }, (_, i) => `## Sekcja ${i}\n\n${'x'.repeat(50)}`).join('\n');
-  const head = doc.previewOf('docs/LEKCJE.md', long, 500);
-  assert.ok(head.text.startsWith('## Sekcja 0') && head.text.length <= 500 && head.cut > 0);
-  assert.ok(!head.text.trimEnd().endsWith('## Sekcja'), 'cut at a heading, not in its middle');
-  const tail = doc.previewOf('docs/DZIENNIK.md', long, 500);
-  assert.equal(tail.isTail, true);
-  assert.ok(tail.text.startsWith('## Sekcja') && tail.text.endsWith('x'.repeat(50)));
-  assert.ok(tail.text.includes('## Sekcja 39'));
-});
-
-test('sizes, last edits and the icon', () => {
+test('sizes and last edits', () => {
   assert.equal(doc.kb(12698), '12,4 KB');
   const now = new Date(2026, 9, 9, 12, 0).getTime();
   assert.equal(doc.edited(new Date(2026, 9, 9, 11, 42).getTime(), now), 'dziś 11:42');
   assert.equal(doc.edited(new Date(2026, 9, 8, 18, 5).getTime(), now), 'wczoraj 18:05');
   assert.equal(doc.edited(new Date(2026, 9, 7, 9, 0).getTime(), now), '07.10');
   assert.equal(doc.edited(new Date(2025, 9, 7, 9, 0).getTime(), now), '07.10.2025');
-  const md = doc.docIcon('md', { paper: '#111', edge: '#222', badge: '#333', ink: '#444' }, 48);
-  assert.match(md, /width="40" height="48"/);
-  assert.ok(!/<text|<style|font-face/.test(md), 'no text and no font in the SVG: the letters are outlines');
-  assert.notEqual(md, doc.docIcon('html', { paper: '#111', edge: '#222', badge: '#333', ink: '#444' }, 48));
 });
-
-test('the type label on the icon: MD, HTML, PDF… laid out from the font, never wider than the badge', () => {
-  const c = { paper: '#111', edge: '#222', badge: '#333', ink: '#444' };
-  for (const ext of Object.keys(doc.KINDS)) {
-    const svg = doc.docIcon(ext, c, 48);
-    assert.equal((svg.match(/<path transform=/g) || []).length, doc.KINDS[ext].label.length, `${ext}: one outline per letter`);
-    const { x, px } = labelAt(svg);
-    assert.ok(x >= 6 + 3 - 0.06, `${ext}: starts inside the badge (${x})`);
-    assert.ok(x + measure(doc.KINDS[ext].label, px) <= 6 + 30 - 3 + 0.06, `${ext}: ends inside the badge`);
-  }
-  // Planted defect: a label drawn twice too large is caught by the same arithmetic
-  assert.ok(measure('JSON', 24) > 30 - 6, 'the check would see it');
-});
-
-// Where the label of an icon begins and the size it is drawn at, read back from the drawing
-function labelAt(svg) {
-  const [, x, k] = /translate\(([\d.]+) [\d.]+\) scale\(([\d.]+)/.exec(svg);
-  return { x: Number(x), px: (Number(k) * CAP) / 0.7 };
-}
 
 test('kinds: documents and text on the shelf, images, fonts and media off', () => {
   assert.equal(doc.kindOf('PLAN.html'), 'html');
@@ -169,21 +132,6 @@ test('the explorer tree: folders nested by their own names, subfolders first, ed
   const plany = docs.folders[0];
   assert.deepEqual([plany.name, plany.dir, plany.folders[0].name, plany.folders[0].dir], ['plany', 'docs/plany', 'P', 'docs/plany/P']);
   assert.equal(t.edited, 2, 'the root counts CLAUDE.md and STATUS.md below it');
-});
-
-test('tree links: a path out and back, any other link is not the tree’s', () => {
-  const href = doc.treeHref('doc', 'docs/zasoby/Łódź raport.md');
-  assert.ok(href.startsWith('https://relai.invalid/doc/'));
-  assert.deepEqual(doc.treeTarget(href), { kind: 'doc', path: 'docs/zasoby/Łódź raport.md' });
-  assert.deepEqual(doc.treeTarget(doc.treeHref('dir', 'docs/plany')), { kind: 'dir', path: 'docs/plany' });
-  assert.equal(doc.treeTarget('https://example.com/doc/x.md'), null);
-  assert.equal(doc.treeTarget('https://relai.invalid/rm/x'), null);
-  assert.equal(doc.treeTarget('https://relai.invalid/doc/%E0%A4%A'), null, 'a broken escape is no target');
-  const open = doc.folderIcon(true, { fill: '#111', edge: '#222', dot: '#333' }, 20);
-  const shut = doc.folderIcon(false, { fill: '#111', edge: '#222', dot: null }, 20);
-  assert.notEqual(open, shut);
-  assert.ok(open.includes('<circle') && !shut.includes('<circle'), 'the dot only where something is edited');
-  assert.match(shut, /width="24" height="20"/);
 });
 
 test('edited on top and the tree: the turn first, then uncommitted; the shelf carries the tree', () => {

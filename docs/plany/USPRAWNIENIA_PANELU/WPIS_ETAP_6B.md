@@ -49,7 +49,8 @@ Autor: RelAI (Opus 5.6) + Lukasz
   waga najwyżej 647 z 1200, największy rysunek około 66 tys. z 131 072. Test najpierw liczy, co program widzi; podłożona strona po 40 wierszy pada.
 - Gdy rysunek mimo to się nie mieści (karta nad otwartym dokumentem, nazwy długie jak zdanie), lista przechodzi na wiersze słowami: te same
   dokumenty i przyciski, okno z „Zamknij”. Bez tej drogi zakładka znikała; sprawdzone czterema testami, które na wcześniejszym kodzie padały.
-- Przy 31 kolumnach pierwszy przycisk i pierwszy dokument stoją ze sceną bez przewijania.
+- Przy 31 kolumnach pierwszy przycisk stoi ze sceną bez przewijania, a pierwszy dokument zaczyna się w tym samym widoku.
+  *(Sprostowanie sesji prowadzącej 2026-12-24: miara w teście pomijała odstęp między rzędami przycisków; dokument kończy się na 490 px, nie na 478.)*
 - Stan z 0.26.1 (otwarty dokument, filtr, układ, rozwinięcia) otwiera się bez błędu; dokument, którego już nie ma, też.
 - Ocena wpływu i recenzja (osobny subagent, tylko odczyt): WARN, 0 wysokich, 3 średnie, 7 niskich. Średnie to trzy nieprawdziwe zdania na ekranie:
   „Od ostatniego commita” przy dokumentach już zacommitowanych, sprzeczność w projekcie bez pierwszego commita i „Bez zmian” przy zmienionym

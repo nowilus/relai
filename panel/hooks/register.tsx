@@ -50,7 +50,7 @@ import { planBar } from './plan-bar'
 import { band } from './band'
 import { QUIET, failure, parts, tabOf } from './pane-parts'
 import type { Ctx, Said } from './pane-parts'
-import { brokenPane, viewOf, wholePane } from './pane-frame'
+import { brokenPane, wholePane } from './pane-frame'
 import { answered, asSaid, strip } from './pane-strip'
 import { once } from './once'
 import { drawnFor } from './since'
@@ -591,7 +591,7 @@ export const register: Register = (on) => {
         openForm: (command) => { bump('now', 'limits'); void update($, selected, () => command).then(() => update($, view, () => 'commands' as const)).then(() => toStart($)) },
       }))
       return wholePane(el, p, {
-        tab, choose, hasRelai: d.hasRelai, ...viewOf(shownTab),
+        tab, choose, hasRelai: d.hasRelai, ...shownTab,
         // An open form or document can be the heavy part too, a long /relai-clean list above all
         foldAll: () => { void Promise.all([update($, unfolded, () => ({})), update($, docPick, () => '')]).then(() => update($, selected, () => '')) },
         strip: strip(c, p, {

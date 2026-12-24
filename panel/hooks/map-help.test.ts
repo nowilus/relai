@@ -2,10 +2,10 @@ import { describe, expect, test } from 'claude-code/testing'
 import { FORMS, MODS } from './core/commands.mjs'
 import { pressCommand } from './commands-fixture'
 import { heightFor } from './core/scene.mjs'
-import { endOf, pressRow, rowSays } from './map-fixture'
+import { pressRow, rowSays } from './map-fixture'
 import { tileSays, wordsOf } from './drawn-fixture'
 import { TABS } from './pane-parts'
-import { ALL, CWD, P, PLAN, PLANLESS, RELAI, STATUS_X, drawings, focusFile, has, isDrawingEngine, kids, open, sceneSays, stagesOf, statusOf, walk, within, world } from './tabs-fixture'
+import { ALL, CWD, P, PLAN, PLANLESS, RELAI, STATUS_X, drawings, endOf, focusFile, has, isDrawingEngine, kids, open, sceneSays, stagesOf, statusOf, walk, within, world } from './tabs-fixture'
 import type { Any, Ui } from './tabs-fixture'
 
 // "Mapa" and "Pomoc" in the trail look (USPRAWNIENIA_PANELU E6, part C): the start of a stage from the map, what each fact
