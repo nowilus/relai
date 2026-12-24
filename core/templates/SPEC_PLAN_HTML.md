@@ -60,10 +60,14 @@ builder czyta pismo i rysunki z sąsiednich plików, a lokalny szablon ma swoje 
 3. **Wstaw szlak etapów** (komponent 13) w miejsce komentarza `<!--{{SZLAK_ETAPOW}}-->` w szyldzie —
    zasady w sekcji „Szlak etapów” niżej.
 4. **Wypełnij `{{SEKCJA_1}}`…`{{SEKCJA_10}}`** treścią wg `SPEC_PLAN.md`, składając ją z komponentów
-   z `komponenty.html` — bierzesz te, które ten plan potrzebuje, resztę pomijasz. `{{SZEPT_N}}`
+   z `komponenty.html` — bierzesz te, które ten plan potrzebuje, resztę pomijasz. Gdzie `SPEC_PLAN.md`
+   każe zrobić tabelę, a jest komponent zwijany (warianty, przypadki brzegowe), w HTML bierzesz
+   komponent: treść ta sama, inna forma. `{{SZEPT_N}}`
    to półzdanie z prawej strony nagłówka sekcji — ma mówić, po co ta sekcja jest („gdyby ktoś
    czytał tylko jedno”, „2 wysokie, 2 średnie”). Znaki `&`, `<` i `>` w treści zapisujesz jako
-   `&amp;`, `&lt;` i `&gt;`, także w `<code>` i w tekście wziętym z kodu albo od człowieka.
+   `&amp;`, `&lt;` i `&gt;`, także w `<code>` i w tekście wziętym z kodu albo od człowieka;
+   w atrybucie (`aria-label`) dochodzi cudzysłów prosty: `&quot;`. Znacznik szablonu cytowany w treści
+   piszesz przez `&#123;&#123;`, inaczej builder uzna go za własny.
 5. **Symulator** — tylko gdy plan zawiera wyliczenia, którymi da się pokręcić.
    - **Ma wyliczenia:** wklej komponent 10 (karta z polami) oraz komponent 12 (skrypt) w miejsce
      `/*{{SKRYPT_SYMULATORA}}*/`, po czym wypełnij `{{KLUCZE_SYMULATORA}}`, `{{LOCALE}}`,
@@ -73,12 +77,14 @@ builder czyta pismo i rysunki z sąsiednich plików, a lokalny szablon ma swoje 
      wyłącznie wewnątrz komponentu 12, więc w Twoim pliku ich po prostu nie ma. Znacznik
      `/*{{SKRYPT_SYMULATORA}}*/` zostaw nietknięty: builder usunie go po cichu i napisze „Plan bez
      symulatora”. Żadnych wartości pustych, żadnego martwego kodu.
-6. **Uruchom builder:** `node .claude/relai/templates/HTML_PLAN/zbuduj.js docs/plany/<TEMAT>/PLAN.html`.
+6. **Uruchom builder:** `node <katalog szablonu>/zbuduj.js docs/plany/<TEMAT>/PLAN.html`.
    Osadza pismo i rysunki, usuwa nietknięte znaczniki opcjonalne (symulator, szlak) i kończy kodem:
    - **0** — plan gotowy;
-   - **1** — plan ma lukę: linia `UWAGA` wypisuje niewypełnione znaczniki albo nazwy rysunków,
-     których nie ma. To błąd, nie ostrzeżenie. Poprawiasz plik i uruchamiasz builder jeszcze raz;
-   - **2** — złe wywołanie: nie ma pliku planu, katalogu pisma albo rysunków.
+   - **1** — plan ma lukę: linia `UWAGA` wypisuje niewypełnione znaczniki, nazwy rysunków, których
+     nie ma, Twoje `id` noszące nazwę rysunku (`id="etap-1"`) albo odnośniki donikąd (przystanek
+     `#e3` bez wiersza `<tr id="e3">`). To błąd, nie ostrzeżenie. Poprawiasz plik i uruchamiasz
+     builder jeszcze raz;
+   - **2** — złe wywołanie albo niepełna kopia szablonu: nie ma pliku planu, pisma albo rysunków.
 
    Ponowne uruchomienie na gotowym planie niczego nie zmienia. Gdy aneks używa rysunku, którego
    w planie jeszcze nie było, uruchamiasz builder ponownie, a on dołoży tylko ten rysunek.
@@ -94,12 +100,14 @@ wprost na stronie, bez kartek i cieni.
 
 - **Jasny i ciemny** przełączają się same, według ustawienia systemu czytelnika.
 - **Układ:** od 1080 px spis stoi z boku; niżej jest przewijanym paskiem u góry. Do 640 px wiersze
-  tabel składają się w bloki z podpisami pól, a szlak etapów staje w jednym rzędzie do przesunięcia.
+  tabel składają się w bloki z podpisami pól, a przycisk „Rozwiń wszystko” znika.
 - **Ruch** tylko w odpowiedzi na człowieka: rozwinięcie bloku i przeliczenie liczby. Przejście do sekcji
   jest natychmiastowe.
 
 Wygląd zmienia się **wyłącznie przez tokeny** w `:root` — nie dopisuj reguł pod konkretny plan.
-Tokeny są w dwóch blokach: pierwszy to wygląd jasny i wydruk, drugi ciemny.
+Tokeny są w dwóch blokach: pierwszy to wygląd jasny i wydruk, drugi ciemny. Pionowa droga
+(`--droga-pion`, `--droga-przebyta`) jest obrazem zapisanym w tokenie: zmieniając `--droga` albo
+`--przebyta`, zmieniasz też barwę w tym obrazie. Pinezki i ikony mają własne barwy w `rysunki.html`.
 
 | Token | Jasny | Ciemny | Do czego |
 |---|---|---|---|
@@ -111,6 +119,7 @@ Tokeny są w dwóch blokach: pierwszy to wygląd jasny i wydruk, drugi ciemny.
 | `--zielen` | `#2a6323` | `#86d694` | FAKT, wybrany, wartość dodatnia, kryterium odbioru |
 | `--zle` | `#9c2f18` | `#ff9c80` | ryzyko wysokie, wartość ujemna, ścieżka wyjątkowa |
 | `--droga`, `--przebyta` | `#a7b0c0`, `#3fa85a` | `#6c7890`, `#3fa85a` | droga przed nami i przebyta |
+| `--tu` | `#f2ae45` | `#f2ae45` | przystanek, przy którym jesteśmy, słupek miary |
 | `--pis` | Nunito | Nunito | wszystko, co jest słowem i liczbą |
 | `--mono` | systemowy | systemowy | kod i nazwy plików |
 
@@ -122,18 +131,21 @@ Etapy planu widać w dwóch miejscach: jako drogę w szyldzie (komponent 13) i j
 której pierwsza kolumna jest tą samą drogą (`<table class="etapy">`, komponent 4). Kolumny tabeli są
 te z `SPEC_PLAN.md`. Przystanek w szyldzie prowadzi do wiersza tabeli: `href="#e1"` → `<tr id="e1">`.
 
-| Klasa na `<li>` i `<tr>` | Znaczy | Rysunek |
-|---|---|---|
-| *(bez klasy)* | jeszcze przed nami | pusty krąg |
-| `gotowy` | następny do startu | bursztynowa pinezka |
-| `teraz` | w toku | niebieska pinezka |
-| `zrobiony` | zamknięty | zielony znak, droga do niego też zielona |
-| `pominiety` | wypadł z planu | krąg z kreską |
+| Klasa na `<li>` i `<tr>` | Znaczy | W szyldzie | W tabeli |
+|---|---|---|---|
+| *(bez klasy)* | jeszcze przed nami | pusty krąg | szara obręcz |
+| `gotowy` | następny do startu | bursztynowa pinezka | bursztynowa obręcz |
+| `teraz` | w toku | niebieska pinezka | pełny bursztynowy krąg |
+| `zrobiony` | zamknięty | zielony znak, droga do niego też zielona | zielona obręcz i droga |
+| `pominiety` | wypadł z planu | krąg z kreską | przerywana obręcz |
 
-- **Nowy plan:** pierwszy etap ma klasę `gotowy`, pozostałe są bez klasy, a w `<small>` stoi szacunek.
+- **Nowy plan:** pierwszy etap ma klasę `gotowy`, pozostałe są bez klasy. W `<small>` stoi szacunek,
+  a przy pierwszym także słowo: `start · 1 sesja`.
 - **Po akceptacji** stanów w planie nie zmieniasz: plan jest zamrożony, a postęp prowadzi `STATUS.md`.
   Stany `teraz` i `zrobiony` są dla dokumentów, które powstają w trakcie pracy, np. pakietu przekazania.
-- **Stan mówi też słowo** w `<small>` („w toku”, „zamknięty”), nigdy sama barwa.
+- **Stan mówi też słowo** w `<small>` („start”, „w toku”, „zamknięty”), nigdy sama barwa.
+- **Szlak stoi w jednym rzędzie**; gdy etapy się nie mieszczą, przesuwa się w bok. Nazwa etapu ma
+  do czterech krótkich słów.
 - Kafle numerujesz `etap-1`, `etap-2`… w kolejności etapów; jedenasty etap dostaje znowu `etap-1`.
 - Przerwa między etapami jest wierszem tabeli z `—` zamiast numeru; w szyldzie jej nie ma.
 
@@ -156,7 +168,7 @@ które bez niego mówi to samo, zostaje bez rysunku.
 ## Zakazy
 
 1. **Zero żądań sieciowych.** Żadnego `http://` ani `https://` w `src`, `href` i `url()`. Pismo
-   wyłącznie jako `data:` URI, obrazy jako inline SVG. Plan bywa czytany bez internetu.
+   i obrazy wyłącznie w pliku: inline SVG albo `data:` URI. Plan bywa czytany bez internetu.
 2. **Zero fioletu i poświaty** (D-61a — to jedyny zakaz kolorystyczny, który przetrwał).
 3. **Zero emoji.** Ikonografia to rysunki z listy wyżej, inline SVG albo znaki typograficzne.
 4. **Zero animacji ozdobnych.** Ruch tylko tam, gdzie niesie informację: rozwijanie bloku, obrót
@@ -192,7 +204,8 @@ Pełny przebieg opisuje skill `relai-planning` (D-62). W skrócie: przy pierwszy
 HTML w projekcie pada — **raz na projekt** — pytanie o zmianę stylu. Zgoda kopiuje całe drzewo
 `HTML_PLAN/` (razem z `fonty/` i `rysunki.html`) do **`docs/zasoby/HTML_PLAN/`**; ta kopia **ma
 pierwszeństwo** przed wersją z pluginu i przeżywa jego aktualizacje, bo hook pisze wyłącznie do
-`.claude/relai/templates/`. Wygląd zmieniasz **tylko przez tokeny w `:root`**. Odpowiedź — także
+`.claude/relai/templates/`. Z `fonty/` bierzesz pliki `nunito*`; inne to resztki po wersji sprzed Szlaku.
+Wygląd zmieniasz **tylko przez tokeny w `:root`**. Odpowiedź — także
 odmowną — zapisujesz wierszem „Szablon planu HTML” w `docs/USTAWIENIA.md`, inaczej pytanie wróci
 (L-0006).
 
@@ -215,7 +228,7 @@ Szlak w szyldzie i wiersz tabeli etapów z planu, który dopiero czeka na akcept
 
 ```html
 <ol class="szlak" aria-label="Etapy planu">
-  <li class="gotowy"><a href="#e1"><svg class="droga" aria-hidden="true"><use href="#etap-1"/></svg><b>E1</b> Pomiar przejścia <small>1 sesja</small></a></li>
+  <li class="gotowy"><a href="#e1"><svg class="droga" aria-hidden="true"><use href="#etap-1"/></svg><b>E1</b> Pomiar przejścia <small>start · 1 sesja</small></a></li>
   <li><a href="#e2"><svg class="droga" aria-hidden="true"><use href="#etap-2"/></svg><b>E2</b> Sprzątanie cache <small>1–2 sesje</small></a></li>
   <li><a href="#e3"><svg class="droga" aria-hidden="true"><use href="#etap-3"/></svg><b>E3</b> Przenosiny i narzędzia <small>1–2 sesje</small></a></li>
 </ol>

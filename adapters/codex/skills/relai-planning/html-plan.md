@@ -34,7 +34,7 @@ do pliku bywa pomijane (L-0011):
 4. **Wypełnij `{{SEKCJA_1}}`…`{{SEKCJA_10}}`** treścią wg `SPEC_PLAN.md`, składając ją z gotowych
    fragmentów z `komponenty.html` — **bierzesz tylko te, które ten plan potrzebuje**. Sekcja 6 to
    `<table class="etapy">`. `{{SZEPT_N}}` to półzdanie obok nagłówka sekcji. Znaki `&`, `<` i `>`
-   w treści zapisujesz jako `&amp;`, `&lt;` i `&gt;`. Rysunek wstawiasz nazwą z listy
+   w treści zapisujesz jako `&amp;`, `&lt;` i `&gt;` (w atrybucie także `"` jako `&quot;`). Rysunek wstawiasz nazwą z listy
    w `SPEC_PLAN_HTML.md`; pliku `rysunki.html` nie czytasz.
 5. **Symulator** — tylko gdy plan zawiera wyliczenia. Ma je: wklejasz komponent 10 (karta pól)
    i komponent 12 (skrypt) w miejsce `/*{{SKRYPT_SYMULATORA}}*/`, po czym wypełniasz znaczniki,
@@ -43,7 +43,7 @@ do pliku bywa pomijane (L-0011):
 6. **Uruchom builder:** `node <katalog szablonu>/zbuduj.js docs/plany/<TEMAT>/PLAN.html`. Osadza
    pismo i użyte rysunki, sprząta nietknięte znaczniki opcjonalne i **kończy kodem 1, gdy został
    niewypełniony znacznik albo nazwa rysunku, której nie ma** — to błąd, nie ostrzeżenie. Kod 2 to
-   złe wywołanie. Po aneksie z nowym rysunkiem uruchamiasz go ponownie.
+   złe wywołanie albo niepełna kopia szablonu. Po aneksie z nowym rysunkiem uruchamiasz go ponownie.
 7. **Otwórz plik i sprawdź**, że symulator liczy, bloki się zwijają i strona nie przewija się
    w poziomie. Bez tego kroku plan nie jest gotowy.
 
@@ -70,10 +70,11 @@ Odpowiedź „zostawiam domyślny" też zapisujesz — inaczej pytanie wróci pr
 Zmiana stylu — kolejno:
 
 1. **Skopiuj całe drzewo** `.claude/relai/templates/HTML_PLAN/` do `docs/zasoby/HTML_PLAN/`
-   (szablon, komponenty, `rysunki.html`, `zbuduj.js` i katalog `fonty/` — bez pisma i rysunków
-   builder nie ma czego osadzić).
+   (szablon, komponenty, `rysunki.html`, `zbuduj.js`, a z `fonty/` pliki `nunito*` — bez pisma
+   i rysunków builder nie ma czego osadzić; inne pliki pisma to resztki po starszej wersji).
 2. **Zmień wygląd wyłącznie przez tokeny w `:root`** w `docs/zasoby/HTML_PLAN/szablon.html` —
-   kolory w obu blokach (jasny i ciemny), promienie, kroje. Nie dopisujesz reguł CSS pod konkretny plan; przy następnej zmianie
+   kolory w obu blokach (jasny i ciemny), promienie, kroje. Barwę pionowej drogi zmieniasz też
+   w obrazie `--droga-pion`. Nie dopisujesz reguł CSS pod konkretny plan; przy następnej zmianie
    szablonu nikt nie odgadnie, co było celowe.
 3. **Dopisz wiersz do `docs/USTAWIENIA.md`** z dzisiejszą datą: czego dotyczy („Szablon planu
    HTML"), decyzja („nadpisanie lokalne w `docs/zasoby/HTML_PLAN/`, ma pierwszeństwo przed wersją

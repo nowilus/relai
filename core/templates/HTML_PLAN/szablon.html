@@ -41,7 +41,9 @@
   --tusz:#0c0e18;         /* obrys drogi i przystanku */
   --droga:#a7b0c0;
   --przebyta:#3fa85a;
+  --tu:#f2ae45;           /* przystanek, przy którym jesteśmy; na nim tekst barwą --tusz */
   --darn:#4a8a4c;         /* kreska pod nagłówkiem sekcji */
+  /* pionowa droga to gotowy obraz: zmieniasz --droga albo --przebyta, zmień też stroke w jego SVG */
   --droga-pion:url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyMCIgaGVpZ2h0PSI4OCIgZmlsbD0ibm9uZSI+PHBhdGggZD0iTTEwIC0xQzYgMjEgNiAyNSAxMCA0NFMxNCA2OSAxMCA4OSIgc3Ryb2tlPSIjMGMwZTE4IiBzdHJva2Utd2lkdGg9IjcuNiIvPjxwYXRoIGQ9Ik0xMCAtMUM2IDIxIDYgMjUgMTAgNDRTMTQgNjkgMTAgODkiIHN0cm9rZT0iI2E3YjBjMCIgc3Ryb2tlLXdpZHRoPSI0LjgiLz48cGF0aCBkPSJNMTAgLTFDNiAyMSA2IDI1IDEwIDQ0UzE0IDY5IDEwIDg5IiBzdHJva2U9IiNmZmYiIHN0cm9rZS1vcGFjaXR5PSIuNiIgc3Ryb2tlLXdpZHRoPSIxLjEiIHN0cm9rZS1kYXNoYXJyYXk9IjMgNCIvPjwvc3ZnPg==);
   --droga-przebyta:url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyMCIgaGVpZ2h0PSI4OCIgZmlsbD0ibm9uZSI+PHBhdGggZD0iTTEwIC0xQzYgMjEgNiAyNSAxMCA0NFMxNCA2OSAxMCA4OSIgc3Ryb2tlPSIjMGMwZTE4IiBzdHJva2Utd2lkdGg9IjcuNiIvPjxwYXRoIGQ9Ik0xMCAtMUM2IDIxIDYgMjUgMTAgNDRTMTQgNjkgMTAgODkiIHN0cm9rZT0iIzNmYTg1YSIgc3Ryb2tlLXdpZHRoPSI0LjgiLz48cGF0aCBkPSJNMTAgLTFDNiAyMSA2IDI1IDEwIDQ0UzE0IDY5IDEwIDg5IiBzdHJva2U9IiNmZmYiIHN0cm9rZS1vcGFjaXR5PSIuNjUiIHN0cm9rZS13aWR0aD0iMS4xIiBzdHJva2UtZGFzaGFycmF5PSIzIDQiLz48L3N2Zz4=);
   /* promienie */
@@ -60,18 +62,21 @@
     --bursztyn:#f2c063; --zielen:#86d694; --zle:#ff9c80;
     --na-bursztyn:#3a2e15; --na-zielen:#1c3524; --na-zle:#41241c;
     --droga:#6c7890; --darn:#4d9456;
-    --droga-pion:url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyMCIgaGVpZ2h0PSI4OCIgZmlsbD0ibm9uZSI+PHBhdGggZD0iTTEwIC0xQzYgMjEgNiAyNSAxMCA0NFMxNCA2OSAxMCA4OSIgc3Ryb2tlPSIjMGMwZTE4IiBzdHJva2Utd2lkdGg9IjcuNiIvPjxwYXRoIGQ9Ik0xMCAtMUM2IDIxIDYgMjUgMTAgNDRTMTQgNjkgMTAgODkiIHN0cm9rZT0iIzU5NjQ3YyIgc3Ryb2tlLXdpZHRoPSI0LjgiLz48cGF0aCBkPSJNMTAgLTFDNiAyMSA2IDI1IDEwIDQ0UzE0IDY5IDEwIDg5IiBzdHJva2U9IiNmZmYiIHN0cm9rZS1vcGFjaXR5PSIuMzUiIHN0cm9rZS13aWR0aD0iMS4xIiBzdHJva2UtZGFzaGFycmF5PSIzIDQiLz48L3N2Zz4=);
+    /* pionowa droga to gotowy obraz: zmieniasz --droga albo --przebyta, zmień też stroke w jego SVG */
+  --droga-pion:url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyMCIgaGVpZ2h0PSI4OCIgZmlsbD0ibm9uZSI+PHBhdGggZD0iTTEwIC0xQzYgMjEgNiAyNSAxMCA0NFMxNCA2OSAxMCA4OSIgc3Ryb2tlPSIjMGMwZTE4IiBzdHJva2Utd2lkdGg9IjcuNiIvPjxwYXRoIGQ9Ik0xMCAtMUM2IDIxIDYgMjUgMTAgNDRTMTQgNjkgMTAgODkiIHN0cm9rZT0iIzU5NjQ3YyIgc3Ryb2tlLXdpZHRoPSI0LjgiLz48cGF0aCBkPSJNMTAgLTFDNiAyMSA2IDI1IDEwIDQ0UzE0IDY5IDEwIDg5IiBzdHJva2U9IiNmZmYiIHN0cm9rZS1vcGFjaXR5PSIuMzUiIHN0cm9rZS13aWR0aD0iMS4xIiBzdHJva2UtZGFzaGFycmF5PSIzIDQiLz48L3N2Zz4=);
     color-scheme:dark;
   }
 }
 
 *{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%; scroll-padding-top:1.5rem}
+html{-webkit-text-size-adjust:100%; scroll-padding-top:4.8rem}
 body{margin:0; color:var(--txt); background:var(--kartka); font-family:var(--pis); font-size:16px; line-height:1.62; font-weight:450}
 a{color:var(--bursztyn); text-underline-offset:3px}
 :focus-visible{outline:3px solid var(--niebo); outline-offset:3px; border-radius:6px}
 code{font-family:var(--mono); font-size:.86em; background:var(--kartka-2); border-radius:5px; padding:.1em .28em; overflow-wrap:anywhere}
 b,strong{font-weight:750}
+main{overflow-wrap:break-word}
+p,li,h2,h3,h4,figcaption,.uwaga,.notka .tyt{overflow-wrap:anywhere}
 svg text{font-family:var(--pis)}
 
 /* układ: na szerokim ekranie spis stoi z lewej, na wąskim jest paskiem u góry */
@@ -94,7 +99,7 @@ svg text{font-family:var(--pis)}
 .pasek nav a:hover{color:var(--txt); background:var(--kartka-2)}
 .pasek nav a.tu{color:var(--txt)}
 .pasek nav a:has(~ a.tu)::before{box-shadow:inset 0 0 0 2.5px var(--przebyta)}
-.pasek nav a.tu::before{background:#f2ae45; color:#0c0e18; box-shadow:none}
+.pasek nav a.tu::before{background:var(--tu); color:var(--tusz); box-shadow:none}
 .pasek button{flex:none; font:inherit; font-size:.82rem; font-weight:700; color:var(--txt-2); background:none; border:1.5px solid var(--linia-2); border-radius:99px; padding:.2rem .75rem; cursor:pointer}
 .pasek button:hover{color:var(--txt); border-color:var(--txt-2)}
 @media (max-width:640px){.pasek .znak span,.pasek .znak b,.pasek button{display:none}}
@@ -115,7 +120,9 @@ svg text{font-family:var(--pis)}
 .nadpis{margin:0 0 .35rem; font-weight:700; color:var(--txt-2)}
 h1{margin:0 0 .6rem; font-weight:800; font-size:clamp(1.85rem,1.3rem + 2.4vw,2.9rem); line-height:1.12; letter-spacing:-.015em; text-wrap:balance; overflow-wrap:break-word}
 .podtytul{max-width:58ch; margin:0 0 1.6rem; font-size:1.12rem; line-height:1.5; color:var(--txt-2)}
-.metki{display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr)); gap:.9rem 1.4rem; margin:0 0 1.4rem}
+.metki{display:grid; gap:.9rem 1.4rem; margin:0 0 1.4rem}
+@media (min-width:560px){.metki{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media screen and (min-width:1240px){.metki{grid-template-columns:repeat(4,auto); justify-content:space-between}}
 .metka{display:flex; align-items:center; gap:.75rem; font-size:.86rem; line-height:1.3; color:var(--txt-2)}
 .metka b{display:block; text-wrap:balance; font-size:1.08rem; font-weight:800; line-height:1.25; color:var(--txt)}
 
@@ -127,10 +134,11 @@ h1{margin:0 0 .6rem; font-weight:800; font-size:clamp(1.85rem,1.3rem + 2.4vw,2.9
 /* ——— KOMPONENT: szlak etapów ———
    Stan przystanku to klasa na <li>: zrobiony, teraz, gotowy, pominiety; bez klasy: jeszcze przed nami.
    Klasy ustawiają zmienne, z których korzystają rysunki etap-1…etap-10. */
-.szlak{display:grid; grid-template-columns:repeat(auto-fit,minmax(6.6rem,1fr)); row-gap:.8rem; list-style:none; margin:0 0 1rem; padding:.4rem 0 .6rem}
-.szlak li{margin:0; min-width:0; background:linear-gradient(var(--tlo),var(--tlo)) 0 48px/100% 24px no-repeat; text-align:center; font-size:.84rem; line-height:1.3; color:var(--txt-2)}
+.szlak{display:grid; grid-auto-flow:column; grid-auto-columns:minmax(5.8rem,1fr); overflow-x:auto; list-style:none; margin:0 0 1rem; padding:.4rem 0 .6rem}
+.szlak li{margin:0; min-width:0; max-width:none; hyphens:auto; background:linear-gradient(var(--tlo),var(--tlo)) 0 48px/100% 24px no-repeat; text-align:center; font-size:.84rem; line-height:1.3; color:var(--txt-2)}
 .szlak .droga{display:block; width:100%; height:76px; overflow:visible}
 .szlak a{display:block; color:inherit; text-decoration:none; border-radius:8px}
+.szlak a:focus-visible,.pasek nav a:focus-visible{outline-offset:-3px}
 .szlak a:hover b{text-decoration:underline; text-underline-offset:3px}
 .szlak a > :not(svg){padding:0 .3rem}
 .szlak b{display:block; font-size:.98rem; font-weight:800; color:var(--txt)}
@@ -138,6 +146,7 @@ h1{margin:0 0 .6rem; font-weight:800; font-size:clamp(1.85rem,1.3rem + 2.4vw,2.9
 .szlak .zrobiony small{color:var(--zielen)} .szlak .teraz small,.szlak .gotowy small{color:var(--bursztyn)}
 .szlak li:first-child{--wej-jest:none}
 .szlak li:last-child{--wyj-jest:none; --meta:inline}
+.szlak li:only-child{--meta:none}
 .szlak .zrobiony,.szlak .teraz,.szlak .gotowy,.szlak .pominiety{--czeka:none}
 .szlak .zrobiony{--zrobiony:inline; --wej:var(--przebyta); --wyj:var(--przebyta)}
 .szlak .teraz{--teraz:inline}
@@ -153,13 +162,18 @@ h1{margin:0 0 .6rem; font-weight:800; font-size:clamp(1.85rem,1.3rem + 2.4vw,2.9
 }
 
 /* ——— KOMPONENT: sekcja (kamień milowy i darń) ——— */
-section{display:flow-root; margin:0 0 3.4rem; scroll-margin-top:4rem}
+section{display:flow-root; margin:0 0 3.4rem}
 @media screen and (min-width:1080px){section{scroll-margin-top:1.6rem}}
 .tyt-sek{display:flex; align-items:flex-end; gap:.35rem .8rem; flex-wrap:wrap; margin:0 0 1.3rem; border-bottom:2.6px solid var(--darn)}
 .tyt-sek .kamien{flex:none; width:2.9rem; height:2.77rem; margin-bottom:-1px; overflow:visible}
 .tyt-sek .nr{align-self:center; font-weight:800; font-size:1.1rem; color:var(--txt-2)}
 h2{flex:1 1 12rem; align-self:center; margin:0; font-weight:800; font-size:1.55rem; line-height:1.2; letter-spacing:-.01em}
 .tyt-sek .szept{margin-left:auto; padding-bottom:.45rem; font-size:.88rem; color:var(--txt-2)}
+@media screen and (max-width:640px){
+  /* podpis sekcji pod kreską, żeby kamień dalej na niej stał */
+  .tyt-sek:has(.szept){border-bottom:0}
+  .tyt-sek .szept{flex:1 0 100%; margin:-.35rem 0 0; padding:.4rem 0 0; border-top:2.6px solid var(--darn)}
+}
 h3{margin:1.8rem 0 .5rem; font-weight:800; font-size:1.14rem; line-height:1.3}
 p{margin:0 0 .9rem; max-width:70ch; text-wrap:pretty}
 .lead{font-size:1.1rem}
@@ -173,14 +187,14 @@ ul.hak li > svg{position:absolute; left:0; top:.08em; width:1.5rem; height:1.5re
 ul.hak.nie .kryt{color:var(--txt-2)}
 
 /* ——— KOMPONENT: uwaga na boku ——— */
-.uwaga{display:grid; grid-template-columns:auto 1fr; gap:.1rem .8rem; align-items:start; margin:0 0 1.2rem; padding:.95rem 1.1rem; border-radius:var(--r-l); background:var(--kartka-2); font-size:.94rem; line-height:1.5}
+.uwaga{display:grid; grid-template-columns:auto minmax(0,1fr); gap:.1rem .8rem; align-items:start; margin:0 0 1.2rem; padding:.95rem 1.1rem; border-radius:var(--r-l); background:var(--kartka-2); font-size:.94rem; line-height:1.5}
 .uwaga > .przyst{grid-row:1/9; width:2.7rem; height:2.7rem; padding:.36rem}
 .uwaga > :not(.przyst){grid-column:2}
 .uwaga > b{font-weight:800}
 .uwaga p{margin:0 0 .4rem; max-width:none}
 .uwaga p:last-child{margin-bottom:0}
 /* obok tekstu, ale nie nad tabelą ani figurą: te biorą całą szerokość */
-@media (min-width:900px){.uwaga:not(:has(+ .przewin,+ figure,+ .sym)){float:right; width:19rem; margin:.1rem 0 1.2rem 2rem}}
+@media screen and (min-width:900px){.uwaga:not(:has(+ .przewin,+ figure,+ .sym)){float:right; width:19rem; margin:.1rem 0 1.2rem 2rem}}
 
 /* ——— KOMPONENT: etykieta liczby (D-63) ——— */
 .et{display:inline-block; padding:.02rem .42rem; border-radius:6px; font-size:.7rem; font-weight:800; letter-spacing:.04em; line-height:1.5; white-space:nowrap; vertical-align:.08em}
@@ -211,7 +225,10 @@ td.id{font-weight:800; color:var(--txt)}
 .etapy td.id::after{content:""; position:absolute; z-index:-1; left:50%; top:.2rem; width:2.7rem; height:2.7rem; margin-left:-1.35rem; border-radius:50%; background:var(--kartka-2); border:2.2px solid var(--tusz); box-shadow:inset 0 0 0 2px var(--droga)}
 .etapy .zrobiony td.id::before{background-image:var(--droga-przebyta)}
 .etapy .zrobiony td.id::after{box-shadow:inset 0 0 0 3px var(--przebyta)}
-.etapy .teraz td.id::after,.etapy .gotowy td.id::after{box-shadow:inset 0 0 0 3px #f2ae45}
+.etapy .gotowy td.id::after{box-shadow:inset 0 0 0 3px var(--tu)}
+.etapy .teraz td.id{color:var(--tusz)}
+.etapy .teraz td.id::after{background:var(--tu); box-shadow:none}
+.etapy .pominiety td.id::after{border-style:dashed; box-shadow:none}
 .etapy td:nth-child(2){font-weight:750}
 .etapy th{width:auto!important}
 .etapy th:nth-child(2){width:17%!important} .etapy th:nth-child(3){width:38%!important} .etapy th:nth-child(5){width:25%!important}
@@ -226,7 +243,8 @@ td.id{font-weight:800; color:var(--txt)}
   .skladana tr:last-child{border-bottom:0}
   .skladana td{padding:.12rem 0; border:0}
   .skladana td[data-pole]::before{content:attr(data-pole); display:block; margin-top:.35rem; font-size:.8rem; font-weight:700; line-height:1.4; color:var(--txt-2)}
-  .skladana td.id::before,.skladana td:nth-child(2)::before,.skladana td:first-child::before{display:none}
+  .skladana td.id::before,.skladana td:first-child::before,.skladana .etapy td:nth-child(2)::before{display:none}
+  .skladana td:first-child{font-weight:750}
   .skladana td.id{font-size:1.05rem}
   .skladana .etapy tr{position:relative; padding:0 0 1.4rem 3.9rem; border:0}
   .skladana .etapy td.id{position:absolute; left:0; top:0; bottom:0; width:3.2rem!important; min-width:0; font-size:.92rem}
@@ -243,7 +261,7 @@ td.id{font-weight:800; color:var(--txt)}
 .notka > button{width:100%; display:flex; align-items:center; gap:.85rem; min-height:3.6rem; padding:.4rem .7rem .4rem .4rem; text-align:left; font:inherit; color:inherit; background:none; border:0; border-radius:var(--r-m); cursor:pointer}
 .notka > button:hover .tyt{text-decoration:underline; text-decoration-thickness:2px; text-underline-offset:4px}
 .spinacz{flex:none; width:2.3rem; height:2.3rem; padding:.42rem; color:var(--txt); border-radius:50%; background:var(--kartka-2); border:2.2px solid var(--tusz); box-shadow:inset 0 0 0 2px var(--obrecz,var(--droga)); transition:transform .28s cubic-bezier(.2,.8,.2,1)}
-.notka.otw{--obrecz:#f2ae45}
+.notka.otw{--obrecz:var(--tu)}
 .notka:has(> button .n-tak){--obrecz:var(--przebyta)}
 .notka.otw > button .spinacz{transform:rotate(90deg)}
 .notka .tyt{font-weight:750; font-size:1.05rem; line-height:1.35}
@@ -265,6 +283,7 @@ figure{margin:1.2rem 0 1.4rem; padding:0; clear:both}
 figure svg{display:block; width:100%; height:auto}
 .ramka{overflow-x:auto}
 .ramka > svg{min-width:42rem}
+@media screen and (max-width:640px){.ramka > svg{min-width:52rem}}
 figcaption{margin-top:.5rem; font-size:.9rem; color:var(--txt-2)}
 .krok{fill:var(--kartka-2); stroke:var(--tusz); stroke-width:2.2}
 .krok-wazny{fill:var(--na-bursztyn); stroke:var(--tusz); stroke-width:2.2}
@@ -284,8 +303,8 @@ marker .wyjatek{stroke-dasharray:none}
 .miara b{font-weight:800}
 .miara .tor{position:relative; height:1.05rem; border-radius:99px; background:var(--kartka-2); box-shadow:inset 0 0 0 1.5px var(--linia-2)}
 .miara .tor::before,.miara .tor::after{content:""; position:absolute; inset:0 auto 0 0; border-radius:99px; border:2px solid var(--tusz)}
-.miara .tor::before{width:calc(var(--do)/var(--max)*100%); background:rgba(242,174,69,.36)}
-.miara .tor::after{width:calc(var(--od)/var(--max)*100%); background:#f2ae45}
+.miara .tor::before{width:calc(var(--do)/var(--max)*100%); background:color-mix(in srgb,var(--tu) 36%,transparent)}
+.miara .tor::after{width:calc(var(--od)/var(--max)*100%); background:var(--tu)}
 
 /* ——— KOMPONENT: symulator ——— */
 .sym{clear:both; margin:1.4rem 0; padding:1.5rem 1.4rem 1.3rem; border-radius:var(--r-l); background:var(--kartka-2)}
@@ -298,7 +317,7 @@ marker .wyjatek{stroke-dasharray:none}
 .pole input[type=number]{width:6rem; padding:.36rem .5rem; font:inherit; font-size:.95rem; font-weight:700; text-align:right; color:var(--txt); background:var(--kartka); border:1.5px solid var(--linia-2); border-radius:var(--r-s)}
 .wyniki{display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,10.5rem),1fr)); gap:1rem 1.6rem; margin-bottom:1.2rem}
 .wyn .n{font-size:.86rem; line-height:1.35; color:var(--txt-2)}
-.wyn .w{font-weight:800; font-size:1.42rem; line-height:1.3; white-space:nowrap}
+.wyn .w{font-weight:800; font-size:1.42rem; line-height:1.3; overflow-wrap:anywhere}
 .wyn.dobry .w{color:var(--zielen)}
 .wyn.zly .w{color:var(--zle)}
 .wyn .d{font-size:.84rem; color:var(--txt-2)}
@@ -307,7 +326,7 @@ marker .wyjatek{stroke-dasharray:none}
 .w-os{stroke:var(--txt-3)}
 .w-linia{fill:none; stroke:var(--szalwia); stroke-width:3.4; stroke-linecap:round; stroke-linejoin:round}
 .w-obszar{fill:var(--szalwia); opacity:.16}
-.w-punkt{fill:#f2ae45; stroke:var(--tusz); stroke-width:2.2}
+.w-punkt{fill:var(--tu); stroke:var(--tusz); stroke-width:2.2}
 
 footer{display:flex; flex-wrap:wrap; gap:.3rem 1.5rem; padding-top:1rem; border-top:1px solid var(--linia-2); font-size:.88rem; color:var(--txt-2)}
 footer .pis{margin-left:auto; font-weight:750}
@@ -324,6 +343,8 @@ footer .pis{margin-left:auto; font-weight:750}
   .tablica{max-width:none; padding:0}
   .pasek{display:none}
   .szyld{padding-top:0}
+  .szlak{grid-auto-columns:minmax(0,1fr); overflow:visible}
+  .szlak:has(li:nth-child(9)){grid-auto-flow:row; grid-template-columns:repeat(auto-fill,minmax(5.8rem,1fr)); row-gap:.8rem}
   section{margin-bottom:1.8rem}
   h1,h2,h3,h4,.tyt-sek,.notka > button{break-after:avoid}
   p,li{orphans:3; widows:3}
@@ -480,7 +501,7 @@ footer .pis{margin-left:auto; font-weight:750}
     naglowki.forEach(function(x){ x.setAttribute('role', 'columnheader'); });
     wszystkie('tbody tr', t).forEach(function(w){
       Array.prototype.forEach.call(w.children, function(k, i){
-        k.setAttribute('role', 'cell');
+        k.setAttribute('role', k.tagName === 'TH' ? 'rowheader' : 'cell');
         if (naglowki[i] && k.textContent.trim()) k.setAttribute('data-pole', naglowki[i].textContent.trim());
       });
     });
@@ -489,7 +510,10 @@ footer .pis{margin-left:auto; font-weight:750}
   /* to, co przewija się w poziomie, da się przewinąć z klawiatury */
   function dostepnePrzewijanie(){
     wszystkie('.przewin,.ramka').forEach(function(x){
-      if (x.scrollWidth > x.clientWidth + 1) x.tabIndex = 0; else x.removeAttribute('tabindex');
+      if (x.scrollWidth > x.clientWidth + 1){
+        x.tabIndex = 0; x.setAttribute('role', 'region');
+        x.setAttribute('aria-label', x.classList.contains('ramka') ? 'Rysunek do przewinięcia w bok' : 'Tabela do przewinięcia w bok');
+      } else ['tabindex','role','aria-label'].forEach(function(n){ x.removeAttribute(n); });
     });
   }
   dostepnePrzewijanie();
@@ -512,10 +536,13 @@ footer .pis{margin-left:auto; font-weight:750}
       if (i === j) a.setAttribute('aria-current', 'location'); else a.removeAttribute('aria-current');
     });
     nav.scrollLeft = linki[i].offsetLeft - nav.offsetLeft - nav.clientWidth/2 + linki[i].offsetWidth/2;
+    var pasek = nav.parentElement;
+    pasek.scrollTop = nav.offsetTop + linki[i].offsetTop - pasek.clientHeight/2;
   }
   function sekcjaPodOkiem(){
     var i = 0;
     sekcje.forEach(function(s, j){ if (s && s.getBoundingClientRect().top < 140) i = j; });
+    if (document.documentElement.scrollHeight <= window.innerHeight + 2) return i;
     /* na końcu strony ostatnie sekcje nie dojdą do góry: liczy się ta, do której prowadził spis */
     if (window.innerHeight + window.scrollY < document.documentElement.scrollHeight - 2) return i;
     var cel = linki.findIndex(function(a){ return a.getAttribute('href') === location.hash; });

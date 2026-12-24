@@ -79,7 +79,8 @@ być starszy: rzeczy, której w nim nie ma (rysunki, szlak), nie dodajesz.
 4. **Sekcje.** Szablon ma dziesięć bloków `<section id="sN">`. Zostawiasz **sześć pierwszych**
    i zmieniasz ich tytuły; bloki `s7`–`s10` **usuwasz w całości** (od `<section` do `</section>`)
    razem z odpowiadającymi im pozycjami w `<nav>`. Zostawionym pozycjom `<nav>` dajesz krótkie nazwy
-   nowych sekcji, a kamieniom milowym rysunek z tabeli:
+   nowych sekcji, a kamieniom milowym rysunek z tabeli. `{{SZEPT_1}}`…`{{SZEPT_6}}` to półzdanie
+   obok nagłówka: po co ta sekcja jest albo ile w niej pozycji („2 wysokie, 1 średnie”):
 
    | # | Tytuł sekcji | Rysunek | Czym wypełniasz |
    |---|---|---|---|
@@ -87,13 +88,15 @@ być starszy: rzeczy, której w nim nie ma (rysunki, szlak), nie dodajesz.
    | 2 | Mapa dokumentów | `r-ksiegi` | tabela (komponent 4): plik · po co jest · kiedy do niego zajrzeć |
    | 3 | Gdzie jesteśmy | `r-kompas` | co działa, co jest w toku, co ostatnio zamknięto — z trzech ostatnich wpisów dziennika |
    | 4 | Plany i etapy | `r-mapa` | tabela planów: temat · status · etap ostatni · etap następny · model wykonawczy. Brak planów → jedno zdanie |
-   | 5 | Otwarte ryzyka | `r-ostrzezenie` | tabela z dziennika 1:1, bez skracania mitygacji; naklejki statusu (komponent 5) |
+   | 5 | Otwarte ryzyka | `r-ostrzezenie` | tabela z dziennika 1:1, kolumny w tej samej kolejności, bez skracania mitygacji; naklejki poziomu i statusu (komponent 5); wierszy tyle, ile mówi metka w szyldzie |
    | 6 | Od czego zacząć | `r-cel` | **najważniejsza sekcja** — 3–5 ponumerowanych kroków dla nowej osoby, pierwszy wykonalny w pierwszej godzinie |
 
 5. **Uwagi na boku** (komponent 1) — po jednej w sekcjach 1, 5 i 6. To jest miejsce na
    zdanie, którego nie ma w żadnym dokumencie: „tego się nie da uruchomić bez dostępu X",
    „ten moduł jest najstarszy i najbardziej kruchy". Znaki `&`, `<` i `>` z cudzego tekstu zapisujesz
-   w całym pakiecie jako `&amp;`, `&lt;` i `&gt;`.
+   w całym pakiecie jako `&amp;`, `&lt;` i `&gt;`, a cudzysłów prosty w atrybucie jako `&quot;`.
+   Odnośnik Markdown zamieniasz na `<a href>` ze ścieżką liczoną od `docs/zasoby/`, a `**` i backticki
+   na `<b>` i `<code>`.
 6. **Symulator** — pakiet przekazania go nie ma. Znacznik `/*{{SKRYPT_SYMULATORA}}*/` zostawiasz
    nietknięty, builder usunie go po cichu.
 7. **Stopka:** `{{PODPIS}}` = `RelAI (<model>) + <autor z git config>` (D-63),
@@ -102,7 +105,7 @@ być starszy: rzeczy, której w nim nie ma (rysunki, szlak), nie dodajesz.
    `node .claude/relai/templates/HTML_PLAN/zbuduj.js docs/zasoby/PRZEKAZANIE_RRRR-MM-DD.html`
    (albo z `docs/zasoby/HTML_PLAN/`, jeśli stamtąd wziąłeś szablon). Kod 1 znaczy
    niewypełniony znacznik albo nieznaną nazwę rysunku — **to błąd, nie ostrzeżenie**; kod 2 to złe
-   wywołanie.
+   wywołanie albo niepełna kopia szablonu.
 
 ## Krok 4 — weryfikacja
 

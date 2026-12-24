@@ -13,7 +13,8 @@
 // Można go uruchomić ponownie: gotowy plan się nie zmienia, chyba że doszło odwołanie
 // do nowego rysunku (np. w aneksie) — wtedy dokłada tylko ten rysunek.
 //
-// Kody wyjścia: 0 gotowe, 1 plan ma lukę (znacznik albo nazwa rysunku), 2 złe wywołanie.
+// Kody wyjścia: 0 gotowe, 1 plan ma lukę (znacznik, nazwa rysunku, zajęte id, odnośnik donikąd),
+// 2 złe wywołanie albo niepełna kopia szablonu (brak pisma lub rysunków).
 
 const fs = require('fs');
 const path = require('path');
@@ -55,25 +56,36 @@ function usunOpcjonalne(txt){
     : stan), { txt, raport: '' });
 }
 
-// Nazwy rysunków, do których tekst się odwołuje, a których sam nie zawiera
-function brakujace(txt){
-  const id = new Set([...txt.matchAll(/\bid=["']([^"']+)["']/g)].map((m) => m[1]));
-  const uzyte = [...txt.matchAll(/<use\b[^>]*?\bhref=["']#([^"']+)["']/g)].map((m) => m[1]);
-  return [...new Set(uzyte)].filter((nazwa) => !id.has(nazwa));
+const nazwy = (txt, wzorzec) => new Set([...txt.matchAll(wzorzec)].map((m) => m[1]));
+const uzyteRysunki = (txt) => [...nazwy(txt, /<use\b[^>]*?\shref=["']#([^"']+)["']/g)];
+const osadzone = (txt) => nazwy(txt, /<symbol\b[^>]*?\sid=["']([^"']+)["']/g);
+// Identyfikatory zwykłych elementów planu: wiersza tabeli, znacznika strzałki, własnego <g>
+const inneId = (txt) => nazwy(txt, /<(?!symbol\b)[a-z][\w-]*\b[^>]*?\sid=["']([^"']+)["']/gi);
+
+// Odnośniki do miejsc w planie, których w nim nie ma, np. przystanek szlaku bez wiersza tabeli
+const donikad = (txt) => {
+  const cele = inneId(txt);
+  return [...nazwy(txt, /<a\b[^>]*?\shref=["']#([^"']+)["']/g)].filter((n) => !cele.has(n));
+};
+
+const wczytajRysunki = () => new Map(
+  [...fs.readFileSync(RYSUNKI, 'utf8').matchAll(/<symbol id="([^"]+)"[\s\S]*?<\/symbol>/g)].map((m) => [m[1], m[0]]));
+
+// Nazwy, do których plan się odwołuje, a których nie ma ani w nim, ani na liście rysunków
+function nieznane(txt, rysunki){
+  const wPlanie = osadzone(txt);
+  const wlasne = inneId(txt);
+  return uzyteRysunki(txt).filter((n) => !wPlanie.has(n) && (rysunki.has(n) || !wlasne.has(n)));
 }
 
-// Dokłada do planu rysunki, których mu brakuje; nieznane nazwy zostają w brakujace()
-function osadzRysunki(txt){
-  if (!fs.existsSync(RYSUNKI)) return { txt, ile: 0 };
-  const potrzebne = new Set(brakujace(txt));
-  const wybrane = [...fs.readFileSync(RYSUNKI, 'utf8').matchAll(/<symbol id="([^"]+)"[\s\S]*?<\/symbol>/g)]
-    .filter((m) => potrzebne.has(m[1])).map((m) => m[0]);
-  if (!wybrane.length) return { txt: podmien(txt, ZNACZNIK_RYSUNKOW, ''), ile: 0 };
-  const tresc = RAMA + '\n' + wybrane.join('\n');
-  const nowy = txt.indexOf(ZNACZNIK_RYSUNKOW) !== -1
-    ? podmien(txt, ZNACZNIK_RYSUNKOW, tresc + '\n</svg>')
-    : podmien(txt, RAMA, tresc);
-  return { txt: nowy, ile: nowy === txt ? 0 : wybrane.length };
+// Dokłada do planu rysunki, których mu brakuje. Rama zostaje także pusta: po poprawieniu nazwy
+// albo w aneksie jest gdzie dołożyć rysunek.
+function osadzRysunki(txt, rysunki){
+  const wPlanie = osadzone(txt);
+  const wybrane = uzyteRysunki(txt).filter((n) => rysunki.has(n) && !wPlanie.has(n)).map((n) => rysunki.get(n));
+  const zRama = podmien(txt, ZNACZNIK_RYSUNKOW, RAMA + '\n</svg>');
+  if (!wybrane.length || zRama.indexOf(RAMA) === -1) return { txt: zRama, ile: 0 };
+  return { txt: podmien(zRama, RAMA, RAMA + '\n' + wybrane.join('\n')), ile: wybrane.length };
 }
 
 function main(){
@@ -83,10 +95,13 @@ function main(){
   if (!plik) przerwij('Uzycie: node zbuduj.js <plik-planu.html> [<katalog-z-fontami>]');
   if (!fs.existsSync(plik)) przerwij('Nie ma takiego pliku: ' + plik);
   if (!fs.existsSync(katalog)) przerwij('Nie ma katalogu z fontami: ' + katalog);
+  const brak = [RYSUNKI, ...KROJE.map((k) => path.join(katalog, k[3]))].filter((p) => !fs.existsSync(p));
+  if (brak.length) przerwij('Niepelna kopia szablonu, brakuje: ' + brak.join(', '));
 
   const przed = fs.readFileSync(plik, 'utf8');
+  const rysunki = wczytajRysunki();
   const { txt: bezOpcji, raport } = usunOpcjonalne(przed);
-  const { txt: zRysunkami, ile } = osadzRysunki(bezOpcji);
+  const { txt: zRysunkami, ile } = osadzRysunki(bezOpcji, rysunki);
   const txt = zRysunkami.indexOf(ZNACZNIK_PISMA) === -1
     ? zRysunkami
     : podmien(zRysunkami, ZNACZNIK_PISMA, KROJE.map((k) => regula(k, katalog)).join('\n'));
@@ -100,10 +115,14 @@ function main(){
   }
 
   const zostale = [...new Set(txt.match(/\{\{[A-Z_0-9]+\}\}/g) || [])];
-  const nieznane = brakujace(txt);
+  const braki = nieznane(txt, rysunki);
+  const zajete = [...inneId(txt)].filter((n) => rysunki.has(n));
   if (zostale.length) process.stdout.write('UWAGA: w pliku zostaly niewypelnione znaczniki: ' + zostale.join(' ') + '\n');
-  if (nieznane.length) process.stdout.write('UWAGA: nie ma rysunkow o nazwach: ' + nieznane.join(' ') + '\n');
-  if (zostale.length || nieznane.length) process.exit(1);
+  if (braki.length) process.stdout.write('UWAGA: nie ma rysunkow o nazwach: ' + braki.join(' ') + '\n');
+  if (zajete.length) process.stdout.write('UWAGA: id zajete przez rysunek, zmien je w swoim elemencie: ' + zajete.join(' ') + '\n');
+  const puste = donikad(txt);
+  if (puste.length) process.stdout.write('UWAGA: odnosniki donikad: #' + puste.join(' #') + '\n');
+  if (zostale.length || braki.length || zajete.length || puste.length) process.exit(1);
 }
 
-main();
+try { main(); } catch (e) { przerwij('Nie udalo sie zbudowac planu: ' + e.message); }

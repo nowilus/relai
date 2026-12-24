@@ -5,6 +5,7 @@
      Klasy CSS są już zdefiniowane w szablonie — nie dopisuj własnych.
 
      TREŚĆ: znaki & < > w tekście zapisujesz jako &amp; &lt; &gt; — także w <code>.
+     W atrybucie (aria-label) dochodzi cudzysłów prosty: &quot;
      RYSUNKI: <use href="#r-NAZWA"/>; nazwy wypisuje SPEC_PLAN_HTML.md, sekcja
      „Rysunki". Osadza je zbuduj.js, Ty wpisujesz samą nazwę.
      ============================================================================= -->
@@ -44,7 +45,7 @@ miesięcznie <span class="et et-s">SZACUNEK</span>.
 
 <h3>Co ma się udać</h3>
 <ul class="hak">
-  <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.6" fill="#3fa85a" stroke="var(--tusz)" stroke-width="2"/><path d="M7 12.500l3.4 3.5 6.6-7.5" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.6" fill="var(--przebyta)" stroke="var(--tusz)" stroke-width="2"/><path d="M7 12.500l3.4 3.5 6.6-7.5" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
     Rezerwacja opłacana kartą w tym samym kroku, w którym powstaje.<span class="kryt">poznamy po tym: rezerwacja bez płatności nie przechodzi w „potwierdzona"</span></li>
 </ul>
 
@@ -179,7 +180,7 @@ miesięcznie <span class="et et-s">SZACUNEK</span>.
 
 
 <!-- ——— 9. MIARA: SŁUPKI OD–DO (np. pracochłonność etapów) —————————————
-     Pełny słupek = dolna granica szacunku, jasny = zapas do górnej.
+     Mocny kolor = dolna granica szacunku, przygaszony = zapas do górnej.
      --max to najwyższa górna granica na liście, --od i --do to liczby wiersza.
      Zawsze podpisz obie granice, inaczej czytelnik weźmie szacunek za obietnicę. -->
 
@@ -188,13 +189,13 @@ miesięcznie <span class="et et-s">SZACUNEK</span>.
     <li style="--od:1; --do:2"><b>E1</b><span class="tor" aria-hidden="true"></span><span>1–2 sesje</span></li>
     <li style="--od:2; --do:3"><b>E2</b><span class="tor" aria-hidden="true"></span><span>2–3 sesje</span></li>
   </ul>
-  <figcaption>pełny pasek to dolna granica szacunku, jasny — zapas do górnej</figcaption>
+  <figcaption>mocny kolor to dolna granica szacunku, przygaszony — zapas do górnej</figcaption>
 </figure>
 
 
 <!-- ——— 10. SYMULATOR ————————————————————————————————————————————————
      Wstawiaj TYLKO gdy plan zawiera wyliczenia (koszt, zwrot, przepustowość).
-     Plan bez liczb ma ten blok pominąć w całości — skrypt szablonu wtedy śpi.
+     Plan bez liczb ma ten blok pominąć w całości, razem ze skryptem z komponentu 12.
 
      Konwencja identyfikatorów:
        wejście liczbowe   id="s-<klucz>"
@@ -372,7 +373,14 @@ function(){
   if (KLUCZE.length){
     var f0 = new Intl.NumberFormat('{{LOCALE}}',{maximumFractionDigits:0});
     var f1 = new Intl.NumberFormat('{{LOCALE}}',{maximumFractionDigits:1});
-    var v = function(k){ var el = num[k]; if (!el) return 0; var n = parseFloat(el.value); return isFinite(n) ? n : 0; };
+    // Wartość pola w granicach jego min i max: min="0" nie zatrzymuje pisania z klawiatury
+    var v = function(k){
+      var el = num[k], n = el ? parseFloat(el.value) : 0;
+      if (!isFinite(n)) return 0;
+      var dol = parseFloat(el.min), gora = parseFloat(el.max);
+      return Math.min(isFinite(gora) ? gora : 1e7, Math.max(isFinite(dol) ? dol : -1e7, n));
+    };
+    var ZNAK = /^[+−]$/;
 
     var licz = {{FUNKCJA_LICZ}};
 
@@ -382,6 +390,7 @@ function(){
       if (!el) return;
       var od = stany[id] === undefined ? wartosc : stany[id];
       stany[id] = wartosc;
+      if (Math.round(wartosc) === 0 && ZNAK.test(przed)) przed = '';
       var koniec = function(){ el.textContent = przed + f0.format(Math.abs(wartosc)) + po; };
       if (redukcja || document.hidden || od === wartosc){ koniec(); return; }
       var s = performance.now(), t = 300;
@@ -434,7 +443,11 @@ function(){
         if (isFinite(r.zwrot) && r.zwrot <= M){
           var x = sx(r.zwrot);
           kropka.setAttribute('cx', x.toFixed(1)); kropka.setAttribute('cy', yz.toFixed(1)); kropka.setAttribute('opacity','1');
-          opis.setAttribute('x', Math.min(x+12, R-190).toFixed(1)); opis.setAttribute('y', Math.min(yz+24, dol-4).toFixed(1));
+          // na prawo od kropki linia idzie nad osią, na lewo pod nią: podpis stoi po wolnej stronie
+          var zPrawej = x+12 <= R-190;
+          opis.setAttribute('x', (zPrawej ? x+12 : x-12).toFixed(1));
+          opis.setAttribute('text-anchor', zPrawej ? 'start' : 'end');
+          opis.setAttribute('y', (zPrawej ? Math.min(yz+24, dol-4) : Math.max(yz-12, gora)).toFixed(1));
           opis.textContent = '{{OPIS_PUNKTU}}' + f1.format(r.zwrot) + ' {{JEDNOSTKA_OSI}}';
         } else { kropka.setAttribute('opacity','0'); opis.textContent = ''; }
       }
@@ -444,6 +457,7 @@ function(){
 
     KLUCZE.forEach(function(k){
       num[k].addEventListener('input', function(){ if (sld[k]) sld[k].value = num[k].value; odswiez(); });
+      num[k].addEventListener('change', function(){ num[k].value = v(k); if (sld[k]) sld[k].value = num[k].value; });
       if (sld[k]) sld[k].addEventListener('input', function(){ num[k].value = sld[k].value; odswiez(); });
     });
     odswiez();
@@ -459,12 +473,12 @@ function(){
        - numer, krótka nazwa (do 4 słów) i w <small> szacunek albo stan słowem.
      Stan to klasa na <li>:  zrobiony · teraz · gotowy (następny do startu) · pominiety;
      bez klasy: jeszcze przed nami. Ostatni etap sam dostaje chorągiewkę.
-     W planie do akceptacji pierwszy etap ma „gotowy", pozostałe są bez klasy.
+     W planie do akceptacji pierwszy etap ma „gotowy" i słowo „start", pozostałe są bez klasy.
      Postęp po akceptacji prowadzi STATUS.md, nie ten rysunek.
      Dokument bez etapów zostawia znacznik nietknięty: builder usunie go po cichu. -->
 
 <ol class="szlak" aria-label="Etapy planu">
-  <li class="gotowy"><a href="#e1"><svg class="droga" aria-hidden="true"><use href="#etap-1"/></svg><b>E1</b> Model płatności <small>1–2 sesje</small></a></li>
+  <li class="gotowy"><a href="#e1"><svg class="droga" aria-hidden="true"><use href="#etap-1"/></svg><b>E1</b> Model płatności <small>start · 1–2 sesje</small></a></li>
   <li><a href="#e2"><svg class="droga" aria-hidden="true"><use href="#etap-2"/></svg><b>E2</b> Webhook i faktury <small>2–3 sesje</small></a></li>
   <li><a href="#e3"><svg class="droga" aria-hidden="true"><use href="#etap-3"/></svg><b>E3</b> Panel recepcji <small>1–2 sesje</small></a></li>
 </ol>
