@@ -105,19 +105,19 @@ Rzecz potrzebna spoza listy → sygnał odchylenia: zapisujesz ją we wpisie jak
 Każdy punkt, który przeszedł, odhaczasz (`- [ ]` → `- [x]`) w **swoim wpisie**; ten prompt odhacza sesja prowadząca.
 
 - [ ] Model sesji ma klasę `strong` albo wyższą, a E6 ma status `ZREALIZOWANY` (krok 2: krok 1 jest scalony).
-- [ ] Odczyt wszystkich planów, promptów, ściągi i ustawień tego repo przed i po zmianie jest identyczny; test pada na podłożonej różnicy.
-- [ ] Polski panel bez zmian: wszystkie dotychczasowe testy przechodzą bez zmiany oczekiwanych słów; każda zmieniona linia testu ma powód we wpisie.
-- [ ] Krok 1: angielski projekt pokazuje plan, etap, punkty, statusy, frazy i komendy; start etapu wysyła właściwą komendę.
-- [ ] Strażnik nie znajduje polskiego słowa w angielskim panelu swojej części, na desktopie, w terminalu i w VS Code; podłożony przypadek pada.
-- [ ] Przy 31 kolumnach w angielskim świecie pytanie i pierwszy przycisk stoją bez przewijania, a słowa się nie ucinają tam, gdzie polskie się mieściły.
-- [ ] Podgląd w Edge przy 31, 46, 60 i 94 kolumnach, ciemny i jasny, w obu językach.
-- [ ] Testy: jednostkowe sekcji z `test-scope.js plan` (zdanie „Zakres testów: …” przed pierwszą komendą, każdy przebieg z `record`); panel i zmienione mody także na 2.1.295, po bieżącej
+- [x] Odczyt wszystkich planów, promptów, ściągi i ustawień tego repo przed i po zmianie jest identyczny; test pada na podłożonej różnicy.
+- [x] Polski panel bez zmian: wszystkie dotychczasowe testy przechodzą bez zmiany oczekiwanych słów; każda zmieniona linia testu ma powód we wpisie.
+- [x] Krok 1: angielski projekt pokazuje plan, etap, punkty, statusy, frazy i komendy; start etapu wysyła właściwą komendę.
+- [x] Strażnik nie znajduje polskiego słowa w angielskim panelu swojej części, na desktopie, w terminalu i w VS Code; podłożony przypadek pada.
+- [x] Przy 31 kolumnach w angielskim świecie pytanie i pierwszy przycisk stoją bez przewijania, a słowa się nie ucinają tam, gdzie polskie się mieściły.
+- [x] Podgląd w Edge przy 31, 46, 60 i 94 kolumnach, ciemny i jasny, w obu językach.
+- [x] Testy: jednostkowe sekcji z `test-scope.js plan` (zdanie „Zakres testów: …” przed pierwszą komendą, każdy przebieg z `record`); panel i zmienione mody także na 2.1.295, po bieżącej
       wersji (P-092), bez nowej porażki.
-- [ ] `sync-panel-core.js --check` bez różnic; `claude plugin validate` zmienionych modów bez błędów; `mods-parity.test.js` przechodzi.
-- [ ] Raport testera i recenzenta we wpisie: co znaleźli, co poprawione, co zostaje i dlaczego.
-- [ ] Dowód negatywny: `git diff --stat main...HEAD` nie pokazuje plików innych części ani plików spoza zakresu.
-- [ ] Podstawy bezpieczeństwa na zmianie: wzorzec klucza nic nie zwraca, treść dokumentów idzie do rysunku jako kształty liter albo tekst. Zależności etap nie dodaje.
-- [ ] Wpis z kompletem dla sesji prowadzącej; katalog roboczy zmierzony, bez kasowania.
+- [x] `sync-panel-core.js --check` bez różnic; `claude plugin validate` zmienionych modów bez błędów; `mods-parity.test.js` przechodzi.
+- [x] Raport testera i recenzenta we wpisie: co znaleźli, co poprawione, co zostaje i dlaczego.
+- [x] Dowód negatywny: `git diff --stat main...HEAD` nie pokazuje plików innych części ani plików spoza zakresu.
+- [x] Podstawy bezpieczeństwa na zmianie: wzorzec klucza nic nie zwraca, treść dokumentów idzie do rysunku jako kształty liter albo tekst. Zależności etap nie dodaje.
+- [x] Wpis z kompletem dla sesji prowadzącej; katalog roboczy zmierzony, bez kasowania.
 
 Claude Code 2.1.295 leży tylko w głównym folderze projektu: `<główny folder>/.claude/relai/work/USPRAWNIENIA_PANELU/cli-2.1.295/node_modules/.bin/claude`; tylko uruchamiasz, nic tam nie
 zapisujesz. Przy kilku sesjach naraz test, który przekroczył 5 s, puszczasz jeszcze raz sam, zanim uznasz go za porażkę.

@@ -1,6 +1,6 @@
 # DESIGN — panel RelAI i paski nad promptem (Claude Code, aplikacja desktopowa)
 
-Wersja: **1.11** · Data: 2026-12-24 (1.11: §4 — wszystkie zakładki w Szlaku, kartka jest historią, §4.1c — zasady zakładek po E5 i E6, §5–§7 i §9 uzgodnione z kodem; 1.10: §4.1b — Szlak we wspólnym kodzie, sześć scen, droga zapasowa, §5 — nagłówki literami Nunito; 1.9: §4.1b — Szlak, wygląd wybrany w NOWY_WYGLAD E1; 1.8: §4.1a — pas pod zakładkami, słowa i klawisze, §3.4 — „Panel” na pasku planu; 1.7: §3.6 — słój kontekstu pokazuje drogę do auto-compactu; 1.6: §3 — drogowskaz w każdym
+Wersja: **1.12** · Data: 2026-12-24 (1.12: §5.1 — język projektu; 1.11: §4 — wszystkie zakładki w Szlaku, kartka jest historią, §4.1c — zasady zakładek po E5 i E6, §5–§7 i §9 uzgodnione z kodem; 1.10: §4.1b — Szlak we wspólnym kodzie, sześć scen, droga zapasowa, §5 — nagłówki literami Nunito; 1.9: §4.1b — Szlak, wygląd wybrany w NOWY_WYGLAD E1; 1.8: §4.1a — pas pod zakładkami, słowa i klawisze, §3.4 — „Panel” na pasku planu; 1.7: §3.6 — słój kontekstu pokazuje drogę do auto-compactu; 1.6: §3 — drogowskaz w każdym
 stanie, model agenta jako obiekt; 1.5: §3 — trzy paski rysowane od nowa: plan ze szlakiem etapów
 i następnym krokiem, agenci, cache z sześcioma obiektami; plan USPRAWNIENIA_PANELU E8, Aneksy B i C;
 1.4: §3 — przyciski paska postępu jako duchy z odstępem `xs`, krótkie etykiety poniżej 48 kolumn; 1.3: E5 — natywny dymek, siatka baterii, wiersz kontekstu
@@ -353,6 +353,16 @@ jeden dla wszystkich zakładek (Łukasz: „brakuje w ogóle jakichś paddingów
 - Hover **dodaje** (karta obok celu), nigdy nie zamienia widocznego tekstu.
 - Element graficzny stoi **przy swoim napisie**, nie między napisami.
 
+### 5.1 Język projektu (USPRAWNIENIA_PANELU E7)
+
+- Panel, pasek planu, agentów i cache mówią językiem projektu, nie aplikacji. Polskie zdanie stoi w kodzie i jest kluczem pary w
+  `core/panel/words-<moduł>.mjs`; mówi je `tr` z `lang.mjs` w miejscu rysowania, nigdy przy ładowaniu modułu.
+- Klucze, stany i porównania biorą wartość polską albo techniczną, nigdy przetłumaczone słowo. Komendy i linie czytane przez programy zostają.
+- To samo polskie zdanie ma wszędzie to samo angielskie. Słowniczek: `docs/plany/USPRAWNIENIA_PANELU/WPIS_ETAP_7_1.md`, sekcja 5.
+- Po angielsku: cudzysłów “…”, kropka dziesiętna, procent bez spacji, data `RRRR-MM-DD`. Słowo, które po polsku mieści się przy 31 kolumnach, mieści się też po
+  angielsku; w razie potrzeby zdanie jest krótsze.
+- Pozostałe sześć modów mówi po polsku.
+
 ## 6. Układ i responsywność (desktop liczy jak CSS — P-043)
 
 - Element flex nie zwęża się poniżej najdłuższego słowa ani etykiety przycisku. Przycisk i ikona:
@@ -461,6 +471,7 @@ jeden dla wszystkich zakładek (Łukasz: „brakuje w ogóle jakichś paddingów
 - [ ] `claude plugin validate` i `plugin test` binarką aplikacji (P-024), rdzeń `node --test`,
       `sync-panel-core.js --check`.
 - [ ] Terminal, VS Code i starsza aplikacja: odpowiednik tekstowy, testy zielone (3.8).
+- [ ] Nowe słowo ma parę w `words-*.mjs`, a nowy stan ekranu stoi w `english*.test.ts` (`node core/tools/words-check.js`).
 - [ ] Pasek: jeden niski rząd, szerokość wykorzystana, przy zwężaniu okna nic się nie powiększa (3.3).
 
 ## 13. Źródła

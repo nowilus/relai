@@ -8,6 +8,17 @@ Specyfikacja: `SPEC_PULAPKI.md`.
 
 ## Pułapki
 
+### P-101 — Turę zaczętą przez zdarzenie automatyczne aplikacja traktuje jak cudzą: nowej sesji nie zacznie, a subagent bez modelu idzie na model ze zmiennej · 2026-12-24 · AKTYWNA
+
+- **Objaw i przyczyna:**
+  1. `start_session` z `user_asked` po powiadomieniu o zadaniu w tle albo z zadania cyklicznego kończy się odmową „Start sessions only on the user's own words”.
+  2. Subagent z osobną gałęzią startuje, ale bez pola `model` bierze `CLAUDE_CODE_SUBAGENT_MODEL` (P-067).
+  3. Subagenty jednej sesji mają wspólny scratchpad.
+  4. `claude plugin test` gra angielski i polski ekran na jednym silniku: otwarte sekcje i karty zostają między nimi, a dynamiczny `import()` w teście jest odrzucany.
+- **Obejście:** praca bez człowieka idzie subagentami z `isolation: worktree`, jawnym `model` i własnym podfolderem; model sprawdza się w
+  `~/.claude/projects/<projekt>/<sesja>/subagents/agent-*.jsonl`; krok testu otwiera sekcję tylko, gdy jest zamknięta.
+- **Zasięg:** aplikacja desktopowa i Claude Code 2.1.355. Źródło: USPRAWNIENIA_PANELU E7.
+
 ### P-100 — `usage({ breakdown })` zmienia kształt między wersjami, a zestaw testowy modów nie rysuje sam po zmianie stanu · 2026-12-24 · AKTYWNA
 
 - **Objaw i przyczyna:**

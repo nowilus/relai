@@ -16,7 +16,7 @@ E1 i E2 planu [NOWY_WYGLAD](../NOWY_WYGLAD/STATUS.md), potem E5 (razem z E3 i E4
 | E4 | Rama panelu | ZREALIZOWANY 2026-12-23 | [PROMPT_ETAP_4.md](PROMPT_ETAP_4.md) | pas pod zakładkami, tabela wersji, podział `register.tsx` osobnym commitem; niewydany, wyjdzie z wydaniem 2 (E6) |
 | E5 | „Teraz” i Komendy | ZREALIZOWANY 2026-12-24 | [PROMPT_ETAP_5.md](PROMPT_ETAP_5.md) | „Teraz” pierwsza i domyślna, Komendy w kaflach, zakładki z ikoną, wszystko w Szlaku; niewydany, w aplikacji jeszcze nieobejrzany; [WPIS_ETAP_5.md](WPIS_ETAP_5.md) |
 | E6 | Koszty, Dokumenty, Mapa, Pomoc | ZREALIZOWANY 2026-12-24 | [PROMPT_ETAP_6.md](PROMPT_ETAP_6.md) | trzy części naraz: [A Koszty](WPIS_ETAP_6A.md), [B Dokumenty](WPIS_ETAP_6B.md), [C Mapa i Pomoc](WPIS_ETAP_6C.md); wydanie 2 przygotowane, niewydane, w aplikacji jeszcze nieobejrzane |
-| E7 | Angielski i zamknięcie | W TOKU | [PROMPT_ETAP_7.md](PROMPT_ETAP_7.md) | krok 1 (odczyt i słownik) w jednej sesji, krok 2 (napisy) w czterech częściach naraz; wydanie 3 |
+| E7 | Angielski i zamknięcie | W TOKU | [PROMPT_ETAP_7.md](PROMPT_ETAP_7.md) | praca skończona i scalona 2026-12-24: [krok 1](WPIS_ETAP_7_1.md), [A Komendy i karty](WPIS_ETAP_7A.md), [B Koszty i Dokumenty](WPIS_ETAP_7B.md), [C Mapa, Pomoc, pasek planu](WPIS_ETAP_7C.md), [D paski agentów i cache](WPIS_ETAP_7D.md); etap czeka na jedną decyzję Łukasza (bramka niżej); wydanie 3 |
 
 Materiał źródłowy: [możliwości aplikacji](ROZPOZNANIE/A_mozliwosci.md), [wygoda](ROZPOZNANIE/B_ux.md),
 [kod](ROZPOZNANIE/C_kod.md), [próba i wzór](ROZPOZNANIE/D_proba_E3.md). Numery K i U z planu to punkty C1 i B3 tych raportów.
@@ -53,6 +53,12 @@ Materiał źródłowy: [możliwości aplikacji](ROZPOZNANIE/A_mozliwosci.md), [w
   rozwiniętych sekcjach, start etapu z Mapy, „Kontekst” zgodny z `/context`, przejście z „Oszczędności” z 0.26.1** · źródło: wpis dziennika
   2026-12-24 (E6), listy w `WPIS_ETAP_6A.md`, `6B` i `6C` · **OTWARTA**
 - **Sekcja „Kontekst” w Kosztach** · źródło: plan, sekcja 9 · **ROZSTRZYGNIĘTA 2026-12-24 — „Tak, dodaj”**, część A etapu E6
+- **Czy przyjąć E7: angielskie napisy części A–D napisał Sonnet 5.6, a plan każe Opusa** · źródło: wpis dziennika 2026-12-24 (E7), punkt 1
+  Weryfikacji. Każdą część przeczytał i poprawił osobny recenzent na Opusie 5.6 przed scaleniem · propozycja: przyjąć · **OTWARTA**
+- **Angielski panel i paski w aplikacji: projekt z `docs/SETTINGS.md` i linią „RelAI version”** · źródło: wpis dziennika 2026-12-24 (E7),
+  listy we wpisach części · **OTWARTA**
+- **Paski w bardzo wąskim oknie (31–46 kolumn): przyciski wychodzą poza okno albo zachodzą na „Panel”** · źródło: wpis dziennika
+  2026-12-24 (E7) · dotyczy też „Zostań” na pasku cache przy 31 · propozycja: poprawić przed wydaniem 2, ramka kroku na szerokość okna, a słowa pod drogowskazem · **OTWARTA**
 - **Wydanie 2: tag, wypchnięcie i publikacja** · źródło: plan, sekcja 9; Aneks F · **OTWARTA**, po obejrzeniu panelu przez Łukasza
 
 ## Dziennik wdrożenia
@@ -99,3 +105,6 @@ Materiał źródłowy: [możliwości aplikacji](ROZPOZNANIE/A_mozliwosci.md), [w
   słów, rama i „Teraz” po angielsku. Panel 916 z 916 na 2.1.355 i 911 z 916 na 2.1.295 (pięć znanych). [WPIS_ETAP_7_1.md](WPIS_ETAP_7_1.md).
 - 2026-12-24 — E7, krok 2 rozpoczęty w czterech częściach zamiast trzech: `progress/` i `cache-keeper/` wydzielone z części C do części D, bo to
   osobne mody z własnymi testami, a rozłączne pliki pozwalają pracować naraz.
+- 2026-12-24 — E7, krok 2 scalony w czterech częściach (B `9a69acb`, C `a9e8021`, A `a83381e`, D `3b2ab46`) i zszyty (`098d1c6`, `eff8a32`): cały panel,
+  pasek planu, agentów i cache mówią po angielsku w projekcie angielskim, polski panel bez zmian. Panel 1662 z 1662 na 2.1.355 i 1657 z 1662 na
+  2.1.295 (pięć znanych). Etap zostaje W TOKU do decyzji Łukasza o punkcie 1 Weryfikacji (model wykonawcy).

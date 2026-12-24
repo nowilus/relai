@@ -1,6 +1,6 @@
 # STATE — RelAI
 
-Stan na: 2026-12-24 (RelAI 3.13.1; NOWY_WYGLAD E2–E4 oraz E4–E6 planu USPRAWNIENIA_PANELU zamknięte, niewydane; trwa E7 panelu)
+Stan na: 2026-12-24 (RelAI 3.13.1; NOWY_WYGLAD E2–E4 oraz E4–E6 planu USPRAWNIENIA_PANELU zamknięte, niewydane; E7 panelu zrobiony i scalony, czeka na decyzję Łukasza)
 
 ## Gdzie jesteśmy
 
@@ -18,7 +18,7 @@ Na maszynie Łukasza `relai` 3.13.1 stoi w zakresie `user` i lokalnie w tym repo
 w PATH to 2.1.355 (od 2.1.354 aliasy `opus` i `sonnet` uruchamiają modele 5.6). Tryb „RelAI tylko
 w projektach” jest dostępny (`relai-scope.js apply`), ale nie jest włączony.
 
-Aktywny plan: NOWY_WYGLAD (E2–E4 zamknięte); teraz trwa E7 planu USPRAWNIENIA_PANELU, bez wydania do powrotu Łukasza (D-100). Główny model pracy to Opus 5.6, subagentów Sonnet 5.6 (D-95); na 5.6 skille wyzwalają się
+Aktywny plan: NOWY_WYGLAD (E2–E4 zamknięte); E7 planu USPRAWNIENIA_PANELU jest scalony i czeka na Łukasza, bez wydania do jego powrotu (D-100). Główny model pracy to Opus 5.6, subagentów Sonnet 5.6 (D-95); na 5.6 skille wyzwalają się
 14 na 14 ([pomiar](archiwum/pomiary/EVAL_TRIGGERS_2026-12-21.md)), a 12 z 13 zachowań przeszło bez poprawek.
 PANEL_CODEX wstrzymany 2026-10-27 decyzją Łukasza.
 Push do `main` uruchamia testy rdzenia i adapterów (`testy.yml`), chyba że zmienia tylko `docs/` albo `site/`. Opinii spoza projektu nadal nie ma.
@@ -151,7 +151,7 @@ Push do `main` uruchamia testy rdzenia i adapterów (`testy.yml`), chyba że zmi
 - **Przeplata się z nim [USPRAWNIENIA_PANELU](plany/USPRAWNIENIA_PANELU/STATUS.md)** — ZAAKCEPTOWANY 2026-12-22, 8 etapów:
   E1, E2 i E8 wydane, E3–E6 zamknięte. Niewydane: E4 (jeden pas na pytanie, pracę i wynik, „Panel” na pasku planu),
   E5 („Teraz” na wejściu, komendy w kaflach) i E6 (Koszty z Oszczędnościami i „Kontekstem”, Dokumenty, Mapa ze startem etapu, Pomoc).
-  Trwa E7 (angielski); wydanie 2 po powrocie Łukasza (Aneks F). W wydanym 0.26.1 „Zamknij” w formularzu komendy nie działa, a „Zaczynamy”
+  E7 (panel i paski po angielsku w projekcie angielskim) scalony, czeka na „tak” Łukasza: części pisał Sonnet, przejrzał Opus. W wydanym 0.26.1 „Zamknij” w formularzu komendy nie działa, a „Zaczynamy”
   zostaje na pasku po odmowie; „Otwórz E… obok” gubi model, gdy plan wymienia dwa (P-096). Poprawki czekają na wydanie 2.
 - **Po całej przebudowie: [LEKKA_INSTALACJA](plany/LEKKA_INSTALACJA/STATUS.md)** (kolejność: decyzja Łukasza
   2026-12-23; przed startem aneks z nową bazą) — ZAAKCEPTOWANY 2026-12-03, 5 etapów, Opus 5.6, baza
@@ -292,8 +292,8 @@ Kontekst pierwszej tury po KONTEKST_STARTU (E5, `claude -p`, Opus 5.5): „konty
 tokenów, zadanie z wyzwalaczem 24 732 — wobec ok. 72 tys. przed planem
 ([archiwum planu](archiwum/plany/KONTEKST_STARTU/STATUS.md)) •
 Plany zamknięte: 25 (ostatni TESTY_I_SPOJNOSC, 2026-12-22) • Aktywny: NOWY_WYGLAD • W toku obok: USPRAWNIENIA_PANELU • W kolejce: LEKKA_INSTALACJA • Wstrzymany:
-PANEL_CODEX • Ostatnia rotacja 2026-12-21; dziennik i lekcje znów blisko progów (150 KB, 40 lekcji) •
-Adaptery: 3 • Komendy: 16 • Hooki Claude Code: 15 • Testy (2026-12-24, po E6 panelu): 2805 bez
+PANEL_CODEX • Ostatnia rotacja 2026-12-24 (dziennik i lekcje) •
+Adaptery: 3 • Komendy: 16 • Hooki Claude Code: 15 • Testy (2026-12-24, po E7 panelu): 4111 bez
 strony i filmu, 0 porażek • Projekty z markerem RelAI na tej maszynie: 15 (status
 `relai-scope` 2026-10-28) • Modele, na których zmierzono proces: Fable, Opus, Sonnet, Haiku,
 Composer/auto, Grok 4.6.

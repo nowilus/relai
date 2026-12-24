@@ -119,6 +119,7 @@ potem ponowne uruchomienie aplikacji. Czwarty plugin, kokpit pluginów i hooków
     na treści; plik jeszcze poza gitem ma znak „nowy”;
   - **Mapa** — plany, etapy, odnogi, przebiegi załogi i koszt każdego etapu; gotowy etap uruchomisz też stąd, tą samą kartą „Tak / Nie”;
   - **Pomoc** — frazy sesji („od razu” albo „po „Tak””), ściąga komend i co robi który mod; wyszukiwanie otwiera wszystko.
+  Panel, pasek planu, agentów i cache mówią językiem projektu: linia „Wersja RelAI” w ustawieniach to polski, „RelAI version” to angielski.
 - **`/cache`** — stan cache, ustawienia i rachunek „kontynuować czy nowa sesja”; `/cache zwrot N`
   ustawia próg w wiadomościach (domyślnie 20, od 1 do 50); `/cache limit-warn [N]` i `/cache limit-warn-week [N]` to
   zapasowa droga do tych samych kart progu co przyciski w Kosztach.

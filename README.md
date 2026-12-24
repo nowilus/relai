@@ -157,7 +157,8 @@ zmienić bez zapowiedzi i wtedy mod przestanie się ładować. Zmierzone na wers
 | `relai-research` (0.1.2) | `/relai-research` bada pytanie w sieci: tryb quick czyta strony sam i cytuje tylko przeczytane, deep rozdziela pytanie na części dla agentów z samymi narzędziami web |
 
 Paski i panel idą same za wyglądem aplikacji, jasnym albo ciemnym: tekst i ramki w kolorach
-narzędzia, a rysunki mają obie palety. Przełączać niczego nie trzeba.
+narzędzia, a rysunki mają obie palety. Przełączać niczego nie trzeba. Panel i trzy paski mówią
+językiem projektu: po polsku albo po angielsku.
 
 Każda zmiana stanu z panelu (start etapu, sprzątanie, aktualizacja) idzie przez kartę „Tak / Nie”.
 Panel nie woła modelu. Jedyny ruch sieciowy we wszystkich czterech to odczyt strony cennika Anthropic, i to
@@ -287,8 +288,8 @@ RelAI is a documentation-first process framework for Claude Code, Cursor and Cod
 state, decisions, lessons and plans live in plain Markdown files next to the code, so every new
 session starts by reading where the work actually is. Install with
 `claude plugin marketplace add nowilus/relai` and `claude plugin install relai@relai`, open a project
-folder and say "start project". Documentation is generated in the project's language; this README
-and the plugin's own docs are Polish.
+folder and say "start project". Documentation is generated in the project's language, and the panel and
+its three bars speak it too (Polish or English); this README and the plugin's own docs are Polish.
 
 </details>
 

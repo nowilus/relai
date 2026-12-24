@@ -634,6 +634,25 @@ w wyzwalacz, przed pracą doczytujesz pełne brzmienie zasady z sekcji „Pełne
   Test E2 sprawdzał kilka napisów i trafiał w te dobre.
 - **Zasada (zasada 4):** funkcję dopasowania sprawdzasz na serii szerokości co ułamek piksela, nie na jednej.
 
+### L-0426 — Powtórka L-0382: subagenci bez podanego modelu poszli na Sonneta, choć etap wymagał Opusa · 2026-12-24 · AKTYWNA
+
+- **Trigger:** USPRAWNIENIA_PANELU E7. Aplikacja odmówiła startu sesji, więc te same części dostały subagenty. Sesje brały model z wywołania, a subagent bez
+  pola `model` bierze go ze zmiennej `CLAUDE_CODE_SUBAGENT_MODEL` (Sonnet). Zlecenie „bez karty startu” wyłączyło przy okazji bramkę modelu z promptu.
+- **Zasada (zasada 13):** wywołanie subagenta, który robi etap, zawsze podaje `model`, a po starcie sesja prowadząca sprawdza model w zapisie rozmowy. Zlecenie
+  może zdjąć pytanie o start, ale każe zatrzymać się przy słabszej klasie.
+
+### L-0427 — Strażnik miał własne dane, więc nie widział zdania z danych wbudowanych · 2026-12-24 · AKTYWNA
+
+- **Trigger:** USPRAWNIENIA_PANELU E7. Test Mapy podawał projektowi własny cennik, żeby ominąć cudze słowo. Polskie źródło wbudowanego cennika zostało
+  w stopce i zobaczył je dopiero zrzut całego panelu.
+- **Zasada (zasada 4):** po scaleniu części oglądasz całość na danych domyślnych; obejście w teście ma datę końca wpisaną na listę scalania.
+
+### L-0428 — Recenzenci naraz w jednym katalogu tymczasowym nadpisali sobie skrypty · 2026-12-24 · AKTYWNA
+
+- **Trigger:** USPRAWNIENIA_PANELU E7. Subagenty jednej sesji dzielą scratchpad. Trzech użyło nazwy `plant.mjs`, jeden skasował cudze `base/` i `plant/`,
+  a część prób z podłożonymi defektami trzeba było powtórzyć.
+- **Zasada (zasada 5):** zlecenie dla subagenta podaje mu własny podfolder na pliki tymczasowe.
+
 ## Lekcje zwinięte
 
 Pełne wpisy lekcji, których zasady żyją w destylacie „Zasady aktywne" (kompresja 2026-08-20).
