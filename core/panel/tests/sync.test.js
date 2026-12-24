@@ -32,7 +32,7 @@ const uses = (...names) => names.map((n) => `import { x as ${n.replace(/\W/g, '_
 test('a mod carries only the icons it draws', () => {
   const { copies } = require(TOOL).check();
   const icons = (rel) => copies[rel].filter((n) => n.startsWith('icons-'));
-  assert.deepEqual(icons('panel/hooks/core'), ['icons-commands.mjs', 'icons-mods.mjs']);
+  assert.deepEqual(icons('panel/hooks/core'), ['icons-commands.mjs', 'icons-mods.mjs', 'icons-panel.mjs']);
   // The trail panes of NOWY_WYGLAD E4 draw the icons of the mods and of the panel; the one of relai-research its own alone
   for (const mod of ['progress', 'mods', 'browser', 'input-router', 'model-router', 'effort']) assert.deepEqual(icons(`${mod}/hooks/core`), ['icons-mods.mjs', 'icons-panel.mjs'], mod);
   assert.deepEqual(icons('research/hooks/core'), ['icons-mods.mjs']);

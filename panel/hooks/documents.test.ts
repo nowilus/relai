@@ -1,3 +1,4 @@
+import { drawnCells } from './drawn-fixture'
 import { describe, expect, mock, test, type TestBody } from 'claude-code/testing'
 import type { On, RenderElement, RenderNode, TurnStepResult } from 'claude-code'
 import { NUMSTAT_ARGV, UNTRACKED_ARGV } from './core/documents.mjs'
@@ -105,7 +106,7 @@ function minWidth(node: RenderNode): number {
   if (typeof node === 'string') return Math.max(0, ...node.split(/\s+/).map((w) => w.length))
   const p = (node.props ?? {}) as Record<string, unknown>
   if (node.type === 'Markdown') return minWidth(String(p.text).replace(/\]\([^)]*\)/g, ']').replace(/[*[\]]/g, ''))
-  if (node.type === 'Button') return String(p.label ?? '').length + 4
+  if (node.type === 'Button') return drawnCells(node) ?? String(p.label ?? '').length + 4
   if (node.type === 'Text') return p.wrap && String(p.wrap).startsWith('truncate') ? 1 : minWidth(textOf(node))
   if (node.type !== 'Box') return 0
   const kids = ((node as { children?: RenderNode[] }).children ?? []).filter((k) => typeof k !== 'string' || k.trim())
@@ -136,7 +137,7 @@ describe('the documents tab', () => {
     expect(textOf(await ui.find({ key: 'docs:changed:core-head' }))).toContain('1 ze zmianami')
     expect(await ui.find({ key: 'tile-core|docs/STATE.md' })).toBeUndefined()
     expect(textOf(await ui.drawn())).not.toContain('kod.ts') // not a document
-    expect(calls.argv).toEqual([[...NUMSTAT_ARGV], [...UNTRACKED_ARGV]])
+    expect(calls.argv.slice(2)).toEqual([[...NUMSTAT_ARGV], [...UNTRACKED_ARGV]]) // after the two of "Teraz", the tab the pane opens on
     // "Wszystkie": the groups open, the resources and the archive still folded
     await ui.press({ key: 'docs-f-all' })
     expect(await ui.find({ key: 'tile-core|docs/STATE.md' })).toBeDefined()
@@ -198,7 +199,8 @@ describe('the documents tab', () => {
     await ui.press({ key: 'dw-close' })
     expect(await ui.find({ key: 'doc-window' })).toBeUndefined()
     // Every process the tab ran was git through the core's argv: the line counts or one shelf document
-    const fixed = [NUMSTAT_ARGV, UNTRACKED_ARGV].map((a) => a.join(' '))
+    const counts = NUMSTAT_ARGV.flatMap((a) => (a === '--numstat' ? [a, '--diff-filter=d'] : [a])) // what "Teraz" asks
+    const fixed = [NUMSTAT_ARGV, UNTRACKED_ARGV, counts].map((a) => a.join(' '))
     expect(calls.argv.every((a) => a[0] === 'git')).toBe(true)
     expect(calls.argv.filter((a) => !fixed.includes(a.join(' '))).every((a) => a[a.length - 1] === 'docs/STATE.md')).toBe(true)
     await ui.unmount()

@@ -4,6 +4,7 @@ import { FORMS } from './core/commands.mjs'
 import { DIFF, SHEET_DRAW, THEME } from './core/theme.mjs'
 import { HIDDEN, rekey, retone, visible } from './skin'
 import { treeWeight } from './pane-parts'
+import { pressCommand } from './commands-fixture'
 
 // WYGLAD_PANELU E3 (Aneks E, P-044): the pane follows the app's appearance by itself. Texts and
 // frames in theme keys, every drawing in both palettes, a filled sheet under the light tabs and a
@@ -18,7 +19,7 @@ const FILES: Record<string, string> = {
   [`${CWD}/docs/KOMENDY.md`]: '## Komendy\n\n| Komenda | Co robi | Kiedy użyć |\n|---|---|---|\n| `/relai-backup` | pakuje projekt | przed zmianą |\n',
 }
 const RAW = new Set([...Object.values(THEME), ...Object.values(DIFF)])
-const TABS = ['commands', 'costs', 'docs', 'map', 'help'] as const
+const TABS = ['now', 'commands', 'costs', 'docs', 'map', 'help'] as const
 
 function world(on: On) {
   mock.clock(on, { now: 1_000_000 })
@@ -78,10 +79,19 @@ describe('the pane in both appearances of the app (WYGLAD_PANELU E3)', () => {
     await ui.unmount()
   })
 
-  test('every tab stands on a filled sheet, its frame in the drawing, the copy hidden once (Aneks F)', async ($, on) => {
+  // "Teraz" and "Komendy" are in the trail look (USPRAWNIENIA_PANELU E5): on the pane itself, no sheet and no copy
+  test('every tab not yet in the trail look stands on a filled sheet, its frame in the drawing, the copy hidden once (Aneks F)', async ($, on) => {
     world(on)
     const ui = await mount($, 'desktop')
-    for (const tab of TABS) {
+    for (const tab of ['now', 'commands']) {
+      await ui.press({ key: `tab-${tab}` })
+      const tree = [...walk(await ui.drawn())]
+      expect(tree.some((n) => n.type === 'Svg')).toBe(true)
+      expect(tree.filter((n) => keyOf(n) === 'pane-sheet' || keyOf(n).endsWith(HIDDEN)).map(keyOf)).toEqual([])
+      const keys = tree.map(keyOf).filter((k) => /^(cmd|tab|t|now|fold|focus)-/.test(k))
+      expect(keys.filter((k, i) => keys.indexOf(k) !== i)).toEqual([])
+    }
+    for (const tab of TABS.filter((t) => t !== 'now' && t !== 'commands')) {
       await ui.press({ key: `tab-${tab}` })
       const tree = [...walk(await ui.drawn())]
       const paper = tree.filter((n) => n.type === 'Svg' && String(P(n).alt).startsWith('kartka panelu RelAI'))
@@ -112,7 +122,7 @@ describe('the pane in both appearances of the app (WYGLAD_PANELU E3)', () => {
       expect(`${tab}: ${(await framed()).join(', ')}`).toBe(`${tab}: `)
     }
     await ui.press({ key: 'tab-commands' })
-    await ui.press({ key: 'cmd-relai-backup' })
+    await pressCommand(ui, 'relai-backup')
     expect((await framed()).length).toBeGreaterThan(0)
     await ui.unmount()
   })

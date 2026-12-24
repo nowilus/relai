@@ -1,60 +1,52 @@
-// relai-panel: the "Teraz" bar on top of the commands tab (brief v2 §6.2, AUDYT_MODOW Z2, P1).
-// Row one: the plan and its stage, the status, the progress segments and `done/total`; row two:
-// the next item. On the right one main action, "Start etapu…", which prepares the stage card in
-// place (register.tsx draws the card instead of the bar while it waits). Only what this plugin
-// reads from its own files: the cache and the agents are the other mods' to say, so they are left
-// out rather than guessed. No `$` here (P-023 pkt 10).
+// relai-panel: the "Teraz" tab, the first and the one the pane opens on (USPRAWNIENIA_PANELU E5; the look chosen in
+// NOWY_WYGLAD E1, DESIGN.md 4.1b). From the top: the scene (the project, the plan's way, who works now), the card of the
+// stage with its one main action, whose work this session is, then what else goes on, each tile a way to its tab.
+// Without a plan the card asks what is to be made and prepares the sentence for the chat (U10); it goes out only after
+// "Tak". No `$` here (P-023 pkt 10).
 
-import { BAND, BAR, THEME } from './core/theme.mjs'
-import { segmentText, segments } from './core/charts.mjs'
+import type { RenderChildren } from 'claude-code'
+import type { PanelView } from '../types'
+import { COMMAND_ICONS } from './core/icons-commands.mjs'
+import { PANEL_ICONS } from './core/icons-panel.mjs'
+import { plural } from './core/measure.mjs'
+import { statusWords } from './core/plan-state.mjs'
+import type { PlanState } from './core/plan-state.mjs'
 import type { Item } from './core/progress.mjs'
+import { sceneNow } from './core/scene-now.mjs'
+import { THEME } from './core/theme.mjs'
 import type { FocusChoice, NowData } from './data'
 import type { FocusTarget } from './focus'
+import { usd } from './fmt'
+import type { Live } from './live'
+import { nearestLimit, resetWords } from './now-figures'
+import type { Figures } from './now-figures'
 import type { Session } from './pane-io'
-import type { Ctx, Parts } from './pane-parts'
-import { nowArt } from './now-art'
-import { statusWords } from './core/plan-state.mjs'
+import type { Ctx, Parts, TabView } from './pane-parts'
+import { stateOf } from './plan-bar'
+import { roadTiles } from './plan-road'
+import type { TrailCard, TrailTile } from './trail-draw'
 
-const SEG_PX = 8 // the segments' height on a desktop (brief v2 §3)
-const SEG_CELLS = 24 // the most cells the terminal's segments take
-
-// The words of row two: the item in progress and the next one
-function nextWords(items: readonly Item[]): string {
-  const running = items.find((it) => it.status === 'running')
-  const next = items.find((it) => it.status === 'pending')
-  const parts = [running ? `w toku: ${running.name}` : '', next ? `następny: ${next.name}` : ''].filter(Boolean)
-  return parts.length ? parts.join(' · ') : 'wszystkie punkty odhaczone'
-}
-
-// The session's work and how to change it (Z12): the row says what the bars and the costs count this
-// session under and where that came from; "Zmień" lists the choices, a press sets it by hand
+/** The session's work and how to change it (Z12): "Zmień" lists the choices, a press sets one by hand. */
 export type FocusUi = { isOpen: boolean, toggle: () => void, choose: (t: FocusTarget | 'outside') => void }
 
-function focusRow(c: Ctx, p: Parts, n: NowData, f: FocusUi) {
-  const { Box, Text } = c.el
-  const w = n.work
-  const how = w.focus ? (w.focus.source === 'manual' ? 'wybrane ręcznie' : 'rozpoznane z promptu')
-    : w.isAsking ? 'aktywny plan idzie w innym narzędziu' : 'aktywny plan'
-  const choices = f.isOpen ? [
-    <Box key="now-focus-list" flexDirection="row" flexWrap="wrap" gap={1}>
-      {n.choices.map((ch: FocusChoice) => p.btn(`focus-${ch.key}`, ch.label, 'secondary', () => f.choose(ch.target)))}
-    </Box>,
-  ] : []
-  // Words and button as in a command row (p.textAndAct): the button right, in the column of "Otwórz"
-  return [
-    <Box key="now-focus" flexDirection="row">
-      {p.textAndAct('now-focus-row',
-        <Box key="now-focus-words" flexGrow={1} flexShrink={1}>
-          <Text color={w.isAsking ? THEME.accentText : THEME.body}>{`Ta sesja: ${w.label} — ${how}${w.mention ? ' · ' + w.mention : ''}`}</Text>
-        </Box>,
-        p.btn('now-focus-change', f.isOpen ? 'Zwiń' : 'Zmień', 'secondary', f.toggle))}
-    </Box>,
-    ...choices,
-  ]
+export type NowCtx = {
+  now: NowData
+  active: PlanState // the plan CLAUDE.md names, whatever this session works on
+  figures: Figures
+  project: { name: string, branch: string | null }
+  live: Live
+  costUsd: number | null
+  limits: Session['rateLimits']
+  at: number
+  isAsked: boolean // a card waits for an answer: one main button at a time
+  start: (() => void) | null // null: no stage this session may start
+  plan: { about: string, setAbout: (v: string) => void, prepare: (about: string) => void }
+  focus: FocusUi
+  keeper: { isMissing: boolean, copyInstall: () => void }
+  go: (tab: PanelView) => void
 }
 
-// The words under the bar: the item in progress, else the next one — one item, never both (Aneks G:
-// "jest tam nawalone opisu")
+/** One item, never two (Aneks G: "jest tam nawalone opisu"): the one in progress, else the next one. */
 export function nowWords(items: readonly Item[]): string {
   const running = items.find((it) => it.status === 'running')
   if (running) return `w toku: ${running.name}`
@@ -62,90 +54,143 @@ export function nowWords(items: readonly Item[]): string {
   return next ? `następny: ${next.name}` : 'wszystkie punkty odhaczone'
 }
 
-// The desktop's "Teraz" (WYGLAD_PANELU E5, T1): four rows a row of air apart (DESIGN §4.1) — the
-// title with the status and the count; the bar with the air under it, each segment showing its whole
-// point in the app's tooltip; the item in progress with "Start etapu…" on the right, in the column of
-// "Zmień" and the commands' "Otwórz" (§4.3); the session's work with "Zmień". Every word stands in
-// a Text that wraps (P-043), so a narrow pane folds the rows instead of crowding them.
-function nowGui(c: Ctx, p: Parts, n: NowData, start: (() => void) | null, f: FocusUi) {
-  const { el, Svg } = c
-  const { Box, Text } = el
-  const plan = n.plan
-  const pr = n.progress
-  const title = plan.kind !== 'ok' ? '' : plan.stage ? `${plan.plan} · ${plan.stage.id}` : plan.plan
-  const status = plan.kind !== 'ok' ? '' : statusWords(plan.stage ? plan.stage.status : (plan.planStatus ?? ''))
-  const words = plan.kind === 'none' ? (n.work.focus?.kind === 'outside' || n.work.isAsking ? 'ta sesja nie liczy się do żadnego planu' : 'brak aktywnego planu')
-    : plan.kind !== 'ok' ? `plan nieznany: ${plan.reason}` : pr.items.length ? `${pr.kind === 'crew' ? pr.title + ' · ' : ''}${nowWords(pr.items)}` : pr.words
-  const art = Svg ? nowArt(pr.items) : null
-  // An item: one line, cut with "…" in a box of zero basis (P-043 pkt 6); its whole words on the
-  // hovered segment and in the drawing's alt (Aneks G: „nawalone opisu”, a point wrapped in three
-  // lines). A sentence with no segments to hover (no plan, no items) wraps whole.
-  const wordsBox = art
-    ? <Box key="now-words" width={0} flexGrow={1} flexShrink={1}><Text color={THEME.body} wrap="truncate">{words}</Text></Box>
-    : <Box key="now-words" flexGrow={1} flexShrink={1}><Text color={THEME.body}>{words}</Text></Box>
-  return (
-    <Box key="now" flexDirection="column" paddingX={1} gap={1}>
-      {title ? [
-        <Box key="now-head" flexDirection="row" flexWrap="wrap" alignItems="center" columnGap={2}>
-          <Text bold color={THEME.title}>{title}</Text>
-          {status ? [<Text key="now-status" bold color={BAND.panel.color}>{status}</Text>] : []}
-          {pr.total ? [<Text key="now-figure" bold color={BAND.progress.color}>{`${pr.done}/${pr.total}`}</Text>] : []}
-        </Box>,
-      ] : []}
-      <Box key="now-body" flexDirection="column">
-        {art && Svg ? [<Box key="now-segs" flexDirection="column"><Svg key="now-segs-svg" isInteractive source={art.svg} alt={art.alt} height={art.height} /></Box>] : []}
-        <Box key="now-l2" flexDirection="row">{start ? p.textAndAct('now-l2-row', wordsBox, p.btn('now-start', 'Start etapu…', 'primary', start)) : wordsBox}</Box>
-      </Box>
-      {focusRow(c, p, n, f)}
-    </Box>
-  )
+type OwnPlan = Extract<PlanState, { kind: 'ok' }>
+const isFinished = (plan: OwnPlan) => plan.stages > 0 && plan.closed === plan.stages
+
+/** The card without a stage to show: what stands in the way, and whether a new plan is the way on. */
+type Standstill = { icon: 'map' | 'error' | 'question', title: string, note: string, isPlanless: boolean }
+
+function standstill(s: NowCtx): Standstill {
+  const { plan, work } = s.now
+  if (plan.kind === 'unknown') return { icon: 'error', title: 'Planu nie da się odczytać', note: plan.reason, isPlanless: false }
+  if (plan.kind === 'ok' && work.unit === 'paczek') {
+    const isDone = isFinished(plan)
+    return { icon: 'map', title: isDone ? 'Odnoga jest skończona' : 'Żadna paczka nie czeka', isPlanless: false,
+      note: isDone ? `Każda paczka odnogi ${plan.plan} jest zamknięta. Wybierz niżej, nad czym pracujesz dalej.` : `Odnoga ${plan.plan} nie ma paczki do zrobienia. Szczegóły są na Mapie.` }
+  }
+  if (plan.kind === 'ok') {
+    if (isFinished(plan)) return { icon: 'map', title: 'Plan jest skończony', note: `Każdy etap planu ${plan.plan} jest zamknięty. Możesz przygotować następny.`, isPlanless: true }
+    return { icon: 'map', title: 'Żaden etap nie czeka na start', note: `Plan ${plan.plan}${plan.planStatus ? `: ${statusWords(plan.planStatus)}` : ''}. Etapy są na Mapie.`, isPlanless: false }
+  }
+  if (work.isAsking) return { icon: 'question', title: 'Nie wybrano pracy tej sesji', note: `${work.mention ?? work.label}. Wybierz niżej, nad czym tu pracujesz.`, isPlanless: false }
+  if (s.active.kind === 'ok') return { icon: 'map', title: 'Ta sesja pracuje poza planem', note: `Aktywny plan: ${s.active.plan}. Żeby uruchomić jego etap, zmień niżej pracę tej sesji.`, isPlanless: false }
+  if (s.active.kind === 'unknown') return { icon: 'error', title: 'Planu nie da się odczytać', note: s.active.reason, isPlanless: false }
+  return { icon: 'map', title: 'Nie ma planu', note: 'Napisz, co ma powstać: Claude dopyta i napisze plan. Bez planu też możesz pracować.', isPlanless: true }
 }
 
-export function nowBar(c: Ctx, p: Parts, n: NowData, start: (() => void) | null, f: FocusUi) {
-  if (c.isGui && c.Svg) return nowGui(c, p, n, start, f)
-  const { el, Svg, isGui, width } = c
-  const { Box, Text } = el
-  const plan = n.plan
-  const pr = n.progress
-  const title = plan.kind !== 'ok' ? '' : plan.stage ? `${plan.plan} · ${plan.stage.id}` : plan.plan
-  const status = plan.kind !== 'ok' ? '' : statusWords(plan.stage ? plan.stage.status : (plan.planStatus ?? ''))
-  const words = plan.kind === 'none' ? (n.work.focus?.kind === 'outside' || n.work.isAsking ? 'ta sesja nie liczy się do żadnego planu' : 'brak aktywnego planu')
-    : plan.kind !== 'ok' ? `plan nieznany: ${plan.reason}`
-      : pr.items.length ? `${pr.kind === 'crew' ? pr.title + ' · ' : ''}${nextWords(pr.items)}` : pr.words
-  const colors = pr.items.map((it) => BAR.segment[it.status] ?? BAR.segment.unknown)
-  const art = Svg && colors.length ? segments(colors, SEG_PX) : null
-  const cells = Math.max(6, Math.min(SEG_CELLS, width - 30))
-  const runs = colors.length ? segmentText(colors, cells) : null
-  const segs = art && Svg
-    ? [<Box key="now-segs" flexGrow={1} flexShrink={1} minWidth={8}><Svg key="now-segs-svg" source={art} alt={pr.words} height={SEG_PX} /></Box>]
-    : runs ? [<Box key="now-segs" flexDirection="row" columnGap={runs.gap}>{runs.runs.map((r, i) => <Text key={`now-seg-${i}`} color={r.color}>{r.text}</Text>)}</Box>] : []
-  // "Start etapu…" takes no flash: the card replaces the bar at once, a flash would draw twice unseen (Z3)
-  return (
-    // WYGLAD_PANELU E3 (variant 3): on a desktop "Teraz" is the first section of the sheet, no card of
-    // its own, a rule under it (register.tsx); the terminal keeps its framed card. On a desktop its
-    // buttons stand right in the column of the commands' "Otwórz": the same margin, each on its row
-    // (Łukasz, live 2026-10-15: "te przyciski się nie wyrównują")
-    <Box key="now" flexDirection={isGui ? 'column' : 'row'} flexWrap="wrap" alignItems={isGui ? 'stretch' : 'center'} columnGap={2} paddingX={1}
-      {...(isGui ? {} : { borderStyle: 'round', borderColor: THEME.mark, backgroundColor: THEME.cardFeatured })}>
-      <Box key="now-text" flexDirection="column" flexGrow={1} flexShrink={1}>
-        {title ? [
-          <Box key="now-l1" flexDirection="row" flexWrap="wrap" alignItems="center" columnGap={2}>
-            <Text bold color={THEME.title}>{title}</Text>
-            {status ? [<Text key="now-status" bold color={BAND.panel.color}>{status}</Text>] : []}
-            {segs}
-            {pr.total ? [<Text key="now-figure" bold color={BAND.progress.color}>{`${pr.done}/${pr.total}`}</Text>] : []}
-          </Box>,
-        ] : []}
-        {isGui && start
-          ? <Box key="now-l2" flexDirection="row">{p.textAndAct('now-l2-row',
-              <Box key="now-l2-words" flexGrow={1} flexShrink={1}><Text color={THEME.body}>{words}</Text></Box>,
-              p.btn('now-start', 'Start etapu…', 'primary', start))}</Box>
-          : <Box key="now-l2"><Text color={THEME.body}>{words}</Text></Box>}
-        {focusRow(c, p, n, f)}
-      </Box>
-      {start && !isGui ? [<Box key="now-act" flexShrink={0}>{p.btn('now-start', 'Start etapu…', 'primary', start)}</Box>] : []}
+/** Git's word for a repository before its first commit: there is nothing to differ from. */
+const NO_COMMIT = /\bHEAD\b/
+
+export function nowTab(c: Ctx, p: Parts, s: NowCtx): TabView {
+  const { Box, Text, Input } = c.el
+  const { draw } = p
+  const { plan, work, progress } = s.now
+  const own = plan.kind === 'ok' ? plan : null
+  const stage = own?.stage ?? null
+
+  const scene = (most: number): RenderChildren[] => {
+    const stages = own ? own.list.map((x) => ({ id: x.id, state: stateOf(work, own, x) })) : []
+    const crowd = s.live.agents.length
+    const helpers = crowd ? `${crowd} ${plural(crowd, 'agent', 'agenci', 'agentów')}` : ''
+    const said = [
+      `Projekt ${s.project.name}${s.project.branch ? `, gałąź ${s.project.branch}` : ''}.`,
+      own ? `Plan ${own.plan}: ${own.closed} z ${own.stages} ${work.unit} zamkniętych${stage ? `, ${stage.id} ${statusWords(stage.status)}` : ''}.` : 'Bez planu.',
+      s.live.isWorking ? `Claude pracuje${helpers ? `, a z nim ${helpers}` : ''}.` : helpers ? `${plural(crowd, 'Pracuje', 'Pracują', 'Pracuje')} ${helpers}.` : 'Nikt teraz nie pracuje.',
+    ].join(' ')
+    return draw.scene(sceneNow({ px: p.px, project: s.project, stages: stages.length, isWorking: s.live.isWorking, agents: s.live.agents, most,
+      tiles: (count: number) => roadTiles(stages, '', stage?.id ?? '', count) }), said)
+  }
+
+  // ---------- the card of what goes on ----------
+  const unit = progress.kind === 'crew' ? 'zadań załogi' : work.unit === 'paczek' ? 'paczek' : 'punktów weryfikacji'
+  const stageCard = (o: OwnPlan, st: NonNullable<OwnPlan['stage']>): TrailCard => {
+    // The words of the card count by themselves where nothing is drawn (trail-draw.tsx)
+    const count = progress.total && c.isDrawn ? `${progress.done} z ${progress.total} ${unit}` : ''
+    const item = progress.items.length ? nowWords(progress.items) : ''
+    const isRunning = st.status === 'W TOKU'
+    return {
+      icon: COMMAND_ICONS.stage!, hue: 'amber', eyebrow: `${o.plan} · ${st.id} z ${o.stages}`, title: st.name || st.id, tone: isRunning ? 'ok' : 'run',
+      note: [statusWords(st.status), count, item].filter(Boolean).join(' · '), done: progress.done, total: progress.total,
+      acts: s.start ? [{ key: 'now-start', label: isRunning ? `Wróć do etapu ${st.id}…` : `Uruchom etap ${st.id}…`, icon: 'play', role: 'main', press: s.start }] : [],
+    }
+  }
+  const stood = own && stage ? null : standstill(s)
+  const card: TrailCard = own && stage ? stageCard(own, stage)
+    : { icon: PANEL_ICONS[stood!.icon]!, hue: stood!.icon === 'error' ? 'clay' : 'amber', eyebrow: 'Plan', title: stood!.title, note: stood!.note, tone: 'm', acts: [] }
+  // Why there is no button (B3 nr 10), unless a card waits above: then its question is the one thing to answer
+  const isElsewhere = own !== null && stage !== null && s.start === null && !s.isAsked
+  const why = isElsewhere ? [<Box key="now-why"><Text color={THEME.body}>Ta sesja nie pracuje nad aktywnym planem, dlatego nie ma tu przycisku startu etapu.</Text></Box>] : []
+
+  // A project without a plan (U10): what is to be made, then the sentence goes through a card
+  const planForm = stood?.isPlanless && !s.isAsked ? [
+    <Box key="plan-new" flexDirection="column" rowGap={1}>
+      <Input key="plan-about" label="Co ma powstać: " value={s.plan.about} placeholder="np. eksport raportu do PDF; może zostać puste"
+        onInput={(v) => s.plan.setAbout(v)} onSubmit={(v) => { s.plan.setAbout(v); s.plan.prepare(v) }} />
+      <Box key="plan-act" flexDirection="row">{p.act('plan-go', 'Przygotuj plan…', 'plus', 'main', () => s.plan.prepare(s.plan.about))}</Box>
+    </Box>,
+  ] : []
+
+  // ---------- whose work this session is ----------
+  const how = work.focus ? (work.focus.source === 'manual' ? 'wybrane ręcznie' : 'rozpoznane z promptu') : work.isAsking ? 'aktywny plan idzie w innym narzędziu' : 'aktywny plan'
+  const isNothing = !work.focus && !work.isAsking && plan.kind === 'none'
+  const choices = s.focus.isOpen ? [
+    <Box key="now-focus-list" flexDirection="column">
+      {draw.grid('now-focus-grid', s.now.choices.map((ch: FocusChoice) => ({
+        key: `focus-${ch.key}`, label: `Pracuj nad: ${ch.label}`, icon: ch.target === 'outside' ? PANEL_ICONS.folder! : COMMAND_ICONS.stage!, hue: ch.target === 'outside' ? 'stone' as const : 'amber' as const,
+        name: ch.label, note: ch.target === 'outside' ? 'Koszty tej sesji nie liczą się do żadnego etapu' : 'Koszty tej sesji liczą się do tego etapu', press: () => s.focus.choose(ch.target),
+      })))}
+    </Box>,
+  ] : []
+  const focus = (
+    <Box key="now-focus" flexDirection="column" rowGap={c.isGui ? 1 : 0}>
+      {p.textAndAct('now-focus-row',
+        <Box key="now-focus-words" flexGrow={1} flexShrink={1}>
+          <Text color={work.isAsking ? THEME.accentText : THEME.body}>{isNothing ? 'Ta sesja: bez planu' : `Ta sesja: ${work.label} — ${how}${work.mention ? ' · ' + work.mention : ''}`}</Text>
+        </Box>,
+        p.act('now-focus-change', s.focus.isOpen ? 'Zwiń' : 'Zmień', s.focus.isOpen ? 'up' : 'down', 'calm', s.focus.toggle))}
+      {choices}
     </Box>
   )
+
+  // ---------- what else goes on, each a way to its tab ----------
+  const limit = nearestLimit(s.limits, s.at)
+  const { changed, stageUsd, gitError } = s.figures
+  const tiles: TrailTile[] = [
+    { key: 't-cost', icon: PANEL_ICONS.costs!, hue: 'amber', label: 'Koszt tej sesji', value: s.costUsd === null ? 'jeszcze nieznany' : usd(s.costUsd),
+      note: stageUsd === null ? 'według cennika API' : `z tego na ten etap: ${usd(stageUsd)}`, go: 'Koszty', press: () => s.go('costs') },
+    ...(limit ? [{ key: 't-limit', icon: PANEL_ICONS.now!, hue: limit.left < 10 ? 'clay' as const : limit.left < 30 ? 'amber' as const : 'teal' as const,
+      label: limit.name, value: `zostało ${limit.left} %`, note: resetWords(limit.resetsAt, s.at) || 'najbliższy z limitów planu', go: 'Koszty', press: () => s.go('costs') }] : []),
+    { key: 't-docs', icon: PANEL_ICONS.docs!, hue: 'blue', label: 'Zmienione dokumenty', value: changed === null ? 'nie widać' : String(changed),
+      note: gitError ? NO_COMMIT.test(gitError) ? 'nie ma tu jeszcze żadnego commita' : 'git nie odpowiada albo nie ma go tutaj' : 'od ostatniego commita', go: 'Dokumenty', press: () => s.go('docs') },
+    ...(own && own.stages ? [{ key: 't-plan', icon: PANEL_ICONS.map!, hue: 'green' as const, label: work.unit === 'paczek' ? 'Postęp odnogi' : 'Postęp planu', value: `${own.closed} z ${own.stages}`,
+      note: `${work.unit} zamkniętych`, go: 'Mapa', press: () => s.go('map') }] : []),
+  ]
+  // Section 8 of the plan: without the cache keeper the tile shows the use alone, and here is how to get the rest
+  const keeper = limit && s.keeper.isMissing ? [
+    <Box key="now-keeper" flexDirection="column" rowGap={c.isGui ? 1 : 0}>
+      <Text color={THEME.body}>Ostrzeżenia przed końcem limitu daje mod „Strażnik cache”. Nie masz go w tej sesji.</Text>
+      <Box key="now-keeper-act" flexDirection="row">{p.act('now-keeper-copy', 'Kopiuj polecenie', 'list', 'calm', s.keeper.copyInstall)}</Box>
+    </Box>,
+  ] : []
+
+  return {
+    scene,
+    body: [
+      <Box key="now" flexDirection="column" rowGap={1}>{draw.card('now-card', card)}{why}{planForm}{focus}</Box>,
+      // A Button of the terminal and of VS Code keeps its label on one line, so there the sentence stands beside it
+      c.isDrawn ? draw.tiles('now-tiles', tiles) : (
+        <Box key="now-tiles" flexDirection="column">
+          {tiles.map((t) => (
+            <Box key={`${t.key}-row`} flexDirection="row" flexWrap="wrap" columnGap={1}>
+              <Text>{`${t.label}: ${t.value}${t.note ? `. ${t.note}` : ''}`}</Text>
+              {t.press ? p.btn(t.key, t.go, 'secondary', t.press) : []}
+            </Box>
+          ))}
+        </Box>
+      ),
+      ...keeper,
+    ],
+  }
 }
 
 /** "Start etapu…" only for the active plan's own work: not while this session counts elsewhere (Z12). */

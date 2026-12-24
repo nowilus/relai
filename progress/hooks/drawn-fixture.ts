@@ -1,5 +1,6 @@
 // Test-only: reads the words back out of a drawing. The bars draw their words as outlines of letters (drawntext.mjs), so
 // a test that asks "what does the person read" has to turn the outlines into letters again.
+import type { RenderNode } from 'claude-code'
 import { CAP, LETTERS } from './core/letters.mjs'
 
 const CAP_SHARE = 0.7
@@ -58,4 +59,17 @@ export function wordsOf(node: unknown): string {
   const inside = (n.children ?? []).map(wordsOf)
   if (n.type === 'Button' && !n.children?.length) return String(n.props?.label ?? '')
   return n.type === 'Text' ? inside.join('') : inside.filter(Boolean).join(' ')
+}
+
+/** What a tile says: the whole sentence of a drawn one is its button's label; in words it stands in the row beside the button. */
+export async function tileSays(ui: { find: (q: { key: string }) => Promise<unknown> }, key: string): Promise<string> {
+  const label = String(((await ui.find({ key })) as { props?: { label?: string } } | undefined)?.props?.label ?? '')
+  return label.includes(': ') ? label : wordsOf(await ui.find({ key: `${key}-row` }))
+}
+
+/** The cells a drawn button takes, its drawing's width; null for a native one, sized by its label. */
+export function drawnCells(node: RenderNode): number | null {
+  if (typeof node === 'string') return null
+  const art = ((node as { children?: RenderNode[] }).children ?? []).find((k) => typeof k !== 'string' && k.type === 'Svg')
+  return art && typeof art !== 'string' ? Number((art.props as { width?: number }).width ?? 0) / 7.5 : null
 }

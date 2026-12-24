@@ -9,8 +9,8 @@
 // others' as they are, so a press on "Dokumenty" never reckons the costs again.
 // Module memory: a reload starts it over and the first drawing reads again.
 
-export type TabSlot = 'now' | 'costs' | 'map' | 'savings' | 'docs' | 'limits'
-const START: Readonly<Record<TabSlot, number>> = { now: 0, costs: 0, map: 0, savings: 0, docs: 0, limits: 0 }
+export type TabSlot = 'now' | 'figures' | 'costs' | 'map' | 'savings' | 'docs' | 'limits'
+const START: Readonly<Record<TabSlot, number>> = { now: 0, figures: 0, costs: 0, map: 0, savings: 0, docs: 0, limits: 0 }
 let epochs = START // replaced, never mutated in place
 
 // The named slots read again at their next drawing; none named: every one

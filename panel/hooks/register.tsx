@@ -1,38 +1,23 @@
-// relai-panel: the RelAI band above the prompt. Active plan and stage from CLAUDE.md and the
-// plan's STATUS.md, in one card of the RelAI cards above the prompt (BAND, E9), with a second row
-// while a confirmation card waits (brief v2, AUDYT_MODOW Z1). The /relai-panel
-// command opens a side pane with the forms of the 16 RelAI commands, the cheat sheet and the
-// session phrases, drawn in the RelAI motif (E8): cards with the command icons, drawn headings.
-// Brief v2 (AUDYT_MODOW Z2): the title and the tabs in one row, "Teraz" with one main action, two
-// recommended cards and twelve one-line rows, the costs' sections folded, "Pomoc" for the sheet
-// and the phrases. A desktop draws the SVG; the terminal gets the same as text, in the same colors.
+// relai-panel: the RelAI band above the prompt and the side pane that /relai-panel opens. The band: the active plan and
+// its stage from CLAUDE.md and STATUS.md (BAND, E9), with a second row while a card waits. The pane: "Teraz" first, then
+// "Komendy" and the other tabs; a desktop draws them (DESIGN.md 4.1b), every other surface gets the same in words.
 //
-// The mod draws and calls; the core counts (plan PANEL_CLAUDE, section 5). Everything the band
-// reckons with lives in ./core/*.mjs: a byte-identical copy of core/panel/ written by
-// core/tools/sync-panel-core.js, because the engine refuses imports from outside the plugin.
+// The mod draws and calls; the core counts (plan PANEL_CLAUDE, section 5). What is reckoned lives in ./core/*.mjs: a
+// byte-identical copy of core/panel/ written by core/tools/sync-panel-core.js, because the engine refuses imports from
+// outside the plugin.
 //
-// Silent outside a RelAI project. Never calls a model, never adds to the system prompt (R7).
-// The network once, in one function (fetchPricingPage, E6, Aneks D): the Anthropic pricing page,
-// only after "Tak" on the price-list card, never in the background. The documents tab (E6) shows
-// the session-start layer and marks what the turn's writing tools changed.
-// The prompt-cache timer is relai-cache-keeper's alone (E9, Aneks C):
-// the band no longer draws one, so the same countdown never shows twice above the prompt.
+// Silent outside a RelAI project. Never calls a model, never adds to the system prompt (R7). The network once, in one
+// function (fetchPricingPage, Aneks D): the Anthropic pricing page, only after "Tak" on the price-list card. The
+// prompt-cache timer is relai-cache-keeper's alone (E9, Aneks C).
 //
-// Split in E7 without a change of behavior: this file keeps the state, the collector, the reads
-// and the presses, everything that takes `$` (P-023 pkt 10); band.tsx draws the plan bar,
-// pane-parts.tsx the parts of every tab, pane-commands / -now / -help / -map / -docs / -costs.tsx the tabs.
-// Split again in Z6 (AUDYT_MODOW), the same rule: what makes no `$` call of its own went out and
-// acts through closures made here (hostOf, actsOf) — pane-io.ts the session, the root and the plan,
-// tab-data.ts the tabs' data, card-answer.ts the answer to a card, memo.ts the tabs' memory. The
-// $.state atoms stay here: the validator reads them only from this file.
-// Split a third time in USPRAWNIENIA_PANELU E4: everything a module may ask of the engine is one set of
-// closures, Host (./host.ts), made by hostOf. files.ts reads, collector.ts and costs-watch.ts measure,
-// docs-shelf.ts, limits.ts and stage-session.ts serve their tabs and the plan bar, pane-acts.ts does what
-// the presses ask, session-focus.ts keeps the session's work, pane-frame.tsx puts the pane together.
+// This file keeps the state and everything that takes `$` (P-023 pkt 10); the validator reads the $.state atoms only
+// from here. The rest acts through closures made here, Host (./host.ts) and Acts: pane-*.tsx draw the tabs from
+// pane-parts.tsx and pane-frame.tsx puts them together, pane-io.ts and tab-data.ts read, collector.ts and costs-watch.ts
+// measure, pane-acts.ts, card-answer.ts, stage-session.ts and session-focus.ts do what the presses ask.
 
 import { atom, read, update } from 'claude-code'
 import type { EngineInterface, Register } from 'claude-code'
-import { join } from './fmt'
+import { basename, join } from './fmt'
 import type { PanelView } from '../types'
 import { barRule, stackBars } from './bar-card'
 import { pathRule } from './core/pathrule.mjs'
@@ -42,6 +27,7 @@ import { PRICING_PAGE } from './core/pricing.mjs'
 import { changedPaths } from './core/documents.mjs'
 import { crewTag } from './core/attribution.mjs'
 import { MERGE_FILE } from './core/flow.mjs'
+import { modOf } from './core/commands.mjs'
 import { cleanCard, commandCard, hasConsent, stripConsent, togglePick, withConsent } from './core/decisions.mjs'
 import type { Card, CardResult, CleanChoices, CrewDraft } from './core/decisions.mjs'
 import { chatOf, linkedStage } from './launch'
@@ -72,11 +58,16 @@ import type { Can } from './since'
 import { costsView } from './pane-costs'
 import { mapView } from './pane-map'
 import { docsView } from './pane-docs'
-import { FORM_ON_TOP, commandTabs } from './pane-commands'
+import { commandsTab, foldsWith, openGroupOf } from './pane-commands'
+import type { GroupId } from './pane-commands'
+import { INSTALL_TODO } from './command-form'
+import { KEEPER, keeperNow, keeperOptions } from './keeper-now'
+import { AT_REST, awake, joined, left, working as workingNow } from './live'
+import { nowFigures } from './now-figures'
 import { helpView } from './pane-help'
 import { savingsTab } from './pane-savings'
 import type { SavingsFilter } from './pane-savings'
-import { canStartStage, nowBar } from './pane-now'
+import { canStartStage, nowTab } from './pane-now'
 import type { Host, SaidMore } from './host'
 import { folders } from './files'
 import { collect, flush, projectRecords, writeErrorNow } from './collector'
@@ -84,7 +75,7 @@ import { doubtCosts, freshen, readCosts, settleCosts } from './costs-watch'
 import { NO_PATHS, docsData, turnPaths } from './docs-shelf'
 import { changeLimit, limitRows, limitsUsed, savingsData } from './limits'
 import { barIo, fileConsent, launchViaNow, offersStart, prepareStage, stageFromLink, showSession, takeHandoff } from './stage-session'
-import { abandonCrew, confirmCrew, dropDraft, editCrew, editTask, loadClean, mutePricing, preparePricing, pressPhrase, runStep, saveMerges, sendCommand } from './pane-acts'
+import { abandonCrew, confirmCrew, dropDraft, editCrew, editTask, loadClean, mutePricing, PLAN_CARD, preparePlan, preparePricing, pressPhrase, runStep, saveMerges, sendCommand } from './pane-acts'
 import { carry, chooseFocus, followFocus, syncSession } from './session-focus'
 
 type $T = EngineInterface
@@ -186,22 +177,15 @@ let mainTask: string | null = null
 const agentTasks = atom({ plugin: 'relai-panel', key: 'agentTasks' } as const, {} as Record<string, string>)
 
 // ---------- documents (E6, Aneks E) ----------
-// A shelf of tiles: CLAUDE.md, AGENTS.md and every .md / .html under docs/, grouped in
-// ./core/documents.mjs. "Changed in this turn": the paths the writing tools of the turn's steps
-// named (turn.step toolUses, main loop and subagents alike), kept from the first step of a main
-// turn to the next. Lines changed since the last commit, the documents git does not track and a
-// chosen document's diff come from git through the closed argv of the core (NUMSTAT_ARGV,
-// UNTRACKED_ARGV, diffArgv): a read, no card needed.
-
-// Kept by the host in $.state (Z4): the documents tab reads it and is drawn again when it moves,
-// nothing else is; a reload keeps the turn's set
+// "Changed in this turn": the paths the writing tools of the turn's steps named (main loop and subagents alike), kept
+// from the first step of a main turn to the next, a reload too (Z4). The rest comes from git through the core's closed
+// argv (NUMSTAT_ARGV, UNTRACKED_ARGV, diffArgv): a read, no card needed.
 const turnChanged = atom({ plugin: 'relai-panel', key: 'turnChanged' } as const, NO_PATHS)
 
-// The document open under the shelf: "<group>|<path>", the group it was opened from; '' for none
+// The document open under the shelf: "<group>|<path>"; '' for none
 const docPick = atom({ plugin: 'relai-panel', key: 'docPick' } as const, '')
 const docMode = atom({ plugin: 'relai-panel', key: 'docMode' } as const, 'diff' as 'diff' | 'preview')
-// Calibration 2026-10-09: the edited documents on top and the rest folded ("changed"), or every
-// group open ("all"); tiles or a file tree
+// The edited documents on top and the rest folded ("changed"), or every group open ("all"); tiles or a file tree
 const docFilter = atom({ plugin: 'relai-panel', key: 'docFilter' } as const, 'changed' as 'changed' | 'all')
 const docLayout = atom({ plugin: 'relai-panel', key: 'docLayout' } as const, 'tiles' as 'tiles' | 'tree')
 // The savings tab's filter (MODY_OSZCZEDZANIA E2): this chat by default
@@ -209,9 +193,8 @@ const savingsFilter = atom({ plugin: 'relai-panel', key: 'savingsFilter' } as co
 // The page of the open document's diff (AUDYT_MODOW Z3: DIFF_PAGE rows a drawing), 0 for the first
 const diffPage = atom({ plugin: 'relai-panel', key: 'diffPage' } as const, 0)
 
-// git through a closed argv only; a failure is words, never a silent empty shelf
-// The timeout stays under the hook's own budget (10 s, HookBudget): a git that hangs is said in
-// words in the tab instead of taking the drawing down with it
+// git through a closed argv only; a failure is words, never a silent empty shelf. The timeout stays under the hook's own
+// budget (10 s, HookBudget): a git that hangs is said in the tab instead of taking the drawing down with it
 async function runGit($: $T, argv: readonly string[]): Promise<{ text: string, error: string }> {
   try {
     const r = await $.process.run([...argv], { cwd: S.cwd, timeoutMs: 8_000 })
@@ -222,10 +205,8 @@ async function runGit($: $T, argv: readonly string[]): Promise<{ text: string, e
 }
 
 // ---------- the price-list card (E6, Aneks D) ----------
-// "Tak" on the card reads the page (fetchPricingPage), the second step shows the difference
-// old–new per model and category, the second "Tak" writes PRICE_FILE. "Nie" at either step
-// mutes the reminder of the models without a price until the list's date changes — in MUTED_FILE,
-// so it holds in the next session too (C1-16).
+// "Tak" reads the page, the second step shows the difference old–new, the second "Tak" writes PRICE_FILE. "Nie" at
+// either step mutes the reminder until the list's date changes, in MUTED_FILE: in the next session too (C1-16).
 
 // The panel's one network call, R7's single exception (Aneks D): the Anthropic pricing page, GET,
 // no header, no body — nothing of the project leaves with it. Called from decide alone, after "Tak".
@@ -239,18 +220,17 @@ async function fetchPricingPage($: $T): Promise<{ ok: boolean, status: number, t
 }
 
 // ---------- the pane ----------
-// The forms and the sheet are reckoned in ./core (commands.mjs, phrases.mjs); the tabs are drawn by
-// pane-*.tsx and this file calls. Nothing reaches the chat but on a press of "Wyślij" or of a
-// phrase: a command through $.command.run, a phrase through $.prompt.submit as the person's own
-// words (plan, section 5). Without the relai plugin in the session the pane says so and sends
-// nothing (plan, section 8). Everything that takes `$` stays in this file: the engine follows `$`
-// only into functions declared in it and refuses the module otherwise (P-023 pkt 10).
+// Nothing reaches the chat but on a press of "Wyślij", of a phrase or of "Tak" on a card: a command through
+// $.command.run, words through $.prompt.submit as the person's own (plan, section 5). Without the relai plugin in the
+// session the pane says so and sends nothing (section 8).
 
 const PANE_ID = 'relai-panel'
 const PANE_TITLE = 'RelAI'
 
-const view = atom({ plugin: 'relai-panel', key: 'view' } as const, 'commands' as PanelView)
+const view = atom({ plugin: 'relai-panel', key: 'view' } as const, 'now' as PanelView)
 const selected = atom({ plugin: 'relai-panel', key: 'selected' } as const, '')
+// Who works now (live.ts): written only when it moves, read by "Teraz" alone, so no other drawing follows a turn
+const live = atom({ plugin: 'relai-panel', key: 'live' } as const, AT_REST)
 const values = atom({ plugin: 'relai-panel', key: 'values' } as const, {} as Record<string, string>)
 const query = atom({ plugin: 'relai-panel', key: 'query' } as const, '')
 const fills = atom({ plugin: 'relai-panel', key: 'fills' } as const, {} as Record<string, string>)
@@ -260,7 +240,6 @@ const sent = atom({ plugin: 'relai-panel', key: 'sent' } as const, QUIET, { shap
 const pressed = atom({ plugin: 'relai-panel', key: 'pressed' } as const, '')
 const unfolded = atom({ plugin: 'relai-panel', key: 'unfolded' } as const, {} as Record<string, boolean>)
 const picks = atom({ plugin: 'relai-panel', key: 'picks' } as const, [] as string[])
-// Decisions (E5): the card waiting for "tak", the chat a stage starts in, the clean list, crew drafts
 const confirm = atom({ plugin: 'relai-panel', key: 'confirm' } as const, null as Card | null)
 // The chat a stage starts in (NOWA_SESJA): '' until the person picks, then chatOf takes the default
 // of the surface — a new session on the desktop, /clear elsewhere
@@ -276,9 +255,8 @@ function flash($: $T, key: string) {
   $.clock.after(FLASH_MS, () => { void update($, pressed, (k) => (k === key ? '' : k)) })
 }
 
-// What the strip under the tabs says (pane-strip.tsx, USPRAWNIENIA_PANELU E4): a result or a failure stays
-// until "Schowaj" or the next action, on every tab. Each sentence, a repeated one too, and each card brings
-// the pane back to its start, where the strip is: a press far down the tab is never answered out of sight.
+// What the strip under the tabs says (pane-strip.tsx, USPRAWNIENIA_PANELU E4): a result stays until "Schowaj" or the next
+// action. Each sentence and each card brings the pane back to its start, where the strip is, never out of sight.
 let working = '' // module memory: the work under way here; another one kept in $.state was cut off by a reload
 
 function toStart($: $T) {
@@ -333,30 +311,27 @@ const UNANSWERED = 'Nie wykonano odpowiedzi na kartę'
 const COPY_TODO = 'Zaznacz tekst w podglądzie i skopiuj go ręcznie.'
 
 // The surface says whether the text reached a clipboard; a "no" is a failure, not a success (A2)
-async function copyText($: $T, text: string, surface: 'terminal' | 'desktop' | 'vscode') {
+async function copyText($: $T, text: string, surface: 'terminal' | 'desktop' | 'vscode', next = '') {
   const r = await $.ui.copy({ text, surface })
   if (!r.isCopied) throw new Error(`schowek nie przyjął tekstu (${r.reason})`)
-  await say($, `Skopiowano do schowka: ${text}`, 'ok')
+  await say($, `Skopiowano do schowka: ${text}`, 'ok', next ? { next } : {})
 }
 
-// The pane opened by the person's act — /relai-panel, or "Wybierz pracę…" on the plan bar (Z13):
-// the commands read again, the tabs' memory moved on, the pane placed (an open one is only raised)
+// The pane opened by the person's act shows the project as it is now; an open one is only raised
 async function openPane($: $T) {
   await loadData($, S.cwd)
-  // The pane opened again shows the project as it is now
-  bump('now', 'map', 'savings', 'docs', 'limits')
+  bump('now', 'figures', 'map', 'savings', 'docs', 'limits')
   doubtCosts()
   $.ui.invalidate('ui.render')
   return $.ui.open({ id: PANE_ID, title: PANE_TITLE })
 }
 
-// "Wybierz pracę…" (AUDYT_MODOW Z13, Aneks B): "Teraz" with the focus choice unfolded — the same
-// fold "Zmień" turns — on the commands tab, then the pane; nothing is chosen by the press itself
-// Both writes at once, then the pane: one drawing for the press, not three (Z13 review)
+// "Wybierz pracę…" (AUDYT_MODOW Z13, Aneks B): "Teraz" with the focus choice unfolded, then the pane; the press itself
+// chooses nothing. Both writes at once: one drawing for the press, not three (Z13 review)
 async function pickWork($: $T) {
   await Promise.all([
     update($, unfolded, (m) => ({ ...m, 'now:focus': true })),
-    update($, view, () => 'commands' as const),
+    update($, view, () => 'now' as const),
   ])
   await openPane($)
 }
@@ -365,9 +340,21 @@ async function homeDir($: $T): Promise<string> {
   return (await $.env.get('USERPROFILE').catch(() => '')) || (await $.env.get('HOME').catch(() => '')) || ''
 }
 
+// The scene of "Teraz" follows the work, written only when it moves; a failed write is a picture less, never a turn stopped
+async function noteWork($: $T, change: (was: typeof AT_REST, now: number) => typeof AT_REST) {
+  try {
+    const [was, now] = await Promise.all([read($, live), $.clock.now()])
+    if (change(was, now) !== was) await update($, live, (is) => change(is, now))
+  } catch { /* the scene stays as it was */ }
+}
+
+// The cache keeper's options for its form; an engine without the config list leaves them unsaid
+const keeperRows = async ($: $T) => keeperOptions(await $.config.list())
+
+const NEW_PLAN = 'nowy plan' // the words of "Przygotuj plan…", kept beside the phrases' own
+
 // ---------- decisions (E5) ----------
-// R4: nothing that changes state leaves the pane before "tak" on a card. The core builds the card
-// and answers what may run (stepsToRun: nothing unless confirmed); the mod only draws and runs it.
+// R4: nothing that changes state leaves the pane before "Tak": the core says what may run (stepsToRun), the mod runs it.
 
 async function cardId($: $T): Promise<string> {
   return `karta-${(await $.clock.now()).toString(36)}-${Math.random().toString(36).slice(2, 6)}`
@@ -395,16 +382,17 @@ function actsOf($: $T): Acts {
     fetchPricingPage: () => fetchPricingPage($),
     runStep: (a, names) => runStep(hostOf($), a, names),
     dropDraft: (run) => dropDraft(hostOf($), run),
-    rereadWork: async () => { set(await readWork(hostOf($), true)); bump('now', 'map', 'docs') },
+    rereadWork: async () => { set(await readWork(hostOf($), true)); bump('now', 'figures', 'map', 'docs') },
   }
 }
 
 async function decide($: $T, card: Card, said: 'tak' | 'nie', names: Record<string, string | null>) {
-  return answerCard(actsOf($), card, said, names)
+  await answerCard(actsOf($), card, said, names)
+  // The words went out with "Tak": the field is free for the next plan; a failed send keeps them
+  if (said === 'tak' && card.title === PLAN_CARD && (await read($, sent)).kind !== 'error') await update($, fills, (m) => ({ ...m, [NEW_PLAN]: '' }))
 }
 
-// ---------- the next step on the plan bar (E8) ----------
-// bar-acts.ts reads and presses through these closures; the atoms outlive a reload of the module.
+// ---------- the next step on the plan bar (E8, bar-acts.ts) ----------
 
 const stageAsk = atom({ plugin: 'relai-panel', key: 'stageAsk' } as const, null as StageAsk | null)
 const repoBase = atom({ plugin: 'relai-panel', key: 'repoBase' } as const, null as { session: string, untracked: string[] } | null)
@@ -449,9 +437,10 @@ export const register: Register = (on) => {
     forgetPlan()
     forgetRecords()
     bump()
+    await update($, live, () => AT_REST)
     // Registered everywhere, so outside RelAI the command can say so in one sentence (plan, section 8)
     // immediate: typed while Claude answers, the pane opens at once; its hook reads no turn state
-    await $.command.register({ name: 'relai-panel', description: 'Panel RelAI, zakładki: Komendy, Koszty, Oszczędności, Dokumenty, Mapa, Pomoc', immediate: true }).catch(() => undefined)
+    await $.command.register({ name: 'relai-panel', description: 'Panel RelAI, zakładki: Teraz, Komendy, Koszty, Oszczędności, Dokumenty, Mapa, Pomoc', immediate: true }).catch(() => undefined)
     if (!isRelai) return next(e)
     // NOWA_SESJA: the focus of a session a card opened, and a look at the app's start_session
     await takeHandoff(host).catch(() => undefined)
@@ -485,11 +474,11 @@ export const register: Register = (on) => {
     }
     const el = $.ui.resolve(e)
     const { Box, Text } = el
-    // A desktop draws SVG: icons and headings. The terminal gets text in the same colors.
-    // Decided by the surface, not by `'Svg' in el`: the terminal's table carries the key at run
-    // time and drops what it draws (2.1.293, measured by theme.test.ts in E8).
+    // Decided by the surface, not by `'Svg' in el`: the terminal's table carries the key at run time and drops what it
+    // draws (2.1.293, measured by theme.test.ts in E8)
     const Svg = (e.surface === 'desktop' || e.surface === 'vscode') && 'Svg' in el ? el.Svg : null
     const isGui = Svg !== null
+    const isDrawn = e.surface === 'desktop' && holdsDrawing(el) // the trail look; in words where a Button holds no drawing
     if (!isRelai) return <Box key="not-relai"><Text>{NOT_RELAI}</Text></Box>
     const d = data ?? (await loadData($, cwd))
     const width = Math.max(30, e.props.bodyColumns)
@@ -501,14 +490,11 @@ export const register: Register = (on) => {
     const canNew = e.surface === 'desktop'
     const chat = chatOf(chatNow, canNew)
     const tab = tabOf(kept)
-    // A form opened by its row stands under it; one Pomoc opened stands on top (FORM_ON_TOP)
-    const onTop = (is: boolean) => update($, unfolded, (m) => ((m[FORM_ON_TOP] ?? false) === is ? m : { ...m, [FORM_ON_TOP]: is }))
-    const pick = (c: string) => { void onTop(false).then(() => update($, selected, (s) => (s === c ? '' : c))) }
+    // The form opens above the tiles, so the pane goes to its start; a tile pressed again closes it where it is
+    const pick = (c: string) => { void update($, selected, (s) => (s === c ? '' : c)).then(() => { if (picked !== c) toStart($) }) }
     const choose = (v: PanelView) => { freshen(v); void update($, view, () => v) }
 
-    // The tabs are drawn by pane-*.tsx, which never see `$` (P-023 pkt 10, E7): each gets the
-    // element table and the pane's parts (pane-parts.tsx), its data, and callbacks made here
-    // Folds: the map's sections, plans and stages, the documents' groups and folders, the costs' sections
+    // The tabs are drawn by pane-*.tsx, which never see `$` (P-023 pkt 10): each gets its data and callbacks made here
     const isUnfolded = (key: string, byDefault: boolean) => folds[key] ?? byDefault
     const fold = (key: string, byDefault: boolean) => { void update($, unfolded, (m) => ({ ...m, [key]: !(m[key] ?? byDefault) })) }
 
@@ -516,7 +502,9 @@ export const register: Register = (on) => {
     const id = tab === 'help' ? '' : await $.session.id()
     if (tab === 'costs') await settleCosts(host)
     const key = (slot: TabSlot) => `${id}|${epochOf(slot)}`
-    const now = tab === 'commands' ? await remember('now', key('now'), () => nowData(host)) : null
+    const isNow = tab === 'now'
+    const now = isNow || tab === 'commands' ? await remember('now', key('now'), () => nowData(host)) : null
+    const [figures, crowd, at] = isNow ? await Promise.all([remember('figures', `${key('figures')}|${S.work.tag}`, () => nowFigures(host)), read($, live), $.clock.now()]) : [null, AT_REST, 0]
     const costs = tab === 'costs' ? await remember('costs', key('costs'), () => readCosts(host)) : null
     const map = tab === 'map' ? await remember('map', key('map'), () => mapData(host)) : null
     const savings = tab === 'savings' ? await remember('savings', key('savings'), () => savingsData(host)) : null
@@ -525,23 +513,49 @@ export const register: Register = (on) => {
       ? await Promise.all([read($, docPick), read($, docMode), read($, docFilter), read($, docLayout), read($, diffPage), read($, turnChanged)])
       : ['', 'diff' as const, 'changed' as const, 'tiles' as const, 0, NO_PATHS]
     const docs = tab === 'docs' ? await docsData(host, key('docs'), pickNow, modeNow, changedNow.paths) : null
-    const limits = costs ? await remember('limits', key('limits'), () => limitRows(host)).catch(() => null) : null
+    // The cache keeper's form says what is set now (U22)
+    const isKeeper = tab === 'commands' && picked === KEEPER
+    const options = isKeeper ? await remember('keeper', key('limits'), () => keeperRows($)).catch(() => ({})) : {}
+    const limits = costs || isKeeper ? await remember('limits', key('limits'), () => limitRows(host)).catch(() => null) : null
     const said = asSaid(last, working)
     const draw = (can: Can) => {
-      const c: Ctx = { el, Svg, can, isGui, width, flashed, flash: (key) => flash($, key), isUnfolded, fold }
+      const c: Ctx = { el, Svg, isDrawn, can, isGui, width, flashed, flash: (key) => flash($, key), isUnfolded, fold }
       const p = parts(c)
-      const body = now ? commandTabs(c, p, {
+      const copy = (text: string, next = '') => { attempt($, 'Nie skopiowano', copyText($, text, e.surface as 'terminal' | 'desktop' | 'vscode', next), COPY_TODO) }
+      // The very stage the card names goes on, not the plan's first ready one (C1-14). While a card waits for an answer
+      // the tab keeps its place without its own main button: one at a time
+      const shownStage = now?.plan.kind === 'ok' ? now.plan.stage?.id ?? '' : ''
+      const bar = barNow()
+      const trail = now && figures ? nowTab(c, p, {
+        now, figures, active: S.plan, project: { name: bar.folder || basename(cwd), branch: bar.branch }, live: awake(crowd, at), costUsd: S.costUsd, limits: S.rateLimits, at, isAsked: pending !== null,
+        start: canStartStage(S) && !pending ? () => { attempt($, NO_CARD, prepareStage(host, '', '', chat, shownStage)) } : null,
+        plan: {
+          about: filled[NEW_PLAN] ?? '',
+          setAbout: (v) => { void update($, fills, (m) => ({ ...m, [NEW_PLAN]: v })) },
+          prepare: (about) => { attempt($, NO_CARD, preparePlan(host, about)) },
+        },
+        focus: {
+          isOpen: isUnfolded('now:focus', false),
+          toggle: () => fold('now:focus', false),
+          choose: (t) => { fold('now:focus', false); attempt($, 'Nie zapisano wyboru pracy', chooseFocus(host, t)) },
+        },
+        keeper: { isMissing: (d.names[KEEPER] ?? null) === null, copyInstall: () => copy(modOf(KEEPER)?.install ?? '', INSTALL_TODO) },
+        go: choose,
+      }) : now ? commandsTab(c, p, {
         data: d, plan: S.plan, stagePick: now.stagePick, picked, values: all, chat, canNew, clean, pick,
+        group: openGroupOf(folds), openGroup: (id: GroupId | '') => { void update($, unfolded, (m) => ({ ...m, ...foldsWith(id) })) },
+        keeperNow: (setting) => keeperNow(setting, options, limits),
         setValue: (k, v) => { void update($, values, (m) => ({ ...m, [k]: v })) },
         setChat: (x) => { void update($, chatKept, () => x) },
         prepareStage: (topic, stage, mode) => { attempt($, NO_CARD, prepareStage(host, topic, stage, mode)) },
-        copy: (text) => { attempt($, 'Nie skopiowano', copyText($, text, e.surface), COPY_TODO) },
+        copy,
         prepareCommand: (command) => { attempt($, NO_CARD, commandFacts(host, command).then(async (facts) => offer($, commandCard(await cardId($), command, facts)))) },
         sendCommand: (name, args, text) => { once(`send ${name} ${args}`, FLASH_MS, host.after, () => sendCommand(host, name, args, text)) },
         loadClean: () => { void loadClean(host) },
         toggleClean: (id) => { void update($, cleanList, (l) => (l ? togglePick(l, id) : l)) },
         prepareClean: (list) => { attempt($, NO_CARD, cardId($).then((id) => offer($, cleanCard(id, list)))) },
-      }).commandsView() : costs ? costsView(c, p, costs, {
+      }) : null
+      const body = trail ? trail.body : costs ? costsView(c, p, costs, {
         session: S, launchVia: launchViaNow(), preparePricing: () => { attempt($, NO_CARD, preparePricing(host)) },
         limits, used: limitsUsed(S.rateLimits),
         changeLimit: (w, v) => { attempt($, 'Nie zmieniono progu limitu', changeLimit(host, w, v)) },
@@ -574,49 +588,39 @@ export const register: Register = (on) => {
           once(`phrase ${text}`, FLASH_MS, host.after, send)
         },
         setFill: (phrase, v) => { void update($, fills, (m) => ({ ...m, [phrase]: v })) },
-        // On top of the commands, in sight at once (U3), whatever group its row stands in
-        openForm: (command) => { bump('now'); void update($, selected, () => command).then(() => onTop(true)).then(() => update($, view, () => 'commands' as const)).then(() => toStart($)) },
+        // Above the tiles, in sight at once (U3), whatever group it stands in
+        openForm: (command) => { bump('now', 'limits'); void update($, selected, () => command).then(() => update($, view, () => 'commands' as const)).then(() => toStart($)) },
       })
-      // On the commands tab "Teraz" opens the sheet. While a card waits it keeps its place without its
-      // own "Start etapu…": one main button at a time
-      // The very stage the bar names goes on the card, not the plan's first ready one (C1-14)
-      const shownStage = now?.plan.kind === 'ok' ? now.plan.stage?.id ?? '' : ''
-      const top = now ? nowBar(c, p, now, canStartStage(S) && !pending ? () => { attempt($, NO_CARD, prepareStage(host, '', '', chat, shownStage)) } : null, {
-        isOpen: isUnfolded('now:focus', false),
-        toggle: () => fold('now:focus', false),
-        choose: (t) => { fold('now:focus', false); attempt($, 'Nie zapisano wyboru pracy', chooseFocus(host, t)) },
-      }) : null
       return wholePane(el, p, {
-        tab, choose, hasRelai: d.hasRelai, top, body, foldAll: () => { void update($, unfolded, () => ({})) },
+        tab, choose, hasRelai: d.hasRelai, scene: trail ? trail.scene : null, body,
+        // An open form can be the heavy part too, a long /relai-clean list above all
+        foldAll: () => { void update($, unfolded, () => ({})).then(() => update($, selected, () => '')) },
         strip: strip(c, p, {
           card: pending, said,
           decide: (answer) => { if (pending) attempt($, UNANSWERED, decide($, pending, answer, d.names)) },
           dismiss: () => { void unsay($) },
           showSession: (session) => { once(`show ${session}`, FLASH_MS, host.after, () => showSession(host, session)) },
         }),
-      })
+      }, isDrawn)
     }
     return drawnFor(engine, draw) // (R1)
   }).catch(async ($, e, next) => {
-    // A drawing that threw or overran its budget: the pane says so and keeps its tabs, so the
-    // person can leave the tab, instead of the engine closing the pane without a word (Z3)
+    // It threw or overran its budget: the pane says so and keeps its tabs, instead of closing without a word (Z3)
     if (e.surface === 'mobile') return next(e)
     const why = next.error.kind === 'timeout' ? 'liczyła się dłużej niż pozwala silnik' : next.error.message ?? 'nieznany błąd'
-    const tab = tabOf(await read($, view).catch(() => 'commands'))
+    const tab = tabOf(await read($, view).catch(() => 'now'))
     return brokenPane($.ui.resolve(e), { isGui: e.surface !== 'terminal', columns: e.props.bodyColumns, tab, choose: (v) => { freshen(v); void update($, view, () => v) }, why })
   })
 
-  // Each request, main loop and subagents, to the collector, tagged with the stage in progress and
-  // the crew task (E4). The plan is read again at each request: a stage turns W TOKU mid-turn, and
-  // the request that follows already belongs to it.
+  // Each request, main loop and subagents, to the collector, tagged with the stage in progress and the crew task (E4).
+  // The plan is read again at each: a stage turns W TOKU mid-turn, and the request that follows belongs to it.
   on('turn.step', async function* ($, e, next) {
     const host = hostOf($)
+    if (S.isRelai) await noteWork($, (was, at) => (e.agentId ? joined(was, e.agentId, at) : workingNow(was, true)))
     const result = yield* next(e)
     if (!S.isRelai) return result
-    // Documents (E6): a main turn's first step starts the turn's set of changed files over; every
-    // step, a subagent's too, adds the paths its writing tools name (probe relai-probe-e6)
-    // (Z4: a write of its own state draws the documents tab again, never the bands above the prompt)
-    // Reckoned inside the update, on the value as it stands: two agents' steps never lose a path
+    // Documents (E6): a main turn's first step starts the turn's set of changed files over; every step, a subagent's
+    // too, adds the paths its writing tools name. Reckoned inside the update: two agents' steps never lose a path
     const toolPaths = result ? changedPaths(result.toolUses, S.cwd) : []
     let isMoved = false
     await update($, turnChanged, (was) => {
@@ -650,6 +654,10 @@ export const register: Register = (on) => {
   // A subagent started for a crew task: its id joined to the task named under its prompt
   on('agent.spawn', async ($, e, next) => {
     const r = await next(e)
+    if (S.isRelai && r?.agentId) {
+      const id = r.agentId
+      await noteWork($, (was, at) => joined(was, id, at, { type: e.subagentType, description: e.description }))
+    }
     const task = S.isRelai ? crewTag(e.prompt) : null
     if (task && r && r.agentId) {
       const id = r.agentId
@@ -658,9 +666,8 @@ export const register: Register = (on) => {
     return r
   }).catch(($, e, next) => next(e)) // replayed, never started twice (the engine's CatchHandler)
 
-  // The session's focus (Z12): the stage prompt or thread card a prompt names becomes this
-  // session's work, unless the person chose it by hand; after /clear the new session goes on with
-  // the focus of the one it replaced
+  // The session's focus (Z12): the stage prompt or thread card a prompt names becomes this session's work, unless the
+  // person chose it by hand; after /clear the new session goes on with the focus of the one it replaced
   on('prompt.submit', async ($, e, next) => {
     const host = hostOf($)
     // NOWA_SESJA: the stage command a card's link typed arrives as text (the app's U+FF0F); with the
@@ -679,6 +686,7 @@ export const register: Register = (on) => {
   }).catch(($, e, next) => next(e)) // the person's words always go on
 
   on('session.end', async ($, e, next) => {
+    if (S.isRelai && e.reason === 'clear') await noteWork($, () => AT_REST)
     if (S.isRelai && e.reason === 'clear') carry(S.work.focus ? { from: S.id, focus: S.work.focus } : null)
     return next(e)
   }).catch(($, e, next) => next(e))
@@ -688,7 +696,9 @@ export const register: Register = (on) => {
     const r = await next(e)
     if (!S.isRelai) return r
     // A subagent's turn too, before it returns: relai-progress reads its cost from the file
-    if (e.agentId) {
+    const agent = e.agentId
+    await noteWork($, (was) => (agent ? left(was, agent) : workingNow(was, false)))
+    if (agent) {
       await flush(host)
       return r
     }
@@ -697,7 +707,7 @@ export const register: Register = (on) => {
     await syncSession(host)
     set(await readWork(host))
     // Any file may have moved under the turn's tools; the costs only with what they are made of
-    bump('now', 'map', 'savings', 'docs', 'limits')
+    bump('now', 'figures', 'map', 'savings', 'docs', 'limits')
     doubtCosts()
     $.ui.invalidate('ui.render')
     // The next step after the answer has gone back: git and the session list never hold the turn's end

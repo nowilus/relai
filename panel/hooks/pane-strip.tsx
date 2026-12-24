@@ -20,6 +20,7 @@ export type StripState = {
 }
 
 const IDLE = 'Tu zobaczysz pytanie przed zmianą i wynik każdego kliknięcia.'
+const ICON = { work: 'working', ok: 'done', info: 'lifebuoy', error: 'error' } as const
 const HEAD = { work: 'Pracuję nad tym', ok: 'Zrobione', info: 'Informacja', error: 'Nie udało się' } as const
 const SIGN = { work: '', ok: '✓ ', info: '', error: '✗ ' } as const
 const COLOR = { work: THEME.title, ok: THEME.ok, info: THEME.title, error: THEME.accentText } as const
@@ -37,19 +38,21 @@ export function strip(c: Ctx, p: Parts, s: StripState): RenderChildren {
   const { Box, Text } = c.el
   const { said } = s
   const saidBox = () => (
-    <Box key="strip-said" flexDirection="column" gap={c.isGui ? 1 : 0} paddingX={c.isGui && !p.isStacked ? 2 : 1} paddingY={c.isGui ? 1 : 0}
-      borderStyle="round" borderColor={EDGE[said.kind]}>
-      <Text key="strip-head" {...p.look('title')} color={THEME.mark}>{HEAD[said.kind]}</Text>
-      <Box key="strip-words" flexDirection="column">
-        <Box key="sent"><Text {...p.look('strong')} color={COLOR[said.kind]}>{SIGN[said.kind] + said.text}</Text></Box>
-        {said.next ? [<Box key="sent-next"><Text color={THEME.title}>{said.next}</Text></Box>] : []}
+    <Box key="strip-said" flexDirection="column" gap={c.isGui ? 1 : 0}>
+      {p.stripHead('strip', ICON[said.kind], HEAD[said.kind])}
+      <Box key="strip-body" flexDirection="column" gap={c.isGui ? 1 : 0} paddingX={c.isGui && !p.isStacked ? 2 : 1} paddingY={c.isGui ? 1 : 0}
+        borderStyle="round" borderColor={EDGE[said.kind]}>
+        <Box key="strip-words" flexDirection="column">
+          <Box key="sent"><Text {...p.look('strong')} color={COLOR[said.kind]}>{SIGN[said.kind] + said.text}</Text></Box>
+          {said.next ? [<Box key="sent-next"><Text color={THEME.title}>{said.next}</Text></Box>] : []}
+        </Box>
+        {said.kind === 'work' ? [] : [
+          <Box key="strip-act" flexDirection="row" flexWrap="wrap" gap={1}>
+            {said.session ? p.act('strip-session', 'Otwórz obok', 'beside', 'main', () => s.showSession(said.session ?? '')) : []}
+            {p.act('strip-hide', 'Schowaj', 'no', 'calm', s.dismiss)}
+          </Box>,
+        ]}
       </Box>
-      {said.kind === 'work' ? [] : [
-        <Box key="strip-act" flexDirection="row" flexWrap="wrap" gap={1}>
-          {said.session ? p.btn('strip-session', 'Otwórz obok', 'primary', () => s.showSession(said.session ?? '')) : []}
-          {p.btn('strip-hide', 'Schowaj', 'secondary', s.dismiss)}
-        </Box>,
-      ]}
     </Box>
   )
   const isIdle = s.card === null && !said.text

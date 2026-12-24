@@ -236,30 +236,31 @@ export const MOD_FORMS = Object.freeze([
     description: 'Stan cache promptu i ustawienia relai-cache-keeper',
     argumentHint: '[ttl 5|60|auto] [straznik on|off] [prog 150k] [alerty on|off] [progi 10,5] [limit-warn 90] [limit-warn-week 98] [zwrot 20]',
     fields: [
-      { kind: 'choice', key: 'setting', label: 'ustawienie', emit: true, options: [
-        { value: '', label: 'stan — bez zmiany' },
-        { value: 'ttl', label: 'ttl — czas życia cache' },
-        { value: 'straznik', label: 'straznik — pytanie przed zimnym wysłaniem' },
-        { value: 'prog', label: 'prog — duży kontekst (tokeny)' },
-        { value: 'alerty', label: 'alerty — ostrzeżenia o wygasaniu' },
-        { value: 'progi', label: 'progi — minuty ostrzeżeń' },
-        { value: 'limit-warn', label: 'limit-warn — próg limitu 5 h' },
-        { value: 'limit-warn-week', label: 'limit-warn-week — próg limitu tygodnia' },
-        { value: 'zwrot', label: 'zwrot — wiadomości do zwrotu przekazania' },
+      // Said by what each does; the mod's own word stands in the preview (USPRAWNIENIA_PANELU E5, U22)
+      { kind: 'choice', key: 'setting', label: 'Co ustawić', emit: true, options: [
+        { value: '', label: 'nic, tylko pokaż stan' },
+        { value: 'ttl', label: 'czas życia cache' },
+        { value: 'straznik', label: 'pytanie przed drogim wysłaniem' },
+        { value: 'prog', label: 'od ilu tokenów pytać' },
+        { value: 'alerty', label: 'ostrzeżenia, że cache wygasa' },
+        { value: 'progi', label: 'ile minut wcześniej ostrzegać' },
+        { value: 'limit-warn', label: 'próg limitu 5 godzin' },
+        { value: 'limit-warn-week', label: 'próg limitu tygodnia' },
+        { value: 'zwrot', label: 'kiedy opłaca się nowy czat' },
       ] },
-      { kind: 'choice', key: 'ttl', label: 'ttl', emit: true, when: { key: 'setting', values: ['ttl'] }, options: [
-        { value: '5', label: '5 min' }, { value: '60', label: '60 min' }, { value: 'auto', label: 'auto' },
+      { kind: 'choice', key: 'ttl', label: 'Czas życia', emit: true, when: { key: 'setting', values: ['ttl'] }, options: [
+        { value: '5', label: '5 minut' }, { value: '60', label: '60 minut' }, { value: 'auto', label: 'niech mod zmierzy sam' },
       ] },
-      { kind: 'choice', key: 'guard', label: 'strażnik', emit: true, when: { key: 'setting', values: ['straznik'] }, options: [
-        { value: 'on', label: 'on' }, { value: 'off', label: 'off' },
+      { kind: 'choice', key: 'guard', label: 'Pytanie', emit: true, when: { key: 'setting', values: ['straznik'] }, options: [
+        { value: 'on', label: 'włączone' }, { value: 'off', label: 'wyłączone' },
       ] },
-      { kind: 'text', key: 'big', label: 'próg w tokenach', isRequired: true, when: { key: 'setting', values: ['prog'] }, pattern: /^[1-9]\d*k?$/i, patternHint: 'liczba tokenów, np. 150k' },
-      { kind: 'choice', key: 'alerts', label: 'alerty', emit: true, when: { key: 'setting', values: ['alerty'] }, options: [
-        { value: 'on', label: 'on' }, { value: 'off', label: 'off' },
+      { kind: 'text', key: 'big', label: 'Od ilu tokenów', isRequired: true, when: { key: 'setting', values: ['prog'] }, pattern: /^[1-9]\d*k?$/i, patternHint: 'liczba tokenów, np. 150k' },
+      { kind: 'choice', key: 'alerts', label: 'Ostrzeżenia', emit: true, when: { key: 'setting', values: ['alerty'] }, options: [
+        { value: 'on', label: 'włączone' }, { value: 'off', label: 'wyłączone' },
       ] },
-      { kind: 'text', key: 'warn', label: 'minuty', isRequired: true, when: { key: 'setting', values: ['progi'] }, pattern: /^([1-9]|[1-5]\d)(,([1-9]|[1-5]\d))*$/, patternHint: 'minuty od 1 do 59 po przecinku, np. 10,5' },
-      { kind: 'text', key: 'limit', label: 'próg w %, puste = wybór na karcie', when: { key: 'setting', values: ['limit-warn', 'limit-warn-week'] }, pattern: /^([1-9]|[1-9]\d)$/, patternHint: 'liczba całkowita od 1 do 99' },
-      { kind: 'text', key: 'payback', label: 'liczba wiadomości', isRequired: true, when: { key: 'setting', values: ['zwrot'] }, pattern: WHOLE, patternHint: 'liczba całkowita, np. 20' },
+      { kind: 'text', key: 'warn', label: 'Minuty przed końcem', isRequired: true, when: { key: 'setting', values: ['progi'] }, pattern: /^([1-9]|[1-5]\d)(,([1-9]|[1-5]\d))*$/, patternHint: 'minuty od 1 do 59 po przecinku, np. 10,5' },
+      { kind: 'text', key: 'limit', label: 'Próg w %, puste = wybór na karcie', when: { key: 'setting', values: ['limit-warn', 'limit-warn-week'] }, pattern: /^([1-9]|[1-9]\d)$/, patternHint: 'liczba całkowita od 1 do 99' },
+      { kind: 'text', key: 'payback', label: 'Po ilu wiadomościach', isRequired: true, when: { key: 'setting', values: ['zwrot'] }, pattern: WHOLE, patternHint: 'liczba całkowita, np. 20' },
     ],
   },
   {

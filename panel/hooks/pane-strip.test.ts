@@ -4,6 +4,8 @@ import { isBarOfWords } from './drawn-fixture'
 import { FORMS } from './core/commands.mjs'
 import { parts, pathLines } from './pane-parts'
 import { OLDEST, canOf, drawnFor } from './since'
+import { pressCommand } from './commands-fixture'
+import { wordsOf } from './drawn-fixture'
 
 // The strip under the tabs (USPRAWNIENIA_PANELU E4): one place for the question, the work and the result,
 // on every tab; a result that stays; one send for a double click; the
@@ -90,7 +92,7 @@ function world(on: On, host: Host = {}) {
   return { disk, calls, clock, host }
 }
 
-async function open($: Engine, surface: 'desktop' | 'terminal' = 'desktop') {
+async function open($: Engine, surface: 'desktop' | 'terminal' | 'vscode' = 'desktop') {
   await $.session.start({ cwd: CWD, surface, isInteractive: true })
   await $.command.run({ command: 'relai-panel' } as never)
   return $.ui.mount({
@@ -99,20 +101,20 @@ async function open($: Engine, surface: 'desktop' | 'terminal' = 'desktop') {
   })
 }
 
-const TABS = ['commands', 'costs', 'savings', 'docs', 'map', 'help'] as const
+const TABS = ['now', 'commands', 'costs', 'savings', 'docs', 'map', 'help'] as const
 const kids = (n: unknown): RenderNode[] => ((n as { children?: RenderNode[] }).children ?? []).flat(9) as RenderNode[]
 const keyOf = (n: RenderNode) => (n as { key?: string }).key ?? (n as { props?: { key?: string } }).props?.key ?? ''
 /** Is there an element with that key under `n`? */
 const holds = (n: unknown, key: string): boolean => kids(n).some((k) => keyOf(k) === key || holds(k, key))
-const textIn = async (ui: Ui, key: string) => (await ui.find({ key }))?.text ?? ''
+const textIn = async (ui: Ui, key: string) => wordsOf(await ui.find({ key })).trim()
 /** The parts of the pane from the top, by key. */
 const order = async (ui: Ui) => kids(await ui.find({ key: 'relai-pane' })).map(keyOf).filter(Boolean)
 
 const IDLE = 'Tu zobaczysz pytanie przed zmianą i wynik każdego kliknięcia.'
 
-async function cardOf(ui: Ui) { await ui.press({ key: 'cmd-relai-update' }); await ui.press({ key: 'prepare' }) }
+async function cardOf(ui: Ui) { await pressCommand(ui, 'relai-update'); await ui.press({ key: 'prepare' }) }
 async function newSession(ui: Ui) {
-  await ui.press({ key: 'cmd-relai-stage' })
+  await pressCommand(ui, 'relai-stage')
   await ui.select({ key: 'f-chat', value: 'new' })
   await ui.press({ key: 'prepare' })
   await ui.press({ key: 'confirm-yes' })
@@ -126,7 +128,10 @@ describe('one place, the same on every tab', () => {
       for (const tab of TABS) {
         await ui.press({ key: `tab-${tab}` })
         const parts = await order(ui)
-        expect({ what, tab, parts: parts.slice(0, 2), count: parts.length }).toEqual({ what, tab, parts: ['pane-head', 'strip'], count: 3 })
+        // A tab in the trail look has its scene between the strip and the body (E5)
+        const rest = parts.filter((k) => k !== 'scene')
+        expect({ what, tab, parts: rest.slice(0, 2), count: rest.length }).toEqual({ what, tab, parts: ['pane-head', 'strip'], count: 3 })
+        if (parts.includes('scene')) expect(parts[2]).toBe('scene')
         const strip = await ui.find({ key: 'strip' })
         const isIn = key === 'strip-idle' ? strip?.text === IDLE : holds(strip, key)
         expect({ what, tab, isInStrip: isIn }).toEqual({ what, tab, isInStrip: true })
@@ -169,7 +174,7 @@ describe('one place, the same on every tab', () => {
     let release = (): void => undefined
     world(on, { holdClean: new Promise<void>((resolve) => { release = resolve }) })
     const ui = await open($)
-    await ui.press({ key: 'cmd-relai-clean' })
+    await pressCommand(ui, 'relai-clean')
     await ui.press({ key: 'clean-load' })
     expect(await textIn(ui, 'strip')).toContain('Wczytuję listę')
     release()
@@ -186,7 +191,7 @@ describe('a double click sends once', () => {
     const { calls, clock } = world(on)
     const ui = await open($)
     const tours = () => calls.commands.filter((c) => c.startsWith('relai:relai-tour')).length
-    await ui.press({ key: 'cmd-relai-tour' })
+    await pressCommand(ui, 'relai-tour')
     await twice(ui, 'send')
     await clock.advance(300)
     await ui.press({ key: 'send' })
@@ -201,7 +206,7 @@ describe('a double click sends once', () => {
     const { calls } = world(on, { refusals: 1 })
     const ui = await open($)
     const tours = () => calls.commands.filter((c) => c.includes('relai-tour')).length
-    await ui.press({ key: 'cmd-relai-tour' })
+    await pressCommand(ui, 'relai-tour')
     await ui.press({ key: 'send' })
     expect(await textIn(ui, 'strip-said')).toStartWith('Nie udało się')
     await ui.press({ key: 'send' })
@@ -266,20 +271,23 @@ describe('a stage opened in a new session', () => {
 })
 
 describe('the form Pomoc opens (U3)', () => {
-  test('first in the sheet, above the list; a row\'s own press opens it under the row', async ($, on) => {
+  test('it stands above the tiles, whoever opened it; its own tile closes it', async ($, on) => {
     world(on)
     const ui = await open($)
     await ui.press({ key: 'tab-help' })
     await ui.press({ key: 'fold-help:sheet' })
     await ui.press({ key: 'open-relai-tour' })
-    const list = kids(await ui.find({ key: 'body' }))
-    expect(keyOf(list[0]!) === 'form-top' || holds(list[0], 'form-top')).toBe(true)
-    expect(kids(await ui.find({ key: 'card-relai-tour' })).map(keyOf)).toEqual(['row-relai-tour'])
-    await ui.press({ key: 'cmd-relai-tour' }) // its row closes it
+    const above = async () => {
+      const all = JSON.stringify(await ui.drawn())
+      const [form, tiles] = [all.indexOf('"form-top"'), all.indexOf('"group-featured"')]
+      expect(tiles).toBeGreaterThan(0)
+      return form >= 0 && form < tiles
+    }
+    expect(await above()).toBe(true)
+    await pressCommand(ui, 'relai-tour') // its tile closes it
     expect(await ui.find({ key: 'form' })).toBeUndefined()
-    await ui.press({ key: 'cmd-relai-tour' })
-    expect(await ui.find({ key: 'form-top' })).toBeUndefined()
-    expect(kids(await ui.find({ key: 'card-relai-tour' })).map(keyOf)).toEqual(['row-relai-tour', 'form'])
+    await pressCommand(ui, 'relai-tour')
+    expect(await above()).toBe(true)
     await ui.unmount()
   })
 
@@ -287,7 +295,7 @@ describe('the form Pomoc opens (U3)', () => {
     world(on)
     const ui = await open($)
     for (const text of ['popraw to', 'off']) { // "off" is a switch word: the form refuses it
-      await ui.press({ key: 'cmd-relai-prompt' })
+      await pressCommand(ui, 'relai-prompt')
       await ui.input({ key: 'f-text', text })
       expect((await ui.find({ key: 'no-send' })) !== undefined).toBe(text === 'off')
       await ui.press({ key: 'close' })
@@ -340,9 +348,9 @@ describe('the version table (R1)', () => {
     expect(OLDEST.tileButton).toBe(false)
   })
 
-  for (const version of ['2.1.295', '2.1.355'] as const) test(`the result is drawn under ${version}, with its own way to lead`, async ($, on) => {
+  for (const version of ['2.1.295', '2.1.355'] as const) test(`the result in words is led under ${version} in its own way`, async ($, on) => {
     world(on, { version })
-    const ui = await open($)
+    const ui = await open($, 'vscode') // a desktop draws the heading (USPRAWNIENIA_PANELU E5)
     // An engine older than the table's entries draws the plan bar in words; there the newer look has nothing to stand on
     const band = await $.ui.mount({ plugin: 'relai-panel', surface: 'desktop', component: 'AbovePrompt', props: { hasSurvey: false, isWorking: false, maxRows: 10, bodyColumns: 160, scroll: { offset: 0, bodyRows: 9 }, view: {} } } as never)
     const isOldEngine = await isBarOfWords(band)

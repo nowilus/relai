@@ -1,4 +1,4 @@
-import { wordsOf } from './drawn-fixture'
+import { drawnCells, wordsOf } from './drawn-fixture'
 import { describe, expect, mock, test, type TestBody } from 'claude-code/testing'
 import type { On, RenderElement, RenderNode, TurnStepResult } from 'claude-code'
 import { RECORD_FIELDS } from './core/measure.mjs'
@@ -114,7 +114,7 @@ const textOf = (node: RenderNode | undefined): string => node === undefined ? ''
 function minWidth(node: RenderNode): number {
   if (typeof node === 'string') return Math.max(0, ...node.split(/\s+/).map((w) => w.length))
   const p = (node.props ?? {}) as Record<string, unknown>
-  if (node.type === 'Button') return String(p.label ?? '').length + 4
+  if (node.type === 'Button') return drawnCells(node) ?? String(p.label ?? '').length + 4
   if (node.type === 'Text') return p.wrap && String(p.wrap).startsWith('truncate') ? 1 : minWidth(textOf(node))
   if (node.type !== 'Box') return 0
   const kids = ((node as { children?: RenderNode[] }).children ?? []).filter((k) => typeof k !== 'string' || k.trim())
@@ -297,7 +297,8 @@ describe('the cost report', () => {
     await step($, 't1', 0)
     await step($, 'c6', 0, 'agent-1')
     const ui = await costs($, 'desktop')
-    const svgs = [...walk(await ui.drawn())].filter((n) => n.type === 'Svg').map((n) => n.props as { source?: string, alt?: string, width?: number })
+    // The tab's own drawings: the drawn tabs above the sheet say their words once and keep the rest empty (trail-draw.test.tsx)
+    const svgs = [...walk(await ui.find({ key: 'pane-sheet' }))].filter((n) => n.type === 'Svg').map((n) => n.props as { source?: string, alt?: string, width?: number })
     const bars = svgs.filter((s) => /preserveAspectRatio="none"/.test(s.source ?? ''))
     expect(bars.length).toBeGreaterThanOrEqual(4) // the total, 2 agents, 1 model
     const unsized = svgs.filter((s) => s.width === undefined && !/^<svg[^>]* width="(\d+|100%)"/.test(s.source ?? ''))

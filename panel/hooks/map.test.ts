@@ -6,6 +6,7 @@ import { priceRecord } from './core/pricing.mjs'
 import { headingArt } from './core/headings.mjs'
 import { RULE, THEME } from './core/theme.mjs'
 import { visible } from './skin'
+import { drawnCells } from './drawn-fixture'
 import { DRAW_LIMIT, isDrawable, treeWeight } from './pane-parts'
 import { usd } from './fmt'
 
@@ -140,7 +141,7 @@ const textOf = (node: RenderNode | undefined): string => node === undefined ? ''
 function minWidth(node: RenderNode): number {
   if (typeof node === 'string') return Math.max(0, ...node.split(/\s+/).map((w) => w.length))
   const p = (node.props ?? {}) as Record<string, unknown>
-  if (node.type === 'Button') return String(p.label ?? textOf(node)).length + 4
+  if (node.type === 'Button') return drawnCells(node) ?? String(p.label ?? textOf(node)).length + 4
   if (node.type === 'Text') return p.wrap && String(p.wrap).startsWith('truncate') ? 1 : minWidth(textOf(node))
   if (node.type !== 'Box') return 0
   const kids = ((node as { children?: RenderNode[] }).children ?? []).filter((k) => typeof k !== 'string' || k.trim())
@@ -471,15 +472,16 @@ describe('the map tab, focused (Z14)', () => {
     await start($)
     const ui = await openMap($, 'desktop')
     const folded = weight(await ui.drawn())
-    // The Svg of a folded map: the pane's title, the five headings, the packets' bar and the cost.
+    // The Svg of a folded map: the five headings, the packets' bar and the cost.
     // Under the 53 k the desktop was seen drawing (P-023 pkt 7)
-    const headings = ['hero', 'map-session', 'map-active', 'map-crew', 'map-outside', 'map-archive'].filter((k) => headingArt(k) !== null).length
+    const headings = ['map-session', 'map-active', 'map-crew', 'map-outside', 'map-archive'].filter((k) => headingArt(k) !== null).length
     // WYGLAD_PANELU E3 (variant 3, Aneks F): a fading rule between each two of the six sections
     const rules = [...walk(visible(await ui.drawn()) as RenderNode)].filter((x) => x.type === 'Svg' && (x.props as { alt?: string }).alt === RULE.alt).length
     expect(rules).toBe(5)
     // Aneks F: every tab stands on the filled sheet — its drawings (top, middles, end) and the hidden
     // copy of the tab, whose drawings are hollow; the Svg the person sees are counted apart
-    const seen = [...walk(visible(await ui.drawn()) as RenderNode)].filter((x) => x.type === 'Svg' && !String((x.props as { alt?: string }).alt).startsWith('kartka panelu')).length
+    const body = [...walk(visible(await ui.drawn()) as RenderNode)].find((x) => keyOf(x as RenderNode) === 'body')
+    const seen = [...walk(body as RenderNode)].filter((x) => x.type === 'Svg' && !String((x.props as { alt?: string }).alt).startsWith('kartka panelu')).length
     expect(seen).toBe(headings + 2 + rules)
     // under what the desktop draws, measured 2026-10-15 (DRAW_LIMIT; the 53 k of 2026-10-11 was only seen)
     expect(`${folded.chars} jednostek`).toBe(`${Math.min(folded.chars, DRAW_LIMIT)} jednostek`)
@@ -505,12 +507,16 @@ describe('the map tab, focused (Z14)', () => {
     const ui = await openMap($, 'desktop')
     const label = (b: RenderElement) => JSON.stringify(b)
     let pressed = 0
-    for (let round = 0; round < 80; round++) {
-      const next = [...walk(visible(await ui.drawn()) as RenderNode)]
-        .find((x) => x.type === 'Button' && keyOf(x as RenderNode).startsWith('fold-') && label(x).includes('Rozwiń'))
-      if (!next) break
-      await ui.press({ key: keyOf(next as RenderNode) })
-      pressed++
+    const isHeavy = async () => (await ui.find({ key: 'pane-heavy' })) !== undefined
+    for (let round = 0; round < 8 && !(await isHeavy()); round++) {
+      const folds = [...walk(visible(await ui.drawn()) as RenderNode)]
+        .filter((x) => x.type === 'Button' && keyOf(x as RenderNode).startsWith('fold-') && label(x).includes('Rozwiń')).map((x) => keyOf(x as RenderNode))
+      if (!folds.length) break
+      for (const key of folds) {
+        if (await isHeavy()) break // the folds are gone, the way back stands in their place
+        await ui.press({ key })
+        pressed++
+      }
     }
     expect(pressed).toBeGreaterThan(3) // positive control: sections and plans unfolded one by one
     const all = weight(await ui.drawn())

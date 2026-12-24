@@ -8,13 +8,16 @@
 
 import type { Elements, RenderChildren } from 'claude-code'
 import { pct, tokens, usd } from './fmt'
-import { COST_COLORS, MOD_ICON_NAMES, NAMES, RULE, SHEET, SHEET_DRAW, THEME, glyph, iconName, sheetEndSvg, sheetMiddleSvg, sheetTopSvg } from './core/theme.mjs'
+import { COST_COLORS, MOD_ICON_NAMES, NAMES, RULE, SHEET, SHEET_DRAW, TAB_ICONS, THEME, glyph, iconName, sheetEndSvg, sheetMiddleSvg, sheetTopSvg } from './core/theme.mjs'
 import { HIDDEN, rekey } from './skin'
 import { headingArt, headingText } from './core/headings.mjs'
 import { COMMAND_ICONS } from './core/icons-commands.mjs'
 import { MOD_ICONS } from './core/icons-mods.mjs'
+import { PANEL_ICONS } from './core/icons-panel.mjs'
+import type { ButtonIcon, ButtonRole } from './core/drawnbutton.mjs'
+import type { Hue } from './core/trail.mjs'
 import { iconSvg } from './core/trailkit.mjs'
-import { wordArt } from './core/drawntext.mjs'
+import { measure, wordArt } from './core/drawntext.mjs'
 import { plural } from './core/measure.mjs'
 import type { Group } from './core/measure.mjs'
 import { blocks, stackBar } from './core/charts.mjs'
@@ -22,16 +25,18 @@ import { shown } from './core/decisions.mjs'
 import type { Card, Fact } from './core/decisions.mjs'
 import type { PanelSaid, PanelView } from '../types'
 import type { Can } from './since'
+import { PX_PER_COLUMN, trailDraw } from './trail-draw'
+import type { TrailTab } from './trail-draw'
 
 // The pane's tables: every surface but mobile (the pane answers mobile in one sentence)
 export type Table = Elements['terminal'] | Elements['desktop'] | Elements['vscode']
 export type SvgTag = Elements['desktop']['Svg']
 
-// What a tab is drawn with: the table, Svg on a desktop only, what this engine's version can draw
-// (since.ts), the pane's width, the control that flashes now, the one call a press makes on every control, and the folds
+// What a tab is drawn with: the table, Svg on a desktop only, whether this surface holds a drawing in a Button
+// (bar-draw.tsx: then the trail look is drawn, else said in words), what this engine's version can draw (since.ts), the pane's width, the control that flashes now, the one call a press makes on every control, and the folds
 // kept in $.state (`unfolded`) with the press that turns one (AUDYT_MODOW Z14: the folded sections)
 export type Ctx = {
-  el: Table, Svg: SvgTag | null, can: Can, isGui: boolean, width: number, flashed: string, flash: (key: string) => void
+  el: Table, Svg: SvgTag | null, isDrawn: boolean, can: Can, isGui: boolean, width: number, flashed: string, flash: (key: string) => void
   isUnfolded: (key: string, byDefault: boolean) => boolean
   fold: (key: string, byDefault: boolean) => void
 }
@@ -67,12 +72,26 @@ const FOLD_HEAD = 28
 // The Select of a choice cannot hold an empty value: '' travels as this one
 export const NONE = '_'
 
-// In the order of use (brief v2 §6.1): the cheat sheet and the phrases are one tab, "Pomoc"
-export const TABS = [['commands', 'Komendy'], ['costs', 'Koszty'], ['savings', 'Oszczędności'], ['docs', 'Dokumenty'], ['map', 'Mapa'], ['help', 'Pomoc']] as const
+/** A tab in the trail look: its scene, made last with the characters the rest leaves, and what stands under it. */
+export type TabView = { scene: (most: number) => RenderChildren[], body: RenderChildren[] }
 
-// The tab kept in $.state: a value from before Z2 ('sheet', 'phrases') opens "Pomoc"
+// In the order of use (brief v2 §6.1): the cheat sheet and the phrases are one tab, "Pomoc"
+const SAID_MOST = 110 // letters of the words for the chat above "Tak" in a narrow pane
+export const TABS = [['now', 'Teraz'], ['commands', 'Komendy'], ['costs', 'Koszty'], ['savings', 'Oszczędności'], ['docs', 'Dokumenty'], ['map', 'Mapa'], ['help', 'Pomoc']] as const
+
+// Six words in a narrow pane are cut to "Dokum…", so there the tabs stand in two rows with their whole words (plan
+// USPRAWNIENIA_PANELU, section 8). TAB_LEAST: the smallest letters of a tab, SLACK what its cell keeps free (trail.mjs, tabBar)
+const TAB_LEAST = 8.6
+const SLACK = 2
+export function tabRows<T extends { words: string }>(px: number, tabs: readonly T[]): T[][] {
+  const isRoomy = tabs.every((t) => measure(t.words, TAB_LEAST) <= Math.floor(px / tabs.length) - SLACK)
+  const first = isRoomy ? tabs.length : Math.ceil(tabs.length / 2)
+  return [tabs.slice(0, first), tabs.slice(first)].filter((row) => row.length > 0)
+}
+
+// The tab kept in $.state: a value from before Z2 ('sheet', 'phrases') opens "Pomoc", an unknown one the first tab
 export function tabOf(v: string): PanelView {
-  return TABS.some(([t]) => t === v) ? v as PanelView : v === 'sheet' || v === 'phrases' ? 'help' : 'commands'
+  return TABS.some(([t]) => t === v) ? v as PanelView : v === 'sheet' || v === 'phrases' ? 'help' : 'now'
 }
 
 // What the strip under the tabs says (pane-strip.tsx): a failure starts with what to do and keeps the
@@ -105,6 +124,9 @@ export function pathLines(value: string, room: number): string[] {
 export function parts(c: Ctx) {
   const { el, Svg, can, isGui, width, flashed } = c
   const { Box, Text, Button } = el
+  // The pieces of the trail look, drawn or in words (NOWY_WYGLAD E2, DESIGN.md 4.1b)
+  const px = Math.floor(width * PX_PER_COLUMN)
+  const draw = trailDraw(el, { px, isDrawn: c.isDrawn, isLit: c.isDrawn && can.hoverReveal })
   // Words that lead: by size and weight where the engine draws them, bold before that
   const look = (what: 'title' | 'strong') => (can.textLook ? { weight: 'semibold' as const, ...(what === 'title' ? { size: 'heading' as const } : {}) } : { bold: true })
 
@@ -148,15 +170,26 @@ export function parts(c: Ctx) {
       {doneLabel && isFlash(key) ? doneLabel : label}
     </Button>,
   )
+  // The same control in the trail look; where nothing is drawn, the surface's own button
+  const act = (key: string, label: string, icon: ButtonIcon, role: ButtonRole, onPress: () => void, doneLabel?: string, isFlashing = doneLabel !== undefined) => {
+    if (!c.isDrawn) return btn(key, label, role === 'main' ? 'primary' : 'secondary', onPress, doneLabel, isFlashing)
+    const isDone = doneLabel !== undefined && isFlash(key)
+    return fixed(draw.act({ key, label: isDone ? doneLabel.replace('✓ ', '') : label, icon: isDone ? 'yes' : icon, role, press: () => { onPress(); if (isFlashing) c.flash(key) } }))
+  }
   const flashBorder = (key: string, rest: string) => (isFlash(key) ? THEME.pressed : rest)
   // A section: its heading, one line saying what it is for, then its cards
-  const section = (key: string, head: string, about: string, items: RenderChildren[]) => (
+  const section = (key: string, head: string, about: string, items: RenderChildren[]) => sectionOf(key, heading(head), about, items)
+  const sectionOf = (key: string, head: RenderChildren, about: string, items: RenderChildren[]) => (
     <Box key={key} flexDirection="column" gap={isGui ? 1 : 0}>
-      {heading(head)}
+      {head}
       {about ? [<Text key={`${key}-about`} color={THEME.body}>{about}</Text>] : []}
       {items}
     </Box>
   )
+  // What the strip leads with: a milestone of the trail, or the same words
+  const stripHead = (key: string, icon: string, title: string) => (c.isDrawn && PANEL_ICONS[icon]
+    ? draw.heading(`${key}-head`, { icon: PANEL_ICONS[icon], title, count: '', isOpen: null })
+    : <Text key={`${key}-head`} {...look('title')} color={THEME.mark}>{title}</Text>)
   // A card's frame: on the terminal only the selected one is framed; on a desktop none (WYGLAD_PANELU
   // E3, variant 3, Aneks F: sections of one sheet, no cards — a frame stands only round a thing that
   // waits for the person's decision, and those boxes set their own; Łukasz 2026-10-15: "nadal mają
@@ -219,29 +252,53 @@ export function parts(c: Ctx) {
       </Box>
     )
   }
+  // In a narrow pane the facts take a screen of their own (NW1). What a person agrees to stays above "Tak": the title says
+  // which stage starts, the words for the chat stand there by their beginning and whole under the buttons; a card that
+  // writes keeps all its facts above.
   const confirmCard = (card: Card, decide: (said: 'tak' | 'nie') => void) => {
     const step = shown(card)
-    return section('confirm', 'confirm', card.state === 'second' ? 'Drugi krok — zapis dopiero po tym potwierdzeniu.' : 'Nic nie pójdzie do czatu bez „Tak”.', [
+    const words = card.actions.find((a) => a.kind === 'submit')?.text
+    const said = step.facts.find((f) => f.value === words)
+    const isShort = isStacked && (card.start !== undefined || said !== undefined)
+    const isCut = said !== undefined && said.value.length > SAID_MOST
+    const rows = step.facts.flatMap((f, i) => (f === said && isShort && !isCut ? [] : [{ isWarning: f.tone === 'warn', row: factRow(`confirm-f-${i}`, f) }]))
+    const head = said && isShort ? [factRow('confirm-said', { ...said, value: isCut ? `${said.value.slice(0, SAID_MOST).trimEnd()}… (całość pod przyciskami)` : said.value })] : []
+    const facts = (key: string, some: typeof rows) => (some.length ? [<Box key={key} flexDirection="column">{some.map((x) => x.row)}</Box>] : [])
+    const ask = [
+      <Box key="confirm-ask"><Text bold color={THEME.title}>{step.question}</Text></Box>,
+      <Box key="confirm-act" flexDirection="row" flexWrap="wrap" gap={1}>
+        {act('confirm-yes', 'Tak', 'yes', 'main', () => decide('tak'), undefined, true)}
+        {act('confirm-no', 'Nie', 'no', 'stop', () => decide('nie'))}
+      </Box>,
+    ]
+    const about = card.state === 'second' ? 'Drugi krok — zapis dopiero po tym potwierdzeniu.' : 'Nic nie pójdzie do czatu bez „Tak”.'
+    return sectionOf('confirm', stripHead('confirm', 'question', headingText('confirm')), isShort ? '' : about, [
       <Box key="confirm-card" flexDirection="column" gap={isGui ? 1 : 0} paddingX={isGui && !isStacked ? 2 : 1} paddingY={isGui ? 1 : 0}
         borderStyle="round" borderColor={flashBorder('confirm-yes', THEME.accent)} backgroundColor={THEME.cardOn}>
         <Text bold color={THEME.accentText}>{card.title}</Text>
-        <Box key="confirm-facts" flexDirection="column">{step.facts.map((f, i) => factRow(`confirm-f-${i}`, f))}</Box>
-        <Text bold color={THEME.title}>{step.question}</Text>
-        <Box key="confirm-act" flexDirection="row" flexWrap="wrap" gap={1}>
-          {btn('confirm-yes', 'Tak', 'primary', () => decide('tak'), undefined, true)}
-          {btn('confirm-no', 'Nie', 'secondary', () => decide('nie'))}
-        </Box>
+        {isShort
+          ? [...facts('confirm-warnings', rows.filter((x) => x.isWarning)), ...head, ...ask, <Text key="confirm-about" color={THEME.body}>{about}</Text>, ...facts('confirm-facts', rows.filter((x) => !x.isWarning))]
+          : [...facts('confirm-facts', rows), ...ask]}
       </Box>,
     ])
   }
 
-  // Digits 1–6 while the pane holds the focus (U23, live 2026-12-23). "Tak" has no key on purpose: after a click in
+  // Digits 1–7 while the pane holds the focus (U23, live 2026-12-23). "Tak" has no key on purpose: after a click in
   // the pane the person's next words would go here, and their first letter would confirm the card
-  const tabs = (tab: PanelView, choose: (v: PanelView) => void) => (
-    <Box key="tabs" flexDirection="row" flexWrap="wrap" gap={1}>
-      {TABS.map(([v, label], i) => fixed(<Button key={`tab-${v}`} hotkey={String(i + 1)} variant={v === tab ? 'primary' : 'secondary'} onPress={() => choose(v)}>{label}</Button>))}
-    </Box>
-  )
+  const tabs = (tab: PanelView, choose: (v: PanelView) => void) => {
+    if (!c.isDrawn) {
+      return (
+        <Box key="tabs" flexDirection="row" flexWrap="wrap" gap={1}>
+          {TABS.map(([v, label], i) => fixed(<Button key={`tab-${v}`} hotkey={String(i + 1)} variant={v === tab ? 'primary' : 'secondary'} onPress={() => choose(v)}>{label}</Button>))}
+        </Box>
+      )
+    }
+    const all = TABS.map(([v, words], i): TrailTab => {
+      const [icon, hue] = TAB_ICONS[v]
+      return { key: `tab-${v}`, icon: PANEL_ICONS[icon]!, hue: hue as Hue, words, isOn: v === tab, hotkey: String(i + 1), press: () => choose(v) }
+    })
+    return <Box key="tab-rows" flexDirection="column">{tabRows(px, all).map((row, i) => <Box key={`tab-row-${i}`} flexDirection="column">{draw.tabs(row)}</Box>)}</Box>
+  }
 
   // ---------- figures, bars and cards of the costs and the map ----------
   // Drawings are geometry only (charts.mjs); every word stands in a box the surface lays out.
@@ -327,7 +384,7 @@ export function parts(c: Ctx) {
     </Box>,
   ]
 
-  return { sheet, rule, ruled, heading, fixed, isStacked, textAndAct, icon, mark, isFlash, btn, flashBorder, section, frame, folded, look, well, factRow, confirmCard, tabs, barCols, figure, bar, costBox, line, money, nCalls, legend }
+  return { px, draw, act, stripHead, sheet, rule, ruled, heading, fixed, isStacked, textAndAct, icon, mark, isFlash, btn, flashBorder, section, frame, folded, look, well, factRow, confirmCard, tabs, barCols, figure, bar, costBox, line, money, nCalls, legend }
 }
 
 export type Parts = ReturnType<typeof parts>

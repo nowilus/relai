@@ -1,6 +1,7 @@
 import { describe, expect, mock, test, type TestBody } from 'claude-code/testing'
 import type { On } from 'claude-code'
 import { FORMS } from './core/commands.mjs'
+import { pressCommand } from './commands-fixture'
 
 type Engine = Parameters<TestBody>[0]
 
@@ -89,12 +90,12 @@ describe('the /relai-panel pane', () => {
       const ui = await $.ui.mount({ plugin: 'relai-panel', surface, ...PANE })
       let withForm = 0
       for (const f of FORMS) {
-        await ui.press({ key: `cmd-${f.command}` })
+        await pressCommand(ui, f.command)
         expect(await ui.find({ key: 'form' })).toBeDefined()
         const preview = await ui.find({ key: 'preview' })
         expect(preview?.text).toContain(`/relai:${f.command}`)
         if (preview) withForm += 1
-        await ui.press({ key: `cmd-${f.command}` }) // closes it again
+        await pressCommand(ui, f.command) // closes it again
       }
       expect(withForm).toBe(FORMS.length)
       await ui.unmount()
@@ -107,7 +108,7 @@ describe('the /relai-panel pane', () => {
     await openPanel($)
     for (const surface of SURFACES) {
       const ui = await $.ui.mount({ plugin: 'relai-panel', surface, ...PANE })
-      await ui.press({ key: 'cmd-relai-tour' })
+      await pressCommand(ui, 'relai-tour')
       await ui.select({ key: 'f-length', value: 'krotko' })
       expect((await ui.find({ key: 'preview' }))?.text).toContain('Do czatu pójdzie: /relai:relai-tour krotko')
       const before = calls.commands.filter((c) => c.command === 'relai:relai-tour').length
@@ -116,7 +117,7 @@ describe('the /relai-panel pane', () => {
       expect(calls.commands.filter((c) => c.command === 'relai:relai-tour').at(-1)).toEqual({ command: 'relai:relai-tour', args: 'krotko' })
       expect((await ui.find({ key: 'sent' }))?.text).toContain('Wysłano do czatu: /relai:relai-tour krotko')
       await ui.select({ key: 'f-length', value: '_' }) // back to the full tour for the next surface
-      await ui.press({ key: 'cmd-relai-tour' })
+      await pressCommand(ui, 'relai-tour')
       await ui.unmount()
     }
   })
@@ -125,7 +126,7 @@ describe('the /relai-panel pane', () => {
     const calls = world(on, RELAI_FILES, RELAI_COMMANDS)
     await openPanel($)
     const ui = await $.ui.mount({ plugin: 'relai-panel', surface: 'desktop', ...PANE })
-    await ui.press({ key: 'cmd-relai-stage' })
+    await pressCommand(ui, 'relai-stage')
     await ui.input({ key: 'f-stage', text: '5' })
     expect((await ui.find({ key: 'errors' }))?.text).toContain('E i numer')
     // E5: /relai-stage prepares a confirmation card instead of sending (D-35 moved to the pane)
@@ -184,10 +185,10 @@ describe('the /relai-panel pane', () => {
     for (const surface of SURFACES) {
       const ui = await $.ui.mount({ plugin: 'relai-panel', surface, ...PANE })
       expect((await ui.find({ key: 'no-relai' }))?.text).toContain('nie jest zainstalowany')
-      await ui.press({ key: 'cmd-relai-tour' })
+      await pressCommand(ui, 'relai-tour')
       expect((await ui.find({ key: 'preview' }))?.text).toContain('/relai-tour')
       expect(await ui.find({ key: 'send' })).toBeUndefined()
-      await ui.press({ key: 'cmd-relai-tour' })
+      await pressCommand(ui, 'relai-tour')
       await ui.press({ key: 'tab-help' })
       expect(await ui.find({ key: 'phrase-1' })).toBeUndefined()
       await ui.press({ key: 'tab-commands' })

@@ -1,7 +1,9 @@
+import { drawnCells } from './drawn-fixture'
 import { describe, expect, mock, test, type TestBody } from 'claude-code/testing'
 import type { On, RenderNode } from 'claude-code'
 import { FORMS } from './core/commands.mjs'
 import { CLEAN_ARGV } from './core/decisions.mjs'
+import { pressCommand } from './commands-fixture'
 
 // Decisions in the RelAI panel (plan PANEL_CLAUDE, E5): the confirmation card (R4), the stage
 // started from the pane with its consent (D-35), the fresh chat (/clear only after "Tak"), the
@@ -80,7 +82,7 @@ function world(on: On, files: Record<string, string>, model = 'claude-opus-5-5',
   on('prompt.submit', ($, e) => { calls.prompts.push(e.text); return { text: e.text } })
   on('process.run', ($, e) => {
     if (e.argv[0] === 'uname') return { value: { exitCode: host.uname ? 0 : 127, stdout: (host.uname ?? '') + '\n', stderr: '', isStdoutTruncated: false, isStderrTruncated: false } as never }
-    calls.processes.push([...e.argv])
+    if (e.argv[0] !== 'git') calls.processes.push([...e.argv]) // "Teraz" asks git what changed: a read
     const isLink = String(e.argv.at(-1)).startsWith('claude://')
     return { value: { exitCode: isLink && host.fail ? 1 : 0, stdout: REPORT, stderr: '', isStdoutTruncated: false, isStderrTruncated: false } as never }
   })
@@ -116,7 +118,7 @@ const textOf = (node: RenderNode): string => typeof node === 'string' ? node
 function minWidth(node: RenderNode): number {
   if (typeof node === 'string') return Math.max(0, ...node.split(/\s+/).map((w) => w.length))
   const p = (node.props ?? {}) as Record<string, unknown>
-  if (node.type === 'Button') return String(p.label ?? '').length + 4
+  if (node.type === 'Button') return drawnCells(node) ?? String(p.label ?? '').length + 4
   if (node.type === 'Text') return p.wrap && String(p.wrap).startsWith('truncate') ? 1 : minWidth(textOf(node))
   if (node.type !== 'Box') return 0
   const kids = ((node as { children?: RenderNode[] }).children ?? []).filter((k) => typeof k !== 'string' || k.trim())
@@ -132,7 +134,7 @@ describe('decisions in the RelAI panel', () => {
   test('R4: preparing a stage shows the card and sends nothing; "Nie" sends nothing either', async ($, on) => {
     const calls = world(on, FILES)
     const ui = await open($)
-    await ui.press({ key: 'cmd-relai-stage' })
+    await pressCommand(ui, 'relai-stage')
     expect(await ui.find({ key: 'send' })).toBeUndefined()
     await ui.press({ key: 'prepare' })
     const card = await ui.find({ key: 'confirm-card' })
@@ -154,7 +156,7 @@ describe('decisions in the RelAI panel', () => {
   test('fresh chat: "Tak" sends /clear and then the stage with the card\'s consent, in that order', async ($, on) => {
     const calls = world(on, FILES)
     const ui = await open($)
-    await ui.press({ key: 'cmd-relai-stage' })
+    await pressCommand(ui, 'relai-stage')
     await ui.select({ key: 'f-chat', value: 'fresh' })
     await ui.press({ key: 'prepare' })
     expect(sent(calls)).toEqual([]) // positive control of the order below: nothing before "Tak"
@@ -169,7 +171,7 @@ describe('decisions in the RelAI panel', () => {
   test('current chat: no /clear; a model of a lower class than the plan\'s is the card\'s first warning', async ($, on) => {
     const calls = world(on, FILES, 'claude-sonnet-5-5')
     const ui = await open($)
-    await ui.press({ key: 'cmd-relai-stage' })
+    await pressCommand(ui, 'relai-stage')
     await ui.select({ key: 'f-chat', value: 'current' })
     await ui.press({ key: 'prepare' })
     const card = await ui.find({ key: 'confirm-card' })
@@ -183,7 +185,7 @@ describe('decisions in the RelAI panel', () => {
   test('"Kopiuj prompt" copies the stage command without any consent', async ($, on) => {
     const calls = world(on, FILES)
     const ui = await open($)
-    await ui.press({ key: 'cmd-relai-stage' })
+    await pressCommand(ui, 'relai-stage')
     await ui.press({ key: 'copy' })
     expect(calls.copies).toEqual(['/relai-stage PANEL_X E2'])
     expect(sent(calls)).toEqual([])
@@ -231,7 +233,7 @@ describe('decisions in the RelAI panel', () => {
   test('/relai-clean: the list comes from the one fixed process, nothing is picked at the start', async ($, on) => {
     const calls = world(on, FILES)
     const ui = await open($)
-    await ui.press({ key: 'cmd-relai-clean' })
+    await pressCommand(ui, 'relai-clean')
     await ui.press({ key: 'clean-load' })
     expect(calls.processes).toEqual([[...CLEAN_ARGV]])
     const list = await ui.find({ key: 'clean' })
@@ -256,7 +258,7 @@ describe('decisions in the RelAI panel', () => {
   test('/relai-models: the card says the list date and sends the command only after "Tak"', async ($, on) => {
     const calls = world(on, FILES)
     const ui = await open($)
-    await ui.press({ key: 'cmd-relai-models' })
+    await pressCommand(ui, 'relai-models')
     await ui.press({ key: 'prepare' })
     expect((await ui.find({ key: 'confirm-card' }))?.text).toContain('z 2026-10-08 · 1 dzień temu')
     expect(sent(calls)).toEqual([])
@@ -318,7 +320,7 @@ describe('decisions in the RelAI panel', () => {
   for (const surface of ['desktop', 'terminal'] as const) test(`the chat choice (${surface}): a new session first and the default on the desktop; elsewhere the two of before`, async ($, on) => {
     world(on, FILES)
     const ui = await open($, surface)
-    await ui.press({ key: 'cmd-relai-stage' })
+    await pressCommand(ui, 'relai-stage')
     expect(await chatOptions(ui)).toEqual([surface === 'desktop' ? 'new|new,fresh,current' : 'fresh|fresh,current'])
     await ui.unmount()
   })
@@ -326,7 +328,7 @@ describe('decisions in the RelAI panel', () => {
   test('new session (N1): "Tak" opens the deep link without a shell and sends nothing to this chat', async ($, on) => {
     const calls = world(on, FILES)
     const ui = await open($)
-    await ui.press({ key: 'cmd-relai-stage' })
+    await pressCommand(ui, 'relai-stage')
     await ui.press({ key: 'prepare' })
     const card = await ui.find({ key: 'confirm-card' })
     expect(card?.text).toContain('komenda czeka w polu, Enter tam; ta sesja zostaje; zgoda ważna 10 min')
@@ -357,7 +359,7 @@ describe('decisions in the RelAI panel', () => {
   ] as const) test(`new session on ${name}: the system's own URL handler, the link one argument`, async ($, on) => {
     const calls = world(on, FILES, 'claude-opus-5-5', host)
     const ui = await open($)
-    await ui.press({ key: 'cmd-relai-stage' })
+    await pressCommand(ui, 'relai-stage')
     await ui.press({ key: 'prepare' })
     await ui.press({ key: 'confirm-yes' })
     expect(calls.processes.map((a) => a.slice(0, -1))).toEqual([[...argv0]])
@@ -368,7 +370,7 @@ describe('decisions in the RelAI panel', () => {
   test('new session on a system it cannot tell: no link, the failure said with the way out', async ($, on) => {
     const calls = world(on, FILES, 'claude-opus-5-5', {})
     const ui = await open($)
-    await ui.press({ key: 'cmd-relai-stage' })
+    await pressCommand(ui, 'relai-stage')
     await ui.press({ key: 'prepare' })
     await ui.press({ key: 'confirm-yes' })
     expect(calls.processes).toEqual([])
@@ -379,7 +381,7 @@ describe('decisions in the RelAI panel', () => {
   test('N3: with the app\'s start_session the card calls it and opens no link; the card says the app asks', async ($, on) => {
     const calls = world(on, FILES, 'claude-opus-5-5', { os: 'Windows_NT', tools: ['Read', 'mcp__ccd_session__start_session'] })
     const ui = await open($)
-    await ui.press({ key: 'cmd-relai-stage' })
+    await pressCommand(ui, 'relai-stage')
     await ui.press({ key: 'prepare' })
     expect((await ui.find({ key: 'confirm-card' }))?.text).toContain('nowa, obok tej — zapyta tam o start')
     await ui.press({ key: 'confirm-yes' })
@@ -404,7 +406,7 @@ describe('decisions in the RelAI panel', () => {
     const files = { ...FILES, [`${CWD}/docs/plany/PANEL_X/STATUS.md`]: mixed, [`${CWD}/docs/plany/PANEL_X/PROMPT_ETAP_2.md`]: `Wykonawca: **Sonnet 5.5**\n\n${PROMPT}` }
     const calls = world(on, files, 'claude-opus-5-5', { os: 'Windows_NT', tools: ['Read', 'mcp__ccd_session__start_session'] })
     const ui = await open($)
-    await ui.press({ key: 'cmd-relai-stage' })
+    await pressCommand(ui, 'relai-stage')
     await ui.press({ key: 'prepare' })
     await ui.press({ key: 'confirm-yes' })
     expect(calls.mcp.map((c) => c.args.model)).toEqual(['claude-sonnet-5-5'])
@@ -416,7 +418,7 @@ describe('decisions in the RelAI panel', () => {
     const trace = JSON.stringify({ topic: 'PANEL_X', stage: 'E2', cwd: CWD, at, by: 'pasek', session: 'local_e2' })
     const calls = world(on, { ...FILES, [`${CWD}/.claude/relai/fokus/otwarte-obok.json`]: trace }, 'claude-opus-5-5', { os: 'Windows_NT', tools: ['Read', 'mcp__ccd_session__start_session'] })
     const ui = await open($)
-    await ui.press({ key: 'cmd-relai-stage' })
+    await pressCommand(ui, 'relai-stage')
     await ui.press({ key: 'prepare' })
     await ui.press({ key: 'confirm-yes' })
     expect(calls.mcp).toEqual([])
@@ -429,7 +431,7 @@ describe('decisions in the RelAI panel', () => {
   test('N3: without start_session the same card opens the link and calls no tool', async ($, on) => {
     const calls = world(on, FILES, 'claude-opus-5-5', { os: 'Windows_NT', tools: ['Read', 'mcp__ccd_session__spawn_task'] })
     const ui = await open($)
-    await ui.press({ key: 'cmd-relai-stage' })
+    await pressCommand(ui, 'relai-stage')
     await ui.press({ key: 'prepare' })
     await ui.press({ key: 'confirm-yes' })
     expect(calls.mcp).toEqual([])
@@ -515,7 +517,7 @@ describe('decisions in the RelAI panel', () => {
   test('N1→N2 end to end: the file the card writes is the one the typed command reads, with the card\'s id', async ($, on) => {
     const calls = world(on, FILES)
     const ui = await open($)
-    await ui.press({ key: 'cmd-relai-stage' })
+    await pressCommand(ui, 'relai-stage')
     await ui.press({ key: 'prepare' })
     await ui.press({ key: 'confirm-yes' })
     const card = String(JSON.parse(calls.writes[CONSENT] ?? '{}').card)
@@ -530,7 +532,7 @@ describe('decisions in the RelAI panel', () => {
   ] as const) test(`N1: when ${what}, the consent is spent at once and nothing is said as opened`, async ($, on) => {
     const calls = world(on, FILES, 'claude-opus-5-5', host)
     const ui = await open($)
-    await ui.press({ key: 'cmd-relai-stage' })
+    await pressCommand(ui, 'relai-stage')
     await ui.press({ key: 'prepare' })
     await ui.press({ key: 'confirm-yes' })
     expect(JSON.parse(calls.writes[CONSENT] ?? '{}').usedAt).toBe(NOW)
@@ -548,7 +550,7 @@ describe('decisions in the RelAI panel', () => {
   test('auto mode: when the classifier refuses start_session, the card opens the link and the consent stays', async ($, on) => {
     const calls = world(on, FILES, 'claude-opus-5-5', { os: 'Windows_NT', tools: ['mcp__ccd_session__start_session'], refuse: CLASSIFIER })
     const ui = await open($)
-    await ui.press({ key: 'cmd-relai-stage' })
+    await pressCommand(ui, 'relai-stage')
     await ui.press({ key: 'prepare' })
     await ui.press({ key: 'confirm-yes' })
     expect((await ui.find({ key: 'sent' }))?.text).toContain('Otwarto')
@@ -562,7 +564,7 @@ describe('decisions in the RelAI panel', () => {
   test('any other refusal of start_session opens no link and spends the consent', async ($, on) => {
     const calls = world(on, FILES, 'claude-opus-5-5', { os: 'Windows_NT', tools: ['mcp__ccd_session__start_session'], refuse: 'denied by policy' })
     const ui = await open($)
-    await ui.press({ key: 'cmd-relai-stage' })
+    await pressCommand(ui, 'relai-stage')
     await ui.press({ key: 'prepare' })
     await ui.press({ key: 'confirm-yes' })
     expect(calls.processes).toEqual([])
@@ -577,11 +579,11 @@ describe('decisions in the RelAI panel', () => {
       const ui = await open($, surface, 40)
       const widths: string[] = []
       const measure = async (where: string) => { widths.push(`${surface} ${where}: ${minWidth(await ui.drawn())}`) }
-      await ui.press({ key: 'cmd-relai-clean' })
+      await pressCommand(ui, 'relai-clean')
       await ui.press({ key: 'clean-load' })
       await ui.press({ key: 'clean-pick-work:E1' })
       await measure('clean list')
-      await ui.press({ key: 'cmd-relai-stage' })
+      await pressCommand(ui, 'relai-stage')
       await ui.press({ key: 'prepare' })
       expect(await ui.find({ key: 'confirm-card' })).toBeDefined() // the instrument measures a drawn card
       await measure('stage card')

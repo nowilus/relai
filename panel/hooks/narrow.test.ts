@@ -1,9 +1,9 @@
 import { describe, expect, mock, test, type TestBody } from 'claude-code/testing'
 import type { On, RenderNode, TurnStepResult } from 'claude-code'
-import { FORMS } from './core/commands.mjs'
+import { FORMS, MOD_FORMS } from './core/commands.mjs'
 import { PRICE_FILE, PRICING, PRICING_SOURCE, serializePriceFile } from './core/pricing.mjs'
-import { visible } from './skin'
-import { STACK_BELOW, DRAW_CHARS, DRAW_LIMIT, treeWeight } from './pane-parts'
+import { drawnCells } from './drawn-fixture'
+import { DRAW_CHARS, DRAW_LIMIT, treeWeight } from './pane-parts'
 
 // The pane in a narrow split pane (branch PANEL_WASKI, 2026-10-14). Each tab is drawn on a desktop
 // at the widths a split window gives it and laid out by a model of the surface's flex: a child's
@@ -132,7 +132,9 @@ async function open($: Engine, columns: number) {
 type El = { type: string, props?: Record<string, unknown>, children?: RenderNode[], key?: string }
 const asEl = (n: RenderNode): El | null => (n && typeof n !== 'string' ? n as unknown as El : null)
 const P = (n: El) => (n.props ?? {}) as Record<string, unknown>
-const kids = (n: El): RenderNode[] => (n.children ?? []).filter((k) => typeof k !== 'string' || k.trim() !== '')
+const isOver = (k: RenderNode) => { const n = asEl(k); return n !== null && P(n).position === 'absolute' }
+/** The children that take room; what is laid over them (the trail look, E5) is laid out apart. */
+const kids = (n: El): RenderNode[] => (n.children ?? []).filter((k) => (typeof k !== 'string' || k.trim() !== '') && !isOver(k))
 const textOf = (n: RenderNode): string => typeof n === 'string' ? n : (asEl(n)?.children ?? []).map(textOf).join('')
 // The text as a desktop breaks it: a space that opens a piece of a Text is kept unbreakable
 // (live 2026-10-14: "przekazania /relai-handover" stood as one word, not broken even after its
@@ -153,7 +155,7 @@ const cells = (x: number) => Math.round(x * 10) / 10
 // adds ~3 cells of its own padding to its label.
 const CHAR = 6.8 / CELL_PX
 const BUTTON_PAD = 3
-const buttonWidth = (n: El) => labelOf(n).length * CHAR + BUTTON_PAD
+const buttonWidth = (n: El) => drawnCells(n as unknown as RenderNode) ?? labelOf(n).length * CHAR + BUTTON_PAD
 const longest = (s: string) => Math.max(0, ...s.split(/[ \t\n]+/).flatMap((w) => w.split(/(?<=-)/)).map((w) => w.length * CHAR))
 const lineWidth = (s: string) => Math.max(0, ...s.split('\n').map((l) => l.length * CHAR))
 
@@ -165,7 +167,7 @@ function natural(node: RenderNode): number {
   const p = P(n)
   if (n.type === 'Text') return lineWidth(textOf(node))
   if (n.type === 'Button') return buttonWidth(n)
-  if (n.type === 'Svg') return Math.ceil(num(p.width) / CELL_PX)
+  if (n.type === 'Svg') return num(p.width) / CELL_PX
   if (n.type === 'Select' || n.type === 'Input') return String(p.label ?? '').length + 12
   if (n.type === 'Markdown') return lineWidth(String(p.text ?? ''))
   if (n.type !== 'Box') return 0
@@ -281,6 +283,7 @@ export function layout(node: RenderNode, w: number, path: string, out: Finding[]
   if (n.type !== 'Box') return
   const inner = w - edge(p)
   const ks = kids(n)
+  for (const over of (n.children ?? []).filter(isOver)) layout(over, inner - num(P(asEl(over) as El).left), here, out)
   if (!isRow(p)) {
     const gap = num(p.rowGap ?? p.gap)
     ks.forEach((k, i) => {
@@ -322,7 +325,7 @@ export function layout(node: RenderNode, w: number, path: string, out: Finding[]
 }
 
 // ---------- the measurement ----------
-const TABS = ['commands', 'costs', 'savings', 'docs', 'map', 'help'] as const
+const TABS = ['now', 'commands', 'costs', 'savings', 'docs', 'map', 'help'] as const
 type Ui = Awaited<ReturnType<typeof open>>
 
 function* walk(node: RenderNode): Generator<El> {
@@ -402,29 +405,14 @@ describe('the layout model itself (positive control, L-0181)', () => {
   })
 })
 
-describe('one layout of the rows per pane (live 2026-10-14, 75 columns: some buttons jumped under their words, some not)', () => {
-  test('commands: every row\'s button beside its words from STACK_BELOW, under them below it', async ($, on) => {
-    world(on)
-    for (const [width, direction] of [[31, 'column'], [STACK_BELOW - 1, 'column'], [STACK_BELOW, 'row'], [75, 'row'], [94, 'row']] as const) {
-      const ui = await open($, width)
-      if (!(await ui.find({ key: 'group-mods-card' }))) await ui.press({ key: 'fold-commands:mods' }) // folded by default (E6)
-      const mains = [...walk(visible(await ui.drawn()) as RenderNode)].filter((n) => n.type === 'Box' && nameOf(n).startsWith('main-'))
-      // 16 commands since BEZPIECZENSTWO E1 (relai-security), and the mod commands the session lists
-      // (E6): a grey mod entry has no button, so no row of words and control
-      expect(mains.length).toBe(16 + MODS_ON.length)
-      expect([...new Set(mains.map((n) => String(P(n).flexDirection)))]).toEqual([direction])
-      expect(mains.some((n) => P(n).flexWrap === 'wrap')).toBe(false) // never decided row by row
-      await ui.unmount()
-    }
-  })
-})
-
 // NOWY_WYGLAD E2: the drawn icons weigh six times the old ones (47 of 8 thousand characters for the 16 commands)
 describe('the heaviest of every tab stays under what the desktop draws', () => {
   const says = (words: string) => (tree: El[]) => tree.some((n) => textOf(n as unknown as RenderNode).includes(words))
   const SEEN: Record<typeof TABS[number], (tree: El[]) => boolean> = {
-    // The program saw the data first (L-0406): 16 commands and the session's mods, each with its icon
-    commands: (tree) => tree.filter((n) => n.type === 'Svg' && P(n).width === 24 && String(P(n).source).length > 400).length >= 16 + MODS_ON.length,
+    // The program saw the data first (L-0406): the project's plan on the card, and every mod's tile in the open group
+    now: (tree) => says('Ta sesja: ')(tree) && (says('PANEL_CODEX')(tree) || tree.some((n) => n.type === 'Svg' && String(P(n).alt).includes('PANEL_CODEX'))),
+    commands: (tree) => tree.filter((n) => n.type === 'Button' && nameOf(n).startsWith('cmd-')).length >= 3 + MOD_FORMS.length
+      && (!tree.some((n) => n.type === 'Button' && [...walk(n as unknown as RenderNode)].some((k) => k.type === 'Svg')) || tree.filter((n) => n.type === 'Svg' && String(P(n).source).length > 4_000).length >= 2), // the scene and the fields of tiles; in words none (tabs-drawn.test.ts asks for the look)
     costs: says('3 wywołania'), savings: says('Model Router: 1 zmiana'), docs: says('PROMPT_ETAP_1.md'), map: says('PROWADZENIE_END_TO_END'), help: says('/relai-backup'),
   }
   for (const tab of TABS) {
@@ -446,15 +434,14 @@ describe('the heaviest of every tab stays under what the desktop draws', () => {
 })
 
 describe('every tab drawn whole in a narrow split pane, folded and unfolded (desktop)', () => {
-  for (const tab of TABS) {
-    test(`${tab}`, async ($, on) => {
+  // One fold state and half of the widths a test: each has to end within the engine's 5 s on a busy machine too
+  for (const tab of TABS) for (const isOpen of [false, true]) for (const widths of [WIDTHS.slice(0, 6), WIDTHS.slice(6)]) {
+    const state = isOpen ? 'rozwinięte' : 'zwinięte'
+    test(`${tab}, ${state}, ${widths[0]}–${widths.at(-1)} columns`, async ($, on) => {
       world(on)
       const rows: string[] = []
-      for (const isOpen of [false, true]) {
-        for (const width of WIDTHS) {
-          const found = await measure($, tab, width, isOpen)
-          for (const f of found) rows.push(`${tab} | ${isOpen ? 'rozwinięte' : 'zwinięte'} | ${width} | ${f.what} | ${f.where}`)
-        }
+      for (const width of widths) {
+        for (const f of await measure($, tab, width, isOpen)) rows.push(`${tab} | ${state} | ${width} | ${f.what} | ${f.where}`)
       }
       expect(rows).toEqual([])
     })
