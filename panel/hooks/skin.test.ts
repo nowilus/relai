@@ -88,7 +88,7 @@ describe('the pane in both appearances of the app (WYGLAD_PANELU E3)', () => {
       const tree = [...walk(await ui.drawn())]
       expect(tree.some((n) => n.type === 'Svg')).toBe(true)
       expect(tree.filter((n) => keyOf(n) === 'pane-sheet' || keyOf(n).endsWith(HIDDEN)).map(keyOf)).toEqual([])
-      const keys = tree.map(keyOf).filter((k) => /^(cmd|tab|t|now|fold|focus)-/.test(k))
+      const keys = tree.map(keyOf).filter((k) => /^(cmd|tab|t|now|fold|focus|cost|costs|sv|limit|pr|ctx)-/.test(k))
       expect(keys.filter((k, i) => keys.indexOf(k) !== i)).toEqual([])
     }
     for (const tab of TABS.filter((t) => t !== 'now' && t !== 'commands' && t !== 'costs')) {

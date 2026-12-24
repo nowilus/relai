@@ -260,7 +260,7 @@ export function parts(c: Ctx) {
     const step = shown(card)
     const words = card.actions.find((a) => a.kind === 'submit')?.text
     const said = step.facts.find((f) => f.value === words)
-    const isRead = isStacked && card.fetch !== null && card.state !== 'second'
+    const isRead = isStacked && typeof card.fetch === 'string' && card.state !== 'second'
     const isShort = isRead || (isStacked && (card.start !== undefined || said !== undefined))
     const isCut = said !== undefined && said.value.length > SAID_MOST
     const rows = step.facts.flatMap((f, i) => (f === said && isShort && !isCut ? [] : [{ isWarning: f.tone === 'warn', row: factRow(`confirm-f-${i}`, f) }]))

@@ -564,7 +564,7 @@ test('A1b: /relai-panel is registered to run mid-turn, names what the pane holds
   await $.session.start({ cwd: CWD, surface: 'desktop', isInteractive: true })
   const spec = calls.registered.find((c) => c.name === 'relai-panel')
   expect(spec?.immediate).toBe(true)
-  for (const [, label] of TABS) expect(String(spec?.description)).toContain(label) // every tab by its own name
+  expect(String(spec?.description).split(': ').at(-1)).toBe(TABS.map(([, label]) => label).join(', ')) // every tab by its own name, and none that is gone
   const r = await $.command.run({ command: 'relai-panel' })
   expect(calls.opens).toEqual(['relai-panel'])
   expect(r.text).toBeUndefined()

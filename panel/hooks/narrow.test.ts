@@ -420,7 +420,7 @@ describe('the heaviest of every tab stays under what the desktop draws', () => {
     now: (tree) => says('Ta sesja: ')(tree) && (says('PANEL_CODEX')(tree) || tree.some((n) => n.type === 'Svg' && String(P(n).alt).includes('PANEL_CODEX'))),
     commands: (tree) => tree.filter((n) => n.type === 'Button' && nameOf(n).startsWith('cmd-')).length >= 3 + MOD_FORMS.length
       && (!tree.some((n) => n.type === 'Button' && [...walk(n as unknown as RenderNode)].some((k) => k.type === 'Svg')) || tree.filter((n) => n.type === 'Svg' && String(P(n).source).length > 4_000).length >= 2), // the scene and the fields of tiles; in words none (tabs-drawn.test.ts asks for the look)
-    costs: (tree) => { const all = heard(tree[0] as never); return all.includes('3 wywołania') || all.includes('Model Router: 1 zmiana') || all.includes('Limit 5 godzin') || all.includes('Cennik z ') }, docs: says('PROMPT_ETAP_1.md'), map: says('PROWADZENIE_END_TO_END'), help: says('/relai-backup'),
+    costs: (tree) => heard(tree[0] as never).includes('Wydane'), docs: says('PROMPT_ETAP_1.md'), map: says('PROWADZENIE_END_TO_END'), help: says('/relai-backup'),
   }
   for (const tab of TABS) {
     test(tab, async ($, on) => {
@@ -428,7 +428,10 @@ describe('the heaviest of every tab stays under what the desktop draws', () => {
       for (const width of [31, 94]) {
         const ui = await open($, width)
         await ui.press({ key: `tab-${tab}` })
-        for (const tree of await openedTrees(ui, tab, true)) {
+        const trees = await openedTrees(ui, tab, true)
+        // "Koszty" in all its parts: the calls in one, the ledger's longest words in another
+        if (tab === 'costs') for (const seen of ['3 wywołania', 'Model Router: 1 zmiana', 'Limit tygodnia', 'Modele zmierzone']) expect(trees.map((t) => heard(t as never)).join(' ')).toContain(seen)
+        for (const tree of trees) {
           expect(SEEN[tab]([...walk(tree)])).toBe(true)
           expect([...walk(tree)].some((n) => nameOf(n) === 'pane-heavy')).toBe(false)
           expect(treeWeight(tree)).toBeLessThanOrEqual(DRAW_LIMIT)

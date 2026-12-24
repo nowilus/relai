@@ -8,7 +8,7 @@
 // The sections: cost-calls, cost-limits, cost-pricing, pane-savings, pane-context. No `$` here (P-023 pkt 10).
 
 import type { RenderChildren } from 'claude-code'
-import { callsSection, peakOf } from './cost-calls'
+import { callsSection } from './cost-calls'
 import { LIMIT_NAME, limitsSection } from './cost-limits'
 import type { LimitWindow, LimitsCtx } from './cost-limits'
 import { pricingNeeds, pricingSection } from './cost-pricing'
@@ -66,7 +66,7 @@ function objectsOf(s: CostsCtx): CostObject[] {
   }
   const cached = pct(effect.fromCache, 1)
   return [
-    ...(cost === null ? [] : [{ key: 'cost' as const, left: 1, tone: 'ok' as const, value: usd(cost), label: 'ta sesja', title: `Koszt tej sesji: ${usd(cost)} według cennika API z ${prices.date}` }]),
+    ...(cost === null ? [] : [{ key: 'cost' as const, left: 1, tone: 'ok' as const, value: usd(cost), label: 'ta sesja', title: `Koszt tej sesji: ${usd(cost)}, ${s.session.costUsd === null ? `zmierzony przez panel według cennika API z ${prices.date}` : 'kwota z Claude Code'}` }]),
     ...limit('five', 'limit 5 h'),
     ...limit('week', 'tydzień'),
     ...(report.records && effect.inputTokens ? [{ key: 'cache' as const, left: effect.fromCache, tone: effect.fromCache < SOME ? 'mid' as const : 'ok' as const, value: cached, label: 'z cache', title: `Z pamięci podręcznej (cache): ${cached} tekstu wysłanego do Claude` }] : []),
@@ -79,8 +79,11 @@ function engineWords(s: CostsCtx): string {
   const { costUsd: engine, startedAt, loadedAt } = s.session
   if (engine === null) return rep.records ? 'Claude Code nie podał kosztu tej sesji, więc to suma zmierzona przez panel.' : 'Claude Code nie podał kosztu tej sesji, a panel jeszcze nic nie zmierzył.'
   if (rep.records === 0) return 'Kwota z Claude Code. Panel jeszcze nic nie zmierzył, więc nie pokaże, na co poszła.'
-  const rest = Math.max(0, engine - (rep.total.usd ?? 0))
-  if (rest < Math.max(0.01, engine * 0.01)) return 'Kwota z Claude Code zgadza się z pomiarem panelu.'
+  const apart = engine - (rep.total.usd ?? 0)
+  const close = Math.max(0.01, engine * 0.01)
+  if (apart <= -close) return `Kwota z Claude Code. Panel zmierzył o ${usd(-apart)} więcej.`
+  const rest = Math.max(0, apart)
+  if (rest < close) return 'Kwota z Claude Code zgadza się z pomiarem panelu.'
   // Late only when measuring really began after the session (a mod loaded mid-session): a panel there from
   // the start explains the rest by requests outside the conversation
   const since = records.reduce((least, r) => Math.min(least, r.at), Infinity)
@@ -95,10 +98,11 @@ function tilesOf(p: Parts, cd: CostData): TrailTile[] {
   return [
     ...(rep.records ? [
       tile('cost-total', 'calls', 'amber', 'Zmierzone przez panel', p.money(rep.total.usd), `${rep.total.isPartial ? 'suma częściowa, ' : ''}${p.nCalls(rep.total.records)}, ${nTurns(series.length)}`),
-      tile('cost-cache', 'cachehit', 'teal', 'Z pamięci podręcznej', pct(fx.fromCache, 1), `oszczędność ${usd(Math.max(0, fx.noCacheUsd - fx.paidUsd))}`),
     ] : []),
+    // Without one priced request there is nothing to say of the cache: no zero in its place
+    ...(rep.records && fx.inputTokens ? [tile('cost-cache', 'cachehit', 'teal', 'Z pamięci podręcznej', pct(fx.fromCache, 1), `oszczędność ${usd(Math.max(0, fx.noCacheUsd - fx.paidUsd))}`)] : []),
     tile('cost-project', 'project', 'blue', 'Cały projekt', pr.sessions ? p.money(pr.usd) : 'nic', pr.sessions ? `${pr.sessions} ${plural(pr.sessions, 'sesja', 'sesje', 'sesji')} z pomiarem${pr.since ? ` od ${day(pr.since)}` : ''}` : 'brak pomiarów w tym projekcie'),
-    ...(pr.sessions ? [tile('cost-today', 'today', 'green', 'Dzisiaj', p.money(pr.todayUsd), 'wszystkie sesje projektu')] : []),
+    ...(pr.sessions ? [tile('cost-today', 'today', 'green', 'Dzisiaj', pr.todaySessions ? p.money(pr.todayUsd) : 'nic', 'sesje zaczęte dziś')] : []),
   ]
 }
 
@@ -111,9 +115,9 @@ function ranked(c: Ctx, p: Parts, q: CostParts, key: string, icon: PanelIcon, al
   const isOpen = (r: Ranked) => opens !== null && c.isUnfolded(`costs:${opens}:${r.key}`, false)
   return [
     q.list(key, shown.map((r, i) => {
-      const note = callsAndShare(pct(r.g.usd ?? 0, total), r.g, p.nCalls(r.g.records))
+      const note = callsAndShare(r.g.usd === null ? null : pct(r.g.usd, total), r.g, p.nCalls(r.g.records))
       return {
-        icon, hue: hueOf(i), name: r.name, note, share: (r.g.usd ?? 0) / most, end: [{ words: p.money(r.g.usd), tone: r.g.usd === null ? 'bad' as const : 't' as const }],
+        icon, hue: hueOf(i), name: r.name, note, share: r.g.usd === null ? null : r.g.usd / most, end: [{ words: p.money(r.g.usd), tone: r.g.usd === null ? 'bad' as const : 't' as const }],
         label: `${r.name}: ${p.money(r.g.usd)}, ${note}. ${isOpen(r) ? 'Zwiń' : 'Z czego'}`,
         ...(opens === null ? {} : { isOpen: isOpen(r), press: () => c.fold(`costs:${opens}:${r.key}`, false) }),
       }
@@ -136,7 +140,7 @@ function stagesSection(c: Ctx, p: Parts, q: CostParts, cd: CostData): RenderChil
   const { isWhole } = cd.stages
   return [
     ...ranked(c, p, q, 'cost-stages', COMMAND_ICONS.stage!, rows, total, null),
-    p.line('cost-stages-check', isWhole ? `Razem ${usd(sum)}, tyle samo co suma sesji.` : `Razem ${usd(sum)}, a suma sesji to ${usd(total)}: błąd przypisania do etapów.`, isWhole ? THEME.body : THEME.accentText),
+    p.line('cost-stages-check', cd.stages.total.usd === null ? 'Żaden etap nie ma ceny w cenniku, więc nie ma czego zsumować.' : isWhole ? `Razem ${usd(sum)}, tyle samo co suma sesji.` : `Razem ${usd(sum)}, a suma sesji to ${usd(total)}: błąd przypisania do etapów.`, isWhole ? THEME.body : THEME.accentText),
   ]
 }
 
@@ -150,13 +154,14 @@ function splitOf(c: Ctx, p: Parts, q: CostParts, cd: CostData, split: Split): Re
   const { report: rep, series, calls } = cd
   const total = rep.total.usd ?? 0
   const most = Math.max(0.01, ...PART_NAMES.map(([k]) => rep.total.parts[k]))
+  const partUsd = (k: (typeof PART_NAMES)[number][0]) => p.money(rep.total.usd === null ? null : rep.total.parts[k])
   if (split === 'stages') return stagesSection(c, p, q, cd)
   if (split === 'models') return ranked(c, p, q, 'cost-models', COMMAND_ICONS.models!, rep.byModel.map((g) => ({ key: g.label, name: g.label, g })), total, 'models')
   if (split === 'agents') return ranked(c, p, q, 'cost-agents', COMMAND_ICONS.crew!, rep.byAgent.map((g) => ({ key: g.label, name: agentName(g.label), g })), total, 'agents')
   if (split === 'turns') return callsSection(c, p, series, calls)
   return [q.list('cost-parts', PART_NAMES.map(([k, name, short], i) => ({
-    icon: PANEL_ICONS.costs!, hue: hueOf(i), name, note: `${short} · ${tokens(rep.total[k])} tokenów`, share: rep.total.parts[k] / most,
-    end: [{ words: usd(rep.total.parts[k]), tone: 't' as const }], label: `${name}: ${usd(rep.total.parts[k])}`,
+    icon: PANEL_ICONS.costs!, hue: hueOf(i), name, note: `${short} · ${tokens(rep.total[k])} tokenów`, share: rep.total.usd === null ? null : rep.total.parts[k] / most,
+    end: [{ words: partUsd(k), tone: rep.total.usd === null ? 'bad' as const : 't' as const }], label: `${name}: ${partUsd(k)}`,
   })))]
 }
 
@@ -168,7 +173,7 @@ function spentPart(c: Ctx, p: Parts, q: CostParts, s: CostsCtx): RenderChildren[
   return [
     p.line('cost-engine', engineWords(s)),
     q.tiles('cost-tiles', tilesOf(p, cd)),
-    p.line('cost-said', `Kwoty według cennika API z ${prices.date}. To nie jest rachunek z abonamentu.${hasRecords ? ` Za tekst wysłany do Claude wyszło ${usd(fx.paidUsd)} zamiast ${usd(fx.noCacheUsd)} bez pamięci podręcznej.` : ''}`),
+    p.line('cost-said', `Kwoty według cennika API z ${prices.date}. To nie jest rachunek z abonamentu.${hasRecords && fx.inputTokens ? ` Za tekst wysłany do Claude wyszło ${usd(fx.paidUsd)} zamiast ${usd(fx.noCacheUsd)} bez pamięci podręcznej.` : ''}`),
     ...(hasRecords ? [
       p.line('cost-split-h', 'Na co poszło w tej sesji', THEME.title, true),
       q.choice('cost-split', SPLITS, split, (id) => s.setFolds(foldsFor(SPLIT, SPLIT_IDS, id))),

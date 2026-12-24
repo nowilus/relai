@@ -441,7 +441,7 @@ export const register: Register = (on) => {
     await update($, live, () => AT_REST)
     // Registered everywhere, so outside RelAI the command can say so in one sentence (plan, section 8)
     // immediate: typed while Claude answers, the pane opens at once; its hook reads no turn state
-    await $.command.register({ name: 'relai-panel', description: 'Panel RelAI, zakładki: Teraz, Komendy, Koszty, Oszczędności, Dokumenty, Mapa, Pomoc', immediate: true }).catch(() => undefined)
+    await $.command.register({ name: 'relai-panel', description: 'Panel RelAI, zakładki: Teraz, Komendy, Koszty, Dokumenty, Mapa, Pomoc', immediate: true }).catch(() => undefined)
     if (!isRelai) return next(e)
     // NOWA_SESJA: the focus of a session a card opened, and a look at the app's start_session
     await takeHandoff(host).catch(() => undefined)
@@ -531,7 +531,7 @@ export const register: Register = (on) => {
         costs, savings, context, session: S, isSavedKept: (kept as string) === 'savings', preparePricing: () => { attempt($, NO_CARD, preparePricing(host)) },
         limits: { rows: limits, now: limitsNow(S.rateLimits, at), change: (w, v) => { attempt($, 'Nie zmieniono progu limitu', changeLimit(host, w, v)) } },
         // A press leaves the kept "Oszczędności" of 0.26.1 behind, or the part would open again
-        setFolds: (folds) => { void Promise.all([update($, unfolded, (m) => ({ ...m, ...folds })), update($, view, () => 'costs' as const)]) },
+        setFolds: (folds) => { void Promise.all([update($, unfolded, (m) => ({ ...m, ...folds })), update($, view, (v) => ((v as string) === 'savings' ? 'costs' : v))]) },
         savingsUi: { filter: savingsNow, setFilter: (f) => { void update($, savingsFilter, () => f) } },
       }) : now && figures ? nowTab(c, p, {
         now, figures, active: S.plan, project: { name: bar.folder || basename(cwd), branch: bar.branch }, live: awake(crowd, at), costUsd: S.costUsd, limits: S.rateLimits, at, isAsked: pending !== null,
@@ -730,7 +730,7 @@ export const register: Register = (on) => {
       const stage = S.work.tag
       // A /compact outside a turn has no turn.complete after it: the costs read again on their own
       void collect(host, (session) => compactRecord({ session, agent: e.agentId ?? null, model: lastModel, at, usage, stage, task: e.agentId ? null : mainTask })).then(() => flush(host)).then(() => bump('costs', 'map', 'context'))
-    }
+    } else bump('context')
     return r
   }).catch(($, e, next) => next(e))
 

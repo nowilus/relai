@@ -40,10 +40,12 @@ type View = ReturnType<typeof savingsView>
 
 const FILTER_LABEL: Readonly<Record<SavingsFilter, string>> = { chat: 'Ta sesja', today: 'Dziś', all: 'Wszystko' }
 const FILTER_WORDS: Readonly<Record<SavingsFilter, string>> = { chat: 'w tej sesji', today: 'dziś, we wszystkich sesjach', all: 'w całym rejestrze (14 dni)' }
+// The milestone stands beside "Wydane" of this session, so another range is said with the figure
+const COUNT_RANGE: Readonly<Record<SavingsFilter, string>> = { chat: '', today: ' · dziś', all: ' · 14 dni' }
 const ACTION_WORDS: Readonly<Record<string, string>> = {
   shrink: 'zmniejszone obrazy', describe: 'obrazy opisane słowami', trim: 'odpowiedzi usług bez pustych pól', cut: 'skrócone odpowiedzi usług',
   notes: 'notatki zamiast długich tekstów', 'notes-memory': 'notatki użyte ponownie', 'route-changed': 'zmieniony model agenta', 'route-kept': 'model agenta bez zmiany',
-  'route-failed': 'nieudany wybór modelu', effort: 'dobrany poziom wysiłku', 'research-plan': 'plan badania', 'research-deep-part-failed': 'nieudana część badania',
+  'route-failed': 'nieudany wybór modelu', effort: 'dobrany poziom wysiłku', 'research-plan': 'plan badania', 'research-quick': 'szybkie badanie', 'research-relevance': 'wybór źródeł', 'research-merge': 'połączone wyniki badania', 'research-auto': 'krótszy wynik badania', 'research-deep-part': 'część badania', 'research-deep-part-failed': 'nieudana część badania',
 }
 
 /** Every digit shown: the part's sum is checked against the ledger to the token (R6). */
@@ -61,7 +63,7 @@ function tilesOf(v: View): TrailTile[] {
     tile('sv-measured', 'working', 'amber', 'Koszt pomocników', helper.unpriced > 0 ? 'brak ceny' : usd(helper.calls === 0 ? 0 : helper.usd),
       helper.calls === 0 ? 'zmierzone, żaden nie pracował' : `zmierzone, ${helper.calls} ${plural(helper.calls, 'wywołanie', 'wywołania', 'wywołań')}`),
     ...(router.calls ? [tile('sv-router', 'calls', 'blue', 'Tańszy model agenta', router.unpriced > 0 ? 'brak ceny' : `~${signed(router.usd)}`, `zmierzone, ${nChanges(router.calls)}`)] : []),
-    tile('sv-net', 'today', 'teal', 'Bilans', v.netUsd === null ? 'brak' : `~${signed(v.netUsd)}`, 'oszczędność minus pomocnicy'),
+    tile('sv-net', 'today', 'teal', 'Bilans', v.netUsd === null ? 'brak' : `~${signed(v.netUsd)}`, `szacunek: oszczędność ${router.calls ? 'i tańszy model ' : ''}minus pomocnicy`),
   ]
 }
 
@@ -84,6 +86,7 @@ function detailsOf(v: View, filter: SavingsFilter): { key: string, text: string,
   ...netOf(v)]
 }
 const netOf = (v: View) => (v.netUsd === null ? [{ key: 'sv-net-said', text: 'Bilansu nie ma: bez ceny któregoś modelu nie liczę, żeby nie zawyżyć.' }]
+  : v.netUsd < 0 ? [{ key: 'sv-net-said', text: `Bilans jest ujemny (~${signed(v.netUsd)}): pomocnicy kosztowali więcej, niż mody oszczędziły.`, isBad: true }]
   : v.router.calls > 0 ? [{ key: 'sv-net-said', text: 'Bilans to szacunek razem z różnicą z Model Routera, minus koszt pomocników.' }] : [])
 
 /** The part: the number its milestone shows, and what it holds. */
@@ -92,7 +95,7 @@ export function savingsPart(c: Ctx, p: Parts, q: CostParts, d: SavingsData | nul
   const v = savingsView(d.records, { filter: s.filter, session: d.session, isToday: d.isToday, mainModel: d.mainModel, lists: d.lists })
   const isEmpty = v.records === 0 && v.leftOut.count === 0 && v.helper.calls === 0
   return {
-    count: isEmpty ? 'jeszcze nic' : v.estimatedUsd === null ? 'brak ceny' : `~${usd(v.estimatedUsd)}`,
+    count: isEmpty ? 'jeszcze nic' : v.estimatedUsd === null ? 'brak ceny' : `~${usd(v.estimatedUsd)}${COUNT_RANGE[s.filter]}`,
     content: () => savedContent(c, p, q, d, s, v, isEmpty),
   }
 }

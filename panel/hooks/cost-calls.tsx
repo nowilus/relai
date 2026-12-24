@@ -18,7 +18,7 @@ type Part = (typeof CATS)[number][0]
 const IN_CARD: Record<Part, string> = { input: 'nowy tekst', cacheRead: 'z pamięci', cacheWrite: 'zapis pamięci', output: 'odpowiedzi' } // the card is narrow
 
 export const whoOf = (x: { agent: string | null, kind?: string }) => (x.kind === 'compact' ? 'skracanie rozmowy' : x.agent === null ? 'główna rozmowa' : `agent ${x.agent.slice(0, 8)}`)
-export const peakOf = (calls: readonly CallCost[]) => calls.reduce<CallCost | undefined>((best, x) => ((x.usd ?? -1) > (best?.usd ?? -1) ? x : best), undefined)
+export const peakOf = (calls: readonly CallCost[]) => calls.reduce<CallCost | undefined>((best, x) => (x.usd !== null && x.usd > (best?.usd ?? -1) ? x : best), undefined)
 
 // The columns: a request each, or neighbours summed with how many they are
 function pointsOf(p: Parts, calls: CallCost[], ranges: [number, number][]) {
@@ -57,7 +57,7 @@ export function callsSection(c: Ctx, p: Parts, series: TurnCost[], calls: CallCo
           : <Text key="cost-turns-spark" color={THEME.mark}>{spark(lastFew.map((x) => x.usd))}</Text>}
         {Svg || !lastFew.length ? [] : [<Text key="cost-turns-axis" color={THEME.body}>{`${clock(lastFew[0]!.at)} → ${clock(lastFew.at(-1)!.at)} · najwyższy słupek ${p.money(peak?.usd ?? null)}`}</Text>]}
       </Box>
-      {p.line('cost-turns-peak', peak ? `Najwyższe ${p.money(peak.usd)} o ${clock(peak.at)} (${whoOf(peak)})${Svg ? ' · najedź na słupek po szczegóły' : ''}` : 'Brak wywołań.')}
+      {p.line('cost-turns-peak', peak ? `Najwyższe ${p.money(peak.usd)} o ${clock(peak.at)} (${whoOf(peak)})${Svg ? ' · najedź na słupek po szczegóły' : ''}` : calls.length ? 'Żadne wywołanie nie ma ceny w cenniku.' : 'Brak wywołań.')}
       {p.line('cost-turns-last', `${p.nCalls(calls.length)} w ${series.length} ${plural(series.length, 'turze', 'turach', 'turach')}${Svg && perColumn > 1 ? ` · jeden słupek to do ${perColumn} kolejnych wywołań` : ''}.`)}
     </Box>,
   ]

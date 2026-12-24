@@ -115,6 +115,16 @@ describe('the limit card on the Koszty tab (Aneks E: a ruler and value buttons)'
     const ui = await costs($, 'desktop')
     expect(words(await ui.find({ key: 'cost-limit-five' })).join(' ')).toContain('Ostrzeżenie przy 85 % (ustawione dla tej sesji)')
     expect(words(await ui.find({ key: 'cost-limit-week' })).join(' ')).toContain('Ostrzeżenie przy 95 % (ustawione dla tego projektu)')
+    // Drawn, the chosen value has a picture of its own and the others share one: exactly one of each window is lit
+    const looks = async (w: string) => (await ui.findAll({ type: 'Button' })).filter((b) => String(b.key ?? '').startsWith(`limit-set-${w}-`))
+      .map((b) => [String(b.key), String(propsOf(kids(b as never).find((k) => propsOf(k as RenderNode).source !== undefined) as RenderNode).source)] as const)
+    for (const [w, chosen] of [['five', 'limit-set-five-85'], ['week', 'limit-set-week-95']] as const) {
+      const all = await looks(w)
+      if (!all.length || all.every(([, s]) => s === 'undefined')) continue // an engine that draws no picture in a button
+      const icon = (s: string) => s.slice(0, s.length).match(/<(?:use|g|circle)[^]*?<\/g>/)?.[0] ?? s
+      const lit = all.filter(([, s]) => all.filter(([, o]) => icon(o) === icon(s)).length === 1).map(([k]) => k)
+      expect(lit).toEqual([chosen])
+    }
     await ui.unmount()
   })
 

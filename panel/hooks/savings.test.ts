@@ -132,7 +132,7 @@ describe('the savings tab', () => {
       const ui = await savings($, surface)
       const all = textOf(await ui.drawn())
       expect(all).toContain('Model Router: 2 zmiany modelu agenta, różnicy nie liczę. Bez ceny modelu w cenniku: 1 zapis. Bez podziału na pamięć podręczną (starszy zapis): 2 zapisy.')
-      expect(all).not.toContain('bez ceny w cenniku')
+      expect(all).not.toContain('Bez ceny w cenniku:') // the helpers' own, all priced here
       await ui.unmount()
     }
   })

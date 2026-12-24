@@ -154,6 +154,7 @@ describe('"Kontekst"', () => {
 
   test('read only while the tab is open, once a turn, and never counted by the API', async ($, on) => {
     const host = costsWorld(on, FILES, { breakdown: breakdownOf() })
+    on('session.compact', () => ({ messages: [{ role: 'user' as const, text: 'streszczenie', toolUses: [] }] }))
     const ui = await open($, 94)
     if (!(await isDrawingEngine($))) return
     for (const tab of ['docs', 'help', 'now']) await ui.press({ key: `tab-${tab}` })
@@ -167,9 +168,14 @@ describe('"Kontekst"', () => {
     await $.turn.complete({ answer: 'ok', durationMs: 1, isAborted: false, turnId: 't9', reason: 'answer' } as never)
     expect(await contextOf(ui)).toContain('z 400k tokenów')
     expect(host.asked).toEqual(['summary', 'summary'])
+    // A /compact outside a turn, with no request made: the room taken is another all the same
+    await $.session.compact({ trigger: 'manual', messages: [{ role: 'user', text: 'rozmowa', toolUses: [] }] })
+    await ui.press({ key: 'tab-help' })
+    await ui.press({ key: 'tab-costs' })
+    expect(host.asked.length).toBe(3)
     await ui.press({ key: 'tab-help' })
     await $.turn.complete({ answer: 'ok', durationMs: 1, isAborted: false, turnId: 't10', reason: 'answer' } as never)
-    expect(host.asked.length).toBe(2) // the tab is shut: a turn asks nothing
+    expect(host.asked.length).toBe(3) // the tab is shut: a turn asks nothing
   })
 
   for (const [what, given] of [
@@ -218,6 +224,81 @@ describe('the scene and the limits', () => {
     costsWorld(on, FILES, { breakdown: breakdownOf() })
     const { words } = await readAll(await open($, 100, 'terminal'))
     for (const jargon of ['Środowisko', 'start_session', 'deep link', 'kolektor', 'helper', 'usage', 'LEFT OUT', 'subagent', 'hipotetyczny', 'mnożnik', 'route-changed', 'pkt', 'kompakcj', 'przed E4']) expect(words).not.toContain(jargon)
+  })
+})
+
+describe('what is not known is said, never a zero', () => {
+  /** The measured files with each record changed. */
+  const changed = (files: Record<string, string>, change: (r: Record<string, unknown>) => Record<string, unknown>) => Object.fromEntries(Object.entries(files)
+    .map(([path, text]) => [path, text.split('\n').filter(Boolean).map((l) => JSON.stringify(change(JSON.parse(l) as Record<string, unknown>))).join('\n') + '\n']))
+
+  for (const surface of ['desktop', 'terminal'] as const) test(`a session of a model the price list does not know (${surface})`, async ($, on) => {
+    costsWorld(on, changed(measured({ agents: 2, stages: 2, calls: 20, models: 1 }), (r) => ({ ...r, model: 'claude-nieznany-1' })))
+    const ui = await open($, 94, surface)
+    const { trees } = await readAll(ui)
+    const spent = trees.slice(0, 5).map(heard).join('\n').replaceAll(String.fromCharCode(0xa0), ' ')
+    expect(spent).toContain('20 wywołań') // the program saw them
+    expect(spent).toContain('Żadne wywołanie nie ma ceny w cenniku.')
+    expect(spent).not.toContain('Brak wywołań')
+    expect(spent).toContain('Zmierzone przez panel: brak ceny')
+    expect(spent).toContain('Cennik wymaga uwagi: 1 model bez ceny')
+    expect(spent.replace(/Zaoszczędzone[^\n]*/g, '').match(/[^\n]*[$]0(?![.0-9])[^\n]*/g) ?? []).toEqual([])
+    expect(spent).not.toContain('0 % sesji')
+    expect(spent).not.toContain('Z pamięci podręcznej:')
+  })
+
+  test('nothing began today: "nic", not a missing price; what the figure counts is said', async ($, on) => {
+    const past = changed(measured({ agents: 1, stages: 1, calls: 5, models: 1 }), (r) => ({ ...r, session: 'dawna', at: Number(r.at) - 86_400_000 }))
+    costsWorld(on, Object.fromEntries(Object.entries(past).map(([path, text]) => [path.replace(/[^/]+$/, '2026-12-23-dawna.jsonl'), text])))
+    const ui = await open($, 94, 'terminal')
+    await ui.press({ key: 'tab-costs' })
+    const words = heard(await ui.drawn())
+    expect(words).toContain('1 sesja z pomiarem od 23.12') // the program saw it
+    expect(words).toContain('Dzisiaj: nic. sesje zaczęte dziś')
+  })
+
+  test('the panel measured more than the engine tells: said, never "zgadza się"', async ($, on) => {
+    costsWorld(on, FILES, { cost: { usd: 0.1 } })
+    const ui = await open($, 94, 'terminal')
+    await ui.press({ key: 'tab-costs' })
+    const words = heard(await ui.drawn())
+    expect(words).toContain('Panel zmierzył o $0.49 więcej.')
+    expect(words).not.toContain('zgadza się')
+  })
+
+  test('the figure of "Zaoszczędzone" says its range when it is not this session', async ($, on) => {
+    costsWorld(on, FILES)
+    const ui = await open($, 94, 'terminal')
+    await ui.press({ key: 'tab-costs' })
+    expect(heard(await ui.drawn())).toContain('Zaoszczędzone (~$0.34)')
+    await ui.press({ key: 'fold-costs:saved' })
+    await ui.press({ key: 'sv-f-all' })
+    // The figure stands beside the session's cost, so another range is said with it
+    expect(heard(await ui.drawn())).toMatch(/Zaoszczędzone [(]~[$]0[.]34 · 14 dni[)]/)
+  })
+
+  test('many models without a price: one line with their names; the dearest first in every list', async ($, on) => {
+    costsWorld(on, measured({ agents: 3, stages: 3, calls: 60, models: 8 }))
+    const ui = await open($, 94, 'terminal')
+    await ui.press({ key: 'tab-costs' })
+    const lines = heard(await ui.drawn()).split('⚠').filter((x) => x.includes('brak ceny dla'))
+    expect(lines.length).toBe(1)
+    expect((lines[0]!.match(/claude-nieznany-/g) ?? []).length).toBeGreaterThan(2)
+    for (const split of ['stages', 'models', 'agents']) {
+      await ui.press({ key: `cost-split-${split}` })
+      const list = heard(await ui.find({ key: `cost-${split}` }))
+      const figures = [...list.matchAll(/ · [$]([0-9.]+)/g)].map((m) => Number(m[1]))
+      expect(figures.length).toBeGreaterThan(1)
+      expect(figures).toEqual([...figures].sort((a, b) => b - a))
+    }
+  })
+
+  test('a net below zero is said in words', async ($, on) => {
+    costsWorld(on, ledger(saved('m1', 400, 300, { action: 'describe', measured: true, helper: { model: 'claude-opus-5-6', in: 900_000, out: 90_000 } })))
+    const ui = await open($, 94, 'terminal')
+    await ui.press({ key: 'tab-costs' })
+    await openPart(ui, 'saved')
+    expect(heard(await ui.drawn())).toMatch(/Bilans jest ujemny [(]~−[$][0-9.]+[)]: pomocnicy kosztowali więcej/)
   })
 })
 

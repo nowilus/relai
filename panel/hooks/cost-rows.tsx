@@ -42,7 +42,8 @@ export function openOf<T extends string>(c: Ctx, prefix: string, ids: readonly T
 /** The folds with only `id` open; null closes them all. */
 export const foldsFor = (prefix: string, ids: readonly string[], id: string | null): Record<string, boolean> => Object.fromEntries(ids.map((x) => [prefix + x, x === id]))
 
-export const callsAndShare = (share: string, g: Group, calls: string) => `${share} sesji · ${calls}${g.isPartial ? ' · częściowo' : ''}`
+/** "częściowo" stands first: a narrow row cuts its end, and a part taken for the whole would lie. */
+export const callsAndShare = (share: string | null, g: Group, calls: string) => `${g.isPartial && share !== null ? 'częściowo · ' : ''}${share === null ? '' : `${share} sesji · `}${calls}`
 
 export function costParts(c: Ctx, p: Parts) {
   const { Box, Text } = c.el
@@ -83,7 +84,7 @@ export function costParts(c: Ctx, p: Parts) {
     partWords: (key: string, g: Group) => (
       <Box key={key} flexDirection="column">
         <Text bold>{`${g.label}, z czego:`}</Text>
-        {PART_NAMES.map(([k, name]) => <Text key={k} color="inactive">{`${name}: ${tokens(g[k])} ${plural(g[k], 'token', 'tokeny', 'tokenów')} · ${usd(g.parts[k])}`}</Text>)}
+        {PART_NAMES.map(([k, name]) => <Text key={k} color="inactive">{`${name}: ${tokens(g[k])} ${g[k] < 1000 ? plural(g[k], 'token', 'tokeny', 'tokenów') : 'tokenów'}${g.usd === null ? '' : ` · ${usd(g.parts[k])}`}`}</Text>)}
       </Box>
     ),
   }
