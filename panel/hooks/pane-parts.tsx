@@ -255,12 +255,13 @@ export function parts(c: Ctx) {
   }
   // In a narrow pane the facts take a screen of their own (NW1). What a person agrees to stays above "Tak": the title says
   // which stage starts, the words for the chat stand there by their beginning and whole under the buttons; a card that
-  // writes keeps all its facts above.
+  // writes keeps all its facts above. The price list's first step only reads a page, as its question says: all its facts are under.
   const confirmCard = (card: Card, decide: (said: 'tak' | 'nie') => void) => {
     const step = shown(card)
     const words = card.actions.find((a) => a.kind === 'submit')?.text
     const said = step.facts.find((f) => f.value === words)
-    const isShort = isStacked && (card.start !== undefined || said !== undefined)
+    const isRead = isStacked && card.fetch !== null && card.state !== 'second'
+    const isShort = isRead || (isStacked && (card.start !== undefined || said !== undefined))
     const isCut = said !== undefined && said.value.length > SAID_MOST
     const rows = step.facts.flatMap((f, i) => (f === said && isShort && !isCut ? [] : [{ isWarning: f.tone === 'warn', row: factRow(`confirm-f-${i}`, f) }]))
     const head = said && isShort ? [factRow('confirm-said', { ...said, value: isCut ? `${said.value.slice(0, SAID_MOST).trimEnd()}… (całość pod przyciskami)` : said.value })] : []
@@ -278,7 +279,7 @@ export function parts(c: Ctx) {
         borderStyle="round" borderColor={flashBorder('confirm-yes', THEME.accent)} backgroundColor={THEME.cardOn}>
         <Text bold color={THEME.accentText}>{card.title}</Text>
         {isShort
-          ? [...facts('confirm-warnings', rows.filter((x) => x.isWarning)), ...head, ...ask, <Text key="confirm-about" color={THEME.body}>{about}</Text>, ...facts('confirm-facts', rows.filter((x) => !x.isWarning))]
+          ? [...facts('confirm-warnings', rows.filter((x) => x.isWarning && !isRead)), ...head, ...ask, <Text key="confirm-about" color={THEME.body}>{about}</Text>, ...facts('confirm-facts', rows.filter((x) => !x.isWarning || isRead))]
           : [...facts('confirm-facts', rows), ...ask]}
       </Box>,
     ])

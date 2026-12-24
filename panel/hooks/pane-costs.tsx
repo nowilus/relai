@@ -182,9 +182,11 @@ function notesOf(c: Ctx, s: CostsCtx): RenderChildren[] {
   const { costs: cd } = s
   const { Box, Text } = c.el
   const needs = pricingNeeds(cd)
+  const { unpriced } = cd.report
+  const report = unpriced.length > 2 ? { ...cd.report, unpriced: [unpriced.join(', ')] } : cd.report // many models: one line, not one each
   const notes = [
     ...(cd.writeError ? [['write-error', `Nie zapisano pomiarów do ${cd.writeError}. Kolejna próba przy następnym zapisie, kwoty tej sesji są w pamięci panelu.`] as const] : []),
-    ...gapsInWords(cd.report).map((w, i) => [`gap-${i}`, w] as const),
+    ...gapsInWords(report).map((w, i) => [`gap-${i}`, w] as const),
     ...(cd.stages.isWhole ? [] : [['stages-off', 'Suma etapów nie zgadza się z sumą sesji: błąd przypisania.'] as const]),
     ...(needs.isNeeded ? [['pricing-needs', `Cennik wymaga uwagi: ${needs.short}. Otwórz „Cennik” na dole.`] as const] : []),
   ]

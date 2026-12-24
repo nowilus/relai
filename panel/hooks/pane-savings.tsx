@@ -6,7 +6,7 @@
 // No `$` here (P-023 pkt 10).
 
 import type { RenderChildren } from 'claude-code'
-import { hueOf } from './cost-rows'
+import { CARDS, hueOf, topOf } from './cost-rows'
 import type { CostParts } from './cost-rows'
 import { MOD_FORMS } from './core/commands.mjs'
 import { MOD_ICONS } from './core/icons-mods.mjs'
@@ -99,7 +99,8 @@ export function savingsPart(c: Ctx, p: Parts, q: CostParts, d: SavingsData | nul
 
 function savedContent(c: Ctx, p: Parts, q: CostParts, d: SavingsData, s: SavingsCtx, v: View, isEmpty: boolean): RenderChildren[] {
   const most = Math.max(1, ...v.byMod.map((r) => r.saved))
-  const rows = v.byMod.map((r, i): TrailRow => {
+  const { shown, rest } = topOf(v.byMod, (r) => r.saved)
+  const rows = shown.map((r, i): TrailRow => {
     const name = MOD_FORMS.find((f) => f.command === r.mod)?.title ?? r.mod
     return {
       icon: MOD_ICONS[MOD_ICON_NAMES[r.mod as keyof typeof MOD_ICON_NAMES] ?? ''] ?? PANEL_ICONS.savings!, hue: hueOf(i), name,
@@ -116,6 +117,7 @@ function savedContent(c: Ctx, p: Parts, q: CostParts, d: SavingsData, s: Savings
     q.choice('sv-f', (FILTERS as readonly SavingsFilter[]).map((id) => ({ id, label: FILTER_LABEL[id] })), s.filter, s.setFilter),
     ...(isEmpty ? [p.line('sv-empty', d.files === 0 ? 'Rejestr jest pusty: żaden mod oszczędzania jeszcze nic nie zapisał.' : `Nic ${FILTER_WORDS[s.filter]}. Wybierz inny zakres.`)] : [q.tiles('sv-tiles', tilesOf(v))]),
     ...(rows.length ? [q.list('sv-row', rows)] : []),
+    ...(rest.length ? [p.line('sv-more', `… jeszcze ${rest.length} razem ${nTokens(rest.reduce((all, r) => all + r.saved, 0))}. Lista pokazuje ${CARDS} największych.`)] : []),
     ...(isEmpty ? [] : detailsOf(v, s.filter).map((x) => p.line(x.key, x.text, x.isBad ? THEME.accentText : THEME.body))),
     ...warnings.map((w, i) => p.line(`sv-warn-${i}`, w, THEME.accentText)),
   ]

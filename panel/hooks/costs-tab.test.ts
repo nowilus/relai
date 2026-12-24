@@ -29,7 +29,7 @@ const OLD_BUTTONS: Readonly<Record<string, string>> = {
 }
 
 const openPart = async (ui: Ui, id: string) => { if (!(await isOpen(ui, id))) await ui.press({ key: `fold-costs:${id}` }) }
-const MARK = { spent: 'cost-tiles', saved: 'sv-about', limits: 'cost-limit', context: 'cost-context', pricing: 'cost-pricing' } as const
+const MARK = { spent: 'cost-tiles', saved: 'sv-f-chat', limits: 'limit-change-five', context: 'cost-context', pricing: 'cost-pricing' } as const
 // A Text has no key for ui.find (P-099 candidate), so the open part is told from the whole tree
 const keysOf = (tree: Any) => new Set([...walk(tree)].map((n) => String((n as { key?: string }).key ?? P(n).key ?? '')))
 const isOpen = async (ui: Ui, id: string) => keysOf(await ui.drawn()).has(MARK[id as keyof typeof MARK])
@@ -39,6 +39,7 @@ const openParts = async (ui: Ui) => { const keys = keysOf(await ui.drawn()); ret
 async function readAll(ui: Ui): Promise<{ words: string, buttons: Set<string>, trees: Any[] }> {
   const trees: Any[] = []
   await ui.press({ key: 'tab-costs' })
+  await openPart(ui, 'spent')
   for (const split of SPLITS) {
     await ui.press({ key: `cost-split-${split}` })
     if (split === 'models' || split === 'agents') {
@@ -133,7 +134,9 @@ describe('the parts', () => {
   test('the state of 0.26.1: "Oszczędności" kept open with its filter and folds opens "Zaoszczędzone" in that filter; a press moves on', async ($, on) => {
     const held = leftBehind(on, { view: 'savings', savingsFilter: 'all', unfolded: { 'costs:models': true, 'costs:stages': false, 'costs:turns': true, 'docs:all:archive': true } })
     costsWorld(on, FILES, { breakdown: breakdownOf() })
-    const ui = await open($, 94, 'terminal')
+    let ui = await open($, 94, 'terminal')
+    // A write the test answers itself draws nothing anew: the next opening does
+    const again = async () => { await ui.unmount(); ui = await mount($, 94, 'terminal') }
     expect(await has(ui, 'pane-error')).toBe(false)
     expect(await openParts(ui)).toEqual(['saved'])
     const words = heard(await ui.drawn())
@@ -141,9 +144,11 @@ describe('the parts', () => {
     expect(words).toContain('● Wszystko')
     // Pressed again it closes and does not come back by itself; another part opens as ever
     await ui.press({ key: 'fold-costs:saved' })
+    await again()
     expect(await openParts(ui)).toEqual([])
     expect(held.view).toBe('costs')
     await ui.press({ key: 'fold-costs:spent' })
+    await again()
     expect(await openParts(ui)).toEqual(['spent'])
     // The folds kept then say how "Wydane" is split: the first one that stood open
     expect(await has(ui, 'cost-models')).toBe(true)
@@ -250,7 +255,7 @@ describe('the heaviest data', () => {
   const PLAN_NAME = 'PLAN_O_BARDZO_DLUGIEJ_NAZWIE_ETAPU'
   const heavy = {
     ...measured({ agents: 24, stages: 30, calls: 900, models: 14, plan: PLAN_NAME }),
-    ...ledger(...MOD_FORMS.flatMap((f, i) => ['shrink', 'describe', 'trim'].map((action, k) => saved(`h${i}-${k}`, 90_000 + i * 1000 + k, 300, { mod: f.command, action, helper: { model: 'claude-haiku-5-5', in: 900, out: 90 } }))), routed('r1', 'claude-nieznany-9-9')),
+    ...ledger(...MOD_FORMS.flatMap((f, i) => ['shrink', 'describe', 'trim'].map((action, k) => saved(`h${i}-${k}`, 90_000 + i * 1000 + k, 9000, { mod: f.command, action, helper: { model: 'claude-haiku-5-5', in: 900, out: 90 } }))), routed('r1', 'claude-nieznany-9-9')),
   }
   for (const columns of [31, 48, 94, 200]) test(`every part and split keeps its scene and stays drawable at ${columns} columns`, async ($, on) => {
     costsWorld(on, heavy, { breakdown: breakdownOf() })
@@ -263,7 +268,8 @@ describe('the heaviest data', () => {
     expect(words).toContain(`… jeszcze ${14 - CARDS} razem`)
     expect(words).toContain('900 wywołań')
     expect(words).toContain(PLAN_NAME)
-    expect(words).toContain('30 zapisów')
+    expect(words).toContain('31 zapisów, ')
+    expect(words).toContain(`… jeszcze ${31 - CARDS} razem`) // of the ledger's rows, one of them a changed model
     for (const tree of trees) {
       expect(keysOf(tree).has('pane-heavy')).toBe(false)
       within(tree)
