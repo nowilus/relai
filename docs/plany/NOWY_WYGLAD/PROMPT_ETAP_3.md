@@ -89,27 +89,27 @@ Rzecz potrzebna spoza listy → sygnał odchylenia: zapisujesz ją we wpisie jak
 Każdy punkt Weryfikacji, który przeszedł, odhaczasz w `PROMPT_ETAP_3.md` (`- [ ]` → `- [x]`)
 zaraz po jego sprawdzeniu, nie na końcu etapu; punkt, który nie przeszedł, zostaje pusty.
 
-- [ ] Model sesji ma klasę `strong` albo wyższą, a E2 ma status `ZREALIZOWANY`.
-- [ ] `grep -ri` po `kalam` i `hanken` w `core/templates/HTML_PLAN/`, `SPEC_PLAN_HTML.md` i obu `html-plan.md` nic nie zwraca. Obok
+- [x] Model sesji ma klasę `strong` albo wyższą, a E2 ma status `ZREALIZOWANY`.
+- [x] `grep -ri` po `kalam` i `hanken` w `core/templates/HTML_PLAN/`, `SPEC_PLAN_HTML.md` i obu `html-plan.md` nic nie zwraca. Obok
       kontrola pozytywna tego samego wzorca.
-- [ ] Trzy plany z zakresu: żadna sekcja, tabela ani liczba nie zginęła (porównanie tekstu przed i po, skryptem).
-- [ ] Każdy z trzech plików działa bez sieci (zero adresów `http` w zasobach) i waży najwyżej 300 KB.
-- [ ] Zrzuty trzech planów: szerokości 360, 768 i 1280 px, ciemny i jasny; brak poziomego przewijania; kontrast co najmniej 4,5 : 1.
-- [ ] Obsługa klawiaturą: zwijanie, spis i symulator działają Tabem i Enterem, fokus widać.
-- [ ] Wydruk do PDF jednego planu: wszystkie sekcje rozwinięte, jasne tło, nic nie jest ucięte.
-- [ ] „Ogranicz ruch”: żadna animacja nie działa.
-- [ ] `zbuduj.js` działa w projekcie CommonJS i ESM, a drugie uruchomienie niczego nie zmienia.
-- [ ] Pakiet przekazania zbudowany z szablonu otwiera się i ma ten sam wygląd.
-- [ ] Testy: jednostkowe sekcji „Rdzeń procesu”, „Panel rdzenia” i „Spójność adapterów” z `test-scope.js plan` (zdanie
+- [x] Trzy plany z zakresu: żadna sekcja, tabela ani liczba nie zginęła (porównanie tekstu przed i po, skryptem).
+- [x] Każdy z trzech plików działa bez sieci (zero adresów `http` w zasobach) i waży najwyżej 300 KB.
+- [x] Zrzuty trzech planów: szerokości 360, 768 i 1280 px, ciemny i jasny; brak poziomego przewijania; kontrast co najmniej 4,5 : 1.
+- [x] Obsługa klawiaturą: zwijanie, spis i symulator działają Tabem i Enterem, fokus widać.
+- [x] Wydruk do PDF jednego planu: wszystkie sekcje rozwinięte, jasne tło, nic nie jest ucięte.
+- [x] „Ogranicz ruch”: żadna animacja nie działa.
+- [x] `zbuduj.js` działa w projekcie CommonJS i ESM, a drugie uruchomienie niczego nie zmienia.
+- [x] Pakiet przekazania zbudowany z szablonu otwiera się i ma ten sam wygląd.
+- [x] Testy: jednostkowe sekcji „Rdzeń procesu”, „Panel rdzenia” i „Spójność adapterów” z `test-scope.js plan` (zdanie
       „Zakres testów: …” przed pierwszą komendą, każdy przebieg z `record`).
-- [ ] Raport testera i recenzenta we wpisie: co znaleźli, co poprawione, co zostaje i dlaczego.
-- [ ] Dowód negatywny: `git diff --stat main` nie pokazuje plików spoza listy z „Pracy równoległej”; stare plany bez zmian.
-- [ ] Podstawy bezpieczeństwa na zmianie: wzorzec klucza nic nie zwraca, treść planu trafia do HTML z ucieczką znaków. Zależności etap
+- [x] Raport testera i recenzenta we wpisie: co znaleźli, co poprawione, co zostaje i dlaczego.
+- [x] Dowód negatywny: `git diff --stat main` nie pokazuje plików spoza listy z „Pracy równoległej”; stare plany bez zmian.
+- [x] Podstawy bezpieczeństwa na zmianie: wzorzec klucza nic nie zwraca, treść planu trafia do HTML z ucieczką znaków. Zależności etap
       nie dodaje; licencja Nunito leży obok pisma.
-- [ ] Plik `docs/plany/NOWY_WYGLAD/WPIS_ETAP_3.md` z gotowym wpisem dziennika, lekcjami i listą dla sesji prowadzącej.
-- [ ] Pełny zestaw jednostkowy raz, przed commitem: `test-scope.js plan --zamkniecie`, komendy z wyniku z `record`. Film i strona
+- [x] Plik `docs/plany/NOWY_WYGLAD/WPIS_ETAP_3.md` z gotowym wpisem dziennika, lekcjami i listą dla sesji prowadzącej.
+- [x] Pełny zestaw jednostkowy raz, przed commitem: `test-scope.js plan --zamkniecie`, komendy z wyniku z `record`. Film i strona
       pominięte (D-97). Nowa porażka nie przechodzi.
-- [ ] Katalog roboczy `.claude/relai/work/NOWY_WYGLAD/E3/` przejrzany raportem i zmierzony (`find`/`du`); kasuje go sesja prowadząca
+- [x] Katalog roboczy `.claude/relai/work/NOWY_WYGLAD/E3/` przejrzany raportem i zmierzony (`find`/`du`); kasuje go sesja prowadząca
       po „tak” Łukasza. Artefakty spoza katalogu wypisane z nazwy.
 
 Odbiór wyglądu przez Łukasza robi sesja prowadząca: zostaw w katalogu roboczym jeden gotowy plan i podaj jego ścieżkę.
