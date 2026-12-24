@@ -32,7 +32,12 @@ type Case = Screen & { build: (on: On) => Host }
 // ---------- what presses the way ----------
 const press = (...keys: string[]) => async (ui: Ui) => { for (const key of keys) await ui.press({ key }) }
 const pressIf = async (ui: Ui, key: string) => { if (await has(ui, key)) await ui.press({ key }) }
-const part = (id: string, ...then: string[]) => async (ui: Ui) => { await openPart(ui, id); for (const key of then) await pressIf(ui, key) }
+const part = (id: string, ...then: string[]) => async (ui: Ui) => {
+  // An engine before 2.1.353 tells the context with no ids, so the tab has no such part (costs-tab.test.ts)
+  if (id === 'context' && !(await has(ui, 'fold-costs:context'))) return
+  await openPart(ui, id)
+  for (const key of then) await pressIf(ui, key)
+}
 /** "Wydane" split one way, every group of it opened. */
 const split = (by: string) => async (ui: Ui) => {
   await openPart(ui, 'spent')
@@ -245,6 +250,12 @@ describe('the guard of the part', () => {
     const { tree } = await heardEnglish($, s.build(on), s, 'desktop')
     const written = [...walk(tree)].filter((n) => n.type === 'Svg').flatMap((n) => [...String(P(n).source ?? '').matchAll(/<text\b[^>]*>([^<]*)</g)].map((m) => m[1] ?? ''))
     expect(written.filter((w) => /[ąćęłńóśźżĄĆĘŁŃÓŚŹŻ]|\b(ostrzeżenie|nowy|odpowiedzi|zapis|wywołań|tydzień|brak)\b| pami|\d %/.test(w))).toEqual([])
+  })
+
+  test('the context stands on the tab of an engine that tells it', async ($, on) => {
+    const s = money('', undefined, full)
+    const { ui } = await heardEnglish($, s.build(on), s, 'desktop')
+    expect(await has(ui, 'fold-costs:context')).toBe(await isDrawingEngine($))
   })
 
   test('a planted Polish word is caught on a screen of the part', async ($, on) => {

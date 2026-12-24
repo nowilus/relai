@@ -24,7 +24,7 @@ import { setFmtLanguage } from './fmt'
 import { keeperNow } from './keeper-now'
 import { usedWords } from './limit-ruler'
 import { exact } from './pane-savings'
-import { CWD, NOW, P, open, step, walk } from './tabs-fixture'
+import { CWD, NOW, P, isDrawingEngine, open, step, walk } from './tabs-fixture'
 import type { Any, Engine, Host, Ui } from './tabs-fixture'
 
 // The states of "Koszty" and "Dokumenty" that english-b.test.ts does not reach (USPRAWNIENIA_PANELU E7, the tester of part
@@ -50,7 +50,9 @@ function inEnglish<T>(run: () => T): T {
 type Way = (ui: Ui, host: Host, $: Engine) => Promise<unknown>
 const costsScreen = (reach: Way, files: Record<string, string> = {}, english: Record<string, string> = {}): Screen =>
   ({ name: '', tab: 'costs', reach, english: { ...ENGLISH, ...files, ...english }, polish: { ...POLISH, ...files } })
-const part = (id: string, ...then: string[]): Way => async (ui) => { await openPart(ui, id); for (const key of then) await ui.press({ key }) }
+/** An engine before 2.1.353 tells the context with no ids, so the tab has no such part (costs-tab.test.ts). */
+const isAbsent = async (ui: Ui, id: string) => id === 'context' && !(await ui.find({ key: 'fold-costs:context' }))
+const part = (id: string, ...then: string[]): Way => async (ui) => { if (await isAbsent(ui, id)) return; await openPart(ui, id); for (const key of then) await ui.press({ key }) }
 const wordsOn = (tree: Any) => heardIn(tree).map((h) => h.text).join('\n')
 
 /** The Polish words of a state of "Koszty", and what the English project says on it. */
@@ -165,7 +167,7 @@ describe('Costs: the other parts', () => {
   ] as const) test(`the context with compacting ${name}`, async ($, on) => {
     const { found, said } = await costsHeard($, on, costsScreen(part('context')), { breakdown: { ...breakdownOf(), ...more } })
     expect(found).toEqual([])
-    expect(said).toContain(sentence)
+    if (await isDrawingEngine($)) expect(said).toContain(sentence)
   })
 
   test('a router record from before the cache split, one too big to believe, a damaged line', async ($, on) => {
@@ -215,7 +217,7 @@ describe('Documents: states the usual world does not hold', () => {
       if (!(await all()).includes('(docs/STATE.md)') && surface === 'desktop') await ui.press({ key: 'fold-docs:all:core' })
       const listed = await all()
       expect(listed).toContain('STATE.md')
-      expect(listed).toContain(surface === 'desktop' ? 'this turn ·' : 'this turn')
+      expect(listed).toContain(surface === 'desktop' && await isDrawingEngine($) ? 'this turn ·' : 'this turn')
       expect(said + listed).not.toMatch(/w tej turze|i inne|z tej tury/)
       await ui.press({ key: 'docs-f-changed' })
       await ui.unmount()
@@ -278,7 +280,7 @@ describe('the language is the project’s, not the first one the panel spoke', (
       host.disk = { ...s.polish! }
       const ui = await open($, 100, 'desktop')
       await ui.press({ key: 'tab-costs' })
-      await openPart(ui, id)
+      if (!(await isAbsent(ui, id))) await openPart(ui, id)
       const said = wordsOn(await ui.drawn())
       await ui.unmount()
       return said
