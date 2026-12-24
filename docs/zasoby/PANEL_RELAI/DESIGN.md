@@ -1,6 +1,6 @@
 # DESIGN — panel RelAI i paski nad promptem (Claude Code, aplikacja desktopowa)
 
-Wersja: **1.9** · Data: 2026-12-23 (1.9: §4.1b — Szlak, wygląd wybrany w NOWY_WYGLAD E1; 1.8: §4.1a — pas pod zakładkami, słowa i klawisze, §3.4 — „Panel” na pasku planu; 1.7: §3.6 — słój kontekstu pokazuje drogę do auto-compactu; 1.6: §3 — drogowskaz w każdym
+Wersja: **1.10** · Data: 2026-12-24 (1.10: §4.1b — Szlak we wspólnym kodzie, sześć scen, droga zapasowa, §5 — nagłówki literami Nunito; 1.9: §4.1b — Szlak, wygląd wybrany w NOWY_WYGLAD E1; 1.8: §4.1a — pas pod zakładkami, słowa i klawisze, §3.4 — „Panel” na pasku planu; 1.7: §3.6 — słój kontekstu pokazuje drogę do auto-compactu; 1.6: §3 — drogowskaz w każdym
 stanie, model agenta jako obiekt; 1.5: §3 — trzy paski rysowane od nowa: plan ze szlakiem etapów
 i następnym krokiem, agenci, cache z sześcioma obiektami; plan USPRAWNIENIA_PANELU E8, Aneksy B i C;
 1.4: §3 — przyciski paska postępu jako duchy z odstępem `xs`, krótkie etykiety poniżej 48 kolumn; 1.3: E5 — natywny dymek, siatka baterii, wiersz kontekstu
@@ -25,8 +25,8 @@ przed pokazaniem czegokolwiek.
   `ROOT` w `core/panel/theme.mjs`, wierna kopia `:root` szablonu planów HTML.
 - **Odrzucone na stałe:** konsola monospace, panel administracyjny, blueprint, plakat
   brutalistyczno-szwajcarski. Nie proponujesz ich nawet jako inspiracji.
-- **Czego Łukasz szuka:** „wigor”, zaokrąglenia, typografia z charakterem (nagłówki odręczne
-  Kalam), spokój zamiast krzyku. Z trzech propozycji wybiera zwykle najprostszą i najczytelniejszą.
+- **Czego Łukasz szuka:** „wigor”, zaokrąglenia, typografia z charakterem (dawniej odręczny
+  Kalam, od 2026-12-23 Nunito), spokój zamiast krzyku. Z trzech propozycji wybiera zwykle najprostszą i najczytelniejszą.
 - **Najpierw przegląd, treść na żądanie** — ikony, stany kolorem i znakiem, liczby; szczegół po
   kliknięciu („Rozwiń”, podgląd dokumentu pod nim).
 - **Ustawienie z przycisku, nie z komendy.** Komenda zostaje drogą zapasową.
@@ -195,11 +195,11 @@ trafić do obu wersji.
 ### 4.1 Szkielet
 
 ```
-Panel RelAI (Kalam)   [Komendy] [Koszty] [Dokumenty] [Mapa] [Pomoc]     ← nagłówek, poza kartką
+Panel RelAI (Nunito)  [Komendy] [Koszty] [Dokumenty] [Mapa] [Pomoc]     ← nagłówek, poza kartką
 ╭──────────────────────────── kartka ─────────────────────────────╮
 │  Teraz / karta decyzji                                          │
 │  ───────────── linia gasnąca ─────────────                      │
-│  Sekcja (nagłówek Kalam)                                        │
+│  Sekcja (nagłówek Nunito)                                       │
 │    ikona  Nazwa /komenda · opis                      [Otwórz]   │
 │    ikona  Nazwa /komenda · opis                      [Otwórz]   │
 │  ───────────── linia gasnąca ─────────────                      │
@@ -240,16 +240,34 @@ Wzór i pomiary: [D_proba_E3.md](../../plany/USPRAWNIENIA_PANELU/ROZPOZNANIE/D_p
 
 ### 4.1b Szlak — wygląd wybrany w NOWY_WYGLAD E1 (2026-12-23), wchodzi z E2 i z E5–E6 panelu
 
-Dzisiejszy panel wygląda jeszcze według 4.1 i 4.2. Wzór, uwagi Łukasza, progi i kod: [WZOR.md](../../plany/NOWY_WYGLAD/WZOR.md).
+Od E2 rysunki są we wspólnym kodzie, a dzisiejszy panel ma nowe ikony komend i modów oraz nagłówki; układ zakładek
+dalej według 4.1 i 4.2, zmienią go E5 i E6. Wzór, uwagi Łukasza, progi i kod: [WZOR.md](../../plany/NOWY_WYGLAD/WZOR.md).
 
 - **Kolejność zakładki:** zakładki z ikoną, pytanie, scena, karta tego, co trwa, kafle, listy. Barwy spokojne, ikony mniejsze.
 - **Scena** ma 100 px od 420 px szerokości, 84 px od 300 i 66 px od 200; niżej jej nie ma. Pokazuje tylko dane, które
-  zakładka już ma, i ustępuje pierwsza.
+  zakładka już ma, i ustępuje pierwsza: najpierw maleje, potem pokazuje mniej rzeczy, na końcu znika. Granice (wysokość,
+  131 072 znaki, budżet zakładki w `most`) pilnuje jedno miejsce, `sceneIn` w `core/panel/scene.mjs`:
+
+  | Zakładka | Plik | Co pokazuje | Co odchodzi najpierw |
+  |---|---|---|---|
+  | Teraz | `scene-now.mjs` | drogowskaz (projekt, gałąź), szlak etapów, Claude i agenci przy pracy | dalsze figury, potem dalsze etapy; reszta agentów jako `+N` |
+  | Koszty | `scene-costs.mjs` | koszt sesji (moneta), limity (słoje), cache (stoper) | ostatni obiekt w kolejności ważności |
+  | Dokumenty | `scene-docs.mjs` | regał: książka to dokument, wysunięta to zmieniona | książki z końca grupy, liczone jako `+N` |
+  | Komendy | `scene-commands.mjs` | warsztat: narzędzie to komenda, polecana z przodu, niedostępna przygaszona | podpisy grup, potem ostatnie grupy jako `+N` |
+  | Mapa | `scene-map.mjs` | cały szlak planu, odnogi jako ścieżki w bok, „N z M zamkniętych” | licznik, potem etapy dalekie od bieżącego |
+  | Pomoc | `scene-help.mjs` | tablica z pięcioma frazami; kółko czyta, romb idzie przez kartę | wielkość liter, potem frazy jako `+N` |
+- **Gotowe części** są w `core/panel/trail.mjs` (`tile`, `list`, `heading`, `card`, `tabBar`, `grid`, `aura`), a jako elementy
+  z polami do kliknięcia w `panel/hooks/trail-draw.tsx`. E5 i E6 biorą je stamtąd i nie rysują własnych. Lista dłuższa niż
+  24 wiersze idzie w kilku rysunkach, bo silnik nie pokazuje rysunku od 131 072 znaków (P-089).
+- **Droga zapasowa:** każda część ma wersję słowami i zwykłym przyciskiem. Staje ona w terminalu, VS Code, na telefonie,
+  w 2.1.295 i wtedy, gdy nazwa ma znak spoza kroju. Dane i akcje są te same. Światło pod kursorem wchodzi przez `hoverReveal`
+  w `since.ts`.
 - **Element to przystanek:** ikona w kole, obok słowa. Droga łączy przystanki jednej grupy, zaczyna się na pierwszym
   i kończy na ostatnim. Bez ramek i kart w kartach.
 - **Lista jest wykresem:** przebyta droga z chorągiewką pokazuje udział w największej pozycji.
 - **Nagłówek sekcji** to kamień milowy i linia trawy na całą szerokość; liczba po prawej.
-- **Każda funkcja ma własną ikonę** (48, arkusze `GRAFIKI/panel-1.webp` do `panel-4.webp`). Do 34 px i w listach wersja uproszczona.
+- **Każda funkcja ma własną ikonę** (48, arkusze `GRAFIKI/panel-1.webp` do `panel-4.webp`; kształty w `core/panel/icons-commands.mjs`,
+  `icons-mods.mjs` i `icons-panel.mjs`). Mod bierze tylko plik, którego używa. Do 34 px i w listach wersja uproszczona.
 - **Pod kursorem** nic nie zmienia miejsca: dochodzi światło, iskry i podskok ikony. Rysunek leży w `Box`, przezroczysty
   `Button` na nim (P-094).
 - **Słowa** rysowane Nunito najpierw się zmniejszają, dopiero potem dostają wielokropek. Kontrast co najmniej 4,5 : 1.
@@ -298,8 +316,9 @@ jeden dla wszystkich zakładek (Łukasz: „brakuje w ogóle jakichś paddingów
 
 ## 5. Typografia i słowa
 
-- Nagłówki sekcji i liczby kosztów — Kalam jako `Svg` (generator `build-panel-headings.js`,
-  pliku `headings.mjs` nie edytujesz ręcznie). Tekst zmienny w czasie — krojem powierzchni.
+- Nagłówki sekcji i liczby kosztów — literami Nunito jako `Svg` (`wordArt` w `core/panel/drawntext.mjs`; spis nagłówków to
+  `HEADINGS` w `theme.mjs`, rysuje je `headings.mjs`). Generatora nie ma: nowy nagłówek to jeden wiersz w `HEADINGS`.
+  Słowa bez cyfry („brak ceny”) i dłuższy tekst zmienny w czasie — krojem powierzchni.
 - `Text` nie ma rozmiaru (Claude Code 2.1.295): małe podpisy rysuje `Svg`, słowa pasków litery z 3.7.
 - Stan słowem **i** znakiem (`✓ zrealizowany`, `● w toku`), nigdy samym kolorem.
 - Procenty w kosztach bez setnych; kwoty `usd()`; „x/y” tylko gdy y jest celem.

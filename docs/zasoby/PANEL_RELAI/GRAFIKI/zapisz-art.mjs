@@ -1,9 +1,10 @@
-// Writes the traced sheets as the plugins' data files: node zapisz-art.mjs <repo root>
-//   agenci → core/panel/agentart.mjs, pasek and two of ikony → core/panel/slurpart.mjs
+// Writes the traced sheets as the plugins' data files: node zapisz-art.mjs <repo root> [paski | panel]
+//   paski (also without the word): agenci → core/panel/agentart.mjs, pasek and two of ikony → core/panel/slurpart.mjs
+//   panel: panel-1 … panel-4 and their simpler twins → core/panel/icons-{commands,mods,panel}.mjs
 import { readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-const root = process.argv[2]
+const [, , root, what = 'paski'] = process.argv
 const load = (n) => JSON.parse(readFileSync(join(tmpdir(), 'relai-grafiki', `wektory-${n}.json`), 'utf8'))
 
 const parts = (d) => d.match(/M[^M]*/g) ?? []
@@ -29,8 +30,9 @@ function measure(sub) {
 }
 // The flat inside of a gauge: the largest area of one colour that is no silhouette
 const inside = (a) => a.paths.slice(1).flatMap(([color, d]) => parts(d).map((p) => ({ ...measure(p), color }))).sort((p, q) => q.area - p.area)[0]
-const list = (a, pad) => a.paths.map(([c, d]) => `${pad}['${c}', '${d}'],`).join('\n')
+const list = (a, pad) => a.paths.filter(([, d]) => d).map(([c, d]) => `${pad}['${c}', '${d}'],`).join('\n')
 
+function writeBars() {
 writeFileSync(join(root, 'core/panel/agentart.mjs'), `// RelAI core / panel: agentart — the nine figures of the agents, one a role, as vector paths (USPRAWNIENIA_PANELU E8,
 // Aneks C). Data only; agentfigure.mjs draws and moves them. Each figure stands 480 units tall and \`width\` wide; its
 // paths are painted in order: the silhouette in ink, then the areas of each colour, larger first.
@@ -60,3 +62,40 @@ export const SLURP_ART = Object.freeze({
 ${Object.entries(bar).map(([name, a]) => { const i = inside(a); process.stdout.write(`${name} ${a.view[0]} inside ${i.color} ${i.box.join(' ')} area ${Math.round(i.area)}\n`); return `  ${name}: {\n    width: ${a.view[0]},\n    box: [${i.box.join(', ')}],\n    inside: '${['five', 'week', 'ctx'].includes(name) ? i.d : ''}',\n    paths: [\n${list(a, '      ')}\n    ],\n  },` }).join('\n')}
 });
 `)
+}
+
+// Three files, so a mod carries only the icons it draws: the commands, the mods, and the panel's own things
+const ICON_FILES = {
+  commands: { name: 'COMMAND_ICONS', about: 'of the 16 commands, by the command without "relai-"', keys: ['stage', 'prompt', 'humanize', 'crew', 'branch', 'help', 'audit', 'changelog', 'handover', 'tour', 'backup', 'clean', 'security', 'update', 'models', 'adopt'] },
+  mods: { name: 'MOD_ICONS', about: 'of the mods and what they do', keys: ['agents', 'keeper', 'keepwarm', 'handoff', 'mods', 'browser', 'funnel', 'router', 'effort', 'research'] },
+  panel: { name: 'PANEL_ICONS', about: 'of the tabs, sections and states of the panel', keys: ['now', 'commands', 'costs', 'savings', 'docs', 'map', 'lifebuoy', 'project', 'today', 'cachehit', 'calls', 'question', 'done', 'error', 'working', 'search', 'doc', 'page', 'folder', 'archive', 'palette', 'core'] },
+}
+function writeIcons() {
+  const sheets = (suffix) => Object.assign({}, ...[1, 2, 3, 4].map((i) => load(`panel-${i}${suffix}`)))
+  const [full, small] = [sheets(''), sheets('-male')]
+  const placed = Object.values(ICON_FILES).flatMap((x) => x.keys)
+  const lost = Object.keys(full).filter((k) => !placed.includes(k))
+  if (lost.length || placed.some((k) => !full[k] || !small[k])) throw new Error(`icons without a place: ${lost.join(', ')}`)
+  const art = (a) => `{ width: ${a.view[0]}, height: ${a.view[1]}, paths: [\n${list(a, '      ')}\n    ] }`
+  for (const [file, { name, about, keys }] of Object.entries(ICON_FILES)) {
+    writeFileSync(join(root, `core/panel/icons-${file}.mjs`), `// RelAI core / panel: icons-${file} — the drawn icons ${about}, as vector paths (NOWY_WYGLAD E2).
+// Data only; trailkit.mjs draws them. \`small\` has fewer shapes: for lists and for sizes up to 34 px. The paths are
+// painted in order: the silhouette in ink, then the areas of each colour, larger first.
+//
+// Written by docs/zasoby/PANEL_RELAI/GRAFIKI/zapisz-art.mjs from the sheets beside it (drawn with Codex, 2026-12-23):
+// do not edit by hand. Same ESM rule and same copy as plan-state.mjs.
+
+/** @typedef {{ width: number, height: number, paths: readonly (readonly [string, string])[] }} IconArt */
+/** @typedef {{ full: IconArt, small: IconArt }} PanelIcon */
+
+/** @type {Readonly<Record<string, PanelIcon>>} */
+export const ${name} = Object.freeze({
+${keys.map((k) => `  ${k}: {\n    full: ${art(full[k])},\n    small: ${art(small[k])},\n  },`).join('\n')}
+});
+`)
+    process.stdout.write(`icons-${file}.mjs: ${keys.length} icons\n`)
+  }
+}
+
+if (what === 'panel') writeIcons()
+else writeBars()

@@ -315,7 +315,9 @@ describe('the version table (R1)', () => {
     expect(on('2.1.326')).toEqual(['textLook', 'clampedText'])
     expect(on('2.1.333')).toEqual(['textLook', 'clampedText', 'consentedSubmit', 'placedToast'])
     expect(on('2.1.337').length).toBe(5)
-    expect(on('2.2.0').length).toBe(5)
+    expect(on('2.1.352').length).toBe(5)
+    expect(on('2.1.353')).toContain('hoverReveal')
+    expect(on('2.2.0').length).toBe(6)
   })
 
   test('the newer look asks for a size, the older one for bold alone', () => {

@@ -1,7 +1,7 @@
 // RelAI core / panel: slurps — the drawn objects of the bars above the prompt (USPRAWNIENIA_PANELU E8, Aneks C): a
 // stopwatch, three slurps whose liquid is what is LEFT of a limit or of a context, an alarm clock, a coin, a shoe for
 // steps. Shapes and style chosen by Łukasz 2026-12-23; the still parts are traced drawings (slurpart.mjs), the parts that
-// say something — liquid, arc, hands, threshold — are drawn here from the numbers.
+// say something — liquid, arc, hands — are drawn here from the numbers.
 //
 // Objects stand 480 units tall; ids and classes begin with "sl-", unique in one drawing (objectrow.mjs lays a row of them
 // out). Nothing stands in front of the liquid but reflections of the glass. Pure functions; same ESM rule and same copy
@@ -77,7 +77,7 @@ function sparkles(x, y) {
   return plus(x, y, 17, 'star', 12) + plus(x - 52, y - 8, 10, 'spark', 9)
 }
 
-/** The height of a level in a vessel, for the liquid and the threshold alike. */
+/** The height of the liquid in a vessel. */
 function levelY(role, left) {
   const [, top,, base] = SLURP_ART[role].box
   return n(base - (base - top - LIP) * left - (left ? LAST_DROP * Math.max(0, 1 - left / 0.4) ** 2 : 0))
@@ -110,17 +110,15 @@ function liquid(role, left, tone) {
   return anim('level', anim('land', anim('back', back, mid, y) + anim('front', front, mid, y), mid, y) + bits, mid, y)
 }
 
-/** A slurp: `left` 0..1 of its liquid, null for a missing figure (empty glass, never a seeming zero); `mark` 0..1 the
- *  level of the auto-compact threshold, an arrow at the glass on the scale of the liquid.
- * @param {Vessel} role @param {number | null} left @param {Tone} tone @param {number | null} [mark] @returns {string} */
-export function slurp(role, left, tone, mark = null) {
+/** A slurp: `left` 0..1 of its liquid, null for a missing figure (empty glass, never a seeming zero).
+ * @param {Vessel} role @param {number | null} left @param {Tone} tone @returns {string} */
+export function slurp(role, left, tone) {
   const { width, box: [x0, top, x1, base] } = SLURP_ART[role]
   const h = base - top
   const drink = left === null || tone === 'none' ? '' : group(liquid(role, left, tone), `clip-path="url(#sl-${role})"`)
   const shine = line(`M${n(x0 + 30)} ${n(top + h * 0.3)}Q${n(x0 + 20)} ${n(top + h * 0.5)} ${n(x0 + 30)} ${n(top + h * 0.68)}`, WHITE, 17, ' opacity=".62"')
     + line(`M${n(x1 - 74)} ${n(base - 17)}Q${n(x1 - 34)} ${n(base - 24)} ${n(x1 - 24)} ${n(base - 62)}`, WHITE, 9, ' opacity=".5"')
-  const arrow = mark === null ? '' : `<path d="M${n(x0 - 92)} ${n(levelY(role, mark) - 34)}l50 34l-50 34z" fill="#ff9a1f" stroke="${INK}" stroke-width="14"/>`
-  return object(width, anim('tilt', art(role) + drink + shine, width / 2, 460) + (left === null ? '' : sparkles(role === 'five' ? width - 14 : width * 0.62, role === 'five' ? 20 : -14)) + arrow)
+  return object(width, anim('tilt', art(role) + drink + shine, width / 2, 460) + (left === null ? '' : sparkles(role === 'five' ? width - 14 : width * 0.62, role === 'five' ? 20 : -14)))
 }
 
 // The dial of a time object: its centre and radius, from the empty inside of the drawing

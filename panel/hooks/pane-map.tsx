@@ -1,5 +1,5 @@
-// relai-panel: the map tab (E4, E5). The parts of every tab, nothing new: Kalam headings, rounded
-// cards, the surface's own buttons, figures in Kalam. A state reads in its sign and its word (FLOW),
+// relai-panel: the map tab (E4, E5). The parts of every tab, nothing new: drawn headings, rounded
+// cards, the surface's own buttons, drawn figures. A state reads in its sign and its word (FLOW),
 // a stage's segment in the colors of the progress bar above the prompt (BAR), a cost as in the costs
 // tab.
 //
@@ -21,6 +21,7 @@ import { sumCost } from './data'
 import type { Packet } from './focus'
 import { CATS, NONE } from './pane-parts'
 import type { Ctx, Parts } from './pane-parts'
+import { PX_PER_COLUMN } from './trail-draw'
 import { statusWords } from './core/plan-state.mjs'
 
 // What the tab needs beyond its data: the folds, the picked crew tasks, the crew drafts, and the
@@ -85,7 +86,7 @@ export function mapView(c: Ctx, p: Parts, md: MapData, s: MapCtx) {
     const colors = segs.map((s) => BAR.segment[s.item as keyof typeof BAR.segment] ?? BAR.segment.unknown)
     if (!colors.length) return null
     const art = Svg ? hoverSegments(segs.map((s, i) => ({ color: colors[i] ?? BAR.segment.unknown, head: s.head, detail: s.detail })),
-      { background: bg, text: THEME.title, muted: THEME.body, idle: hint, chars: Math.floor(((width - 8) * 8) / 6.8) }) : null
+      { background: bg, text: THEME.title, muted: THEME.body, idle: hint, chars: Math.floor(((width - 8) * PX_PER_COLUMN) / 6.8) }) : null
     if (Svg && art) {
       return (
         <Box key={key} flexDirection="column">
@@ -125,7 +126,7 @@ export function mapView(c: Ctx, p: Parts, md: MapData, s: MapCtx) {
 
   // "Ta sesja" (Z14, Aneks B): the session's work in one card in the active plan's look, always
   // unfolded — its name, one line of facts, a thread's packets as a bar, the cost of its tagged
-  // measurements in Kalam. Never the plan's stages: the plan's own card below has them.
+  // measurements in drawn letters. Never the plan's stages: the plan's own card below has them.
   const sessionCard = (ms: MapSession) => {
     if (ms.kind === 'asking') return costBox('session-card', [line('session-ask', ASKING, THEME.accentText)], true)
     if (ms.kind === 'unknown') return costBox('session-card', [line('session-unknown', `Nie odczytano pracy tej sesji: ${ms.reason}.`, THEME.accentText)], true)

@@ -14,7 +14,7 @@
 // Pure logic only; the mod lists the files, runs the process and draws. Same ESM rule and same
 // copy as plan-state.mjs (source here, synced copies in the plugins' hooks/core/).
 
-import { LABELS, LABEL_CAP } from './labels.mjs';
+import { letters, measure } from './drawntext.mjs';
 
 /**
  * @typedef {{ path: string, bytes: number, mtimeMs: number }} FileEntry  path relative to the root, with "/"
@@ -353,14 +353,6 @@ export function folderIcon(isOpen, c, px) {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 20" width="${w}" height="${px}">${light}${shape}${dot}</svg>`;
 }
 
-/**
- * A label outline at two decimals of the em: a hundredth of the em is a tenth of a pixel on the
- * largest icon, and the tree draws a hundred icons a turn (2026-10-09: 4-decimal outlines made the
- * tree 256 KB and the desktop stopped showing the pane).
- * @param {string} d
- */
-const lean = (d) => d.replace(/-?\d*\.\d+/g, (n) => String(Math.round(Number(n) * 100) / 100));
-
 /** "12,4 KB". @param {number} bytes */
 export function kb(bytes) {
   return `${(bytes / 1024).toFixed(1).replace('.', ',')} KB`;
@@ -381,12 +373,12 @@ export function edited(at, now) {
 }
 
 /** The badge of an icon, in the icon's 42 × 48 units. */
-const BADGE = Object.freeze({ x: 6, y: 24, w: 30, h: 15, pad: 3, max: 12 });
+const BADGE = Object.freeze({ x: 6, y: 24, w: 30, h: 15, pad: 3, max: 12, cap: 0.7 });
 
 /**
  * A document icon: a page with a folded corner and a badge with the file's type (MD, HTML, PDF…)
- * in Kalam letters drawn as outlines — no font and no <text> in the SVG; the label's width is
- * the sum of the glyphs' advances from the font, scaled down into the badge when it is long
+ * in drawn letters — no font and no <text> in the SVG; the label's width is
+ * the sum of the letters' advances, scaled down into the badge when it is long
  * (L-0137: text placed by a guess at its width overflows).
  * @param {string} ext  a key of KINDS
  * @param {{ paper: string, edge: string, badge: string, ink: string }} c
@@ -395,20 +387,11 @@ const BADGE = Object.freeze({ x: 6, y: 24, w: 30, h: 15, pad: 3, max: 12 });
 export function docIcon(ext, c, px) {
   const w = Math.round((px * 40) / 48);
   const label = (KINDS[ext] ?? { label: ext.toUpperCase().slice(0, 4) }).label;
-  const glyphs = [...label].map((ch) => LABELS[ch]).filter((g) => g !== undefined);
-  const em = glyphs.reduce((s, g) => s + g.advance, 0);
-  // Rounded down to what the SVG writes (3 places): a label never exceeds its badge by a rounding
-  const size = Math.floor(Math.min(BADGE.max, em ? (BADGE.w - 2 * BADGE.pad) / em : BADGE.max) * 1000) / 1000;
-  const x0 = BADGE.x + (BADGE.w - em * size) / 2;
-  const base = BADGE.y + (BADGE.h + LABEL_CAP * size) / 2;
-  let x = x0;
-  const letters = glyphs.map((g) => {
-    const p = `<path transform="translate(${x.toFixed(2)} ${base.toFixed(2)}) scale(${size.toFixed(3)} ${(-size).toFixed(3)})" d="${lean(g.d)}"/>`;
-    x += g.advance * size;
-    return p;
-  }).join('');
+  // Rounded down to what is drawn: a label never exceeds its badge by a rounding
+  const font = Math.floor(Math.min(BADGE.max, ((BADGE.w - 2 * BADGE.pad) * BADGE.max) / Math.max(1, measure(label, BADGE.max))) * 100) / 100;
+  const name = letters(label, font, { x: BADGE.x + BADGE.w / 2, y: BADGE.y + (BADGE.h + BADGE.cap * font) / 2, isCentred: true, attrs: `fill="${c.ink}"` });
   const page = `<path d="M7 3h20l10 10v31a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z" fill="${c.paper}" stroke="${c.edge}" stroke-width="2" stroke-linejoin="round"/>`
     + `<path d="M27 3v8a2 2 0 0 0 2 2h8" fill="none" stroke="${c.edge}" stroke-width="2" stroke-linejoin="round"/>`;
   const badge = `<rect x="${BADGE.x}" y="${BADGE.y}" width="${BADGE.w}" height="${BADGE.h}" rx="3" fill="${c.badge}"/>`;
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 42 48" width="${w}" height="${px}">${page}${badge}<g fill="${c.ink}">${letters}</g></svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 42 48" width="${w}" height="${px}">${page}${badge}${name}</svg>`;
 }

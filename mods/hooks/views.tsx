@@ -1,7 +1,7 @@
 // relai-mods: how the cockpit draws — no $ (P-017), the elements come in with the view. Plan
 // RELAI_MODS, E3. Calibration round 1 (Łukasz 2026-10-23) drew four layouts in the real carrier —
 // groups, tiles, a list, an accordion — and he chose the accordion with groups: one column, the
-// sections Mody / Pluginy / Hooki under Kalam headings with their counts ("grupy muszą mieć większą
+// sections Mody / Pluginy / Hooki under drawn headings with their counts ("grupy muszą mieć większą
 // ekspozycję"), the details unfolding under the picked row. Above them: the search with a label,
 // the filters with their counts and the bar of changes.
 
@@ -14,7 +14,7 @@ import {
 } from './cockpit'
 import type { Filter, Queue, ScopeRow } from './cockpit'
 import { KEY, KIND_KEY, LOCK, RULE, SWITCH, lockAlt, lockSvg, switchAlt, switchSvg } from './look'
-import { HEADING_ART } from './core/headings-mods.mjs'
+import { headingArt } from './core/headings.mjs'
 import { twoTone } from './core/theme.mjs'
 
 export type El = ReturnType<EngineInterface['ui']['resolve']>
@@ -307,12 +307,12 @@ function none(v: View) {
 
 const GROUPS = [['mod', 'Mody'], ['plugin', 'Pluginy'], ['hook', 'Hooki']] as const
 
-// A group's heading: its word in Kalam (a drawing, as the pane's own section headings: Text has no
+// A group's heading: its word in drawn letters (a drawing, as the pane's own section headings: Text has no
 // size), then its count; the terminal reads the word in mustard
 function groupHead(v: View, kind: string, word: string, count: string) {
   const { Box, Text } = v.el
   const { Svg } = v
-  const art = HEADING_ART[`mods-${kind}`]
+  const art = Svg ? headingArt(`mods-${kind}`) : null
   return (
     <Box key="group-head" flexDirection="row" columnGap={2} alignItems="flex-end" marginBottom={1}>
       {Svg && art

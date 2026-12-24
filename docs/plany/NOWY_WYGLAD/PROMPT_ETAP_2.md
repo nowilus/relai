@@ -99,29 +99,29 @@ Rzecz potrzebna spoza listy → sygnał odchylenia: odnoga, aneks albo „świad
 Każdy punkt Weryfikacji, który przeszedł, odhaczasz w `PROMPT_ETAP_2.md` (`- [ ]` → `- [x]`)
 zaraz po jego sprawdzeniu, nie na końcu etapu; punkt, który nie przeszedł, zostaje pusty.
 
-- [ ] Model sesji ma klasę `strong` albo wyższą, a E1 ma status `ZREALIZOWANY`.
-- [ ] Każda z 16 komend i każda z sześciu zakładek ma własną ikonę z arkuszy; test wypisuje brakujące i ma przypadek, który
+- [x] Model sesji ma klasę `strong` albo wyższą, a E1 ma status `ZREALIZOWANY`.
+- [x] Każda z 16 komend i każda z sześciu zakładek ma własną ikonę z arkuszy; test wypisuje brakujące i ma przypadek, który
       musi paść.
-- [ ] `grep -ri` po `kalam` i `hanken` w `core/panel/`, `panel/`, `mods/`, `progress/` i `cache-keeper/` nic nie zwraca poza
+- [x] `grep -ri` po `kalam` i `hanken` w `core/panel/`, `panel/`, `mods/`, `progress/` i `cache-keeper/` nic nie zwraca poza
       świadomie zostawionymi miejscami wypisanymi z powodem. Obok kontrola pozytywna tego samego wzorca.
-- [ ] Sześć scen: dane zmieniają obraz (para rysunków na scenę), brak danych daje brak obrazu.
-- [ ] Test: przy 31 kolumnach pytanie i pierwszy przycisk stoją bez przewijania (ryzyko NW1).
-- [ ] Najcięższe dane: test najpierw potwierdza, że program je widzi (L-0406), potem rysunek < 131 072 znaków, zakładka
+- [x] Sześć scen: dane zmieniają obraz (para rysunków na scenę), brak danych daje brak obrazu.
+- [x] Test: przy 31 kolumnach pytanie i pierwszy przycisk stoją bez przewijania (ryzyko NW1).
+- [x] Najcięższe dane: test najpierw potwierdza, że program je widzi (L-0406), potem rysunek < 131 072 znaków, zakładka
       ≤ 280 tys. znaków i waga ≤ 1 200.
-- [ ] Szerokość kolumny zmierzona w aplikacji, liczba w `PULAPKI.md` (P-024); prostokąty przy sześciu szerokościach, 0 usterek.
-- [ ] Zrzuty dzisiejszego panelu w ciemnym i jasnym wyglądzie; kontrast napisów co najmniej 4,5 : 1.
-- [ ] Reakcja pod kursorem i jasny wygląd obejrzane w samej aplikacji (w E1 sprawdzone tylko poza nią).
-- [ ] Ruch poza zgodą systemu na ruch: 0 rysunków; bez pracy scena stoi.
-- [ ] Testy panelu, kokpitu, `relai-progress` i `relai-cache-keeper` na bieżącej wersji i na 2.1.295, jedna po drugiej (P-092);
+- [x] Szerokość kolumny zmierzona w aplikacji, liczba w `PULAPKI.md` (P-024); prostokąty przy sześciu szerokościach, 0 usterek.
+- [x] Zrzuty dzisiejszego panelu w ciemnym i jasnym wyglądzie; kontrast napisów co najmniej 4,5 : 1.
+- [x] Reakcja pod kursorem i jasny wygląd obejrzane w samej aplikacji (w E1 sprawdzone tylko poza nią).
+- [x] Ruch poza zgodą systemu na ruch: 0 rysunków; bez pracy scena stoi.
+- [x] Testy panelu, kokpitu, `relai-progress` i `relai-cache-keeper` na bieżącej wersji i na 2.1.295, jedna po drugiej (P-092);
       na starej wersji żadnej nowej porażki poza opisanymi.
-- [ ] `sync-panel-core.js --check` bez różnic; `claude plugin validate` czterech modów bez błędów.
-- [ ] Łukasz obejrzał nowe sceny i panel; jego zdanie zapisane dosłownie.
-- [ ] Podstawy bezpieczeństwa na zmianie: `git grep` po wzorcu klucza nic nie zwraca, nazwy plików i etapów trafiają do
+- [x] `sync-panel-core.js --check` bez różnic; `claude plugin validate` czterech modów bez błędów.
+- [x] Łukasz obejrzał nowe sceny i panel; jego zdanie zapisane dosłownie.
+- [x] Podstawy bezpieczeństwa na zmianie: `git grep` po wzorcu klucza nic nie zwraca, nazwy plików i etapów trafiają do
       rysunku jako tekst. Zależności etap nie dodaje.
-- [ ] Wpis w `docs/DZIENNIK.md` na końcu sekcji „Wpisy”, z podpisem.
-- [ ] Testy przed commitem: `test-scope.js plan --zamkniecie`, komendy z wyniku z `record`. Film i strona pominięte (D-97).
+- [x] Wpis w `docs/DZIENNIK.md` na końcu sekcji „Wpisy”, z podpisem.
+- [x] Testy przed commitem: `test-scope.js plan --zamkniecie`, komendy z wyniku z `record`. Film i strona pominięte (D-97).
       Nowa porażka nie przechodzi.
-- [ ] Katalog roboczy `.claude/relai/work/NOWY_WYGLAD/E2/` przejrzany raportem
+- [x] Katalog roboczy `.claude/relai/work/NOWY_WYGLAD/E2/` przejrzany raportem
       (`node .claude/relai/tools/clean-work.js raport`; katalog otwartego etapu raport pomija — wtedy `find`/`du`)
       i skasowany po „tak”; liczby przed i po we wpisie. Artefakty spoza katalogu wypisane z nazwy.
 

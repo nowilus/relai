@@ -3,7 +3,7 @@ import type { On, RenderNode, TurnStepResult } from 'claude-code'
 import { FORMS } from './core/commands.mjs'
 import { PRICE_FILE, PRICING, PRICING_SOURCE, serializePriceFile } from './core/pricing.mjs'
 import { visible } from './skin'
-import { STACK_BELOW } from './pane-parts'
+import { STACK_BELOW, DRAW_CHARS, DRAW_LIMIT, treeWeight } from './pane-parts'
 
 // The pane in a narrow split pane (branch PANEL_WASKI, 2026-10-14). Each tab is drawn on a desktop
 // at the widths a split window gives it and laid out by a model of the surface's flex: a child's
@@ -19,7 +19,7 @@ type Engine = Parameters<TestBody>[0]
 const CWD = 'C:/proj'
 const HOME = 'C:/Users/T'
 const NOW = new Date(2026, 9, 14, 12, 0).getTime()
-const CELL_PX = 8.2 // a desktop cell in CSS px (P-024 pkt 3): an Svg's width in cells
+const CELL_PX = 7.5 // a desktop cell in CSS px (P-024 pkt 3, correction of 2026-12-23): an Svg's width in cells
 
 // The project as it stood on the screenshots: a plan with a long stage name, a branch, an archive
 const STATUS = [
@@ -148,7 +148,7 @@ const labelOf = (n: El) => String(P(n).label ?? textOf(n as unknown as RenderNod
 const isRow = (p: Record<string, unknown>) => p.flexDirection === undefined || p.flexDirection === 'row' || p.flexDirection === 'row-reverse'
 const cells = (x: number) => Math.round(x * 10) / 10
 // A desktop sets text in a proportional face: ~6.8 CSS px a character (the figure the plan strip's
-// hover card is cut by, pane-map.tsx) in a cell of 8.2 px, so a character is less than a cell —
+// hover card is cut by, pane-map.tsx) in a cell of 7.5 px, so a character is less than a cell —
 // calibrated live 2026-10-14: at 31 columns "kontynuujemy pracę" fits its card. A native button
 // adds ~3 cells of its own padding to its label.
 const CHAR = 6.8 / CELL_PX
@@ -223,7 +223,7 @@ function share(line: RenderNode[], inner: number, gap: number): number[] {
     return sum ? basis.map((b, i) => b + free * (grow[i] ?? 0) / sum) : basis
   }
   // A drawing keeps its width among its siblings and is only scaled to its parent's width (live
-  // 2026-10-14: the Kalam heading "Przebiegi załogi" straight beside "Rozwiń" pushed the button
+  // 2026-10-14: the drawn heading "Przebiegi załogi" straight beside "Rozwiń" pushed the button
   // past the card; in a Box of its own, which gives way, it was drawn smaller)
   const least = line.map((k, i) => (asEl(k)?.type === 'Svg' ? Math.min(basis[i] ?? 0, inner) : Math.min(basis[i] ?? 0, minContent(k))))
   const out = [...basis]
@@ -275,7 +275,7 @@ export function layout(node: RenderNode, w: number, path: string, out: Finding[]
     if (w + 0.5 < need) out.push({ where: here, what: `przycisk ucięty (${cells(w)} < ${cells(need)}): ${labelOf(n)}` })
     return
   }
-  // A drawing wider than its room is scaled down by a desktop (live 2026-10-14: the Kalam heading
+  // A drawing wider than its room is scaled down by a desktop (live 2026-10-14: the drawn heading
   // "Wywołania w czasie" drawn smaller in the narrow pane), so it is no sign of a broken layout
   if (n.type === 'Svg') return
   if (n.type !== 'Box') return
@@ -417,6 +417,32 @@ describe('one layout of the rows per pane (live 2026-10-14, 75 columns: some but
       await ui.unmount()
     }
   })
+})
+
+// NOWY_WYGLAD E2: the drawn icons weigh six times the old ones (47 of 8 thousand characters for the 16 commands)
+describe('the heaviest of every tab stays under what the desktop draws', () => {
+  const says = (words: string) => (tree: El[]) => tree.some((n) => textOf(n as unknown as RenderNode).includes(words))
+  const SEEN: Record<typeof TABS[number], (tree: El[]) => boolean> = {
+    // The program saw the data first (L-0406): 16 commands and the session's mods, each with its icon
+    commands: (tree) => tree.filter((n) => n.type === 'Svg' && P(n).width === 24 && String(P(n).source).length > 400).length >= 16 + MODS_ON.length,
+    costs: says('3 wywołania'), savings: says('Model Router: 1 zmiana'), docs: says('PROMPT_ETAP_1.md'), map: says('PROWADZENIE_END_TO_END'), help: says('/relai-backup'),
+  }
+  for (const tab of TABS) {
+    test(tab, async ($, on) => {
+      world(on)
+      for (const width of [31, 94]) {
+        const ui = await open($, width)
+        await ui.press({ key: `tab-${tab}` })
+        await unfoldAll(ui)
+        const tree = await ui.drawn()
+        expect(SEEN[tab]([...walk(tree)])).toBe(true)
+        expect(await ui.find({ key: 'pane-heavy' })).toBeUndefined()
+        expect(treeWeight(tree)).toBeLessThanOrEqual(DRAW_LIMIT)
+        expect(JSON.stringify(tree).length).toBeLessThanOrEqual(DRAW_CHARS)
+        await ui.unmount()
+      }
+    })
+  }
 })
 
 describe('every tab drawn whole in a narrow split pane, folded and unfolded (desktop)', () => {

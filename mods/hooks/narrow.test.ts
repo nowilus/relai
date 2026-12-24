@@ -16,7 +16,7 @@ type Engine = Parameters<TestBody>[0]
 const HOME = 'C:\\Users\\Lukasz'
 const CWD = 'C:/Users/Lukasz/Desktop/RelAI'
 const PARKLY = 'C:\\Users\\Lukasz\\Desktop\\Parkly'
-const CELL_PX = 8.2
+const CELL_PX = 7.5
 
 // The machine as it stood on 2026-10-23, the longest names first: ids, events, a project's plugin
 // and hooks with long paths (L-0197: the try of a look starts on the longest real data)

@@ -100,53 +100,47 @@ export const GROUPS = Object.freeze([
 ]);
 
 /**
- * Every heading the pane draws in Kalam, with its size and color: the input of
- * core/tools/build-panel-headings.js, which writes headings.mjs. Text drawn in Kalam is fixed
- * here and measured there; text that changes at run time stays in the surface's own font.
+ * Every heading the panes draw, with its size and colour; headings.mjs draws it in the letters of the bars. Text that
+ * changes at run time stays in the surface's own font.
+ * @type {readonly { key: string, text: string, size: number, color: string, swash?: string }[]}
  */
 export const HEADINGS = Object.freeze([
-  { key: 'hero', text: 'Panel RelAI', size: 34, color: ROOT.glina, swash: ROOT.musztarda },
-  { key: 'featured', text: 'Polecane teraz', size: 22, color: ROOT.musztarda },
-  ...GROUPS.map((g) => ({ key: 'group-' + g.id, text: g.title, size: 22, color: ROOT.musztarda })),
-  { key: 'sheet', text: 'Ściąga', size: 22, color: ROOT.musztarda },
-  { key: 'phrases', text: 'Frazy sesji', size: 22, color: ROOT.musztarda },
-  { key: 'phrases-ready', text: 'Jednym kliknięciem', size: 20, color: mix(ROOT.glina, ROOT.kartka, 0.25) },
-  { key: 'phrases-fill', text: 'Do uzupełnienia', size: 20, color: mix(ROOT.glina, ROOT.kartka, 0.25) },
-  { key: 'costs', text: 'Koszty sesji', size: 22, color: ROOT.musztarda },
-  { key: 'costs-turns', text: 'Wywołania w czasie', size: 20, color: mix(ROOT.glina, ROOT.kartka, 0.25) },
-  { key: 'costs-agents', text: 'Agenci', size: 20, color: mix(ROOT.glina, ROOT.kartka, 0.25) },
-  { key: 'costs-models', text: 'Modele', size: 20, color: mix(ROOT.glina, ROOT.kartka, 0.25) },
+  { key: 'hero', text: 'Panel RelAI', size: 27, color: ROOT.glina, swash: ROOT.musztarda },
+  { key: 'featured', text: 'Polecane teraz', size: 18, color: ROOT.musztarda },
+  ...GROUPS.map((g) => ({ key: 'group-' + g.id, text: g.title, size: 18, color: ROOT.musztarda })),
+  { key: 'sheet', text: 'Ściąga', size: 18, color: ROOT.musztarda },
+  { key: 'phrases', text: 'Frazy sesji', size: 18, color: ROOT.musztarda },
+  { key: 'phrases-ready', text: 'Jednym kliknięciem', size: 16, color: mix(ROOT.glina, ROOT.kartka, 0.25) },
+  { key: 'phrases-fill', text: 'Do uzupełnienia', size: 16, color: mix(ROOT.glina, ROOT.kartka, 0.25) },
+  { key: 'costs', text: 'Koszty sesji', size: 18, color: ROOT.musztarda },
+  { key: 'costs-turns', text: 'Wywołania w czasie', size: 16, color: mix(ROOT.glina, ROOT.kartka, 0.25) },
+  { key: 'costs-agents', text: 'Agenci', size: 16, color: mix(ROOT.glina, ROOT.kartka, 0.25) },
+  { key: 'costs-models', text: 'Modele', size: 16, color: mix(ROOT.glina, ROOT.kartka, 0.25) },
   // The map tab (E4): one main heading, the rest a size down, as in the costs tab
-  { key: 'map-active', text: 'Aktywny plan', size: 20, color: mix(ROOT.glina, ROOT.kartka, 0.25) },
-  { key: 'map-open', text: 'Inne plany', size: 20, color: mix(ROOT.glina, ROOT.kartka, 0.25) },
-  { key: 'map-crew', text: 'Przebiegi załogi', size: 20, color: mix(ROOT.glina, ROOT.kartka, 0.25) },
-  { key: 'map-outside', text: 'Poza etapem', size: 20, color: mix(ROOT.glina, ROOT.kartka, 0.25) },
-  { key: 'map-archive', text: 'Archiwum planów', size: 20, color: mix(ROOT.glina, ROOT.kartka, 0.25) },
+  { key: 'map-active', text: 'Aktywny plan', size: 16, color: mix(ROOT.glina, ROOT.kartka, 0.25) },
+  { key: 'map-open', text: 'Inne plany', size: 16, color: mix(ROOT.glina, ROOT.kartka, 0.25) },
+  { key: 'map-crew', text: 'Przebiegi załogi', size: 16, color: mix(ROOT.glina, ROOT.kartka, 0.25) },
+  { key: 'map-outside', text: 'Poza etapem', size: 16, color: mix(ROOT.glina, ROOT.kartka, 0.25) },
+  { key: 'map-archive', text: 'Archiwum planów', size: 16, color: mix(ROOT.glina, ROOT.kartka, 0.25) },
   // The session's own work on top of the map (AUDYT_MODOW Z14, Aneks B)
-  { key: 'map-session', text: 'Ta sesja', size: 20, color: mix(ROOT.glina, ROOT.kartka, 0.25) },
-  { key: 'costs-stages', text: 'Etapy', size: 20, color: mix(ROOT.glina, ROOT.kartka, 0.25) },
+  { key: 'map-session', text: 'Ta sesja', size: 16, color: mix(ROOT.glina, ROOT.kartka, 0.25) },
+  { key: 'costs-stages', text: 'Etapy', size: 16, color: mix(ROOT.glina, ROOT.kartka, 0.25) },
   // The confirmation card (E5): above every tab while it waits for "Tak"
-  { key: 'confirm', text: 'Do potwierdzenia', size: 22, color: ROOT.musztarda },
+  { key: 'confirm', text: 'Do potwierdzenia', size: 18, color: ROOT.musztarda },
   // The documents tab and the price list in the costs tab (E6)
-  { key: 'docs', text: 'Dokumenty projektu', size: 22, color: ROOT.musztarda },
-  { key: 'costs-pricing', text: 'Cennik', size: 20, color: mix(ROOT.glina, ROOT.kartka, 0.25) },
+  { key: 'docs', text: 'Dokumenty projektu', size: 18, color: ROOT.musztarda },
+  { key: 'costs-pricing', text: 'Cennik', size: 16, color: mix(ROOT.glina, ROOT.kartka, 0.25) },
   // The savings tab (plan MODY_OSZCZEDZANIA, E2)
-  { key: 'savings', text: 'Oszczędności modów', size: 22, color: ROOT.musztarda },
+  { key: 'savings', text: 'Oszczędności modów', size: 18, color: ROOT.musztarda },
   // relai-progress's pane (E9, calibration 2026-10-09: the same motif as relai-panel's)
-  { key: 'progress', text: 'Postęp etapu', size: 22, color: ROOT.musztarda },
-  { key: 'agents', text: 'Agenci sesji', size: 22, color: ROOT.musztarda },
+  { key: 'progress', text: 'Postęp etapu', size: 18, color: ROOT.musztarda },
+  { key: 'agents', text: 'Agenci sesji', size: 18, color: ROOT.musztarda },
   // relai-mods's groups (RELAI_MODS E3, round 1, Łukasz: "grupy muszą mieć większą ekspozycję")
-  { key: 'mods-mod', text: 'Mody', size: 26, color: ROOT.musztarda },
-  { key: 'mods-plugin', text: 'Pluginy', size: 26, color: ROOT.musztarda },
-  { key: 'mods-hook', text: 'Hooki', size: 26, color: ROOT.musztarda },
-  ...Object.entries(NAMES).map(([c, [name]]) => ({ key: 'name-' + c, text: name, size: 26, color: mix(ROOT.glina, ROOT.kartka, 0.25) })),
+  { key: 'mods-mod', text: 'Mody', size: 20, color: ROOT.musztarda },
+  { key: 'mods-plugin', text: 'Pluginy', size: 20, color: ROOT.musztarda },
+  { key: 'mods-hook', text: 'Hooki', size: 20, color: ROOT.musztarda },
+  ...Object.entries(NAMES).map(([c, [name]]) => ({ key: 'name-' + c, text: name, size: 20, color: mix(ROOT.glina, ROOT.kartka, 0.25) })),
 ]);
-
-/** The characters a figure of the cost report may hold, drawn in Kalam at run time (E3). */
-export const NUMERAL_GLYPHS = '$0123456789.,<%~kM ';
-
-/** The letters of a document's type label on its icon (E6, Aneks E), drawn as Kalam outlines. */
-export const LABEL_GLYPHS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
 
 /** The four token categories of the cost report, each its own color of the motif (E3). */
 export const COST_COLORS = Object.freeze({
@@ -396,8 +390,21 @@ export function glyph(name, color, px) {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="${px}" height="${px}"><g fill="none" stroke="${color}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${paths}</g></svg>`;
 }
 
-/** The file of docs/zasoby/branding/ikony/ that draws a command: `relai-stage` -> `stage`. */
+/** The key of a command's drawn icon (icons-commands.mjs): `relai-stage` -> `stage`. */
 export const iconName = (/** @type {string} */ command) => command.replace(/^relai-/, '');
+
+/** Which drawn icon (icons-panel.mjs) and colour each tab has; no two tabs share an icon. @type {Readonly<Record<string, readonly [string, 'amber' | 'teal' | 'blue' | 'green' | 'clay' | 'stone']>>} */
+export const TAB_ICONS = Object.freeze({
+  now: ['today', 'amber'], commands: ['commands', 'clay'], costs: ['costs', 'teal'], savings: ['savings', 'green'],
+  docs: ['docs', 'blue'], map: ['map', 'amber'], help: ['lifebuoy', 'clay'],
+});
+
+/** Which drawn icon (icons-mods.mjs) each command of a mod has. @type {Readonly<Record<string, string>>} */
+export const MOD_ICON_NAMES = Object.freeze({
+  'relai-agents': 'agents', 'relai-cache-keeper': 'keeper', 'relai-cache-keeper-keepwarm': 'keepwarm', 'relai-cache-keeper-handoff': 'handoff',
+  'relai-mods': 'mods', 'relai-browser': 'browser', 'relai-input-router': 'funnel', 'relai-model-router': 'router',
+  'relai-effort': 'effort', 'relai-research': 'research',
+});
 
 /**
  * The pane in both appearances of the app (plan WYGLAD_PANELU, E3, Aneks E; P-042, P-044). A mod

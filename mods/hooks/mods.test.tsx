@@ -336,7 +336,7 @@ describe('cockpit', () => {
     await ui.unmount()
   })
 
-  test('the groups stand under Kalam headings with their counts (E3 round 1: accordion with groups)', async ($, on) => {
+  test('the groups stand under drawn headings with their counts (E3 round 1: accordion with groups)', async ($, on) => {
     engine(on, 'ok')
     await $.session.start({ cwd: CWD, surface: 'desktop', isInteractive: true })
     const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })

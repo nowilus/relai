@@ -14,6 +14,7 @@ const SINCE = {
   consentedSubmit: [2, 1, 333], // $.prompt.submit: consent
   placedToast: [2, 1, 333], // $.ui.toast: place
   tileButton: [2, 1, 337], // Button holding a Box
+  hoverReveal: [2, 1, 353], // Box: hover with display and left; the oldest version it was tried on (trail-draw.test.tsx)
 } as const
 
 export type Can = Readonly<Record<keyof typeof SINCE, boolean>>

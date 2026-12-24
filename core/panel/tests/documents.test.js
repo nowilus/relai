@@ -10,6 +10,8 @@ const path = require('node:path');
 const test = require('node:test');
 
 const doc = require('../documents.mjs');
+const { measure } = require('../drawntext.mjs');
+const { CAP } = require('../letters.mjs');
 
 const ROOT = path.resolve(__dirname, '..', '..', '..');
 const git = (argv) => spawnSync(argv[0], argv.slice(1), { cwd: ROOT, encoding: 'utf8' });
@@ -130,20 +132,20 @@ test('the type label on the icon: MD, HTML, PDF… laid out from the font, never
   const c = { paper: '#111', edge: '#222', badge: '#333', ink: '#444' };
   for (const ext of Object.keys(doc.KINDS)) {
     const svg = doc.docIcon(ext, c, 48);
-    const letters = [...svg.matchAll(/<path transform="translate\(([\d.]+) [\d.]+\) scale\(([\d.]+)/g)];
-    assert.equal(letters.length, doc.KINDS[ext].label.length, `${ext}: one outline per letter`);
-    const first = Number(letters[0][1]);
-    assert.ok(first >= 6 + 3 - 1e-6, `${ext}: starts inside the badge (${first})`);
+    assert.equal((svg.match(/<path transform=/g) || []).length, doc.KINDS[ext].label.length, `${ext}: one outline per letter`);
+    const { x, px } = labelAt(svg);
+    assert.ok(x >= 6 + 3 - 0.06, `${ext}: starts inside the badge (${x})`);
+    assert.ok(x + measure(doc.KINDS[ext].label, px) <= 6 + 30 - 3 + 0.06, `${ext}: ends inside the badge`);
   }
-  // The widest label fits: its letters' advances times the size stay within the badge less padding
-  const { LABELS } = require('../headings.mjs');
-  const em = [...'JSON'].reduce((s, ch) => s + LABELS[ch].advance, 0);
-  const json = doc.docIcon('json', c, 48);
-  const size = Number(/scale\(([\d.]+)/.exec(json)[1]);
-  assert.ok(em * size <= 30 - 6 + 1e-6, `JSON ${em * size} within 24`);
-  // Planted defect: a size that would overflow is caught by the same arithmetic
-  assert.ok(em * 24 > 30 - 6, 'the check would see a label drawn twice too large');
+  // Planted defect: a label drawn twice too large is caught by the same arithmetic
+  assert.ok(measure('JSON', 24) > 30 - 6, 'the check would see it');
 });
+
+// Where the label of an icon begins and the size it is drawn at, read back from the drawing
+function labelAt(svg) {
+  const [, x, k] = /translate\(([\d.]+) [\d.]+\) scale\(([\d.]+)/.exec(svg);
+  return { x: Number(x), px: (Number(k) * CAP) / 0.7 };
+}
 
 test('kinds: documents and text on the shelf, images, fonts and media off', () => {
   assert.equal(doc.kindOf('PLAN.html'), 'html');

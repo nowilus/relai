@@ -8,6 +8,14 @@ Specyfikacja: `SPEC_PULAPKI.md`.
 
 ## Pułapki
 
+### P-095 — Kliknięcie w modzie nie otwiera panelu, gdy obsługa nie oddaje obietnicy `$.ui.open` · 2026-12-24 · AKTYWNA
+
+- **Objaw:** `onPress` wołał `void openPane($)`. Kliknięcie dochodziło, a panel się nie otwierał i nie było żadnego błędu.
+- **Przyczyna:** niezmierzona. Przypuszczenie: silnik uznaje kliknięcie za obsłużone i nie czeka na wywołanie, którego
+  obietnicy nie dostał.
+- **Obejście:** obsługa kliknięcia zwraca obietnicę: `onPress: () => openPane($)`. Po tej zmianie panel się otwierał.
+- **Zasięg:** Claude Code 2.1.355, aplikacja na Windows, próbny mod. Źródło: NOWY_WYGLAD E2.
+
 ### P-094 — Pod kursorem można odsłaniać tylko poza przyciskiem; za szeroki rząd rysunków wychodzi za panel · 2026-12-23 · AKTYWNA
 
 - **Objaw 1:** panel znika z odmową „Box hover prop "display" inside Button…”, gdy przycisk ma w środku element odsłaniany
@@ -92,8 +100,8 @@ Specyfikacja: `SPEC_PULAPKI.md`.
 - **Objaw:** nagłówki Kalam w panelu są zwykłym tekstem. W `claude.ai-web.log`: „showing an Svg's alt text instead of
   its drawing”, pierwszy raz 2026-12-13.
 - **Obejście:** litery jako krzywe (`<path>`), bez kroju. Sprawdzone zrzutem na wzorze; generator wzoru:
-  `docs/plany/USPRAWNIENIA_PANELU/ROZPOZNANIE/D_wzor/naglowki.py`. Panel i pozostałe mody z nagłówkami czekają na
-  poprawkę generatora `core/tools/panel-headings.py`.
+  `docs/plany/USPRAWNIENIA_PANELU/ROZPOZNANIE/D_wzor/naglowki.py`. Od 2026-12-24 (NOWY_WYGLAD E2) tak
+  rysują wszystkie mody: `wordArt` w `core/panel/drawntext.mjs`; generatory krojów osadzonych usunięte.
 - **Zasięg:** aplikacja z Claude Code 2.1.353, Windows.
 
 ### P-087 — Link `claude://…/local_<id>` podmienia sesję na ekranie; obok otwiera ją `open_session_in` · 2026-12-22 · AKTYWNA
@@ -848,7 +856,7 @@ Specyfikacja: `SPEC_PULAPKI.md`.
      łamania — skleja kawałek z poprzednim słowem, także przez łącznik;
   3. `Svg` o stałej szerokości postawione wprost w wierszu trzyma swoją szerokość; we własnym
      `Box` skaluje się do szerokości tego pudełka (przycięcie do 100% rodzica);
-  4. tekst proporcjonalny: ~6,8 px CSS na znak przy komórce 8,2 px (P-024 pkt 3) — znak to mniej
+  4. tekst proporcjonalny: ~6,8 px CSS na znak przy komórce 7,5 px (8,2 px na 2.1.295; P-024 pkt 3) — znak to mniej
      niż komórka; natywny przycisk dokłada ~3 komórki do etykiety;
   5. zawinięte linie przycisków bez `rowGap` stykają się (natywny przycisk 28 px, P-021 pkt 6).
   6. (2026-10-15, plan WYGLAD_PANELU E2) `Text wrap="truncate"` w `Box` z `minWidth={0}` **nie**
@@ -1180,7 +1188,7 @@ Specyfikacja: `SPEC_PULAPKI.md`.
      (wiersz tekstu ~22 px, pasek ~48 px); `Box` nie ma promienia bez ramki, więc trzy paski
      w spokoju mają ≈ 172 px — kryterium 160 px z Z1 było nieosiągalne z ramką (Aneks Z11: 175).
 - **Obejście:** wiersz pierścieni/baterii jako `Svg` z `width="100%"`; każdy obraz `Svg` z opisowym
-  `alt`; `CELL_PX = 8` w `cache-keeper` (~8,2 px CSS zmierzone, 8 zostawia mały zapas); walidacja i `plugin test`
+  `alt`; `CELL_PX = 7.5` w `cache-keeper` i `PX_PER_COLUMN = 7.5` w `relai-panel` (sprostowanie w pkt 3); walidacja i `plugin test`
   binarką 2.1.295; podpowiedzi jako karta w tym samym `Svg`.
 - **Zasięg:** Claude Code 2.1.295 (mody „early access”), aplikacja desktopowa, Windows; terminal
   niezmierzony. Zrzuty i decyzje: Aneks Z11 briefu `docs/zasoby/PANEL_RELAI/STYL_PASKOW_CLAUDE.md`.
@@ -1375,7 +1383,7 @@ Specyfikacja: `SPEC_PULAPKI.md`.
   7. Na ciemnym motywie aplikacji `Text` bez koloru jest jasny: karta z własnym tłem musi podawać
      kolor każdego tekstu, inaczej na jasnym motywie tekst znika.
 - **Obejście:** typografia marki w Svg z fontem przyciętym do liter napisu i szerokością z metryk
-  fontu (`core/tools/build-panel-headings.js`); przyciski natywne, marka w kartach, a odpowiedź na
+  fontu (dawny generator `build-panel-headings.js`, usunięty 2026-12-24, patrz P-086); przyciski natywne, marka w kartach, a odpowiedź na
   kliknięcie przez stan (błysk ramki, etykieta „✓ Wysłano" na 0,9 s); właściwości opcjonalne
   rozkładane warunkowo; `tsc` i `plugin test` z montażem przed pokazaniem na żywo.
 - **Zasięg:** Claude Code 2.1.293 (mody „early access"), aplikacja desktopowa, Windows. Terminal:

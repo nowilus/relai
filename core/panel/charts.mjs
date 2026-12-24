@@ -1,9 +1,8 @@
 // RelAI core / panel: charts — the drawings of the cost report (plan PANEL_CLAUDE, E3).
 //
 // Geometry only: no word is placed by a coordinate here (L-0137, "layout bez rozjazdów"). Labels
-// stand beside the drawings in the pane's own boxes, where the surface lays them out. The one
-// text in an SVG is a figure in Kalam, whose width is summed from the font's own advances
-// (NUMERALS, generated with the headings), never guessed.
+// stand beside the drawings in the pane's own boxes, where the surface lays them out; a figure on its
+// own ("$0.42") is drawn by wordArt (drawntext.mjs).
 // A desktop draws these as Svg; the terminal gets the same figures as blocks of text. Every
 // drawing carries width="1000": an Svg element without a width takes the markup's own width
 // (2.1.293 types), and markup without one drew nothing on the desktop (E3, live, 2026-10-08).
@@ -11,36 +10,9 @@
 // ESM without engine or Node API, for the same reason as cache-timer.mjs; the plugin carries a
 // byte-identical copy written by core/tools/sync-panel-core.js.
 
-import { NUMERALS } from './numerals.mjs';
-
 /** @typedef {{ value: number, color: string }} Slice */
 
 const esc = (/** @type {string} */ s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
-
-/**
- * A figure ("$0.42", "97%") in Kalam, sized from the font's advances; null when it holds a
- * character the cut font lacks — the caller draws plain text then.
- * @param {string} text
- * @param {number} size  font size in CSS pixels
- * @param {string} color
- * @returns {{ svg: string, width: number, height: number } | null}
- */
-export function figureArt(text, size, color) {
-  let em = 0;
-  for (const ch of text) {
-    const a = NUMERALS.advances[ch];
-    if (a === undefined) return null;
-    em += a;
-  }
-  const pad = Math.round(size * 0.12);
-  const width = Math.ceil(em * size + 2 * pad + size * 0.1);
-  const height = Math.round(size * 1.3);
-  const base = Math.round(size * 1.0);
-  const css = `@font-face{font-family:N;font-weight:${NUMERALS.weight};src:url(data:font/woff2;base64,${NUMERALS.font}) format('woff2')}`;
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}">`
-    + `<style>${css}</style><text x="${pad}" y="${base}" font-family="N" font-weight="${NUMERALS.weight}" font-size="${size}" fill="${color}">${esc(text)}</text></svg>`;
-  return { svg, width, height };
-}
 
 /**
  * One rounded bar split into slices by value, as wide as its slot (the viewBox stretches).

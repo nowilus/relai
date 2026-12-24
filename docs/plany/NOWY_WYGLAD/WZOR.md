@@ -127,12 +127,16 @@ ucięty. Jasny wygląd i stan pod kursorem sprawdzone poza aplikacją, na drzewi
   E2 przenosi samą odmianę `trail`; pozostałe cztery i przełącznik zostają we wzorze.
 - **Ikony:** cztery arkusze `panel-1.webp` do `panel-4.webp` w `docs/zasoby/PANEL_RELAI/GRAFIKI/`, kształty w
   `WZOR/kod/iconart.mjs` (48 pełnych i 48 uproszczonych). Parametry zamiany: pełne 16 kolorów, 240 jednostek, `eps` 5,2,
-  `minArea` 800; uproszczone 13 kolorów, 120 jednostek, `eps` 8, `minArea` 2000. E2 dopisuje je do `wektor.mjs`.
+  `minArea` 800; uproszczone 13 kolorów, 120 jednostek, `eps` 8, `minArea` 2000. E2 dopisał je do `wektor.mjs`.
+  Dopisek z E2 (2026-12-24): te kształty wychodzą tylko z oryginalnych plików PNG Codeksa, zmniejszonych do wysokości
+  720 px. Pliki WebP w repo są zapisane stratnie i dają inne kształty.
 - **Zrzuty** (dane testowe): [ciemny](WZOR/zrzuty/szlak-ciemny.webp), [jasny](WZOR/zrzuty/szlak-jasny.webp),
   [pod kursorem](WZOR/zrzuty/szlak-pod-kursorem.webp), [Komendy w aplikacji](WZOR/zrzuty/szlak-w-aplikacji-komendy.webp).
 - **Narzędzia:** [WZOR/narzedzia/](WZOR/narzedzia/). `pomiar.ps1` mierzy prostokąty w aplikacji i robi zrzuty, `foto.ps1`
   robi jeden zrzut panelu, `kontrast.mjs` liczy pary barw, `drzewo-html.mjs` rysuje drzewo z testu poza aplikacją,
-  `arkusze.mjs` ma treść czterech zleceń dla Codeksa. Panel rozpoznają po przycisku „Teraz”.
+  `arkusze.mjs` ma treść czterech zleceń dla Codeksa. Panel rozpoznają po przycisku „Teraz”. Z E2 doszły: `podglad.mjs`
+  (strona ze wszystkimi scenami i częściami przy czterech szerokościach, do otwarcia w Edge), `panel-foto.ps1` (zrzuty
+  zakładek panelu w aplikacji) i `zamkniecie.mjs` (pełny zestaw testów na zamknięcie etapu, z zapisem wyników).
 - **Reguły silnika, które kształtują kod (P-094):** w `Button` nie wolno niczego odsłaniać, więc rysunek i światło leżą w `Box`
   z kluczem, a przezroczysty `Button` na wierzchu. Odsłaniany `Box` nie ma własnego klucza. Lista to jeden rysunek
   z polami na wierzchu, bo litery i ikony zapisane raz mieszczą ją w granicy znaków.

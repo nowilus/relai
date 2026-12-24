@@ -181,7 +181,7 @@ describe('the cost report', () => {
       const totalNode = await ui.find({ key: 'cost-total' })
       const total = textOf(totalNode)
       expect(total).toContain('Suma sesji')
-      // 0.439926 + 0.127083: the subagent's write at x1.25; a desktop draws it in Kalam
+      // 0.439926 + 0.127083: the subagent's write at x1.25; a desktop draws it
       const figure = [...walk(totalNode)].find((n) => (n.props as { alt?: string }).alt === '$0.57')
       if (surface === 'desktop') expect(figure?.type).toBe('Svg')
       else expect(total).toContain('$0.57')

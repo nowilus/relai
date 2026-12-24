@@ -24,6 +24,22 @@ export function drawnWords(svg: string): Drawn[] {
   })
 }
 
+/** Every run of words of a drawing of the trail (trailkit.mjs): there each letter is written once and used by reference. */
+export function trailWords(svg: string): string[] {
+  const own = svg.replaceAll("'", '"')
+  const charOf = new Map([...own.matchAll(/<path id="(g\d+)" d="([^"]*)"\/>/g)].map(([, id = '', d = '']) => [id, CHAR_OF.get(d) ?? '?'] as const))
+  return [...own.matchAll(/<g fill="[^"]*" transform="translate\([^)]*\) scale\([\d.]+ -[\d.]+\)">((?:<use href="#g\d+" x="\d+"\/>)*)<\/g>/g)].map(([, body = '']) => {
+    let at = 0
+    let words = ''
+    for (const [, id = '', x] of body.matchAll(/href="#(g\d+)" x="(\d+)"/g)) {
+      const c = charOf.get(id) ?? '?'
+      words += ' '.repeat(Math.max(0, Math.round((Number(x) - at) / SPACE))) + c
+      at = Number(x) + (FACE[c]?.[1] ?? 0)
+    }
+    return words
+  })
+}
+
 /**
  * An older app (2.1.295) refuses a drawing in a button, so its desktop keeps the bar of words: a test of the road has
  * nothing to read there. The strict test of the road ("the plan bar, calm", band.test.ts) does not ask this.
@@ -38,7 +54,8 @@ export function wordsOf(node: unknown): string {
   if (node === undefined || node === null) return ''
   if (typeof node === 'string') return node
   const n = node as Exclude<Tree, string>
-  if (n.type === 'Svg') return drawnWords(String(n.props?.source ?? '')).map((d) => d.words).join(' ')
+  if (n.type === 'Svg') return [...drawnWords(String(n.props?.source ?? '')).map((d) => d.words), ...trailWords(String(n.props?.source ?? ''))].join(' ')
   const inside = (n.children ?? []).map(wordsOf)
+  if (n.type === 'Button' && !n.children?.length) return String(n.props?.label ?? '')
   return n.type === 'Text' ? inside.join('') : inside.filter(Boolean).join(' ')
 }

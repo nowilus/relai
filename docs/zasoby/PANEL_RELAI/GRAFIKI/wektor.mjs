@@ -1,7 +1,8 @@
 // Turns a sheet of flat cartoon figures (generated with Codex, 2026-12-23) into vectors, with nothing but ImageMagick for
 // reading pixels: key out magenta → a small palette → a label per pixel, cleaned → outlines of every region → smooth paths.
-//   node wektor.mjs <agenci | agenci-male | pasek | ikony>   (~40 s each; they may run side by side)
-//   node zapisz-art.mjs <repo root>                           then node core/tools/sync-panel-core.js
+//   node wektor.mjs <agenci | agenci-male | pasek | ikony | panel-1 … panel-4 | panel-1-male … panel-4-male>
+//                                                             (~40 s each; they may run side by side)
+//   node zapisz-art.mjs <repo root> [paski | panel]           then node core/tools/sync-panel-core.js
 import { execFileSync } from 'node:child_process'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -18,6 +19,20 @@ const SHEETS = {
   pasek: { file: 'pasek.webp', cols: 3, rows: 2, colors: 20, height: 960, units: 480, eps: 4.6, minArea: 900, reach: 3, names: ['cache', 'five', 'reset', 'week', 'ctx', 'cost'] },
   ikony: { file: 'ikony.webp', cols: 3, rows: 2, colors: 20, height: 960, units: 480, eps: 4.6, minArea: 900, reach: 3, names: ['steps', 'footprints', 'pedometer', 'model', 'task', 'tool'] },
 }
+// The 48 icons of the panel (NOWY_WYGLAD E1, 2026-12-23): four sheets of twelve, each traced twice — full, and simpler
+// for the sizes up to 34 px. The shapes in core/panel/ were traced from Codex's own PNG files; the webp copies here are
+// lossy, so tracing them again gives shapes that look the same but differ by a few points
+const PANEL = [
+  ['stage', 'prompt', 'humanize', 'crew', 'branch', 'help', 'audit', 'changelog', 'handover', 'tour', 'backup', 'clean'],
+  ['security', 'update', 'models', 'adopt', 'now', 'commands', 'costs', 'savings', 'docs', 'map', 'lifebuoy', 'project'],
+  ['today', 'cachehit', 'calls', 'question', 'done', 'error', 'working', 'search', 'doc', 'page', 'folder', 'archive'],
+  ['agents', 'keeper', 'keepwarm', 'handoff', 'mods', 'browser', 'funnel', 'router', 'effort', 'research', 'palette', 'core'],
+]
+PANEL.forEach((names, i) => {
+  const sheet = { file: `panel-${i + 1}.webp`, cols: 4, rows: 3, height: 720, reach: 3, names }
+  SHEETS[`panel-${i + 1}`] = { ...sheet, colors: 16, units: 240, eps: 5.2, minArea: 800 }
+  SHEETS[`panel-${i + 1}-male`] = { ...sheet, colors: 13, units: 120, eps: 8, minArea: 2000 }
+})
 const which = process.argv[2] ?? 'agenci'
 const { file: SHEET, cols: GC, rows: GR, colors: COLORS, height: HEIGHT, units: UNITS, eps: EPS, minArea: MIN_AREA, reach: REACH, names: NAMES } = SHEETS[which]
 const magick = (args, opts = {}) => execFileSync('magick', args, { maxBuffer: 1 << 28, ...opts })

@@ -3,7 +3,7 @@ import type { On, RenderElement, RenderNode, TurnStepResult } from 'claude-code'
 import { serializeRecords, stepRecord } from './core/measure.mjs'
 import type { MeasureRecord } from './core/measure.mjs'
 import { priceRecord } from './core/pricing.mjs'
-import { HEADING_ART } from './core/heading-art.mjs'
+import { headingArt } from './core/headings.mjs'
 import { RULE, THEME } from './core/theme.mjs'
 import { visible } from './skin'
 import { DRAW_LIMIT, isDrawable, treeWeight } from './pane-parts'
@@ -201,7 +201,7 @@ describe('the map tab', () => {
       const now = textOf(await ui.find({ key: 'st-PANEL_X/E2' }))
       expect(now).toContain('●')
       expect(now).toContain('E2 · Mapa przepływu')
-      // The cost: a Kalam figure on a desktop (its alt says the amount), text on the terminal
+      // The cost: a drawn figure on a desktop (its alt says the amount), text on the terminal
       const row = [...walk(await ui.find({ key: 'st-PANEL_X/E2' }))]
       const figureAlt = row.filter((n) => n.type === 'Svg').map((n) => String((n.props as { alt?: string }).alt ?? '')).join(' ')
       expect(surface === 'desktop' ? figureAlt : now).toMatch(/\$\d+\.\d\d/)
@@ -400,7 +400,7 @@ describe('the map tab, focused (Z14)', () => {
       expect([...walk(card)].filter((n) => n.type === 'Button')).toEqual([]) // always unfolded
       const svgs = [...walk(card)].filter((n) => n.type === 'Svg').map((n) => String((n.props as { alt?: string }).alt ?? ''))
       if (surface === 'desktop') {
-        expect(svgs).toContain(usd(sumOf(own))) // the cost in Kalam, its alt the amount
+        expect(svgs).toContain(usd(sumOf(own))) // the cost drawn, its alt the amount
         expect(svgs.some((a) => a.includes('✓ Z1') && a.includes('● Z3') && a.includes('○ Z4'))).toBe(true) // the packets' bar
       } else expect(textOf(card)).toContain(usd(sumOf(own)))
       await ui.unmount()
@@ -439,7 +439,7 @@ describe('the map tab, focused (Z14)', () => {
     for (const [id, inside] of Object.entries(content)) {
       expect((await ui.find({ key: `fold-map:${id}` }))?.text).toBe('▸ Rozwiń')
       expect(await ui.find({ key: inside })).toBeUndefined()
-      expect([...walk(await ui.find({ key: `map-${id}-row` }))].some((n) => n.type === 'Svg')).toBe(true) // the Kalam heading
+      expect([...walk(await ui.find({ key: `map-${id}-row` }))].some((n) => n.type === 'Svg')).toBe(true) // the drawn heading
     }
     expect(textOf(await ui.find({ key: 'map-active-sum' }))).toContain('PANEL_X · w toku · zamknięte 1 z 3 etapów')
     expect(textOf(await ui.find({ key: 'map-open-sum' }))).toContain('1 plan')
@@ -472,9 +472,8 @@ describe('the map tab, focused (Z14)', () => {
     const ui = await openMap($, 'desktop')
     const folded = weight(await ui.drawn())
     // The Svg of a folded map: the pane's title, the five headings, the packets' bar and the cost.
-    // Measured 2026-10-11: 43 755 jednostek, 7 Svg — "Ta sesja" still a word, its Kalam art not
-    // generated yet (+1 Svg once it is); under the 53 k the desktop was seen drawing (P-023 pkt 7)
-    const headings = ['hero', 'map-session', 'map-active', 'map-crew', 'map-outside', 'map-archive'].filter((k) => k in HEADING_ART).length
+    // Under the 53 k the desktop was seen drawing (P-023 pkt 7)
+    const headings = ['hero', 'map-session', 'map-active', 'map-crew', 'map-outside', 'map-archive'].filter((k) => headingArt(k) !== null).length
     // WYGLAD_PANELU E3 (variant 3, Aneks F): a fading rule between each two of the six sections
     const rules = [...walk(visible(await ui.drawn()) as RenderNode)].filter((x) => x.type === 'Svg' && (x.props as { alt?: string }).alt === RULE.alt).length
     expect(rules).toBe(5)

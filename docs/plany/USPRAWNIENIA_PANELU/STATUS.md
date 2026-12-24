@@ -3,7 +3,7 @@
 Plan: [PLAN.html](PLAN.html) · Utworzony: 2026-12-22 · Status planu: **ZAAKCEPTOWANY 2026-12-22** · Model
 wykonawczy etapów: **Opus 5.6 w Claude Code** (klasa `strong`), świeże sesje wg `PROMPT_ETAP_N.md`
 · Baza: tag `relai-panel-v0.25.0`, commit `73be2af` · Wydania: cztery, w E2, E8, E6 i E7 · Kolejność po E3: E8, E4,
-E1 i E2 planu [NOWY_WYGLAD](../NOWY_WYGLAD/STATUS.md), potem E5, E6, E7 (Aneksy B i D).
+E1 i E2 planu [NOWY_WYGLAD](../NOWY_WYGLAD/STATUS.md), potem E5 (razem z E3 i E4 tamtego planu), E6, E7 (Aneksy B, D i E).
 
 ## Tabela etapów
 
@@ -14,7 +14,7 @@ E1 i E2 planu [NOWY_WYGLAD](../NOWY_WYGLAD/STATUS.md), potem E5, E6, E7 (Aneksy 
 | E3 | Próba na żywo i wzór | ZREALIZOWANY 2026-12-22 | [PROMPT_ETAP_3.md](PROMPT_ETAP_3.md) | wybrana odmiana A „kafle z opisem”; przyczyny karty z E2 nie znaleziono, zabezpieczenie wydane z E8 w panelu 0.26.0 |
 | E8 | Paski nad polem | ZREALIZOWANY 2026-12-23 | [PROMPT_ETAP_8.md](PROMPT_ETAP_8.md) | dodany Aneksem B, rozszerzony Aneksem C (trzy paski rysowane od nowa); przed E4; wydanie dodatkowe: `relai` 3.13.0, panel 0.26.0 i sześć modów; poprawki 3.13.1, panel 0.26.1 |
 | E4 | Rama panelu | ZREALIZOWANY 2026-12-23 | [PROMPT_ETAP_4.md](PROMPT_ETAP_4.md) | pas pod zakładkami, tabela wersji, podział `register.tsx` osobnym commitem; niewydany, wyjdzie z wydaniem 2 (E6) |
-| E5 | „Teraz” i Komendy | OCZEKUJE | — | dopiero po E2 planu NOWY_WYGLAD, według jego wzoru (Aneks D) |
+| E5 | „Teraz” i Komendy | GOTOWY DO STARTU | [PROMPT_ETAP_5.md](PROMPT_ETAP_5.md) | według [WZOR.md](../NOWY_WYGLAD/WZOR.md); równolegle z E3 i E4 planu NOWY_WYGLAD, na własnej gałęzi (Aneks E) |
 | E6 | Koszty, Dokumenty, Mapa, Pomoc | OCZEKUJE | — | wydanie 2 |
 | E7 | Angielski i zamknięcie | OCZEKUJE | — | wydanie 3 |
 
@@ -75,3 +75,5 @@ Materiał źródłowy: [możliwości aplikacji](ROZPOZNANIE/A_mozliwosci.md), [w
 - 2026-12-23 — E4 rozpoczęty.
 - 2026-12-23 — E4 zamknięty: pytanie, praca i wynik w jednym pasie pod zakładkami, panel 426 z 426 testów, próba na żywo
   z Łukaszem przeszła. Niewydany. Dalej E1 i E2 planu NOWY_WYGLAD; `PROMPT_ETAP_5.md` powstanie przy zamknięciu tamtego E2.
+- 2026-12-24 — Aneks E („Trzy etapy naraz”): E2 planu NOWY_WYGLAD zamknięty, E5 gotowy do startu i idzie równolegle z E3 i E4
+  tamtego planu, na własnej gałęzi. `PROMPT_ETAP_5.md` wygenerowany.

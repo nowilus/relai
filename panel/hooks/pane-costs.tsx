@@ -2,7 +2,7 @@
 // API cost, never the subscription's bill (plan, section 3). A gap is said in words and the sum
 // called partial, never a zero. Kept short (calibration 2026-10-08): figures first, one line of
 // words where one is needed, the details of each call in the tooltips of the columns. Brief v2 §7
-// (AUDYT_MODOW Z2, P3): the tiles stay; the sections under them are folded rows — a Kalam heading,
+// (AUDYT_MODOW Z2, P3): the tiles stay; the sections under them are folded rows — a drawn heading,
 // one line with the section's key number, "▸ Rozwiń" — all folded by default, the fold kept in
 // $.state (`unfolded`, "costs:<section>"); an unfolded section draws as before, in the Z3 bounds.
 // The folded row is pane-parts.tsx's since Z14, the map's sections fold the same way.
@@ -24,14 +24,15 @@ import type { StageCosts } from './core/attribution.mjs'
 import type { CallCost, CostData, ProjectSum } from './data'
 import { CATS } from './pane-parts'
 import type { Ctx, Parts } from './pane-parts'
+import { PX_PER_COLUMN } from './trail-draw'
 
 const MIN = 60_000
 const LATE_MS = 2 * MIN // a collector that began this much after the session missed part of it
 
 // The bounds of one drawing (AUDYT_MODOW Z3, P-023 pkt 7: a tree too big vanishes from the desktop
 // without a word). Agents, models and stages: the CARDS most expensive, in their own order, the
-// rest in one line with its sum. Figures in Kalam: each carries its own copy of the font (an Svg
-// is drawn apart from the others), so FIGURES a drawing — the sum and the tiles first, then the
+// rest in one line with its sum. Figures in drawn letters: each is an Svg of its own, so FIGURES a
+// drawing — the sum and the tiles first, then the
 // rows in their order — and every one past them as bold text in the same color. The calls'
 // chart: a column per call up to MAX_COLUMNS calls, as before; past them CHART_COLUMNS at most
 // (a column's hover card weighs ~1.4 k), neighbours sharing one.
@@ -145,9 +146,9 @@ export function costsView(c: Ctx, p: Parts, cd: CostData, s: CostsCtx) {
   // "Inna…" runs it without a number. Nothing is written before the keeper's scope card.
   // Both windows' buttons take the room of the wider set, so the two rulers end in one column
   // (E4, live 2026-10-15: five buttons by "limit 5 h", four by the week, rulers of two lengths);
-  // a native button in cells: its label at 6.8 px a character on 8.2 px cells, and its padding
+  // a native button in cells: its label at 6.8 px a character, and its padding
   const labelsOf = (t: LimitRows, w: LimitWindow) => [...presetsFor(w, t[w].value).map((v) => v === t[w].value ? `● ${v} %` : `${v} %`), 'Inna…']
-  const actCells = (labels: string[]) => labels.reduce((sum, l) => sum + Math.ceil((l.length * 6.8) / 8.2) + 3, 0) + labels.length - 1
+  const actCells = (labels: string[]) => labels.reduce((sum, l) => sum + Math.ceil((l.length * 6.8) / PX_PER_COLUMN) + 3, 0) + labels.length - 1
   const limitCard = (t: LimitRows) => costBox('cost-limit', [
     line('cost-limit-h', 'Próg limitu', THEME.title, true),
     ...(['five', 'week'] as const).map((w) => {

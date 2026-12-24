@@ -17,8 +17,8 @@ export const HIDDEN = '~u'
 
 const isNode = (n: unknown): n is Node => typeof n === 'object' && n !== null && 'type' in n
 
-// A drawing in the hidden copy keeps only its outer tag: the same size, none of the weight (a
-// Kalam heading carries its font; the copy is never seen)
+// A drawing in the hidden copy keeps only its outer tag: the same size, none of the weight
+// (the copy is never seen)
 const hollow = (svg: string) => { const end = svg.indexOf('>') + 1; return end > 0 ? svg.slice(0, end).replace(/\/>$/, '>') + '</svg>' : svg }
 
 // What only paints and never takes room: the hidden copy goes without it (Aneks F: every tab is

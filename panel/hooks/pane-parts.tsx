@@ -1,4 +1,4 @@
-// relai-panel: the parts every tab of the pane draws with — Kalam headings, icons, the surface's
+// relai-panel: the parts every tab of the pane draws with — drawn headings and icons, the surface's
 // own buttons with their flash, sections, cards, the well of the exact text, the confirmation card
 // and the tabs, and the figures, bars and legends the costs and the map share (E8, E3, E5).
 //
@@ -8,13 +8,16 @@
 
 import type { Elements, RenderChildren } from 'claude-code'
 import { pct, tokens, usd } from './fmt'
-import { COST_COLORS, HEADINGS, NAMES, RULE, SHEET, SHEET_DRAW, THEME, glyph, iconName, sheetEndSvg, sheetMiddleSvg, sheetTopSvg } from './core/theme.mjs'
+import { COST_COLORS, MOD_ICON_NAMES, NAMES, RULE, SHEET, SHEET_DRAW, THEME, glyph, iconName, sheetEndSvg, sheetMiddleSvg, sheetTopSvg } from './core/theme.mjs'
 import { HIDDEN, rekey } from './skin'
-import { HEADING_ART } from './core/heading-art.mjs'
-import { ICONS } from './core/icons.mjs'
+import { headingArt, headingText } from './core/headings.mjs'
+import { COMMAND_ICONS } from './core/icons-commands.mjs'
+import { MOD_ICONS } from './core/icons-mods.mjs'
+import { iconSvg } from './core/trailkit.mjs'
+import { wordArt } from './core/drawntext.mjs'
 import { plural } from './core/measure.mjs'
 import type { Group } from './core/measure.mjs'
-import { blocks, figureArt, stackBar } from './core/charts.mjs'
+import { blocks, stackBar } from './core/charts.mjs'
 import { shown } from './core/decisions.mjs'
 import type { Card, Fact } from './core/decisions.mjs'
 import type { PanelSaid, PanelView } from '../types'
@@ -58,7 +61,7 @@ export function treeWeight(node: unknown): number {
 // SZACUNEK between the measured points.
 export const DRAW_CHARS = 280_000
 export const isDrawable = (node: unknown): boolean => treeWeight(node) <= DRAW_LIMIT && JSON.stringify(node).length <= DRAW_CHARS
-// The column of a folded row's Kalam heading, in cells: the widest heading ("Wywołania w czasie") fits
+// The column of a folded row's heading, in cells: the widest heading ("Wywołania w czasie") fits
 const FOLD_HEAD = 28
 
 // The Select of a choice cannot hold an empty value: '' travels as this one
@@ -106,11 +109,11 @@ export function parts(c: Ctx) {
   const look = (what: 'title' | 'strong') => (can.textLook ? { weight: 'semibold' as const, ...(what === 'title' ? { size: 'heading' as const } : {}) } : { bold: true })
 
   // ---------- the pane's parts: one look for every tab and every later section ----------
-  // A heading in HEADINGS whose Kalam art is not generated yet reads as its words, never its key
+  // A heading of HEADINGS in the letters of the bars; where nothing is drawn, its words
   const heading = (key: string, color: string = THEME.mark) => {
-    const art = HEADING_ART[key]
+    const art = Svg ? headingArt(key) : null
     if (Svg && art) return <Svg key={`h-${key}`} source={art.svg} alt={art.text} width={art.width} height={art.height} />
-    return <Text bold color={color}>{art?.text ?? HEADINGS.find((h) => h.key === key)?.text ?? key}</Text>
+    return <Text bold color={color}>{headingText(key)}</Text>
   }
   // Icons, marks and buttons never shrink (PANEL_WASKI): in a row that runs out of room the
   // surface takes it from the text, which wraps, never from a control ("Otwórz" cut to "Otwó")
@@ -124,8 +127,8 @@ export function parts(c: Ctx) {
     ? <Box key={key} flexDirection="column" alignItems="flex-start" flexGrow={1} flexShrink={1}>{words}{act}</Box>
     : <Box key={key} flexDirection="row" alignItems="center" columnGap={isGui ? 2 : 1} flexGrow={1} flexShrink={1}>{words}{act}</Box>)
   const icon = (cmd: string, px: number) => {
-    const source = ICONS[iconName(cmd)]
-    if (Svg && source) return fixed(<Svg key={`icon-${cmd}`} source={source} alt={NAMES[cmd]?.[0] ?? cmd} width={px} height={px} />)
+    const art = COMMAND_ICONS[iconName(cmd)] ?? MOD_ICONS[MOD_ICON_NAMES[cmd] ?? '']
+    if (Svg && art) return fixed(<Svg key={`icon-${cmd}`} source={iconSvg(art, px).svg} alt={NAMES[cmd]?.[0] ?? cmd} width={px} height={px} />)
     return fixed(<Text color={THEME.accent}>●</Text>)
   }
   const mark = (name: string, color: string, px: number, alt: string) => {
@@ -146,7 +149,7 @@ export function parts(c: Ctx) {
     </Button>,
   )
   const flashBorder = (key: string, rest: string) => (isFlash(key) ? THEME.pressed : rest)
-  // A section: Kalam heading, one line saying what it is for, then its cards
+  // A section: its heading, one line saying what it is for, then its cards
   const section = (key: string, head: string, about: string, items: RenderChildren[]) => (
     <Box key={key} flexDirection="column" gap={isGui ? 1 : 0}>
       {heading(head)}
@@ -159,11 +162,11 @@ export function parts(c: Ctx) {
   // waits for the person's decision, and those boxes set their own; Łukasz 2026-10-15: "nadal mają
   // te takie dziwne jakieś bordery")
   const frame = (isOn: boolean) => (!isGui && isOn ? { borderStyle: 'round' } : {})
-  // A section folded to one row (brief v2 §7): its Kalam heading, one line with its key number,
+  // A section folded to one row (brief v2 §7): its heading, one line with its key number,
   // "▸ Rozwiń" / "▾ Zwiń"; unfolded, its content under the row. Folded by default and kept in
   // $.state as "<prefix>:<id>". Shared by the costs (Z2) and the map (AUDYT_MODOW Z14): a folded
   // section draws none of its content, which keeps the tree light (P-023 pkt 7).
-  // `head` names the Kalam heading when it is not "<prefix>-<id>"; `isNaturallyOpen` unfolds it
+  // `head` names the heading when it is not "<prefix>-<id>"; `isNaturallyOpen` unfolds it
   // until the person folds it (Pomoc: the sheet opens by itself while a search narrows it).
   const folded = (prefix: string, id: string, summary: string, content: () => RenderChildren[], isAlert = false, head = `${prefix}-${id}`, isNaturallyOpen = false) => {
     const isOpen = c.isUnfolded(`${prefix}:${id}`, isNaturallyOpen)
@@ -179,7 +182,7 @@ export function parts(c: Ctx) {
           {...frame(false)} borderColor={isAlert ? THEME.accent : THEME.line} backgroundColor={THEME.card}>
           {isStacked
             ? [<Box key={`${prefix}-${id}-top`} flexDirection="row" alignItems="center" justifyContent="space-between" columnGap={2}>
-                {/* In a Box the Kalam drawing is scaled to the room left by the button; standing
+                {/* In a Box the drawing is scaled to the room left by the button; standing
                     straight in the row it kept its width (live 2026-10-14: "Rozwiń" past the card) */}
                 <Box key={`${prefix}-${id}-head`} flexShrink={1}>{heading(head)}</Box>
                 {foldBtn}
@@ -244,7 +247,7 @@ export function parts(c: Ctx) {
   // Drawings are geometry only (charts.mjs); every word stands in a box the surface lays out.
   const barCols = Math.max(10, Math.min(width - 6, 60))
   const figure = (key: string, text: string, size: number, color: string) => {
-    const art = Svg ? figureArt(text, size, color) : null
+    const art = Svg && /\d/.test(text) ? wordArt(text, size, color) : null // "brak ceny" stays words
     if (Svg && art) return <Svg key={key} source={art.svg} alt={text} width={art.width} height={art.height} />
     return <Text key={key} bold color={color}>{text}</Text>
   }

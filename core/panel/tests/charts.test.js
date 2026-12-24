@@ -1,28 +1,24 @@
 'use strict';
 
-// Rysunki raportu kosztow (plan PANEL_CLAUDE, E3): liczby Kalamem o szerokosci z metryk fontu,
+// Rysunki raportu kosztow (plan PANEL_CLAUDE, E3): liczby rysowanymi literami o szerokosci z ich miar,
 // paski i kolumny bez tekstu w geometrii, odpowiedniki tekstowe dla terminala.
 
 const assert = require('node:assert/strict');
 const test = require('node:test');
 
 const c = require('../charts.mjs');
-const { NUMERALS } = require('../headings.mjs');
-const { NUMERAL_GLYPHS } = require('../theme.mjs');
+const { measure, wordArt } = require('../drawntext.mjs');
 
-test('the cut font carries every glyph a figure may hold, and nothing is guessed', () => {
-  assert.deepEqual(Object.keys(NUMERALS.advances).sort(), [...NUMERAL_GLYPHS].sort());
-  assert.ok(NUMERALS.font.length > 1000);
-});
-
-test('a figure is as wide as its advances; a character outside the cut font gives null', () => {
-  const a = c.figureArt('$0.42', 40, '#d9a134');
-  const em = ['$', '0', '.', '4', '2'].reduce((s, ch) => s + NUMERALS.advances[ch], 0);
-  assert.ok(a.width >= em * 40 && a.width <= em * 40 + 40 * 0.5, `width ${a.width} for ${em} em`);
+test('a figure is as wide as its letters, with no font inside; a character the letters lack gives null', () => {
+  const a = wordArt('$0.42', 40, '#d9a134');
+  assert.ok(a.width >= measure('$0.42', 40) && a.width <= measure('$0.42', 40) + 4, `width ${a.width}`);
   assert.match(a.svg, /viewBox="0 0 \d+ \d+"/);
-  assert.match(a.svg, />\$0\.42<\/text>/);
-  assert.ok(c.figureArt('$1.00', 40, '#000').width > c.figureArt('$1', 40, '#000').width, 'longer figure, wider art');
-  assert.equal(c.figureArt('12 zł', 40, '#000'), null, 'ł is not in the cut font');
+  assert.equal((a.svg.match(/<path transform=/g) || []).length, 5);
+  assert.doesNotMatch(a.svg, /<text|font-face/);
+  assert.ok(wordArt('$1.00', 40, '#000').width > wordArt('$1', 40, '#000').width, 'longer figure, wider art');
+  assert.ok(wordArt('12 zł', 40, '#000'), 'ł is one of the letters');
+  assert.equal(wordArt('12 \u6f22', 40, '#000'), null, 'a letter from outside');
+  for (const c of '$0123456789.,<%~kM ') assert.ok(wordArt(c, 20, '#000'), `a figure may hold "${c}"`);
 });
 
 test('the stack bar has a slice per non-zero value and no text', () => {

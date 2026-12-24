@@ -165,8 +165,8 @@ test('no object of a row reaches the next one, at any width', () => {
 
 test('the heaviest row stays under the limit of one Svg, with its titles escaped', () => {
   const all = [...objects, { key: 'reset', drawing: alarmClock(134), width: objectWidth('reset'), label: 'reset', value: '2:14 h', tone: 'ok', title: 'x' },
-    { key: 'five', drawing: slurp('five', 0.5, 'ok', 0.1), width: objectWidth('five'), label: 'limit 5 h', value: '50%', tone: 'ok', title: 'x', note: 'próg 90%' },
-    { key: 'week', drawing: slurp('week', 0.05, 'bad', 0.02), width: objectWidth('week'), label: 'tydzień', value: '95%', tone: 'bad', title: 'x' }];
+    { key: 'five', drawing: slurp('five', 0.5, 'ok'), width: objectWidth('five'), label: 'limit 5 h', value: '50%', tone: 'ok', title: 'x', note: 'próg 90%' },
+    { key: 'week', drawing: slurp('week', 0.05, 'bad'), width: objectWidth('week'), label: 'tydzień', value: '95%', tone: 'bad', title: 'x' }];
   const { svg } = objectRow(all, 1200);
   assert.ok(svg.length < SVG_LIMIT, `${svg.length} chars`);
   assert.match(svg, /<title>a &amp; &quot;b&quot; &lt;c&gt;<\/title>/);

@@ -61,6 +61,22 @@ export function letters(words, px, o) {
   return `<g ${o.attrs ?? ''} transform="translate(${r1(x)} ${r1(o.y)}) scale(${k.toFixed(4)} ${(-k).toFixed(4)})">${body}</g>`;
 }
 
+/**
+ * Words in one colour as a drawing of their own: a heading, a figure of the costs. null when the face lacks a letter: the
+ * caller then says them in the surface's own text.
+ * @param {string} words @param {number} px @param {string} color @param {string} [swash] the colour of a line drawn under them
+ * @returns {{ svg: string, width: number, height: number } | null}
+ */
+export function wordArt(words, px, color, swash = '') {
+  if (!isDrawable(words)) return null;
+  const width = Math.ceil(measure(words, px)) + 2;
+  const base = Math.round(px * 0.98);
+  const height = Math.round(px * 1.3) + (swash ? 5 : 0);
+  const under = base + Math.round(px * 0.26);
+  const line = swash ? `<path d="M2 ${under}C${r1(width * 0.3)} ${under + 4} ${r1(width * 0.6)} ${under - 3} ${width - 2} ${under + 1}" fill="none" stroke="${swash}" stroke-width="${r1(Math.max(2, px / 9))}" stroke-linecap="round"/>` : '';
+  return { svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}">${line}${letters(words, px, { x: 1, y: base, attrs: `fill="${color}"` })}</svg>`, width, height };
+}
+
 /** The colours of words by meaning, dark and light. */
 export const WORD_CSS = ':root{--t:#f3f1ea;--m:#b9b5a9;--run:#f0b84a;--ok:#5cc46f;--bad:#ff8f70;--here:#55d3ee}@media (prefers-color-scheme:light){:root{--t:#1b1a17;--m:#5d5a51;--run:#8a5a06;--ok:#2a6d1c;--bad:#a8321a;--here:#0b6f96}}';
 /** @typedef {'t' | 'm' | 'run' | 'ok' | 'bad' | 'here'} WordTone */

@@ -86,7 +86,7 @@ describe('the RelAI motif of the pane', () => {
     const svgs = [...walk(visible(await desk.drawn()) as RenderNode)].filter((n) => n.type === 'Svg')
     const icons = svgs.filter((n) => Object.values(NAMES).some(([name]) => (n.props as { alt?: string }).alt === name))
     expect(icons.length).toBe(FORMS.length)
-    expect(svgs.some((n) => (n.props as { alt?: string }).alt === 'Panel RelAI')).toBe(true) // the Kalam hero
+    expect(svgs.some((n) => (n.props as { alt?: string }).alt === 'Panel RelAI')).toBe(true) // the drawn hero
     await desk.unmount()
 
     const term = await $.ui.mount({ plugin: 'relai-panel', surface: 'terminal', ...pane(100) })

@@ -171,6 +171,7 @@ w wyzwalacz, przed pracą doczytujesz pełne brzmienie zasady z sekcji „Pełne
      wynik zapowiada (L-0380); pomiar na danych granicznych zaczynasz od asercji, że program je widzi
      (L-0406); stałą zależną od wersji programu mierzysz na tej wersji, a podgląd liczący tą samą stałą
      jej nie dowodzi (L-0407); polecenie czytające wejście dostaje `< /dev/null` (L-0408);
+     skrypt jednorazowy nie jest wyjątkiem od reguł backslasha i `cd` (L-0411);
      linie `git diff` wybierasz wykluczeniem nagłówków `---`/`+++`, nie `^-[^-]` (L-0346).
    - **Parsowanie:** separator niepoprzedzony znakiem ucieczki i liczba pól po podmianie; zbiór
      znaków zachowywanych wypisany raz; filtr „to nie przypadek” ma wyjątek dla linii o rzeczy
@@ -242,8 +243,9 @@ w wyzwalacz, przed pracą doczytujesz pełne brzmienie zasady z sekcji „Pełne
    Wielkość bierzesz z miary, którą próg opisuje, nie z wagi całego pliku (L-0377).
    Karta zgody na zależność podaje wielkość na dysku (L-0172). Liczba budżetu niesie jednostkę
    zdefiniowaną w instrumencie, a różnicę wobec poprzedniego etapu liczysz tym samym instrumentem na
-   drzewie poprzedniego commitu (L-0223).
-   (L-0034, L-0049, L-0053, L-0060, L-0065, L-0099, L-0104, L-0167, L-0172, L-0223)
+   drzewie poprzedniego commitu (L-0223). Próg czytelności nie jest ułamkiem wielkości, która sama
+   skacze: szerszy widok nie pokazuje mniej niż węższy (L-0409).
+   (L-0034, L-0049, L-0053, L-0060, L-0065, L-0099, L-0104, L-0167, L-0172, L-0223, L-0409)
 7. **Wartość czytana maszynowo ma kotwicę i zamkniętą listę brzmień:** od początku komórki, wybór
    linii po wartości, nierozpoznane = cisza. Rdzeń z diakrytykami łapiesz klasą znaków języka, nie
    `\w`, i tylko w brzmieniu wartości, nie w całej komórce. Koszt zamkniętej listy (pozycje, które
@@ -784,6 +786,27 @@ w wyzwalacz, przed pracą doczytujesz pełne brzmienie zasady z sekcji „Pełne
   samym `cat > /dev/null` czekało na wejście, aż minął limit 2 minut. Powtórka L-0276 i L-0327 na plikach poza repozytorium.
 - **Zasada (zasada 5):** podmianę w skrypcie roboczym też robisz przez Edit albo plik z asercją „dokładnie jedno trafienie”.
   Polecenie, które czyta wejście, dostaje `< /dev/null`.
+
+### L-0409 — Próg liczony jako ułamek wysokości, która skacze: szerszy panel pokazywał mniej · 2026-12-24 · AKTYWNA
+
+- **Trigger:** NOWY_WYGLAD E2. Scena ma wysokość 66, 84 albo 100 px, zależnie od szerokości. Próg „czy droga etapów jeszcze się
+  mieści” był ułamkiem tej wysokości, więc tuż za skokiem szerszy panel tracił etapy, które węższy pokazywał.
+- **Zasada (zasada 6):** próg czytelności podajesz w pikselach albo w skali rysunku, nie jako ułamek wielkości, która sama
+  skacze. Test przechodzi szerokości po kolei i sprawdza, że szerszy panel nie pokazuje mniej niż węższy.
+
+### L-0410 — Wzór zapisał parametry kształtów bez rozmiaru wejścia i bez rodzaju pliku · 2026-12-24 · AKTYWNA
+
+- **Trigger:** NOWY_WYGLAD E2. `WZOR.md` podawał kolory, jednostki, `eps` i `minArea`, a kształty i tak wychodziły inne niż przyjęte.
+  Brakowało wysokości 720 px i tego, że wejściem były oryginalne PNG, a nie stratne WebP z repo. Odtworzenie wymagało serii prób.
+- **Zasada (zasada 1):** przepis na odtworzenie wyniku zawiera też wejście: który plik, w jakim formacie i rozmiarze. Zanim go
+  zapiszesz, uruchamiasz go od zera i porównujesz wynik z przyjętym.
+
+### L-0411 — Backslash w heredocu i gołe `cd` wróciły mimo strażnika · 2026-12-24 · AKTYWNA
+
+- **Trigger:** NOWY_WYGLAD E2, skrypty robocze. Dwa razy padło gołe `cd` (raz sesja została w innym folderze), a podmiany z backslashem
+  szły przez heredoc i `sed`. Powtórka L-0116, L-0298 i L-0408 w tej samej sytuacji: szybki skrypt jednorazowy.
+- **Zasada (zasada 5):** skrypt jednorazowy nie jest wyjątkiem. Tekst z backslashem powstaje narzędziem Write, a ścieżka stoi
+  w argumencie polecenia.
 
 ## Lekcje zwinięte
 

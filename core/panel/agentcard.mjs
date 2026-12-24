@@ -3,12 +3,12 @@
 // Rebuilt on 2026-10-23 after the live review of the Pixel Art card ("nieczytelne", no padding,
 // the "Szczegóły" button too big): the card's words are the mod's own Text — they wrap to any
 // width of the pane and grow with the app's zoom — and only two things are drawn: the agent's name
-// in Hanken Grotesk, larger than the rest (the font Łukasz picked, variant D), and the frame under
+// in the letters of the bars, larger than the rest (Nunito since NOWY_WYGLAD E2), and the frame under
 // the card with a shadow in the agent's colour. Text in a drawing cannot wrap to a width the mod
 // does not know, which is what broke every drawn layout before. Pure functions; same ESM rule as
 // the rest of core/panel.
 
-import { HANKEN } from './hanken.mjs';
+import { isDrawable, wordsSvg } from './drawntext.mjs';
 import { KEY_SAMPLE, ROOT, SHEET } from './theme.mjs';
 
 /**
@@ -41,52 +41,17 @@ export function contextWords(used, model) {
   return `Kontekst: ${kTokens(used)} z ${kTokens(win)} tokenów okna modelu`;
 }
 
-/** The name's size and how far the drawing reaches above the cap height (accents) and below. */
-export const NAME_FONT = Object.freeze({ size: 16, top: 900, bottom: 250 });
-
-const advanceOf = (ch) => (HANKEN[ch] ?? HANKEN['…'])[1];
-
-/** A name's width in CSS px at `size`. */
-export function nameWidth(text, size = NAME_FONT.size) {
-  return Math.ceil([...String(text)].reduce((w, ch) => w + advanceOf(ch), 0) * size / 1000);
-}
+/** The size of the name, CSS px. */
+const NAME_SIZE = 16;
 
 /**
- * The agent's name in Hanken Grotesk as an outline drawing: no font inside, each letter defined
- * once (<defs>) and placed with <use>; the colour of the app's text in each look. A name wider than
- * `maxPx` ends with an ellipsis.
+ * The agent's name in the letters of the bars, in the colour of the app's text in each look; a letter they lack becomes
+ * an ellipsis, and a name wider than `maxPx` ends with one.
  * @param {string} name @param {number} maxPx @returns {{ svg: string, width: number, height: number }}
  */
 export function nameSvg(name, maxPx) {
-  const { size, top, bottom } = NAME_FONT;
-  let chars = [...String(name)].map((ch) => (HANKEN[ch] ? ch : '…'));
-  if (nameWidth(chars.join(''), size) > maxPx) {
-    while (chars.length > 1 && nameWidth(`${chars.join('')}…`, size) > maxPx) chars = chars.slice(0, -1);
-    chars = [...chars.join('').trimEnd(), '…'];
-  }
-  const used = new Map();
-  const uses = [];
-  let x = 0;
-  for (const ch of chars) {
-    if (ch !== ' ') {
-      const id = `hk${ch.codePointAt(0).toString(16)}`;
-      used.set(id, HANKEN[ch][0]);
-      uses.push(`<use href="#${id}" x="${x}"/>`);
-    }
-    x += advanceOf(ch);
-  }
-  const w = Math.max(1, x);
-  const h = top + bottom;
-  const width = Math.ceil(w * size / 1000);
-  const height = Math.ceil(h * size / 1000);
-  const defs = [...used].map(([id, d]) => `<path id="${id}" d="${d}"/>`).join('');
-  return {
-    svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 ${-top} ${w} ${h}" width="${width}" height="${height}">`
-      + `<style>.n{fill:${KEY_SAMPLE.dark.text}}@media (prefers-color-scheme: light){.n{fill:${KEY_SAMPLE.light.text}}}</style>`
-      + `<defs>${defs}</defs><g class="n" transform="scale(1 -1)">${uses.join('')}</g></svg>`,
-    width,
-    height,
-  };
+  const words = [...String(name)].map((c) => (isDrawable(c) ? c : '…')).join('');
+  return wordsSvg([{ words, tone: 't' }], NAME_SIZE, maxPx - 1);
 }
 
 

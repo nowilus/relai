@@ -2,7 +2,7 @@
 // plan's STATUS.md, in one card of the RelAI cards above the prompt (BAND, E9), with a second row
 // while a confirmation card waits (brief v2, AUDYT_MODOW Z1). The /relai-panel
 // command opens a side pane with the forms of the 16 RelAI commands, the cheat sheet and the
-// session phrases, drawn in the RelAI motif (E8): cards with the command icons, Kalam headings.
+// session phrases, drawn in the RelAI motif (E8): cards with the command icons, drawn headings.
 // Brief v2 (AUDYT_MODOW Z2): the title and the tabs in one row, "Teraz" with one main action, two
 // recommended cards and twelve one-line rows, the costs' sections folded, "Pomoc" for the sheet
 // and the phrases. A desktop draws the SVG; the terminal gets the same as text, in the same colors.
@@ -485,7 +485,7 @@ export const register: Register = (on) => {
     }
     const el = $.ui.resolve(e)
     const { Box, Text } = el
-    // A desktop draws SVG: icons and Kalam headings. The terminal gets text in the same colors.
+    // A desktop draws SVG: icons and headings. The terminal gets text in the same colors.
     // Decided by the surface, not by `'Svg' in el`: the terminal's table carries the key at run
     // time and drops what it draws (2.1.293, measured by theme.test.ts in E8).
     const Svg = (e.surface === 'desktop' || e.surface === 'vscode') && 'Svg' in el ? el.Svg : null

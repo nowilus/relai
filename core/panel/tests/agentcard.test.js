@@ -1,14 +1,15 @@
 'use strict';
 
 // Karta agenta RelAI Agents (odnoga AGENTS_KRABY, przebudowa 2026-10-23 po przegladzie na zywo):
-// slowa karty to tekst modu, rysowane jest tylko imie (Hanken Grotesk, kontury liter) i ramka
+// slowa karty to tekst modu, rysowane jest tylko imie (litery paskow) i ramka
 // z cieniem w barwie agenta; okno kontekstu z nazwy modelu.
 
 const assert = require('node:assert/strict');
 const test = require('node:test');
 
 const c = require('../agentcard.mjs');
-const { HANKEN } = require('../hanken.mjs');
+const { isDrawable, measure } = require('../drawntext.mjs');
+const { LETTERS } = require('../letters.mjs');
 const { twoTone } = require('../theme.mjs');
 
 const HUE = '#8a5aa8';
@@ -26,27 +27,31 @@ test('the window comes from the model name: [1m] is the long one, anything else 
   assert.equal(c.contextWords(500_000, 'claude-opus-5-5[1m]'), 'Kontekst: 500K z 1M tokenów okna modelu');
 });
 
-test('Hanken has every letter of a Polish name, and the outlines are its own (SIL OFL)', () => {
-  for (const ch of 'ĄĆĘŁŃÓŚŹŻąćęłńóśźżABCZabcz0123456789 …') assert.ok(HANKEN[ch], ch);
-  assert.match(HANKEN.A[0], /^M/);
+test('the drawn letters hold every letter of a Polish name', () => {
+  for (const ch of 'ĄĆĘŁŃÓŚŹŻąćęłńóśźżABCZabcz0123456789 …') assert.ok(isDrawable(ch), ch);
 });
 
-test('the name is drawn once a letter, in the text colour of each look, and twoTone leaves it alone', () => {
+const lettersIn = (svg) => (svg.match(/<path transform=/g) || []).length;
+
+test('the name is drawn letter by letter, in the text colour of each look, and twoTone leaves it alone', () => {
   const n = c.nameSvg('Anna Ania', 400);
-  assert.equal(n.svg.split('<path id="hk41"').length - 1, 1);
-  assert.equal(n.svg.split('href="#hk6e"').length - 1, 3);
-  assert.match(n.svg, /\.n\{fill:#f0efec\}@media \(prefers-color-scheme: light\)\{\.n\{fill:#0b0b0b\}\}/);
+  assert.equal(lettersIn(n.svg), 8);
+  assert.match(n.svg, /--t:#f3f1ea/);
+  assert.match(n.svg, /prefers-color-scheme:light\)\{:root\{--t:#1b1a17/);
   assert.equal(twoTone(n.svg), n.svg);
-  assert.equal(n.height, Math.ceil((c.NAME_FONT.top + c.NAME_FONT.bottom) * c.NAME_FONT.size / 1000));
-  assert.equal(n.width, c.nameWidth('Anna Ania'));
+  assert.ok(n.width >= measure('Anna Ania', 16) && n.width <= measure('Anna Ania', 16) + 3);
 });
 
 test('a name wider than its room ends with an ellipsis and keeps to the room', () => {
   const long = c.nameSvg('Bóbr Bartłomiej Długie Imię Agenta', 90);
   assert.ok(long.width <= 90, String(long.width));
-  assert.ok(long.svg.includes('href="#hk2026"'));
-  // Positive control: a short name is whole, no ellipsis
-  assert.ok(!c.nameSvg('Lis', 90).svg.includes('hk2026'));
+  assert.ok(lettersIn(long.svg) < 30);
+  assert.ok(long.svg.includes(LETTERS['…'][0]), 'the ellipsis');
+  assert.equal(long.height, c.nameSvg('Lis', 90).height);
+  assert.ok(!c.nameSvg('Lis', 90).svg.includes(LETTERS['…'][0]));
+  // Positive control: a short name is whole; a letter from outside becomes the ellipsis, never a gap
+  assert.equal(lettersIn(c.nameSvg('Lis', 90).svg), 3);
+  assert.equal(c.nameSvg('Li\u6f22', 90).svg, c.nameSvg('Li…', 90).svg);
 });
 
 test('a drawn name costs the tree a few thousand characters (DESIGN.md §9)', () => {

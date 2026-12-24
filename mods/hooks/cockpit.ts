@@ -298,9 +298,9 @@ export function scopeFacts(row: ScopeRow, want: boolean): { facts: Array<[string
  * The pane width (bodyColumns) below which a row's tail, switch and arrow go under its name: one
  * decision for the whole pane, as STACK_BELOW in panel/hooks/pane-parts.tsx. Set by narrow.test.ts:
  * the narrowest width at which every row of the machine's data (a hook's "UserPromptSubmit", its lock
- * and the arrow the widest) still gives its name 12 cells — 12.1 at 46, 11.1 at 45.
+ * and the arrow the widest) still gives its name 12 cells — 12.8 at 49, 11.8 at 48 (a cell of 7.5 px).
  */
-export const STACK_BELOW = 46
+export const STACK_BELOW = 49
 
 /** How often an open pane reads the disk again, so another chat's switch shows here (plan, section 8; SZACUNEK). */
 export const REFRESH_MS = 5_000

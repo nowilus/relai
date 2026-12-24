@@ -64,7 +64,7 @@ export const FORM_ON_TOP = 'commands:form-on-top'
 export function commandTabs(c: Ctx, parts: Parts, s: CommandsCtx) {
   const { el, isGui } = c
   const { Box, Text, Input, Select } = el
-  const { heading, icon, btn, textAndAct, flashBorder, frame, well, ruled } = parts
+  const { heading, figure, icon, btn, textAndAct, flashBorder, frame, well, ruled } = parts
   const { data: d, picked, values: all, chat, canNew, clean, pick } = s
   // A form opened from Pomoc stands above the list, seen without scrolling (USPRAWNIENIA_PANELU E4, U3);
   // one opened by its row stands under it
@@ -93,7 +93,7 @@ export function commandTabs(c: Ctx, parts: Parts, s: CommandsCtx) {
     )
   }
 
-  // A mod form's title in the surface's font: the Kalam names are drawn for the RelAI commands only
+  // A mod form's title: HEADINGS names the RelAI commands only
   const modTitle = (c: string) => MOD_FORMS.find((f) => f.command === c)?.title ?? ''
 
   // The open form of a card: options, the exact text, then "Wyślij" only when it can go out
@@ -125,7 +125,7 @@ export function commandTabs(c: Ctx, parts: Parts, s: CommandsCtx) {
     return (
       <Box key="form" flexDirection="column" gap={isGui ? 1 : 0} paddingX={isGui ? 2 : 1} paddingY={isGui ? 1 : 0}
         borderStyle="round" borderColor={flashBorder(isCarded ? 'prepare' : 'send', THEME.accent)} backgroundColor={THEME.cardOn}>
-        {modTitle(c) ? <Text key="mod-title" bold color={THEME.accentText}>{modTitle(c)}</Text> : heading(`name-${c}`, THEME.accentText)}
+        {modTitle(c) ? figure('mod-title', modTitle(c), 20, THEME.accentText) : heading(`name-${c}`, THEME.accentText)}
         {fields.length ? fields : [<Text key="no-options" color={THEME.body}>{isCarded ? 'Ta komenda nie ma opcji — przygotuj kartę i potwierdź.' : 'Ta komenda nie ma opcji — wystarczy ją wysłać.'}</Text>]}
         {isStage ? [<Select key="f-chat" label="Sesja: " value={chat} options={chats}
           onSelect={(v) => s.setChat(chats.find((o) => o.value === v)?.value ?? 'fresh')} />] : []}
@@ -232,7 +232,7 @@ export function commandTabs(c: Ctx, parts: Parts, s: CommandsCtx) {
       </Box>
     )
   }
-  // A group: its Kalam heading over one card holding its rows (a desktop; the terminal: the rows)
+  // A group: its heading over one card holding its rows (a desktop; the terminal: the rows)
   const group = (key: string, head: string, commands: readonly string[], isFeatured: boolean) => (
     <Box key={key} flexDirection="column">
       {heading(head)}

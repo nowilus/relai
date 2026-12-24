@@ -18,7 +18,7 @@ import { TOOL_KIND_WORD } from './core/agents.mjs'
 import { AGENT_HUES, CARD_BAR, GLYPH_WIDTH, ROLES, cardBarSvg, mascotGlyph } from './core/mascots.mjs'
 import { agentFigureSvg } from './core/agentfigure.mjs'
 import { CARD_FRAME, cardFrameEndSvg, cardFrameMiddleSvg, cardFrameTopSvg, contextWords, modelName, nameSvg } from './core/agentcard.mjs'
-import { HEADING_ART } from './core/headings-progress.mjs'
+import { headingArt, headingText } from './core/headings.mjs'
 import { THEME } from './core/theme.mjs'
 import { clip, duration, tokens, usd } from './fmt'
 
@@ -101,9 +101,9 @@ export function agentsPane(el: AnyTable, isGui: boolean, p: AgentsPane): RenderC
     <Box key={key} flexGrow={o.grow ?? 1} flexShrink={1} width={0}><Text bold={o.isBold === true} color={color} wrap="truncate">{words}</Text></Box>
 
   const heading = (() => {
-    const art = HEADING_ART.agents
+    const art = Svg ? headingArt('agents') : null
     if (Svg && art) return <Svg key="h-agents" source={art.svg} alt={art.text} width={art.width} height={art.height} />
-    return <Text key="h-agents" bold color={THEME.mark}>{art?.text ?? 'Agenci sesji'}</Text>
+    return <Text key="h-agents" bold color={THEME.mark}>{headingText('agents')}</Text>
   })()
 
   // Tiles: only figures the measurements and the list hold, never a guessed one
@@ -204,7 +204,7 @@ export function agentsPane(el: AnyTable, isGui: boolean, p: AgentsPane): RenderC
   }
 
   // ---------- the agent's card on the desktop (rebuilt 2026-10-23, ui-ux-pro-max review) ----------
-  // One idea a line, read top down: who (character, name in Hanken, role and model) and how it
+  // One idea a line, read top down: who (character, drawn name, role and model) and how it
   // stands; what it was asked; what it does now; what it cost. Words are the mod's Text, so they
   // wrap in a narrow pane and grow with the app's zoom; only the name and the frame are drawn.
   // The steps open under the card from a short button at the end of the figures' line (live

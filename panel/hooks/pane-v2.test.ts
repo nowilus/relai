@@ -142,7 +142,7 @@ const FEATURED_V2 = ['relai-stage', 'relai-prompt']
 const ROWS = FORMS.map((f) => f.command).filter((c) => !FEATURED_V2.includes(c))
 
 describe('the header and the "Teraz" bar (brief v2 §6.1–6.2)', () => {
-  test('one row: the Kalam title and the six tabs in the order of use; no sentence about 14 commands', async ($, on) => {
+  test('one row: the drawn title and the six tabs in the order of use; no sentence about 14 commands', async ($, on) => {
     world(on)
     for (const surface of ['desktop', 'terminal'] as const) {
       const ui = await open($, surface)
@@ -415,7 +415,7 @@ describe('the costs tab (brief v2 §7, P3)', () => {
     for (const surface of ['terminal', 'desktop'] as const) {
       const ui = await open($, surface)
       await ui.press({ key: 'tab-costs' })
-      // The figure: Kalam on a desktop (its alt), text on the terminal
+      // The figure: drawn on a desktop (its alt), text on the terminal
       const cache = await ui.find({ key: 'cost-cache' })
       const figure = surface === 'desktop' ? String([...walk(cache)].find((n) => n.type === 'Svg')?.props?.alt ?? '') : textOf(cache)
       expect(figure).toMatch(/^\d{1,3} %/)
@@ -427,7 +427,7 @@ describe('the costs tab (brief v2 §7, P3)', () => {
         expect(textOf(await ui.find({ key: `costs-${s}-sum` })).length).toBeGreaterThan(3)
         expect(props(await ui.find({ key: `fold-costs:${s}` })).label).toBe('▸ Rozwiń')
         expect(await ui.find({ key: CONTENT[s]! })).toBeUndefined()
-        if (surface === 'desktop') expect([...walk(row)].some((n) => n.type === 'Svg')).toBe(true) // the Kalam heading
+        if (surface === 'desktop') expect([...walk(row)].some((n) => n.type === 'Svg')).toBe(true) // the drawn heading
       }
       expect(textOf(await ui.find({ key: 'costs-turns-sum' }))).toContain('3 wywołania w 3 turach')
       expect(textOf(await ui.find({ key: 'costs-agents-sum' }))).toMatch(/\d+ %/)

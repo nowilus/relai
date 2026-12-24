@@ -53,6 +53,8 @@ function road(at) {
   const place = mix(abc, bcd);
   return { place, wayIn: [p[0], ab, abc, place], wayOut: [place, bcd, cd, p[3]] };
 }
+/** Where a stage stands on its tile, in the tile's px. @param {number} at @returns {Point} */
+export const stagePlace = (at) => road(at).place;
 /** One half of a stage's road; it runs a little past the border, so no edge of it shows there. */
 function way(/** @type {Point[]} */ c, /** @type {boolean} */ isWalked, /** @type {'in' | 'out'} */ side) {
   const d = side === 'in' ? `M-2 ${c[0][1]}H0C${xy(c[1])} ${xy(c[2])} ${xy(c[3])}` : `M${xy(c[0])}C${xy(c[1])} ${xy(c[2])} ${xy(c[3])}h2`;

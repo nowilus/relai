@@ -5,7 +5,7 @@
 // patterns keep ONE source: secret-scan.js. This tool cuts its CommonJS frame (shebang,
 // 'use strict', module.exports and the CLI block) and adds an ESM export; sync-panel-core.js
 // writes the result as secret-scan.mjs into the copy folder of each mod that imports it, and
-// --check compares it, as it does for icons.mjs. The copy is never edited by hand.
+// --check compares it. The copy is never edited by hand.
 
 const fs = require('fs');
 const path = require('path');

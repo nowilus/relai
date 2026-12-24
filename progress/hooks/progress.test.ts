@@ -1,6 +1,7 @@
 import { describe, expect, mock, test, type TestBody } from 'claude-code/testing'
 import type { On, RenderNode, TurnStepResult } from 'claude-code'
 import { agentCost } from './core/agents.mjs'
+import { LETTERS } from './core/letters.mjs'
 import { parseRecords } from './core/measure.mjs'
 import { PRICING, parsePriceFile, priceAt, priceLists } from './core/pricing.mjs'
 import { usd } from './fmt'
@@ -325,8 +326,8 @@ describe('the agents pane', () => {
     expect(alts).toContain('Lis Leon, lis — Analityk, kolor gliniany')
     const pet = svgs.find((x) => String(((x as { props?: { source?: string } }).props ?? {}).source ?? '').includes('class="af-breathe"'))
     expect(pet).toBeDefined() // a running agent's figure moves
-    // The name in Hanken, drawn as outlines
-    expect(svgs.some((x) => String(((x as { props?: { source?: string } }).props ?? {}).source ?? '').includes('<path id="hk4c"'))).toBe(true)
+    // The name in drawn letters: its first one is an L
+    expect(svgs.some((x) => String(((x as { props?: { source?: string } }).props ?? {}).source ?? '').includes(`d="${LETTERS.L?.[0]}"`))).toBe(true)
     const card = seenOf(await gui.find({ key: `agent-${AGENT}` }))
     expect(card).toContain('▶ Szuka „roleOf”') // what it does now, under its task
     expect(card).toContain('Analityk')
