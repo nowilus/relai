@@ -9,10 +9,12 @@
 
 import type { Elements, RenderChildren, RenderElement } from 'claude-code'
 import type { AgentRun } from './core/agents.mjs'
+import { pl, translator } from './core/lang.mjs'
+import { EN } from './core/words-agent-pane.mjs'
 import { type OpenLayout, cellsOf, openLayout } from './agents-layout'
 import { TILE, agentFigureSvg, agentTileSvg, moreTileSvg } from './core/agentfigure.mjs'
 import { contextWords, kTokens, modelName, windowOf } from './core/agentcard.mjs'
-import { ROLES, mascotGlyph } from './core/mascots.mjs'
+import { ROLES, mascotGlyph, mascotWords } from './core/mascots.mjs'
 import { drawnButton } from './core/drawnbutton.mjs'
 import { isDrawable, measure, wordsSvg } from './core/drawntext.mjs'
 import { objectRow, rowLayout } from './core/objectrow.mjs'
@@ -60,7 +62,10 @@ const CONTEXT = { mid: 0.6, bad: 0.85 } as const
 /** The hand of a finished agent's stopwatch goes round once an hour. */
 const HOUR = 3_600_000
 
-const WORD: Readonly<Record<AgentRun['status'], string>> = { running: 'działa', done: 'skończył', stopped: 'przerwany', failed: 'błąd' }
+const tr = translator(EN)
+
+const STATE: Readonly<Record<AgentRun['status'], string>> = { running: pl('działa'), done: pl('skończył'), stopped: pl('przerwany'), failed: pl('błąd') }
+const wordOf = (s: AgentRun['status']) => tr(STATE[s])
 
 const STATE_TONE: Readonly<Record<AgentRun['status'], WordTone>> = { running: 'run', done: 'ok', stopped: 'm', failed: 'bad' }
 const phaseOf = (a: AgentRun) => (a.at % 997) / 997
@@ -69,13 +74,14 @@ const shortName = (name: string) => name.split(' ').slice(1).join(' ') || name
 
 /** What an agent does now, or how it ended. */
 export function agentLine(a: AgentRun): string {
-  if (a.status !== 'running') return `${WORD[a.status]} · ${stepsWord(a.calls)}`
-  return a.tools[a.tools.length - 1]?.live ?? 'zaczyna'
+  if (a.status !== 'running') return `${wordOf(a.status)} · ${stepsWord(a.calls)}`
+  return a.tools[a.tools.length - 1]?.live ?? tr`zaczyna`
 }
 
-/** 2–4, 22–24, but not 12–14: the numbers that take the other Polish plural. */
-const isFew = (n: number) => n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20)
-const stepsWord = (n: number) => `${n} ${n === 1 ? 'krok' : isFew(n) ? 'kroki' : 'kroków'}`
+const stepsWord = (n: number) => tr.count(n, 'krok', 'kroki', 'kroków')
+const runningWord = (n: number) => tr.noun(n, 'pracuje', 'pracują', 'pracuje')
+const endedWord = (n: number) => tr.noun(n, 'skończył', 'skończyli', 'skończyło')
+const brokenWord = (n: number) => tr.noun(n, 'przerwany', 'przerwani', 'przerwanych')
 
 /** "2 pracują · 3 skończyło · 1 przerwany" */
 export function agentsSummary(list: readonly AgentRun[]): string {
@@ -83,9 +89,9 @@ export function agentsSummary(list: readonly AgentRun[]): string {
   const ended = list.filter((a) => a.status === 'done').length
   const broken = list.length - running - ended
   return [
-    ...(running ? [`${running} ${isFew(running) ? 'pracują' : 'pracuje'}`] : []),
-    ...(ended ? [`${ended} ${ended === 1 ? 'skończył' : isFew(ended) ? 'skończyli' : 'skończyło'}`] : []),
-    ...(broken ? [`${broken} ${broken === 1 ? 'przerwany' : isFew(broken) ? 'przerwani' : 'przerwanych'}`] : []),
+    ...(running ? [`${running} ${runningWord(running)}`] : []),
+    ...(ended ? [`${ended} ${endedWord(ended)}`] : []),
+    ...(broken ? [`${broken} ${brokenWord(broken)}`] : []),
   ].join(' · ')
 }
 
@@ -105,13 +111,13 @@ export function agentObjects(a: AgentRun, now: number, cost: Cost) {
   const used = a.context / window
   const tone: Tone = !a.context ? 'none' : used >= CONTEXT.bad ? 'bad' : used >= CONTEXT.mid ? 'mid' : 'ok'
   const isPriced = cost !== null && cost.usd !== null
-  const price = isPriced ? usd(cost.usd) : 'brak'
+  const price = isPriced ? usd(cost.usd) : tr`brak`
   return [
-    { key: 'time', drawing: stopwatch(Math.max(0, Math.min(1, ms / HOUR)), 'ok'), width: objectWidth('cache'), label: 'czas', value: time, tone: 'ok' as Tone, title: `${a.status === 'running' ? 'Pracuje od' : 'Pracował'} ${duration(ms)}` },
-    { key: 'steps', drawing: shoe(), width: objectWidth('steps'), label: 'kroki', value: String(a.calls), tone: 'ok' as Tone, title: `${stepsWord(a.calls)}: tyle razy użył narzędzia` },
-    { key: 'context', drawing: slurp('ctx', a.context ? Math.max(0, 1 - used) : null, tone), width: objectWidth('ctx'), label: 'kontekst', value: a.context ? kTokens(a.context) : 'brak', tone, title: contextWords(a.context, a.model) },
-    { key: 'cost', drawing: coin(), width: objectWidth('cost'), label: 'koszt', value: price, tone: isPriced ? 'ok' as Tone : 'none' as Tone, title: isPriced ? `${price} według cennika API${cost.isPartial ? ', część kroków bez ceny' : ''}` : 'Koszt: brak pomiaru' },
-    { key: 'model', drawing: robot(), width: objectWidth('model'), label: 'model', value: modelName(a.model).split(' · ')[0]!, tone: 'ok' as Tone, title: `Model: ${modelName(a.model)}` },
+    { key: 'time', drawing: stopwatch(Math.max(0, Math.min(1, ms / HOUR)), 'ok'), width: objectWidth('cache'), label: tr`czas`, value: time, tone: 'ok' as Tone, title: a.status === 'running' ? tr`Pracuje od ${duration(ms)}` : tr`Pracował ${duration(ms)}` },
+    { key: 'steps', drawing: shoe(), width: objectWidth('steps'), label: tr`kroki`, value: String(a.calls), tone: 'ok' as Tone, title: tr`${stepsWord(a.calls)}: tyle razy użył narzędzia` },
+    { key: 'context', drawing: slurp('ctx', a.context ? Math.max(0, 1 - used) : null, tone), width: objectWidth('ctx'), label: tr`kontekst`, value: a.context ? kTokens(a.context) : tr`brak`, tone, title: contextWords(a.context, a.model) },
+    { key: 'cost', drawing: coin(), width: objectWidth('cost'), label: tr`koszt`, value: price, tone: isPriced ? 'ok' as Tone : 'none' as Tone, title: isPriced ? `${tr`${price} według cennika API`}${cost.isPartial ? tr`, część kroków bez ceny` : ''}` : tr`Koszt: brak pomiaru` },
+    { key: 'model', drawing: robot(), width: objectWidth('model'), label: tr`model`, value: modelName(a.model).split(' · ')[0]!, tone: 'ok' as Tone, title: tr`Model: ${modelName(a.model)}` },
   ]
 }
 
@@ -125,18 +131,14 @@ export function agentsBar(el: AnyTable, isGui: boolean, p: AgentsBar): RenderEle
   const running = all.filter((a) => a.status === 'running')
   const done = all.filter((a) => a.status === 'done')
   const broken = all.filter((a) => a.status === 'stopped' || a.status === 'failed')
-  const words = {
-    running: isFew(running.length) ? 'pracują' : 'pracuje',
-    done: done.length === 1 ? 'skończył' : isFew(done.length) ? 'skończyli' : 'skończyło',
-    broken: broken.length === 1 ? 'przerwany' : isFew(broken.length) ? 'przerwani' : 'przerwanych',
-  }
+  const words = { running: runningWord(running.length), done: endedWord(done.length), broken: brokenWord(broken.length) }
   const titled = (key: keyof typeof words, list: readonly AgentRun[]) => ({ count: list.length, title: (measure(`${list.length}  ${words[key]}`, SIZE.title) + 4) / PX_PER_COLUMN })
   const lay: OpenLayout = openLayout(p.columns, { running: titled('running', running), done: titled('done', done), broken: titled('broken', broken) })
 
   const figure = (a: AgentRun, px: number) => {
     const role = ROLES[a.role] ?? ROLES.worker
     if (Svg) {
-      return <Box key="figure" flexShrink={0}><Svg source={agentFigureSvg(a.role, a.hue, { status: a.status, phase: phaseOf(a), px })} alt={`${a.name}, ${role.animal} — ${role.role}, ${WORD[a.status]}`} width={px} height={px} /></Box>
+      return <Box key="figure" flexShrink={0}><Svg source={agentFigureSvg(a.role, a.hue, { status: a.status, phase: phaseOf(a), px })} alt={tr`${a.name}, ${mascotWords(role.animal)} — ${mascotWords(role.role)}, ${wordOf(a.status)}`} width={px} height={px} /></Box>
     }
     return <Box key="figure" flexShrink={0}><Text color={a.status === 'running' ? KEY.running : KEY.muted}>{mascotGlyph(a.status === 'running')[0]}</Text></Box>
   }
@@ -176,8 +178,8 @@ export function agentsBar(el: AnyTable, isGui: boolean, p: AgentsBar): RenderEle
   const more = shownInRow.length - row.length
 
   // The toggle keeps its corner, top right, in both states; open, the pane's button stands under it
-  const toggle = button({ key: 'agents-toggle', role: 'main', onPress: p.onToggle, ...(p.isOpen ? { label: 'Zwiń', icon: 'up', title: 'Zwiń pasek agentów' } : { label: 'Rozwiń', icon: 'down', title: 'Rozwiń pasek agentów' }) })
-  const toPane = button({ key: 'agents-pane', label: 'Panel', icon: 'pane', role: 'calm', title: 'Otwórz panel agentów', onPress: p.onPane })
+  const toggle = button({ key: 'agents-toggle', role: 'main', onPress: p.onToggle, ...(p.isOpen ? { label: tr`Zwiń`, icon: 'up', title: tr`Zwiń pasek agentów` } : { label: tr`Rozwiń`, icon: 'down', title: tr`Rozwiń pasek agentów` }) })
+  const toPane = button({ key: 'agents-pane', label: 'Panel', icon: 'pane', role: 'calm', title: tr`Otwórz panel agentów`, onPress: p.onPane })
   const controls = p.isOpen
     ? <Box key="controls" flexDirection="column" alignItems="flex-start" rowGap={isGui ? 0.2 : 0} flexShrink={0}>{toggle}{toPane}</Box>
     : <Box key="controls" flexDirection="row" alignItems="center" columnGap={1} flexShrink={0}>
@@ -191,8 +193,8 @@ export function agentsBar(el: AnyTable, isGui: boolean, p: AgentsBar): RenderEle
 
   const tile = (a: AgentRun) => (
     <Box key={`slot-${a.id}`} flexShrink={0}>
-      {pressable(`tile-${a.id}`, `${a.name}, ${(ROLES[a.role] ?? ROLES.worker).role}: ${agentLine(a)}`, `${a === chosen ? '▸' : ''}${shortName(a.name)}`, () => p.onAgent(a.id),
-        Svg ? <Svg source={agentTileSvg(a.role, a.hue, { status: a.status, phase: phaseOf(a), caption: shortName(a.name), isChosen: a === chosen })} alt={`${a.name}, ${WORD[a.status]}`} width={TILE.width} height={TILE.height} /> : null)}
+      {pressable(`tile-${a.id}`, `${a.name}, ${mascotWords((ROLES[a.role] ?? ROLES.worker).role)}: ${agentLine(a)}`, `${a === chosen ? '▸' : ''}${shortName(a.name)}`, () => p.onAgent(a.id),
+        Svg ? <Svg source={agentTileSvg(a.role, a.hue, { status: a.status, phase: phaseOf(a), caption: shortName(a.name), isChosen: a === chosen })} alt={`${a.name}, ${wordOf(a.status)}`} width={TILE.width} height={TILE.height} /> : null)}
     </Box>
   )
   const section = (key: keyof typeof words, tone: WordTone, list: readonly AgentRun[], room: number) => {
@@ -206,8 +208,8 @@ export function agentsBar(el: AnyTable, isGui: boolean, p: AgentsBar): RenderEle
         <Box key="tiles" flexDirection="row" {...(Svg ? { width: cells } : { flexWrap: 'wrap' as const, columnGap: 1 })}>
           {shown.map(tile)}
           {rest
-            ? pressable(`more-${key}`, `Jeszcze ${rest} w panelu`, `+${rest} w panelu`, p.onPane,
-                Svg ? <Svg source={moreTileSvg(rest)} alt={`jeszcze ${rest} w panelu`} width={TILE.width} height={TILE.height} /> : null)
+            ? pressable(`more-${key}`, tr`Jeszcze ${rest} w panelu`, tr`+${rest} w panelu`, p.onPane,
+                Svg ? <Svg source={moreTileSvg(rest, tr`w panelu`)} alt={tr`jeszcze ${rest} w panelu`} width={TILE.width} height={TILE.height} /> : null)
             : null}
         </Box>
       </Box>
@@ -221,10 +223,10 @@ export function agentsBar(el: AnyTable, isGui: boolean, p: AgentsBar): RenderEle
   /** The chosen agent in words: who it is and what it does now; then its figures as objects, as many as one row takes. */
   const who = (a: AgentRun, maxPx: number) => (
     <Box key="who" flexDirection="column" flexShrink={1} flexGrow={1}>
-      {say('name', [{ words: a.name, tone: 't' }, { words: (ROLES[a.role] ?? ROLES.worker).role, tone: 'm' }], SIZE.name, maxPx)}
+      {say('name', [{ words: a.name, tone: 't' }, { words: mascotWords((ROLES[a.role] ?? ROLES.worker).role), tone: 'm' }], SIZE.name, maxPx)}
       {a.status === 'running'
-        ? say('now', [{ words: 'teraz:', tone: 'run' }, { words: agentLine(a), tone: 't' }], SIZE.live, maxPx)
-        : say('now', [{ words: WORD[a.status]!, tone: STATE_TONE[a.status]! }], SIZE.live, maxPx)}
+        ? say('now', [{ words: tr`teraz:`, tone: 'run' }, { words: agentLine(a), tone: 't' }], SIZE.live, maxPx)
+        : say('now', [{ words: wordOf(a.status), tone: STATE_TONE[a.status]! }], SIZE.live, maxPx)}
     </Box>
   )
   const figures = (a: AgentRun, maxPx: number) => {
@@ -237,7 +239,7 @@ export function agentsBar(el: AnyTable, isGui: boolean, p: AgentsBar): RenderEle
     return <Box key="figures" flexDirection="column"><Svg isInteractive source={drawn.svg} alt={objects.map((o) => `${o.label} ${o.value}`).join(', ')} height={drawn.height} /></Box>
   }
 
-  const label = hasLabel ? <Box key="label" width={BAR.labelColumn} flexShrink={0}>{say('own', [{ words: 'agenci', tone: 'm' }], SIZE.label)}</Box> : null
+  const label = hasLabel ? <Box key="label" width={BAR.labelColumn} flexShrink={0}>{say('own', [{ words: tr`agenci`, tone: 'm' }], SIZE.label)}</Box> : null
   const cardPx = Math.floor(lay.words * PX_PER_COLUMN)
   if (p.isOpen && chosen) {
     const card = `card-${chosen.id}`

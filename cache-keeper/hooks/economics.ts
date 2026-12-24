@@ -6,6 +6,10 @@
 // either path (the next message here, or the handoff message), so it moves no verdict.
 
 import { tokens, usd } from './fmt'
+import { decimal, pl, translator } from './relai/lang.mjs'
+import { EN } from './relai/words-keeper-logic.mjs'
+
+const tr = translator(EN)
 
 export const DEFAULT_PAYBACK_TURNS = 20
 const M = 1e6 // rates are USD per million tokens
@@ -51,26 +55,25 @@ export type HandoffVerdict =
   | { kind: 'handoff'; turns: number; costs: Costs; limit: LimitShare | null; bar: string; lines: BarSegment[][]; report: string }
 
 const MISSING_LABEL: Record<MissingField, string> = {
-  ctx: 'rozmiaru kontekstu',
-  start: 'rozmiaru warstwy startu',
-  cache: 'stanu cache (ciepły czy zimny)',
-  read: 'stawki odczytu cache',
-  write: 'stawki zapisu cache',
-  output: 'stawki wyjścia',
-  meanOutput: 'średniego wyjścia wiadomości',
+  ctx: pl('rozmiaru kontekstu'),
+  start: pl('rozmiaru warstwy startu'),
+  cache: pl('stanu cache (ciepły czy zimny)'),
+  read: pl('stawki odczytu cache'),
+  write: pl('stawki zapisu cache'),
+  output: pl('stawki wyjścia'),
+  meanOutput: pl('średniego wyjścia wiadomości'),
 }
 
 const usable = (n: number | null, positive: boolean): n is number =>
   n !== null && Number.isFinite(n) && (positive ? n > 0 : n >= 0)
 
-// Two decimals, Polish comma (house rule for percents)
-export const pct = (n: number): string => n.toFixed(2).replace('.', ',') + ' %'
+// Two decimals with the project's decimal mark (house rule for percents)
+export const pct = (n: number): string => decimal(n.toFixed(2)) + tr` %`
 const rate = (n: number): string => `$${n}/M`
 // As `usd`, but sub-dime sums keep a third decimal, so the division reads true
 const money = (n: number): string => (n > 0 && n < 0.1 ? '$' + n.toFixed(3) : usd(n))
-const messagesWord = (n: number): string => (n === 1 ? 'po 1 wiadomości' : `po ${n} wiadomościach`)
-const decimal = (n: number): string => n.toFixed(1).replace('.', ',')
-const times = (n: number): string => decimal(n) + '×'
+const messagesWord = (n: number): string => tr`po ${n} ${tr.noun(n, 'wiadomości', 'wiadomościach', 'wiadomościach')}`
+const times = (n: number): string => decimal(n.toFixed(1)) + '×'
 
 function missingFields(i: HandoffInput): MissingField[] {
   const out: MissingField[] = []
@@ -105,8 +108,8 @@ function limitShare(turns: readonly LimitTurn[] | null, ctx: number, c: Costs): 
 export function handoffEconomics(input: HandoffInput): HandoffVerdict {
   const missing = missingFields(input)
   if (missing.length) {
-    const words = missing.map((f) => MISSING_LABEL[f]).join(', ')
-    return { kind: 'missing', missing, bar: null, report: `Nie liczę, czy nowa sesja się opłaca: brak ${words}.` }
+    const words = missing.map((f) => tr(MISSING_LABEL[f])).join(', ')
+    return { kind: 'missing', missing, bar: null, report: tr`Nie liczę, czy nowa sesja się opłaca: brak ${words}.` }
   }
   // missingFields() proved every number usable
   const ctx = input.ctx as number
@@ -126,21 +129,21 @@ export function handoffEconomics(input: HandoffInput): HandoffVerdict {
   const lines = reckoning(input, costs, limit)
 
   if (saving <= 0) {
-    const why = ctx <= S ? `kontekst (${tokens(ctx)}) nie jest większy od warstwy startu (${tokens(S)})` : 'odczyt cache nic nie kosztuje'
-    return { kind: 'never', costs, limit, bar: null, report: [...lines, `Werdykt: zostań — nowa sesja się nie opłaci, bo ${why}.`].join('\n') }
+    const why = ctx <= S ? tr`kontekst (${tokens(ctx)}) nie jest większy od warstwy startu (${tokens(S)})` : tr`odczyt cache nic nie kosztuje`
+    return { kind: 'never', costs, limit, bar: null, report: [...lines, tr`Werdykt: zostań — nowa sesja się nie opłaci, bo ${why}.`].join('\n') }
   }
 
   // (handoff message + S·write) / ((ctx − S)·read), rounded up; the epsilon absorbs float noise
   const turns = Math.max(1, Math.ceil(costs.extra / saving - 1e-9))
-  const formula = `Opłacalność: (${money(here)} + ${money(startWrite)}) / ${money(saving)} oszczędności na wiadomości → przekazanie odrobione ${messagesWord(turns)} (próg ${threshold}).`
+  const formula = tr`Opłacalność: (${money(here)} + ${money(startWrite)}) / ${money(saving)} oszczędności na wiadomości → przekazanie odrobione ${messagesWord(turns)} (próg ${threshold}).`
   if (turns > threshold) {
-    return { kind: 'stay', turns, costs, limit, bar: null, report: [...lines, formula, `Werdykt: zostań — nie opłaca się, przekazanie odrobiłoby się dopiero ${messagesWord(turns)}.`].join('\n') }
+    return { kind: 'stay', turns, costs, limit, bar: null, report: [...lines, formula, tr`Werdykt: zostań — nie opłaca się, przekazanie odrobiłoby się dopiero ${messagesWord(turns)}.`].join('\n') }
   }
   return {
     kind: 'handoff', turns, costs, limit,
     bar: barText(ctx, S, turns, costs, limit),
     lines: barLines(ctx, S, turns, costs, limit),
-    report: [...lines, formula, `Werdykt: przekaż — przekazanie odrobione ${messagesWord(turns)}.`].join('\n'),
+    report: [...lines, formula, tr`Werdykt: przekaż — przekazanie odrobione ${messagesWord(turns)}.`].join('\n'),
   }
 }
 
@@ -160,9 +163,9 @@ function barLines(ctx: number, S: number, turns: number, c: Costs, limit: LimitS
   // as "always go", while reading is cheap and the output costs the same in both sessions.
   // The second line carries the handoff's own cost; its split stays in `/cache`
   const why = limit
-    ? [strong('przejdź do nowej sesji'), plain(' · tu wiadomość '), strong(pct(limit.here)), plain(', tam '), strong(pct(limit.after)), plain(' limitu 5 h')]
-    : [strong('przejdź do nowej sesji'), plain(' · tu wiadomość '), strong(times(c.here / c.after)), plain(' droższa')]
-  const back = [plain('przekazanie odrobisz po '), strong(String(turns)), plain(turns === 1 ? ' wiadomości' : ' wiadomościach')]
+    ? [strong(tr`przejdź do nowej sesji`), plain(tr` · tu wiadomość `), strong(pct(limit.here)), plain(tr`, tam `), strong(pct(limit.after)), plain(tr` limitu 5 h`)]
+    : [strong(tr`przejdź do nowej sesji`), plain(tr` · tu wiadomość `), strong(times(c.here / c.after)), plain(tr` droższa`)]
+  const back = [plain(tr`przekazanie odrobisz po `), strong(String(turns)), plain(turns === 1 ? tr` wiadomości` : tr` wiadomościach`)]
   return [why, back]
 }
 
@@ -175,17 +178,17 @@ function reckoning(i: HandoffInput, c: Costs, limit: LimitShare | null): string[
   const ctx = i.ctx as number
   const S = i.start as number
   const { read, write, output } = i.rates as { read: number; write: number; output: number }
-  const out = `wyjście ${tokens(i.meanOutput as number)} po ${rate(output)}`
-  const lines = ['Kontynuować czy nowa sesja', `Wiadomość tu: ≈ ${usd(c.here)} (odczyt ${tokens(ctx)} z cache po ${rate(read)} + ${out}).`]
+  const out = tr`wyjście ${tokens(i.meanOutput as number)} po ${rate(output)}`
+  const lines = [tr`Kontynuować czy nowa sesja`, tr`Wiadomość tu: ≈ ${usd(c.here)} (odczyt ${tokens(ctx)} z cache po ${rate(read)} + ${out}).`]
   if (c.rewrite > 0) {
-    lines.push(`Cache zimny: ponowny zapis ${tokens(ctx)} po ${rate(write)} ≈ ${usd(c.rewrite)} płacisz raz w obu drogach — następną wiadomością tu albo wiadomością przekazania; werdyktu nie zmienia.`)
+    lines.push(tr`Cache zimny: ponowny zapis ${tokens(ctx)} po ${rate(write)} ≈ ${usd(c.rewrite)} płacisz raz w obu drogach — następną wiadomością tu albo wiadomością przekazania; werdyktu nie zmienia.`)
   }
   lines.push(
-    `Po przekazaniu: wiadomość przekazania ≈ ${usd(c.handoff)} + zapis warstwy startu ${tokens(S)} po ${rate(write)} ≈ ${usd(c.startWrite)}, potem ≈ ${usd(c.after)} za wiadomość.`,
+    tr`Po przekazaniu: wiadomość przekazania ≈ ${usd(c.handoff)} + zapis warstwy startu ${tokens(S)} po ${rate(write)} ≈ ${usd(c.startWrite)}, potem ≈ ${usd(c.after)} za wiadomość.`,
     limit
-      ? `Limit 5 h: wiadomość tu ≈ ${pct(limit.here)}, po przekazaniu ≈ ${pct(limit.after)}, przekazanie ≈ ${pct(limit.handoff)} (${pct(limit.perUsd)} na $1, tempo z ostatnich ${limit.turns} wiadomości).`
-      : 'Limit 5 h: brak pomiaru tempa — żadna wiadomość sesji nie ma zmierzonej różnicy.',
-    `Założenia: TTL ${i.ttlMin} min ${i.ttlMeasured ? 'zmierzony' : 'założony'}; warstwa startu ${tokens(S)} (${i.startSource}); stawki to ekwiwalent cennika API, nie rachunek; limit liczony proporcjonalnie do tych stawek.`,
+      ? tr`Limit 5 h: wiadomość tu ≈ ${pct(limit.here)}, po przekazaniu ≈ ${pct(limit.after)}, przekazanie ≈ ${pct(limit.handoff)} (${pct(limit.perUsd)} na $1, tempo z ostatnich ${limit.turns} wiadomości).`
+      : tr`Limit 5 h: brak pomiaru tempa — żadna wiadomość sesji nie ma zmierzonej różnicy.`,
+    tr`Założenia: TTL ${i.ttlMin} min ${i.ttlMeasured ? tr`zmierzony` : tr`założony`}; warstwa startu ${tokens(S)} (${i.startSource}); stawki to ekwiwalent cennika API, nie rachunek; limit liczony proporcjonalnie do tych stawek.`,
   )
   return lines
 }

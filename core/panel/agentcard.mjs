@@ -9,7 +9,11 @@
 // the rest of core/panel.
 
 import { isDrawable, wordsSvg } from './drawntext.mjs';
+import { translator } from './lang.mjs';
 import { KEY_SAMPLE, ROOT, SHEET } from './theme.mjs';
+import { EN } from './words-agents.mjs';
+
+const tr = translator(EN);
 
 /**
  * The context window of a model, from its name: the engine gives a subagent's tokens but not its
@@ -24,7 +28,7 @@ export function windowOf(model) {
 /** A model id in words: `claude-haiku-5-5` → `Haiku 5.5`; anything else as it came. */
 export function modelName(model) {
   const m = /(opus|sonnet|haiku|fable)-(\d+)-(\d+)/i.exec(String(model));
-  if (!m) return String(model || 'model nieznany');
+  if (!m) return String(model || tr`model nieznany`);
   return `${m[1][0].toUpperCase()}${m[1].slice(1).toLowerCase()} ${m[2]}.${m[3]}${windowOf(model) > 200_000 ? ' · 1M' : ''}`;
 }
 
@@ -38,7 +42,7 @@ export function kTokens(n) {
 /** The context an agent holds, said in full (live 2026-10-23: a bare "61% kontekstu" read as noise). */
 export function contextWords(used, model) {
   const win = windowOf(model);
-  return `Kontekst: ${kTokens(used)} z ${kTokens(win)} tokenów okna modelu`;
+  return tr`Kontekst: ${kTokens(used)} z ${kTokens(win)} tokenów okna modelu`;
 }
 
 /** The size of the name, CSS px. */

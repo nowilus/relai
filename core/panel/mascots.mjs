@@ -7,21 +7,34 @@
 // people see it, a colour that tells two agents of one role apart, and a name from the role's pool. Pure functions;
 // same ESM rule and same copy as plan-state.mjs.
 
+import { pl, translator } from './lang.mjs';
 import { ROOT, mix } from './theme.mjs';
+import { EN } from './words-mascots.mjs';
+
+const tr = translator(EN);
+
+/** A role, an animal or a colour in the project's language; a key of these tables is never translated. @param {string} words */
+export const mascotWords = (words) => tr(words);
+
+/** A name in the project's language; the list keeps the Polish one. A number after a name stays. @param {string} name */
+export const sayName = (name) => {
+  const [, own = name, number = ''] = /^(.*?)( \d+)?$/.exec(name) ?? [];
+  return `${tr(own)}${number}`;
+};
 
 /** Columns of the terminal's glyph. */
 export const GLYPH_WIDTH = 4;
 
 /** Eight agent colours told apart at a glance in both looks; `name` is what the `alt` says. */
 export const AGENT_HUES = Object.freeze([
-  Object.freeze({ name: 'gliniany', color: ROOT.glina }),
-  Object.freeze({ name: 'musztardowy', color: ROOT.musztarda }),
-  Object.freeze({ name: 'szałwiowy', color: ROOT.szalwia }),
-  Object.freeze({ name: 'morski', color: '#2f8f83' }),
-  Object.freeze({ name: 'niebieski', color: '#4b78b8' }),
-  Object.freeze({ name: 'śliwkowy', color: '#8a5aa8' }),
-  Object.freeze({ name: 'różany', color: '#c4577e' }),
-  Object.freeze({ name: 'oliwkowy', color: '#7d8f2e' }),
+  Object.freeze({ name: pl('gliniany'), color: ROOT.glina }),
+  Object.freeze({ name: pl('musztardowy'), color: ROOT.musztarda }),
+  Object.freeze({ name: pl('szałwiowy'), color: ROOT.szalwia }),
+  Object.freeze({ name: pl('morski'), color: '#2f8f83' }),
+  Object.freeze({ name: pl('niebieski'), color: '#4b78b8' }),
+  Object.freeze({ name: pl('śliwkowy'), color: '#8a5aa8' }),
+  Object.freeze({ name: pl('różany'), color: '#c4577e' }),
+  Object.freeze({ name: pl('oliwkowy'), color: '#7d8f2e' }),
 ]);
 
 /**
@@ -35,40 +48,40 @@ export const AGENT_HUES = Object.freeze([
  */
 export const ROLES = Object.freeze({
   reviewer: {
-    role: 'Code Reviewer', animal: 'sowa',
-    names: ['Sowa Zofia', 'Sowa Sabina', 'Sowa Stefania', 'Sowa Serafin', 'Sowa Sylwester'],
+    role: pl('Code Reviewer'), animal: pl('sowa'),
+    names: [pl('Sowa Zofia'), pl('Sowa Sabina'), pl('Sowa Stefania'), pl('Sowa Serafin'), pl('Sowa Sylwester')],
   },
   auditor: {
-    role: 'Audytor bezpieczeństwa', animal: 'pies stróż',
-    names: ['Pies Piotr', 'Pies Pola', 'Pies Patryk', 'Pies Pamela', 'Pies Prot'],
+    role: pl('Audytor bezpieczeństwa'), animal: pl('pies stróż'),
+    names: [pl('Pies Piotr'), pl('Pies Pola'), pl('Pies Patryk'), pl('Pies Pamela'), pl('Pies Prot')],
   },
   developer: {
-    role: 'Developer', animal: 'bóbr',
-    names: ['Bóbr Bartek', 'Bóbr Bogna', 'Bóbr Borys', 'Bóbr Beata', 'Bóbr Bruno'],
+    role: 'Developer', animal: pl('bóbr'),
+    names: [pl('Bóbr Bartek'), pl('Bóbr Bogna'), pl('Bóbr Borys'), pl('Bóbr Beata'), pl('Bóbr Bruno')],
   },
   manager: {
-    role: 'Manager', animal: 'pingwin',
-    names: ['Pingwin Paweł', 'Pingwin Patrycja', 'Pingwin Prosper', 'Pingwin Pia', 'Pingwin Placyd'],
+    role: 'Manager', animal: pl('pingwin'),
+    names: [pl('Pingwin Paweł'), pl('Pingwin Patrycja'), pl('Pingwin Prosper'), pl('Pingwin Pia'), pl('Pingwin Placyd')],
   },
   architect: {
-    role: 'Architekt', animal: 'słoń',
-    names: ['Słoń Stanisław', 'Słoń Sylwia', 'Słoń Szczepan', 'Słoń Sonia', 'Słoń Saturnin'],
+    role: pl('Architekt'), animal: pl('słoń'),
+    names: [pl('Słoń Stanisław'), pl('Słoń Sylwia'), pl('Słoń Szczepan'), pl('Słoń Sonia'), pl('Słoń Saturnin')],
   },
   analyst: {
-    role: 'Analityk', animal: 'lis',
-    names: ['Lis Leon', 'Lis Lena', 'Lis Lucjan', 'Lis Laura', 'Lis Lambert'],
+    role: pl('Analityk'), animal: pl('lis'),
+    names: [pl('Lis Leon'), pl('Lis Lena'), pl('Lis Lucjan'), pl('Lis Laura'), pl('Lis Lambert')],
   },
   tester: {
-    role: 'Tester', animal: 'szop',
-    names: ['Szop Szymek', 'Szop Sara', 'Szop Seweryn', 'Szop Stella', 'Szop Sambor'],
+    role: 'Tester', animal: pl('szop'),
+    names: [pl('Szop Szymek'), pl('Szop Sara'), pl('Szop Seweryn'), pl('Szop Stella'), pl('Szop Sambor')],
   },
   writer: {
-    role: 'Redaktor dokumentacji', animal: 'kot',
-    names: ['Kot Konrad', 'Kot Klara', 'Kot Kajetan', 'Kot Kalina', 'Kot Kornel'],
+    role: pl('Redaktor dokumentacji'), animal: pl('kot'),
+    names: [pl('Kot Konrad'), pl('Kot Klara'), pl('Kot Kajetan'), pl('Kot Kalina'), pl('Kot Kornel')],
   },
   worker: {
-    role: 'Worker', animal: 'chomik',
-    names: ['Chomik Czesio', 'Chomik Celina', 'Chomik Cyryl', 'Chomik Cecylia', 'Chomik Cezary'],
+    role: 'Worker', animal: pl('chomik'),
+    names: [pl('Chomik Czesio'), pl('Chomik Celina'), pl('Chomik Cyryl'), pl('Chomik Cecylia'), pl('Chomik Cezary')],
   },
 });
 
@@ -82,10 +95,10 @@ export const ROLE_KEYS = Object.freeze(/** @type {RoleKey[]} */ (Object.keys(ROL
  */
 const RULES = Object.freeze([
   ['auditor', /secur|audit|audyt|bezpiecz|vulnerab|podatno|trivy|owasp|pentest/i],
-  ['reviewer', /review|recenz|przegl[aą]d kodu|code-?check|lint/i],
+  ['reviewer', /review|recenz|przegl[aą]d kodu|code-?check|lint/i], // pl:read
   ['tester', /\btest|tdd|e2e|\bqa\b|pr-test|coverage|pokryci/i],
   ['architect', /architect|architekt|\bplan|design|projektuj|blueprint|system-design/i],
-  ['analyst', /explore|research|investigat|analy|analiz|zbadaj|szukaj|znajd[zź]|search|lookup|locat|find|discover|introspect/i],
+  ['analyst', /explore|research|investigat|analy|analiz|zbadaj|szukaj|znajd[zź]|search|lookup|locat|find|discover|introspect/i], // pl:read
   ['writer', /\bdoc|readme|dokument|changelog|codemap|redag|humaniz|article|opis/i],
   ['manager', /orchestr|coordinat|koordyn|manager|crew|workflow|loop-operator|chief/i],
   ['developer', /coder|\bbuild|resolver|\bfix|implement|refactor|simplif|napraw|zaimplement|dopisz|kod|code|migrat|cleaner/i],

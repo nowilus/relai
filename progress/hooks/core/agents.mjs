@@ -12,8 +12,12 @@
 // and its colour (mascots.mjs) and the tool calls it made, for the card's live line and its list
 // of steps; the idea of a live card per subagent follows Helper Desk by Ben AI, nothing copied.
 
+import { pl, translator } from './lang.mjs';
 import { aggregate } from './measure.mjs';
 import { nameFor, pickHue, roleOf } from './mascots.mjs';
+import { EN } from './words-agents.mjs';
+
+const tr = translator(EN);
 
 /**
  * @typedef {import('./measure.mjs').MeasureRecord} MeasureRecord
@@ -93,9 +97,12 @@ export function toolStep(list, id, step) {
 
 /** The kind of a step in words, for the list of all steps. @type {Readonly<Record<ToolKind, string>>} */
 export const TOOL_KIND_WORD = Object.freeze({
-  command: 'polecenie', connector: 'konektor', read: 'odczyt', write: 'zapis', search: 'szukanie',
-  web: 'sieć', skill: 'skill', agent: 'subagent', tool: 'narzędzie',
+  command: pl('polecenie'), connector: pl('konektor'), read: pl('odczyt'), write: pl('zapis'), search: pl('szukanie'),
+  web: pl('sieć'), skill: pl('skill'), agent: pl('subagent'), tool: pl('narzędzie'),
 });
+
+/** The kind of a step in the project's language. @param {ToolKind} kind */
+export const kindWord = (kind) => (TOOL_KIND_WORD[kind] ? tr(TOOL_KIND_WORD[kind]) : kind);
 
 const LABEL_MAX = 80;
 const LIVE_MAX = 60;
@@ -127,63 +134,69 @@ function fileAndFolder(path, root) {
  */
 export function describeTool(tool, args, root = '') {
   const s = (/** @type {string} */ k) => oneLine(args[k]);
-  /** @param {string} verb @param {ToolKind} kind @param {string} [key] @returns {ToolStep} */
-  const file = (verb, kind, key = 'file_path') => {
+  /** @param {(name: string | null) => string} say @param {ToolKind} kind @param {string} [key] @returns {ToolStep} */
+  const file = (say, kind, key = 'file_path') => {
     const path = s(key);
-    if (!path) return { kind, label: 'plik', dim: '', live: `${verb} plik` };
+    if (!path) return { kind, label: tr`plik`, dim: '', live: say(null) };
     const [name, folder] = fileAndFolder(path, root);
-    return { kind, label: cut(name, LABEL_MAX), dim: folder, live: cut(`${verb} ${name}`, LIVE_MAX) };
+    return { kind, label: cut(name, LABEL_MAX), dim: folder, live: cut(say(name), LIVE_MAX) };
   };
+  /** @param {string | null} name */
+  const reads = (name) => (name === null ? tr`Czyta plik` : tr`Czyta ${name}`);
+  /** @param {string | null} name */
+  const writes = (name) => (name === null ? tr`Zapisuje plik` : tr`Zapisuje ${name}`);
+  /** @param {string | null} name */
+  const edits = (name) => (name === null ? tr`Edytuje plik` : tr`Edytuje ${name}`);
   if (tool.startsWith('mcp__')) {
     const [, server = '', ...rest] = tool.split('__');
     const what = rest.join(' ').replace(/[_-]+/g, ' ').trim();
     const label = cut(`${server.replace(/[_-]+/g, ' ')} · ${what}`, LABEL_MAX);
-    return { kind: 'connector', label, dim: '', live: cut(`Konektor ${label}`, LIVE_MAX) };
+    return { kind: 'connector', label, dim: '', live: cut(tr`Konektor ${label}`, LIVE_MAX) };
   }
   switch (tool) {
-    case 'Read': return file('Czyta', 'read');
-    case 'NotebookRead': return file('Czyta', 'read', 'notebook_path');
-    case 'Write': return file('Zapisuje', 'write');
+    case 'Read': return file(reads, 'read');
+    case 'NotebookRead': return file(reads, 'read', 'notebook_path');
+    case 'Write': return file(writes, 'write');
     case 'Edit':
-    case 'MultiEdit': return file('Edytuje', 'write');
-    case 'NotebookEdit': return file('Edytuje', 'write', 'notebook_path');
+    case 'MultiEdit': return file(edits, 'write');
+    case 'NotebookEdit': return file(edits, 'write', 'notebook_path');
     case 'Grep':
     case 'Glob': {
       const pattern = s('pattern');
       const [, folder] = s('path') ? fileAndFolder(`${s('path')}/x`, root) : ['', ''];
       return pattern
-        ? { kind: 'search', label: cut(`„${pattern}”`, LABEL_MAX), dim: folder, live: cut(`Szuka „${pattern}”`, LIVE_MAX) }
-        : { kind: 'search', label: 'pliki', dim: folder, live: 'Szuka w plikach' };
+        ? { kind: 'search', label: cut(tr`„${pattern}”`, LABEL_MAX), dim: folder, live: cut(tr`Szuka „${pattern}”`, LIVE_MAX) }
+        : { kind: 'search', label: tr`pliki`, dim: folder, live: tr`Szuka w plikach` };
     }
     case 'Bash':
     case 'PowerShell': {
-      const label = cut(s('description') || s('command') || 'polecenie', LABEL_MAX);
-      return { kind: 'command', label, dim: '', live: cut(`Uruchamia: ${label}`, LIVE_MAX) };
+      const label = cut(s('description') || s('command') || tr`polecenie`, LABEL_MAX);
+      return { kind: 'command', label, dim: '', live: cut(tr`Uruchamia: ${label}`, LIVE_MAX) };
     }
     case 'WebSearch': {
       const q = s('query');
-      return { kind: 'web', label: cut(q || 'wyszukiwanie', LABEL_MAX), dim: '', live: cut(q ? `Szuka w sieci: ${q}` : 'Szuka w sieci', LIVE_MAX) };
+      return { kind: 'web', label: cut(q || tr`wyszukiwanie`, LABEL_MAX), dim: '', live: cut(q ? tr`Szuka w sieci: ${q}` : tr`Szuka w sieci`, LIVE_MAX) };
     }
     case 'WebFetch': {
-      let host = 'strona';
+      let host = tr`strona`;
       try { host = new URL(s('url')).host || host; } catch { /* not a URL: say less */ }
-      return { kind: 'web', label: host, dim: '', live: cut(`Otwiera ${host}`, LIVE_MAX) };
+      return { kind: 'web', label: host, dim: '', live: cut(tr`Otwiera ${host}`, LIVE_MAX) };
     }
     case 'Skill': {
       const name = s('skill') || 'skill';
-      return { kind: 'skill', label: name, dim: '', live: cut(`Używa skilla ${name}`, LIVE_MAX) };
+      return { kind: 'skill', label: name, dim: '', live: cut(tr`Używa skilla ${name}`, LIVE_MAX) };
     }
     case 'Agent':
     case 'Task': {
       const d = s('description');
-      return { kind: 'agent', label: cut(d || 'subagent', LABEL_MAX), dim: '', live: cut(d ? `Uruchamia subagenta: ${d}` : 'Uruchamia subagenta', LIVE_MAX) };
+      return { kind: 'agent', label: cut(d || tr`subagent`, LABEL_MAX), dim: '', live: cut(d ? tr`Uruchamia subagenta: ${d}` : tr`Uruchamia subagenta`, LIVE_MAX) };
     }
-    case 'SendMessage': return { kind: 'agent', label: 'wiadomość', dim: '', live: 'Wysyła wiadomość' };
+    case 'SendMessage': return { kind: 'agent', label: tr`wiadomość`, dim: '', live: tr`Wysyła wiadomość` };
     case 'TodoWrite':
     case 'TaskCreate':
-    case 'TaskUpdate': return { kind: 'tool', label: 'lista zadań', dim: '', live: 'Aktualizuje listę zadań' };
-    case 'ToolSearch': return { kind: 'tool', label: 'ładowanie narzędzi', dim: '', live: 'Ładuje narzędzia' };
-    default: return { kind: 'tool', label: cut(tool, LABEL_MAX), dim: '', live: cut(`Używa ${tool}`, LIVE_MAX) };
+    case 'TaskUpdate': return { kind: 'tool', label: tr`lista zadań`, dim: '', live: tr`Aktualizuje listę zadań` };
+    case 'ToolSearch': return { kind: 'tool', label: tr`ładowanie narzędzi`, dim: '', live: tr`Ładuje narzędzia` };
+    default: return { kind: 'tool', label: cut(tool, LABEL_MAX), dim: '', live: cut(tr`Używa ${tool}`, LIVE_MAX) };
   }
 }
 
@@ -235,6 +248,6 @@ export function counts(list) {
  */
 export function agentsLabel(list) {
   const { running, done, broken } = counts(list);
-  const parts = [running ? `● ${running} działa` : '', done ? `✓ ${done}` : '', broken ? `✗ ${broken}` : ''].filter(Boolean);
-  return ['Agenci', parts.join(' · ')].filter(Boolean).join(' ');
+  const parts = [running ? tr`● ${running} działa` : '', done ? `✓ ${done}` : '', broken ? `✗ ${broken}` : ''].filter(Boolean);
+  return [tr`Agenci`, parts.join(' · ')].filter(Boolean).join(' ');
 }

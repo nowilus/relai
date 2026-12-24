@@ -5,17 +5,19 @@
 
 import type { Elements, RenderChildren } from 'claude-code'
 import type { AgentRun } from './core/agents.mjs'
-import { TOOL_KIND_WORD } from './core/agents.mjs'
+import { kindWord } from './core/agents.mjs'
+import { translator } from './core/lang.mjs'
+import { EN } from './core/words-agent-pane.mjs'
 import { contextWords, modelName, nameSvg } from './core/agentcard.mjs'
 import { agentFigureSvg } from './core/agentfigure.mjs'
 import { MOD_ICONS } from './core/icons-mods.mjs'
 import { PANEL_ICONS } from './core/icons-panel.mjs'
-import { AGENT_HUES, CARD_BAR, ROLES, cardBarSvg } from './core/mascots.mjs'
+import { AGENT_HUES, CARD_BAR, ROLES, cardBarSvg, mascotWords } from './core/mascots.mjs'
 import { KEY, twoTone } from './core/theme.mjs'
 import { INK, isPlain, pen, stop } from './core/trailkit.mjs'
 import type { Hue, PanelIcon } from './core/trail.mjs'
 import { clip, duration, tokens } from './fmt'
-import { GROUP_LIMIT, GROUP_WORD, STATUS_WORD, agentsTime, groupOf, moneyOf } from './pane-agents'
+import { GROUP_LIMIT, agentsTime, groupOf, groupWord, moneyOf, statusWord } from './pane-agents'
 import type { AgentsPane, GroupKey } from './pane-agents'
 import { trailDraw } from './trail-draw'
 import type { TrailHow } from './trail-draw'
@@ -27,8 +29,7 @@ import type { TrailHow } from './trail-draw'
 export type Room = { figures: number, rows: number }
 export const ROOMS: readonly Room[] = [{ figures: 10, rows: GROUP_LIMIT }, { figures: 6, rows: GROUP_LIMIT }, { figures: 3, rows: GROUP_LIMIT }, { figures: 3, rows: 6 }]
 
-/** Said under the figure of a tile, where a narrow one does not cut it. */
-const PARTIAL = ' (suma częściowa)'
+const tr = translator(EN)
 const STOP = 52 // px of a stop: the ring with the figure in it
 const PET = 42 // px of the figure
 const BESIDE = 12 // px between the road and the words
@@ -76,7 +77,7 @@ export function trailAgents(el: Elements['desktop'], how: TrailHow, p: AgentsPan
     const isOpen = p.openSteps.includes(a.id)
     const older = a.calls - a.tools.length
     const name = hasFigure ? nameSvg(a.name, Math.max(60, px - STOP - BESIDE - CHEVRON_PX)) : null
-    const cells = [['Model', modelName(a.model)], ['Kroki', String(a.calls)], ['Koszt', moneyOf(a, p.cost(a))], ['Czas', duration((a.endedAt ?? p.now) - a.at)]] as const
+    const cells = [[tr`Model`, modelName(a.model)], [tr`Kroki`, String(a.calls)], [tr`Koszt`, moneyOf(a, p.cost(a))], [tr`Czas`, duration((a.endedAt ?? p.now) - a.at)]] as const
     const words = (
       <Box key="words" flexDirection="column" flexGrow={1} width={0} paddingBottom={isBoxed || isLast ? 0 : 1}>
         <Box key="head" flexDirection="row" columnGap={1}>
@@ -84,28 +85,28 @@ export function trailAgents(el: Elements['desktop'], how: TrailHow, p: AgentsPan
             {name
               ? <Box key="name" flexDirection="row" overflow="hidden"><Svg source={name.svg} alt={a.name} width={name.width} height={name.height} /></Box>
               : <Text key="name" bold color={KEY.text} wrap="truncate">{a.name}</Text>}
-            <Text key="role" color={KEY.muted}>{`${role.role} · `}<Text bold color={STATUS_KEY[a.status]}>{whole(STATUS_WORD[a.status])}</Text></Text>
+            <Text key="role" color={KEY.muted}>{`${mascotWords(role.role)} · `}<Text bold color={STATUS_KEY[a.status]}>{whole(statusWord(a.status))}</Text></Text>
           </Box>
           {a.tools.length ? <Box key="open" flexShrink={0}><Button key={`steps-${a.id}`} plain label={isOpen ? '▴' : '▾'} onPress={() => p.onSteps(a.id)} /></Box> : null}
         </Box>
         <Text key="task" color={KEY.text} wrap="wrap">{clip(a.description || a.type, 160)}</Text>
-        {isRunning ? <Text key="now" bold color={KEY.running} wrap="wrap">{`▶ ${a.tools[a.tools.length - 1]?.live ?? 'zaczyna'}`}</Text> : null}
+        {isRunning ? <Text key="now" bold color={KEY.running} wrap="wrap">{`▶ ${a.tools[a.tools.length - 1]?.live ?? tr`zaczyna`}`}</Text> : null}
         <Text key="figures" color={KEY.muted} wrap="wrap">
           {cells.flatMap(([label, value], i) => [`${i ? ' · ' : ''}${label}${NBSP}`, <Text bold color={KEY.text}>{whole(value)}</Text>])}
         </Text>
-        {isRunning ? <Box key="bar" flexDirection="column"><Svg source={twoTone(cardBarSvg(a.status, a.hue, Math.max(60, px - STOP - BESIDE), a.id, true))} alt={STATUS_WORD[a.status]} height={CARD_BAR.height} /></Box> : null}
+        {isRunning ? <Box key="bar" flexDirection="column"><Svg source={twoTone(cardBarSvg(a.status, a.hue, Math.max(60, px - STOP - BESIDE), a.id, true))} alt={statusWord(a.status)} height={CARD_BAR.height} /></Box> : null}
         {/* One Text a step: an agent keeps forty of them, and every element counts against the tree */}
         {isOpen ? [
           <Text key="context" color={KEY.muted} wrap="wrap">{contextWords(a.context, a.model)}</Text>,
-          ...(older > 0 ? [<Text key="older" color={KEY.muted}>{`${older} starszych kroków nie zachowano`}</Text>] : []),
-          ...a.tools.map((s, i) => <Text key={`s-${i}`} color={KEY.text} wrap="wrap">{[TOOL_KIND_WORD[s.kind] ?? s.kind, s.label, s.dim].filter(Boolean).join(' · ')}</Text>),
+          ...(older > 0 ? [<Text key="older" color={KEY.muted}>{tr`${older} starszych kroków nie zachowano`}</Text>] : []),
+          ...a.tools.map((s, i) => <Text key={`s-${i}`} color={KEY.text} wrap="wrap">{[kindWord(s.kind), s.label, s.dim].filter(Boolean).join(' · ')}</Text>),
         ] : []}
       </Box>
     )
     const hue = AGENT_HUES[a.hue % AGENT_HUES.length]
     return (
       <Box key={`agent-${a.id}`} flexDirection="row" {...(isBoxed ? { borderStyle: 'round' as const, borderColor: isRunning ? KEY.running : 'subtle', paddingX: 1 } : {})}>
-        <Box key="pet" flexShrink={0}><Svg source={stopSvg(a, hasFigure)} alt={hasFigure ? `${a.name}, ${role.animal} — ${role.role}, kolor ${hue?.name ?? ''}` : role.role} width={STOP + BESIDE} height={STOP} /></Box>
+        <Box key="pet" flexShrink={0}><Svg source={stopSvg(a, hasFigure)} alt={hasFigure ? tr`${a.name}, ${mascotWords(role.animal)} — ${mascotWords(role.role)}, kolor ${mascotWords(hue?.name ?? '')}` : mascotWords(role.role)} width={STOP + BESIDE} height={STOP} /></Box>
         {words}
       </Box>
     )
@@ -119,7 +120,7 @@ export function trailAgents(el: Elements['desktop'], how: TrailHow, p: AgentsPan
       <Box key="agents" flexDirection="column">
         <Box key="way" flexDirection="column">
           <Box key="road" position="absolute" top={0} bottom={0} left={0} overflow="hidden" flexDirection="column">
-            {[0, 1].map((i) => <Svg key={`road-${i}`} source={roadSvg} alt="droga między agentami" width={STOP} height={ROAD_TALL} />)}
+            {[0, 1].map((i) => <Svg key={`road-${i}`} source={roadSvg} alt={tr`droga między agentami`} width={STOP} height={ROAD_TALL} />)}
           </Box>
           {all.slice(0, -1)}
         </Box>
@@ -135,28 +136,30 @@ export function trailAgents(el: Elements['desktop'], how: TrailHow, p: AgentsPan
     const shown = isFolded ? [] : members.slice(0, room.rows)
     return [
       <Box key={`group-${g}`} flexDirection="column" rowGap={1}>
-        {k.heading(`fold-${g}`, { icon: GROUP_ICON[g], title: GROUP_WORD[g], count: String(members.length), isOpen: !isFolded }, () => p.onFold(g))}
+        {k.heading(`fold-${g}`, { icon: GROUP_ICON[g], title: groupWord(g), count: String(members.length), isOpen: !isFolded }, () => p.onFold(g))}
         {shown.length ? road(shown) : null}
-        {!isFolded && members.length > shown.length ? <Text key="more" color={KEY.muted}>{`… jeszcze ${members.length - shown.length} starszych`}</Text> : null}
+        {!isFolded && members.length > shown.length ? <Text key="more" color={KEY.muted}>{tr`… jeszcze ${members.length - shown.length} starszych`}</Text> : null}
       </Box>,
     ]
   }
 
+  // Said under the figure of a tile, where a narrow one does not cut it
+  const partial = tr` (suma częściowa)`
   const count = p.list.length
   const running = p.list.filter((a) => a.status === 'running').length
   const time = agentsTime(p.list, p.now)
   return (
     <Box key="relai-agents" flexDirection="column" rowGap={1}>
       {k.card('top', {
-        icon: MOD_ICONS.agents!, hue: running ? 'amber' : 'blue', eyebrow: 'Agenci sesji', tone: running ? 'run' : 'm',
-        title: count ? `${count} ${count === 1 ? 'agent' : 'agentów'} w tej sesji` : 'Nie ma jeszcze agentów',
-        note: count ? `${running} działa, ${count - running} zakończonych` : 'Ta sesja nie uruchomiła jeszcze żadnego subagenta.',
-        acts: count ? [{ key: 'frame-switch', label: `Ramka: ${isBoxed ? 'Box' : 'rysunek'} · zmień`, icon: 'pane', role: 'calm', press: p.onFrame }] : [],
+        icon: MOD_ICONS.agents!, hue: running ? 'amber' : 'blue', eyebrow: tr`Agenci sesji`, tone: running ? 'run' : 'm',
+        title: count ? tr`${count} ${tr.noun(count, 'agent', 'agentów', 'agentów')} w tej sesji` : tr`Nie ma jeszcze agentów`,
+        note: count ? tr`${running} działa, ${count - running} zakończonych` : tr`Ta sesja nie uruchomiła jeszcze żadnego subagenta.`,
+        acts: count ? [{ key: 'frame-switch', label: tr`Ramka: ${isBoxed ? 'Box' : tr`rysunek`} · zmień`, icon: 'pane', role: 'calm', press: p.onFrame }] : [],
       })}
       {count ? k.tiles('tiles', [
-        { key: 'tile-cost', icon: PANEL_ICONS.costs!, hue: 'amber', label: 'Koszt agentów', value: p.sum.replace(PARTIAL, ''), note: p.sum.endsWith(PARTIAL) ? 'suma częściowa' : '', go: '' },
-        { key: 'tile-context', icon: PANEL_ICONS.docs!, hue: 'blue', label: 'Kontekst agentów (suma)', value: tokens(p.list.reduce((s, a) => s + a.context, 0)), note: '', go: '' },
-        ...(time ? [{ key: 'tile-time', icon: PANEL_ICONS.today!, hue: 'teal' as const, label: 'Czas pracy', value: time, note: '', go: '' }] : []),
+        { key: 'tile-cost', icon: PANEL_ICONS.costs!, hue: 'amber', label: tr`Koszt agentów`, value: p.sum.replace(partial, ''), note: p.sum.endsWith(partial) ? tr`suma częściowa` : '', go: '' },
+        { key: 'tile-context', icon: PANEL_ICONS.docs!, hue: 'blue', label: tr`Kontekst agentów (suma)`, value: tokens(p.list.reduce((s, a) => s + a.context, 0)), note: '', go: '' },
+        ...(time ? [{ key: 'tile-time', icon: PANEL_ICONS.today!, hue: 'teal' as const, label: tr`Czas pracy`, value: time, note: '', go: '' }] : []),
       ]) : null}
       <Text key="about" color={KEY.muted} wrap="wrap">{p.about}</Text>
       {GROUPS.flatMap(group)}

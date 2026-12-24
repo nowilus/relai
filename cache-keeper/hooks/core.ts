@@ -2,6 +2,10 @@
 
 import { DEFAULT_PAYBACK_TURNS } from './economics'
 import { totalInput, type Usage } from './pricing'
+import { translator } from './relai/lang.mjs'
+import { EN } from './relai/words-keeper-logic.mjs'
+
+const tr = translator(EN)
 
 export const MIN = 60_000
 
@@ -95,8 +99,8 @@ export function parseTokens(text: string): number | null {
   return Math.round(n * (m[2] === 'm' ? 1e6 : m[2] === 'k' ? 1e3 : 1))
 }
 
-const ON = ['on', 'tak', 'wl', 'wł']
-const OFF = ['off', 'nie', 'wyl', 'wył']
+const ON = ['on', 'tak', 'wl', 'wł'] // pl:read
+const OFF = ['off', 'nie', 'wyl', 'wył'] // pl:read
 
 function onOff(value: string): boolean | null {
   if (ON.includes(value)) return true
@@ -112,39 +116,39 @@ export function applySetting(s: Settings, rawKey: string, rawValue: string): { s
   if (key === 'ttl') {
     if (value === 'auto') return { settings: { ...s, ttlMin: 0 } }
     if (value === '5' || value === '60') return { settings: { ...s, ttlMin: Number(value) as 5 | 60 } }
-    return fail('ttl przyjmuje 5, 60 albo auto')
+    return fail(tr`ttl przyjmuje 5, 60 albo auto`)
   }
-  if (key === 'straznik' || key === 'strażnik' || key === 'guard') {
+  if (key === 'straznik' || key === 'strażnik' || key === 'guard') { // pl:read
     const v = onOff(value)
-    return v === null ? fail('strażnik: on albo off') : { settings: { ...s, guard: v } }
+    return v === null ? fail(tr`strażnik: on albo off`) : { settings: { ...s, guard: v } }
   }
   if (key === 'alerty' || key === 'alerts') {
     const v = onOff(value)
-    return v === null ? fail('alerty: on albo off') : { settings: { ...s, alerts: v } }
+    return v === null ? fail(tr`alerty: on albo off`) : { settings: { ...s, alerts: v } }
   }
-  if (key === 'prog' || key === 'próg' || key === 'big') {
+  if (key === 'prog' || key === 'próg' || key === 'big') { // pl:read
     const n = parseTokens(value)
-    return n ? { settings: { ...s, bigTokens: n } } : fail('próg: liczba tokenów, np. 150k')
+    return n ? { settings: { ...s, bigTokens: n } } : fail(tr`próg: liczba tokenów, np. 150k`)
   }
   if (key === 'progi' || key === 'warn') {
     const list = value.split(/[,\s]+/).map(Number).filter((n) => Number.isFinite(n) && n > 0 && n < 60)
-    return list.length ? { settings: { ...s, warnMin: [...new Set(list)].sort((a, b) => b - a) } } : fail('progi: minuty, np. 10,5')
+    return list.length ? { settings: { ...s, warnMin: [...new Set(list)].sort((a, b) => b - a) } } : fail(tr`progi: minuty, np. 10,5`)
   }
   if (key === 'godziny' || key === 'hours') {
     const n = Number(value)
-    return n > 0 && n <= 12 ? { settings: { ...s, keepWarmHours: n } } : fail('godziny: od 1 do 12')
+    return n > 0 && n <= 12 ? { settings: { ...s, keepWarmHours: n } } : fail(tr`godziny: od 1 do 12`)
   }
   if (key === 'limit') {
     const n = Number(value)
-    return n > 0 && n <= 100 ? { settings: { ...s, maxLimitPercent: n } } : fail('limit: procent 1–100')
+    return n > 0 && n <= 100 ? { settings: { ...s, maxLimitPercent: n } } : fail(tr`limit: procent 1–100`)
   }
   if (key === 'zwrot' || key === 'payback') {
     const n = Number(value)
     return Number.isInteger(n) && n >= 1 && n <= MAX_PAYBACK_TURNS
       ? { settings: { ...s, paybackTurns: n } }
-      : fail(`zwrot: liczba wiadomości od 1 do ${MAX_PAYBACK_TURNS}`)
+      : fail(tr`zwrot: liczba wiadomości od 1 do ${MAX_PAYBACK_TURNS}`)
   }
-  return fail(`nieznane ustawienie: ${rawKey}`)
+  return fail(tr`nieznane ustawienie: ${rawKey}`)
 }
 
 export function mergeSettings(saved: unknown): Settings {

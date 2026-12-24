@@ -6,6 +6,10 @@
 // name. On a subscription these figures are an API-equivalent estimate, never a bill.
 
 import { PRICING, modelPrice, newest, parsePriceFile, priceLists } from './relai/pricing.mjs'
+import { language, translator } from './relai/lang.mjs'
+import { EN } from './relai/words-keeper-logic.mjs'
+
+const tr = translator(EN)
 
 type PriceList = typeof PRICING
 type ModelPrice = NonNullable<ReturnType<typeof modelPrice>>
@@ -36,8 +40,10 @@ export const BUILT_IN: Prices = pricesFrom(null)
 
 // The words /cache shows: the list's date and source, and why the file was not used
 export function priceSource(prices: Prices): string {
-  const tail = prices.error ? ` (${prices.error} — liczę wbudowanym cennikiem)` : ''
-  return `cennik z ${prices.date}, ${prices.source}${tail}`
+  const tail = prices.error ? tr` (${prices.error} — liczę wbudowanym cennikiem)` : ''
+  // The source of a list is a Polish sentence of the core; an English project reads the date alone
+  const said = language() === 'en' ? tr`cennik z ${prices.date}` : tr`cennik z ${prices.date}, ${prices.source}`
+  return `${said}${tail}`
 }
 
 // "claude-opus-5-5[1m]", "Claude-Opus-5-5-20261001", "opus-5-5" → "claude-opus-5-5"

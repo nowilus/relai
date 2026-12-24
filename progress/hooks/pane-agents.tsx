@@ -14,13 +14,17 @@
 
 import type { Elements, RenderChildren } from 'claude-code'
 import type { AgentRun, ToolStep } from './core/agents.mjs'
-import { TOOL_KIND_WORD } from './core/agents.mjs'
-import { AGENT_HUES, CARD_BAR, GLYPH_WIDTH, ROLES, cardBarSvg, mascotGlyph } from './core/mascots.mjs'
+import { kindWord } from './core/agents.mjs'
+import { pl, translator } from './core/lang.mjs'
+import { EN } from './core/words-agent-pane.mjs'
+import { AGENT_HUES, CARD_BAR, GLYPH_WIDTH, ROLES, cardBarSvg, mascotGlyph, mascotWords } from './core/mascots.mjs'
 import { agentFigureSvg } from './core/agentfigure.mjs'
 import { CARD_FRAME, cardFrameEndSvg, cardFrameMiddleSvg, cardFrameTopSvg, contextWords, modelName, nameSvg } from './core/agentcard.mjs'
 import { headingArt, headingText } from './core/headings.mjs'
 import { THEME } from './core/theme.mjs'
 import { clip, duration, tokens, usd } from './fmt'
+
+const tr = translator(EN)
 
 type AnyTable = Elements[keyof Elements]
 type Cost = { usd: number | null, isPartial: boolean, records: number } | null
@@ -64,18 +68,20 @@ const DRAWN_CARDS = 10
 /** Keys of the hidden copy under a drawn frame. */
 const HIDDEN = '~u'
 
-export const STATUS_WORD: Record<AgentRun['status'], string> = { running: '● działa', done: '✓ zakończony', stopped: '■ przerwany', failed: '✗ błąd' }
+const STATUS: Record<AgentRun['status'], string> = { running: pl('● działa'), done: pl('✓ zakończony'), stopped: pl('■ przerwany'), failed: pl('✗ błąd') }
+export const statusWord = (s: AgentRun['status']) => tr(STATUS[s])
 const STATUS_COLOR: Record<AgentRun['status'], string> = { running: THEME.mark, done: THEME.ok, stopped: THEME.body, failed: THEME.accentText }
-export const GROUP_WORD: Record<GroupKey, string> = { running: 'Działają', done: 'Zakończeni', broken: 'Przerwani' }
+const GROUP: Record<GroupKey, string> = { running: pl('Działają'), done: pl('Zakończeni'), broken: pl('Przerwani') }
+export const groupWord = (g: GroupKey) => tr(GROUP[g])
 
 export const groupOf = (a: AgentRun): GroupKey => (a.status === 'running' ? 'running' : a.status === 'done' ? 'done' : 'broken')
-const stepsWord = (n: number) => `${n} ${n === 1 ? 'krok' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? 'kroki' : 'kroków'}`
+const stepsWord = (n: number) => tr.count(n, 'krok', 'kroki', 'kroków')
 
 /** An agent's cost in words: a figure, a partial one, no price for its model, no measurement. */
 export function moneyOf(a: AgentRun, c: Cost): string {
-  if (c === null) return 'brak pomiaru'
-  if (c.usd === null) return `brak ceny dla ${a.model}`
-  return `${usd(c.usd)}${c.isPartial ? ' (suma częściowa)' : ''}`
+  if (c === null) return tr`brak pomiaru`
+  if (c.usd === null) return tr`brak ceny dla ${a.model}`
+  return `${usd(c.usd)}${c.isPartial ? tr` (suma częściowa)` : ''}`
 }
 
 /** The time the session's agents have run: from the first start to now, or to the last end. */
@@ -90,10 +96,10 @@ export function agentsTime(list: readonly AgentRun[], now: number): string | nul
 /** What the card says the agent does: the live step while it runs, the outcome once it stopped. */
 export function leadOf(a: AgentRun): string {
   const last = a.tools[a.tools.length - 1]
-  if (a.status === 'running') return `Krok ${a.calls} · ${last?.live ?? 'zaczyna'}`
-  if (a.status === 'done') return `Skończył · ${stepsWord(a.calls)}`
-  if (a.status === 'stopped') return `Przerwany · ${stepsWord(a.calls)}`
-  return `Błąd przed końcem · ${stepsWord(a.calls)}`
+  if (a.status === 'running') return tr`Krok ${a.calls} · ${last?.live ?? tr`zaczyna`}`
+  if (a.status === 'done') return tr`Skończył · ${stepsWord(a.calls)}`
+  if (a.status === 'stopped') return tr`Przerwany · ${stepsWord(a.calls)}`
+  return tr`Błąd przed końcem · ${stepsWord(a.calls)}`
 }
 
 export function agentsPane(el: AnyTable, isGui: boolean, p: AgentsPane): RenderChildren {
@@ -116,9 +122,9 @@ export function agentsPane(el: AnyTable, isGui: boolean, p: AgentsPane): RenderC
   // Tiles: only figures the measurements and the list hold, never a guessed one
   const time = agentsTime(p.list, p.now)
   const tiles = [
-    { key: 'cost', label: 'Koszt agentów', value: p.sum },
-    { key: 'context', label: 'Kontekst agentów (suma)', value: tokens(p.list.reduce((s, a) => s + a.context, 0)) },
-    ...(time ? [{ key: 'time', label: 'Czas pracy', value: time }] : []),
+    { key: 'cost', label: tr`Koszt agentów`, value: p.sum },
+    { key: 'context', label: tr`Kontekst agentów (suma)`, value: tokens(p.list.reduce((s, a) => s + a.context, 0)) },
+    ...(time ? [{ key: 'time', label: tr`Czas pracy`, value: time }] : []),
   ]
   const tileRow = p.list.length
     ? <Box key="tiles" flexDirection="row" flexWrap="wrap" columnGap={1} rowGap={isGui ? 1 : 0}>
@@ -144,7 +150,7 @@ export function agentsPane(el: AnyTable, isGui: boolean, p: AgentsPane): RenderC
 
   const stepRow = (a: AgentRun, s: ToolStep, i: number) => (
     <Box key={`s-${i}`} flexDirection="row" columnGap={1}>
-      <Box key="kind" width={11} flexShrink={0}><Text color={THEME.mark} wrap="truncate">{TOOL_KIND_WORD[s.kind] ?? s.kind}</Text></Box>
+      <Box key="kind" width={11} flexShrink={0}><Text color={THEME.mark} wrap="truncate">{kindWord(s.kind)}</Text></Box>
       {cut('label', THEME.title, s.label, { grow: 2 })}
       {s.dim ? cut('dim', THEME.body, s.dim) : null}
     </Box>
@@ -153,7 +159,7 @@ export function agentsPane(el: AnyTable, isGui: boolean, p: AgentsPane): RenderC
   const bar = (a: AgentRun) => {
     if (Svg) {
       return <Box key="bar" flexDirection="column">
-        <Svg source={cardBarSvg(a.status, a.hue, barPx, a.id)} alt={STATUS_WORD[a.status]} width={barPx} height={10} />
+        <Svg source={cardBarSvg(a.status, a.hue, barPx, a.id)} alt={statusWord(a.status)} width={barPx} height={10} />
       </Box>
     }
     const n = Math.max(6, Math.min(40, textColumns - 2))
@@ -175,27 +181,27 @@ export function agentsPane(el: AnyTable, isGui: boolean, p: AgentsPane): RenderC
         {pet(a)}
         <Box key="text" flexDirection="column" flexGrow={1} flexShrink={1} width={0}>
           <Box key="head" flexDirection="row" columnGap={1}>
-            {cut('who', THEME.title, `${a.name} · ${role.role}`, { isBold: true })}
-            <Box key="state" flexShrink={0}><Text bold color={STATUS_COLOR[a.status]}>{STATUS_WORD[a.status]}</Text></Box>
+            {cut('who', THEME.title, `${a.name} · ${mascotWords(role.role)}`, { isBold: true })}
+            <Box key="state" flexShrink={0}><Text bold color={STATUS_COLOR[a.status]}>{statusWord(a.status)}</Text></Box>
           </Box>
           <Text key="task" color={THEME.title} wrap="wrap">{clip(a.description || a.type, 120)}</Text>
           {/* No-break spaces keep a figure with its word when a narrow pane wraps the line (live 2026-10-23) */}
-          <Text key="meta" color={THEME.body} wrap="wrap">{`${a.type} · ${a.model} · ${a.steps} wyw. · kontekst ${tokens(a.context)} · ${time.replace(/ /g, ' ')}`}</Text>
+          <Text key="meta" color={THEME.body} wrap="wrap">{tr`${a.type} · ${a.model} · ${a.steps} wyw. · kontekst ${tokens(a.context)} · ${time.replace(/ /g, ' ')}`}</Text>
           <Box key="lead" flexDirection="row" columnGap={1}>
             {cut('lead', isRunning ? THEME.mark : STATUS_COLOR[a.status], leadOf(a), { isBold: isRunning })}
-            <Box key="cost" flexShrink={0}><Text color={c !== null && c.usd !== null ? THEME.title : THEME.accentText}>{`koszt ${moneyOf(a, c)}`}</Text></Box>
+            <Box key="cost" flexShrink={0}><Text color={c !== null && c.usd !== null ? THEME.title : THEME.accentText}>{tr`koszt ${moneyOf(a, c)}`}</Text></Box>
           </Box>
           {!isOpen && history.length
             ? <Box key="history" flexDirection="column">{history.map((s, i) => <Box key={`h-${i}`} flexDirection="row">{cut('t', THEME.body, `  ${s.live}`)}</Box>)}</Box>
             : null}
           {bar(a)}
           {a.calls
-            ? <Box key="steps-btn" flexDirection="row"><Button key={`steps-${a.id}`} variant="secondary" label={isOpen ? '▾ Zwiń kroki' : `▸ Wszystkie kroki · ${a.calls}`} onPress={() => p.onSteps(a.id)} /></Box>
+            ? <Box key="steps-btn" flexDirection="row"><Button key={`steps-${a.id}`} variant="secondary" label={isOpen ? tr`▾ Zwiń kroki` : tr`▸ Wszystkie kroki · ${a.calls}`} onPress={() => p.onSteps(a.id)} /></Box>
             : null}
           {isOpen
             ? <Box key="steps" flexDirection="column">
                 <Text key="context" color={THEME.body} wrap="wrap">{contextWords(a.context, a.model)}</Text>
-              {older > 0 ? <Text key="older" color={THEME.body}>{`${older} starszych kroków nie zachowano`}</Text> : null}
+              {older > 0 ? <Text key="older" color={THEME.body}>{tr`${older} starszych kroków nie zachowano`}</Text> : null}
                 {a.tools.map((s, i) => stepRow(a, s, i))}
               </Box>
             : null}
@@ -237,10 +243,10 @@ export function agentsPane(el: AnyTable, isGui: boolean, p: AgentsPane): RenderC
     // fit, wrapping cell by cell in a narrow pane (live 2026-10-23: "w jednej linii, na pełną
     // szerokość kafelka"). No-break spaces keep a value whole when a cell wraps
     const cells = [
-      ['model', 'Model', modelName(a.model)],
-      ['steps', 'Kroki', String(a.calls)],
-      ['cost', 'Koszt', moneyOf(a, c)],
-      ['time', 'Czas', time],
+      ['model', tr`Model`, modelName(a.model)],
+      ['steps', tr`Kroki`, String(a.calls)],
+      ['cost', tr`Koszt`, moneyOf(a, c)],
+      ['time', tr`Czas`, time],
     ] as const
     // Every column of the card stretches its rows to its width: the desktop lays a column out as
     // CSS and, without it, gave each row the width of its words (live 2026-10-23: the name's box got
@@ -248,7 +254,7 @@ export function agentsPane(el: AnyTable, isGui: boolean, p: AgentsPane): RenderC
     return (
       <Box key={`body${sfx}`} flexDirection="column" alignItems="stretch" rowGap={1} paddingX={2} paddingY={1}>
         <Box key={`head${sfx}`} flexDirection="row" columnGap={2} alignItems="center">
-          {draw('pet', pet, `${a.name}, ${role.animal} — ${role.role}, kolor ${hue?.name ?? ''}`)}
+          {draw('pet', pet, tr`${a.name}, ${mascotWords(role.animal)} — ${mascotWords(role.role)}, kolor ${mascotWords(hue?.name ?? '')}`)}
           <Box key={`who${sfx}`} flexDirection="column" alignItems="stretch" flexGrow={1} flexShrink={1} width={0}>
             {/* The name straight in a clipping row: there a drawing keeps its size (P-043 pkt 3);
                 in a box of its own it scaled down with a narrow pane (live 2026-10-23) */}
@@ -258,8 +264,8 @@ export function agentsPane(el: AnyTable, isGui: boolean, p: AgentsPane): RenderC
             {/* Role and state side by side, the state under the role when the pane is narrow:
                 a state that never shrank ran over the role (live 2026-10-23) */}
             <Box key={`role${sfx}`} flexDirection="row" flexWrap="wrap" columnGap={2}>
-              <Text key="role" color={THEME.body}>{role.role}</Text>
-              <Text key="word" bold color={STATUS_COLOR[a.status]}>{STATUS_WORD[a.status].replace(/ /g, ' ')}</Text>
+              <Text key="role" color={THEME.body}>{mascotWords(role.role)}</Text>
+              <Text key="word" bold color={STATUS_COLOR[a.status]}>{statusWord(a.status).replace(/ /g, ' ')}</Text>
             </Box>
           </Box>
           {a.tools.length
@@ -268,7 +274,7 @@ export function agentsPane(el: AnyTable, isGui: boolean, p: AgentsPane): RenderC
         </Box>
         <Box key={`what${sfx}`} flexDirection="column" alignItems="stretch">
           <Text key="task" color={THEME.title} wrap="wrap">{clip(a.description || a.type, 160)}</Text>
-          {isRunning ? <Text key="now" bold color={THEME.mark} wrap="wrap">{`▶ ${last?.live ?? 'zaczyna'}`}</Text> : null}
+          {isRunning ? <Text key="now" bold color={THEME.mark} wrap="wrap">{`▶ ${last?.live ?? tr`zaczyna`}`}</Text> : null}
         </Box>
         <Box key={`figures${sfx}`} flexDirection="row" flexWrap="wrap" columnGap={3} rowGap={0} justifyContent="space-between">
           {cells.map(([k, label, value]) => (
@@ -281,13 +287,13 @@ export function agentsPane(el: AnyTable, isGui: boolean, p: AgentsPane): RenderC
         {isOpen
           ? <Box key={`steps${sfx}`} flexDirection="column" alignItems="stretch">
               <Text key="context" color={THEME.body} wrap="wrap">{contextWords(a.context, a.model)}</Text>
-              {older > 0 ? <Text key="older" color={THEME.body}>{`${older} starszych kroków nie zachowano`}</Text> : null}
+              {older > 0 ? <Text key="older" color={THEME.body}>{tr`${older} starszych kroków nie zachowano`}</Text> : null}
               {a.tools.map((t, i) => stepRow(a, t, i))}
             </Box>
           : null}
         {isRunning
           ? <Box key={`bar${sfx}`} flexDirection="column" alignItems="stretch">
-              <S source={isHollow ? `<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="${CARD_BAR.height}"/>` : cardBarSvg(a.status, a.hue, cardPx, a.id, true)} alt={STATUS_WORD[a.status]} height={CARD_BAR.height} />
+              <S source={isHollow ? `<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="${CARD_BAR.height}"/>` : cardBarSvg(a.status, a.hue, cardPx, a.id, true)} alt={statusWord(a.status)} height={CARD_BAR.height} />
             </Box>
           : null}
       </Box>
@@ -306,11 +312,11 @@ export function agentsPane(el: AnyTable, isGui: boolean, p: AgentsPane): RenderC
       <Box key={`agent-${a.id}`} flexDirection="column" position="relative" overflow="hidden" {...slot}>
         {cardBody(a, HIDDEN, true)}
         <Box key="frame" position="absolute" top={0} left={0} right={0} bottom={1} overflow="hidden" flexDirection="column">
-          <Svg key="frame-top" source={cardFrameTopSvg(hue)} alt="ramka karty agenta" height={CARD_FRAME.piece} />
-          {Array.from({ length: CARD_FRAME.middles }, (_, i) => <Svg key={`frame-mid-${i}`} source={cardFrameMiddleSvg(hue)} alt="ramka karty agenta: ciąg dalszy" height={CARD_FRAME.piece} />)}
+          <Svg key="frame-top" source={cardFrameTopSvg(hue)} alt={tr`ramka karty agenta`} height={CARD_FRAME.piece} />
+          {Array.from({ length: CARD_FRAME.middles }, (_, i) => <Svg key={`frame-mid-${i}`} source={cardFrameMiddleSvg(hue)} alt={tr`ramka karty agenta: ciąg dalszy`} height={CARD_FRAME.piece} />)}
         </Box>
         <Box key="frame-end" position="absolute" left={0} right={0} bottom={0} height={1} overflow="hidden" flexDirection="column" justifyContent="flex-end">
-          <Svg key="frame-end-svg" source={cardFrameEndSvg(hue)} alt="ramka karty agenta: dół" height={CARD_FRAME.end} />
+          <Svg key="frame-end-svg" source={cardFrameEndSvg(hue)} alt={tr`ramka karty agenta: dół`} height={CARD_FRAME.end} />
         </Box>
         <Box key="card" position="absolute" top={0} left={0} right={0} flexDirection="column" alignItems="stretch">{cardBody(a, '', false)}</Box>
       </Box>
@@ -352,9 +358,9 @@ export function agentsPane(el: AnyTable, isGui: boolean, p: AgentsPane): RenderC
     const shown = members.slice(0, GROUP_LIMIT)
     return (
       <Box key={`group-${g}`} flexDirection="column" gap={isGui ? 1 : 0}>
-        <Box key="head" flexDirection="row"><Button key={`fold-${g}`} variant="secondary" label={`${isFolded ? '▸' : '▾'} ${GROUP_WORD[g]} · ${members.length}`} onPress={() => p.onFold(g)} /></Box>
+        <Box key="head" flexDirection="row"><Button key={`fold-${g}`} variant="secondary" label={`${isFolded ? '▸' : '▾'} ${groupWord(g)} · ${members.length}`} onPress={() => p.onFold(g)} /></Box>
         {isFolded ? null : cardRows(shown)}
-        {!isFolded && members.length > shown.length ? <Text key="more" color={THEME.body}>{`… jeszcze ${members.length - shown.length} starszych`}</Text> : null}
+        {!isFolded && members.length > shown.length ? <Text key="more" color={THEME.body}>{tr`… jeszcze ${members.length - shown.length} starszych`}</Text> : null}
       </Box>
     )
   }
@@ -362,13 +368,13 @@ export function agentsPane(el: AnyTable, isGui: boolean, p: AgentsPane): RenderC
   const count = p.list.length
   const running = p.list.filter((a) => a.status === 'running').length
   const headline = count
-    ? `${count} ${count === 1 ? 'agent' : 'agentów'} w tej sesji · ${running} działa, ${count - running} zakończonych`
-    : 'Ta sesja nie uruchomiła jeszcze żadnego subagenta.'
+    ? tr`${count} ${tr.noun(count, 'agent', 'agentów', 'agentów')} w tej sesji · ${running} działa, ${count - running} zakończonych`
+    : tr`Ta sesja nie uruchomiła jeszcze żadnego subagenta.`
   return (
     <Box key="relai-agents" flexDirection="column" gap={isGui ? 2 : 1}>
       <Box key="top" flexDirection="column" gap={isGui ? 1 : 0}>
         {heading}
-        {Svg && p.list.length ? <Box key="frame-toggle" flexDirection="row"><Button key="frame-switch" variant="secondary" label={`Ramka: ${p.frame === 'draw' ? 'rysunek' : 'Box'} · zmień`} onPress={p.onFrame} /></Box> : null}
+        {Svg && p.list.length ? <Box key="frame-toggle" flexDirection="row"><Button key="frame-switch" variant="secondary" label={tr`Ramka: ${p.frame === 'draw' ? tr`rysunek` : 'Box'} · zmień`} onPress={p.onFrame} /></Box> : null}
         <Text key="headline" bold color={running ? THEME.mark : THEME.title} wrap="wrap">{headline}</Text>
         <Text key="about" color={THEME.body} wrap="wrap">{p.about}</Text>
       </Box>

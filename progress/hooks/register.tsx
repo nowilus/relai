@@ -15,7 +15,9 @@ import { atom, read, update } from 'claude-code'
 import type { EngineInterface, Register } from 'claude-code'
 import { retone } from './skin'
 import { findProject } from './core/doc-names.mjs'
-import { setLanguage } from './core/lang.mjs'
+import { setLanguage, translator } from './core/lang.mjs'
+import { EN } from './core/words-agent-pane.mjs'
+import { sayName } from './core/mascots.mjs'
 import { ancestors } from './core/plan-state.mjs'
 import { agentCost, describeTool, finished, spawned, stepped, toolStep, upgraded } from './core/agents.mjs'
 import type { AgentRun } from './core/agents.mjs'
@@ -38,6 +40,10 @@ import type { GroupKey } from './pane-agents'
 type $T = EngineInterface
 
 const MEASURE_DIR = '.claude/relai/pomiary'
+const tr = translator(EN)
+// Outside RelAI no project says which language: one sentence in both (as the panel does)
+const NOT_RELAI = 'Ten folder nie jest projektem RelAI, więc panel agentów nie ma czego pokazać. ' // pl:read
+  + 'This folder is not a RelAI project, so the agents panel has nothing to show.'
 const PANE_ID = 'relai-agents'
 const PANE_TITLE = 'RelAI Agents'
 
@@ -109,7 +115,7 @@ async function loadPrices($: $T): Promise<Prices> {
     } catch (err) {
       // Not remembered: a read that failed once is tried again at the next drawing
       const lists = priceLists([])
-      return { lists, date: newest(lists).date, error: `${PRICE_FILE}: odczyt nieudany (${err instanceof Error ? err.message : String(err)})` }
+      return { lists, date: newest(lists).date, error: tr`${PRICE_FILE}: odczyt nieudany (${err instanceof Error ? err.message : String(err)})` }
     }
   }
   const file = parsePriceFile(text)
@@ -136,11 +142,14 @@ async function agentCosts($: $T, list: readonly AgentRun[]): Promise<AgentCosts>
 async function togglePane($: $T): Promise<string> {
   if ((await $.ui.panes()).some((p) => p.id === PANE_ID)) {
     await $.ui.close({ id: PANE_ID })
-    return 'Panel agentów zamknięty.'
+    return tr`Panel agentów zamknięty.`
   }
   const opened = await $.ui.open({ id: PANE_ID, title: PANE_TITLE })
-  return opened.isPlaced ? 'Panel agentów otwarty.' : `Panel agentów czeka na miejsce: ${opened.reason}`
+  return opened.isPlaced ? tr`Panel agentów otwarty.` : tr`Panel agentów czeka na miejsce: ${opened.reason}`
 }
+
+// The list keeps the Polish names; what is drawn says them in the project's language
+const named = (a: AgentRun): AgentRun => ({ ...a, name: sayName(a.name) })
 
 // What the pane draws of an agent, as drawn: its context in the bars' own words
 const drawnOf = (a: AgentRun) => [a.id, a.status, a.steps, tokens(a.context), a.model, a.endedAt ?? null]
@@ -154,7 +163,7 @@ export const register: Register = (on) => {
     cwd = root ?? here
     engine = await $.session.version().then((v) => v.base ?? v.version, () => null)
     // Registered everywhere, so outside RelAI the command can say so in one sentence
-    await $.command.register({ name: 'relai-agents', description: 'RelAI Agents: subagenci sesji jako postacie ról, ich kroki, kontekst i koszt' }).catch(() => undefined)
+    await $.command.register({ name: 'relai-agents', description: tr`RelAI Agents: subagenci sesji jako postacie ról, ich kroki, kontekst i koszt` }).catch(() => undefined)
     if (!isRelai) return next(e)
     // A list kept by 0.5.0 has no roles, names, colours or tool steps yet (AGENTS_KRABY P3)
     await update($, agents, (list) => upgraded(list))
@@ -170,7 +179,7 @@ export const register: Register = (on) => {
         cwd = root
       }
     }
-    if (!isRelai) return { text: 'Ten folder nie jest projektem RelAI, więc panel agentów nie ma czego pokazać.' }
+    if (!isRelai) return { text: NOT_RELAI }
     return { text: await togglePane($) }
   })
 
@@ -228,12 +237,12 @@ export const register: Register = (on) => {
     const list = await read($, agents)
     const { cost, total, isPartial, records, pricing } = await agentCosts($, list)
     // Records there but no price for their model is not "no measurement" (live 2026-10-09)
-    const sum = total === null ? 'brak pomiaru' : `${usd(total)}${isPartial ? ' (suma częściowa)' : ''}`
-    const about = `Koszt z pomiarów relai-panel, cennik z ${pricing.date}.`
-      + (records === null ? ' Brak pliku pomiarów tej sesji: relai-panel jej nie mierzy.' : '')
-      + (pricing.error ? ` Cennik projektu pominięty — ${pricing.error}; liczę cennikiem wbudowanym.` : '')
+    const sum = total === null ? tr`brak pomiaru` : `${usd(total)}${isPartial ? tr` (suma częściowa)` : ''}`
+    const about = tr`Koszt z pomiarów relai-panel, cennik z ${pricing.date}.`
+      + (records === null ? tr` Brak pliku pomiarów tej sesji: relai-panel jej nie mierzy.` : '')
+      + (pricing.error ? tr` Cennik projektu pominięty — ${pricing.error}; liczę cennikiem wbudowanym.` : '')
     const pane: AgentsPane = {
-      list,
+      list: list.map(named),
       now: await $.clock.now(),
       columns: e.props.bodyColumns,
       cost,
@@ -264,12 +273,12 @@ export const register: Register = (on) => {
     // that failed would fail again; an agent's next step draws the pane anew by itself
     if (e.surface === 'mobile') return next(e)
     const { Box, Text } = $.ui.resolve(e)
-    const why = next.error.kind === 'timeout' ? 'liczył się dłużej, niż pozwala silnik' : next.error.message ?? 'nieznany błąd'
+    const why = next.error.kind === 'timeout' ? tr`liczył się dłużej, niż pozwala silnik` : next.error.message ?? tr`nieznany błąd`
     return retone(
       <Box key="agents-error" flexDirection="column" rowGap={1}>
         <Text key="agents-error-title" bold color={THEME.title}>{PANE_TITLE}</Text>
-        <Text key="agents-error-why" color={THEME.accentText}>{`⚠ Panel agentów nie narysował się: ${why}.`}</Text>
-        <Text key="agents-error-todo" color={THEME.body}>Narysuje się ponownie przy następnym kroku agenta. Jeśli komunikat zostaje, zamknij panel i otwórz go ponownie komendą /relai-agents.</Text>
+        <Text key="agents-error-why" color={THEME.accentText}>{tr`⚠ Panel agentów nie narysował się: ${why}.`}</Text>
+        <Text key="agents-error-todo" color={THEME.body}>{tr`Narysuje się ponownie przy następnym kroku agenta. Jeśli komunikat zostaje, zamknij panel i otwórz go ponownie komendą /relai-agents.`}</Text>
       </Box>,
     )
   })
@@ -287,7 +296,7 @@ export const register: Register = (on) => {
     const chosen = await read($, barAgent)
     const cost = isOpen ? (await agentCosts($, list)).cost : () => null
     const ours = agentsBar(el, isGui, {
-      list, now: await $.clock.now(), columns: e.props.bodyColumns, isOpen, chosen, cost,
+      list: list.map(named), now: await $.clock.now(), columns: e.props.bodyColumns, isOpen, chosen, cost,
       onToggle: () => { update($, isBarOpen, (x) => !x).catch(() => undefined) },
       onAgent: (id) => { update($, barAgent, () => id).then(() => update($, isBarOpen, () => true)).catch(() => undefined) },
       onPane: () => { togglePane($).catch(() => undefined) },

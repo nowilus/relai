@@ -2,6 +2,10 @@
 // no I/O: register.tsx reads the files and the store, these functions only count and say.
 
 import { filesOf } from './relai/doc-names.mjs'
+import { translator } from './relai/lang.mjs'
+import { EN } from './relai/words-keeper-logic.mjs'
+
+const tr = translator(EN)
 
 export type StartLayer = { tokens: number; source: string }
 
@@ -44,7 +48,7 @@ export function activePlanStatus(claudeMd: string): string | null {
 }
 
 export function measuredLayer(m: MeasuredStart): StartLayer {
-  return { tokens: m.tokens, source: `zmierzona po pierwszej turze sesji ${m.date}` }
+  return { tokens: m.tokens, source: tr`zmierzona po pierwszej turze sesji ${m.date}` }
 }
 
 // The fallback: the ritual files' bytes ÷ 4; null when none of them could be read
@@ -58,6 +62,6 @@ export function estimatedLayer(files: readonly { path: string; text: string | nu
   if (bytes <= 0) return null
   return {
     tokens: Math.round(bytes / BYTES_PER_TOKEN),
-    source: `szacunek z plików rytuału startu: ${bytes} B ÷ 4, z dziennika pierwsze 12 KB`,
+    source: tr`szacunek z plików rytuału startu: ${bytes} B ÷ 4, z dziennika pierwsze 12 KB`,
   }
 }
