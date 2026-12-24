@@ -6,7 +6,7 @@ Wspólnych dokumentów, statusu i promptu ta część nie ruszała; wszystko, co
 ## 1. Linia dziennika wdrożenia (`STATUS.md`)
 
 - 2026-12-24 — E6 część A zamknięta na własnej gałęzi: Koszty i Oszczędności to jedna zakładka w stylu Szlaku, z częścią „Kontekst”.
-  @@WYNIKI_KROTKO@@ Niewydana. Zostaje obejrzenie w aplikacji po scaleniu.
+  Mod panel 657/657 na 2.1.355; na 2.1.295 pięć znanych porażek i żadnej nowej. Niewydana. Zostaje obejrzenie w aplikacji po scaleniu.
 
 ## 2. Wpis do `docs/DZIENNIK.md`
 
@@ -42,7 +42,19 @@ Autor: RelAI (Opus 5.6) + Lukasz
 
 **Zweryfikowane — jak dokładnie:**
 
-@@ZWERYFIKOWANE@@
+- Mod panel: 657/657 na 2.1.355. Na 2.1.295 652 z 657; pada pięć znanych testów: trzy „the band order”, „the plan bar, calm”
+  i „the bar in the tool's own colors”.
+- Panel rdzenia 380/380, w tym `mods-parity` i `sync`; Spójność adapterów bez porażki. Zakres z `test-scope.js plan --base main`,
+  przebiegi zapisane przez `record`. Pełnego zestawu ta część nie uruchamiała, robi to sesja prowadząca.
+- Kopie rdzenia zgodne (47 plików), `plugin validate panel` przechodzi z ostrzeżeniami.
+- Liczby i przyciski dawnych zakładek: porównanie z wersją sprzed zmiany na tych samych pomiarach (sekcja 4).
+- Najcięższe dane: 30 etapów, 24 agentów, 14 modeli, 900 wywołań, 31 zapisów rejestru, przy 31, 48, 94 i 200 kolumnach. Test najpierw
+  sprawdza, że program je widzi. Najcięższe drzewo ma 276,6 tys. znaków przy granicy 280 tys. Scena zostaje w każdym stanie.
+- Podgląd prawdziwych drzew w Edge bez okna: osiem stanów przy 31, 38, 46, 60, 75 i 94 kolumnach. Każdy stan obejrzany w ciemnym
+  i jasnym wyglądzie; nic się nie ucina poza liczbą przy „Limitach planu” przy 31 kolumnach („zostało 3…”), którą scena podaje w całości.
+- Kontrast słów narysowanych w tych drzewach: 294 rysunki, 2880 par barwy z podłożem w obu wyglądach, 0 poniżej 4,5 : 1.
+- „Kontekst” sprawdzony próbą na żywo na 2.1.295, 2.1.353 i 2.1.355: odpowiedź przychodzi po 7–16 ms, tylko `summary`.
+- Ocena wpływu, recenzent i tester (osobne subagenty): sekcja 5.
 
 **Świadomie odłożone:**
 
@@ -54,7 +66,11 @@ Autor: RelAI (Opus 5.6) + Lukasz
   koszty zostają w pamięci, dopóki nic się nie ruszyło.
 - Kafel limitu na „Teraz” otwiera Koszty na ostatnio otwartej części, nie od razu na „Limitach planu”. Limity widać tam na scenie i w nagłówku.
   Zmiana dotyczyłaby zakładki z E5.
-@@ODLOZONE@@
+- Po wybraniu „W czasie” scena od 46 kolumn oddaje przedmiot „z cache”, bo wykres zajmuje budżet rysunku. Ta sama liczba stoi wtedy na kaflu
+  „Z pamięci podręcznej”.
+- Gdyby silnik nie odpowiedział na pytanie o „Kontekst” (zawieszenie, nie błąd), czekałaby cała zakładka. W próbach odpowiedź przychodziła
+  po kilku milisekundach, więc limitu czasu nie ma. Propozycja: dodać go, gdy taki przypadek się pokaże.
+- Rysunki panelu mają najmniej 225 px, więc przy 20 kolumnach są szersze niż panel. Próg jest wspólny dla wszystkich zakładek od E5.
 
 **Do zrobienia przez człowieka:**
 
@@ -62,7 +78,22 @@ Autor: RelAI (Opus 5.6) + Lukasz
 
 ## 3. Weryfikacja części A
 
-@@CHECKLISTA@@
+- [x] Model sesji ma klasę `strong` albo wyższą (Opus 5.6), a E5 ma status `ZREALIZOWANY`.
+- [x] Spis „przed → po”: każda akcja i liczba dawnej zakładki jest osiągalna; test wypisuje brakujące i ma przypadek, który musi paść.
+- [x] Każdy punkt zakresu swojej części ma test zachowania (`costs-tab.test.ts`, `costs-edges.test.ts`, `context-use.test.js`).
+- [x] Przy 31 kolumnach pytanie i pierwszy przycisk stoją bez przewijania, ze sceną (ryzyko NW1); model układu w teście, nie żywa aplikacja.
+- [x] Najcięższe dane: program je widzi, rysunek < 131 072 znaków, zakładka ≤ 280 tys. znaków, waga ≤ 1 200.
+- [x] Stan z 0.26.1 (zapisana zakładka, rozwinięcia, filtr, czekająca karta) otwiera się bez błędu.
+- [x] Podgląd zakładek części w Edge przy sześciu szerokościach od 31 do 94 kolumn, ciemny i jasny; kontrast napisów co najmniej 4,5 : 1.
+- [x] Testy sekcji „Mod panel” i „Panel rdzenia” ze zdaniem „Zakres testów” i zapisem `record`; panel także na 2.1.295, bez nowej porażki.
+  Zdanie padło przed testami zakresowymi, ale panel był w trakcie budowy uruchamiany wcześniej, także w całości.
+- [x] `sync-panel-core.js --check` bez różnic; `claude plugin validate panel` bez błędów; `mods-parity.test.js` przechodzi.
+- [x] Raport testera i recenzenta: sekcja 5.
+- [x] Dowód negatywny: `git diff --stat main...HEAD` pokazuje tylko `panel/`, `core/panel/` i ten wpis; żadnego pliku zakładki innej części.
+- [x] Podstawy bezpieczeństwa: wzorzec klucza nic nie zwraca; nazwy modeli, etapów i plików z `< > & "` trafiają do rysunku jako kształty
+  liter albo zamieniony tekst (test w `costs-edges.test.ts`). Zależności bez zmian.
+- [x] Wpis części z kompletem dla sesji prowadzącej.
+- [x] Katalog roboczy zmierzony, bez kasowania; artefakty spoza niego wypisane w sekcji 13.
 
 ## 4. Spis „przed → po”
 
@@ -96,7 +127,27 @@ Zmienione klawisze przycisków: `tab-savings` → `tab-costs` i `fold-costs:save
 
 ## 5. Tester, recenzent i ocena wpływu
 
-@@RAPORTY@@
+**Recenzent** (tylko odczyt): 0 wysokich, 4 średnie, 11 niskich. Średnie, wszystkie poprawione:
+
+- „Dzisiaj: brak ceny”, gdy dziś nic nie zmierzono; teraz „nic”, a podpis mówi „sesje zaczęte dziś”,
+- „Brak wywołań” przy wywołaniach modelu bez ceny,
+- brak ceny pokazany jako „$0” i „0 % sesji” w sześciu miejscach,
+- zamknięte „Zaoszczędzone” bez słowa o zakresie, gdy filtr obejmuje dziś albo 14 dni.
+
+Z niskich poprawione dziesięć, m.in. dymek monety z błędnym źródłem kwoty, „23.5k tokeny”, cofanie do Kosztów po szybkim kliknięciu innej zakładki,
+„Kontekst” nieświeży po `/compact` i dwa angielskie kody akcji na liście. Z jedenastego zostaje nieużywane `launchViaNow` (sekcja 12).
+
+**Tester**: 0 wysokich, 5 średnich, 4 niskie; trzy średnie i jedną niską znalazł równolegle z recenzentem. Poprawione wszystkie, m.in. strata pokazana jako
+oszczędność „~<$0.01”, wina zrzucona na pomocników, którzy nie pracowali, „zostało 110 %”, „$NaN” i lista modeli w Cenniku bez ograniczenia.
+Podłożył 36 usterek: 35 złapanych, jedna równoważna (procent skracania 150 daje ten sam wynik). Sześć złapały dopiero testy, które dopisał po
+pierwszym przebiegu. Jego 63 testy są w `panel/hooks/costs-edges.test.ts`.
+
+**Ocena wpływu** (przed testami zakresowymi): zakres z planu wystarcza. Znalazła opis komendy `/relai-panel`, który nadal wymieniał „Oszczędności”,
+oraz pięć testów wspólnych osłabionych przy przeróbce; wszystkie naprawione. Kontrola: wyłączone oznaczenie wybranego progu i odwrócona
+kolejność list pokazują czerwony test.
+
+Bez własnego testu zostaje kolor słoika limitu przy progach 10 % i 30 % (rysunek sprawdza `scene.test.js`, przypisanie barwy w zakładce nie) oraz
+zdania o nieczytelnym rejestrze i niezgodnej sumie etapów.
 
 ## 6. Lekcje (propozycje do `docs/LEKCJE.md`)
 
@@ -158,6 +209,8 @@ Zmienione klawisze przycisków: `tab-savings` → `tab-costs` i `fold-costs:save
 - `launchViaNow` w `panel/hooks/stage-session.ts` nie ma już wywołania; nie usunięte, bo ten plik może zmieniać część C.
 - W `theme.mjs` nagłówki `costs-*` i `savings` oraz ikona zakładki `savings` nie są już rysowane przez Koszty: do usunięcia razem ze starą kartką.
 - `costBox`, `legend`, `figure`, `bar`, `folded`, `ruled` i `section` w `pane-parts.tsx` używają jeszcze Mapa, Dokumenty i Pomoc.
+- `core/tools/release-map.json` (około linii 596) ma wyjątek `film-zakladki` dla zakładki „Oszczędności”, której już nie ma: raport wydania
+  pokaże to na czerwono. „Oszczędności” jako zakładkę opisują też `docs/KOMENDY.md` (linia 161) i `README.md` (linie 149 i 199).
 - Próg skracania rozmowy liczą dziś dwa miejsca: `core/panel/context-use.mjs` i `cache-keeper/hooks/rings.ts`. Zmiana wzoru musi trafić do obu.
 - Możliwy konflikt w `register.tsx`: część C zamienia `body` na `shownTab` (notatka `E6C-register-wspolne-linie.md`). U mnie Koszty weszły do
   gałęzi `trail`; po scaleniu trzech części wystarczy jej wersja z gałęzią `costs ? costsTab(…)` i `...shownTab`.
@@ -165,4 +218,11 @@ Zmienione klawisze przycisków: `tab-savings` → `tab-costs` i `fold-costs:save
 
 ## 13. Katalog roboczy
 
-@@KATALOG@@
+`.claude/relai/work/USPRAWNIENIA_PANELU/E6/A/`: około 4400 plików, 228 MB. Najwięcej zajmują profile Edge (`edge-*`) po zrzutach. Są tam też strony
+i zrzuty podglądu, wyniki testów, skrypty edycji `ed1.mjs`–`ed26.mjs`, próba „Kontekstu” (`sonda-kontekst/`), dawna wersja panelu (`stara/`) i katalog
+`tester/`. Nic nie jest potrzebne po scaleniu; kasowanie po „tak” Łukasza.
+
+Artefakty spoza katalogu:
+
+- `C:\Users\Lukasz\AppData\Local\Temp\claude\s\218188280937\scratchpad\cut.mjs`: skrypt recenzenta mierzący ucinanie słów,
+- zapisy próbnych sesji `claude -p` z rozpoznania „Kontekstu” w `C:\Users\Lukasz\.claude\projects\`, jeśli silnik je utworzył.
