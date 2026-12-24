@@ -61,6 +61,7 @@ export async function sendCommand(h: Host, name: string, args: string, text: str
   try {
     if (name.endsWith('relai-stage')) await noteStage(barIo(h), args)
     await h.command({ command: name, args })
+    bump('limits') // the cache keeper's own command moves the thresholds its form shows
     await h.say(`Wysłano do czatu: ${text}`, 'ok', { next: IN_CHAT })
     return true
   } catch (err) {
@@ -85,6 +86,15 @@ export async function pressPhrase(h: Host, phrase: string, text: string, effect:
   if (isReadOnlyPhrase(phrase)) return sendPhrase(h, text)
   await h.offer(phraseCard(await h.cardId(), text, effect))
   return false
+}
+
+const PLAN_EFFECT = 'Claude dopyta o szczegóły i napisze plan w docs/plany. Niczego nie zbuduje, dopóki planu nie zaakceptujesz.'
+
+/** "Przygotuj plan…" (U10): the person's words, as text in one line, wait on a card; nothing in them is run. */
+export async function preparePlan(h: Host, about: string) {
+  const words = about.replace(/\s+/g, ' ').trim()
+  const r = phraseCard(await h.cardId(), words ? `Przygotuj plan: ${words}` : 'Przygotuj plan', PLAN_EFFECT)
+  await h.offer(r.kind === 'card' ? { ...r, card: { ...r.card, title: 'Nowy plan' } } : r)
 }
 
 // One step of a confirmed card; a command goes by the name the session knows it under

@@ -6,6 +6,8 @@
 import { describe, expect, mock, test, type TestBody } from 'claude-code/testing'
 import type { On } from 'claude-code'
 import { FORMS, MODS, MOD_FORMS } from './core/commands.mjs'
+import { pressCommand } from './commands-fixture'
+import { wordsOf } from './drawn-fixture'
 
 type Engine = Parameters<TestBody>[0]
 
@@ -49,9 +51,10 @@ async function open($: Engine, surface: 'terminal' | 'desktop') {
   return $.ui.mount({ plugin: 'relai-panel', surface, ...PANE })
 }
 
-// The "Mody" group is folded by default (Łukasz 2026-12-03); unfold it once, the fold is kept
+// One group of "Komendy" is open at a time (USPRAWNIENIA_PANELU E5)
 async function unfoldMods(ui: Awaited<ReturnType<typeof open>>) {
-  if (!(await ui.find({ key: 'group-mods-card' }))) await ui.press({ key: 'fold-commands:mods' })
+  await ui.press({ key: 'tab-commands' })
+  if (!(await ui.find({ key: 'group-mods-cells' }))) await ui.press({ key: 'fold-cmd:mods' })
 }
 
 const mods = (sent: { command: string }[]) => sent.filter((c) => c.command !== 'relai-panel')
@@ -61,10 +64,11 @@ describe('the mods group of the commands tab', () => {
     test(`${surface}: a listed mod's form shows the exact text and only "Wyślij" sends it`, async ($, on) => {
       const sent = world(on)
       const ui = await open($, surface)
+      await ui.press({ key: 'tab-commands' })
       expect(await ui.find({ key: 'group-mods' })).toBeDefined()
-      expect(await ui.find({ key: 'group-mods-card' })).toBeUndefined() // folded by default
+      expect(await ui.find({ key: 'group-mods-cells' })).toBeUndefined() // folded by default
       await unfoldMods(ui)
-      await ui.press({ key: 'cmd-relai-browser' })
+      await pressCommand(ui, 'relai-browser')
       await ui.select({ key: 'f-action', value: 'scale' })
       await ui.input({ key: 'f-scale', text: '0.5' })
       expect((await ui.find({ key: 'preview' }))?.text).toContain('Do czatu pójdzie: /relai-browser scale 0.5')
@@ -74,17 +78,27 @@ describe('the mods group of the commands tab', () => {
       await ui.unmount()
     })
 
-    test(`${surface}: a mod the session lacks is a grey entry with its install line and no button`, async ($, on) => {
+    test(`${surface}: a mod the session lacks opens to its install line, a copy and what to do next, and sends nothing (U12)`, async ($, on) => {
       const sent = world(on)
+      const copied: string[] = []
+      on('ui.copy', ($, e) => { copied.push(e.text); return { value: { isCopied: true } as never } })
       const ui = await open($, surface)
       await unfoldMods(ui)
-      const effort = MODS.find((m) => m.id === 'relai-effort')
-      expect((await ui.find({ key: 'text-relai-effort' }))?.text).toContain('Instalacja: ' + (effort?.install ?? '?'))
-      expect((await ui.find({ key: 'text-relai-effort' }))?.text).toContain('niedostępny w tej sesji')
-      expect(await ui.find({ key: 'cmd-relai-effort' })).toBeUndefined()
-      expect(await ui.find({ key: 'cmd-relai-agents' })).toBeUndefined()
-      // A listed mod has no install line
-      expect((await ui.find({ key: 'text-relai-browser' }))?.text).not.toContain('Instalacja')
+      const install = MODS.find((m) => m.id === 'relai-effort')?.install ?? '?'
+      expect(wordsOf(await ui.find({ key: 'group-mods-cells' }))).toContain('Nie masz tego moda')
+      await ui.press({ key: 'cmd-relai-effort' })
+      expect((await ui.find({ key: 'install' }))?.text).toBe(install)
+      expect((await ui.find({ key: 'install-next' }))?.text).toContain('Wklej je w terminalu')
+      expect((await ui.find({ key: 'install-next' }))?.text).toContain('/reload-plugins')
+      expect(await ui.find({ key: 'send' })).toBeUndefined()
+      expect(await ui.find({ key: 'preview' })).toBeUndefined()
+      await ui.press({ key: 'copy-install' })
+      expect(copied).toEqual([install])
+      expect((await ui.find({ key: 'sent-next' }))?.text).toContain('Wklej je w terminalu')
+      // A listed mod has its form, no install line
+      await ui.press({ key: 'cmd-relai-browser' })
+      expect(await ui.find({ key: 'install' })).toBeUndefined()
+      expect(await ui.find({ key: 'preview' })).toBeDefined()
       expect(mods(sent)).toEqual([])
       await ui.unmount()
     })
@@ -94,7 +108,7 @@ describe('the mods group of the commands tab', () => {
     const sent = world(on)
     const ui = await open($, 'terminal')
     await unfoldMods(ui)
-    await ui.press({ key: 'cmd-relai-cache-keeper' })
+    await pressCommand(ui, 'relai-cache-keeper')
     await ui.select({ key: 'f-setting', value: 'limit-warn' })
     await ui.input({ key: 'f-limit', text: '100' })
     expect((await ui.find({ key: 'errors' }))?.text).toContain('od 1 do 99')
@@ -105,22 +119,6 @@ describe('the mods group of the commands tab', () => {
     await ui.unmount()
   })
 
-  test('the layout of a mod row: words and button in one box, a grey entry a column of words without one', async ($, on) => {
-    world(on)
-    for (const columns of [31, 100]) {
-      const ui = await $.ui.mount({ plugin: 'relai-panel', surface: 'desktop', ...PANE, props: { ...PANE.props, bodyColumns: columns } })
-      await $.session.start({ cwd: CWD, surface: 'terminal', isInteractive: true })
-      await $.command.run({ command: 'relai-panel' })
-      await unfoldMods(ui)
-      const main = await ui.find({ key: 'main-relai-browser' })
-      expect(main?.props?.flexDirection).toBe(columns < 46 ? 'column' : 'row')
-      const grey = await ui.find({ key: 'text-relai-effort' })
-      expect(grey?.props?.flexDirection).toBe('column')
-      expect(grey?.props?.flexShrink).toBe(1)
-      expect(await ui.find({ key: 'main-relai-effort' })).toBeUndefined()
-      await ui.unmount()
-    }
-  })
 })
 
 describe('the "Mody" section of Pomoc', () => {
@@ -134,8 +132,8 @@ describe('the "Mody" section of Pomoc', () => {
     expect((await ui.find({ key: 'mod-relai-cache-keeper' }))?.text).toContain('/relai-cache-keeper-handoff')
     await ui.press({ key: 'open-relai-cache-keeper-handoff' })
     expect((await ui.find({ key: 'preview' }))?.text).toContain('/relai-cache-keeper-handoff')
-    expect((await ui.find({ key: 'form-top' }))?.text).toContain('/relai-cache-keeper-handoff') // on top of the list, its group left folded (U3)
-    expect(await ui.find({ key: 'group-mods-card' })).toBeUndefined()
+    expect((await ui.find({ key: 'form-top' }))?.text).toContain('/relai-cache-keeper-handoff') // above the tiles, its group left folded (U3)
+    expect(await ui.find({ key: 'group-mods-cells' })).toBeUndefined()
     expect(mods(sent)).toEqual([])
     await ui.unmount()
   })

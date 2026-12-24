@@ -23,11 +23,12 @@ export type PanelCrewDraft = { run: string, tasks: { id: string, title: string, 
   /** The text of zadania.json the draft was made from: the write goes only over that very text. */
   source: string }
 
-/** Which tab of the pane shows (brief v2, AUDYT_MODOW Z2): the command forms with "Teraz", the costs,
+/** Which tab of the pane shows (brief v2, AUDYT_MODOW Z2): "Teraz", the first since USPRAWNIENIA_PANELU
+ * E5, the command forms, the costs,
  * the token-saving mods' savings (MODY_OSZCZEDZANIA E2), the documents, the map, and "Pomoc" — the
  * cheat sheet and the session phrases in one tab. A value kept from before Z2 ('sheet', 'phrases')
  * is read as 'help'. */
-export type PanelView = 'commands' | 'costs' | 'savings' | 'docs' | 'map' | 'help'
+export type PanelView = 'now' | 'commands' | 'costs' | 'savings' | 'docs' | 'map' | 'help'
 
 declare module 'claude-code' {
   interface PluginState {
@@ -84,6 +85,8 @@ declare module 'claude-code' {
       /** AUDYT_MODOW Z4: the paths the writing tools of the main turn named (subagents' too), with
        * the turn they belong to; only the documents tab reads it. */
       turnChanged: { turn: string, paths: string[] }
+      /** USPRAWNIENIA_PANELU E5: who works in the session now, for the scene of "Teraz". */
+      live: { isWorking: boolean, agents: { id: string, role: string, hue: number }[] }
       /** USPRAWNIENIA_PANELU E8: the /relai-stage this session ran last; isSent: its card is answered; ''
        * for a topic or a stage it did not name. */
       stageAsk: { session: string, topic: string, stage: string, isSent: boolean } | null

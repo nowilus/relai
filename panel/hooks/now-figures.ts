@@ -1,0 +1,68 @@
+// relai-panel: the figures of "Teraz" (USPRAWNIENIA_PANELU E5): what the stage cost in this session, how many documents
+// differ from the last commit, the plan limit nearest its end. Only this session's records and git are read, never the
+// other sessions' files or the whole shelf: the first tab has to open at once. No `$` here (P-023 pkt 10).
+
+import { digestOf } from './core/digest.mjs'
+import { MAX_DEPTH, NUMSTAT_ARGV, UNTRACKED_ARGV, kindOf, parseNumstat, parseUntracked } from './core/documents.mjs'
+import { stageCostsOf } from './core/attribution.mjs'
+import { pricer } from './core/pricing.mjs'
+import { currentLedger } from './collector'
+import type { Host } from './host'
+import { limitsUsed } from './limits'
+import type { Session } from './pane-io'
+import { loadPrices, readMerges } from './tab-data'
+
+/** `stageUsd` null: nothing measured on the stage, or no price; `changed` null: git told nothing, `gitError` says why. */
+export type Figures = { stageUsd: number | null, changed: number | null, gitError: string }
+
+// A deleted document differs too, but there is nothing to open: the shelf has no such book either
+const LIVE_ARGV = NUMSTAT_ARGV.flatMap((a) => (a === '--numstat' ? [a, '--diff-filter=d'] : [a]))
+const isOnShelf = (path: string) => kindOf(path) !== null && path.split('/').length - 1 <= MAX_DEPTH
+
+async function stageUsd(h: Host): Promise<number | null> {
+  const { tag } = h.session().work
+  if (!tag) return null
+  const [prices, ledger, merges] = await Promise.all([loadPrices(h), currentLedger(h), readMerges(h)])
+  const { rows } = stageCostsOf([digestOf(ledger.records, pricer(prices.lists))], merges)
+  return rows.find((r) => r.tag === tag)?.group.usd ?? null
+}
+
+async function changedDocs(h: Host): Promise<Pick<Figures, 'changed' | 'gitError'>> {
+  const [counts, untracked] = await Promise.all([h.git(LIVE_ARGV), h.git(UNTRACKED_ARGV)])
+  const gitError = counts.error || untracked.error
+  if (gitError) return { changed: null, gitError }
+  const paths = new Set([...parseNumstat(counts.text).keys(), ...parseUntracked(untracked.text)])
+  return { changed: [...paths].filter(isOnShelf).length, gitError: '' }
+}
+
+/** A cost that cannot be read leaves its line out; the pane's Koszty say what is wrong with the file. */
+export async function nowFigures(h: Host): Promise<Figures> {
+  const [usd, docs] = await Promise.all([stageUsd(h).catch(() => null), changedDocs(h)])
+  return { stageUsd: usd, ...docs }
+}
+
+export type NearLimit = { name: string, left: number, resetsAt: number | null }
+
+/** The window with the least left; null when the engine reported none (no subscription, or no answer yet). */
+export function nearestLimit(limits: Session['rateLimits']): NearLimit | null {
+  const used = limitsUsed(limits)
+  const at = (kind: string) => {
+    const t = Date.parse(limits.find((l) => l.kind === kind)?.resetsAt ?? '')
+    return Number.isFinite(t) ? t : null
+  }
+  const all = [
+    ...(used.five === null ? [] : [{ name: 'Limit 5 godzin', left: Math.max(0, 100 - used.five), resetsAt: at('five_hour') }]),
+    ...(used.week === null ? [] : [{ name: 'Limit tygodnia', left: Math.max(0, 100 - used.week), resetsAt: at('seven_day') }]),
+  ]
+  return all.reduce<NearLimit | null>((least, x) => (least === null || x.left < least.left ? x : least), null)
+}
+
+const two = (n: number) => String(n).padStart(2, '0')
+
+/** When a limit starts anew: the hour today, the day and the hour later on; '' when it is not known or has passed. */
+export function resetWords(at: number | null, now: number): string {
+  if (at === null || at <= now) return ''
+  const [d, today] = [new Date(at), new Date(now)]
+  const hour = `${two(d.getHours())}:${two(d.getMinutes())}`
+  return d.toDateString() === today.toDateString() ? `odnowi się o ${hour}` : `odnowi się ${two(d.getDate())}.${two(d.getMonth() + 1)} o ${hour}`
+}

@@ -130,10 +130,10 @@ describe('the session focus, end to end (Z12)', () => {
     await band.unmount()
     await $.command.run({ command: 'relai-panel' } as never)
     const ui = await $.ui.mount({ plugin: 'relai-panel', surface: 'desktop', ...PANE })
-    const now = textOf(await ui.find({ key: 'now' }))
+    const now = wordsOf(await ui.find({ key: 'now' }))
     expect(now).toContain('Ta sesja: AUDYT_MODOW · Z4 (odnoga) — rozpoznane z promptu')
-    expect(now).toContain('1/2')
-    // A thread is not the active plan's work: no "Start etapu…" for it
+    expect(now).toContain('1 z 2')
+    // A thread is not the active plan's work: no start button for it
     expect([...walk(await ui.find({ key: 'now' }))].filter((n) => n.type === 'Button').map((b) => (b.props as { label?: string }).label)).toEqual(['Zmień'])
     await ui.unmount()
   })
@@ -150,7 +150,7 @@ describe('the session focus, end to end (Z12)', () => {
     // Not PANEL_CODEX (its stages run in Codex), not STARY (closed), not NOWY (no stage to start),
     // not the open card AUDYT_MODOW (a thread is picked up from its prompt, not from this list)
     expect(buttons.map((b) => String(b.key))).toEqual(['focus-plan:BEZPIECZENSTWO:E6', 'focus-outside'])
-    expect(buttons.map((b) => b.label)).toEqual(['BEZPIECZENSTWO · E6 Wydanie 3.3.0', 'poza planem'])
+    expect(buttons.map((b) => b.label)).toEqual(['Pracuj nad: BEZPIECZENSTWO · E6 Wydanie 3.3.0', 'Pracuj nad: poza planem'])
     await ui.press({ key: 'focus-outside' })
     expect(JSON.parse(disk[`${CWD}/.claude/relai/fokus/session-1.json`] ?? '{}')).toMatchObject({ kind: 'outside', source: 'manual' })
     expect(textOf(await ui.find({ key: 'now' }))).toContain('Ta sesja: poza planem — wybrane ręcznie')

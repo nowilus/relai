@@ -1,3 +1,4 @@
+import { wordsOf } from './drawn-fixture'
 import { describe, expect, mock, test, type TestBody } from 'claude-code/testing'
 import type { On } from 'claude-code'
 import { crewTasksPath } from './core/decisions.mjs'
@@ -395,9 +396,9 @@ describe('documents, merges and the crew', () => {
 
   test('C1-24: a crew planned two days ago and never started leaves "Teraz" to the stage', async ($, on) => {
     world(on, { ...BASE, [tasksOf(OLD_RUN)]: TASKS })
-    const ui = await open($, 'commands')
-    const now = await textAt(ui, 'relai-pane')
-    expect(now).toContain('1/3')
+    const ui = await open($, 'now')
+    const now = wordsOf(await ui.find({ key: 'relai-pane' }))
+    expect(now).toContain('1 z 3')
     expect(now).not.toContain(OLD_RUN)
     await ui.unmount()
   })
@@ -409,7 +410,9 @@ describe('a tab reckons again only what moved (C3)', () => {
 
   test('C3: other tabs pressed and the costs opened again: not reckoned anew while nothing moved', async ($, on) => {
     const { reads } = world(on)
-    const ui = await open($, 'costs')
+    const ui = await open($, 'help')
+    reads.length = 0 // "Teraz", the tab the pane opens on, has its own read of the prices
+    await ui.press({ key: 'tab-costs' })
     expect(priceReads(reads)).toBe(1)
     for (const tab of ['docs', 'help', 'costs', 'costs']) await ui.press({ key: 'tab-' + tab })
     expect(await textAt(ui, 'cost-total')).toContain('Suma sesji')
@@ -419,7 +422,9 @@ describe('a tab reckons again only what moved (C3)', () => {
 
   test('C3, control: what moved meanwhile shows — another session’s file, a saved list, a turn', async ($, on) => {
     const { reads, disk } = world(on)
-    const ui = await open($, 'costs')
+    const ui = await open($, 'help')
+    reads.length = 0
+    await ui.press({ key: 'tab-costs' })
     disk[`${DIR}/2027-01-05-inna.jsonl`] = serializeRecords([rec('inna', 't1'), rec('inna', 't2')])
     await ui.press({ key: 'tab-help' })
     await ui.press({ key: 'tab-costs' })
@@ -466,8 +471,8 @@ describe('a tab reckons again only what moved (C3)', () => {
     const { reads } = world(on)
     const ui = await open($, 'help')
     const before = reads.filter((p) => p === STATUS_FILE).length
-    await ui.press({ key: 'tab-commands' })
-    expect(await textAt(ui, 'relai-pane')).toContain('1/3')
+    await ui.press({ key: 'tab-now' })
+    expect(wordsOf(await ui.find({ key: 'now-card' }))).toContain('1 z 3')
     expect(reads.filter((p) => p === STATUS_FILE).length - before).toBe(1)
     await ui.unmount()
   })

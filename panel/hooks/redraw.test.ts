@@ -149,7 +149,9 @@ function crewSession(agents: number, stages: number, calls: number): Record<stri
 describe('the pane reads when a tab opens, not when it draws (Z3)', () => {
   test('costs: opening the tab reads its data once; a redraw and a press with nothing to load read no file', async ($, on) => {
     const { n, clock } = world(on, { ...BASE, ...crewSession(4, 3, 40) })
-    const ui = await open($, 'costs')
+    const ui = await open($, 'help')
+    n.prices = 0 // "Teraz", the tab the pane opens on, has its own read of the prices
+    await ui.press({ key: 'tab-costs' })
     await clock.advance(1) // the plan bar's one look at git after the session's start (E8) is no redraw
     expect(n.prices).toBe(1) // one pass of the costs' loader
     expect(textOf(await ui.drawn())).toContain('Suma sesji')
@@ -170,7 +172,9 @@ describe('the pane reads when a tab opens, not when it draws (Z3)', () => {
   test('documents: a filter, a layout and a fold redraw from memory; a document opened runs only what its mode draws', async ($, on) => {
     const files = { ...BASE, [`${CWD}/docs/DZIENNIK.md`]: '# DZIENNIK\n', [`${CWD}/docs/archiwum/A.md`]: '# A\n' }
     const { n } = world(on, files, { numstat: '3\t1\tdocs/STATE.md\n', diff: '@@ -1,1 +1,1 @@\n-a\n+b\n' })
-    const ui = await open($, 'docs')
+    const ui = await open($, 'help')
+    n.process = 0 // and its own two questions to git
+    await ui.press({ key: 'tab-docs' })
     expect(n.process).toBe(2) // the line counts and the new documents, once
     const before = { fs: n.fs, process: n.process }
     for (const k of ['docs-f-all', 'docs-l-tree', 'docs-l-tiles', 'fold-docs:all:archive', 'docs-f-changed']) await ui.press({ key: k })

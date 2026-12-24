@@ -1,71 +1,112 @@
 import { describe, expect, test } from 'claude-code/testing'
-import { SHEET } from './core/theme.mjs'
-import { NOW_INK, STATE_WORD, nowArt } from './now-art'
-import { nowWords } from './pane-now'
 import type { Item } from './core/progress.mjs'
+import { MOD_FORMS } from './core/commands.mjs'
+import { keeperNow, keeperOptions } from './keeper-now'
+import { AT_REST, awake, joined, left, working } from './live'
+import { nearestLimit, resetWords } from './now-figures'
+import { foldsWith, openGroupOf } from './pane-commands'
+import { nowWords } from './pane-now'
+import { TABS, tabOf, tabRows } from './pane-parts'
 
-// The "Teraz" section after WYGLAD_PANELU E5 (Aneks G, variant T1 chosen 2026-10-15). Łukasz after
-// 3.2.0: „nie da się najeżdżać na te paski, wszystko się ze sobą zlewa”, „jest tam nawalone opisu”;
-// on the hover: „dajmy po prostu ten natywny z caloscia i tyle, nie komplikujemy”.
-
-const lum = (c: string) => {
-  const v = [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16) / 255).map((x) => (x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4))
-  return 0.2126 * (v[0] ?? 0) + 0.7152 * (v[1] ?? 0) + 0.0722 * (v[2] ?? 0)
-}
-const ratio = (a: string, b: string) => {
-  const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p)
-  return ((x ?? 0) + 0.05) / ((y ?? 0) + 0.05)
-}
+// What "Teraz" and "Komendy" reckon before they draw (USPRAWNIENIA_PANELU E5); the drawn tabs are in now-tab.test.ts
 
 const item = (name: string, status: Item['status']): Item => ({ id: name, label: name, name, status })
-const ITEMS: Item[] = [item('Rdzeń planu', 'done'), item('Sonda mostka w gospodarzu', 'running'), item('Testy', 'pending'), item('Zły punkt', 'failed')]
 
-describe('the "Teraz" marks (WYGLAD_PANELU E5)', () => {
-  test('every mark and the hover outline stand 3 : 1 from their sheet, in both appearances', () => {
-    for (const look of ['dark', 'light'] as const) {
-      const ink = NOW_INK[look]
-      for (const mark of [ink.done, ink.running, ink.failed, ink.edge, ink.text]) expect(ratio(mark, SHEET[look].sheet)).toBeGreaterThanOrEqual(3)
-    }
+test('the words of the stage card name one item: in progress, else the next, else all ticked', () => {
+  expect(nowWords([item('a', 'done'), item('Sonda', 'running'), item('b', 'pending')])).toBe('w toku: Sonda')
+  expect(nowWords([item('a', 'done'), item('b', 'pending')])).toBe('następny: b')
+  expect(nowWords([item('a', 'done')])).toBe('wszystkie punkty odhaczone')
+})
+
+describe('who works now (live.ts)', () => {
+  const MIN = 60_000
+
+  test('an agent joins once, keeps its colour and leaves; nothing changed gives the same object', () => {
+    const one = joined(AT_REST, 'a', 0, { type: 'relai:relai-tester' })
+    const two = joined(one, 'b', 0)
+    expect(two.agents.map((x) => x.role)).toEqual(['tester', 'worker'])
+    expect(new Set(two.agents.map((x) => x.hue)).size).toBe(2)
+    expect(joined(two, 'a', MIN)).toBe(two)
+    expect(left(two, 'nikt')).toBe(two)
+    expect(working(two, false)).toBe(two)
+    expect(left(two, 'a').agents.map((x) => x.id)).toEqual(['b'])
   })
 
-  test('the instrument fails the colours of 3.2.0: the light done and running stood 2.38 and 2.53 : 1 (planted case)', () => {
-    expect(ratio('#8fae95', SHEET.light.sheet)).toBeLessThan(3)
-    expect(ratio('#c99a3a', SHEET.light.sheet)).toBeLessThan(3)
+  test('a step seen before the start: the start still gives the agent its role', () => {
+    const met = joined(AT_REST, 'a', 0)
+    expect(joined(met, 'a', 1, { type: 'relai:relai-reviewer' }).agents[0]!.role).toBe('reviewer')
   })
 
-  test('the state by shape: done full, running half in its outline, waiting the outline alone, failed full in clay', () => {
-    const svg = nowArt(ITEMS)?.svg ?? ''
-    const slot = (i: number) => svg.match(new RegExp(`<svg class="b b${i}"[^>]*>(.*?)</svg>`))?.[1] ?? ''
-    expect(slot(0)).toContain('class="c fd" y="4" width="100%"')
-    expect(slot(1)).toContain('class="c o sr"')
-    expect(slot(1)).toContain('class="fr" y="4" width="50%"')
-    expect(slot(2)).toContain('class="c o se"')
-    expect(slot(2)).not.toMatch(/class="(fd|fr|ff)/)
-    expect(slot(3)).toContain('class="c ff"')
-    expect(svg).toContain('@media (prefers-color-scheme: light)')
+  test('an agent stopped from outside leaves the picture after 20 minutes; one at work stays', () => {
+    const two = joined(joined(AT_REST, 'cichy', 0), 'czynny', 0)
+    const later = joined(two, 'czynny', 15 * MIN)
+    expect(awake(later, 19 * MIN)).toBe(later)
+    expect(awake(later, 21 * MIN).agents.map((x) => x.id)).toEqual(['czynny'])
+  })
+})
+
+describe('the plan limits', () => {
+  const at = (h: number, m: number, day = 24) => new Date(2026, 11, day, h, m).getTime()
+  const limit = (kind: string, percentUsed: number, resetsAt?: string) => ({ kind, percentUsed, ...(resetsAt ? { resetsAt } : {}) }) as never
+
+  test('the nearest is the one with the least left; none reported, none shown', () => {
+    expect(nearestLimit([])).toBeNull()
+    const near = nearestLimit([limit('five_hour', 40), limit('seven_day', 82, new Date(at(10, 0, 28)).toISOString())])
+    expect(near).toEqual({ name: 'Limit tygodnia', left: 18, resetsAt: at(10, 0, 28) })
   })
 
-  test('each segment carries its whole point in a <title> and lights its outline on hover; no card of our own, no words in the drawing', () => {
-    const long = 'Kontekst „użyte / okno · %” widoczny bez najechania; okno z danych sesji (test na sesji z oknem 200k i 1M — dwie różne wartości na pasku).'
-    const art = nowArt([...ITEMS, item(long, 'pending')])
-    const svg = art?.svg ?? ''
-    expect(svg).toContain(`<title>${STATE_WORD.running} · 2. Sonda mostka w gospodarzu</title>`)
-    expect(svg).toContain(`<title>○ czeka · 5. ${long.replace(/"/g, '&quot;')}</title>`)
-    expect(svg).toContain('.b:hover .c{stroke-width:2px}')
-    expect(svg).not.toContain('<text')
-    expect(svg).not.toMatch(/class="t /)
-    expect(art?.alt).toContain('✓ zrobiony · 1. Rdzeń planu')
+  test('the reset in words: the hour today, the day later on, nothing when passed or unknown', () => {
+    expect(resetWords(at(15, 5), at(12, 0))).toBe('odnowi się o 15:05')
+    expect(resetWords(at(10, 0, 28), at(12, 0))).toBe('odnowi się 28.12 o 10:00')
+    expect([resetWords(at(11, 0), at(12, 0)), resetWords(null, at(12, 0))]).toEqual(['', ''])
+  })
+})
+
+describe('the tabs', () => {
+  test('one row where every word fits, two rows of whole words below; no tab is lost', () => {
+    const tabs = TABS.map(([, words]) => ({ words }))
+    const counts = (columns: number) => tabRows(Math.floor(columns * 7.5), tabs).map((r) => r.length)
+    expect(counts(31)).toEqual([4, 3])
+    expect(counts(94)).toEqual([7])
   })
 
-  test('the drawing keeps one height at rest, 28 px, for short and long points (live 2026-10-15: the band grew)', () => {
-    expect(nowArt([item('a', 'done')])?.height).toBe(28)
-    expect(nowArt([item('x'.repeat(400), 'pending')])?.height).toBe(28)
-    expect(nowArt([item('x'.repeat(400), 'pending')])?.svg).toMatch(/^<svg [^>]*height="28">/)
+  test('a value kept by an older panel opens the same place, an unknown one the first tab', () => {
+    expect(['commands', 'costs', 'sheet', 'phrases', 'nieznana', ''].map(tabOf)).toEqual(['commands', 'costs', 'help', 'help', 'now', 'now'])
   })
 
-  test('the words under the bar name one item: in progress, else the next, else all ticked', () => {
-    expect(nowWords(ITEMS)).toBe('w toku: Sonda mostka w gospodarzu')
-    expect(nowWords([item('a', 'done'), item('b', 'pending')])).toBe('następny: b')
-    expect(nowWords([item('a', 'done')])).toBe('wszystkie punkty odhaczone')
+  test('the group open in "Komendy": the first by default, one at a time, none after closing; old folds say nothing', () => {
+    expect(openGroupOf({ 'commands:mods': true, 'commands:form-on-top': true })).toBe('work')
+    expect(openGroupOf(foldsWith('mods'))).toBe('mods')
+    expect(Object.values(foldsWith('mods')).filter(Boolean)).toHaveLength(1)
+    expect(openGroupOf(foldsWith(''))).toBe('')
+  })
+})
+
+describe('the cache keeper\'s settings as they stand (U22)', () => {
+  const rows = [
+    { key: 'relai-cache-keeper.ttlMin', value: 60 }, { key: 'relai-cache-keeper.guard', value: false }, { key: 'relai-cache-keeper.bigTokens', value: 150_000 },
+    { key: 'relai-cache-keeper.warnMin', value: '10,3' }, { key: 'inny-plugin.token', value: 'tajne' },
+  ]
+  const limits = { five: { value: 95, source: 'global' }, week: { value: 99, source: 'global' } } as never
+
+  test('only the keeper\'s own rows are taken from the config', () => {
+    expect(Object.keys(keeperOptions(rows)).sort()).toEqual(['bigTokens', 'guard', 'ttlMin', 'warnMin'])
+    expect(JSON.stringify(keeperOptions(rows))).not.toContain('tajne')
+  })
+
+  test('every setting that takes a value says what it is now; one that cannot be read says nothing', () => {
+    const o = { ...keeperOptions(rows), alerts: true, paybackTurns: 3 }
+    expect(keeperNow('ttl', o, limits)).toBe('60 minut')
+    expect(keeperNow('ttl', { ttlMin: 0 }, limits)).toBe('mod mierzy sam')
+    expect(keeperNow('straznik', o, limits)).toBe('wyłączone')
+    expect(keeperNow('progi', o, limits)).toBe('10 i 3 min')
+    expect(keeperNow('limit-warn', o, limits)).toContain('95 %')
+    expect(keeperNow('limit-warn-week', o, null)).toBe('')
+    expect(keeperNow('prog', {}, limits)).toBe('')
+    // Every choice of the form but the plain status is known to it
+    const field = MOD_FORMS.find((f) => f.command === 'relai-cache-keeper')!.fields.find((f) => f.key === 'setting')!
+    const settings = (field.kind === 'choice' ? field.options : []).map((x) => x.value).filter(Boolean)
+    expect(settings.length).toBeGreaterThan(5)
+    expect(settings.filter((s) => keeperNow(s, o, limits) === '')).toEqual([])
   })
 })

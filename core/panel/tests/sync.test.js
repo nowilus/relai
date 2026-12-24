@@ -32,7 +32,7 @@ const uses = (...names) => names.map((n) => `import { x as ${n.replace(/\W/g, '_
 test('a mod carries only the icons it draws', () => {
   const { copies } = require(TOOL).check();
   const icons = (rel) => copies[rel].filter((n) => n.startsWith('icons-'));
-  assert.deepEqual(icons('panel/hooks/core'), ['icons-commands.mjs', 'icons-mods.mjs']);
+  assert.deepEqual(icons('panel/hooks/core'), ['icons-commands.mjs', 'icons-mods.mjs', 'icons-panel.mjs']);
   for (const rel of ['progress/hooks/core', 'cache-keeper/hooks/relai', 'mods/hooks/core']) assert.deepEqual(icons(rel), [], rel);
 });
 

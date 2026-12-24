@@ -5,6 +5,8 @@ import { THEME } from './core/theme.mjs'
 import { visible } from './skin'
 import { stepRecord, serializeRecords, fileName } from './core/measure.mjs'
 import { pct } from './fmt'
+import { pressCommand, showCommand } from './commands-fixture'
+import { drawnCells, wordsOf } from './drawn-fixture'
 
 // The side pane after brief v2 (AUDYT_MODOW Z2, docs/zasoby/PANEL_RELAI/STYL_PASKOW_CLAUDE.md
 // §6, §7): the header with the tabs in one row, the "Teraz" bar with one main action, the
@@ -103,7 +105,7 @@ const textOf = (node: RenderNode | undefined): string => node === undefined ? ''
 function minWidth(node: RenderNode): number {
   if (typeof node === 'string') return Math.max(0, ...node.split(/\s+/).map((w) => w.length))
   const p = (node.props ?? {}) as Record<string, unknown>
-  if (node.type === 'Button') return String(p.label ?? '').length + 4
+  if (node.type === 'Button') return drawnCells(node) ?? String(p.label ?? '').length + 4
   if (node.type === 'Text') return p.wrap && String(p.wrap).startsWith('truncate') ? 1 : minWidth(textOf(node))
   if (node.type !== 'Box') return 0
   const ks = kids(node).filter((k) => typeof k !== 'string' || k.trim())
@@ -138,21 +140,22 @@ function height(node: RenderNode): number {
   return inner + padY + (p.borderStyle ? 2 * PX.border : 0) + Number(p.marginTop ?? 0) * PX.line
 }
 
-const FEATURED_V2 = ['relai-stage', 'relai-prompt']
-const ROWS = FORMS.map((f) => f.command).filter((c) => !FEATURED_V2.includes(c))
+const FEATURED_V2 = ['relai-stage', 'relai-prompt', 'relai-tour']
+const TABS_IN_ORDER = ['Teraz', 'Komendy', 'Koszty', 'Oszczędności', 'Dokumenty', 'Mapa', 'Pomoc']
+const buttonsOf = (node: RenderNode | undefined) => [...walk(node)].filter((n) => n.type === 'Button')
+const labelsOf = (node: RenderNode | undefined) => buttonsOf(node).map((b) => String(props(b).label ?? textOf(b)))
 
 describe('the header and the "Teraz" bar (brief v2 §6.1–6.2)', () => {
-  test('one row: the drawn title and the six tabs in the order of use; no sentence about 14 commands', async ($, on) => {
+  test('the drawn title and the seven tabs in the order of use, keys 1 to 7; no sentence about 14 commands', async ($, on) => {
     world(on)
     for (const surface of ['desktop', 'terminal'] as const) {
       const ui = await open($, surface)
       const head = await ui.find({ key: 'pane-head' })
-      expect(props(head).flexDirection).toBe('row')
-      const tabs = [...walk(head)].filter((n) => n.type === 'Button').map((n) => String(props(n).label ?? textOf(n)))
-      expect(tabs).toEqual(['Komendy', 'Koszty', 'Oszczędności', 'Dokumenty', 'Mapa', 'Pomoc']) // Oszczędności: MODY_OSZCZEDZANIA E2
-      expect([...walk(head)].filter((n) => n.type === 'Button').map((n) => props(n).hotkey)).toEqual(['1', '2', '3', '4', '5', '6']) // U23
-      if (surface === 'desktop') expect([...walk(head)].some((n) => n.type === 'Svg' && props(n).alt === 'Panel RelAI')).toBe(true)
-      else expect(textOf(head)).toContain('Panel RelAI')
+      const tabs = buttonsOf(head)
+      expect(tabs.map((n) => String(props(n).label ?? textOf(n)).split(',')[0])).toEqual(TABS_IN_ORDER)
+      expect(tabs.map((n) => props(n).hotkey)).toEqual(['1', '2', '3', '4', '5', '6', '7']) // U23
+      // The drawn tabs take the whole width and the app's bar names the pane; the words keep their heading
+      expect(textOf(head).includes('Panel RelAI')).toBe(surface === 'terminal')
       expect(textOf(await ui.drawn())).not.toContain('komend RelAI')
       expect(await ui.find({ key: 'tab-sheet' })).toBeUndefined()
       expect(await ui.find({ key: 'tab-phrases' })).toBeUndefined()
@@ -160,55 +163,30 @@ describe('the header and the "Teraz" bar (brief v2 §6.1–6.2)', () => {
     }
   })
 
-  test('"Teraz": plan and stage, status, segments, 1/3 and the next item from the stage prompt; one primary action', async ($, on) => {
+  test('"Teraz": plan and stage, status, 1 of 3 and the next item from the stage prompt; one main action', async ($, on) => {
     world(on)
     for (const surface of ['desktop', 'terminal'] as const) {
       const ui = await open($, surface)
       const now = await ui.find({ key: 'now' })
-      // WYGLAD_PANELU E3 (variant 3): on a desktop the first section of the sheet, no card of its
-      // own; the terminal keeps its framed card in the key of the motif's mustard
-      expect(props(now).borderColor).toBe(surface === 'desktop' ? undefined : 'warning')
-      expect(props(now).backgroundColor).toBeUndefined()
-      const text = textOf(now)
+      const text = wordsOf(now)
       expect(text).toContain('PANEL_X · E2')
       expect(text).toContain('w toku')
-      expect(text).toContain('1/3')
-      expect(text).toContain('następny: Sonda mostka w gospodarzu')
-      // Only what this plugin knows: the cache and the agents are other mods' to say
-      expect(text).not.toMatch(/cache|agent/)
-      const segs = await ui.find({ key: 'now-segs' })
-      if (surface === 'desktop') expect([...walk(segs)].filter((n) => n.type === 'Svg').length).toBe(1)
-      else expect(textOf(segs)).toMatch(/^█+/)
-      const buttons = [...walk(now)].filter((n) => n.type === 'Button')
-      // One main action; "Zmień" (Z12) is the focus row's own, secondary
-      // E3 (live 2026-10-15): on a desktop "Start etapu…" stands on the row of the next item, "Zmień" on the session's row under it
-      const order = surface === 'desktop' ? [['Start etapu…', 'primary'], ['Zmień', 'secondary']] : [['Zmień', 'secondary'], ['Start etapu…', 'primary']]
-      expect(buttons.map((b) => [props(b).label ?? textOf(b), props(b).variant])).toEqual(order)
-      if (surface === 'desktop') {
-        // WYGLAD_PANELU E5 (T1): rows a row of air apart; the title row holds no button; "Start
-        // etapu…" stands on the words' row, which names one item (Aneks G: „nawalone opisu”)
-        expect(props(now).gap).toBe(1)
-        expect([...walk(await ui.find({ key: 'now-head' }))].filter((n) => n.type === 'Button')).toEqual([])
-        const l2 = await ui.find({ key: 'now-l2' })
-        expect([...walk(l2)].filter((n) => n.type === 'Button').map((b) => props(b).label ?? textOf(b))).toEqual(['Start etapu…'])
-        expect(textOf(l2)).not.toContain('w toku:')
-        // One line, cut with "…" in a box of zero basis (P-043 pkt 6); the whole point on hover
-        const words = await ui.find({ key: 'now-words' })
-        expect([props(words).width, props(words).flexGrow]).toEqual([0, 1])
-        expect(props([...walk(words)].find((n) => n.type === 'Text')).wrap).toBe('truncate')
-        expect(props([...walk(segs)].find((n) => n.type === 'Svg')).isInteractive).toBe(true)
-      }
+      expect(text).toContain('1 z 3')
+      expect(text).toContain('następny: Sonda mostka')
+      // Only what this plugin knows: the cache is another mod's to say
+      expect(text).not.toMatch(/cache/)
+      expect(labelsOf(now)).toEqual(['Wróć do etapu E2…', 'Zmień'])
       await ui.unmount()
     }
   })
 
-  test('"Start etapu…" opens the stage card in the strip and gives its button up; "Nie" brings the button back, nothing sent', async ($, on) => {
+  test('the start button opens the stage card in the strip and gives its button up; "Nie" brings the button back, nothing sent', async ($, on) => {
     const { calls } = world(on)
     const ui = await open($)
     await ui.press({ key: 'now-start' })
     expect(await ui.find({ key: 'now' })).toBeDefined()
     expect(await ui.find({ key: 'now-start' })).toBeUndefined() // one main button at a time
-    expect(textOf(await ui.find({ key: 'confirm-card' }))).toContain('Start etapu')
+    expect(wordsOf(await ui.find({ key: 'confirm-card' }))).toContain('Start etapu')
     await ui.press({ key: 'confirm-no' })
     expect(await ui.find({ key: 'confirm-card' })).toBeUndefined()
     expect(await ui.find({ key: 'now-start' })).toBeDefined()
@@ -219,23 +197,24 @@ describe('the header and the "Teraz" bar (brief v2 §6.1–6.2)', () => {
   test('"Teraz" is read when the tab opens, not when it draws: opening a form reads no file', async ($, on) => {
     const { calls } = world(on)
     const ui = await open($)
+    await ui.press({ key: 'tab-commands' })
     const prompt = () => calls.reads.filter((p) => p.endsWith('PROMPT_ETAP_2.md')).length
-    const opened = prompt() // the tab's read and the plan bar's own (E8: the points of the stage)
-    expect(opened).toBe(2)
-    await ui.press({ key: 'cmd-relai-tour' })
-    await ui.press({ key: 'cmd-relai-tour' })
+    const opened = prompt()
+    expect(opened).toBeGreaterThan(0) // the tabs' reads and the plan bar's own (E8: the points of the stage)
+    await pressCommand(ui, 'relai-tour')
+    await pressCommand(ui, 'relai-tour')
     expect(prompt()).toBe(opened)
     await ui.press({ key: 'tab-commands' }) // the tab chosen again is the person's refresh
     expect(prompt()).toBe(opened + 1)
     await ui.unmount()
   })
 
-  test('no active plan: "Teraz" says so in words and offers no action but the focus', async ($, on) => {
+  test('no active plan: "Teraz" says so in words and offers to prepare one', async ($, on) => {
     world(on, { ...FILES, [`${CWD}/CLAUDE.md`]: '# CLAUDE\n\nAktywny plan: brak\n' })
     const ui = await open($)
     const now = await ui.find({ key: 'now' })
-    expect(textOf(now)).toContain('brak aktywnego planu')
-    expect([...walk(now)].filter((n) => n.type === 'Button').map((b) => props(b).label)).toEqual(['Zmień'])
+    expect(wordsOf(now)).toContain('Nie ma planu')
+    expect(labelsOf(now)).toEqual(['Przygotuj plan…', 'Zmień'])
     await ui.unmount()
   })
 })
@@ -260,7 +239,7 @@ describe('"Teraz" opened from the plan bar (Z13)', () => {
     const keys = [...walk(await ui.find({ key: 'now-focus-list' }))].filter((n) => n.type === 'Button').map((b) => String(props(b).key ?? ''))
     expect(keys).toEqual(['focus-plan:KOD_X:E2', 'focus-outside'])
     expect(props(await ui.find({ key: 'now-focus-change' })).label).toBe('Zwiń')
-    expect(props(await ui.find({ key: 'tab-commands' })).variant).toBe('primary')
+    expect(await ui.find({ key: 'now-card' })).toBeDefined() // on "Teraz"
     await ui.unmount()
   })
 })
@@ -274,10 +253,10 @@ describe('"Etap planu" in "Polecane teraz" when the active plan runs in another 
   const hintOf = async (files: Record<string, string>, $: Engine, on: On) => {
     const { calls } = world(on, files)
     const ui = await open($)
-    // The hint's own key does not survive the card's wrapping: it is the text between the stage
-    // card's purpose and the next recommended card
-    const featured = textOf(await ui.find({ key: 'featured' }))
-    const hint = featured.split('Uruchom następny etap aktywnego planu')[1]?.split('Optymalizator promptu')[0] ?? `brak karty: ${featured}`
+    // The stage's tile says it: its whole sentence is the button's label
+    await showCommand(ui, 'relai-stage')
+    const label = String(props(await ui.find({ key: 'cmd-relai-stage' })).label)
+    const hint = label.split('(/relai-stage). ')[1] ?? `brak kafla: ${label}`
     return { calls, ui, hint }
   }
 
@@ -297,7 +276,7 @@ describe('"Etap planu" in "Polecane teraz" when the active plan runs in another 
   test('the active plan in Codex, a plan run here: the card names that plan, and "Przygotuj start" reads it', async ($, on) => {
     const { calls, ui, hint } = await hintOf(withClaudePlan, $, on)
     expect(hint).toBe('KOD_X · E2 Decyzje')
-    await ui.press({ key: 'cmd-relai-stage' })
+    await pressCommand(ui, 'relai-stage')
     const before = calls.reads.length
     await ui.press({ key: 'prepare' })
     const read = calls.reads.slice(before)
@@ -307,86 +286,54 @@ describe('"Etap planu" in "Polecane teraz" when the active plan runs in another 
   })
 })
 
-describe('the commands tab (brief v2 §6.3–6.5, P1)', () => {
-  test('two recommended cards with 44 px icons; fourteen rows of one line: 24 px icon, name, command, purpose, "Otwórz"', async ($, on) => {
+describe('the commands tab (USPRAWNIENIA_PANELU E5, U14)', () => {
+  test('every command is a tile pressed anywhere: its icon, name and purpose, the first three recommended', async ($, on) => {
     world(on)
     const ui = await open($)
-    for (const c of FEATURED_V2) {
-      const card = await ui.find({ key: `row-${c}` })
-      expect([...walk(card)].find((n) => n.type === 'Svg')?.props?.width).toBe(44)
-      expect(textOf(card)).toContain('/' + c)
+    await ui.press({ key: 'tab-commands' })
+    const featured = buttonsOf(await ui.find({ key: 'group-featured-cells' })).map((b) => String(props(b).key))
+    expect(featured).toEqual(FEATURED_V2.map((c) => `cmd-${c}`))
+    for (const { command } of FORMS) {
+      expect(`${command}: ${await showCommand(ui, command)}`).toBe(`${command}: true`)
+      const tile = await ui.find({ key: `cmd-${command}` })
+      const label = String(props(tile).label)
+      expect(label.startsWith('Otwórz: ')).toBe(true)
+      expect(label).toContain(`(/${command}). `)
+      expect(label.endsWith('Niedostępna w tej sesji')).toBe(command === 'relai-adopt')
     }
-    expect(await ui.find({ key: 'row-relai-tour' })).toBeDefined() // the tour went down to the rows
-    expect(ROWS.length).toBe(14) // 16 commands since BEZPIECZENSTWO E1 (relai-security), two of them cards
-    for (const c of ROWS) {
-      const row = await ui.find({ key: `row-${c}` })
-      expect([...walk(row)].find((n) => n.type === 'Svg')?.props?.width).toBe(24)
-      // One wrapping row: name, command and purpose as three pieces a cell apart, each wrapping
-      // in a narrow pane, never cut (PANEL_WASKI: a space opening a piece does not break)
-      const text = await ui.find({ key: `text-${c}` })
-      expect(props(text).flexDirection).toBe('row')
-      expect(props(text).flexWrap).toBe('wrap')
-      const pieces = kids(text)
-      expect(pieces.map((n) => (n as RenderElement).type)).toEqual(['Text', 'Text', 'Text'])
-      expect(pieces.every((n) => props(n).wrap === undefined && !textOf(n).startsWith(' '))).toBe(true)
-      const named = [...walk(row)].filter((n) => n.type === 'Text' && textOf(n).trim() === '/' + c)
-      expect(named.length === 1 && props(named[0]).color === 'inactive').toBe(true) // THEME.body in its key (E3)
-      expect(props(await ui.find({ key: `cmd-${c}` })).label).toBe(c === 'relai-adopt' ? '—' : 'Otwórz')
-    }
-    expect(textOf(await ui.find({ key: 'head-relai-stage' }))).toBe('Etap planu/relai-stage') // two pieces, a cell apart
     await ui.unmount()
   })
 
-  test('a command missing in the session: the row dimmed, its button "—"', async ($, on) => {
+  test('the form opens above the tiles; the tile stays and its label says "Zamknij"', async ($, on) => {
     world(on)
     const ui = await open($)
-    // PANEL_WASKI: a row has no frame of its own on a desktop (the group is the card), so the
-    // missing command is dimmed by its words
-    const isDim = (node: RenderNode | undefined) => [...walk(node)].some((n) => n.type === 'Text' && props(n).dimColor === true)
-    const row = await ui.find({ key: 'row-relai-adopt' })
-    expect(isDim(row)).toBe(true)
-    expect(textOf(row)).toContain('niedostępna w tej sesji')
-    expect(props(await ui.find({ key: 'cmd-relai-adopt' })).label).toBe('—')
-    expect(isDim(await ui.find({ key: 'row-relai-backup' }))).toBe(false)
-    await ui.unmount()
-  })
-
-  test('the form opens under its row; the row stays and its button says "Zamknij"', async ($, on) => {
-    world(on)
-    const ui = await open($)
-    await ui.press({ key: 'cmd-relai-tour' })
-    const card = await ui.find({ key: 'card-relai-tour' })
-    const order = kids(card).map((k) => String(props(k).key))
-    expect(order).toEqual(['row-relai-tour', 'form'])
-    expect(props(await ui.find({ key: 'form' })).backgroundColor).toBeUndefined() // the sheet shows through (E3)
-    expect(props(await ui.find({ key: 'form' })).borderColor).toBe('claude')
-    expect(props(await ui.find({ key: 'cmd-relai-tour' })).label).toBe('Zamknij')
-    await ui.press({ key: 'cmd-relai-tour' })
+    await pressCommand(ui, 'relai-backup')
+    const all = JSON.stringify(await ui.drawn())
+    expect(all.indexOf('"form-top"')).toBeGreaterThan(0)
+    expect(all.indexOf('"form-top"')).toBeLessThan(all.indexOf('"group-featured"'))
+    expect(props(await ui.find({ key: 'form-body' })).borderColor).toBe('claude')
+    expect(String(props(await ui.find({ key: 'cmd-relai-backup' })).label)).toStartWith('Zamknij: ')
+    await pressCommand(ui, 'relai-backup')
     expect(await ui.find({ key: 'form' })).toBeUndefined()
-    expect(props(await ui.find({ key: 'cmd-relai-tour' })).label).toBe('Otwórz')
+    expect(String(props(await ui.find({ key: 'cmd-relai-backup' })).label)).toStartWith('Otwórz: ')
     await ui.unmount()
   })
 
-  test('the 16 commands, the folded mods, "Teraz", the strip and the header fit 1313 px of a desktop', async ($, on) => {
+  test('one group open at a time: the tab as it opens fits 1000 px of a desktop at 100 columns, form closed', async ($, on) => {
     world(on)
     const ui = await open($)
-    const tree = await ui.drawn() // the sheet's hidden copy in flow sizes it (E3, P-044)
-    const px = height(tree as RenderNode)
-    // HUMANIZACJA E4: "Polecane teraz" spaced like the groups (no gaps) pays for the 15th row.
-    // PANEL_WASKI (Łukasz, live 2026-10-14, 94 columns: "nie ma żadnych marginesów pomiędzy
-    // przyciskami"): a cell between the rows of a group card, 11 gaps of 20 px; 900 px became 1061.
-    // WYGLAD_PANELU E3: the sheet's frame (variant 3, accepted 2026-10-15) adds its two lines: 1065;
-    // its margin inside, a line above and under the tab (Łukasz 2026-10-15: "brakuje w ogóle jakichś
-    // paddingów w środku"), two more: 1101. WYGLAD_PANELU E5 (Łukasz 2026-10-15: „nie ma żadnych
-    // marginów odpowiednich spacingów […] pomiędzy tym paskiem a jakimś tytułem”): "Teraz" in four
-    // rows a row of air apart and the bar's drawing with its band for the hover card — 84 px: 1185.
-    // BEZPIECZENSTWO E1 added the 16th command (/relai-security): one row and its gap, 28 px: 1213.
-    // POPRAWKI_MODOW E6: the mods' commands in a group folded by default (Łukasz 2026-12-03,
-    // instead of 10 open rows, ~1853 px): its fold row and the rule above it, 60 px: 1273.
-    // USPRAWNIENIA_PANELU E4: the strip under the tabs, its one sentence at rest and a gap, 40 px: 1313.
-    expect(`${px} px`).toBe(`${Math.min(px, 1313)} px`)
-    expect(props(await ui.find({ key: 'featured' })).gap).toBeUndefined()
-    for (const c of ROWS) expect(height((await ui.find({ key: `row-${c}` })) as RenderNode)).toBeLessThanOrEqual(PX.button + 2 * PX.border)
+    await ui.press({ key: 'tab-commands' })
+    const px = height((await ui.drawn()) as RenderNode)
+    // The scene, "Polecane teraz", one open group and three folded headings; the list of 0.26.1 stood at 1313
+    expect(`${px} px`).toBe(`${Math.min(px, 1000)} px`)
+    for (const id of ['know', 'care', 'mods', 'work']) {
+      await ui.press({ key: `fold-cmd:${id}` })
+      const open = []
+      for (const g of ['work', 'know', 'care', 'mods']) if (await ui.find({ key: `group-${g}-cells` })) open.push(g)
+      expect(open).toEqual([id])
+    }
+    await ui.press({ key: 'fold-cmd:work' })
+    expect(await ui.find({ key: 'group-work-cells' })).toBeUndefined()
     await ui.unmount()
   })
 
@@ -468,7 +415,7 @@ describe('the sent line (UX-16)', () => {
   test('a success stays, an hour too, until "Schowaj"', async ($, on) => {
     const { clock } = world(on)
     const ui = await open($)
-    await ui.press({ key: 'cmd-relai-tour' })
+    await pressCommand(ui, 'relai-tour')
     await ui.press({ key: 'send' })
     expect(textOf(await ui.find({ key: 'sent' }))).toContain('Wysłano do czatu: /relai:relai-tour')
     await clock.advance(60_000)
@@ -483,7 +430,7 @@ describe('the sent line (UX-16)', () => {
   test('an error stays, starts with what to do and never shows the engine\'s words alone', async ($, on) => {
     const { clock } = world(on, FILES, 'relai:relai-tour')
     const ui = await open($)
-    await ui.press({ key: 'cmd-relai-tour' })
+    await pressCommand(ui, 'relai-tour')
     await ui.press({ key: 'send' })
     await clock.advance(30_000)
     const said = textOf(await ui.find({ key: 'sent' }))
@@ -500,17 +447,17 @@ describe('the sent line (UX-16)', () => {
   test('it stays on a tab change and on opening or closing a form; the next action takes its place', async ($, on) => {
     world(on)
     const ui = await open($)
-    await ui.press({ key: 'cmd-relai-tour' })
+    await pressCommand(ui, 'relai-tour')
     await ui.press({ key: 'send' })
     const said = async () => textOf(await ui.find({ key: 'sent' }))
-    await ui.press({ key: 'cmd-relai-backup' }) // another form
+    await pressCommand(ui, 'relai-backup') // another form
     expect(await said()).toContain('/relai:relai-tour')
     await ui.press({ key: 'tab-help' })
     expect(await said()).toContain('/relai:relai-tour')
     await ui.press({ key: 'tab-commands' })
     await ui.press({ key: 'send' }) // the next action
     expect(await said()).toContain('/relai:relai-backup')
-    await ui.press({ key: 'cmd-relai-update' })
+    await pressCommand(ui, 'relai-update')
     await ui.press({ key: 'prepare' }) // a card: the old result makes room for the question
     expect(await said()).toBe('')
     expect(await ui.find({ key: 'confirm-card' })).toBeDefined()
@@ -542,11 +489,13 @@ describe('Pomoc: the cheat sheet and the phrases in one tab', () => {
       const ui = await open($, surface, 40)
       const widths: string[] = []
       const measure = async (where: string) => { widths.push(`${surface} ${where}: ${minWidth(await ui.drawn())}`) }
+      await ui.press({ key: 'tab-now' })
       expect(await ui.find({ key: 'now' })).toBeDefined()
-      await measure('commands')
-      await ui.press({ key: 'cmd-relai-stage' })
+      await measure('now')
+      await pressCommand(ui, 'relai-stage')
       await measure('stage form')
-      await ui.press({ key: 'cmd-relai-stage' })
+      await pressCommand(ui, 'relai-stage')
+      await ui.press({ key: 'tab-now' })
       await ui.press({ key: 'now-start' })
       expect(await ui.find({ key: 'confirm-card' })).toBeDefined()
       await measure('card in the bar\'s place')

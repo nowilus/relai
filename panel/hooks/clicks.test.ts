@@ -4,6 +4,7 @@ import type { On } from 'claude-code'
 import { FORMS } from './core/commands.mjs'
 import { TABS } from './pane-parts'
 import { fileName, serializeRecords, stepRecord } from './core/measure.mjs'
+import { pressCommand } from './commands-fixture'
 
 // Clicks and what the pane says of them (plan USPRAWNIENIA_PANELU, E1): a press does its work once,
 // its sentence carries the right sign, and what could not be done is said. Each test names the
@@ -103,7 +104,7 @@ function world(on: On, files: Record<string, string> = FILES, host: Host = {}) {
   })
   on('prompt.submit', ($, e) => { calls.prompts.push(e.text); return { text: e.text } })
   on('process.run', ($, e) => {
-    calls.processes.push([...e.argv])
+    if (e.argv[0] !== 'git') calls.processes.push([...e.argv]) // "Teraz" asks git what changed: a read
     if (e.argv[0] === 'node' && host.clean === 'throws') return { deny: 'brak programu node' }
     const out = e.argv[0] === 'node' && host.clean && host.clean !== 'throws' ? host.clean : { exitCode: 0, stdout: '{"grupy":[],"chronione":[]}' }
     return { value: { ...out, stderr: '', isStdoutTruncated: false, isStderrTruncated: false } as never }
@@ -134,10 +135,10 @@ async function open($: Engine) {
 const band = ($: Engine) => $.ui.mount({ plugin: 'relai-panel', surface: 'desktop', ...bar })
 
 const said = async (ui: Ui) => (await ui.find({ key: 'sent' }))?.text ?? ''
-const cardText = async (ui: Ui) => (await ui.find({ key: 'confirm-card' }))?.text ?? ''
+const cardText = async (ui: Ui) => wordsOf(await ui.find({ key: 'confirm-card' }))
 
 async function prepareStage(ui: Ui, chat: 'new' | 'fresh' | 'current' = 'current') {
-  await ui.press({ key: 'cmd-relai-stage' })
+  await pressCommand(ui, 'relai-stage')
   await ui.select({ key: 'f-chat', value: chat })
   await ui.press({ key: 'prepare' })
 }
@@ -149,14 +150,14 @@ async function openCrew(ui: Ui) {
 
 describe('C1-1: the sign of a sentence comes from what happened, not from its first word', () => {
   // Every success the pane can say, but the saved price list (pricing.test.ts holds its sign)
-  const update = async (ui: Ui) => { await ui.press({ key: 'cmd-relai-update' }); await ui.press({ key: 'prepare' }); await ui.press({ key: 'confirm-yes' }) }
+  const update = async (ui: Ui) => { await pressCommand(ui, 'relai-update'); await ui.press({ key: 'prepare' }); await ui.press({ key: 'confirm-yes' }) }
   const SUCCESSES: [string, Host, (ui: Ui) => Promise<void>, string][] = [
     ['a new session by the link', {}, async (ui) => { await prepareStage(ui, 'new'); await ui.press({ key: 'confirm-yes' }) }, 'Otwarto nową sesję'],
     ['a new session by the app', { tools: ['mcp__ccd_session__start_session'] }, async (ui) => { await prepareStage(ui, 'new'); await ui.press({ key: 'confirm-yes' }) }, 'Nowa sesja z /relai:relai-stage PANEL_X E2 ruszyła'],
     ['a stage in this chat', {}, async (ui) => { await prepareStage(ui); await ui.press({ key: 'confirm-yes' }) }, 'Wysłano do czatu: Start etapu E2'],
     ['a carded command', {}, update, 'Wysłano do czatu: /relai-update'],
-    ['a command sent from its form', {}, async (ui) => { await ui.press({ key: 'cmd-relai-tour' }); await ui.press({ key: 'send' }) }, 'Wysłano do czatu: /relai:relai-tour'],
-    ['a copied prompt', {}, async (ui) => { await ui.press({ key: 'cmd-relai-stage' }); await ui.press({ key: 'copy' }) }, 'do schowka'],
+    ['a command sent from its form', {}, async (ui) => { await pressCommand(ui, 'relai-tour'); await ui.press({ key: 'send' }) }, 'Wysłano do czatu: /relai:relai-tour'],
+    ['a copied prompt', {}, async (ui) => { await pressCommand(ui, 'relai-stage'); await ui.press({ key: 'copy' }) }, 'do schowka'],
     ['a phrase', {}, async (ui) => { await ui.press({ key: 'tab-help' }); await ui.press({ key: 'phrase-0' }) }, 'Wysłano do czatu: sprawdź status'],
     ['a crew approved', {}, async (ui) => { await openCrew(ui); await ui.press({ key: `crew-ok-${RUN}` }); await ui.press({ key: 'confirm-yes' }) }, `Wysłano do czatu: Załoga ${RUN}`],
   ]
@@ -179,7 +180,7 @@ describe('C1-1: the sign of a sentence comes from what happened, not from its fi
     await prepareStage(ui)
     await ui.press({ key: 'confirm-no' })
     expect(await said(ui)).toStartWith('Anulowano')
-    await ui.press({ key: 'cmd-relai-tour' })
+    await pressCommand(ui, 'relai-tour')
     await ui.press({ key: 'send' })
     expect(await said(ui)).toStartWith('✗ ')
     await clock.advance(60_000)
@@ -192,7 +193,7 @@ describe('C1-2: one card, one "Tak"', () => {
   test('two presses of "Tak" at once send one command', async ($, on) => {
     const { calls } = world(on)
     const ui = await open($)
-    await ui.press({ key: 'cmd-relai-update' })
+    await pressCommand(ui, 'relai-update')
     await ui.press({ key: 'prepare' })
     await Promise.all([ui.press({ key: 'confirm-yes' }), ui.press({ key: 'confirm-yes' })])
     expect(calls.commands.filter((c) => c === 'relai:relai-update')).toEqual(['relai:relai-update'])
@@ -203,7 +204,7 @@ describe('C1-2: one card, one "Tak"', () => {
   test('once in the pane and once on the bar: one command too', async ($, on) => {
     const { calls } = world(on)
     const ui = await open($)
-    await ui.press({ key: 'cmd-relai-update' })
+    await pressCommand(ui, 'relai-update')
     await ui.press({ key: 'prepare' })
     const above = await band($)
     await Promise.all([ui.press({ key: 'confirm-yes' }), above.press({ key: 'band-yes' })])
@@ -220,7 +221,7 @@ describe('C1-2: one card, one "Tak"', () => {
     const n = { invalidate: 0 }
     on('ui.invalidate', ($, e, next) => { n.invalidate += 1; return next(e) })
     const ui = await open($)
-    await ui.press({ key: 'cmd-relai-update' })
+    await pressCommand(ui, 'relai-update')
     await ui.press({ key: 'prepare' })
     const before = n.invalidate
     await Promise.all([ui.press({ key: 'confirm-yes' }), ui.press({ key: again })])
@@ -362,7 +363,7 @@ describe('C1-8: the model on the stage card goes by classes', () => {
   })
 })
 
-test('C1-14: "Start etapu…" prepares the stage "Teraz" names, not the first ready one', async ($, on) => {
+test('C1-14: the start button prepares the stage "Teraz" names, not the first ready one', async ($, on) => {
   world(on, { ...FILES, [STATUS_FILE]: status('W TOKU', 'GOTOWY DO STARTU') })
   const ui = await open($)
   expect((await ui.find({ key: 'now' }))?.text).toContain('PANEL_X · E2')
@@ -371,7 +372,7 @@ test('C1-14: "Start etapu…" prepares the stage "Teraz" names, not the first re
   await ui.unmount()
 })
 
-test('after a card refused for another active plan, "Start etapu…" makes the card of that plan', async ($, on) => {
+test('after a card refused for another active plan, the start button makes the card of that plan', async ($, on) => {
   const { disk } = world(on, { ...FILES, [`${CWD}/docs/plany/INNY/STATUS.md`]: status('GOTOWY DO STARTU', 'OCZEKUJE').replaceAll('PANEL_X', 'INNY') })
   const ui = await open($)
   await ui.press({ key: 'now-start' })
@@ -383,7 +384,7 @@ test('after a card refused for another active plan, "Start etapu…" makes the c
   await ui.unmount()
 })
 
-test('C1-14: a session still on a stage it has closed: "Start etapu…" prepares the next ready one', async ($, on) => {
+test('C1-14: a session still on a stage it has closed: the start button prepares the next ready one', async ($, on) => {
   const focus = JSON.stringify({ kind: 'plan', plan: 'PANEL_X', stage: 'E1', source: 'auto', at: NOW })
   world(on, { ...FILES, [`${CWD}/.claude/relai/fokus/session-1.json`]: focus })
   const ui = await open($)
@@ -429,7 +430,7 @@ describe('C1-10: a clean report that failed is no empty report', () => {
   ] as const) test(`${what}: the list says so, on another visit too`, async ($, on) => {
     world(on, FILES, { clean })
     const ui = await open($)
-    await ui.press({ key: 'cmd-relai-clean' })
+    await pressCommand(ui, 'relai-clean')
     await ui.press({ key: 'clean-load' })
     await ui.press({ key: 'tab-help' })
     await ui.press({ key: 'tab-commands' })
@@ -442,7 +443,7 @@ describe('C1-10: a clean report that failed is no empty report', () => {
   test('a report read and empty still says there is nothing to clean', async ($, on) => {
     world(on, FILES)
     const ui = await open($)
-    await ui.press({ key: 'cmd-relai-clean' })
+    await pressCommand(ui, 'relai-clean')
     await ui.press({ key: 'clean-load' })
     expect((await ui.find({ key: 'clean' }))?.text).toContain('Raport pusty')
     await ui.unmount()
@@ -452,7 +453,7 @@ describe('C1-10: a clean report that failed is no empty report', () => {
 test('C1-17, C1-18: a switch word as a text and a model with a space stop the form with the reason', async ($, on) => {
   world(on)
   const ui = await open($)
-  await ui.press({ key: 'cmd-relai-prompt' })
+  await pressCommand(ui, 'relai-prompt')
   await ui.input({ key: 'f-text', text: 'off' })
   expect((await ui.find({ key: 'errors' }))?.text).toContain('przełączniki')
   expect(await ui.find({ key: 'send' })).toBeUndefined()
@@ -493,7 +494,7 @@ describe('C1-22 and A2: what a press could not do is said', () => {
   test('a clipboard that took nothing is a failure with the way out', async ($, on) => {
     world(on, FILES, { copied: false })
     const ui = await open($)
-    await ui.press({ key: 'cmd-relai-stage' })
+    await pressCommand(ui, 'relai-stage')
     await ui.press({ key: 'copy' })
     expect(await said(ui)).toStartWith('✗ ')
     expect(await said(ui)).toContain('skopiuj go ręcznie')

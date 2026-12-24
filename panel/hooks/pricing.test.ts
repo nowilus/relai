@@ -1,3 +1,4 @@
+import { drawnCells } from './drawn-fixture'
 import { describe, expect, mock, test, type TestBody } from 'claude-code/testing'
 import type { On, RenderNode, TurnStepResult } from 'claude-code'
 import { PRICE_FILE, PRICING, PRICING_PAGE } from './core/pricing.mjs'
@@ -119,7 +120,7 @@ const textOf = (node: RenderNode | undefined): string => node === undefined ? ''
 function minWidth(node: RenderNode): number {
   if (typeof node === 'string') return Math.max(0, ...node.split(/\s+/).map((w) => w.length))
   const p = (node.props ?? {}) as Record<string, unknown>
-  if (node.type === 'Button') return String(p.label ?? '').length + 4
+  if (node.type === 'Button') return drawnCells(node) ?? String(p.label ?? '').length + 4
   if (node.type === 'Text') return p.wrap && String(p.wrap).startsWith('truncate') ? 1 : minWidth(textOf(node))
   if (node.type !== 'Box') return 0
   const kids = ((node as { children?: RenderNode[] }).children ?? []).filter((k) => typeof k !== 'string' || k.trim())

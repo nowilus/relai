@@ -59,3 +59,10 @@ export function wordsOf(node: unknown): string {
   if (n.type === 'Button' && !n.children?.length) return String(n.props?.label ?? '')
   return n.type === 'Text' ? inside.join('') : inside.filter(Boolean).join(' ')
 }
+
+/** The cells a drawn button takes, its drawing's width; null for a native one, sized by its label. */
+export function drawnCells(node: RenderNode): number | null {
+  if (typeof node === 'string') return null
+  const art = ((node as { children?: RenderNode[] }).children ?? []).find((k) => typeof k !== 'string' && k.type === 'Svg')
+  return art && typeof art !== 'string' ? Number((art.props as { width?: number }).width ?? 0) / 7.5 : null
+}

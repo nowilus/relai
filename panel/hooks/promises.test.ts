@@ -1,5 +1,6 @@
 import { describe, expect, mock, test, type Plugin, type TestBody } from 'claude-code/testing'
 import type { On } from 'claude-code'
+import { pressCommand } from './commands-fixture'
 
 // Promises the pane keeps per act (AUDYT_MODOW Z7): a keystroke in a field costs no file and no
 // process and at most one drawing; a send and the end of its flash read no file; the map tab runs
@@ -132,7 +133,7 @@ describe('a keystroke in a field costs no file, no process and at most one drawi
   test('a form field: six characters into /relai-backup\'s folder, read from memory', { plugins: [PROBE] }, async ($, on) => {
     const { n } = world(on)
     const ui = await open($)
-    await ui.press({ key: 'cmd-relai-backup' })
+    await pressCommand(ui, 'relai-backup')
     expect(await ui.find({ key: 'f-path' })).toBeDefined()
     const before = { fs: n.fs, process: n.process, draws: n.draws }
     const perKey = await typeInto(ui, n, 'f-path', 'D:/bak')
@@ -169,13 +170,13 @@ describe('a send and the end of its flash read no file (Z7)', () => {
   test('"Wyślij do czatu" on /relai-backup: the command goes out, the 900 ms flash ends, no file read', { plugins: [PROBE] }, async ($, on) => {
     const { n, clock } = world(on)
     const ui = await open($)
-    await ui.press({ key: 'cmd-relai-backup' })
+    await pressCommand(ui, 'relai-backup')
     const before = { reads: n.read.length, draws: n.draws }
     await ui.press({ key: 'send' })
     expect(n.commands).toContain('relai:relai-backup')
-    expect((await ui.find({ key: 'send' }))?.props.label).toBe('✓ Wysłano')
+    expect((await ui.find({ key: 'send' }))?.props.label).toBe('Wysłano') // drawn: the mark stands beside the word
     await clock.advance(1_000) // past FLASH_MS: the label is back
-    expect((await ui.find({ key: 'send' }))?.props.label).not.toBe('✓ Wysłano')
+    expect((await ui.find({ key: 'send' }))?.props.label).not.toBe('Wysłano')
     expect(n.read.slice(before.reads)).toEqual([])
     // Positive control: the flash was drawn and undrawn (the drawing counter moved twice at least),
     // and the same read counter moves on the tab chosen again

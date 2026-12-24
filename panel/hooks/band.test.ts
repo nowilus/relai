@@ -4,6 +4,7 @@ import type { On, RenderNode } from 'claude-code'
 import { FORMS } from './core/commands.mjs'
 import { CHIP_KEY, KEY } from './core/theme.mjs'
 import { orderRelai } from './bar-card'
+import { pressCommand } from './commands-fixture'
 
 describe('the band order (E10, Aneks E.10)', () => {
   const row = (plugin: string) => ({ plugin, tree: { type: 'Box', props: { key: plugin } } })
@@ -106,7 +107,7 @@ function world(on: On, files: Record<string, string> = FILES, beneath = 'engine'
   // NOWA_SESJA: a Windows host without the app's start_session; what the new-session step runs
   on('env.get', ($, e) => ({ value: e.name === 'OS' ? 'Windows_NT' : undefined }))
   on('tool.list', () => ({ value: [] }))
-  on('process.run', ($, e) => { calls.processes.push([...e.argv]); return { value: { exitCode: 0, stdout: '', stderr: '', isStdoutTruncated: false, isStderrTruncated: false } as never } })
+  on('process.run', ($, e) => { if (e.argv[0] !== 'git') calls.processes.push([...e.argv]); return { value: { exitCode: 0, stdout: '', stderr: '', isStdoutTruncated: false, isStderrTruncated: false } as never } })
   // The engine's own band beneath the plugin: what it draws must stay
   on('ui.render', { component: 'AbovePrompt' }, ($, e) => {
     const { Box, Text } = $.ui.resolve(e)
@@ -140,7 +141,7 @@ async function start($: Engine) {
 async function prepareStage($: Engine, chat: 'fresh' | 'new' = 'fresh') {
   await $.command.run({ command: 'relai-panel' })
   const ui = await $.ui.mount({ plugin: 'relai-panel', surface: 'desktop', ...pane })
-  await ui.press({ key: 'cmd-relai-stage' })
+  await pressCommand(ui, 'relai-stage')
   await ui.select({ key: 'f-chat', value: chat })
   await ui.press({ key: 'prepare' })
   return ui
@@ -416,7 +417,7 @@ describe('the plan bar, the session\'s work not chosen (Z13)', () => {
     await ui.press({ key: 'band-pick' })
     expect(calls.opens).toEqual(['relai-panel'])
     expect(writes.unfolded.at(-1)?.['now:focus']).toBe(true)
-    expect(writes.view.at(-1)).toBe('commands')
+    expect(writes.view.at(-1)).toBe('now')
     const paneUi = await $.ui.mount({ plugin: 'relai-panel', surface: 'desktop', ...pane })
     expect(await paneUi.find({ key: 'now-focus-list' })).toBeDefined()
     expect(sent(calls)).toEqual([]) // it opens the pane and chooses nothing by itself

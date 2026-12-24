@@ -66,7 +66,7 @@ const STEP_TONE = { info: 't', ok: 'ok', error: 'bad' } as const
 type Own = Extract<Work['plan'], { kind: 'ok' }>
 
 /** A stage as the road shows it; the one this session runs counts as in progress before its row says so. */
-function stateOf(w: Work, plan: Own, s: Stage): StageState {
+export function stateOf(w: Work, plan: Own, s: Stage): StageState {
   if (w.focus?.kind === 'plan' && s.id === plan.stage?.id && s.status !== 'ZREALIZOWANY') return 'now'
   return STATE[s.status] ?? 'wait'
 }
