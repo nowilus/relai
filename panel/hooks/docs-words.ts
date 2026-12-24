@@ -2,14 +2,18 @@
 // (U6), what is left of a long name or note in the room it has, what a document opens on (U7) and which list the filter
 // shows (U8). Pure: no `$`, no elements.
 
+import { filesOf } from './core/doc-names.mjs'
 import type { Doc, TreeNode } from './core/documents.mjs'
 import { fit, measure } from './core/drawntext.mjs'
 import { plain, snug } from './core/trailkit.mjs'
+import { pl, translator } from './core/lang.mjs'
+import { EN } from './core/words-docs.mjs'
 
 export type DocMode = 'diff' | 'preview'
 export type DocFilter = 'auto' | 'changed' | 'all'
 
-export const ROOT = 'folder projektu'
+const tr = translator(EN)
+export const ROOT = pl('folder projektu')
 const TEXT_PAGE = 24_000
 const LINE = '\n'
 const HEADING = '\n#'
@@ -89,16 +93,16 @@ export const isDiffering = (d: Pick<Doc, 'isNew' | 'added'>): boolean => d.isNew
 export const isUncounted = (d: Pick<Doc, 'isNew' | 'added' | 'removed'>): boolean => !d.isNew && d.added === 0 && !d.removed
 
 /** The heading over the changed ones: it names the commit only when all of them differ from it. */
-export const changedTitle = (docs: readonly Doc[], gitError: string): string => (!gitError && docs.every(isDiffering) ? 'Od ostatniego commita' : 'Zmienione')
+export const changedTitle = (docs: readonly Doc[], gitError: string): string => (!gitError && docs.every(isDiffering) ? tr`Od ostatniego commita` : tr`Zmienione`)
 
 const NAMED = 6
 /** The changed documents in one sentence, for the scene. */
 export function changedSaid(docs: readonly Doc[], gitError: string): string {
-  if (!docs.length) return gitError ? 'zmian nie widać' : '0 ze zmianami od ostatniego commita'
-  const names = `${docs.slice(0, NAMED).map((d) => d.name).join(', ')}${docs.length > NAMED ? ' i inne' : ''}`
-  if (gitError) return `zmienione, o których wiadomo mimo błędu gita: ${docs.length} (${names})`
+  if (!docs.length) return gitError ? tr`zmian nie widać` : tr`0 ze zmianami od ostatniego commita`
+  const names = `${docs.slice(0, NAMED).map((d) => d.name).join(', ')}${docs.length > NAMED ? tr` i inne` : ''}`
+  if (gitError) return tr`zmienione, o których wiadomo mimo błędu gita: ${docs.length} (${names})`
   const same = docs.filter((d) => !isDiffering(d)).length
-  return `${docs.length - same} ze zmianami od ostatniego commita${same ? `, ${same} z tej tury bez różnicy wobec niego` : ''}: ${names}`
+  return tr`${docs.length - same} ze zmianami od ostatniego commita${same ? tr`, ${same} z tej tury bez różnicy wobec niego` : ''}: ${names}`
 }
 
 // ---------- the filter ----------
@@ -143,7 +147,8 @@ export function pageOf(all: number, most: number, asked: number): { page: number
   return { page, pages, from: page * most, to: Math.min(all, (page + 1) * most) }
 }
 
-export const isJournal = (path: string): boolean => /(^|\/)DZIENNIK\.md$/i.test(path)
+const JOURNALS = filesOf('journal').map((file) => file.slice(file.lastIndexOf('/') + 1).toLowerCase())
+export const isJournal = (path: string): boolean => JOURNALS.includes(nameOf(path))
 /** A document in parts that fit one drawing, cut before a heading, else after a line; the journal's newest entries first. */
 export function textPages(path: string, text: string, most = TEXT_PAGE): string[] {
   if (isJournal(path)) return fromEnd(text, most)
@@ -175,8 +180,8 @@ export const countOf = (n: TreeNode): number => n.docs.length + n.folders.reduce
 
 /** Why changes cannot be seen, or not all of them (`hasSome`: the list still has a few); git's own words stand under it. */
 export function gitWords(error: string, hasSome: boolean): string {
-  if (/\bHEAD\b/.test(error)) return `Nie ma tu jeszcze żadnego commita, więc ${hasSome ? 'widać tylko nowe dokumenty i te z tej tury' : 'nie widać, co się zmieniło'}.`
-  return hasSome ? 'Git nie odpowiedział na wszystko, więc lista zmienionych może być niepełna.' : 'Git nie odpowiada albo nie ma go tutaj, więc nie widać, co się zmieniło.'
+  if (/\bHEAD\b/.test(error)) return tr`Nie ma tu jeszcze żadnego commita, więc ${hasSome ? tr`widać tylko nowe dokumenty i te z tej tury` : tr`nie widać, co się zmieniło`}.`
+  return hasSome ? tr`Git nie odpowiedział na wszystko, więc lista zmienionych może być niepełna.` : tr`Git nie odpowiada albo nie ma go tutaj, więc nie widać, co się zmieniło.`
 }
 
 /** A path in rows that fit: cut after a slash, and inside a name longer than the row. */

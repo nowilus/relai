@@ -18,6 +18,11 @@
 // ESM without engine or Node API, for the same reason as cache-timer.mjs; the plugin carries a
 // byte-identical copy written by core/tools/sync-panel-core.js.
 
+import { pl, translator } from './lang.mjs';
+import { EN } from './words-measure.mjs';
+
+const tr = translator(EN);
+
 export const SCHEMA = 1;
 export const TOOL = 'claude-code';
 
@@ -27,7 +32,9 @@ export const RECORD_FIELDS = Object.freeze([
   'input', 'cacheRead', 'cacheWrite', 'output', 'missing', 'stage', 'task',
 ]);
 
-export const MAIN_LABEL = 'wątek główny';
+export const MAIN_LABEL = 'wątek główny'; // pl:read — a key the sums are told apart by, never shown
+/** The model of a record that names none; said with tr() where it is shown. */
+export const UNKNOWN_MODEL = pl('nieznany model');
 
 /**
  * @typedef {{
@@ -82,7 +89,7 @@ function record(id, usage, reason) {
  * @returns {MeasureRecord}
  */
 export function stepRecord(a) {
-  return record({ ...a, kind: 'step' }, a.usage, 'odpowiedź bez usage');
+  return record({ ...a, kind: 'step' }, a.usage, 'odpowiedź bez usage'); // pl:read — kept in the record's file
 }
 
 /**
@@ -91,7 +98,7 @@ export function stepRecord(a) {
  * @returns {MeasureRecord}
  */
 export function compactRecord(a) {
-  return record({ ...a, turn: `compact-${a.at}`, index: 0, kind: 'compact' }, a.usage, 'kompakcja bez usage');
+  return record({ ...a, turn: `compact-${a.at}`, index: 0, kind: 'compact' }, a.usage, 'kompakcja bez usage'); // pl:read
 }
 
 /** @param {Pick<MeasureRecord, 'session' | 'turn' | 'index' | 'agent'>} r */
@@ -229,11 +236,11 @@ export function aggregate(records, price) {
   for (const r of unique) {
     const p = price(r);
     if (r.missing !== null) unmeasured += 1;
-    else if (p.usd === null) unpriced.add(r.model ?? 'nieznany model');
+    else if (p.usd === null) unpriced.add(r.model ?? UNKNOWN_MODEL);
     total = addTo(total, r, p);
     const a = agentLabel(r);
     agents.set(a, addTo(agents.get(a) ?? emptyGroup(a), r, p));
-    const m = r.model ?? 'nieznany model';
+    const m = r.model ?? UNKNOWN_MODEL;
     models.set(m, addTo(models.get(m) ?? emptyGroup(m), r, p));
   }
   const byAgent = [...agents.values()].sort((x, y) => (x.label === MAIN_LABEL ? -1 : y.label === MAIN_LABEL ? 1 : x.label.localeCompare(y.label)));
@@ -250,18 +257,16 @@ export function plural(n, one, few, many) {
   return n % 10 >= 2 && n % 10 <= 4 && (tens < 12 || tens > 14) ? few : many;
 }
 
-const calls = (/** @type {number} */ n) => plural(n, 'wywołanie', 'wywołania', 'wywołań');
-
 /**
  * Why the session's sum is not whole, in words; empty when there is nothing to say.
  * @param {Report} rep
  * @returns {string[]}
  */
 export function gapsInWords(rep) {
-  if (rep.records === 0) return ['brak pomiarów w tej sesji — żadne wywołanie modelu nie zostało jeszcze zmierzone'];
+  if (rep.records === 0) return [tr`brak pomiarów w tej sesji — żadne wywołanie modelu nie zostało jeszcze zmierzone`];
   const out = [];
-  if (rep.unmeasured) out.push(`${rep.unmeasured} ${calls(rep.unmeasured)} bez pomiaru — suma częściowa`);
-  for (const m of rep.unpriced) out.push(`brak ceny dla ${m} — tokeny policzone, koszt pominięty`);
+  if (rep.unmeasured) out.push(tr`${rep.unmeasured} ${tr.noun(rep.unmeasured, 'wywołanie', 'wywołania', 'wywołań')} bez pomiaru — suma częściowa`);
+  for (const m of rep.unpriced) out.push(tr`brak ceny dla ${tr(m)} — tokeny policzone, koszt pominięty`);
   return out;
 }
 

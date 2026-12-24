@@ -5,7 +5,9 @@
 import type { RenderChildren } from 'claude-code'
 import { KINDS, diffRows, edited, kb } from './core/documents.mjs'
 import type { DiffView, Doc } from './core/documents.mjs'
+import { translator } from './core/lang.mjs'
 import { DIFF, THEME } from './core/theme.mjs'
+import { EN } from './core/words-docs.mjs'
 import type { OpenDoc } from './data'
 import { isJournal, isUncounted, pathRows } from './docs-words'
 import type { DocMode } from './docs-words'
@@ -22,6 +24,8 @@ const DIFF_PAGE = 40
 const ROW_MOST = 400
 const FRAME = 4 // cells the frame and its padding take of the width
 
+const tr = translator(EN)
+
 export function docWindow(c: Ctx, p: Parts, o: OpenDoc, look: Pick<TrailCard, 'icon' | 'hue'>, w: WindowCtx): RenderChildren {
   const { Box, Text, Code, Markdown } = c.el
   const { line } = p
@@ -32,10 +36,10 @@ export function docWindow(c: Ctx, p: Parts, o: OpenDoc, look: Pick<TrailCard, 'i
   const paging = (next: string): RenderChildren[] => (next || w.page > 0 ? [
     <Box key="dw-paging" flexDirection="row" flexWrap="wrap" columnGap={2} rowGap={c.isGui ? 1 : 0}>
       {next ? [p.act('dw-more', next, 'down', 'calm', () => w.setPage(w.page + 1))] : []}
-      {w.page > 0 ? [p.act('dw-first', 'Od początku', 'up', 'calm', () => w.setPage(0))] : []}
+      {w.page > 0 ? [p.act('dw-first', tr`Od początku`, 'up', 'calm', () => w.setPage(0))] : []}
     </Box>,
   ] : [])
-  const cutRow = (text: string) => (text.length > ROW_MOST ? `${text.slice(0, ROW_MOST)}… (jeszcze ${text.length - ROW_MOST} znaków w tym wierszu)` : text === '' ? ' ' : text)
+  const cutRow = (text: string) => (text.length > ROW_MOST ? `${text.slice(0, ROW_MOST)}${tr`… (jeszcze ${text.length - ROW_MOST} znaków w tym wierszu)`}` : text === '' ? ' ' : text)
   const diffBlock = (v: DiffView): RenderChildren[] => {
     const from = w.page * DIFF_PAGE
     const r = diffRows(v.source, from + DIFF_PAGE)
@@ -56,32 +60,32 @@ export function docWindow(c: Ctx, p: Parts, o: OpenDoc, look: Pick<TrailCard, 'i
           )
         })}
       </Box>,
-      ...(r.hidden || w.page > 0 || v.shown < v.hunks ? [line('dw-cut', `Pokazano ${rows.length ? `wiersze ${from + 1}–${from + rows.length}` : 'pustą stronę'} — całość: git diff HEAD -- ${/[^\w./-]/.test(d.path) ? `"${d.path}"` : d.path}`, THEME.mark)] : []),
-      ...paging(r.hidden > 0 ? `Pokaż dalej (${Math.min(DIFF_PAGE, r.hidden)} z ${r.hidden} pozostałych)` : ''),
+      ...(r.hidden || w.page > 0 || v.shown < v.hunks ? [line('dw-cut', tr`Pokazano ${rows.length ? tr`wiersze ${from + 1}–${from + rows.length}` : tr`pustą stronę`} — całość: git diff HEAD -- ${/[^\w./-]/.test(d.path) ? `"${d.path}"` : d.path}`, THEME.mark)] : []),
+      ...paging(r.hidden > 0 ? tr`Pokaż dalej (${Math.min(DIFF_PAGE, r.hidden)} z ${r.hidden} pozostałych)` : ''),
     ]
   }
 
   // Markdown drawn, text as code in its language, a binary file in words
   const previewBlock = (): RenderChildren[] => {
-    if (kind?.show === 'none') return [line('dw-bin', `Plik ${kind.label} — panel nie rysuje go w środku; otwórz ${d.path} poza panelem.`)]
-    if (o.preview === null) return [line('dw-nofile', `⚠ Nie można odczytać ${d.path}`, THEME.accentText)]
+    if (kind?.show === 'none') return [line('dw-bin', tr`Plik ${kind.label} — panel nie rysuje go w środku; otwórz ${d.path} poza panelem.`)]
+    if (o.preview === null) return [line('dw-nofile', tr`⚠ Nie można odczytać ${d.path}`, THEME.accentText)]
     const pages = o.preview.length
     const at = Math.min(w.page, Math.max(0, pages - 1))
     const text = o.preview[at] ?? ''
-    const cut = pages > 1 ? [line('dw-pcut', `Część ${at + 1} z ${pages}${isJournal(d.path) ? ', od najnowszych wpisów' : ''}.`, THEME.mark), ...paging(at + 1 < pages ? 'Pokaż dalej' : '')] : []
-    if (!text.trim()) return pages > 1 ? [line('dw-void', 'W tej części są same puste wiersze.'), ...cut] : [line('dw-void', 'Ten plik jest pusty.')]
+    const cut = pages > 1 ? [line('dw-pcut', tr`Część ${at + 1} z ${pages}${isJournal(d.path) ? tr`, od najnowszych wpisów` : ''}.`, THEME.mark), ...paging(at + 1 < pages ? tr`Pokaż dalej` : '')] : []
+    if (!text.trim()) return pages > 1 ? [line('dw-void', tr`W tej części są same puste wiersze.`), ...cut] : [line('dw-void', tr`Ten plik jest pusty.`)]
     if (kind?.show === 'markdown') return [<Markdown key="dw-md" text={text} />, ...cut]
     return [
       // A desktop draws a link only to https (2.1.293): an HTML page shows as its source
-      ...(kind?.language === 'html' ? [line('dw-html', `Źródło HTML; pełny widok: otwórz ${d.path} w przeglądarce.`)] : []),
+      ...(kind?.language === 'html' ? [line('dw-html', tr`Źródło HTML; pełny widok: otwórz ${d.path} w przeglądarce.`)] : []),
       <Code key="dw-src" source={text} {...(kind?.language ? { language: kind.language } : {})} wrap="wrap" />, ...cut,
     ]
   }
 
-  const nothing = d.isNew ? 'Nowy plik, jeszcze poza gitem: nie ma wcześniejszej wersji do porównania. Treść pokaże „Podgląd”.'
-    : d.added !== null ? 'Git widzi zmianę, ale nie ma wierszy do pokazania: to plik binarny albo zmieniły się same prawa do pliku.'
-      : d.isChanged ? 'Bez różnicy wobec ostatniego commita: zmiana jest już zacommitowana albo git pomija ten plik.'
-        : 'Bez zmian od ostatniego commita.'
+  const nothing = d.isNew ? tr`Nowy plik, jeszcze poza gitem: nie ma wcześniejszej wersji do porównania. Treść pokaże „Podgląd”.`
+    : d.added !== null ? tr`Git widzi zmianę, ale nie ma wierszy do pokazania: to plik binarny albo zmieniły się same prawa do pliku.`
+      : d.isChanged ? tr`Bez różnicy wobec ostatniego commita: zmiana jest już zacommitowana albo git pomija ten plik.`
+        : tr`Bez zmian od ostatniego commita.`
   const body = o.mode === 'preview' ? previewBlock()
     : o.diffError ? [line('dw-err', `⚠ ${o.diffError}`, THEME.accentText)]
       : !o.diff || o.diff.isEmpty ? [line('dw-none', nothing)]
@@ -94,12 +98,12 @@ export function docWindow(c: Ctx, p: Parts, o: OpenDoc, look: Pick<TrailCard, 'i
   return (
     <Box key="doc-window" flexDirection="column" gap={c.isGui ? 1 : 0} paddingX={1} paddingY={c.isGui ? 1 : 0} borderStyle="round" borderColor={THEME.accent}>
       {card('dw-head', {
-        ...look, eyebrow: isOn('diff') ? 'Zmiany w dokumencie' : 'Treść dokumentu', title: d.name, tone: 'm',
-        note: [state || (w.isBlind ? '' : 'bez zmian od ostatniego commita'), kb(d.bytes), `edytowany ${edited(d.mtimeMs, w.now)}`].filter(Boolean).join(' · '),
+        ...look, eyebrow: isOn('diff') ? tr`Zmiany w dokumencie` : tr`Treść dokumentu`, title: d.name, tone: 'm',
+        note: [state || (w.isBlind ? '' : tr`bez zmian od ostatniego commita`), kb(d.bytes), tr`edytowany ${edited(d.mtimeMs, w.now)}`].filter(Boolean).join(' · '),
         acts: [
-          { key: 'dw-diff-btn', label: mark('diff', 'Zmiany'), icon: isOn('diff') ? 'yes' : 'list', role: 'calm', press: () => w.show('diff') },
-          { key: 'dw-preview-btn', label: mark('preview', 'Podgląd'), icon: isOn('preview') ? 'yes' : 'eye', role: 'calm', press: () => w.show('preview') },
-          { key: 'dw-close', label: 'Zamknij', icon: 'no', role: 'calm', press: w.close },
+          { key: 'dw-diff-btn', label: mark('diff', tr`Zmiany`), icon: isOn('diff') ? 'yes' : 'list', role: 'calm', press: () => w.show('diff') },
+          { key: 'dw-preview-btn', label: mark('preview', tr`Podgląd`), icon: isOn('preview') ? 'yes' : 'eye', role: 'calm', press: () => w.show('preview') },
+          { key: 'dw-close', label: tr`Zamknij`, icon: 'no', role: 'calm', press: w.close },
         ],
       })}
       <Box key="dw-path" flexDirection="column">{pathRows(d.path, room).map((row, i) => <Text key={`dw-path-${i}`} color={THEME.body}>{row}</Text>)}</Box>
@@ -110,6 +114,6 @@ export function docWindow(c: Ctx, p: Parts, o: OpenDoc, look: Pick<TrailCard, 'i
 
 /** What happened to a document, in words; '' when nothing did. */
 export function stateWords(d: Doc): string {
-  const count = d.isNew ? 'nowy' : d.added === null ? '' : isUncounted(d) ? 'zmieniony' : `+${d.added} −${d.removed ?? 0}`
-  return [d.isChanged ? 'w tej turze' : '', count].filter(Boolean).join(' · ')
+  const count = d.isNew ? tr`nowy` : d.added === null ? '' : isUncounted(d) ? tr`zmieniony` : `+${d.added} −${d.removed ?? 0}`
+  return [d.isChanged ? tr`w tej turze` : '', count].filter(Boolean).join(' · ')
 }

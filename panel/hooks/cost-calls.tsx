@@ -4,9 +4,10 @@
 
 import type { RenderChildren } from 'claude-code'
 import { MAX_COLUMNS, bucketRanges, hoverColumns, hoverHeight, niceStep, spark } from './core/charts.mjs'
-import { plural } from './core/measure.mjs'
+import { pl, translator } from './core/lang.mjs'
 import type { TurnCost } from './core/measure.mjs'
 import { COST_COLORS, THEME } from './core/theme.mjs'
+import { EN } from './core/words-costs.mjs'
 import type { CallCost } from './data'
 import { clock, tokens, usd } from './fmt'
 import { CATS } from './pane-parts'
@@ -14,10 +15,11 @@ import type { Ctx, Parts } from './pane-parts'
 
 const CHART_COLUMNS = 40 // a column's card weighs ~1.4 k characters
 const PLOT = 120
+const tr = translator(EN)
 type Part = (typeof CATS)[number][0]
-const IN_CARD: Record<Part, string> = { input: 'nowy tekst', cacheRead: 'z pamięci', cacheWrite: 'zapis pamięci', output: 'odpowiedzi' } // the card is narrow
+const IN_CARD: Record<Part, string> = { input: pl('nowy tekst'), cacheRead: pl('z pamięci'), cacheWrite: pl('zapis pamięci'), output: pl('odpowiedzi') } // the card is narrow
 
-export const whoOf = (x: { agent: string | null, kind?: string }) => (x.kind === 'compact' ? 'skracanie rozmowy' : x.agent === null ? 'główna rozmowa' : `agent ${x.agent.slice(0, 8)}`)
+export const whoOf = (x: { agent: string | null, kind?: string }) => (x.kind === 'compact' ? tr`skracanie rozmowy` : x.agent === null ? tr`główna rozmowa` : `agent ${x.agent.slice(0, 8)}`)
 export const peakOf = (calls: readonly CallCost[]) => calls.reduce<CallCost | undefined>((best, x) => (x.usd !== null && x.usd > (best?.usd ?? -1) ? x : best), undefined)
 
 // The columns: a request each, or neighbours summed with how many they are
@@ -32,8 +34,8 @@ function pointsOf(p: Parts, calls: CallCost[], ranges: [number, number][]) {
     return {
       value,
       head: group.length === 1 ? `${from} · ${whoOf(group[0]!)}` : `${from === to ? from : `${from}–${to}`} · ${p.nCalls(group.length)}`,
-      figure: p.money(value) + (priced.length < group.length && value !== null ? ' (częściowo)' : ''),
-      rows: CATS.map(([k, , color]) => ({ color, label: IN_CARD[k], value: `${tokens(sum(k))} · ${priced.length ? usd(sumUsd(k)) : '—'}` })),
+      figure: p.money(value) + (priced.length < group.length && value !== null ? tr` (częściowo)` : ''),
+      rows: CATS.map(([k, , color]) => ({ color, label: tr(IN_CARD[k]), value: `${tokens(sum(k))} · ${priced.length ? usd(sumUsd(k)) : '—'}` })),
     }
   })
 }
@@ -52,13 +54,13 @@ export function callsSection(c: Ctx, p: Parts, series: TurnCost[], calls: CallCo
     <Box key="cost-turns" flexDirection="column" gap={c.isGui ? 1 : 0}>
       <Box key="cost-turns-chart" flexDirection="column">
         {Svg
-          ? <Svg key="cost-turns-svg" isInteractive height={hoverHeight(PLOT)} alt={`${p.nCalls(calls.length)} w czasie; najwyższe ${peak ? p.money(peak.usd) : 'brak'}`}
+          ? <Svg key="cost-turns-svg" isInteractive height={hoverHeight(PLOT)} alt={tr`${p.nCalls(calls.length)} w czasie; najwyższe ${peak ? p.money(peak.usd) : tr`brak`}`}
               source={hoverColumns(points, { color: COST_COLORS.cacheWrite, markColor: THEME.mark, track: THEME.lineOff, grid: THEME.line, background: THEME.card, card: THEME.cardOn, line: THEME.line, text: THEME.title, muted: THEME.body, mark, height: PLOT, step })} />
           : <Text key="cost-turns-spark" color={THEME.mark}>{spark(lastFew.map((x) => x.usd))}</Text>}
-        {Svg || !lastFew.length ? [] : [<Text key="cost-turns-axis" color={THEME.body}>{`${clock(lastFew[0]!.at)} → ${clock(lastFew.at(-1)!.at)} · najwyższy słupek ${p.money(peak?.usd ?? null)}`}</Text>]}
+        {Svg || !lastFew.length ? [] : [<Text key="cost-turns-axis" color={THEME.body}>{tr`${clock(lastFew[0]!.at)} → ${clock(lastFew.at(-1)!.at)} · najwyższy słupek ${p.money(peak?.usd ?? null)}`}</Text>]}
       </Box>
-      {p.line('cost-turns-peak', peak ? `Najwyższe ${p.money(peak.usd)} o ${clock(peak.at)} (${whoOf(peak)})${Svg ? ' · najedź na słupek po szczegóły' : ''}` : calls.length ? 'Żadne wywołanie nie ma ceny w cenniku.' : 'Brak wywołań.')}
-      {p.line('cost-turns-last', `${p.nCalls(calls.length)} w ${series.length} ${plural(series.length, 'turze', 'turach', 'turach')}${Svg && perColumn > 1 ? ` · jeden słupek to do ${perColumn} kolejnych wywołań` : ''}.`)}
+      {p.line('cost-turns-peak', peak ? tr`Najwyższe ${p.money(peak.usd)} o ${clock(peak.at)} (${whoOf(peak)})${Svg ? tr` · najedź na słupek po szczegóły` : ''}` : calls.length ? tr`Żadne wywołanie nie ma ceny w cenniku.` : tr`Brak wywołań.`)}
+      {p.line('cost-turns-last', tr`${p.nCalls(calls.length)} w ${series.length} ${tr.noun(series.length, 'turze', 'turach', 'turach')}${Svg && perColumn > 1 ? tr` · jeden słupek to do ${perColumn} kolejnych wywołań` : ''}.`)}
     </Box>,
   ]
 }

@@ -6,23 +6,25 @@
 // The attachments of `messageBreakdown` do not add up to the row they belong to (71 k beside a row of 13 k: the system
 // prompt is counted in them again), so they never stand among the heaviest things.
 
+import { pl } from './lang.mjs';
+
 /** @typedef {'rules' | 'tool' | 'mcp' | 'agent' | 'skill' | 'person' | 'claude'} ThingKind */
 /** @typedef {{ id: string, name: string, tokens: number }} ContextRow */
 /** @typedef {{ kind: ThingKind, name: string, tokens: number }} ContextThing */
 /** @typedef {{ window: number, used: number, compactAt: number | null, isCompacting: boolean, rows: ContextRow[], heaviest: ContextThing[] }} ContextUse */
 
 const ROW_NAMES = Object.freeze({
-  messages: 'Rozmowa',
-  system_prompt: 'Instrukcje Claude Code',
-  system_tools: 'Opisy narzędzi',
-  mcp_tools: 'Narzędzia z dołączonych usług',
-  mcp_instructions: 'Instrukcje dołączonych usług',
-  custom_agents: 'Opisy agentów',
-  memory_files: 'Pliki z zasadami',
-  skills: 'Opisy umiejętności',
+  messages: pl('Rozmowa'),
+  system_prompt: pl('Instrukcje Claude Code'),
+  system_tools: pl('Opisy narzędzi'),
+  mcp_tools: pl('Narzędzia z dołączonych usług'),
+  mcp_instructions: pl('Instrukcje dołączonych usług'),
+  custom_agents: pl('Opisy agentów'),
+  memory_files: pl('Pliki z zasadami'),
+  skills: pl('Opisy umiejętności'),
 });
 const OTHER = 'other';
-const OTHER_NAME = 'Pozostałe';
+const OTHER_NAME = pl('Pozostałe');
 const HEAVIEST = 3;
 
 const sizeOf = (/** @type {unknown} */ n) => (typeof n === 'number' && Number.isFinite(n) && n > 0 ? n : 0);
@@ -63,8 +65,8 @@ function heaviestOf(b) {
     ...listOf(b.mcpTools).filter((t) => t.isLoaded === true).map((t) => ({ kind: /** @type {const} */ ('mcp'), name: lastOf(String(t.name ?? '').replaceAll('__', '/')), tokens: sizeOf(t.tokens) })),
     ...listOf(b.agents).map((a) => ({ kind: /** @type {const} */ ('agent'), name: String(a.agentType ?? ''), tokens: sizeOf(a.tokens) })),
     ...listOf(b.skills?.skillFrontmatter).map((s) => ({ kind: /** @type {const} */ ('skill'), name: String(s.name ?? ''), tokens: sizeOf(s.tokens) })),
-    { kind: /** @type {const} */ ('person'), name: 'Twoje wiadomości', tokens: sizeOf(said.userMessageTokens) },
-    { kind: /** @type {const} */ ('claude'), name: 'Odpowiedzi Claude', tokens: sizeOf(said.assistantMessageTokens) },
+    { kind: /** @type {const} */ ('person'), name: pl('Twoje wiadomości'), tokens: sizeOf(said.userMessageTokens) },
+    { kind: /** @type {const} */ ('claude'), name: pl('Odpowiedzi Claude'), tokens: sizeOf(said.assistantMessageTokens) },
   ];
   return all.filter((x) => x.tokens && x.name).sort((x, y) => y.tokens - x.tokens).slice(0, HEAVIEST);
 }

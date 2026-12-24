@@ -1,8 +1,10 @@
 // relai-panel: the plan-limit thresholds and the savings ledger, moved out of register.tsx
 // (USPRAWNIENIA_PANELU E4) without a change of behavior. No `$` here (P-023 pkt 10).
 
+import { translator } from './core/lang.mjs'
 import { globalPaths, projectPaths, sessionPath, thresholdsOf } from './core/limit-threshold.mjs'
 import { LEDGER_DIR, parse as parseSavings } from './core/savings-ledger.mjs'
+import { EN } from './core/words-limits.mjs'
 import { join } from './fmt'
 import type { Host } from './host'
 import { bump } from './memo'
@@ -12,6 +14,8 @@ import type { Session } from './pane-io'
 import { failure } from './pane-parts'
 import type { SavingsData } from './pane-savings'
 import { loadPrices } from './tab-data'
+
+const tr = translator(EN)
 
 // ---------- the plan-limit thresholds (LIMIT_CHECKPOINT E4, Aneks B) ----------
 // The Koszty tab shows both thresholds as relai-cache-keeper reads them (the same core reader) and
@@ -64,13 +68,13 @@ export async function changeLimit(h: Host, window: LimitWindow, value?: number) 
   const args = value === undefined ? LIMIT_ARGS[window] : `${LIMIT_ARGS[window]} ${value}`
   const command = await keeperCommand(h)
   if (command === null) {
-    await h.say('Próg limitu zmienia plugin relai-cache-keeper, a w tej sesji go nie ma. Zainstaluj go albo włącz i otwórz panel ponownie.', 'error')
+    await h.say(tr`Próg limitu zmienia plugin relai-cache-keeper, a w tej sesji go nie ma. Zainstaluj go albo włącz i otwórz panel ponownie.`, 'error')
     return
   }
   try {
     await h.command({ command, args })
   } catch (err) {
-    await h.say(failure(`Spróbuj ponownie albo wpisz /${command} ${args} w czacie.`, 'Nie zmieniono progu limitu', err), 'error')
+    await h.say(failure(tr`Spróbuj ponownie albo wpisz /${command} ${args} w czacie.`, tr`Nie zmieniono progu limitu`, err), 'error')
     return
   }
   // The cards answer later: redraw the tab once a threshold file has moved
@@ -102,7 +106,7 @@ export async function savingsData(h: Host): Promise<SavingsData> {
   const prices = await loadPrices(h)
   const today = localDay(await h.now())
   return {
-    records, bad, files: names.length, error: home ? prices.error : 'Nie znam katalogu domowego — rejestru nie da się odczytać.',
+    records, bad, files: names.length, error: home ? prices.error : tr`Nie znam katalogu domowego — rejestru nie da się odczytać.`,
     session: await h.sessionId().catch(() => ''), mainModel: await h.model().catch(() => null),
     lists: prices.lists, isToday: (ts: string) => localDay(Date.parse(ts)) === today,
   }

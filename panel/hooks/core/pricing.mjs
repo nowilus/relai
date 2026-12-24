@@ -22,7 +22,16 @@
 // ESM without engine or Node API, for the same reason as cache-timer.mjs; the plugin carries a
 // byte-identical copy written by core/tools/sync-panel-core.js.
 
-import { count, daysBetween, makeCard, withSecond } from './decisions.mjs';
+import { daysBetween, makeCard, withSecond } from './decisions.mjs';
+import { language, pl, translator } from './lang.mjs';
+import { UNKNOWN_MODEL } from './measure.mjs';
+import { EN as MEASURE } from './words-measure.mjs';
+import { EN } from './words-pricing.mjs';
+
+const tr = translator(EN, MEASURE);
+
+/** A model's name as it is shown: the one of a record that names none is said in the project's words. @param {string} model */
+export const modelSaid = (model) => (model === UNKNOWN_MODEL ? tr(UNKNOWN_MODEL) : model);
 
 /**
  * @typedef {{ input: number, output: number, read?: number, write5m?: number, write1h?: number }} Rates
@@ -64,7 +73,7 @@ const OPUS_AND_SONNET = Object.freeze({
  */
 const FIRST = Object.freeze({
   date: '2026-12-21',
-  source: 'cennik API Anthropic, odczyt 2026-12-21 (plan TESTY_I_SPOJNOSC, Aneks D)',
+  source: 'cennik API Anthropic, odczyt 2026-12-21 (plan TESTY_I_SPOJNOSC, Aneks D)', // pl:read — sourceSaid() says it
   from: 0,
   ...MULTIPLIERS,
   models: OPUS_AND_SONNET,
@@ -77,7 +86,7 @@ const FIRST = Object.freeze({
  */
 export const PRICING = Object.freeze({
   date: '2026-12-22',
-  source: 'cennik API Anthropic, odczyt 2026-12-22 (plan USPRAWNIENIA_PANELU, E2)',
+  source: 'cennik API Anthropic, odczyt 2026-12-22 (plan USPRAWNIENIA_PANELU, E2)', // pl:read — sourceSaid() says it
   from: Date.UTC(2026, 11, 22),
   ...MULTIPLIERS,
   models: Object.freeze({
@@ -98,7 +107,23 @@ export const BUILT_IN = Object.freeze([FIRST, PRICING]);
 export const PRICING_PAGE = 'https://platform.claude.com/docs/en/about-claude/pricing';
 
 /** The page in words the pane can wrap: the full address is one 56-character word (40 columns, E6). */
-export const PRICING_SOURCE = 'strona cennika Anthropic (platform.claude.com)';
+export const PRICING_SOURCE = pl('strona cennika Anthropic (platform.claude.com)');
+
+// The two shapes of a list's source this file writes: a built-in list's and a saved read's
+const BUILT_SOURCE = /^cennik API Anthropic, odczyt (\d{4}-\d{2}-\d{2}) \(plan [^)]*\)$/; // pl:read
+const SAVED_SOURCE = /^strona cennika Anthropic \(platform\.claude\.com\), odczyt (\d{4}-\d{2}-\d{2})$/; // pl:read
+
+/**
+ * Where a list comes from, in the project's words; a source of another shape (written by hand, or by an English
+ * project) stays as it was written.
+ * @param {string} source
+ */
+export function sourceSaid(source) {
+  const built = BUILT_SOURCE.exec(source);
+  if (built) return language() === 'en' ? tr`cennik API Anthropic, odczyt ${built[1]}` : source;
+  const saved = SAVED_SOURCE.exec(source);
+  return saved ? tr`${tr(PRICING_SOURCE)}, odczyt ${saved[1]}` : source;
+}
 
 /** The project's saved versions, outside git like every file of .claude/relai/ (C11). */
 export const PRICE_FILE = '.claude/relai/panel/cennik.json';
@@ -154,10 +179,10 @@ function ratesFor(price, list, r) {
  */
 export function priceRecord(r, list = PRICING) {
   if (r.missing !== null || r.input === null || r.cacheRead === null || r.cacheWrite === null || r.output === null) {
-    return { usd: null, missing: r.missing ?? 'odpowiedź bez usage', parts: null };
+    return { usd: null, missing: r.missing ?? tr`odpowiedź bez usage`, parts: null };
   }
   const price = modelPrice(r.model, list);
-  if (!price) return { usd: null, missing: `brak ceny dla ${r.model ?? 'nieznanego modelu'}`, parts: null };
+  if (!price) return { usd: null, missing: tr`brak ceny dla ${r.model ?? tr('nieznanego modelu')}`, parts: null };
   const k = ratesFor(price, list, r);
   const parts = {
     input: r.input * k.input * PER_TOKEN,
@@ -245,7 +270,7 @@ export function parsePricingPage(html) {
     const head = words(t.slice(0, t.search(/<td\b/) === -1 ? t.length : t.search(/<td\b/)));
     return COLUMNS.every((c) => head.includes(c));
   });
-  if (!table) return { models: null, counts, reason: 'na stronie nie ma tabeli cen modeli' };
+  if (!table) return { models: null, counts, reason: tr`na stronie nie ma tabeli cen modeli` };
   /** @type {Record<string, ModelPrice>} */
   const models = {};
   /** @type {string | null} */
@@ -255,7 +280,7 @@ export function parsePricingPage(html) {
     const first = cells[0];
     if (!first) { counts.rejected += 1; continue; }
     // A model spanning two rows whose second is not its tier: the page lost the tier
-    if (tiered && cells.length !== 5) return { models: null, counts, reason: `strona zmieniona: brak drugiego progu ceny ${tiered}` };
+    if (tiered && cells.length !== 5) return { models: null, counts, reason: tr`strona zmieniona: brak drugiego progu ceny ${tiered}` };
     if (cells.every((c) => c.isHead)) {
       if (/colSpan="6"/i.test(first.attrs) && words(first.html) === 'Additional models') counts.sections += 1;
       else if (cells.some((c) => COLUMNS.includes(words(c.html))) || words(first.html) === 'Model') counts.headers += 1;
@@ -281,9 +306,9 @@ export function parsePricingPage(html) {
     counts.models += 1;
     tiered = /rowSpan="2"/i.test(first.attrs) ? id : null;
   }
-  if (counts.rejected) return { models: null, counts, reason: `strona zmieniona: ${count(counts.rejected, 'wiersz nierozpoznany', 'wiersze nierozpoznane', 'wierszy nierozpoznanych')}` };
-  if (tiered) return { models: null, counts, reason: `strona zmieniona: brak drugiego progu ceny ${tiered}` };
-  if (!counts.models) return { models: null, counts, reason: 'tabela cen modeli bez żadnego modelu' };
+  if (counts.rejected) return { models: null, counts, reason: tr`strona zmieniona: ${tr.count(counts.rejected, 'wiersz nierozpoznany', 'wiersze nierozpoznane', 'wierszy nierozpoznanych')}` };
+  if (tiered) return { models: null, counts, reason: tr`strona zmieniona: brak drugiego progu ceny ${tiered}` };
+  if (!counts.models) return { models: null, counts, reason: tr`tabela cen modeli bez żadnego modelu` };
   return { models, counts, reason: '' };
 }
 
@@ -311,16 +336,16 @@ function isModelPrice(x) {
 export function parsePriceFile(text) {
   if (text === null || text.trim() === '') return { versions: [], error: '' };
   let x;
-  try { x = JSON.parse(text); } catch { return { versions: [], error: `${PRICE_FILE} nie jest JSON-em` }; }
+  try { x = JSON.parse(text); } catch { return { versions: [], error: tr`${PRICE_FILE} nie jest JSON-em` }; }
   const list = x && x.v === 1 && Array.isArray(x.versions) ? x.versions : null;
-  if (!list) return { versions: [], error: `${PRICE_FILE}: nieznany format` };
+  if (!list) return { versions: [], error: tr`${PRICE_FILE}: nieznany format` };
   /** @type {Version[]} */
   const versions = [];
   for (const v of list) {
     const models = v && typeof v.models === 'object' && v.models ? v.models : null;
     const isOk = v && /^\d{4}-\d{2}-\d{2}$/.test(String(v.date)) && typeof v.source === 'string' && typeof v.from === 'number'
       && models && Object.values(models).every(isModelPrice);
-    if (!isOk) return { versions: [], error: `${PRICE_FILE}: wersja w złym kształcie` };
+    if (!isOk) return { versions: [], error: tr`${PRICE_FILE}: wersja w złym kształcie` };
     versions.push({ date: v.date, source: v.source, from: v.from, readMult: PRICING.readMult, writeMult: PRICING.writeMult, models });
   }
   return { versions: versions.sort((a, b) => a.from - b.from), error: '' };
@@ -418,10 +443,10 @@ export function serializeMuted(was, models, date) {
 
 /** "claude-sonnet-5-5 — 4 rekordy bez ceny". @param {{ model: string, records: number }} u */
 export function unpricedWords(u) {
-  return `${u.model} — ${count(u.records, 'rekord', 'rekordy', 'rekordów')} bez ceny`;
+  return tr`${modelSaid(u.model)} — ${tr.count(u.records, 'rekord', 'rekordy', 'rekordów')} bez ceny`;
 }
 
-const CATEGORIES = /** @type {const} */ ([['input', 'wejście'], ['output', 'wyjście'], ['read', 'odczyt cache'], ['write5m', 'zapis cache 5 min'], ['write1h', 'zapis cache 1 h']]);
+const CATEGORIES = /** @type {const} */ ([['input', pl('wejście')], ['output', pl('wyjście')], ['read', pl('odczyt cache')], ['write5m', pl('zapis cache 5 min')], ['write1h', pl('zapis cache 1 h')]]);
 
 /**
  * What a read would change, model by model: a model the panel did not know is "nowy", a known one
@@ -454,8 +479,8 @@ export function diffModels(old, next) {
  * @param {string | null} md
  */
 export function staleDays(md) {
-  const row = String(md ?? '').split(/\r?\n/).find((l) => /^\|[^|]*\|\s*(?:Cennik panelu|Panel price list)\s*\|/i.test(l));
-  const m = row ? /\|\s*(?:Cennik panelu|Panel price list)\s*\|[^|]*?(\d+) (?:dni|days?)\b/i.exec(row) : null;
+  const row = String(md ?? '').split(/\r?\n/).find((l) => /^\|[^|]*\|\s*(?:Cennik panelu|Panel price list)\s*\|/i.test(l)); // pl:read
+  const m = row ? /\|\s*(?:Cennik panelu|Panel price list)\s*\|[^|]*?(\d+) (?:dni|days?)\b/i.exec(row) : null; // pl:read
   return m && m[1] ? Number(m[1]) : STALE_DAYS;
 }
 
@@ -466,7 +491,7 @@ export function staleDays(md) {
 export function staleWarning(date, today, days) {
   const age = daysBetween(date, today);
   if (age === null || age <= days) return '';
-  return `cennik z ${date} ma ${count(age, 'dzień', 'dni', 'dni')} (próg ${days}) — kwoty mogą nie odpowiadać dzisiejszym cenom`;
+  return tr`cennik z ${date} ma ${tr.count(age, 'dzień', 'dni', 'dni')} (próg ${days}) — kwoty mogą nie odpowiadać dzisiejszym cenom`;
 }
 
 // ---------- the card (R4, Aneks D) ----------
@@ -492,14 +517,14 @@ export function rate(n) {
 export function pricingCard(id, x) {
   /** @type {Fact[]} */
   const facts = [
-    { label: 'Cennik', value: `z ${x.date}${x.warning ? ' — stary' : ''}`, ...(x.warning ? { tone: /** @type {const} */ ('warn') } : {}) },
-    ...x.unpriced.map((u) => ({ label: 'Bez ceny', value: unpricedWords(u), tone: /** @type {const} */ ('warn') })),
-    { label: 'Odczyt', value: `jeden, ${PRICING_SOURCE} — bez danych projektu` },
-    { label: 'Zapis', value: `dopiero po drugim „Tak”, do ${PRICE_FILE}` },
+    { label: tr`Cennik`, value: tr`z ${x.date}${x.warning ? tr` — stary` : ''}`, ...(x.warning ? { tone: /** @type {const} */ ('warn') } : {}) },
+    ...x.unpriced.map((u) => ({ label: tr`Bez ceny`, value: unpricedWords(u), tone: /** @type {const} */ ('warn') })),
+    { label: tr`Odczyt`, value: tr`jeden, ${tr(PRICING_SOURCE)} — bez danych projektu` },
+    { label: tr`Zapis`, value: tr`dopiero po drugim „Tak”, do ${PRICE_FILE}` },
   ];
   return { kind: 'card', card: makeCard({
-    id, title: 'Zaktualizować cennik?', facts, question: 'Pobrać stronę cennika Anthropic i pokazać różnicę stawek?', actions: [],
-    fetch: PRICING_PAGE, second: { question: 'Czytam stronę cennika…', facts: [] },
+    id, title: tr`Zaktualizować cennik?`, facts, question: tr`Pobrać stronę cennika Anthropic i pokazać różnicę stawek?`, actions: [],
+    fetch: PRICING_PAGE, second: { question: tr`Czytam stronę cennika…`, facts: [] },
     asks: { models: x.unpriced.map((u) => u.model), date: x.date },
   }) };
 }
@@ -517,17 +542,17 @@ export function pricingCard(id, x) {
  * @returns {CardResult}
  */
 export function pricingSecond(card, response, x) {
-  if ('error' in response) return { kind: 'blocked', reason: `brak odczytu strony cennika (${response.error}) — cennik nietknięty` };
-  if (!response.ok) return { kind: 'blocked', reason: `strona cennika odpowiedziała ${response.status} — cennik nietknięty` };
+  if ('error' in response) return { kind: 'blocked', reason: tr`brak odczytu strony cennika (${response.error}) — cennik nietknięty` };
+  if (!response.ok) return { kind: 'blocked', reason: tr`strona cennika odpowiedziała ${response.status} — cennik nietknięty` };
   const page = parsePricingPage(response.text);
   const read = page.models;
-  if (!read) return { kind: 'blocked', reason: `${page.reason} — cennik nietknięty` };
+  if (!read) return { kind: 'blocked', reason: tr`${page.reason} — cennik nietknięty` };
   const lists = priceLists(x.versions);
   const diff = diffModels(newest(lists).models, read);
   const still = x.unpriced.filter((u) => modelPrice(u.model, { ...PRICING, models: read }) === null);
   if (!diff.length) {
-    const tail = still.length ? `; nadal bez ceny: ${still.map((u) => u.model).join(', ')} — modelu nie ma na stronie` : '';
-    return { kind: 'blocked', reason: `strona cennika bez zmian wobec cennika z ${newest(lists).date}${tail} — nic do zapisu` };
+    const tail = still.length ? tr`; nadal bez ceny: ${still.map((u) => modelSaid(u.model)).join(', ')} — modelu nie ma na stronie` : '';
+    return { kind: 'blocked', reason: tr`strona cennika bez zmian wobec cennika z ${newest(lists).date}${tail} — nic do zapisu` };
   }
   const bare = (/** @type {string} */ m) => m.replace(/\[[^\]]*\]$/, '').replace(/-\d{8}$/, '');
   const matters = new Set([...(x.measured ?? []), ...x.unpriced.map((u) => u.model)].map(bare));
@@ -535,19 +560,19 @@ export function pricingSecond(card, response, x) {
   const rest = diff.filter((d) => !shown.includes(d));
   /** @type {Fact[]} */
   const facts = [
-    { label: 'Odczyt', value: `${count(page.counts.models, 'model', 'modele', 'modeli')}, ${count(page.counts.tiers, 'próg', 'progi', 'progów')} ceny, 0 wierszy odrzuconych` },
+    { label: tr`Odczyt`, value: tr`${tr.count(page.counts.models, 'model', 'modele', 'modeli')}, ${tr.count(page.counts.tiers, 'próg', 'progi', 'progów')} ceny, 0 wierszy odrzuconych` },
     ...shown.map((d) => ({
-      label: d.kind === 'nowy' ? 'Nowy' : 'Zmiana',
+      label: d.kind === 'nowy' ? tr`Nowy` : tr`Zmiana`,
       value: `${d.model}: ` + (d.kind === 'nowy'
-        ? d.changes.map((c) => `${c.category} ${rate(c.to)}`).join(', ')
-        : d.changes.map((c) => `${c.category} ${rate(c.from)} → ${rate(c.to)}`).join(', ')) + ' / MTok',
+        ? d.changes.map((c) => `${tr(c.category)} ${rate(c.to)}`).join(', ')
+        : d.changes.map((c) => `${tr(c.category)} ${rate(c.from)} → ${rate(c.to)}`).join(', ')) + ' / MTok',
       ...(d.kind === 'zmieniony' ? { tone: /** @type {const} */ ('warn') } : {}),
     })),
-    ...(rest.length ? [{ label: 'Inne nowe', value: `${count(rest.length, 'model', 'modele', 'modeli')} spoza pomiarów: ${rest.map((d) => d.model).join(', ')}` }] : []),
-    ...still.map((u) => ({ label: 'Nadal bez ceny', value: `${u.model} — modelu nie ma na stronie`, tone: /** @type {const} */ ('warn') })),
-    { label: 'Wcześniejsze kwoty', value: 'zostają przy stawkach, którymi je policzono' },
+    ...(rest.length ? [{ label: tr`Inne nowe`, value: tr`${tr.count(rest.length, 'model', 'modele', 'modeli')} spoza pomiarów: ${rest.map((d) => d.model).join(', ')}` }] : []),
+    ...still.map((u) => ({ label: tr`Nadal bez ceny`, value: tr`${modelSaid(u.model)} — modelu nie ma na stronie`, tone: /** @type {const} */ ('warn') })),
+    { label: tr`Wcześniejsze kwoty`, value: tr`zostają przy stawkach, którymi je policzono` },
   ];
-  const text = serializePriceFile(x.versions, { date: x.today, source: `${PRICING_SOURCE}, odczyt ${x.today}`, from: x.now, models: read });
-  const step = { question: `Zapisać cennik z ${x.today} (${count(diff.length, 'model zmieniony', 'modele zmienione', 'modeli zmienionych')})?`, facts };
+  const text = serializePriceFile(x.versions, { date: x.today, source: tr`${tr(PRICING_SOURCE)}, odczyt ${x.today}`, from: x.now, models: read });
+  const step = { question: tr`Zapisać cennik z ${x.today} (${tr.count(diff.length, 'model zmieniony', 'modele zmienione', 'modeli zmienionych')})?`, facts };
   return { kind: 'card', card: withSecond(card, step, [{ kind: 'write', path: PRICE_FILE, text }]) };
 }

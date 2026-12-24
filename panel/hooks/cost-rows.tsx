@@ -3,9 +3,10 @@
 // No `$` here (P-023 pkt 10).
 
 import type { RenderChildren } from 'claude-code'
-import { plural } from './core/measure.mjs'
+import { pl, translator } from './core/lang.mjs'
 import type { Group } from './core/measure.mjs'
 import type { Hue, PanelIcon } from './core/trail.mjs'
+import { EN } from './core/words-costs.mjs'
 import { tokens, usd } from './fmt'
 import type { Ctx, Parts } from './pane-parts'
 import type { TrailRow, TrailTile } from './trail-draw'
@@ -13,15 +14,17 @@ import type { TrailRow, TrailTile } from './trail-draw'
 /** Rows of one list: the most expensive, the rest in one line with its sum (AUDYT_MODOW Z3; the tab's budget). */
 export const CARDS = 12
 
+const tr = translator(EN)
+
 const HUE_CYCLE = ['amber', 'teal', 'blue', 'green', 'clay'] as const
 export const hueOf = (i: number): Hue => HUE_CYCLE[i % HUE_CYCLE.length] ?? 'amber'
 
 /** The four categories of a cost in words a person knows, each with the short name the chart's cards use. */
 export const PART_NAMES = [
-  ['input', 'Nowy tekst dla Claude', 'wejście'],
-  ['cacheRead', 'Tekst z pamięci podręcznej', 'odczyt cache'],
-  ['cacheWrite', 'Zapis do pamięci podręcznej', 'zapis cache'],
-  ['output', 'Odpowiedzi Claude', 'wyjście'],
+  ['input', pl('Nowy tekst dla Claude'), pl('wejście')],
+  ['cacheRead', pl('Tekst z pamięci podręcznej'), pl('odczyt cache')],
+  ['cacheWrite', pl('Zapis do pamięci podręcznej'), pl('zapis cache')],
+  ['output', pl('Odpowiedzi Claude'), pl('wyjście')],
 ] as const
 
 /** Dearest first; past CARDS the rest is one sentence. */
@@ -31,7 +34,7 @@ export function topOf<T>(items: readonly T[], usdOf: (x: T) => number | null): {
 }
 export function restWords(rest: readonly { usd: number | null }[]): string {
   const sum = rest.reduce((all, g) => all + (g.usd ?? 0), 0)
-  return `… jeszcze ${rest.length} razem ${usd(sum)}${rest.some((g) => g.usd === null) ? ' (częściowo)' : ''}. Lista pokazuje ${CARDS} najdroższych.`
+  return tr`… jeszcze ${rest.length} razem ${usd(sum)}${rest.some((g) => g.usd === null) ? tr` (częściowo)` : ''}. Lista pokazuje ${CARDS} najdroższych.`
 }
 
 /** What is open of things that open one at a time, kept in $.state as "<prefix><id>"; none was touched yet: `first`. */
@@ -43,7 +46,7 @@ export function openOf<T extends string>(c: Ctx, prefix: string, ids: readonly T
 export const foldsFor = (prefix: string, ids: readonly string[], id: string | null): Record<string, boolean> => Object.fromEntries(ids.map((x) => [prefix + x, x === id]))
 
 /** "częściowo" stands first: a narrow row cuts its end, and a part taken for the whole would lie. */
-export const callsAndShare = (share: string | null, g: Group, calls: string) => `${g.isPartial && share !== null ? 'częściowo · ' : ''}${share === null ? '' : `${share} sesji · `}${calls}`
+export const callsAndShare = (share: string | null, g: Group, calls: string) => `${g.isPartial && share !== null ? tr`częściowo · ` : ''}${share === null ? '' : tr`${share} sesji · `}${calls}`
 
 export function costParts(c: Ctx, p: Parts) {
   const { Box, Text } = c.el
@@ -76,15 +79,15 @@ export function costParts(c: Ctx, p: Parts) {
     list: (key: string, rows: TrailRow[]) => (c.isDrawn ? p.draw.list(key, rows) : (
       <Box key={key} flexDirection="column">
         {rows.map((r, i) => inWords(`${key}-${i}`, [r.name, r.note, ...r.end.map((e) => e.words)].filter(Boolean).join(' · '),
-          r.press ? p.btn(`${key}-${i}`, r.isOpen ? 'Zwiń' : 'Z czego', 'secondary', r.press) : []))}
+          r.press ? p.btn(`${key}-${i}`, r.isOpen ? tr`Zwiń` : tr`Z czego`, 'secondary', r.press) : []))}
       </Box>
     )),
 
     /** The four categories of one group, tokens and dollars, in one paragraph. */
     partWords: (key: string, g: Group) => (
       <Box key={key} flexDirection="column">
-        <Text bold>{`${g.label}, z czego:`}</Text>
-        {PART_NAMES.map(([k, name]) => <Text key={k} color="inactive">{`${name}: ${tokens(g[k])} ${g[k] < 1000 ? plural(g[k], 'token', 'tokeny', 'tokenów') : 'tokenów'}${g.usd === null ? '' : ` · ${usd(g.parts[k])}`}`}</Text>)}
+        <Text bold>{tr`${g.label}, z czego:`}</Text>
+        {PART_NAMES.map(([k, name]) => <Text key={k} color="inactive">{`${tr(name)}: ${tokens(g[k])} ${g[k] < 1000 ? tr.noun(g[k], 'token', 'tokeny', 'tokenów') : tr`tokenów`}${g.usd === null ? '' : ` · ${usd(g.parts[k])}`}`}</Text>)}
       </Box>
     ),
   }

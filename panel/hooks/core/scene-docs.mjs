@@ -3,6 +3,8 @@
 // and same copy as plan-state.mjs.
 
 import { fit, isDrawable, letters, measure } from './drawntext.mjs';
+import { pl, translator } from './lang.mjs';
+import { EN } from './words-documents.mjs';
 import { INK, n } from './trailkit.mjs';
 import { WORDS_FROM, plank, sceneIn } from './scene.mjs';
 
@@ -16,7 +18,8 @@ const SPINE = Object.freeze({
   other: ['#8fc98a', '#4a8a4c'], resources: ['#9fb0c8', '#5d6f8c'], archive: ['#c4a98a', '#83684a'],
 });
 /** @type {Readonly<Record<string, string>>} */
-const SHORT = Object.freeze({ core: 'Rdzeń', knowledge: 'Wiedza', plan: 'Plan', plans: 'Plany', other: 'Inne', resources: 'Zasoby', archive: 'Archiwum' });
+const SHORT = Object.freeze({ core: pl('Rdzeń'), knowledge: pl('Wiedza'), plan: pl('Plan'), plans: pl('Plany'), other: pl('Inne'), resources: pl('Zasoby'), archive: pl('Archiwum') });
+const tr = translator(EN);
 const NAMED = 18; // edited documents past that many: their names would only be noise
 const EDITED = 17; // px of an edited one
 const REST = 40; // px for the count of those out of sight
@@ -24,7 +27,7 @@ const HOT = '@media (prefers-reduced-motion:no-preference){@keyframes hot{0%,100
 
 const hash = (/** @type {string} */ s) => [...s].reduce((sum, c) => (sum * 31 + c.charCodeAt(0)) >>> 0, 7);
 const thin = (/** @type {Book} */ d) => 6 + (hash(d.path) % 4);
-const wordOf = (/** @type {string} */ key) => SHORT[key] ?? key;
+const wordOf = (/** @type {string} */ key) => tr(SHORT[key] ?? key);
 
 /** Which documents stand: every edited one the place holds, then the rest, a fair share a group. @param {readonly Group[]} all @param {number} px @param {(key: string) => number} labelOf */
 export function shelve(all, px, labelOf) {
