@@ -122,10 +122,10 @@ export function agentTileSvg(role, hue, o) {
 const HEAD = '<circle cx="-7" cy="-7.5" r="4.2"/><circle cx="7" cy="-7.5" r="4.2"/><ellipse rx="10.5" ry="9.5"/>';
 const EYES = `<g fill="${INK}"><ellipse cx="-3.9" cy="-1" rx="1.5" ry="2"/><ellipse cx="3.9" cy="-1" rx="1.5" ry="2"/></g>`;
 /** The tile of those that do not fit: a crowd with "+94" on it. @param {number} count @returns {string} */
-export function moreTileSvg(count) {
+export function moreTileSvg(count, caption = 'w panelu') {
   const mid = TILE.width / 2;
   const badge = drawnCount(`+${count}`);
   const head = (/** @type {number} */ x, /** @type {number} */ y, /** @type {string} */ color) => `<g transform="translate(${x} ${y})" fill="${color}" stroke="${INK}" stroke-width="2">${HEAD}<g stroke="none">${EYES}</g></g>`;
   return tileSvg(`${head(mid - 13, 16, '#7f9fd6')}${head(mid + 13, 16, '#e39a55')}${head(mid, 18, '#f0d9b0')}`
-    + badge.svg.replace('<svg ', `<svg x="${(TILE.width - badge.width) / 2}" y="22" `) + captionOf('w panelu', true));
+    + badge.svg.replace('<svg ', `<svg x="${(TILE.width - badge.width) / 2}" y="22" `) + captionOf(caption, true));
 }
