@@ -147,7 +147,7 @@ describe('the agents pane', () => {
     await spawn($)
     await agentStep($, 0)
     await spawn2($)
-    const live = await $.ui.mount({ plugin: 'relai-progress', surface: 'desktop', ...PANE() })
+    const live = await $.ui.mount({ plugin: 'relai-progress', surface: 'vscode', ...PANE() })
     const card = seenOf(await live.find({ key: `agent-${AGENT}` }))
     expect(card).toContain('● działa')
     expect(card).toContain('Sonda agenta')
@@ -295,7 +295,7 @@ describe('the agents pane', () => {
     expect(text).not.toContain('punktów')
     expect(await term.find({ key: 'tasks-card' })).toBeUndefined()
     await term.unmount()
-    const gui = await $.ui.mount({ plugin: 'relai-progress', surface: 'desktop', ...PANE() })
+    const gui = await $.ui.mount({ plugin: 'relai-progress', surface: 'vscode', ...PANE() })
     const card = await gui.find({ key: `agent-${AGENT}` })
     expect(card?.props.backgroundColor).toBeUndefined() // no fill of its own since E4: the pane's ground shows through
     // Calibration 2026-10-23: the frame drawn under the card first, a Box frame on the switch
@@ -319,7 +319,7 @@ describe('the agents pane', () => {
       await $.tool.call({ tool: i === 4 ? 'Grep' : 'Read', ...(i === 4 ? { pattern: 'roleOf' } : { file_path: `${CWD}/docs/${f}` }), agentId: AGENT } as never)
     }
     await new Promise((r) => setTimeout(r, 0))
-    const gui = await $.ui.mount({ plugin: 'relai-progress', surface: 'desktop', ...PANE() })
+    const gui = await $.ui.mount({ plugin: 'relai-progress', surface: 'vscode', ...PANE() })
     const svgs = [...walkNodes(await gui.drawn())].filter((x) => typeof x !== 'string' && x.type === 'Svg')
     const alts = svgs.map((x) => String(((x as { props?: { alt?: string } }).props ?? {}).alt ?? ''))
     expect(alts.every((a) => a.length > 0)).toBe(true) // every drawing has its alt (P-042)
@@ -360,7 +360,7 @@ describe('the agents pane', () => {
     await spawn($)
     await $.turn.complete({ answer: 'raport', durationMs: 5000, isAborted: false, turnId: 'ta', agentId: AGENT, reason: 'answer' } as never)
     await spawn2($)
-    const gui = await $.ui.mount({ plugin: 'relai-progress', surface: 'desktop', ...PANE() })
+    const gui = await $.ui.mount({ plugin: 'relai-progress', surface: 'vscode', ...PANE() })
     const label = async (key: string) => String((await gui.find({ key }))?.props.label ?? '')
     const drawn = textOf(await gui.drawn())
     expect(await label('fold-running')).toBe('▾ Działają · 1')
@@ -398,7 +398,6 @@ describe('the agents pane', () => {
     world(on, { ...FILES, [MEASURE]: rec(AGENT, 0, 100, 50) + '\n' })
     await start($)
     await spawn($)
-    const gui = await $.ui.mount({ plugin: 'relai-progress', surface: 'desktop', ...PANE() })
     const raw: string[] = []
     const walk = (n: unknown): void => {
       if (Array.isArray(n)) { n.forEach(walk); return }
@@ -408,9 +407,13 @@ describe('the agents pane', () => {
       for (const k of ['color', 'backgroundColor', 'borderColor']) if (typeof p[k] === 'string' && String(p[k]).startsWith('#')) raw.push(`${x.type}.${k}=${String(p[k])}`)
       walk(x.children)
     }
-    walk(await gui.drawn())
-    expect(raw).toEqual([])
-    await gui.unmount()
+    // The trail look on the desktop, the cards of before on the other two
+    for (const surface of ['desktop', 'vscode', 'terminal'] as const) {
+      const gui = await $.ui.mount({ plugin: 'relai-progress', surface, ...PANE() })
+      walk(await gui.drawn())
+      expect([surface, raw]).toEqual([surface, []])
+      await gui.unmount()
+    }
   })
 })
 

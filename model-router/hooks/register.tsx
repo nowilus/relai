@@ -7,7 +7,7 @@
 import { atom, read, update } from 'claude-code'
 import type { Register } from 'claude-code'
 import type { CrewDecisionState, RouteChoice } from '../types'
-import { CREW_DESCRIPTION, CREW_HEADER, STACK_BELOW, CREW_JUDGES_AT_ONCE, CREW_SCHEMA, CREW_TOOL, acceptAll, baseOf, crewAction, crewAnswerOf, crewOptions, crewPaneRows, crewQuestion, crewReply, crewTasksOf, decisionFor, decisionsOf, differs, isDecidedSpawn, keepRuns, mapLimit, markIn, mineAll, rowOf, runTokenOf, sessionAll, togglePick } from './crew'
+import { CREW_DESCRIPTION, CREW_HEADER, CREW_JUDGES_AT_ONCE, CREW_SCHEMA, CREW_TOOL, acceptAll, baseOf, crewAction, crewAnswerOf, crewOptions, crewPaneRows, crewQuestion, crewReply, crewTasksOf, decisionFor, decisionsOf, differs, isDecidedSpawn, keepRuns, mapLimit, markIn, mineAll, rowOf, runTokenOf, sessionAll, togglePick } from './crew'
 import type { CrewDecision, CrewJudged, CrewRow, CrewTask } from './crew'
 import { consentRow, guardHelper, hasMarker, isHumanOrigin, isTwinActive, readConsent, settingsCandidates, withConsentRow } from './core/savings-gates.mjs'
 import { scanText } from './core/secret-scan.mjs'
@@ -16,8 +16,10 @@ import { CARD_HEADER, CARD_OPTIONS, DEFAULT_TIERS, JUDGE_ID, aliasOf, answerOf, 
 import type { Alias, Pref, StepUsage, Tier, Tiers, Usage } from './judge'
 import { CONSENT_NO_LABEL, CONSENT_QUESTION, CONSENT_YES_LABEL, decide } from './gate'
 import type { Gate } from './gate'
-import { WIDE_COLUMNS, cardsOf, listsOf, prefWord, summaryOf } from './pane'
+import { listsOf, prefWord, summaryOf } from './pane'
 import type { Lists } from './pane'
+import { drawChoices, drawCrew } from './pane-trail'
+import { howOf, withinBudget } from './trail-how'
 
 const MOD = 'relai-model-router'
 const STORE_KEY = 'settings'
@@ -40,6 +42,7 @@ const KEEP_RUNS = 8
 
 // Session facts, set at session.start; a reload runs it again
 let cwd = ''
+let engine: string | null = null // the running Claude Code, for what the trail look may use (trail-how.ts)
 let claudeDir = ''
 let session = 'unknown'
 let isWindows = false
@@ -436,6 +439,7 @@ export const register: Register = (on) => {
     isWindows = /^[A-Za-z]:\//.test(cwd)
     claudeDir = await findClaudeDir($)
     try { session = await $.session.id() } catch { session = 'unknown' }
+    engine = await $.session.version().then((v) => v.base ?? v.version, () => null)
     queue = null
     running = new Map()
     stepUsage = new Map()
@@ -488,9 +492,7 @@ export const register: Register = (on) => {
   })
 
   on('ui.render', { component: 'Pane', requestId: CREW_PANE }, async ($, e) => {
-    const { Box, Text, Button } = $.ui.resolve(e)
-    // DESIGN.md 6: one layout decision per pane — under STACK_BELOW columns the button goes under the words
-    const isWide = (e.viewport?.columns ?? STACK_BELOW) >= STACK_BELOW
+    const el = $.ui.resolve(e)
     await read($, crewTick) // read so that a change of the rows redraws the pane
     const rows = crewPaneRows(crewRows)
     const toggle = (id: string) => {
@@ -499,27 +501,9 @@ export const register: Register = (on) => {
       void update($, crewTick, (n) => n + 1)
     }
     const n = crewRows.filter(differs).length
-    return (
-      <Box flexDirection="column" paddingX={1} rowGap={1}>
-        <Box key="head" flexDirection="column">
-          <Text color="text" bold>RelAI crew models — before the crew starts</Text>
-          <Text color="inactive">{rows.length === 0 ? 'No crew card in this chat yet: /relai-crew shows its tasks here before any member starts.' : isCrewOpen ? `The judge suggests another model for ${n} of ${rows.length} tasks. Pick per row here, then answer the card in the chat.` : 'Decided: the crew runs on these models.'}</Text>
-        </Box>
-        {rows.map((r) => (
-          <Box key={r.key} flexDirection={isWide ? 'row' : 'column'} columnGap={2} rowGap={1}>
-            {/* zero base width only beside a button: stacked, flexGrow is vertical and width 0 puts each letter on its own line (live E6) */}
-            <Box key={`${r.key}~w`} flexDirection="column" flexGrow={1} {...(isWide ? { width: 0 } : {})}>
-              <Text color="text">{`${r.sign} ${r.state}`}</Text>
-              <Text color="inactive" wrap="truncate">{r.title}</Text>
-              <Text color="inactive">{r.why}</Text>
-            </Box>
-            {r.button !== null && isCrewOpen && (
-              <Box key={`${r.key}~b`} flexShrink={0}><Button key={`${r.key}~p`} label={r.button} variant="secondary" onPress={() => toggle(r.key.slice('crew-'.length))} /></Box>
-            )}
-          </Box>
-        ))}
-      </Box>
-    )
+    const about = rows.length === 0 ? 'No crew card in this chat yet: /relai-crew shows its tasks here before any member starts.' : isCrewOpen ? `The judge suggests another model for ${n} of ${rows.length} tasks. Pick per row here, then answer the card in the chat.` : 'Decided: the crew runs on these models.'
+    const how = howOf(el, { surface: e.surface, columns: e.props.bodyColumns, version: engine, aside: 2 })
+    return withinBudget(how, (x) => drawCrew(el, x, { rows, about, isOpen: isCrewOpen, onToggle: toggle }))
   })
 
   // The router itself: only a subagent's spawn; the main chat has no spawn and is never touched
@@ -581,49 +565,18 @@ export const register: Register = (on) => {
   })
 
   on('ui.render', { component: 'Pane', requestId: PANE }, async ($, e) => {
-    const { Box, Text, Button } = $.ui.resolve(e)
+    const el = $.ui.resolve(e)
     const list = await read($, choices)
     const why = await read($, idle)
     const p = asPref(await read($, pref))
-    const isWide = (e.viewport?.columns ?? WIDE_COLUMNS) >= WIDE_COLUMNS
     const room = Math.max(1, Math.floor(((e.viewport?.rows ?? 24) - 8) / 4))
-    const cards = cardsOf(list, prices, room)
-    const btn = (key: string, label: string, onPress: () => void) => (
-      <Box key={`${key}~b`} flexShrink={0}><Button key={key} label={label} variant="secondary" onPress={onPress} /></Box>
-    )
-    const mark = (isSet: boolean, label: string) => (isSet ? `● ${label}` : label)
-    return (
-      <Box flexDirection="column" paddingX={1} rowGap={1}>
-        <Box key="head" flexDirection="column">
-          <Text color="text" bold>RelAI Model Router — subagent models</Text>
-          <Text color="inactive">{summaryOf(list, prices)}</Text>
-          <Text color="inactive">{`Tiers: fast ${tiers.alias.fast} · balanced ${tiers.alias.balanced} · deep ${tiers.alias.deep}`}</Text>
-          {why !== '' && <Text color="warning">● {why}</Text>}
-        </Box>
-        <Box key="sw" flexDirection="row" flexWrap="wrap" columnGap={1} rowGap={1}>
-          {btn('sw-on', gate.isOn ? '● Router on' : 'Router off', () => { void setOn($, !gate.isOn) })}
-        </Box>
-        <Box key="pref" flexDirection="column" rowGap={1}>
-          <Text key="pref-t" color="inactive">{`A model someone chose (named in the call${subagentDefault ? `, or the subagent default ${aliasOf(subagentDefault) ?? subagentDefault}` : ''}), this session:`}</Text>
-          <Box key="pref-b" flexDirection="row" flexWrap="wrap" columnGap={1} rowGap={1}>
-            {btn('pref-ask', mark(p === 'ask', 'Ask me'), () => { void setPref($, 'ask') })}
-            {btn('pref-mine', mark(p === 'mine', 'Always mine'), () => { void setPref($, 'mine') })}
-            {btn('pref-sug', mark(p === 'suggestion', 'Always suggestion'), () => { void setPref($, 'suggestion') })}
-            {btn('pref-ses', mark(p === 'session', 'Always session model'), () => { void setPref($, 'session') })}
-          </Box>
-        </Box>
-        {cards.length === 0 && <Text key="none" color="inactive">No subagents judged yet: each subagent's model choice shows here.</Text>}
-        {cards.map((c) => (
-          <Box key={c.key} flexDirection={isWide ? 'row' : 'column'} columnGap={2}>
-            <Box key={`${c.key}~w`} flexDirection="column" flexGrow={1} {...(isWide ? { width: 0 } : {})}>
-              <Text color={c.tone === 'bad' ? 'error' : c.tone === 'ok' ? 'text' : 'inactive'}>{c.sign} {c.word} · {c.models}</Text>
-              <Text color="inactive" wrap="truncate">{c.title}</Text>
-              <Text color="inactive">{c.why}</Text>
-              {c.cost !== '' && <Text color="inactive">{c.cost}</Text>}
-            </Box>
-          </Box>
-        ))}
-      </Box>
-    )
+    const how = howOf(el, { surface: e.surface, columns: e.props.bodyColumns, version: engine, aside: 2 })
+    return withinBudget(how, (x, most) => drawChoices(el, x, {
+      list, prices, room, why, isOn: gate.isOn, pref: p,
+      tiers: `Tiers: fast ${tiers.alias.fast} · balanced ${tiers.alias.balanced} · deep ${tiers.alias.deep}`,
+      prefAbout: `A model someone chose (named in the call${subagentDefault ? `, or the subagent default ${aliasOf(subagentDefault) ?? subagentDefault}` : ''}), this session:`,
+      onOn: () => { void setOn($, !gate.isOn) },
+      onPref: (v) => { void setPref($, v) },
+    }, most))
   })
 }

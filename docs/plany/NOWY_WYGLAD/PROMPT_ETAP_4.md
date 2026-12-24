@@ -93,28 +93,28 @@ Rzecz potrzebna spoza listy → sygnał odchylenia: zapisujesz ją we wpisie jak
 Każdy punkt Weryfikacji, który przeszedł, odhaczasz w `PROMPT_ETAP_4.md` (`- [ ]` → `- [x]`)
 zaraz po jego sprawdzeniu, nie na końcu etapu; punkt, który nie przeszedł, zostaje pusty.
 
-- [ ] Model sesji ma klasę `strong` albo wyższą, a E2 ma status `ZREALIZOWANY`.
-- [ ] Każdy z siedmiu modów rysuje swój panel częściami Szlaku; test na mod sprawdza dane przed i po zmianie widoku.
-- [ ] Każdy przycisk sprzed etapu dalej jest i robi to samo: lista przycisków przed i po, porównana skryptem albo testem.
-- [ ] Wersja słowna każdego panelu ma te same dane i akcje co rysunek.
-- [ ] Panele przy szerokościach 31, 46, 60 i 94 kolumny: nic nie wychodzi za krawędź; podgląd w Edge, ciemny i jasny; kontrast
+- [x] Model sesji ma klasę `strong` albo wyższą, a E2 ma status `ZREALIZOWANY`.
+- [x] Każdy z siedmiu modów rysuje swój panel częściami Szlaku; test na mod sprawdza dane przed i po zmianie widoku.
+- [x] Każdy przycisk sprzed etapu dalej jest i robi to samo: lista przycisków przed i po, porównana skryptem albo testem.
+- [x] Wersja słowna każdego panelu ma te same dane i akcje co rysunek.
+- [x] Panele przy szerokościach 31, 46, 60 i 94 kolumny: nic nie wychodzi za krawędź; podgląd w Edge, ciemny i jasny; kontrast
       napisów co najmniej 4,5 : 1.
-- [ ] Najcięższe dane każdego panelu: program je widzi, rysunek < 131 072 znaków, panel ≤ 280 tys. znaków, waga ≤ 1 200.
-- [ ] Kopie `trail-draw.tsx` są zgodne z `panel/hooks/trail-draw.tsx`; test pada po podłożonej różnicy.
-- [ ] Testy: jednostkowe sekcji „Mod progress”, „Mod mods”, „Mod effort”, „Mod input-router”, „Mod model-router”, „Mod browser”,
+- [x] Najcięższe dane każdego panelu: program je widzi, rysunek < 131 072 znaków, panel ≤ 280 tys. znaków, waga ≤ 1 200.
+- [x] Kopie `trail-draw.tsx` są zgodne z `panel/hooks/trail-draw.tsx`; test pada po podłożonej różnicy.
+- [x] Testy: jednostkowe sekcji „Mod progress”, „Mod mods”, „Mod effort”, „Mod input-router”, „Mod model-router”, „Mod browser”,
       „Mod research” i „Panel rdzenia” z `test-scope.js plan` (zdanie „Zakres testów: …” przed pierwszą komendą, każdy przebieg
       z `record`); te same mody na 2.1.295, po bieżącej wersji (P-092). Porażki pięciu małych modów na 2.1.295 porównujesz
       ze stanem `main`: nowej nie ma.
-- [ ] `sync-panel-core.js --check` bez różnic; `claude plugin validate` siedmiu modów bez błędów.
-- [ ] Raport testera i recenzenta we wpisie: co znaleźli, co poprawione, co zostaje i dlaczego.
-- [ ] Dowód negatywny: `git diff --stat main` nie pokazuje `panel/` ani `cache-keeper/` poza kopiami generatora; reguły decyzji Input
+- [x] `sync-panel-core.js --check` bez różnic; `claude plugin validate` siedmiu modów bez błędów.
+- [x] Raport testera i recenzenta we wpisie: co znaleźli, co poprawione, co zostaje i dlaczego.
+- [x] Dowód negatywny: `git diff --stat main` nie pokazuje `panel/` ani `cache-keeper/` poza kopiami generatora; reguły decyzji Input
       Routera i Model Routera bez zmian w diffie.
-- [ ] Podstawy bezpieczeństwa na zmianie: wzorzec klucza nic nie zwraca, nazwy zadań, plików i stron trafiają do rysunku jako tekst.
+- [x] Podstawy bezpieczeństwa na zmianie: wzorzec klucza nic nie zwraca, nazwy zadań, plików i stron trafiają do rysunku jako tekst.
       Zależności etap nie dodaje.
-- [ ] Plik `docs/plany/NOWY_WYGLAD/WPIS_ETAP_4.md` z gotowym wpisem dziennika, lekcjami i listą dla sesji prowadzącej.
-- [ ] Pełny zestaw jednostkowy raz, przed commitem: `test-scope.js plan --zamkniecie`, komendy z wyniku z `record`. Film i strona
+- [x] Plik `docs/plany/NOWY_WYGLAD/WPIS_ETAP_4.md` z gotowym wpisem dziennika, lekcjami i listą dla sesji prowadzącej.
+- [x] Pełny zestaw jednostkowy raz, przed commitem: `test-scope.js plan --zamkniecie`, komendy z wyniku z `record`. Film i strona
       pominięte (D-97). Nowa porażka nie przechodzi.
-- [ ] Katalog roboczy `.claude/relai/work/NOWY_WYGLAD/E4/` przejrzany raportem i zmierzony (`find`/`du`); kasuje go sesja prowadząca
+- [x] Katalog roboczy `.claude/relai/work/NOWY_WYGLAD/E4/` przejrzany raportem i zmierzony (`find`/`du`); kasuje go sesja prowadząca
       po „tak” Łukasza. Artefakty spoza katalogu wypisane z nazwy.
 
 Obejrzenie w żywej aplikacji i odbiór przez Łukasza robi sesja prowadząca po scaleniu: okno aplikacji jest jedno dla trzech etapów.

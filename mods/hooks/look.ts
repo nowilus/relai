@@ -2,7 +2,9 @@
 // Text is a theme key (P-042, P-044); every drawing carries both palettes of the core's INK and
 // switches by prefers-color-scheme, with the rules of only the inks it paints (DESIGN.md §8).
 
+import { measure } from './core/drawntext.mjs'
 import { INK, KEY, RULE } from './core/theme.mjs'
+import { pen } from './core/trailkit.mjs'
 import type { PluginState } from './inventory'
 
 export { KEY, RULE }
@@ -43,3 +45,31 @@ export function lockSvg(): string {
 }
 
 export const lockAlt = (reason: string): string => `kłódka: ${reason}`
+
+// ---------- the trail view (NOWY_WYGLAD E4) ----------
+
+const FLIP = { height: 24, font: 11.5, gap: 7 } as const
+/** In a row the drawing is as tall as the row, so the whole of it presses and the tree needs no boxes to centre it. */
+const ROW_FLIP = { height: 44, top: 11 } as const
+/** One width for both words of a switch, so the switches of a list stand in one column. */
+const FLIP_WORDS = Math.ceil(Math.max(measure('Włącz', FLIP.font), measure('Wyłącz', FLIP.font)))
+
+type Drawn = { svg: string, width: number, height: number }
+const inside = (svg: string, x: number, y: number) => svg.replace('<svg ', `<svg x="${x}" y="${y}" `)
+
+/** The switch as one drawing for a button: its word, where there is room for it, then the track with the knob. */
+export function flipSvg(state: PluginState, word: string, hasWord: boolean): Drawn {
+  const p = pen()
+  const at = hasWord ? FLIP_WORDS + FLIP.gap : 0
+  const width = at + SWITCH.width
+  const said = hasWord ? p.say(word, FLIP.font, FLIP_WORDS, 16, 'var(--t)', { at: 'end' }) : ''
+  const height = hasWord ? FLIP.height : ROW_FLIP.height
+  return { svg: p.done(width, height, said + inside(switchSvg(state), at, hasWord ? 4 : ROW_FLIP.top)), width, height }
+}
+
+/** The lock where the switch would stand, in the same column. */
+export function lockedSvg(hasWord: boolean): Drawn {
+  const width = (hasWord ? FLIP_WORDS + FLIP.gap : 0) + SWITCH.width
+  const height = hasWord ? FLIP.height : ROW_FLIP.height
+  return { svg: pen().done(width, height, inside(lockSvg(), width - (SWITCH.width + LOCK.width) / 2, hasWord ? 5 : ROW_FLIP.top + 1)), width, height }
+}

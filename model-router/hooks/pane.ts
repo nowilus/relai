@@ -7,9 +7,6 @@ import { JUDGE_ID } from './judge'
 import type { Pref } from './judge'
 import type { RouteChoice } from '../types'
 
-/** Under this many columns the pane puts buttons under the words (as relai-input-router). */
-export const WIDE_COLUMNS = 144
-
 export type Lists = readonly any[]
 
 export function listsOf(priceFileText: string | null): Lists {
@@ -48,10 +45,15 @@ export function cardsOf(list: readonly RouteChoice[], lists: Lists, room: number
   })
 }
 
-/** One line over the session: how many judged, changed, the judge's cost. */
+/** What the pane sums up: how many judged, changed, the judge's cost. */
+export function figuresOf(list: readonly RouteChoice[], lists: Lists): { judged: number, changed: number, cost: string } {
+  const total = list.reduce((n, c) => n + (judgeUsd(c, lists) ?? 0), 0)
+  return { judged: list.length, changed: list.filter((c) => c.outcome === 'changed').length, cost: usd(total) }
+}
+
+/** The same in one line. */
 export function summaryOf(list: readonly RouteChoice[], lists: Lists): string {
   if (!list.length) return 'No subagents judged in this chat yet.'
-  const changed = list.filter((c) => c.outcome === 'changed').length
-  const total = list.reduce((n, c) => n + (judgeUsd(c, lists) ?? 0), 0)
-  return `${list.length} subagents judged in this chat · ${changed} changed · judge cost ${usd(total)}`
+  const f = figuresOf(list, lists)
+  return `${f.judged} subagents judged in this chat · ${f.changed} changed · judge cost ${f.cost}`
 }

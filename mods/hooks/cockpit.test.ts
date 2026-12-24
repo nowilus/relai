@@ -1,9 +1,10 @@
 import { describe, expect, test } from 'claude-code/testing'
 import {
   EMPTY_QUEUE, enqueue, finish, flipCall, isQueued, itemKey, lockOf, matches, pendingCount,
-  pendingText, projectLabel, rowLockWord, selfCommand, snapshotOf, startNext, changeText, treeWeight, visible,
+  pendingText, projectLabel, rowLockWord, selfCommand, snapshotOf, startNext, changeText, visible,
   RELAI_SET, oppositeArgv, outcomeOf, scopeFacts, scopeKey, scopePlan, scopeRowOf, scopeStateWord, scopeWant, withWorktreeLine,
 } from './cockpit'
+import { treeWeight } from './trail-how'
 import type { ScopeInput } from './cockpit'
 import type { HookItem, Install, Item, PluginItem } from './inventory'
 

@@ -28,7 +28,9 @@ import { pathRule } from './core/pathrule.mjs'
 import { holdsDrawing } from './bar-draw'
 import { join, tokens, usd } from './fmt'
 import { agentsPane } from './pane-agents'
-import type { CardFrame } from './pane-agents'
+import type { AgentsPane, CardFrame } from './pane-agents'
+import { ROOMS, trailAgents } from './pane-trail'
+import { howOf, isLight } from './trail-how'
 import type { GroupKey } from './pane-agents'
 
 type $T = EngineInterface
@@ -50,6 +52,7 @@ const barAgent = atom({ plugin: 'relai-progress', key: 'barAgent' } as const, ''
 // The module's own; a reload starts them over and session.start sets them again
 let cwd = ''
 let isRelai = false
+let engine: string | null = null // the running Claude Code, for what the trail look may use (trail-how.ts)
 
 async function readText($: $T, path: string): Promise<string | null> {
   try {
@@ -148,6 +151,7 @@ export const register: Register = (on) => {
     const root = await relaiRoot($, here)
     isRelai = root !== null
     cwd = root ?? here
+    engine = await $.session.version().then((v) => v.base ?? v.version, () => null)
     // Registered everywhere, so outside RelAI the command can say so in one sentence
     await $.command.register({ name: 'relai-agents', description: 'RelAI Agents: subagenci sesji jako postacie ról, ich kroki, kontekst i koszt' }).catch(() => undefined)
     if (!isRelai) return next(e)
@@ -227,8 +231,7 @@ export const register: Register = (on) => {
     const about = `Koszt z pomiarów relai-panel, cennik z ${pricing.date}.`
       + (records === null ? ' Brak pliku pomiarów tej sesji: relai-panel jej nie mierzy.' : '')
       + (pricing.error ? ` Cennik projektu pominięty — ${pricing.error}; liczę cennikiem wbudowanym.` : '')
-    // Both appearances of the app (WYGLAD_PANELU E4): texts and frames in theme keys, drawings two-tone
-    return retone(agentsPane(el, isGui, {
+    const pane: AgentsPane = {
       list,
       now: await $.clock.now(),
       columns: e.props.bodyColumns,
@@ -241,7 +244,19 @@ export const register: Register = (on) => {
       onSteps: (id) => { update($, openSteps, (x) => (x.includes(id) ? x.filter((y) => y !== id) : [...x, id])).catch(() => undefined) },
       frame: await read($, cardFrame),
       onFrame: () => { update($, cardFrame, (x) => (x === 'draw' ? 'box' : 'draw')).catch(() => undefined) },
-    }))
+    }
+    // The trail look where the surface holds it (NOWY_WYGLAD E4); a heavy session first loses the light under the
+    // pointer, then figures and older agents, and at last stands in the cards of before
+    const how = howOf(el, { surface: e.surface, columns: e.props.bodyColumns, version: engine })
+    if (how.isDrawn && e.surface === 'desktop') {
+      const desk = $.ui.resolve(e)
+      for (const [i, room] of [ROOMS[0]!, ...ROOMS].entries()) {
+        const drawn = trailAgents(desk, { ...how, isLit: how.isLit && i === 0 }, pane, room)
+        if (isLight(drawn)) return drawn
+      }
+    }
+    // Both appearances of the app (WYGLAD_PANELU E4): texts and frames in theme keys, drawings two-tone
+    return retone(agentsPane(el, isGui, pane))
   }).catch(async ($, e, next) => {
     // A drawing that threw or overran its budget: the pane says so in words instead of the engine
     // closing it without a word (audit F3, the pattern of relai-panel). Nothing read here: the read

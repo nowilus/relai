@@ -2,6 +2,7 @@ import { describe, expect, mock, test, type TestBody } from 'claude-code/testing
 import type { On } from 'claude-code'
 import { CARD_OPTIONS } from './judge'
 import { CREW_ACCEPT, CREW_MINE, CREW_START } from './crew'
+import { readOf, zeroInColumn } from './trail-fixture'
 
 // relai-model-router in the engine's test harness (plan MODY_OSZCZEDZANIA, E5). Negative proof
 // (rule 3): forks, resumes, the main chat and a task with a key mean 0 judge calls and the model
@@ -421,8 +422,8 @@ describe('model-router: the command and the pane', () => {
     await start($)
     await spawn($)
     for (const columns of [160, 60]) {
-      const ui = await $.ui.mount({ ...PANE, surface: 'desktop', viewport: { columns, rows: 40 } } as never)
-      expect((await ui.find({ type: 'Text', text: /model changed · opus → haiku/ }))).toBeTruthy()
+      const ui = await $.ui.mount({ ...PANE, surface: 'vscode', viewport: { columns, rows: 40 } } as never)
+      expect((await ui.find({ type: 'Text', text: /opus → haiku · model changed/ }))).toBeTruthy()
       expect((await ui.find({ type: 'Text', text: /count files/ }))).toBeTruthy()
       expect((await ui.find({ type: 'Text', text: /judge 400 in \/ 45 out/ }))).toBeTruthy()
       await ui.unmount()
@@ -551,11 +552,11 @@ describe('model-router: the crew card (E6)', () => {
     const pending = crewCall($)
     for (let i = 0; i < 500 && w.asked.length === 0; i++) await Promise.resolve()
     expect(w.asked.length).toBe(1)
-    const ui = await $.ui.mount({ ...CREW_PANE, surface: 'desktop', viewport: { columns: 160, rows: 40 } } as never)
-    expect(await ui.find({ type: 'Text', text: /○ yours opus \(suggestion haiku\)/ })).toBeTruthy()
+    const ui = await $.ui.mount({ ...CREW_PANE, surface: 'vscode', viewport: { columns: 160, rows: 40 } } as never)
+    expect(await ui.find({ type: 'Text', text: /○ .*yours opus \(suggestion haiku\)/ })).toBeTruthy()
     await ui.press({ key: 'crew-a~p' })
     // the same mount redraws: the pick shows at once
-    expect(await ui.find({ type: 'Text', text: /✓ suggestion haiku \(yours opus\)/ })).toBeTruthy()
+    expect(await ui.find({ type: 'Text', text: /✓ .*suggestion haiku \(yours opus\)/ })).toBeTruthy()
     await ui.unmount()
     answerCard(CREW_START)
     const reply = await pending
@@ -714,10 +715,10 @@ describe('model-router: the crew card (E6)', () => {
     w.card = () => CREW_ACCEPT
     await start($)
     await crewCall($)
-    for (const surface of ['terminal', 'desktop'] as const) {
-      const ui = await $.ui.mount({ ...CREW_PANE, surface, viewport: { columns: 40, rows: 40 } } as never)
+    for (const surface of ['terminal', 'desktop', 'vscode'] as const) {
+      const ui = await $.ui.mount({ ...CREW_PANE, props: { ...CREW_PANE.props, bodyColumns: 40 }, surface, viewport: { columns: 40, rows: 40 } } as never)
       expect(await ui.find({ type: 'Text', text: /Decided: the crew runs on these models/ })).toBeTruthy()
-      expect(await ui.find({ type: 'Text', text: /a · Count files/ })).toBeTruthy()
+      expect(readOf(await ui.drawn())).toContain('a · Count files')
       await ui.unmount()
     }
   })
@@ -727,10 +728,9 @@ describe('model-router: the crew card (E6)', () => {
     w.card = () => CREW_ACCEPT
     await start($)
     await $.tool.call({ tool: CREW, tasks: TASKS } as never)
-    for (const [columns, width] of [[40, undefined], [47, undefined], [48, 0], [160, 0]] as const) {
-      const ui = await $.ui.mount({ ...CREW_PANE, surface: 'desktop', viewport: { columns, rows: 40 } } as never)
-      const words: any = await ui.find({ key: 'crew-a~w' } as never)
-      expect([columns, words?.props?.width]).toEqual([columns, width])
+    for (const columns of [31, 47, 48, 160]) for (const surface of ['desktop', 'vscode', 'terminal'] as const) {
+      const ui = await $.ui.mount({ ...CREW_PANE, props: { ...CREW_PANE.props, bodyColumns: columns }, surface, viewport: { columns, rows: 40 } } as never)
+      expect([columns, surface, zeroInColumn(await ui.drawn())]).toEqual([columns, surface, []])
       await ui.unmount()
     }
   })

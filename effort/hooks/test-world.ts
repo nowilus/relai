@@ -80,4 +80,4 @@ export async function step($: any, { agentId, turnId = 't', effort = 'high' }: {
 }
 export const finish = ($: any, turnId = 't') => $.turn.complete({ turnId, answer: 'Done' } as never)
 
-export const mountPane = ($: any, columns = 80) => $.ui.mount({ plugin: 'relai-effort', component: 'Pane', requestId: 'relai-effort', props: { title: 'RelAI Effort', isFocused: false, bodyColumns: columns, placement: 'dock', scroll: { offset: 0, bodyRows: 40 }, view: {} }, surface: 'desktop', viewport: { columns, rows: 40 } } as never)
+export const mountPane = ($: any, columns = 80, surface: 'desktop' | 'vscode' | 'terminal' = 'desktop') => $.ui.mount({ plugin: 'relai-effort', component: 'Pane', requestId: 'relai-effort', props: { title: 'RelAI Effort', isFocused: false, bodyColumns: columns, placement: 'dock', scroll: { offset: 0, bodyRows: 40 }, view: {} }, surface, viewport: { columns, rows: 40 } } as never)

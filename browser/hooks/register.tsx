@@ -16,6 +16,8 @@ import { LIMIT_MS, parseResize, platformOf, resizeArgv, resizeEnv } from './resi
 import type { Platform } from './resize'
 import { CONSENT_NO_LABEL, CONSENT_QUESTION, CONSENT_YES_LABEL, decide, parseCommand } from './state'
 import type { Gate } from './state'
+import { drawPane } from './pane'
+import { howOf, withinBudget } from './trail-how'
 
 const MOD = 'relai-browser'
 const PANE = 'relai-browser'
@@ -28,6 +30,7 @@ const idle = atom({ plugin: 'relai-browser', key: 'idle' } as const, '', { shape
 
 // Session facts, set at session.start; a reload runs it again
 let cwd = ''
+let engine: string | null = null // the running Claude Code, for what the trail look may use (trail-how.ts)
 let claudeDir = ''
 let session = 'unknown'
 let platform: Platform = 'other'
@@ -171,6 +174,7 @@ export const register: Register = (on) => {
     platform = platformOf(cwd)
     claudeDir = await findClaudeDir($)
     try { session = await $.session.id() } catch { session = 'unknown' }
+    engine = await $.session.version().then((v) => v.base ?? v.version, () => null)
     queue = null
     await loadGate($)
     await $.command.register({ name: 'relai-browser', description: 'RelAI Browser: full lets the next picture through whole; describe or shrink; scale 0.5, min 512, pane' })
@@ -310,23 +314,11 @@ export const register: Register = (on) => {
   })
 
   on('ui.render', { component: 'Pane', requestId: PANE }, async ($, e) => {
-    const { Box, Text } = $.ui.resolve(e)
+    const el = $.ui.resolve(e)
     const list = await read($, shrinks)
     const why = await read($, idle)
     const room = Math.max(1, (e.viewport?.rows ?? 24) - 5)
-    const saved = list.reduce((n, r) => n + (r.before - r.after), 0)
-    return (
-      <Box flexDirection="column" paddingX={1}>
-        <Text color="text" bold>RelAI Browser</Text>
-        <Text color="inactive">{list.length} pictures · ~{saved} tokens saved (estimate)</Text>
-        {why !== '' && <Text color="warning">● {why}</Text>}
-        {list.length === 0 && <Text color="inactive">No pictures yet.</Text>}
-        {list.slice(-room).map((r) => (
-          <Text color={r.outcome === 'shrunk' ? 'text' : 'inactive'}>
-            {r.outcome === 'shrunk' ? '✓' : '·'} {r.outcome} {r.w}x{r.h}{r.outcome === 'shrunk' ? ` → ${r.nw}x${r.nh} · ${r.before} → ${r.after} tok` : ''}
-          </Text>
-        ))}
-      </Box>
-    )
+    const how = howOf(el, { surface: e.surface, columns: e.props.bodyColumns, version: engine, aside: 2 })
+    return withinBudget(how, (x) => drawPane(el, x, { list, why, room }))
   })
 }

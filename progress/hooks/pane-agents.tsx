@@ -64,12 +64,19 @@ const DRAWN_CARDS = 10
 /** Keys of the hidden copy under a drawn frame. */
 const HIDDEN = '~u'
 
-const STATUS_WORD: Record<AgentRun['status'], string> = { running: '● działa', done: '✓ zakończony', stopped: '■ przerwany', failed: '✗ błąd' }
+export const STATUS_WORD: Record<AgentRun['status'], string> = { running: '● działa', done: '✓ zakończony', stopped: '■ przerwany', failed: '✗ błąd' }
 const STATUS_COLOR: Record<AgentRun['status'], string> = { running: THEME.mark, done: THEME.ok, stopped: THEME.body, failed: THEME.accentText }
-const GROUP_WORD: Record<GroupKey, string> = { running: 'Działają', done: 'Zakończeni', broken: 'Przerwani' }
+export const GROUP_WORD: Record<GroupKey, string> = { running: 'Działają', done: 'Zakończeni', broken: 'Przerwani' }
 
-const groupOf = (a: AgentRun): GroupKey => (a.status === 'running' ? 'running' : a.status === 'done' ? 'done' : 'broken')
+export const groupOf = (a: AgentRun): GroupKey => (a.status === 'running' ? 'running' : a.status === 'done' ? 'done' : 'broken')
 const stepsWord = (n: number) => `${n} ${n === 1 ? 'krok' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? 'kroki' : 'kroków'}`
+
+/** An agent's cost in words: a figure, a partial one, no price for its model, no measurement. */
+export function moneyOf(a: AgentRun, c: Cost): string {
+  if (c === null) return 'brak pomiaru'
+  if (c.usd === null) return `brak ceny dla ${a.model}`
+  return `${usd(c.usd)}${c.isPartial ? ' (suma częściowa)' : ''}`
+}
 
 /** The time the session's agents have run: from the first start to now, or to the last end. */
 export function agentsTime(list: readonly AgentRun[], now: number): string | null {
@@ -135,12 +142,6 @@ export function agentsPane(el: AnyTable, isGui: boolean, p: AgentsPane): RenderC
     </Box>
   }
 
-  const money = (a: AgentRun, c: Cost) => {
-    if (c === null) return 'brak pomiaru'
-    if (c.usd === null) return `brak ceny dla ${a.model}`
-    return `${usd(c.usd)}${c.isPartial ? ' (suma częściowa)' : ''}`
-  }
-
   const stepRow = (a: AgentRun, s: ToolStep, i: number) => (
     <Box key={`s-${i}`} flexDirection="row" columnGap={1}>
       <Box key="kind" width={11} flexShrink={0}><Text color={THEME.mark} wrap="truncate">{TOOL_KIND_WORD[s.kind] ?? s.kind}</Text></Box>
@@ -182,7 +183,7 @@ export function agentsPane(el: AnyTable, isGui: boolean, p: AgentsPane): RenderC
           <Text key="meta" color={THEME.body} wrap="wrap">{`${a.type} · ${a.model} · ${a.steps} wyw. · kontekst ${tokens(a.context)} · ${time.replace(/ /g, ' ')}`}</Text>
           <Box key="lead" flexDirection="row" columnGap={1}>
             {cut('lead', isRunning ? THEME.mark : STATUS_COLOR[a.status], leadOf(a), { isBold: isRunning })}
-            <Box key="cost" flexShrink={0}><Text color={c !== null && c.usd !== null ? THEME.title : THEME.accentText}>{`koszt ${money(a, c)}`}</Text></Box>
+            <Box key="cost" flexShrink={0}><Text color={c !== null && c.usd !== null ? THEME.title : THEME.accentText}>{`koszt ${moneyOf(a, c)}`}</Text></Box>
           </Box>
           {!isOpen && history.length
             ? <Box key="history" flexDirection="column">{history.map((s, i) => <Box key={`h-${i}`} flexDirection="row">{cut('t', THEME.body, `  ${s.live}`)}</Box>)}</Box>
@@ -238,7 +239,7 @@ export function agentsPane(el: AnyTable, isGui: boolean, p: AgentsPane): RenderC
     const cells = [
       ['model', 'Model', modelName(a.model)],
       ['steps', 'Kroki', String(a.calls)],
-      ['cost', 'Koszt', money(a, c)],
+      ['cost', 'Koszt', moneyOf(a, c)],
       ['time', 'Czas', time],
     ] as const
     // Every column of the card stretches its rows to its width: the desktop lays a column out as
