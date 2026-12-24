@@ -398,7 +398,6 @@ describe('the agents pane', () => {
     world(on, { ...FILES, [MEASURE]: rec(AGENT, 0, 100, 50) + '\n' })
     await start($)
     await spawn($)
-    const gui = await $.ui.mount({ plugin: 'relai-progress', surface: 'desktop', ...PANE() })
     const raw: string[] = []
     const walk = (n: unknown): void => {
       if (Array.isArray(n)) { n.forEach(walk); return }
@@ -408,9 +407,13 @@ describe('the agents pane', () => {
       for (const k of ['color', 'backgroundColor', 'borderColor']) if (typeof p[k] === 'string' && String(p[k]).startsWith('#')) raw.push(`${x.type}.${k}=${String(p[k])}`)
       walk(x.children)
     }
-    walk(await gui.drawn())
-    expect(raw).toEqual([])
-    await gui.unmount()
+    // The trail look on the desktop, the cards of before on the other two
+    for (const surface of ['desktop', 'vscode', 'terminal'] as const) {
+      const gui = await $.ui.mount({ plugin: 'relai-progress', surface, ...PANE() })
+      walk(await gui.drawn())
+      expect([surface, raw]).toEqual([surface, []])
+      await gui.unmount()
+    }
   })
 })
 

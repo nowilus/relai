@@ -65,6 +65,8 @@ export function drawChoices(el: Table, how: TrailHow, p: ChoicesPane, most = Inf
       under: [
         <Box key="facts" flexDirection="column">
           {isDrawn ? <Text key="state" color={COLOR[c.tone]}>{c.sign} {c.word}</Text> : null}
+          {/* The row cuts a long line: who named the model is said whole here */}
+          {isDrawn && c.models.includes('(') ? <Text key="models" color="inactive">{c.models}</Text> : null}
           <Text key="why" color="inactive">{c.why}</Text>
           {c.cost !== '' ? <Text key="cost" color="inactive">{c.cost}</Text> : null}
         </Box>,

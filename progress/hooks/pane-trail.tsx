@@ -27,6 +27,8 @@ import type { TrailHow } from './trail-draw'
 export type Room = { figures: number, rows: number }
 export const ROOMS: readonly Room[] = [{ figures: 10, rows: GROUP_LIMIT }, { figures: 6, rows: GROUP_LIMIT }, { figures: 3, rows: GROUP_LIMIT }, { figures: 3, rows: 6 }]
 
+/** Said under the figure of a tile, where a narrow one does not cut it. */
+const PARTIAL = ' (suma częściowa)'
 const STOP = 52 // px of a stop: the ring with the figure in it
 const PET = 42 // px of the figure
 const BESIDE = 12 // px between the road and the words
@@ -152,7 +154,7 @@ export function trailAgents(el: Elements['desktop'], how: TrailHow, p: AgentsPan
         acts: count ? [{ key: 'frame-switch', label: `Ramka: ${isBoxed ? 'Box' : 'rysunek'} · zmień`, icon: 'pane', role: 'calm', press: p.onFrame }] : [],
       })}
       {count ? k.tiles('tiles', [
-        { key: 'tile-cost', icon: PANEL_ICONS.costs!, hue: 'amber', label: 'Koszt agentów', value: p.sum, note: '', go: '' },
+        { key: 'tile-cost', icon: PANEL_ICONS.costs!, hue: 'amber', label: 'Koszt agentów', value: p.sum.replace(PARTIAL, ''), note: p.sum.endsWith(PARTIAL) ? 'suma częściowa' : '', go: '' },
         { key: 'tile-context', icon: PANEL_ICONS.docs!, hue: 'blue', label: 'Kontekst agentów (suma)', value: tokens(p.list.reduce((s, a) => s + a.context, 0)), note: '', go: '' },
         ...(time ? [{ key: 'tile-time', icon: PANEL_ICONS.today!, hue: 'teal' as const, label: 'Czas pracy', value: time, note: '', go: '' }] : []),
       ]) : null}

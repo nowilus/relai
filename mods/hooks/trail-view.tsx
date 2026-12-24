@@ -33,8 +33,10 @@ const iconOf = (i: Item): PanelIcon => {
   return (i.kind === 'hook' ? undefined : OWN_ICONS[name] ?? MOD_ICONS[MOD_ICON_NAMES[name] ?? '']) ?? KIND_ICON[i.kind]
 }
 
-// The row's second line: off said in a word, why there is no switch, whose project, when it fires
+// The row's second line: a change under way (the switch itself turns only when the CLI is done), off said in a word, why
+// there is no switch, whose project, when it fires
 const noteOf = (v: View, i: Item): string => [
+  isQueued(v.queue, itemKey(i)) ? 'przełączam…' : '',
   isOnRow(i) || i.kind === 'hook' ? '' : STATE_WORD[i.state],
   i.kind === 'hook' ? '' : projectLabel(i, v.cwd),
   tailOf(i),
@@ -123,6 +125,10 @@ function scopeCard(v: View, how: TrailHow, row: ScopeRow, want: boolean) {
   const k = trailDraw(v.el as Parameters<typeof trailDraw>[0], { ...how, px: how.px - FRAME_PX })
   return (
     <Box key="scope-card" flexDirection="column" paddingX={1} rowGap={1} borderStyle="round" borderColor={KEY.accent}>
+      {/* What a yes changes stands before the buttons that say it */}
+      <Box key="facts" flexDirection="column">
+        {facts.map(([label, value], n) => <Text key={`scope-fact-${n}`} color={KEY.text}><Text color={KEY.muted}>{label}: </Text>{breakable(v, value)}</Text>)}
+      </Box>
       {k.card('scope-ask', {
         icon: PANEL_ICONS.question!, hue: 'amber', eyebrow: 'Twoja decyzja', title: question, note: '', tone: 'm',
         acts: [
@@ -130,9 +136,6 @@ function scopeCard(v: View, how: TrailHow, row: ScopeRow, want: boolean) {
           { key: 'scope-no', label: 'Nie', icon: 'no', role: 'stop', press: () => v.onDecide(false, want) },
         ],
       })}
-      <Box key="facts" flexDirection="column">
-        {facts.map(([label, value], n) => <Text key={`scope-fact-${n}`} color={KEY.text}><Text color={KEY.muted}>{label}: </Text>{breakable(v, value)}</Text>)}
-      </Box>
     </Box>
   )
 }

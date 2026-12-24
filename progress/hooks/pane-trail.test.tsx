@@ -70,7 +70,8 @@ const mount = ($: Engine, surface: Surface, bodyColumns = 60) => $.ui.mount({
   props: { title: 'RelAI Agents', isFocused: true, bodyColumns, placement: 'dock' as const, scroll: { offset: 0, bodyRows: 40 }, view: {} },
 })
 type Ui = Awaited<ReturnType<typeof mount>>
-const isTrail = (tree: unknown) => walk(tree).some((n) => n.type === 'Svg' && n.props?.width === 64)
+/** The card on top is drawn only in the trail look; the pane of before has drawings of its own. */
+const isTrail = (tree: unknown) => walk(tree).some((n) => n.type === 'Svg' && String(n.props?.alt ?? '').startsWith('Agenci sesji.'))
 
 /** The states a person can bring the pane to, each from the one before; the last ones bring it back. */
 const STEPS: readonly (readonly [string, (ui: Ui) => Promise<unknown>])[] = [

@@ -54,7 +54,8 @@ export const isLight = (tree: unknown): boolean => treeWeight(tree) <= DRAW_LIMI
 const ROWS_KEPT = [Infinity, 12, 8, 4] as const
 /**
  * The tree of `draw` with all the drawing its budget holds: the light under the pointer goes first, then the drawings of
- * the older rows (`most`: how many keep theirs), at last all of them. Nothing the pane says goes away.
+ * the older rows (`most`: how many keep theirs; a pane without a long list need not ask), at last all of them. Nothing
+ * the pane says goes away.
  */
 export function withinBudget<T>(how: TrailHow, draw: (how: TrailHow, most: number) => T): T {
   const dim = { ...how, isLit: false }

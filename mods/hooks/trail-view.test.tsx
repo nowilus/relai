@@ -135,7 +135,7 @@ describe('the drawn cockpit against the cockpit of words', () => {
     expect(isTrail(seen[0]?.tree)).toBe(isHeld)
     const said = Object.fromEntries(seen.map((s) => [s.name, readOf(s.tree)]))
     const has = (state: string, all: string[]) => expect([state, all.filter((w) => !said[state]?.includes(w))]).toEqual([state, []])
-    has('at rest', ['7/9 włączone · 2 hooki własne', 'Mody', 'Pluginy', 'Hooki', 'tylko podgląd', 'relai-cache-keeper', 'everything-claude-code', '設計', 'security-guidance', 'projekt Parkly', 'wyłączony', 'ten kokpit', 'UserPromptSubmit', 'gateguard-fact-force.js', 'Wszystko 11', 'Wyłączone 2', 'RelAI w tym projekcie', 'włączony z ustawień globalnych'])
+    has('at rest', ['7/9 włączone · 2 hooki własne', 'Mody', 'Pluginy', 'Hooki', 'tylko podgląd', 'relai-cache-keeper', 'everything-claude-code', '設計', 'security-guidance', 'projekt Parkly', ...(isHeld ? ['wyłączony'] : []) /* the older cockpit draws it in the switch */, 'ten kokpit', 'UserPromptSubmit', 'gateguard-fact-force.js', 'Wszystko 11', 'Wyłączone 2', 'RelAI w tym projekcie', 'włączony z ustawień globalnych'])
     has('a plugin unfolded', ['opis filetree', 'filetree@relai', 'Zmieni się', 'z PATH'])
     has('a change waiting', ['1 zmiana czeka na przeładowanie', 'Przeładuj', '8/9 włączone'])
     has('the reload asked for', ['Przeładowano z panelu'])

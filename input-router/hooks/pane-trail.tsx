@@ -80,7 +80,7 @@ export function drawPane(el: Elements['desktop'] | Elements['terminal'] | Elemen
         <Box key="facts" flexDirection="column">
           {isDrawn ? <Text key="state" color={COLOR[c.tone]}>{c.sign} {c.word}</Text> : null}
           {isDrawn && c.path === '' ? <Text key="tool" color="inactive">{c.tool}</Text> : null}
-          {c.path !== '' ? <Text key="path" color="inactive" wrap="truncate">{c.path}</Text> : null}
+          {c.path !== '' && (isDrawn || !SHELLS.includes(c.tool)) ? <Text key="path" color="inactive" wrap="truncate">{c.path}</Text> : null}
           {c.numbers !== '' ? <Text key="numbers" color="inactive">{c.numbers}</Text> : null}
         </Box>,
         ...(p.open.at === c.key && p.openText !== '' ? [opened(c)] : []),
