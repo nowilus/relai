@@ -35,7 +35,7 @@ export const SHEET_EN = ['# COMMANDS', '', '## Commands', '', '| Command | What 
   '| `/relai-stage` | runs the next stage of the active plan | when a stage is ready |', '| `/relai-backup` | packs the project into an archive | before a big change |', '',
   '## Phrases that work', '', '| You say | What happens |', '|---|---|', '| “let\'s continue” | RelAI reads the documents and says where we are |', '| “status check” | a short report |',
   '| “wrapping up” | the documents are closed and the journal gets its entry |', '| “make a plan for …” | a plan appears in docs/plany |'].join('\n')
-export const SETTINGS_EN = ['# SETTINGS', '', '**RelAI version:** 3.13.1 · started: 2026-12-19', '', '| Date | Concerns | Decision |', '|---|---|---|', '| 2026-12-19 | Project language | English |',
+export const SETTINGS_EN = ['# SETTINGS', '', '**RelAI version:** 4.0.0 · started: 2026-12-19', '', '| Date | Concerns | Decision |', '|---|---|---|', '| 2026-12-19 | Project language | English |',
   '| 2026-12-19 | Limit threshold | 85 |', ''].join('\n')
 
 export const STATUS_EN = `${CWD}/docs/plany/PANEL_X/STATUS.md`

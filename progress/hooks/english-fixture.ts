@@ -18,8 +18,8 @@ const MEASURE = `${CWD}/.claude/relai/pomiary/2026-10-09-${SESSION}.jsonl`
 const PRICES = `${CWD}/.claude/relai/panel/cennik.json`
 
 const SETTINGS: Record<Lang, Record<string, string>> = {
-  pl: { [`${CWD}/docs/USTAWIENIA.md`]: '# USTAWIENIA\n\nWersja RelAI: 3.13.1\n' },
-  en: { [`${CWD}/docs/SETTINGS.md`]: '# SETTINGS\n\nRelAI version: 3.13.1\n' },
+  pl: { [`${CWD}/docs/USTAWIENIA.md`]: '# USTAWIENIA\n\nWersja RelAI: 4.0.0\n' },
+  en: { [`${CWD}/docs/SETTINGS.md`]: '# SETTINGS\n\nRelAI version: 4.0.0\n' },
 }
 
 const rec = (agent: string, index: number, model = 'claude-opus-5-5') => JSON.stringify({

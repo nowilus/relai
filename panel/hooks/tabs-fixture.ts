@@ -24,7 +24,7 @@ export const statusOf = (plan: string, stages: string[], metric = '**ZAAKCEPTOWA
 export const PROMPT = ['# PROMPT_ETAP_2', '', '## Weryfikacja', '', '- [x] Rdzeń planu', '- [ ] Sonda mostka', '- [ ] Testy'].join('\n')
 export const STATUS_X = `${CWD}/docs/plany/PANEL_X/STATUS.md`
 export const PLAN: Record<string, string> = {
-  [`${CWD}/docs/USTAWIENIA.md`]: '# USTAWIENIA\n\nWersja RelAI: 3.13.1\n',
+  [`${CWD}/docs/USTAWIENIA.md`]: '# USTAWIENIA\n\nWersja RelAI: 4.0.0\n',
   [`${CWD}/CLAUDE.md`]: '# CLAUDE\n\nAktywny plan: [PANEL_X](docs/plany/PANEL_X/STATUS.md) — w toku.\n',
   [STATUS_X]: statusOf('PANEL_X', stagesOf(3)),
   [`${CWD}/docs/plany/PANEL_X/PROMPT_ETAP_2.md`]: PROMPT,

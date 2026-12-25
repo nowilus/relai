@@ -21,8 +21,8 @@ export const RESUME_FILE = `${ROOT}/.claude/relai/wznowienie/proj.md`
 
 // As many bytes in both languages: an estimated start layer counts them
 export const SETTINGS: Record<Lang, Record<string, string>> = {
-  pl: { [`${ROOT}/docs/USTAWIENIA.md`]: '# USTAWIENIA\n\nWersja RelAI: 3.13.1\n\n| Data | Czego dotyczy | Decyzja |\n|---|---|---|\n' },
-  en: { [`${ROOT}/docs/SETTINGS.md`]: '# SETTINGS\n\nRelAI version: 3.13.1\n\n| Date | Concerns | Decision |\n|---|---|---|\n\n\n\n\n\n' },
+  pl: { [`${ROOT}/docs/USTAWIENIA.md`]: '# USTAWIENIA\n\nWersja RelAI: 4.0.0\n\n| Data | Czego dotyczy | Decyzja |\n|---|---|---|\n' },
+  en: { [`${ROOT}/docs/SETTINGS.md`]: '# SETTINGS\n\nRelAI version: 4.0.0\n\n| Date | Concerns | Decision |\n|---|---|---|\n\n\n\n\n\n' },
 }
 
 // The clock only goes on, so the second language of a test starts later than the first: its limits reset as long after

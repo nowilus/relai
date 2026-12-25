@@ -14,8 +14,8 @@ E1 i E2 planu [NOWY_WYGLAD](../NOWY_WYGLAD/STATUS.md), potem E5 (razem z E3 i E4
 | E3 | Próba na żywo i wzór | ZREALIZOWANY 2026-12-22 | [PROMPT_ETAP_3.md](PROMPT_ETAP_3.md) | wybrana odmiana A „kafle z opisem”; przyczyny karty z E2 nie znaleziono, zabezpieczenie wydane z E8 w panelu 0.26.0 |
 | E8 | Paski nad polem | ZREALIZOWANY 2026-12-23 | [PROMPT_ETAP_8.md](PROMPT_ETAP_8.md) | dodany Aneksem B, rozszerzony Aneksem C (trzy paski rysowane od nowa); przed E4; wydanie dodatkowe: `relai` 3.13.0, panel 0.26.0 i sześć modów; poprawki 3.13.1, panel 0.26.1 |
 | E4 | Rama panelu | ZREALIZOWANY 2026-12-23 | [PROMPT_ETAP_4.md](PROMPT_ETAP_4.md) | pas pod zakładkami, tabela wersji, podział `register.tsx` osobnym commitem; niewydany, wyjdzie z wydaniem 2 (E6) |
-| E5 | „Teraz” i Komendy | ZREALIZOWANY 2026-12-24 | [PROMPT_ETAP_5.md](PROMPT_ETAP_5.md) | „Teraz” pierwsza i domyślna, Komendy w kaflach, zakładki z ikoną, wszystko w Szlaku; niewydany, w aplikacji jeszcze nieobejrzany; [WPIS_ETAP_5.md](WPIS_ETAP_5.md) |
-| E6 | Koszty, Dokumenty, Mapa, Pomoc | ZREALIZOWANY 2026-12-24 | [PROMPT_ETAP_6.md](PROMPT_ETAP_6.md) | trzy części naraz: [A Koszty](WPIS_ETAP_6A.md), [B Dokumenty](WPIS_ETAP_6B.md), [C Mapa i Pomoc](WPIS_ETAP_6C.md); wydanie 2 przygotowane, niewydane, w aplikacji jeszcze nieobejrzane |
+| E5 | „Teraz” i Komendy | ZREALIZOWANY 2026-12-24 | [PROMPT_ETAP_5.md](PROMPT_ETAP_5.md) | „Teraz” pierwsza i domyślna, Komendy w kaflach, zakładki z ikoną, wszystko w Szlaku; niewydany, przyjęty w aplikacji 2026-12-25; [WPIS_ETAP_5.md](WPIS_ETAP_5.md) |
+| E6 | Koszty, Dokumenty, Mapa, Pomoc | ZREALIZOWANY 2026-12-24 | [PROMPT_ETAP_6.md](PROMPT_ETAP_6.md) | trzy części naraz: [A Koszty](WPIS_ETAP_6A.md), [B Dokumenty](WPIS_ETAP_6B.md), [C Mapa i Pomoc](WPIS_ETAP_6C.md); wydanie 2 przygotowane, niewydane, przyjęte w aplikacji 2026-12-25 |
 | E7 | Angielski i zamknięcie | ZREALIZOWANY 2026-12-24 | [PROMPT_ETAP_7.md](PROMPT_ETAP_7.md) | scalony i przyjęty przez Łukasza: [krok 1](WPIS_ETAP_7_1.md), [A Komendy i karty](WPIS_ETAP_7A.md), [B Koszty i Dokumenty](WPIS_ETAP_7B.md), [C Mapa, Pomoc, pasek planu](WPIS_ETAP_7C.md), [D paski agentów i cache](WPIS_ETAP_7D.md); niewydany; plan otwarty do wydania 2 i odbioru |
 
 Materiał źródłowy: [możliwości aplikacji](ROZPOZNANIE/A_mozliwosci.md), [wygoda](ROZPOZNANIE/B_ux.md),
@@ -45,19 +45,21 @@ Materiał źródłowy: [możliwości aplikacji](ROZPOZNANIE/A_mozliwosci.md), [w
   dziennika 2026-12-23 (E4) · **OTWARTA**
 - **Obejrzenie „Teraz” i Komend w aplikacji: wygląd, światło pod kursorem, jasny i ciemny, trzy panele obok siebie, klawisze 1–7
   (P-093), „Przygotuj plan…” w projekcie bez planu, postać agenta na scenie, obecne ustawienie w formularzu strażnika cache,
-  przewinięcie do formularza** · źródło: wpis dziennika 2026-12-24 (E5) · **OTWARTA**
+  przewinięcie do formularza** · źródło: wpis dziennika 2026-12-24 (E5) · **ROZSTRZYGNIĘTA 2026-12-25 — „przyjmuje”**
+  na pytanie „Czy przyjmujesz nowe panele i paski po obejrzeniu w Księgarni?”
 - **Zgoda na skasowanie katalogów roboczych E5** (około 420 plików, 41 MB) **i E6** (A: około 4400 plików, 228 MB; B: około 1700 plików, 85 MB;
   C: około 1470 plików, 95 MB), w folderach ich gałęzi, oraz profilu `%TEMP%/relai-e6b-edge` (13 MB) · źródło: wpisy dziennika 2026-12-24
   (E5, E6) · **OTWARTA**
 - **Obejrzenie Kosztów, Dokumentów, Mapy i Pomocy w aplikacji: ciemny i jasny, szeroki panel i trzy obok siebie, płynność przy wielu
   rozwiniętych sekcjach, start etapu z Mapy, „Kontekst” zgodny z `/context`, przejście z „Oszczędności” z 0.26.1** · źródło: wpis dziennika
-  2026-12-24 (E6), listy w `WPIS_ETAP_6A.md`, `6B` i `6C` · **OTWARTA**
+  2026-12-24 (E6), listy w `WPIS_ETAP_6A.md`, `6B` i `6C` · **ROZSTRZYGNIĘTA 2026-12-25 — „przyjmuje”**
+  na pytanie „Czy przyjmujesz nowe panele i paski po obejrzeniu w Księgarni?”
 - **Sekcja „Kontekst” w Kosztach** · źródło: plan, sekcja 9 · **ROZSTRZYGNIĘTA 2026-12-24 — „Tak, dodaj”**, część A etapu E6
 - **Czy przyjąć E7: angielskie napisy części A–D napisał Sonnet 5.6, a plan każe Opusa** · źródło: wpis dziennika 2026-12-24 (E7), punkt 1
   Weryfikacji. Każdą część przeczytał i poprawił osobny recenzent na Opusie 5.6 przed scaleniem ·
   **ROZSTRZYGNIĘTA 2026-12-24 — „Przyjmuję E7”**
 - **Angielski panel i paski w aplikacji: projekt z `docs/SETTINGS.md` i linią „RelAI version”** · źródło: wpis dziennika 2026-12-24 (E7),
-  listy we wpisach części · **OTWARTA**
+  listy we wpisach części · **ROZSTRZYGNIĘTA 2026-12-25 — „Tak, przyjmuję”**
 - **Paski w bardzo wąskim oknie (31–46 kolumn): przyciski wychodzą poza okno albo zachodzą na „Panel”** · źródło: wpis dziennika
   2026-12-24 (E7) · dotyczy też „Zostań” na pasku cache przy 31 · **ROZSTRZYGNIĘTA 2026-12-24 — „tak”, poprawione**: słowa i przyciski schodzą
   pod spód; do obejrzenia razem z resztą pasków

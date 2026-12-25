@@ -8,6 +8,17 @@ Specyfikacja: `SPEC_PULAPKI.md`.
 
 ## Pułapki
 
+### P-102 — `Box` z `position="absolute"` leży na desktopie nad zwykłymi sąsiadami, a zwykły `Svg` w wierszu staje w połowie jego wysokości · 2026-12-25 · AKTYWNA
+
+- **Objaw i przyczyna:**
+  1. Droga w panelu agentów szła po twarzach postaci, choć stała w drzewie przed nimi. Aplikacja maluje warstwę absolutną nad zwykłymi elementami, a kolejność
+     rozstrzyga dopiero między dwiema warstwami. Podgląd w Edge tego nie pokazał.
+  2. Po podniesieniu tylko części postaci na warstwę ostatnia, zwykła, stała niżej: rysunek obok słów jest centrowany w pionie.
+  3. Komenda wpisywana przez Git Bash jako argument (`/reload-plugins`) zamienia się w ścieżkę `C:/Program Files/Git/…`.
+- **Obejście:** rysunek, który ma leżeć na warstwie, sam jest warstwą z `top={0} left={0}`, później w drzewie, a w jego miejscu stoi pusty `Svg` tej samej
+  wielkości. Komendę podaje się przez PowerShell.
+- **Zasięg:** aplikacja desktopowa, Claude Code 2.1.358. Źródło: NOWY_WYGLAD E5, `progress/hooks/pane-trail.tsx`.
+
 ### P-101 — Turę zaczętą przez zdarzenie automatyczne aplikacja traktuje jak cudzą: nowej sesji nie zacznie, a subagent bez modelu idzie na model ze zmiennej · 2026-12-24 · AKTYWNA
 
 - **Objaw i przyczyna:**

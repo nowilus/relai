@@ -9,8 +9,8 @@ Plan: [PLAN.html](PLAN.html) · Utworzony: 2026-12-23 · Status planu: **ZAAKCEP
 | E1 | Wzór w aplikacji | ZREALIZOWANY 2026-12-23 | [PROMPT_ETAP_1.md](PROMPT_ETAP_1.md) | wybrany „Szlak”: [WZOR.md](WZOR.md); Aneks A |
 | E2 | Rysunki i wspólny kod | ZREALIZOWANY 2026-12-24 | [PROMPT_ETAP_2.md](PROMPT_ETAP_2.md) | Szlak, sześć scen, 48 ikon i nagłówki Nunito we wspólnym kodzie; niewydany |
 | E3 | Plany HTML | ZREALIZOWANY 2026-12-24 | [PROMPT_ETAP_3.md](PROMPT_ETAP_3.md) | nowy szablon planów i pakietu przekazania w stylu Szlaku, Nunito, jasny i ciemny, druk; niewydany; [WPIS_ETAP_3.md](WPIS_ETAP_3.md) |
-| E4 | Pozostałe mody | ZREALIZOWANY 2026-12-24 | [PROMPT_ETAP_4.md](PROMPT_ETAP_4.md) | siedem modów ma panele w Szlaku, osiem paneli razem; niewydany, w aplikacji jeszcze nieobejrzany; [WPIS_ETAP_4.md](WPIS_ETAP_4.md) |
-| E5 | Logo, README i wydanie | GOTOWY DO STARTU | [PROMPT_ETAP_5.md](PROMPT_ETAP_5.md) | wydanie 1, wspólne z panelem: `relai` 4.0.0 i dziewięć modów (D-101) |
+| E4 | Pozostałe mody | ZREALIZOWANY 2026-12-24 | [PROMPT_ETAP_4.md](PROMPT_ETAP_4.md) | siedem modów ma panele w Szlaku, osiem paneli razem; niewydany, przyjęty w aplikacji 2026-12-25; [WPIS_ETAP_4.md](WPIS_ETAP_4.md) |
+| E5 | Logo, README i wydanie | W TOKU | [PROMPT_ETAP_5.md](PROMPT_ETAP_5.md) | wydanie 1, wspólne z panelem: `relai` 4.0.0 i dziewięć modów (D-101); logo zatwierdzone, reszta od [WZNOWIENIE_E5.md](WZNOWIENIE_E5.md) |
 | E6 | Strona | OCZEKUJE | — | kontrole strony wracają (D-97) |
 | E7 | Film i zamknięcie | OCZEKUJE | — | wydanie 2; po nim plan LEKKA_INSTALACJA |
 
@@ -22,12 +22,15 @@ Plan: [PLAN.html](PLAN.html) · Utworzony: 2026-12-23 · Status planu: **ZAAKCEP
   na pytanie „Scalić E3 z tym wyglądem planów na main?”
 - **Zgoda na skasowanie katalogów roboczych E3** (849 plików, 184 MB) **i E4** (201 plików, 26 MB), w folderach ich gałęzi · źródło: wpisy
   dziennika 2026-12-24 (E3, E4) · **OTWARTA**
-- **Obejrzenie paneli siedmiu modów w aplikacji, ciemny i jasny wygląd** · źródło: wpis dziennika 2026-12-24 (E4) · **OTWARTA**
+- **Obejrzenie paneli siedmiu modów w aplikacji, ciemny i jasny wygląd** · źródło: wpis dziennika 2026-12-24 (E4) · **ROZSTRZYGNIĘTA 2026-12-25 — „przyjmuje”**
+  na pytanie „Czy przyjmujesz nowe panele i paski po obejrzeniu w Księgarni?”
 - **Słowo na przełączniku ramki w panelu agentów („Ramka: rysunek”, dziś znaczy drogę bez ramki)** · źródło: wpis dziennika 2026-12-24
-  (E4) · **OTWARTA**
+  (E4) · **ROZSTRZYGNIĘTA 2026-12-25 — „Układ: droga / ramki (Rekomendowane)”**
 - **Logo: odświeżyć obecny znak czy narysować nowy** · źródło: plan, sekcja 9 · **ROZSTRZYGNIĘTA 2026-12-24 — „Nowy znak w stylu pasków”** (D-101)
 - **Numer wydania w E5** · źródło: plan, sekcja 9 · **ROZSTRZYGNIĘTA 2026-12-24 — „4.0.0”**, jedno wydanie „Razem, na końcu E5” (D-101)
-- **Zgoda na zlecenie arkusza znaku dla Codeksa** · źródło: plan, sekcja 9 · **OTWARTA**, pytanie padnie w E5 przed wysłaniem
+- **Zgoda na zlecenie arkusza znaku dla Codeksa** · źródło: plan, sekcja 9 · **ROZSTRZYGNIĘTA
+  2026-12-24 — „Zlecaj (Rekomendowane)”**
+- **Wybór logo i ikony** · źródło: PROMPT_ETAP_5.md, zakres 2 · **ROZSTRZYGNIĘTA 2026-12-25 — „Zatwierdzam”**: nawigator (`znak-51`), ikona `znak-53`
 
 ## Dziennik wdrożenia
 
@@ -54,3 +57,6 @@ Plan: [PLAN.html](PLAN.html) · Utworzony: 2026-12-23 · Status planu: **ZAAKCEP
   przed etapem. Łukasz: „Scal E4”. Obejrzenie w aplikacji po scaleniu E5 panelu.
 - 2026-12-24 — E7 planu USPRAWNIENIA_PANELU zamknięty, więc E5 gotowy do startu. Łukasz wybrał nowy znak, jedno wspólne wydanie i numer 4.0.0;
   `PROMPT_ETAP_5.md` wygenerowany.
+- 2026-12-24 — E5 rozpoczęty.
+- 2026-12-25 — E5 przerwany do następnego dnia na prośbę Łukasza. Logo i ikona zatwierdzone, wykres „W czasie” narysowany od nowa; do zrobienia pliki marki,
+  README, oglądanie modów i wydanie. Stan i kolejność: [WZNOWIENIE_E5.md](WZNOWIENIE_E5.md).

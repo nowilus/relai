@@ -968,3 +968,86 @@ Autor: RelAI (Opus 5.6) + Lukasz
 **Do zrobienia przez człowieka:**
 
 - —
+
+### 2026-12-24 — NOWY_WYGLAD E5 w toku: logo, grafiki i wykres „W czasie”
+
+Autor: RelAI (Opus 5.6) + Lukasz
+
+**Zrobione (wpis roboczy, domykany na końcu etapu):**
+
+- Uwaga Łukasza z oglądania nowego panelu: wykres „W czasie” w Kosztach „jest jeszcze po staremu” i nie pasuje. Narysowany od nowa w stylu Szlaku
+  (`core/panel/trail-chart.mjs`), z tymi samymi liczbami; stary rysunek usunięty z `charts.mjs`. Szczegóły wywołania są w dymku systemu, tak jak
+  w scenie Kosztów: pierwsza wersja z rysowaną kartą przy 40 zgrupowanych wywołaniach przekraczała limit jednego rysunku i wykres znikał (wykryła to
+  ocena wpływu, przed testami). Teraz 60 słupków waży do ok. 32 tys. znaków przy limicie 131 tys.
+- `docs/zasoby/branding/zbuduj.js` buduje logo, baner, diagram i 16 ikon komend z kształtów panelu, bez osadzonego pisma.
+- Logo, pięć podejść, arkusze i treść zleceń w `docs/zasoby/PANEL_RELAI/GRAFIKI/znak-1` do `znak-8`: przedmioty („żaden mi nie pasuje”), postacie (moje
+  i autorskie Codeksa na Astrze), a po sprostowaniu Łukasza logo z liter RelAI: „żeby to było tak naprawdę logo, żeby to nie była ikona, jedna z wielu”.
+  Z dwunastu liternych najbliżej były 11 (słowo z ptaszkiem w A), 9 (R i I jako podstawa) i 7 (noga R przechodzi w A), wszystkie Astry. Stąd czwarte
+  zlecenie, znów na Astrze: „połączeniem trochę ikony, trochę napisu”, rel jak prawdziwe, AI i poleganie na kimś, w jakości slurpów. Zlecenie zakazało
+  jednak ikony obok napisu, więc wyszły litery z przedmiotów; Łukasz: „żeby to były dwie niezależne, powiedzmy, ze sobą rzeczy, czyli ikona i napis, ale
+  mogą się jakoś ewentualnie ze sobą przenikać, łączyć”. Piąte podejście to dwa arkusze: `znak-7` (obraz nad napisem) i, po przejrzeniu na jego prośbę
+  galerii logo (Dribbble, 99designs, raport LogoLounge 2026), `znak-8`: prostszy obraz, większy napis, każdy układ inny. Z nich Łukasz wybrał do
+  dopracowania kopiec i drogę do chorągiewki: `znak-9` i `znak-10` (2026-12-25), po cztery warianty, każdy z osobnym małym znakiem do 32 px.
+  Odrzucone („nie przekonują mnie te rzeczy”; jasna droga bez oznaczeń „jest jak taka trochę błyskawica”). Nowy przekaz Łukasza: RelAI to przewodnik,
+  „coś, co nas bezpiecznie doprowadzi od początku do końca przez ciężką trasę” z przeszkodami. Stąd `znak-11`: drogowskaz, most, latarnia, górski
+  przewodnik, etapy na zboczu i dłoń trzymająca drogę. „W dobrym kierunku” są drogowskaz i górski przewodnik; uwagi: tablica drogowskazu za duża,
+  przewodnik do przebudowy. Stąd `znak-12` (drogowskaz) i `znak-13` (przewodnik), po cztery warianty. Łukasz zawęził wybór do bliskiego kadru
+  przewodnika od tyłu (`znak-13`, trzeci rysunek): zostają droga, przeszkoda i postać, dochodzą kod i AI, a lina nie może zasłaniać liter. `znak-14`:
+  sześć wariantów, w których ta sama postać jest przewodnikiem i programistą przed ekranem. Łukasz zostawił z nich okno programu, dołożył mapę lub tablet
+  i zatrzymał pracę: chorągiewka „zupełnie w innym miejscu” niż koniec szlaku, a całość wychodzi „za bardzo slopowo”; „zapomnieć ten kontekst”. Stąd
+  `znak-15`, `znak-16` i `znak-17`: świeże sesje bez starych rysunków, krótkie zlecenie, jedno logo na obraz. Wniosek: sześć logo na arkuszu i dokładanie
+  elementów z rundy na rundę psuły jakość. Te trzy też odrzucone („jakościowo to mega słabo”, mapa w małej ikonie wygląda jak wykres). Doprecyzowanie
+  Łukasza: nawigator z profilu, z mapą na tablecie „trochę takie Google Maps”, pokazuje przed siebie i wyznacza drogę, „zaufana osoba”. Stąd `znak-18`,
+  `znak-19` i `znak-20`: znów jedno logo na obraz, ale z bogatym rysunkiem. Wybrany `znak-19` (mapa staje się drogą), z uwagami: tablet trzymany
+  nienaturalnie do nas, ma być zwrócony do niego, „tak jakby on to czytał”; na ekranie zamiast mapy droga etapów z paska planu; w plecaku slurp i stoper
+  z paska cache. Stąd `znak-21`, `znak-22` i `znak-23`, ze zrzutem prawdziwej drogi z `stageart.mjs` jako wzorem ekranu.
+  Wybrane ujęcie zza ramienia (`znak-22`), z uwagami: wzrok uniesiony ku celowi, mniejszy tablet, lepsza dłoń, porządny stoper, słoik kontekstu zamiast
+  butelki, mostek i zwalone drzewo na drodze, ikona, która nic nie ucina. Stąd `znak-24` i `znak-25` (dwie próby), `znak-26` (ikona od 32 px)
+  i `znak-27` (najprostsza, 16–24 px). Wybrana wersja A (`znak-24`), ale z trasą do poprawy: droga, most, drzewo, skała i chorągiewka „do siebie nie
+  pasują”, „naklejone na siebie jakieś elementy”. Trasa powstała osobno jako jedna bryła góry (`znak-28`, `znak-29`), potem w logo według szkicu
+  rozmieszczenia (`znak-30` do `znak-32`; najczystsza jest `znak-31`), a ikona dostała tę samą górę (`znak-33`). Na prośbę Łukasza reszta rysunku tą
+  samą metodą: osobne studia plecaka (`znak-34`), tabletu w dłoni (`znak-35`) i postaci (`znak-36`), potem złożenie (`znak-37` do `znak-39`,
+  proponowana `znak-39`). Metoda „duże studium każdej części, potem złożenie według układu” dała najlepszą jakość ze wszystkich rund.
+  Łukasz zatwierdził tę wersję i zaraz to wycofał: „nienaturalny chyba układ ciała tego gościa”, plecak „na ręce”, tułów, barki i kołnierz krzywo.
+  Postać powstała od nowa, od szkieletu (`znak-40` do `znak-42`), i wróciła do logo (`znak-43` do `znak-45`). Układ przyjęty („Tak, układ się teraz
+  zgadza”), z uwagą do plecaka i maty: zły kąt. Stąd plecak bokiem do nas i mata w poprzek (`znak-46` do `znak-48`), złożenia `znak-49` do `znak-51`
+  (wybrane `znak-51`) i ikona z tą samą postacią (`znak-52`, `znak-53`, wybrana `znak-53`). **Łukasz 2026-12-25: „Zatwierdzam”** (logo razem z ikoną).
+  Zatwierdzone rysunki bez tła: `logo-zatwierdzone.webp`, `ikona-zatwierdzona.webp` i `ikona-najmniejsza.webp` w `docs/zasoby/PANEL_RELAI/GRAFIKI/`.
+- W `GRAFIKI/` zostają zatwierdzone rysunki, ich zlecenia i cztery studia (`znak-29`, `znak-41`, `znak-43`, `znak-48`). Pozostałe próby (12 MB) nie wchodzą
+  do repo, bo plugin instaluje się razem z nim; do sprzątania katalogu etapu leżą w `znak-odrzucone/`.
+- Pliki marki z nowym logo: `logo.webp` i `banner.webp` (robi je nowy `obrazy.mjs`), `logo.svg` i `logo-maly.svg` (ikony, `zbuduj.js`). README ma nowy baner,
+  przewodnik tabelę plików i logo. **Odstępstwo od zakresu 3** (logo i baner „jako kształty”): zapowiedziane Łukaszowi razem z logo i przyjęte jego „Zatwierdzam”.
+  Próba kształtów potwierdziła powód: 300 KB, a szwy, twarz i znaki na tablecie ginęły.
+- Łukasz obejrzał nowe panele i paski w Księgarni: „przyjmuje”.
+- Usterka znaleziona przy zrzutach: w panelu agentów droga przechodziła po twarzach postaci. Aplikacja maluje `Box` z `position="absolute"` nad zwykłymi
+  elementami, niezależnie od kolejności, więc postać na drodze też jest teraz taką warstwą, później w drzewie (`progress/hooks/pane-trail.tsx`). Nowy test
+  czerwony na starym kodzie, zielony po poprawce; sprawdzone w aplikacji po `/reload-plugins`.
+- Tester (README oczami nowej osoby) i recenzent kodu, dwa osobne agenty na Opusie, 0 znalezisk WYSOKICH i dwa ŚREDNIE, oba poprawione: trzy małe zrzuty obok
+  siebie były nieczytelne (teraz 720 px, dwa zwinięte), a ostatni agent w grupie stał niżej niż reszta i droga do niego nie dochodziła (każda postać
+  jest przypięta do góry wiersza; test czerwony, potem zielony; sprawdzone w aplikacji). Z NISKICH poprawione: skala wykresu przy bardzo tanich wywołaniach
+  powtarzała podpisy, opis małej ikony dla czytnika ekranu, nieaktualne zdania w dokumentach. Zostaje: „Ksiegarnia” bez „ę” na zrzucie to nazwa folderu.
+- README: cztery zrzuty z projektu pokazowego (paski, Komendy, Koszty z wykresem „W czasie”, agenci) w `docs/zasoby/PANEL_RELAI/zrzuty/README_*.webp`.
+- Numery wydania zatwierdzone przez Łukasza: rdzeń 4.0.0 i nowy numer każdego z dziewięciu modów, bo zmienił się każdy od ostatniego wydania.
+- Kontrola `stary-numer` blokowała wydanie numerem 3.13.1 w pięciu plikach strony, której D-97 nie pozwala ruszać. Decyzja Łukasza: „Popraw kontrolę”.
+  Dopóki strona i film stoją, stary numer w ich plikach jest ostrzeżeniem „wstrzymane (D-97)”; w każdym innym pliku dalej zatrzymuje wydanie. Nowy test
+  czerwony na starym kodzie, zielony po zmianie. Pięć plików z danymi testowymi podbitych do 4.0.0.
+- Projekty pokazowe z nowymi modami: `%TEMP%/relai-pokaz` (Ksiegarnia, Bookshop) i lokalny marketplace `relai-proba`, za zgodą Łukasza. Do zdjęcia przed wydaniem.
+
+**Zweryfikowane — jak dokładnie:**
+
+- Drugie uruchomienie `zbuduj.js` nie zmienia żadnego pliku. Logo, baner, diagram i ikony obejrzane na białym i ciemnym tle GitHuba, w szerokości 940 i 390 px;
+  kontrast napisów banera od 9,9 : 1. Wykres obejrzany w Edge: ciemny i jasny, od 232 do 1290 px. Testy: rdzeń panelu 419 z 419,
+  adaptery 3 z 3, mod panelu 1687 z 1687. Pierwszy przebieg modu złapał jeden błąd: bez ceny żadnego wywołania skala pokazywała „$0”. Poprawiony wykres,
+  nie test.
+
+**Świadomie odłożone:**
+
+- Test filmu `wiernosc.test.mjs` porównuje swoje kopie ikon komend z `branding/ikony/`, więc do E7 będzie padał. Film stoi (D-97).
+
+**Do zrobienia przez człowieka:**
+
+- Zgoda na skasowanie `docs/zasoby/branding/zrodla/` i starego `banner.svg`: nic już do nich nie prowadzi. ROZSTRZYGNIĘTE 2026-12-25: „Tak, skasuj”.
+- Angielski panel i paski w Bookshop. ROZSTRZYGNIĘTE 2026-12-25: „Tak, przyjmuję”.
+- Napis przełącznika w panelu agentów. ROZSTRZYGNIĘTE 2026-12-25: „Układ: droga / ramki”, zmienione po polsku i po angielsku.
+- Wybór logo. ROZSTRZYGNIĘTE 2026-12-25: „Zatwierdzam”.
+- Obejrzenie nowych modów w projektach pokazowych. ROZSTRZYGNIĘTE 2026-12-25: „przyjmuje”.

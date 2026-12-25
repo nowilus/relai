@@ -207,6 +207,19 @@ test('wstrzymanie strony i filmu (D-97): ich braki to ostrzezenia z kodem 0, inn
   assert.equal(f.uruchom(['--tylko', 'readme-komendy'], { wstrzymanie: true }).kod, 1);
 });
 
+test('wstrzymanie strony i filmu (D-97): stary numer w ich plikach to ostrzezenie, w kazdym innym nadal czerwony', (t) => {
+  const f = repo(t);
+  const tylko = ['--tylko', 'stary-numer'];
+  f.zapisz('.claude-plugin/plugin.json', JSON.stringify({ name: 'relai', version: '1.1.0' }));
+  f.zapisz('site/dane/wersje.json', '{ "relai": "1.0.0" }\n');
+  f.commit('chore: 1.1.0');
+  assert.match(f.uruchom(tylko).k('stary-numer').bledy.join('\n'), /site\/dane\/wersje\.json/); // bez wstrzymania czerwony
+  const r = f.uruchom(tylko, { wstrzymanie: true }).k('stary-numer');
+  assert.match(r.ostrzezenia.join('\n'), /^wstrzymane \(D-97\): .*site\/dane\/wersje\.json/m);
+  assert.doesNotMatch(r.bledy.join('\n'), /site\//);
+  assert.match(r.bledy.join('\n'), /README\.md/); // numer poza strona dalej zatrzymuje wydanie
+});
+
 test('modele-wiek: data starsza niz 30 dni ostrzega z kodem 0, swieza i swiezo sprawdzona milczy (obie galezie)', (t) => {
   const f = repo(t);
   const L = 'adapters/claude-code/MODELE.md';

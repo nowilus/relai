@@ -642,6 +642,7 @@ function kontrolaModeleWiek(ctx) {
 // Zapis przeszlosci w pliku nie-historycznym (PIPELINE_WYDAN, Aneks A): slowo z zamknietej listy
 // tuz przed numerem bazy ("od 3.3.0", "W 3.3.0 dochodzi", "since v3.3.0") nie jest deklaracja
 // stanu. Takie wystapienia wycinamy przed testem; kazde inne zostaje trafieniem.
+const PLIKI_STRONY_I_FILMU = /^(site|docs\/zasoby\/film)\//;
 const SLOWA_PRZESZLOSCI = ['od', 'po', 'przy', 'w', 'do', 'sprzed', 'since', 'after', 'before', 'in'];
 
 function kontrolaStaryNumer(ctx) {
@@ -673,10 +674,15 @@ function kontrolaStaryNumer(ctx) {
   }
   w.sprawdzono = przejrzane;
   const czerwien = ctx.wersja !== stary;
-  if (trafienia.length) {
-    const opis = 'numer bazy ' + stary + ' w ' + trafienia.length + ' plikach poza historycznymi: ' + trafienia.slice(0, 12).join(', ')
-      + (trafienia.length > 12 ? ' (+' + (trafienia.length - 12) + ')' : '');
-    (czerwien ? w.bledy : w.ostrzezenia).push(opis + (czerwien ? '' : ' - wydawany numer rowny bazie, lista do rozstrzygniecia przy podbiciu'));
+  const opis = (lista) => 'numer bazy ' + stary + ' w ' + lista.length + ' plikach poza historycznymi: ' + lista.slice(0, 12).join(', ')
+    + (lista.length > 12 ? ' (+' + (lista.length - 12) + ')' : '');
+  if (trafienia.length && !czerwien) w.ostrzezenia.push(opis(trafienia) + ' - wydawany numer rowny bazie, lista do rozstrzygniecia przy podbiciu');
+  if (trafienia.length && czerwien) {
+    // Pliki strony i filmu osobno: gdy stoja (WSTRZYMANE), ich blad staje sie ostrzezeniem, a reszta zostaje czerwona
+    const stojace = trafienia.filter((rel) => PLIKI_STRONY_I_FILMU.test(rel));
+    const inne = trafienia.filter((rel) => !stojace.includes(rel));
+    if (inne.length) w.bledy.push(opis(inne));
+    if (stojace.length) { w.bledy.push(opis(stojace)); w.bledyStojacych = [opis(stojace)]; }
   }
   w.licznik = 'plikow przejrzanych ' + przejrzane + ', z numerem ' + stary + ': ' + trafienia.length;
   return w;
@@ -788,10 +794,14 @@ function czyWstrzymana(id, wstrzymane = WSTRZYMANE) {
   return Boolean(wstrzymane && wstrzymane.kontrole.test(id));
 }
 
-// Nowy wynik: bledy wstrzymanej kontroli przechodza do ostrzezen, reszta bez zmian.
-function poWstrzymaniu(w, wstrzymane = WSTRZYMANE) {
-  if (!czyWstrzymana(w.id, wstrzymane) || !w.bledy.length) return w;
-  return { ...w, bledy: [], ostrzezenia: w.ostrzezenia.concat(w.bledy.map((b) => 'wstrzymane (' + wstrzymane.decyzja + '): ' + b)) };
+// Nowy wynik: bledy wstrzymanej kontroli przechodza do ostrzezen, a z innej kontroli tylko te, ktore dotycza
+// stojacych plikow strony i filmu (`bledyStojacych`); reszta bez zmian.
+function poWstrzymaniu(wejscie, wstrzymane = WSTRZYMANE) {
+  const { bledyStojacych = [], ...w } = wejscie;
+  if (!wstrzymane) return w;
+  const stoi = czyWstrzymana(w.id, wstrzymane) ? w.bledy : bledyStojacych;
+  if (!stoi.length) return w;
+  return { ...w, bledy: w.bledy.filter((b) => !stoi.includes(b)), ostrzezenia: w.ostrzezenia.concat(stoi.map((b) => 'wstrzymane (' + wstrzymane.decyzja + '): ' + b)) };
 }
 
 const KONTROLE = [

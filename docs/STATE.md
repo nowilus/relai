@@ -1,20 +1,21 @@
 # STATE — RelAI
 
-Stan na: 2026-12-24 (RelAI 3.13.1; NOWY_WYGLAD E2–E4 oraz E4–E7 planu USPRAWNIENIA_PANELU zamknięte, niewydane)
+Stan na: 2026-12-25 (RelAI 4.0.0; NOWY_WYGLAD E5 w toku, wydanie wspólne z planem USPRAWNIENIA_PANELU)
 
 ## Gdzie jesteśmy
 
-RelAI **3.13.1** z 2026-12-23 niesie rysowane paski nad polem (USPRAWNIENIA_PANELU E8; 3.13.0 i poprawki), przed nim 3.12.1
+RelAI **4.0.0** z 2026-12-25 niesie nowy wygląd całości: panel, paski, siedem modów, plany HTML i logo, wszystko po polsku albo po angielsku
+(NOWY_WYGLAD E2–E5, USPRAWNIENIA_PANELU E4–E7). Przed nim 3.13.1 z 2026-12-23 (rysowane paski nad polem), 3.12.1
 z 2026-12-22 (E1–E2: poprawki panelu i cennika) i 3.12.0 z tego samego dnia (effort na liście modeli,
 przydział modeli subagentom, kolizje z otoczeniem w `/relai-audit`), 3.11.1 (modele 5.6)
 i 3.11.0 z 2026-12-20 (testy zakresowe i pierwszeństwo RelAI).
 Plugin `relai` działa w trzech narzędziach — Claude Code, Cursorze i Codeksie — na jednym rdzeniu
 procesu, z szesnastoma komendami i piętnastoma hookami w Claude Code. Marketplace tego repozytorium
-niesie też dziewięć modów: `relai-panel` 0.26.1, `relai-progress` 0.9.1, `relai-cache-keeper` 0.16.0
-(te trzy „early access”), kokpit `relai-mods` 0.5.0 oraz pięć modów
-oszczędzania: `relai-input-router` 0.3.0, `relai-model-router` 0.2.0, `relai-browser` 0.1.1,
-`relai-effort` 0.4.0, `relai-research` 0.1.2. Wydanie: fraza „gotowi do wydania?” (`/relai-release`).
-Na maszynie Łukasza `relai` 3.13.1 stoi w zakresie `user` i lokalnie w tym repo (P-062), a Claude Code
+niesie też dziewięć modów: `relai-panel` 0.27.0, `relai-progress` 0.10.0, `relai-cache-keeper` 0.17.0
+(te trzy „early access”), kokpit `relai-mods` 0.6.0 oraz pięć modów
+oszczędzania: `relai-input-router` 0.4.0, `relai-model-router` 0.3.0, `relai-browser` 0.2.0,
+`relai-effort` 0.5.0, `relai-research` 0.2.0. Wydanie: fraza „gotowi do wydania?” (`/relai-release`).
+Na maszynie Łukasza `relai` 4.0.0 stoi w zakresie `user` i lokalnie w tym repo (P-062), a Claude Code
 w PATH to 2.1.355 (od 2.1.354 aliasy `opus` i `sonnet` uruchamiają modele 5.6). Tryb „RelAI tylko
 w projektach” jest dostępny (`relai-scope.js apply`), ale nie jest włączony.
 
@@ -147,7 +148,7 @@ Push do `main` uruchamia testy rdzenia i adapterów (`testy.yml`), chyba że zmi
   w całym RelAI. E1 zamknięty: wybrany „Szlak” ([WZOR.md](plany/NOWY_WYGLAD/WZOR.md)). E2 zamknięty 2026-12-24, niewydany:
   Szlak, sześć scen i 48 ikon we wspólnym kodzie, nagłówki Nunito w panelu i kokpicie. E3 zamknięty
   2026-12-24, niewydany: plany HTML i pakiet przekazania w stylu Szlaku. E4 zamknięty tego samego dnia, niewydany:
-  osiem paneli siedmiu modów w Szlaku, czeka na obejrzenie w aplikacji. E5 (nowy znak, README, wydanie 4.0.0; D-101) gotowy do startu.
+  osiem paneli siedmiu modów w Szlaku, przyjęty w aplikacji 2026-12-25. E5 (nowy znak, README, wydanie 4.0.0; D-101) w toku: logo zatwierdzone 2026-12-25, dalej od [WZNOWIENIE_E5.md](plany/NOWY_WYGLAD/WZNOWIENIE_E5.md).
 - **Przeplata się z nim [USPRAWNIENIA_PANELU](plany/USPRAWNIENIA_PANELU/STATUS.md)** — ZAAKCEPTOWANY 2026-12-22, 8 etapów:
   wszystkie zamknięte, otwarty do wydania (w E5 wyżej) i odbioru. Niewydane: E4 (jeden pas na pytanie, pracę i wynik, „Panel” na pasku planu),
   E5 („Teraz” na wejściu, komendy w kaflach) i E6 (Koszty z Oszczędnościami i „Kontekstem”, Dokumenty, Mapa ze startem etapu, Pomoc).
@@ -238,7 +239,7 @@ Push do `main` uruchamia testy rdzenia i adapterów (`testy.yml`), chyba że zmi
 
 ### Wersja i instalacja
 
-Repo **3.13.1** (tag `v3.13.1`); marketplace w tym repozytorium (scope `user`)
+Repo **4.0.0** (tag `v4.0.0`); marketplace w tym repozytorium (scope `user`)
 niesie dziesięć pluginów: `relai` i dziewięć modów, każdy z własną wersją, tagiem i wydaniem GitHub
 (wersje: „Gdzie jesteśmy”). CI: `.github/workflows/testy.yml` — zestawy `node --test`
 i `validate-adapters.js` przy pushu do `main` i w PR (bez testów modów, które wymagają binarki Claude
@@ -282,7 +283,7 @@ mają status pełny, nie „early access” (decyzja Łukasza 2026-11-17), wspó
 
 ### Wymagania i linki
 
-Claude Code, Cursor albo Codex • Node.js 14+ w `PATH` • git (opcjonalnie) • Repo: github.com/nowilus/relai • Wydanie: github.com/nowilus/relai/releases/tag/v3.13.1 • Plany
+Claude Code, Cursor albo Codex • Node.js 14+ w `PATH` • git (opcjonalnie) • Repo: github.com/nowilus/relai • Wydanie: github.com/nowilus/relai/releases/tag/v4.0.0 • Plany
 zamknięte: [docs/archiwum/plany/](archiwum/plany/) • Backupy: `C:\Users\Lukasz\Backupy\RelAI` •
 [PRZENOSNOSC.md](PRZENOSNOSC.md) • [PULAPKI.md](PULAPKI.md) • [KOMENDY.md](KOMENDY.md)
 

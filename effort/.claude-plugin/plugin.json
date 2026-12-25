@@ -1,6 +1,6 @@
 {
   "name": "relai-effort",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "Needs Claude Code with mods (measured on 2.1.353 and 2.1.354). RelAI Effort suggests a reasoning effort for long messages (600 characters or more) and once when a RelAI plan stage starts, using a helper model (the balanced model of the project's list); short messages are never judged. The card offers this answer, the whole session, keep, or don't ask in this session, takes free text too, and disappears after 3 minutes with nothing changed; auto mode switches without asking and protects an explicit stage effort. The secret scanner and project consent gate the helper, and an enabled BenAI effort optimizer puts this mod to sleep. Commands: stats, on, off, ask, auto, mute, unmute, back, threshold, timeout, pane.",
   "author": { "name": "nowilus", "url": "https://github.com/nowilus" },
   "homepage": "https://github.com/nowilus/relai",
