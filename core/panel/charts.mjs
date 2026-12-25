@@ -2,7 +2,7 @@
 //
 // Geometry only: no word is placed by a coordinate here (L-0137, "layout bez rozjazdów"). Labels
 // stand beside the drawings in the pane's own boxes, where the surface lays them out; a figure on its
-// own ("$0.42") is drawn by wordArt (drawntext.mjs).
+// own ("$0.42") is drawn by wordArt (drawntext.mjs). The requests over time are a drawing of the trail look: trail-chart.mjs.
 // A desktop draws these as Svg; the terminal gets the same figures as blocks of text. Every
 // drawing carries width="1000": an Svg element without a width takes the markup's own width
 // (2.1.293 types), and markup without one drew nothing on the desktop (E3, live, 2026-10-08).
@@ -11,8 +11,6 @@
 // byte-identical copy written by core/tools/sync-panel-core.js.
 
 /** @typedef {{ value: number, color: string }} Slice */
-
-const esc = (/** @type {string} */ s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 
 /**
  * One rounded bar split into slices by value, as wide as its slot (the viewBox stretches).
@@ -72,123 +70,27 @@ export function niceStep(max, lines = 4) {
   return (unit <= 1 ? 1 : unit <= 2 ? 2 : unit <= 5 ? 5 : 10) * pow;
 }
 
-/**
- * @typedef {{ color: string, label: string, value: string }} TipRow
- * @typedef {{ value: number | null, head: string, figure: string, rows: readonly TipRow[] }} TipPoint
- */
-
 /** A scale value in dollars, with as many decimals as the step needs ("$0.05", "$0.1" never). */
 export function scaleLabel(/** @type {number} */ v, /** @type {number} */ step) {
   if (v === 0) return '$0';
-  const decimals = step >= 1 ? 0 : step >= 0.1 ? 1 : step >= 0.01 ? 2 : 3;
-  return '$' + v.toFixed(Math.max(decimals, step < 1 ? 2 : 0));
+  if (step >= 1) return '$' + v.toFixed(0);
+  // As many places as the step has, so two marks never say the same; the hair takes the error of the logarithm
+  return '$' + v.toFixed(Math.max(2, Math.ceil(-Math.log10(step) - 1e-9)));
 }
-
-/** The tooltip card: fixed pixels, sized for the longest text it may hold (TIP_MAX_CHARS). */
-export const TIP = Object.freeze({ width: 248, pad: 10, head: 16, figure: 22, row: 16, font: 12, figureFont: 18 });
-/** The most characters a tooltip line holds ("22:54 · subagent a9f599bd", "odczyt cache" + "14.2M · $2.84"). */
-export const TIP_MAX_CHARS = 26;
-
-/** At most this many columns: past it, neighbouring calls share a column (readability, 2026-10-08). */
-export const MAX_COLUMNS = 60;
 
 /**
  * Consecutive ranges [first, last] covering 0..n-1 in at most `max` columns, as even as they
  * can be; one range per item when they fit.
- * @param {number} n @param {number} [max]
+ * @param {number} n @param {number} max
  * @returns {[number, number][]}
  */
-export function bucketRanges(n, max = MAX_COLUMNS) {
+export function bucketRanges(n, max) {
   if (n <= 0) return [];
   const per = Math.ceil(n / max);
   /** @type {[number, number][]} */
   const out = [];
   for (let s = 0; s < n; s += per) out.push([s, Math.min(n - 1, s + per - 1)]);
   return out;
-}
-
-/** The Y axis: a gutter on the left for the dollar values, and a margin on the right, in pixels. */
-export const AXIS = Object.freeze({ gutter: 52, right: 10, gap: 8, font: 11, bottom: 8 });
-
-/**
- * The height of a hoverColumns drawing whose columns are `plot` pixels tall: room for a card over
- * them and for the half of the "$0" value that hangs under the base line (measured: 5 px).
- * @param {number} plot
- */
-export function hoverHeight(plot) {
-  return Math.max(plot, TIP.pad * 2 + TIP.head + TIP.figure + TIP.row * 4 + 8) + AXIS.bottom;
-}
-
-/** The share of its pitch a column fills, measured on the full width (the rest is the gap). */
-const COLUMN_SHARE = 0.72;
-
-/**
- * Columns to hover, for an Svg drawn with isInteractive (a frame of its own, the full width,
- * white unless painted: P-018). Nothing is stretched and nothing overlaps:
- * - the dollar values of the Y axis stand in a gutter of AXIS.gutter pixels on the left,
- *   right-aligned to it; the plot runs from there to AXIS.right pixels short of the edge;
- * - SVG attributes cannot say "100% - 62px" (Chromium keeps CSS width off a nested svg, seen
- *   2026-10-08), so each column is a nested drawing placed at p% of the width and shifted back
- *   by (gutter + right) * p pixels inside: together, gutter + p * (width - gutter - right);
- * - hovering a column lights it and shows its card — a head line, the figure, one row per
- *   category with its dot — pinned to the far upper corner of the plot (right for a column on
- *   the left half, left otherwise), so it stays inside at any plot at least TIP.width wide.
- * @param {readonly TipPoint[]} points
- * @param {{ color: string, markColor: string, track: string, grid: string, background: string, card: string, line: string, text: string, muted: string, mark: number, height: number, step: number }} o
- */
-export function hoverColumns(points, o) {
-  const A = AXIS;
-  const n = Math.max(1, points.length);
-  const slot = 100 / n;
-  const values = points.map((p) => p.value);
-  const max = Math.max(0, ...values.map((v) => v ?? 0));
-  const top = o.step > 0 ? Math.max(max, Math.ceil(max / o.step) * o.step) : max;
-  const T = TIP;
-  const tipHeight = T.pad * 2 + T.head + T.figure + T.row * 4;
-  const height = hoverHeight(o.height);
-  const off = height - AXIS.bottom - o.height; // the columns stand at the bottom, the cards open over them
-  const base = off + o.height;
-  const y = (/** @type {number} */ v) => off + (top ? o.height - (v / top) * (o.height - 2) : o.height - 2);
-  const levels = [0];
-  for (let g = o.step; o.step > 0 && g <= top + 1e-12; g += o.step) levels.push(g);
-  // the gutter: each level's value right-aligned to the gutter's edge, centred on its line
-  const yLabels = levels.map((g) => `<text class="a" x="${A.gutter - A.gap}" y="${(g ? y(g) : base).toFixed(2)}" fill="${o.muted}" text-anchor="end" dominant-baseline="middle">${scaleLabel(g, o.step || 1)}</text>`);
-  const grid = levels.filter((g) => g > 0).map((g) => `<line x1="${A.gutter}" x2="100%" y1="${y(g).toFixed(2)}" y2="${y(g).toFixed(2)}" stroke="${o.grid}" stroke-width="1"/>`);
-  const axes = `<line x1="${A.gutter}" x2="100%" y1="${base}" y2="${base}" stroke="${o.muted}" stroke-width="1"/>`
-    + `<line x1="${A.gutter + 0.5}" x2="${A.gutter + 0.5}" y1="${off}" y2="${base}" stroke="${o.muted}" stroke-width="1"/>`;
-  // the right margin: the lines end AXIS.right short of the edge, under the background
-  const margin = `<svg x="100%" y="0" overflow="visible"><rect x="${-A.right}" y="0" width="${A.right}" height="${height}" fill="${o.background}"/></svg>`;
-  const bars = points.map((p, i) => {
-    const v = p.value;
-    const h = v && top ? Math.max(2, (v / top) * (o.height - 2)) : 2;
-    const fill = v === null ? o.track : i === o.mark ? o.markColor : o.color;
-    const shift = (A.gutter - (A.gutter + A.right) * (i * slot) / 100).toFixed(2);
-    // the whole pitch answers the pointer, so a low column is as easy to hover as a tall one
-    return `<svg class="b b${i}" x="${(i * slot).toFixed(3)}%" y="0" overflow="visible">`
-      + `<rect x="${shift}" y="${off}" width="${slot.toFixed(3)}%" height="${o.height}" fill="transparent"/>`
-      + `<rect class="c" x="${shift}" y="${(base - h).toFixed(2)}" width="${(slot * COLUMN_SHARE).toFixed(3)}%" height="${h.toFixed(2)}" rx="2" fill="${fill}"/></svg>`;
-  });
-  const tips = points.map((p, i) => {
-    const isLeftHalf = (i + 0.5) * slot < 50;
-    const pin = isLeftHalf ? `x="100%"` : `x="${A.gutter + 4}"`;
-    const dx = isLeftHalf ? -(T.width + A.right + 4) : 0;
-    const rows = p.rows.map((r, k) => {
-      const ry = T.pad + T.head + T.figure + T.row * (k + 1) - 5;
-      return `<circle cx="${T.pad + 4}" cy="${ry - 4}" r="4" fill="${r.color}"/>`
-        + `<text x="${T.pad + 14}" y="${ry}" fill="${o.text}">${esc(r.label)}</text>`
-        + `<text x="${T.width - T.pad}" y="${ry}" fill="${o.muted}" text-anchor="end">${esc(r.value)}</text>`;
-    }).join('');
-    return `<svg class="t t${i}" ${pin} y="2" overflow="visible"><g transform="translate(${dx} 0)">`
-      + `<rect width="${T.width}" height="${tipHeight}" rx="10" fill="${o.card}" stroke="${o.line}"/>`
-      + `<text x="${T.pad}" y="${T.pad + T.head - 4}" fill="${o.text}" font-weight="600">${esc(p.head)}</text>`
-      + `<text x="${T.pad}" y="${T.pad + T.head + T.figure - 4}" fill="${o.markColor}" font-size="${T.figureFont}" font-weight="700">${esc(p.figure)}</text>`
-      + `${rows}</g></svg>`;
-  });
-  const css = `text{font-family:'Segoe UI',system-ui,sans-serif;font-size:${T.font}px}.a{font-size:${A.font}px}.t{display:none}.b:hover .c{opacity:.65}`
-    + points.map((_, i) => `.b${i}:hover~.t${i}`).join(',') + (points.length ? '{display:inline}' : '');
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="${height}">`
-    + `<style>${css}</style><rect width="100%" height="100%" fill="${o.background}"/>`
-    + `${yLabels.join('')}${grid.join('')}${axes}${margin}${bars.join('')}${tips.join('')}</svg>`;
 }
 
 /**

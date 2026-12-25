@@ -1,4 +1,4 @@
-import { drawnCells, wordsOf } from './drawn-fixture'
+import { drawnCells, trailWords, wordsOf } from './drawn-fixture'
 import { describe, expect, mock, test, type TestBody } from 'claude-code/testing'
 import type { On, RenderElement, RenderNode, TurnStepResult } from 'claude-code'
 import { RECORD_FIELDS } from './core/measure.mjs'
@@ -232,10 +232,10 @@ describe('the cost report', () => {
         expect(turns).toContain('najedź na słupek')
         const svg = [...walk(await ui.find({ key: 'cost-turns-chart' }))].find((n) => n.type === 'Svg')?.props as { source?: string, isInteractive?: boolean } | undefined
         expect(svg?.isInteractive).toBe(true)
-        expect((svg?.source?.match(/class="t t\d+"/g) ?? []).length).toBe(3) // a card per call
-        expect((svg?.source?.match(/<circle /g) ?? []).length).toBe(12) // the legend's dots on each
-        expect(svg?.source).toContain('główna rozmowa')
-        expect(svg?.source).toContain('z pamięci')
+        const titles = [...(svg?.source ?? '').matchAll(/<title>([^<]*)<\/title>/g)].map((m) => m[1]!)
+        expect(titles.length).toBe(3) // the system's tooltip on each call
+        expect(titles.filter((t) => /^\d\d:\d\d · główna rozmowa\n\$/.test(t)).length).toBe(2)
+        for (const kind of ['nowy tekst', 'z pamięci', 'zapis pamięci', 'odpowiedzi']) for (const t of titles) expect(t).toContain(`\n${kind}: `)
       }
       const chart = (await ui.find({ key: 'cost-turns-chart' })) as { children?: RenderNode[] } | undefined
       const drawn = (chart?.children ?? [])[0] as RenderElement | undefined
@@ -245,10 +245,11 @@ describe('the cost report', () => {
         expect(textOf(chart as RenderNode)).toMatch(/\d\d:\d\d → \d\d:\d\d · najwyższy słupek \$/)
       } else {
         const svg = (drawn?.props as { source?: string } | undefined)?.source ?? ''
-        // the Y axis values in the gutter, right-aligned, outside the plot; no X axis
-        expect(svg).toMatch(/<text class="a" x="44"[^>]*text-anchor="end"[^>]*>\$0\.\d+<\/text>/)
-        expect(svg.slice(svg.indexOf('<svg class="p"'))).not.toContain('class="a"')
-        expect(svg).not.toMatch(/x="[\d.]+%"[^>]*>\d\d:\d\d</)
+        // the figures of the scale are the only words drawn: there is no X axis
+        const words = trailWords(svg)
+        expect(words[0]).toBe('$0')
+        expect(words.length).toBeGreaterThan(1)
+        for (const w of words.slice(1)) expect(w).toMatch(/^\$0\.\d+$/)
       }
       await ui.unmount()
     }
