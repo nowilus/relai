@@ -1,0 +1,22 @@
+You are a master of logo illustration and of figure drawing. This is the FINAL artwork of the logo of a product called RelAI: one logo, one image, assembled from accepted parts.
+
+THE PICTURES
+1. The layout: a rough collage that fixes what stands where and how large it is. Its cut edges, the hard seam above the letters and the scraps between them are not part of the drawing.
+2. The accepted FIGURE. Its body is right at last after many wrong ones and must not be changed: the pack sits on the BACK; the near shoulder, upper arm, bent elbow, forearm and wrist are seen whole in one unbroken sleeve; the strap runs over the shoulder and under the arm; the collar closes round the neck and opens to the front, where the zip is; the far arm comes from
+   the far shoulder behind the chest; the torso is upright, seen from one side. Copy the pose, proportions, clothes, pack, jar, stopwatch, tablet and face stroke for stroke.
+3. The earlier version of the logo: only for the mountain trail and the lettering, which stay as they are there. Its figure is WRONG: do not take anything from it.
+
+THE TASK: draw layout 1 as ONE picture by one hand.
+- The figure from the hat down to a little below the elbow and the hem of the jacket; the letters stand in front of its lower edge. The near elbow stays visible above the letters: never cover the bend of the arm.
+- The mountain trail with the wide road in front, the boulder, the bridge over the ravine with the waterfall, the sawn-through tree and the flag on the summit stands behind the tablet and the hand, a little closer to the man than in the collage, so that the two belong together; its foot disappears behind the letters.
+- The road comes out from behind the tablet, as if it began there, and climbs to the flag. The finger points at the flag with a small clear space between them; move the summit, not the arm.
+- The tablet keeps its place in the hand; the plan on it is crisp: green stages with white ticks, the little bridge, the sky-blue pin, the grey road ahead, the green progress bar.
+- The name RelAI: thick, rounded, "Rel" cream, "AI" orange, whole, uncovered, with its strong dark outline, as wide as the whole picture above it.
+- One line, one light from the upper left, one density of detail; cast shadows at overlaps; the outer contour of even weight round the whole.
+- One compact, balanced silhouette, almost square.
+
+Before you finish, compare the figure with picture 2 once more: shoulder, elbow, wrist, pack and collar in the same places.
+QUALITY: razor-sharp closed outlines, nothing melted, no stray lines, no accidental tangents, nothing floating, nothing cut off. No other text, nothing added.
+
+Generate one image, square, at the highest quality and the largest size your tool offers, the logo alone filling the square with a small margin, on a perfectly flat pure magenta #ff00ff background, also in the gaps between the shapes, no shadow or glow on it, no pink or purple anywhere in the logo, also not in shadows. Generate it once. Read no files, write no
+files. Then answer in Polish in one sentence.

@@ -1,8 +1,8 @@
 // Turns a sheet of flat cartoon figures (generated with Codex, 2026-12-23) into vectors, with nothing but ImageMagick for
 // reading pixels: key out magenta → a small palette → a label per pixel, cleaned → outlines of every region → smooth paths.
-//   node wektor.mjs <agenci | agenci-male | pasek | ikony | panel-1 … panel-4 | panel-1-male … panel-4-male>
+//   node wektor.mjs <agenci | agenci-male | pasek | ikony | panel-1 … panel-4 | panel-1-male … panel-4-male | ikona | ikona-mala>
 //                                                             (~40 s each; they may run side by side)
-//   node zapisz-art.mjs <repo root> [paski | panel]           then node core/tools/sync-panel-core.js
+//   node zapisz-art.mjs <repo root> [paski | panel | znak]    then node core/tools/sync-panel-core.js
 import { execFileSync } from 'node:child_process'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -33,8 +33,13 @@ PANEL.forEach((names, i) => {
   SHEETS[`panel-${i + 1}`] = { ...sheet, colors: 16, units: 240, eps: 5.2, minArea: 800 }
   SHEETS[`panel-${i + 1}-male`] = { ...sheet, colors: 13, units: 120, eps: 8, minArea: 2000 }
 })
+// The mark Łukasz chose (2026-12-25): the icon, and the head with the flag for the smallest sizes. The logo with the name stays
+// a picture (logo-zatwierdzone.webp): traced, it lost its seams, its face and the signs on the tablet
+const ONE = { cols: 1, rows: 1, byCell: true }
+SHEETS.ikona = { ...ONE, file: 'ikona-zatwierdzona.webp', colors: 46, height: 1800, units: 960, eps: 1.6, minArea: 60, reach: 1, names: ['ikona'] }
+SHEETS['ikona-mala'] = { ...ONE, file: 'ikona-najmniejsza.webp', colors: 22, height: 1200, units: 480, eps: 2.6, minArea: 300, reach: 2, names: ['ikona-mala'] }
 const which = process.argv[2] ?? 'agenci'
-const { file: SHEET, cols: GC, rows: GR, colors: COLORS, height: HEIGHT, units: UNITS, eps: EPS, minArea: MIN_AREA, reach: REACH, names: NAMES } = SHEETS[which]
+const { file: SHEET, cols: GC, rows: GR, colors: COLORS, height: HEIGHT, units: UNITS, eps: EPS, minArea: MIN_AREA, reach: REACH, names: NAMES, byCell: BY_CELL = false } = SHEETS[which]
 const magick = (args, opts = {}) => execFileSync('magick', args, { maxBuffer: 1 << 28, ...opts })
 const [W, H] = magick(['identify', '-format', '%w %h', join(import.meta.dirname, SHEET)]).toString().split(' ').map(Number)
 
@@ -59,7 +64,11 @@ for (let st = 0; st < W * H; st++) {
   }
   boxes.push(box)
 }
-const figures = boxes.sort((a, b) => b.size - a.size).slice(0, NAMES.length).map((b) => ({ ...b, col: Math.floor(((b.x0 + b.x1) / 2 / W) * GC), row: Math.floor(((b.y0 + b.y1) / 2 / H) * GR) })).sort((a, b) => a.row - b.row || a.col - b.col)
+const inCell = (b) => ({ ...b, ids: [b.id], col: Math.floor(((b.x0 + b.x1) / 2 / W) * GC), row: Math.floor(((b.y0 + b.y1) / 2 / H) * GR) })
+const one = (all) => all.reduce((a, b) => ({ ...a, ids: [...a.ids, ...b.ids], x0: Math.min(a.x0, b.x0), x1: Math.max(a.x1, b.x1), y0: Math.min(a.y0, b.y0), y1: Math.max(a.y1, b.y1) }))
+// A word is many pieces, so a logo is all that stands in its cell; an icon is one connected shape
+const whole = BY_CELL ? NAMES.map((_, i) => one(boxes.map(inCell).filter((b) => b.size > 150 && b.row * GC + b.col === i))) : boxes.sort((a, b) => b.size - a.size).slice(0, NAMES.length).map(inCell)
+const figures = whole.sort((a, b) => a.row - b.row || a.col - b.col)
 
 function readFigure(i) {
   const b = figures[i]
@@ -68,7 +77,7 @@ function readFigure(i) {
   const own = Buffer.alloc(bw * bh * 4)
   for (let y = 0; y < bh; y++) for (let x = 0; x < bw; x++) {
     const o = (y + b.y0) * W + x + b.x0
-    if (owner[o] === b.id) sheet.copy(own, (y * bw + x) * 4, o * 4, o * 4 + 4)
+    if (b.ids.includes(owner[o])) sheet.copy(own, (y * bw + x) * 4, o * 4, o * 4 + 4)
   }
   const raw = join(dir, `figura-${which}.png`)
   magick(['-size', `${bw}x${bh}`, '-depth', '8', 'rgba:-', '-filter', 'Lanczos', '-resize', `x${HEIGHT}`, raw], { input: own })
@@ -276,10 +285,10 @@ NAMES.forEach((name, i) => {
 writeFileSync(join(dir, `wektory-${which}.json`), JSON.stringify(result))
 const draw = (a, height) => `<svg xmlns="http://www.w3.org/2000/svg" height="${height}" viewBox="-4 -4 ${a.view[0] + 8} ${a.view[1] + 8}"><g stroke-width="1.7" stroke-linejoin="round" fill-rule="evenodd">${a.paths.map(([c, d]) => `<path d="${d}" fill="${c}" stroke="${c}"/>`).join('')}</g></svg>`
 const row = (height) => `<div style="display:flex;gap:18px;padding:10px;flex-wrap:wrap">${Object.values(result).map((a) => draw(a, height)).join('')}</div>`
-writeFileSync(join(import.meta.dirname, 'w1300.html'), `<!doctype html><body style="margin:0;background:#212121">${row(240)}${row(40)}<div style="background:#fff">${row(90)}</div>`)
+writeFileSync(join(dir, `podglad-${which}.html`), `<!doctype html><body style="margin:0;background:#212121">${row(240)}${row(40)}<div style="background:#fff">${row(90)}</div>`)
 
 const gridded = Object.entries(result).map(([name, a]) => {
   const lines = Array.from({ length: 13 }, (_, i) => i * 40).map((v) => `<path d="M0 ${v}H${a.view[0]}M${v} 0V480" stroke="${v % 200 ? '#ff00ff66' : '#ff0000'}" stroke-width="1.5"/><text x="${v}" y="-6" font-size="15" fill="#fff">${v}</text><text x="-32" y="${v + 5}" font-size="15" fill="#fff">${v}</text>`).join('')
   return draw(a, 480).replace('viewBox="-4 -4 ', 'viewBox="-40 -24 ').replace(/viewBox="(-40 -24) (\d+) (\d+)"/, (_, o, w, h) => `viewBox="${o} ${+w + 40} ${+h + 24}"`).replace('</svg>', lines + '</svg>')
 })
-writeFileSync(join(import.meta.dirname, 'w1590.html'), `<!doctype html><body style="margin:0;background:#333"><div style="display:flex;flex-wrap:wrap;gap:20px">${gridded.join('')}</div>`)
+writeFileSync(join(dir, `siatka-${which}.html`), `<!doctype html><body style="margin:0;background:#333"><div style="display:flex;flex-wrap:wrap;gap:20px">${gridded.join('')}</div>`)

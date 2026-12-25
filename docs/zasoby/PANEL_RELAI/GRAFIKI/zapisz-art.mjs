@@ -1,5 +1,6 @@
-// Writes the traced sheets as the plugins' data files: node zapisz-art.mjs <repo root> [paski | panel]
+// Writes the traced sheets as the plugins' data files: node zapisz-art.mjs <repo root> [paski | panel | znak]
 //   paski (also without the word): agenci → core/panel/agentart.mjs, pasek and two of ikony → core/panel/slurpart.mjs
+//   znak: ikona and ikona-mala → docs/zasoby/branding/znak.mjs
 //   panel: panel-1 … panel-4 and their simpler twins → core/panel/icons-{commands,mods,panel}.mjs
 import { readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -97,5 +98,19 @@ ${keys.map((k) => `  ${k}: {\n    full: ${art(full[k])},\n    small: ${art(small
   }
 }
 
+// The mark of RelAI: the icon of the logo Łukasz chose, and the head with the flag for 16–24 px
+function writeMark() {
+  const [mark, small] = ['ikona', 'ikona-mala'].map((name) => load(name)[name])
+  const art = (name, a) => `export const ${name} = Object.freeze({ width: ${a.view[0]}, height: ${a.view[1]}, paths: [\n${list(a, '  ')}\n] })\n`
+  writeFileSync(join(root, 'docs/zasoby/branding/znak.mjs'), `// The mark of RelAI as vector paths (NOWY_WYGLAD E5). Data only; grafiki.mjs draws it, zbuduj.js writes logo.svg and logo-maly.svg.
+// The paths are painted in order: the silhouette in ink, then the areas of each colour, larger first.
+//
+// Written by docs/zasoby/PANEL_RELAI/GRAFIKI/zapisz-art.mjs from ikona-zatwierdzona.webp and ikona-najmniejsza.webp beside it
+// (drawn with Codex, 2026-12-25, by znak-53-zlecenie.txt and znak-27-zlecenie.txt): do not edit by hand.
+${art('MARK', mark)}${art('MARK_SMALL', small)}`)
+  process.stdout.write('znak.mjs: ikona, ikona-mala\n')
+}
+
 if (what === 'panel') writeIcons()
+else if (what === 'znak') writeMark()
 else writeBars()

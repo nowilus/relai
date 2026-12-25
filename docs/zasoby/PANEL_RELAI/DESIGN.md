@@ -1,6 +1,6 @@
 # DESIGN — panel RelAI i paski nad promptem (Claude Code, aplikacja desktopowa)
 
-Wersja: **1.13** · Data: 2026-12-24 (1.13: §3.4 i §3.6 — wąskie okno: słowa i przyciski schodzą pod spód; 1.12: §5.1 — język projektu; 1.11: §4 — wszystkie zakładki w Szlaku, kartka jest historią, §4.1c — zasady zakładek po E5 i E6, §5–§7 i §9 uzgodnione z kodem; 1.10: §4.1b — Szlak we wspólnym kodzie, sześć scen, droga zapasowa, §5 — nagłówki literami Nunito; 1.9: §4.1b — Szlak, wygląd wybrany w NOWY_WYGLAD E1; 1.8: §4.1a — pas pod zakładkami, słowa i klawisze, §3.4 — „Panel” na pasku planu; 1.7: §3.6 — słój kontekstu pokazuje drogę do auto-compactu; 1.6: §3 — drogowskaz w każdym
+Wersja: **1.14** · Data: 2026-12-25 (1.14: §8.1 — logo i ikona RelAI; 1.13: §3.4 i §3.6 — wąskie okno: słowa i przyciski schodzą pod spód; 1.12: §5.1 — język projektu; 1.11: §4 — wszystkie zakładki w Szlaku, kartka jest historią, §4.1c — zasady zakładek po E5 i E6, §5–§7 i §9 uzgodnione z kodem; 1.10: §4.1b — Szlak we wspólnym kodzie, sześć scen, droga zapasowa, §5 — nagłówki literami Nunito; 1.9: §4.1b — Szlak, wygląd wybrany w NOWY_WYGLAD E1; 1.8: §4.1a — pas pod zakładkami, słowa i klawisze, §3.4 — „Panel” na pasku planu; 1.7: §3.6 — słój kontekstu pokazuje drogę do auto-compactu; 1.6: §3 — drogowskaz w każdym
 stanie, model agenta jako obiekt; 1.5: §3 — trzy paski rysowane od nowa: plan ze szlakiem etapów
 i następnym krokiem, agenci, cache z sześcioma obiektami; plan USPRAWNIENIA_PANELU E8, Aneksy B i C;
 1.4: §3 — przyciski paska postępu jako duchy z odstępem `xs`, krótkie etykiety poniżej 48 kolumn; 1.3: E5 — natywny dymek, siatka baterii, wiersz kontekstu
@@ -418,7 +418,20 @@ jeden dla wszystkich zakładek (Łukasz: „brakuje w ogóle jakichś paddingów
   kształt — zrobiony pełny, w toku połowa w obrysie, czeka sam obrys, nie przeszedł pełny w glinie.
   Trzech wypełnień parami ≥ 3 : 1 i do białej kartki nie ma.
 - Wykres to geometria; każde słowo stoi w pudełku, które liczy układ (tekst w `Svg` się nie
-  zawija i jest szacunkiem metryki).
+  zawija i jest szacunkiem metryki). Wyjątek: krótkie podpisy skali konturami liter Nunito, bo ich szerokość jest znana.
+- **Warstwy na desktopie:** `Box` z `position="absolute"` jest malowany nad zwykłymi elementami, niezależnie od kolejności. Rysunek, który ma
+  leżeć na takiej warstwie (postać na drodze), sam jest warstwą, później w drzewie.
+
+### 8.1 Logo i ikona (NOWY_WYGLAD E5, zatwierdzone przez Łukasza 2026-12-25)
+
+- **Znaczenie.** RelAI to przewodnik, który bezpiecznie prowadzi trudną trasą do celu: ma plan na tablecie, patrzy na chorągiewkę
+  i pokazuje drogę. Plecak niesie słój kontekstu i stoper z paska cache, tablet pokazuje drogę etapów z paska planu.
+- **Pliki** w `docs/zasoby/branding/`: `logo.webp` (z napisem, od 90 px szerokości), `logo.svg` (ikona, od 32 px), `logo-maly.svg`
+  (16 i 24 px), `banner.webp` (README). Źródła bez strat: `GRAFIKI/{logo-zatwierdzone,ikona-zatwierdzona,ikona-najmniejsza}.webp`.
+- **Logo z napisem jest obrazem, ikony są kształtami.** Duży rysunek przerysowany na kształty tracił szwy, twarz i znaki na tablecie.
+- Tło: dowolne, czarny obrys trzyma rysunek na białym i na ciemnym. Nie dokładaj poświaty, cienia ani kafla.
+- Napis to zawsze RelAI: „Rel” kremowe, „AI” pomarańczowe. Niczym go nie zasłaniaj, nie przerysowuj innym pismem.
+- Ikona pokazuje całą dłoń, kapelusz i chorągiewkę. Nie wycinaj jej z dużego logo, bo kadr je ucina.
 
 ## 9. Wydajność
 

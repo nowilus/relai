@@ -1,0 +1,24 @@
+You are a master of logo illustration and of landscape construction. The attached picture is the logo of a product called RelAI. Everything in it is accepted except the way on the right: the ribbon of a road, the bridge, the log, the rock and the flag are stickers floating in the air. They have no
+ground, no common perspective, no common scale; the bridge spans nothing. Draw a STUDY OF THE WAY ALONE, to replace it: no man, no tablet, no letters.
+
+ONE PIECE OF MOUNTAIN
+A narrow mountain ridge seen from a little above, winding away from us into the distance and rising to a summit, as a long solid body with rock walls falling off on both sides and a strip of turf on top. The trail runs along its crest from the broad front end to the small far summit: past the boulder, over the bridge where the ridge is split, through the tree, up to the flag.
+Everything belongs to this one solid body of ground and grows out of it. Think of a beautifully made model of a mountain trail, cut out as one piece.
+
+THE TRAIL, ONE CONTINUOUS WAY FROM THE FRONT TO THE TOP
+- It is cut into the ground, with a verge of earth and small stones on both sides, its surface slate grey-blue (not water blue: it must never look like a river) with a pale worn edge and a dashed cream middle line; it lies flat on the slope and follows its shape.
+- Strict perspective: at the front it is wide, at every bend clearly narrower, at the top a thin path. The dashes shrink with it. Hidden stretches behind a shoulder of the ground are allowed and make depth.
+
+THE OBSTACLES ARE PART OF THE GROUND, AND THE TRAIL OVERCOMES THEM
+- A ravine cuts the slope from edge to edge, with rock walls and a thin stream falling through it. The trail reaches its brink and goes on over a wooden BRIDGE: the deck begins exactly where the road ends and is exactly as wide, runs in the same direction, rests with its beams in both rock walls, and on the
+  other side the road goes on exactly from its end. One sees the depth below it.
+- Higher up, a fallen TREE lies across the slope, its roots in the earth on one side and its crown over the edge on the other; where the trail meets it, a piece has been sawn out as wide as the trail, so one walks through between two fresh cut ends. It is small there, because it is farther away.
+- A big BOULDER, half sunk in the ground, with a shadow at its foot, forces the trail into its first bend.
+- On the summit the FLAG, orange, on a gold pole, planted in the ground in a small heap of stones, exactly where the trail ends. It is the brightest thing, but of a size that fits the mountain: about a fifth of the height of the whole.
+
+SCALE: a walker of one height could use all of it: the road, the bridge with its railings, the gap in the tree.
+
+THE CRAFT: exactly the style of the attached logo: a bold near-black contour round the whole piece, finer inner lines, four to five clean hard-edged tones on each material, crisp highlights, light from the upper left, cast shadows of boulder, bridge, tree and flagpole on the ground. Rock in big facets, moss and turf in calm patches
+with a few tufts at the edges, wood with grain, rings and bolts. Rich and exact, and yet organised: big shapes first, so that at a sixth of the size one still sees a way, a bridge and a flag.
+
+Generate one image at the highest quality, the piece of mountain alone, upright, higher than wide, on a perfectly flat pure magenta #ff00ff background, no shadow or glow on it, no pink or purple in the drawing, no text. Generate it once. Read no files, write no files. Then answer in Polish in one sentence.

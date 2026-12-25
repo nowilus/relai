@@ -1,95 +1,44 @@
-// Osadza fonty Kalam i Hanken Grotesk w plikach SVG identyfikacji RelAI.
+// Buduje rysunki identyfikacji RelAI z kształtów: logo.svg (ikona), logo-maly.svg (ikona 16–24 px), diagram.svg i 16 ikon
+// komend w ikony/. Logo z napisem i baner to obrazy: robi je obrazy.mjs.
 //
-// Dlaczego skrypt, a nie „wklej base64": podzbiory krojów to ~145 KB po zakodowaniu.
-// Model języka tego nie przepisze — musi to zrobić proces (ta sama zasada co
-// w templates/HTML_PLAN/zbuduj.js).
+//   node docs/zasoby/branding/zbuduj.js            — zapisuje wszystkie pliki obok tego skryptu
+//   node docs/zasoby/branding/zbuduj.js --check    — niczego nie zapisuje; kod 1, gdy plik różni się od rysunku
 //
-// Uruchomienie (Node 14+, zero zależności):
-//   node zbuduj.js                      — buduje wszystkie pliki z ./zrodla do ./
-//   node zbuduj.js banner.svg           — buduje jeden plik
-//
-// Skrypt czyta źródło ze `zrodla/<nazwa>`, podmienia znacznik /*{{FONTY}}*/ na reguły
-// @font-face z data: URI i zapisuje wynik obok tego skryptu. Powtórne uruchomienie
-// nadpisuje wynik z tego samego źródła, więc jest bezpieczne.
-//
-// Fonty osadzamy, bo GitHub renderuje SVG w README jako <img>: zewnętrzny font się
-// nie wczyta, a bez osadzenia identyfikacja wyglądałaby inaczej na każdej maszynie.
-// Stos zapasowy w atrybutach font-family zostaje mimo to — na wypadek przeglądarki,
-// która blokuje data: URI w fontach.
+// Ikona leży w znak.mjs (kształty z GRAFIKI/ikona-zatwierdzona.webp i ikona-najmniejsza.webp), rysunki w grafiki.mjs, a ikony komend to te same
+// kształty, które rysuje panel (core/panel/icons-commands.mjs). Napisy są konturami liter Nunito, więc żaden plik
+// nie osadza pisma. Drugie uruchomienie daje te same pliki. Node 18+, zero zależności.
 
 const fs = require('fs');
 const path = require('path');
 
-const ZAKRES_LATIN =
-  'U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,' +
-  'U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD';
-const ZAKRES_LATIN_EXT =
-  'U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,' +
-  'U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,' +
-  'U+2C60-2C7F,U+A720-A7FF';
+const PANEL = '../../../core/panel/';
 
-// rodzina, waga, format, plik latin, plik latin-ext
-// Kalam wyłącznie w wadze 700: identyfikacja używa odręcznego kroju tylko na nagłówkach,
-// a każdy dołożony podzbiór to ~45 KB w każdym pliku SVG.
-const KROJE = [
-  ['Kalam', '700', 'woff2', 'kalam-700-latin.woff2', 'kalam-700-latin-ext.woff2'],
-  ['Hanken Grotesk', '100 900', 'woff2-variations', 'hanken-grotesk-latin.woff2', 'hanken-grotesk-latin-ext.woff2'],
-];
-
-const KATALOG_FONTOW = path.resolve(__dirname, '..', 'fonts');
-
-function regula(rodzina, waga, format, plik, zakres) {
-  const dane = fs.readFileSync(path.join(KATALOG_FONTOW, plik)).toString('base64');
-  return "@font-face{font-family:'" + rodzina + "';font-style:normal;font-weight:" + waga + ";" +
-    "font-display:block;src:url(data:font/woff2;base64," + dane + ") format('" + format + "');" +
-    "unicode-range:" + zakres + ";}";
+/** Icon of one command: the panel's drawing, with its name for a screen reader. */
+function iconFile(svg, name) {
+  return svg.replace(/^<svg /, "<svg role='img' ").replace('>', '><title>' + name + '</title>') + '\n';
 }
 
-function blokFontow() {
-  const reguly = [];
-  for (const [rodzina, waga, format, latin, latinExt] of KROJE) {
-    reguly.push(regula(rodzina, waga, format, latin, ZAKRES_LATIN));
-    reguly.push(regula(rodzina, waga, format, latinExt, ZAKRES_LATIN_EXT));
-  }
-  return reguly.join('');
+async function files() {
+  const [{ COMMAND_ICONS }, { iconSvg }, theme, { MARK, MARK_SMALL }, drawings] = await Promise.all([
+    import(PANEL + 'icons-commands.mjs'), import(PANEL + 'trailkit.mjs'), import(PANEL + 'theme.mjs'),
+    import('./znak.mjs'), import('./grafiki.mjs'),
+  ]);
+  const icons = Object.entries(COMMAND_ICONS)
+    .map(([key, icon]) => ['ikony/' + key + '.svg', iconFile(iconSvg(icon, 48).svg, theme.NAMES['relai-' + key][0])]);
+  return [
+    ['logo.svg', drawings.logo(MARK, 'Ikona RelAI: przewodnik z planem na tablecie pokazuje chorągiewkę na szczycie.')], ['logo-maly.svg', drawings.logo(MARK_SMALL, 'Ikona RelAI: głowa przewodnika w kapeluszu i chorągiewka.')], ['diagram.svg', drawings.diagram()], ...icons,
+  ];
 }
 
-function main() {
-  const zrodla = path.join(__dirname, 'zrodla');
-  if (!fs.existsSync(zrodla)) {
-    process.stderr.write('Brak katalogu zrodla/ obok skryptu.\n');
-    process.exit(2);
-  }
-  if (!fs.existsSync(KATALOG_FONTOW)) {
-    process.stderr.write('Brak katalogu z fontami: ' + KATALOG_FONTOW + '\n');
-    process.exit(2);
-  }
-
-  const wybrany = process.argv[2];
-  const pliki = wybrany ? [wybrany] : fs.readdirSync(zrodla).filter((n) => n.endsWith('.svg'));
-  if (!pliki.length) {
-    process.stderr.write('Brak plikow .svg w zrodla/.\n');
-    process.exit(2);
-  }
-
-  const fonty = blokFontow();
-  for (const nazwa of pliki) {
-    const wejscie = path.join(zrodla, nazwa);
-    if (!fs.existsSync(wejscie)) {
-      process.stderr.write('Nie ma takiego zrodla: ' + wejscie + '\n');
-      process.exit(2);
-    }
-    const txt = fs.readFileSync(wejscie, 'utf8');
-    const wyjscie = path.join(__dirname, nazwa);
-    if (txt.indexOf('/*{{FONTY}}*/') === -1) {
-      fs.writeFileSync(wyjscie, txt);
-      process.stdout.write(nazwa + ' — bez znacznika fontow, skopiowane bez zmian\n');
-      continue;
-    }
-    fs.writeFileSync(wyjscie, txt.replace('/*{{FONTY}}*/', fonty));
-    const kb = Math.round(fs.statSync(wyjscie).size / 1024);
-    process.stdout.write(nazwa + ' — zbudowane, ' + kb + ' KB\n');
-  }
+async function main() {
+  const isCheck = process.argv.includes('--check');
+  const read = (name) => { try { return fs.readFileSync(path.join(__dirname, name), 'utf8').replace(/\r\n/g, '\n'); } catch { return null; } };
+  const stale = (await files()).filter(([name, text]) => read(name) !== text);
+  if (!isCheck) for (const [name, text] of stale) fs.writeFileSync(path.join(__dirname, name), text);
+  process.stdout.write(stale.length
+    ? stale.map(([name]) => name + (isCheck ? ' — rozni sie od rysunku' : ' — zapisany')).join('\n') + '\n'
+    : 'Wszystkie pliki aktualne.\n');
+  process.exitCode = isCheck && stale.length ? 1 : 0;
 }
 
-main();
+main().catch((e) => { process.stderr.write(String(e && e.stack || e) + '\n'); process.exitCode = 2; });

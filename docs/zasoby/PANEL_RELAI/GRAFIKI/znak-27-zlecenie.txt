@@ -1,0 +1,7 @@
+The attached picture is the finished logo of a product called RelAI. Draw its SMALLEST ICON, for a browser tab, 16 to 24 pixels: only the head of the navigator and the flag.
+
+The head in profile to the right, slightly raised: the big blue hat with the orange band, the face under it in two or three tones, the dark beard, a bit of the orange collar below; right in front of him the big orange flag on a thick gold pole, on which he looks. The two form one compact shape, connected by the collar, a square
+evenly filled to its edges with a small margin. Six to eight big shapes in all, very thick outlines, no small detail, no thin line, no gap narrower than a twentieth of the picture: at 16 pixels one still sees a hat and a flag. No hand, no tablet, no backpack.
+The same man, colours, light, line and craft as in the attached logo; everything finished cleanly, closed outlines of even weight, hard-edged tones, crisp highlights, light from the upper left.
+Generate one image, square, at the highest quality, the drawing alone, centred, on a perfectly flat pure magenta #ff00ff background, also in the gaps between the shapes, no tile, no frame, no shadow or glow, no pink or purple in the drawing, no text and no letters. Generate it once. Read no files, write
+no files. Then answer in Polish in one sentence: what you have left out.

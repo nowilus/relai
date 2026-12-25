@@ -1,0 +1,22 @@
+You are a master of figure drawing and of logo illustration. The attached picture is the nearly finished logo of a product called RelAI. The man, his face, hat, clothes, pack, tablet, colours and the level of finish are accepted. His BODY is wrong and has to be drawn anew. Draw a STUDY OF THE FIGURE ALONE, from the head to the hips: no mountain, no road, no flag, no letters.
+
+WHAT IS WRONG IN THE BODY NOW
+The near shoulder and the near upper arm are missing: there is a chest pocket where the arm should be, and the forearm with the tablet grows out of the waist. The backpack hangs on his side and swallows the arm instead of sitting on his back. The pointing arm starts at the collar and not in a shoulder. The torso is shown from behind and from the front at once.
+
+BUILD IT LIKE THIS, the skeleton first, then the body, then the clothes
+- A side view turned to the right, taken from slightly behind (about twenty degrees) and slightly above, over his near shoulder: we see the pack in three-quarter view at the left, the near shoulder and arm in the middle, only a narrow edge of the front, and the face in profile.
+- Head to body in natural proportion: the head with the hat is no wider than the shoulders and pack together; the neck rises from the middle of the shoulders, visible between collar and beard; the spine has a light, natural forward curve; the weight is at rest.
+- THE NEAR ARM is seen whole and lies in front of the torso: a round shoulder cap right below the collar, the upper arm hanging down close to the ribs, about as long as the head without the hat is high and a third more, a clear elbow at the height of the waist, bent to a right angle, then the forearm going forward, of the same length as the upper arm, a straight
+  relaxed wrist, the hand under the tablet. One can follow the sleeve from the shoulder seam to the cuff without a break.
+- THE TABLET rests in this hand at the height of the lower chest, a forearm's length in front of the belly, tilted so that its screen looks up to his face; we see it from the side and above, foreshortened. It is a normal ten-inch tablet, not larger than the chest is deep. It hides neither the elbow nor the shoulder.
+- THE FAR ARM grows out of the far shoulder, behind the chest and the chin, and stretches forward and slightly up, almost straight with a soft elbow; of the same length as the near arm, a little smaller because it is farther away; its beginning is hidden naturally by the chest, not by the collar. The hand points with a straight index finger.
+- The head is raised and looks along this arm.
+- THE BACKPACK sits on the BACK, high and close to the spine, behind the shoulder and never over it; its straps go over the shoulders and under the arms. From the side one sees its depth: about as deep as the chest. The rolled mat lies on top. The jar stands in the side pocket and the stopwatch hangs from the strap of the pack at its side, both on the pack and not
+  on the arm; the stopwatch is not larger than his fist.
+- The jacket hangs on this body: shoulder seam, folds at the bent elbow, at the armpit and at the waist, the zip only at the front edge of the chest, no chest pocket on the near side if the arm covers it.
+Check at the end: could a real man stand like this for a minute, at ease? Could one draw both shoulders, both elbows and both wrists as dots and join them with bones of equal length? If not, correct it before you draw.
+
+THE CRAFT stays: a bold near-black outer contour, finer inner lines that swell and taper, four to five clean hard-edged tones on each material, crisp highlights, light from the upper left, cast shadows at overlaps, big calm shapes with the detail in a few places. Warm, competent, trustworthy, about forty-five.
+
+Generate one image, square, at the highest quality and the largest size your tool offers, the figure alone, nothing cut off except at the hips, on a perfectly flat pure magenta #ff00ff background, no shadow or glow on it, no pink or purple in the drawing, no text. Generate it once. Read no files, write no files. Then answer in Polish in one sentence: where the near
+shoulder, elbow and wrist are.

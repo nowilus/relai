@@ -1,0 +1,16 @@
+You are a master of logo illustration. The first attached picture is the logo of a product called RelAI, accepted except for ONE thing: the BACKPACK and the ROLLED MAT stand at a wrong angle, as if seen from behind, while the man is seen from the side. The second picture is the accepted figure with the pack at the RIGHT angle.
+
+Edit picture 1: replace its backpack and mat by those of picture 2, in the scale of picture 1. Everything else in picture 1 stays exactly as it is, stroke for stroke: the man, face, hat, collar, both arms, hands, torso, jacket, tablet with the plan, the mountain with road, bridge, waterfall, tree and flag, the letters RelAI, all places and sizes.
+
+THE PACK, as in picture 2
+- We look at its upright, narrow SIDE PANEL, about as deep as his chest; its back edge lies flat against his back along the whole length, from the shoulder to the letters, without a gap; its front with a bulging pocket points to the left. The strap comes from the top of the back edge, over the near shoulder and under the armpit back to the pack.
+- THE MAT lies across the top, its axis pointing at us: we see its round END, a true circle with a clean spiral, and behind it only a short piece of its length with two blue straps going round it and down to the lid. It lies on the lid, behind his neck, and touches neither neck nor hat.
+- THE JAR stands upright in a side pocket on the panel, its blue lid, glass, glowing drink and bubbles clearly seen; THE STOPWATCH hangs plumb from its carabiner beside it, a perfect circle with dial, small inner dial and hand. Both lie wholly on the pack, neither on the arm.
+
+RICHER THAN IN PICTURE 2, without changing the geometry: gently rounded corners and a slightly filled, soft body instead of a box; a lid with a piped edge, a strap and a steel buckle; double seams, reinforced corners at the bottom, a zip along the front pocket, webbing with stitched crosses, two compression straps with ladder buckles that press the cloth in a
+little and fold it, an orange zip pull. The same density of detail and the same four to five hard-edged tones as in the jacket and the mountain; cast shadows of the arm, the mat and the straps.
+
+QUALITY: razor-sharp closed outlines, an even bold outer contour round the whole, nothing melted, no stray lines, nothing floating, nothing cut off. No other text, nothing added.
+
+Generate one image, square, at the highest quality and the largest size your tool offers, the logo alone filling the square with a small margin, on a perfectly flat pure magenta #ff00ff background, also in the gaps between the shapes, no shadow or glow on it, no pink or purple anywhere in the logo. Generate it once. Read no files, write no files. Then answer in Polish in one
+sentence.

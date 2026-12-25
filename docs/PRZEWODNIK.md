@@ -383,9 +383,24 @@ różnica pojawia się dopiero przy pierwszym zdarzeniu.
 
 ### Identyfikacja wizualna
 
-Grafiki w `docs/zasoby/branding/` są budowane skryptem `zbuduj.js`, który osadza podzbiory fontów
-w plikach SVG (`zrodla/` → katalog nadrzędny). Osadzenie jest konieczne, bo GitHub renderuje SVG
-w README jako obraz — zewnętrzny font by się nie wczytał.
+<p align="center">
+  <img src="zasoby/branding/logo.webp" alt="Logo RelAI: przewodnik z planem na tablecie pokazuje chorągiewkę na szczycie górskiej drogi" width="260">
+</p>
+
+Znakiem RelAI jest przewodnik: ma plan w dłoni i prowadzi do celu drogą, na której są przeszkody.
+Pliki leżą w `docs/zasoby/branding/`:
+
+| Plik | Kiedy go użyć |
+|---|---|
+| `logo.webp` | logo z napisem, od 90 px szerokości |
+| `logo.svg` | sama ikona, od 32 px |
+| `logo-maly.svg` | ikona 16 i 24 px |
+| `banner.webp` | góra README |
+
+Logo z napisem i baner zapisuje `obrazy.mjs` (potrzebny ImageMagick i Microsoft Edge). Ikony, diagram
+i ikony komend buduje `zbuduj.js` z tych samych kształtów i liter (Nunito), którymi rysuje panel;
+`zbuduj.js --check` mówi, czy są aktualne. Napisy są zamienione na kształty, bo GitHub pokazuje SVG
+w README jako obraz i zewnętrznego kroju by nie wczytał.
 
 ## English summary (full)
 
