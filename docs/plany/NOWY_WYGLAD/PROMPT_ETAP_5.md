@@ -102,25 +102,25 @@ Rzecz potrzebna spoza listy → sygnał odchylenia: pytanie albo „świadomie o
 Każdy punkt Weryfikacji, który przeszedł, odhaczasz w `PROMPT_ETAP_5.md` (`- [ ]` → `- [x]`)
 zaraz po jego sprawdzeniu, nie na końcu etapu; punkt, który nie przeszedł, zostaje pusty.
 
-- [ ] Model sesji ma klasę `strong` albo wyższą, a E7 planu USPRAWNIENIA_PANELU ma status `ZREALIZOWANY`.
-- [ ] Bramki „Obejrzenie…” i „Angielski panel…” w `STATUS.md` obu planów rozstrzygnięte przez Łukasza przed Krokiem 6 `/relai-release`; jego słowa są w bramkach.
-- [ ] Znak wybrany przez Łukasza; arkusz i treść zlecenia leżą w `docs/zasoby/PANEL_RELAI/GRAFIKI/`.
-- [ ] `logo.svg`, `banner.svg` i `diagram.svg` bez `@font-face`, bez nazw Kalam i Hanken Grotesk; `git grep -il "kalam\|hanken" docs/zasoby/branding` nic nie zwraca, a to samo polecenie na
+- [x] Model sesji ma klasę `strong` albo wyższą, a E7 planu USPRAWNIENIA_PANELU ma status `ZREALIZOWANY`.
+- [x] Bramki „Obejrzenie…” i „Angielski panel…” w `STATUS.md` obu planów rozstrzygnięte przez Łukasza przed Krokiem 6 `/relai-release`; jego słowa są w bramkach.
+- [x] Znak wybrany przez Łukasza; arkusz i treść zlecenia leżą w `docs/zasoby/PANEL_RELAI/GRAFIKI/`.
+- [x] `logo.svg`, `banner.svg` i `diagram.svg` bez `@font-face`, bez nazw Kalam i Hanken Grotesk; `git grep -il "kalam\|hanken" docs/zasoby/branding` nic nie zwraca, a to samo polecenie na
       commicie sprzed etapu zwraca pliki.
-- [ ] Zrzuty tych trzech grafik na białym i na ciemnym tle GitHuba, w szerokości okna i telefonu; kontrast napisów co najmniej 4,5 : 1.
-- [ ] 16 ikon komend zgodnych z panelem; skrypt uruchomiony drugi raz nie zmienia żadnego pliku; `core/panel/tests/theme.test.js` przechodzi.
-- [ ] README i przewodnik obejrzane jako strona: każdy obraz się wczytuje, każdy ma opis `alt`, każdy link lokalny prowadzi do pliku.
-- [ ] Zrzuty przejrzane w powiększeniu: żadnych prywatnych nazw, adresów, kluczy ani kosztów.
-- [ ] Dowód negatywny: `git diff --stat` od commitu sprzed etapu nie pokazuje `site/` ani `docs/zasoby/film/`.
-- [ ] Testy: jednostkowe sekcji dotkniętych z `test-scope.js plan` (zdanie „Zakres testów: …” przed pierwszą komendą, każdy przebieg z `record`); przed wydaniem dziewięć modów na wersji
+- [x] Zrzuty tych trzech grafik na białym i na ciemnym tle GitHuba, w szerokości okna i telefonu; kontrast napisów co najmniej 4,5 : 1.
+- [x] 16 ikon komend zgodnych z panelem; skrypt uruchomiony drugi raz nie zmienia żadnego pliku; `core/panel/tests/theme.test.js` przechodzi.
+- [x] README i przewodnik obejrzane jako strona: każdy obraz się wczytuje, każdy ma opis `alt`, każdy link lokalny prowadzi do pliku.
+- [x] Zrzuty przejrzane w powiększeniu: żadnych prywatnych nazw, adresów, kluczy ani kosztów.
+- [x] Dowód negatywny: `git diff --stat` od commitu sprzed etapu nie pokazuje `site/` ani `docs/zasoby/film/`.
+- [x] Testy: jednostkowe sekcji dotkniętych z `test-scope.js plan` (zdanie „Zakres testów: …” przed pierwszą komendą, każdy przebieg z `record`); przed wydaniem dziewięć modów na wersji
       aplikacji, potem na 2.1.295, nigdy obie naraz (P-092), bez nowej porażki. Stara wersja: `.claude/relai/work/USPRAWNIENIA_PANELU/cli-2.1.295/node_modules/.bin/claude`.
-- [ ] Raport testera i recenzenta we wpisie: co znaleźli, co poprawione, co zostaje i dlaczego.
-- [ ] `node core/tools/release-check.js --json --skrot --wydanie` kończy się kodem 0; ostrzeżenia strony i filmu wymienione jednym zdaniem jako wstrzymane (D-97).
-- [ ] Wzorzec klucza na całym zakresie wydania (`origin/main..main`) nic nie zwraca. Zależności etap nie dodaje.
-- [ ] Po publikacji `release-verify.js --sesja` daje kod 0 dla `relai` i każdego wydanego moda.
-- [ ] Wpis w `docs/DZIENNIK.md` na końcu sekcji „Wpisy”.
-- [ ] Pełny zestaw jednostkowy raz, przed commitem wydania: `test-scope.js plan --zamkniecie`, komendy z wyniku z `record`. Film i strona pominięte (D-97). Nowa porażka nie przechodzi.
-- [ ] Katalog roboczy: **(a)** `.claude/relai/work/NOWY_WYGLAD/E5/` przejrzany raportem (`node .claude/relai/tools/clean-work.js raport`) i skasowany po „tak”, z liczbami przed i po
+- [x] Raport testera i recenzenta we wpisie: co znaleźli, co poprawione, co zostaje i dlaczego.
+- [x] `node core/tools/release-check.js --json --skrot --wydanie` kończy się kodem 0; ostrzeżenia strony i filmu wymienione jednym zdaniem jako wstrzymane (D-97).
+- [x] Wzorzec klucza na całym zakresie wydania (`origin/main..main`) nic nie zwraca. Zależności etap nie dodaje.
+- [x] Po publikacji `release-verify.js --sesja` daje kod 0 dla `relai` i każdego wydanego moda.
+- [x] Wpis w `docs/DZIENNIK.md` na końcu sekcji „Wpisy”.
+- [x] Pełny zestaw jednostkowy raz, przed commitem wydania: `test-scope.js plan --zamkniecie`, komendy z wyniku z `record`. Film i strona pominięte (D-97). Nowa porażka nie przechodzi.
+- [x] Katalog roboczy: **(a)** `.claude/relai/work/NOWY_WYGLAD/E5/` przejrzany raportem (`node .claude/relai/tools/clean-work.js raport`) i skasowany po „tak”, z liczbami przed i po
       do wpisu; **(b)** artefakty spoza katalogu wypisane z nazwy razem z tym, co się z nimi stało.
 
 ## Na koniec (rytuał obowiązkowy — bez tego rytuału etap nie jest ukończony)

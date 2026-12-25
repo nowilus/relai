@@ -17,7 +17,7 @@ gotowe. Zmiana kontroli = zmiana w `core/tools/release-checks.js` z testem, nie 
 
 **Strona i film są wstrzymane (D-97, 2026-12-23)** do końca przebudowy wyglądu RelAI: wydanie nie
 wymaga nowych zrzutów, renderu filmu ani odświeżenia strony. Braki kontroli `strona-*` i `film-*`
-raport podaje jako ostrzeżenia „wstrzymane (D-97)”, a zestawy `testy-strony` i `testy-filmu` pomija.
+oraz stary numer w plikach strony i filmu (`stary-numer`; w innych plikach nadal czerwony) raport podaje jako ostrzeżenia „wstrzymane (D-97)”, a zestawy `testy-strony` i `testy-filmu` pomija.
 Nie naprawiasz ich i nie pytasz o nie; w werdykcie mówisz o wstrzymaniu jednym zdaniem. Wiersze
 strony i filmu w tabeli Kroku 3 i akapit o MP4 w Kroku 6 wracają, gdy `WSTRZYMANE`
 w `core/tools/release-checks.js` wróci do `null`.

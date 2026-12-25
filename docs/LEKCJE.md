@@ -660,6 +660,12 @@ w wyzwalacz, przed pracą doczytujesz pełne brzmienie zasady z sekcji „Pełne
 - **Zasada (zasada 4):** miarka układu zawija rząd tylko tam, gdzie coś ogranicza jego szerokość, tak jak aplikacja. Wyjątek w teście („od 40 kolumn”) to
   znana usterka i dostaje wpis w dzienniku, nie sam warunek w kodzie.
 
+### L-0430 — Publikacja ruszyła, zanim ktoś przeszedł listę Weryfikacji · 2026-12-25 · AKTYWNA
+
+- **Trigger:** NOWY_WYGLAD E5. Raport wydania był zielony i Łukasz dał zgody, więc tagi poszły w drogę. Weryfikacja etapu wymagała jeszcze testów dziewięciu modów na 2.1.295, a raport
+  wydania ich nie liczy. Brak wyszedł przy odhaczaniu listy w trakcie sprawdzania tagów; wysyłanie zdążyłem zatrzymać. Przebieg pokazał nieprawdziwe zdanie w notatkach.
+- **Zasada (zasada 4):** przed pytaniem o krok, którego nie da się cofnąć, przechodzisz całą Weryfikację etapu punkt po punkcie. Zielony raport narzędzia dowodzi tylko tego, co narzędzie sprawdza.
+
 ## Lekcje zwinięte
 
 Pełne wpisy lekcji, których zasady żyją w destylacie „Zasady aktywne" (kompresja 2026-08-20).
