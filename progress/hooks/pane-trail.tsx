@@ -14,7 +14,7 @@ import { MOD_ICONS } from './core/icons-mods.mjs'
 import { PANEL_ICONS } from './core/icons-panel.mjs'
 import { AGENT_HUES, CARD_BAR, ROLES, cardBarSvg, mascotWords } from './core/mascots.mjs'
 import { KEY, twoTone } from './core/theme.mjs'
-import { INK, isPlain, pen, stop } from './core/trailkit.mjs'
+import { INK, blank, isPlain, pen, stop } from './core/trailkit.mjs'
 import type { Hue, PanelIcon } from './core/trail.mjs'
 import { clip, duration, tokens } from './fmt'
 import { GROUP_LIMIT, agentsTime, groupOf, groupWord, moneyOf, statusWord } from './pane-agents'
@@ -104,9 +104,12 @@ export function trailAgents(el: Elements['desktop'], how: TrailHow, p: AgentsPan
       </Box>
     )
     const hue = AGENT_HUES[a.hue % AGENT_HUES.length]
+    const ring = <Svg source={stopSvg(a, hasFigure)} alt={hasFigure ? tr`${a.name}, ${mascotWords(role.animal)} — ${mascotWords(role.role)}, kolor ${mascotWords(hue?.name ?? '')}` : mascotWords(role.role)} width={STOP + BESIDE} height={STOP} />
+    // The road is an absolute layer, painted over plain elements: a ring is a layer too, later in the tree. As one it
+    // also stays at the top of its agent, where a plain drawing would be centred beside the words
     return (
       <Box key={`agent-${a.id}`} flexDirection="row" {...(isBoxed ? { borderStyle: 'round' as const, borderColor: isRunning ? KEY.running : 'subtle', paddingX: 1 } : {})}>
-        <Box key="pet" flexShrink={0}><Svg source={stopSvg(a, hasFigure)} alt={hasFigure ? tr`${a.name}, ${mascotWords(role.animal)} — ${mascotWords(role.role)}, kolor ${mascotWords(hue?.name ?? '')}` : mascotWords(role.role)} width={STOP + BESIDE} height={STOP} /></Box>
+        <Box key="pet" flexShrink={0}><Svg key="room" source={blank(STOP + BESIDE, STOP)} alt="" width={STOP + BESIDE} height={STOP} /><Box key="over" position="absolute" top={0} left={0}>{ring}</Box></Box>
         {words}
       </Box>
     )
@@ -154,7 +157,7 @@ export function trailAgents(el: Elements['desktop'], how: TrailHow, p: AgentsPan
         icon: MOD_ICONS.agents!, hue: running ? 'amber' : 'blue', eyebrow: tr`Agenci sesji`, tone: running ? 'run' : 'm',
         title: count ? tr`${count} ${tr.noun(count, 'agent', 'agentów', 'agentów')} w tej sesji` : tr`Nie ma jeszcze agentów`,
         note: count ? tr`${running} działa, ${count - running} zakończonych` : tr`Ta sesja nie uruchomiła jeszcze żadnego subagenta.`,
-        acts: count ? [{ key: 'frame-switch', label: tr`Ramka: ${isBoxed ? 'Box' : tr`rysunek`} · zmień`, icon: 'pane', role: 'calm', press: p.onFrame }] : [],
+        acts: count ? [{ key: 'frame-switch', label: tr`Układ: ${isBoxed ? tr`ramki` : tr`droga`} · zmień`, icon: 'pane', role: 'calm', press: p.onFrame }] : [],
       })}
       {count ? k.tiles('tiles', [
         { key: 'tile-cost', icon: PANEL_ICONS.costs!, hue: 'amber', label: tr`Koszt agentów`, value: p.sum.replace(partial, ''), note: p.sum.endsWith(partial) ? tr`suma częściowa` : '', go: '' },

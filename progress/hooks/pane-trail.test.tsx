@@ -235,6 +235,26 @@ describe('the drawn agents pane', () => {
     expect([framed(states[0]?.tree), roads(states[0]?.tree)]).toEqual([0, 3]) // three groups of two
     expect([framed(states[4]?.tree), roads(states[4]?.tree)]).toEqual([6, 0])
     expect([framed(states[6]?.tree), roads(states[6]?.tree)]).toEqual([0, 3])
+    // The switch says what is on screen (Łukasz, 2026-12-25)
+    const says = (tree: unknown) => walk(tree).filter((n) => n.type === 'Button').map((n) => String(n.props?.label)).filter((l) => l.startsWith('Układ: '))
+    expect([says(states[0]?.tree), says(states[4]?.tree)]).toEqual([['Układ: droga · zmień'], ['Układ: ramki · zmień']])
+  })
+
+  test('the road runs under the figures, and every ring, the last one too, is held at the top of its agent', async ($, on) => {
+    world(on)
+    if (!(await holdsHere($, on, 'relai-progress'))) return
+    await session($, 6, 1)
+    const [first] = await statesOf($, 'desktop')
+    // The app paints an absolute Box over the plain ones beside it, whatever their order (seen in the app 2026-12-25)
+    const layers = walk(first?.tree).filter((n) => n.props?.position === 'absolute')
+    const holds = (width: number) => layers.flatMap((n, i) => (walk(n).some((x) => x.type === 'Svg' && x.props?.width === width && x.props?.height !== 1) ? [i] : []))
+    const roads = layers.flatMap((n, i) => (walk(n).some((x) => x.props?.height === 4000) ? [i] : []))
+    const rings = holds(64).filter((i) => !roads.includes(i))
+    expect(roads.length).toBe(3)
+    // A plain drawing is centred beside the words, so an agent with its steps open would stand halfway down the list
+    expect(rings.length).toBe(6)
+    expect(rings.every((ring) => layers[ring]?.props?.top === 0)).toBe(true)
+    expect(roads.every((road, i) => rings.filter((ring) => ring > road && ring < (roads[i + 1] ?? Infinity)).length === 2)).toBe(true)
   })
 
   test('fifty agents with their steps open: seen, drawn and inside the three budgets', { timeoutMs: 20_000 }, async ($, on) => {

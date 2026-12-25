@@ -374,7 +374,7 @@ export function agentsPane(el: AnyTable, isGui: boolean, p: AgentsPane): RenderC
     <Box key="relai-agents" flexDirection="column" gap={isGui ? 2 : 1}>
       <Box key="top" flexDirection="column" gap={isGui ? 1 : 0}>
         {heading}
-        {Svg && p.list.length ? <Box key="frame-toggle" flexDirection="row"><Button key="frame-switch" variant="secondary" label={tr`Ramka: ${p.frame === 'draw' ? tr`rysunek` : 'Box'} · zmień`} onPress={p.onFrame} /></Box> : null}
+        {Svg && p.list.length ? <Box key="frame-toggle" flexDirection="row"><Button key="frame-switch" variant="secondary" label={tr`Układ: ${p.frame === 'draw' ? tr`droga` : tr`ramki`} · zmień`} onPress={p.onFrame} /></Box> : null}
         <Text key="headline" bold color={running ? THEME.mark : THEME.title} wrap="wrap">{headline}</Text>
         <Text key="about" color={THEME.body} wrap="wrap">{p.about}</Text>
       </Box>
