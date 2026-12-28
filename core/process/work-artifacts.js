@@ -10,7 +10,8 @@
 //
 // Uzywany w trzech miejscach:
 //   1) komenda /relai-clean adaptera Claude Code (i Cursora — ta sama komenda),
-//   2) hook startu sesji przez session-signals.js (raport, nigdy kasowanie),
+//   2) hook startu sesji przez session-signals.js (zapisany wynik i nowy pomiar w osobnym
+//      procesie; nigdy kasowanie),
 //   3) wywolanie z reki: node .claude/relai/tools/clean-work.js raport
 //
 // Kopia tego pliku laduje w projekcie uzytkownika jako .claude/relai/tools/clean-work.js
@@ -32,6 +33,7 @@ const LIMIT_WPISOW = 20000;
 const LIMIT_PLIKU_TESTOWEGO = 2 * 1024 * 1024;
 
 const KATALOG_WORK = ['.claude', 'relai', 'work'];
+const PLIK_POMIARU = ['.claude', 'relai', 'artefakty-start.json'];
 
 // Wzorce grupy "Sekrety" z /relai-backup (D-42). Raport podaje sciezke, NIGDY tresc.
 const SEKRETY = [
@@ -188,6 +190,7 @@ function git(cwd, args) {
     encoding: 'buffer',
     maxBuffer: 64 * 1024 * 1024,
     stdio: ['ignore', 'pipe', 'ignore'],
+    windowsHide: true, // pomiar startu nie ma konsoli: bez tego git otwieralby okno na ekranie
   });
 }
 
@@ -429,7 +432,7 @@ function opiszWork(cwd, wpis) {
 
 // --- bramka ------------------------------------------------------------------
 
-// czytajTekst (opcjonalny): odczyt wolajacego, np. pamiec odczytow hooka startu (audyt C3).
+// czytajTekst (opcjonalny): odczyt wolajacego, np. z pamiecia odczytow (audyt C3).
 // Zwraca tekst albo '' — pusty dokument niczego nie opisuje, wiec traktujemy go jak brak.
 function indeksDokumentow(cwd, czytajTekst) {
   const wynik = [];
@@ -778,6 +781,73 @@ function raport(cwd, opcje) {
   return wynik;
 }
 
+// --- pomiar dla startu sesji -------------------------------------------------
+
+// Skan trwa okolo sekundy, wiec hook startu na niego nie czeka: pokazuje wynik zapisany tutaj
+// i uruchamia nowy pomiar w osobnym procesie (`pomiar <katalog>`).
+function plikPomiaru(katalog) {
+  return path.join(katalog, ...PLIK_POMIARU);
+}
+
+// Zapis przez plik tymczasowy i zmiane nazwy: start sesji nie moze trafic na pol pliku.
+// Katalogu .claude/relai nie zaklada — robi to prowizjonowanie, razem z .gitignore. Hook wykonuje
+// je juz po uruchomieniu pomiaru, wiec obecnosc katalogu sprawdzana jest dopiero przed zapisem.
+function zapiszPomiar(cwd, opcje) {
+  const katalog = path.resolve(cwd || process.cwd());
+  const cel = plikPomiaru(katalog);
+  const miara = artefaktyRobocze(katalog, { ...(opcje || {}), zrodla: ['work', 'temp'] });
+  const kandydaci = miara.kandydaci.slice().sort((a, b) => b.bajty - a.bajty);
+  const wynik = {
+    zmierzono: new Date().toISOString(),
+    suma: miara.suma,
+    pozycji: kandydaci.length,
+    najciezsze: kandydaci.slice(0, 3).map((p) => ({
+      wzgledna: p.wzgledna, bajty: p.bajty, pochodzenie: p.pochodzenie,
+    })),
+    niepelne: kandydaci.some((p) => p.niepelne),
+    czas: miara.czas,
+  };
+  if (!fs.existsSync(path.dirname(cel))) return null;
+  const roboczy = cel + '.' + process.pid + '.tmp';
+  try {
+    fs.writeFileSync(roboczy, JSON.stringify(wynik), 'utf8');
+    fs.renameSync(roboczy, cel);
+  } catch (_) {
+    fs.rmSync(roboczy, { force: true });
+    return null;
+  }
+  return wynik;
+}
+
+// null, gdy pomiaru nie ma albo plik jest uszkodzony — nastepny pomiar go nadpisze.
+function ostatniPomiar(cwd) {
+  try {
+    const w = JSON.parse(fs.readFileSync(plikPomiaru(path.resolve(cwd)), 'utf8'));
+    const poprawny = w && Number.isFinite(w.suma) && Number.isInteger(w.pozycji) &&
+      Number.isFinite(Date.parse(w.zmierzono)) && Array.isArray(w.najciezsze) &&
+      w.najciezsze.every((p) => p && typeof p.wzgledna === 'string' &&
+        typeof p.pochodzenie === 'string' && Number.isFinite(p.bajty));
+    return poprawny ? w : null;
+  } catch (_) {
+    return null;
+  }
+}
+
+// Po kasowaniu i po markerze "zachowaj" zapisany wynik jest nieaktualny. Odswiezany tylko tam,
+// gdzie start sesji juz go zapisal; nieudany pomiar usuwa stary, zamiast zostawic nieprawde.
+function odswiezPomiar(cwd) {
+  const plik = plikPomiaru(path.resolve(cwd));
+  if (!fs.existsSync(plik)) return;
+  let wynik = null;
+  try { wynik = zapiszPomiar(cwd); } catch (_) { wynik = null; }
+  if (wynik) return;
+  try {
+    fs.rmSync(plik, { force: true });
+  } catch (e) {
+    process.stderr.write('Nie odswiezono pomiaru startu sesji (' + (e.code || 'blad') + '): ' + plik + '\n');
+  }
+}
+
 // Wersja dla czlowieka. Wlasne slowa raportu sa ASCII (L-0016), ale SCIEZKI wypisujemy
 // doslownie — sciezka bez ogonkow nie jest ta sama sciezka i nie da sie jej skopiowac.
 function raportTekst(r) {
@@ -985,6 +1055,8 @@ module.exports = {
   grupy,
   raport,
   raportTekst,
+  zapiszPomiar,
+  ostatniPomiar,
   kasuj,
   dopiszMarker,
   juzIgnorowana, // eksportowana dla instrumentu porownawczego odnogi GUARD_PO_SCIEZCE
@@ -997,7 +1069,8 @@ module.exports = {
 // node work-artifacts.js raport [--json]
 // node work-artifacts.js kasuj <plik-listy.json>     (plik: tablica sciezek z raportu)
 // node work-artifacts.js zachowaj <sciezka>
-// Kody wyjscia: 0 ok, 1 niepowodzenia w kasowaniu, 2 zle uzycie.
+// node work-artifacts.js pomiar [katalog]            (wola hook startu, w osobnym procesie)
+// Kody wyjscia: 0 ok, 1 niepowodzenia w kasowaniu albo brak zapisu pomiaru, 2 zle uzycie.
 if (require.main === module) {
   const args = process.argv.slice(2);
   const polecenie = args[0];
@@ -1008,6 +1081,10 @@ if (require.main === module) {
     if (args.includes('--json')) process.stdout.write(JSON.stringify(r, null, 2) + '\n');
     else process.stdout.write(raportTekst(r) + '\n');
     process.exit(0);
+  }
+
+  if (polecenie === 'pomiar') {
+    process.exit(zapiszPomiar(args[1] || cwd) ? 0 : 1);
   }
 
   if (polecenie === 'kasuj') {
@@ -1028,6 +1105,7 @@ if (require.main === module) {
       process.exit(2);
     }
     const w = kasuj(lista, { cwd });
+    odswiezPomiar(cwd);
     process.stdout.write('Skasowane: ' + w.skasowane.length + '\n');
     for (const p of w.skasowane) process.stdout.write('  OK      ' + p + '\n');
     for (const o of w.odmowy) process.stdout.write('  ODMOWA  ' + o.sciezka + '  (' + o.powod + ')\n');
@@ -1047,10 +1125,11 @@ if (require.main === module) {
       process.exit(2);
     }
     const w = dopiszMarker(cwd, sciezka);
+    odswiezPomiar(cwd);
     process.stdout.write(w.gdzie + ': ' + w.zmiana + ' (' + w.wzorzec + ')\n');
     process.exit(0);
   }
 
-  process.stderr.write('Uzycie: node work-artifacts.js raport [--json] | kasuj <plik-listy.json> | zachowaj <sciezka>\n');
+  process.stderr.write('Uzycie: node work-artifacts.js raport [--json] | kasuj <plik-listy.json> | zachowaj <sciezka> | pomiar [katalog]\n');
   process.exit(2);
 }

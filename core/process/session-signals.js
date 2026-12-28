@@ -23,7 +23,7 @@
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { spawnSync } = require('child_process');
+const { spawn, spawnSync } = require('child_process');
 const crypto = require('crypto');
 
 // Metadane narzedzi — JEDNA lista (TESTY_I_SPOJNOSC E5, plan sekcja 5 punkt 15): ta sama stoi
@@ -196,8 +196,8 @@ function projektDlaPliku(cwd, filePath, markeryGoscia) {
   }
 }
 
-function todayLocal() {
-  const d = new Date();
+function todayLocal(data) {
+  const d = data || new Date();
   const p = (n) => String(n).padStart(2, '0');
   return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
 }
@@ -1955,7 +1955,9 @@ function sprawyPrzeterminowaneReport(miara, opcje) {
 // (ryzyko P4 — dryf rdzenia i adapterow).
 //
 // Zrodlo "repo" (git status --ignored) na start sesji NIE wchodzi: to najdrozsza czesc
-// pomiaru, a hook startu ma limit czasu (ryzyko 3 planu). Pelny obraz daje /relai-clean.
+// pomiaru, a start ma byc tani (ryzyko 3 planu). Pelny obraz daje /relai-clean.
+// Sam skan tez nie blokuje startu: hook czyta ostatni zapisany wynik, a nowy liczy osobny
+// proces (pomiar 2026-12-28: skan to ok. 1000 z 1449 ms hooka).
 const NAZWA_ARTEFAKTOW = /^(?:Artefakty robocze|Work artifacts)\b/i;
 // Prog domyslny w MB. Jedyne zrodlo prawdy o tej wartosci to core/templates/SPEC_USTAWIENIA.md
 // — tutaj stoi jej kopia wykonawcza, tak samo jak przy progach budzetu i rotacji.
@@ -1979,6 +1981,19 @@ function rdzenArtefaktow() {
   return _workArtifacts;
 }
 
+// Osobny proces, na ktory start sesji nie czeka. Katalogiem procesu nie jest projekt: Windows
+// nie pozwala skasowac folderu, ktory jest czyims katalogiem biezacym (worktree).
+function uruchomPomiarArtefaktow(cwd) {
+  // Awaria uruchomienia nie zabiera raportu: zostaje poprzedni pomiar, z wlasna data.
+  try {
+    const proces = spawn(process.execPath, [path.join(__dirname, 'work-artifacts.js'), 'pomiar', cwd], {
+      cwd: path.dirname(process.execPath), detached: true, stdio: 'ignore', windowsHide: true,
+    });
+    proces.on('error', () => { /* jak wyzej */ });
+    proces.unref();
+  } catch (_) { /* jak wyzej */ }
+}
+
 // Zwraca:
 //   null                                 — folder nie jest projektem RelAI albo nie ma ustawien
 //   { wlaczone:false, brakWiersza:true } — projekt sprzed 1.8.0: wiersza nie ma, wiec cisza;
@@ -1987,7 +2002,8 @@ function rdzenArtefaktow() {
 //   { wlaczone:false, nierozpoznana }    — wartosc spoza zamknietej listy brzmien: pomiaru nie
 //                                          ma, ale adapter mowi o tym jednym zdaniem (L-0025,
 //                                          L-0035, ryzyko 6 planu) — cisza bylaby tu bledem
-//   { wlaczone:true, ... }               — pomiar
+//   { wlaczone:true, brakPomiaru:true }  — nic jeszcze nie zapisano (pierwszy start); cisza
+//   { wlaczone:true, ... }               — ostatni zapisany pomiar, z polem zmierzono
 function artefaktyRobocze(cwd, opcje) {
   try {
     const o = opcje || {};
@@ -2013,34 +2029,19 @@ function artefaktyRobocze(cwd, opcje) {
 
     // Suma dotyczy KANDYDATOW, nie wszystkich pozycji: katalog etapu w toku albo pozycja
     // z markerem "zachowaj" nie ma prawa podniesc raportu, bo nikt jej nie skasuje.
-    const miara = rdzenArtefaktow().artefaktyRobocze(cwd, {
-      zrodla: ['work', 'temp'],
-      limitWpisow: o.limitWpisow,
-      czytaj, // dokumenty bramki z tej samej pamieci odczytow co reszta startu (audyt C3)
-    });
-    const kandydaci = miara.kandydaci.slice().sort((a, b) => b.bajty - a.bajty);
+    // Najpierw odczyt, potem nowy pomiar: ten start pokazuje poprzedni wynik, nastepny — ten.
+    const miara = rdzenArtefaktow().ostatniPomiar(cwd);
+    (o.uruchomPomiar || uruchomPomiarArtefaktow)(cwd);
+    if (!miara) return { wlaczone: true, progMB, brakPomiaru: true };
 
-    return {
-      wlaczone: true,
-      progMB,
-      suma: miara.suma,
-      sumaMB: miara.suma / MB,
-      pozycji: kandydaci.length,
-      najciezsze: kandydaci.slice(0, 3).map((p) => ({
-        wzgledna: p.wzgledna,
-        bajty: p.bajty,
-        pochodzenie: p.pochodzenie,
-      })),
-      niepelne: kandydaci.some((p) => p.niepelne),
-      czas: miara.czas,
-    };
+    return { ...miara, wlaczone: true, progMB, sumaMB: miara.suma / MB };
   } catch (_) {
     return null;
   }
 }
 
 // Raport dla kontekstu startu — ASCII (L-0016) i DOKLADNIE JEDNA linia albo zero.
-// Start sesji konczy sie na zdaniu: hook niczego nie kasuje i nie zostawia sladu, a
+// Start sesji konczy sie na zdaniu: hook niczego nie kasuje i zapisuje tylko wynik pomiaru, a
 // sprzataniem zajmuje sie komenda albo krok 2a rytualu zamkniecia (ryzyko 8, L-0036).
 // Cisza jest zachowaniem domyslnym: ponizej progu, przy wierszu wylaczonym i w projekcie
 // bez wiersza nie pada ani jeden znak.
@@ -2067,6 +2068,7 @@ function artefaktyRoboczeReport(miara, opcje) {
   return ['[RelAI artefakty robocze] Katalogi robocze i pliki tymczasowe tego projektu waza ' +
     waga(miara.suma) + ' w ' + miara.pozycji + ' poz. przy progu ' + miara.progMB + ' MB. ' +
     'Najciezsze: ' + lista + (reszta > 0 ? '; pozostale: ' + reszta + ' poz' : '') + '.' +
+    ' Pomiar z ' + todayLocal(new Date(miara.zmierzono)) + '.' +
     (miara.niepelne ? ' Pomiar niepelny: pozycja przekroczyla limit wpisow.' : '') +
     // Sesja nieinteraktywna dostaje ten sam raport bez propozycji: kasowanie bez czlowieka
     // przy klawiaturze jest zakazane, wiec proponowanie komendy nie ma do kogo mowic.

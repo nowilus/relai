@@ -202,6 +202,7 @@ z `token-saving-mods` i zapisuje zysk oraz koszt pomocnika do rejestru oszczędn
 - **Pliki robocze po zamkniętych etapach nie zostają na zawsze.** Gdy uzbierają się ponad próg
   z wiersza „Artefakty robocze" w `docs/USTAWIENIA.md` (domyślnie 100 MB), RelAI mówi o tym jednym
   zdaniem na starcie sesji — waga, ile pozycji, trzy najcięższe — i proponuje `/relai-clean`.
+  Liczby pochodzą z pomiaru zrobionego przy poprzednim starcie, żeby sesja na niego nie czekała.
   Przy „kończymy na dziś" pyta o katalogi etapów już zamkniętych. Nic nie znika samo: kasowanie
   wymaga Twojego „tak" na konkretną grupę, plik śledzony przez gita nie jest kandydatem nigdy,
   a Twoją lokalną notatkę chroni linia `# relai: zachowaj` nad wzorcem w `.gitignore`. Poniżej

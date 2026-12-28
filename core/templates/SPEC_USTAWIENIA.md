@@ -350,13 +350,18 @@ dokumentacyjna zatrzymała, nie podnosi sumy — nikt tego nie skasuje, więc po
 takie pozycje byłoby raportem, po którym nie ma czego zrobić.
 
 **Start sesji kończy się na jednym zdaniu.** Dokładnie **jedna** linia `[RelAI artefakty robocze]`:
-waga, liczba pozycji, próg, najwyżej **trzy** najcięższe pozycje z pochodzeniem, reszta jako liczba
-i propozycja `/relai-clean`. Hook niczego nie kasuje, o nic nie pyta i nie zostawia śladu w plikach.
+waga, liczba pozycji, próg, najwyżej **trzy** najcięższe pozycje z pochodzeniem, reszta jako liczba,
+data pomiaru i propozycja `/relai-clean`. Hook niczego nie kasuje i o nic nie pyta.
 W sesji nieinteraktywnej pada ta sama linia **bez** propozycji komendy.
 
-**Start sesji nie skanuje repozytorium.** Hook mierzy katalog roboczy i pliki tymczasowe; pełny
+**Start sesji nie czeka na pomiar.** Hook pokazuje ostatni zapisany wynik
+(`.claude/relai/artefakty-start.json`, poza gitem), a nowy pomiar uruchamia w osobnym procesie, więc
+liczby pochodzą z poprzedniego startu. Pierwszy start w projekcie milczy, bo wyniku jeszcze nie ma.
+Kasowanie i „zachowaj” w `/relai-clean` odświeżają zapisany wynik od razu.
+
+**Start sesji nie skanuje repozytorium.** Pomiar uruchamiany przy starcie obejmuje katalog roboczy i pliki tymczasowe; pełny
 obraz — z plikami nieśledzonymi i ignorowanymi — daje dopiero komenda `/relai-clean`, bo
-`git status --ignored` jest najdroższą częścią pomiaru, a hook startu ma limit czasu.
+`git status --ignored` jest najdroższą częścią pomiaru, a pomiar idzie przy każdym starcie.
 
 **Wartość przełącznika nierozpoznana → raport jest wyłączony** i pada o tym jedno zdanie
 z wypisanymi dozwolonymi brzmieniami. To ten sam wyjątek co przy rotacji, budżecie i przeglądzie

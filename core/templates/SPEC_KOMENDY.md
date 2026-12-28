@@ -265,7 +265,7 @@ piszesz je niezależnie od tego, czy projekt ma słownik włączony. Działa:
 - **artefakty robocze (nowe w 1.8.0), do sekcji „Czego RelAI pilnuje bez proszenia":** gdy pliki
   robocze przekroczą próg z wiersza `Artefakty robocze` w `USTAWIENIA.md` (domyślnie 100 MB),
   start sesji mówi o tym **jednym zdaniem** — waga, liczba pozycji, trzy najcięższe z pochodzeniem
-  — i proponuje `/relai-clean`; rytuał „kończymy na dziś" pyta o katalogi etapów już zamkniętych.
+  — i proponuje `/relai-clean` (liczby z pomiaru zrobionego przy poprzednim starcie); rytuał „kończymy na dziś" pyta o katalogi etapów już zamkniętych.
   Poniżej progu, przy etapie w toku i przy wierszu `wyłączone` nie pada ani jedno słowo. Piszesz
   **efekt i granice ochrony** (plik śledzony przez gita nie jest kandydatem nigdy; lokalną notatkę
   chroni marker), nie nazwę narzędzia liczącego,

@@ -1435,3 +1435,25 @@ Autor: RelAI (Opus 5.6) + Lukasz
 **Do zrobienia przez człowieka:**
 
 - Restart aplikacji albo `/reload-plugins`, żeby otwarte sesje wzięły `relai` 4.2.1.
+
+### 2026-12-28 — Hook startu nie czeka już na skan plików roboczych
+
+Autor: RelAI (Opus 5.6) + Lukasz
+
+**Zrobione:**
+
+- Start sesji pokazuje ostatni zapisany pomiar z datą (`.claude/relai/artefakty-start.json`, poza gitem), a nowy uruchamia w osobnym procesie. Zmiana jest w rdzeniu, więc obejmuje Claude Code i Cursora; Codex tego skanu nie woła.
+- Kasowanie i „zachowaj” w `/relai-clean` od razu odświeżają zapisany wynik. Bramka ochronna i asercje kasowania bez zmian.
+- Pierwszy start w projekcie milczy, a po ręcznym skasowaniu plików jeden start może podać stare liczby.
+- `SPEC_USTAWIENIA.md` wersja 29, `SPEC_KOMENDY.md` wersja 17, akapit w `KOMENDY.md`.
+
+**Zweryfikowane — jak dokładnie:**
+
+- Stary i nowy hook na przemian na klonach repozytorium, po 8 przebiegów: mediana 1311 i 283 ms. Cel „poniżej 250 ms” nieosiągnięty; największa część reszty to wywołania `git`.
+- Dwie sesje `claude -p` w projekcie próbnym: pierwsza bez linii, druga z linią z pomiaru pierwszej, więc Claude Code nie zabija osobnego procesu.
+- Testy z planu zakresu: 1165, 0 porażek (rdzeń procesu 688, panel rdzenia 430, Codex 33, spójność 3, Cursor 11).
+- Ocena wpływu (subagent) wykryła okno konsoli `git` przy każdym starcie i brak zapisu przy pierwszym starcie bez `.claude/relai`; oba poprawione z testami.
+
+**Świadomie odłożone:**
+
+- Cursor sprawdzony tylko testem hooka, nie żywą sesją. Zmiana niewydana.

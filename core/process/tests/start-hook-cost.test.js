@@ -168,7 +168,7 @@ test('start sequence with read memory reads each start document once and builds 
     core.unknownAuthor(dir);
     core.startCost(dir, { markeryGoscia: ['.claude/relai.json'] });
     core.sprawyPrzeterminowane(dir, { markeryGoscia: ['.claude/relai.json'] });
-    core.artefaktyRobocze(dir, { markeryGoscia: ['.claude/relai.json'] });
+    core.artefaktyRobocze(dir, { markeryGoscia: ['.claude/relai.json'], uruchomPomiar: () => {} });
     core.wiekListyModeli(dir, { nazwa: 'MODELE-test.md' });
 
     licznik.przywroc();
@@ -298,6 +298,179 @@ test('the session hook says "copied" only after a real copy and not after compac
     assert.match(zdarzenie('startup', 'k-c2-b'), ZDANIE);
     assert.doesNotMatch(zdarzenie('startup', 'k-c2-c'), ZDANIE);
     assert.doesNotMatch(zdarzenie('compact', 'k-c2-d'), ZDANIE);
+  } finally {
+    fs.rmSync(s.baza, { recursive: true, force: true });
+  }
+});
+
+// --- skan artefaktow poza startem (2026-12-28) -------------------------------------------------
+
+// Projekt z kandydatem ciezszym niz prog 1 MB i wlasnym katalogiem tymczasowym.
+function projektZArtefaktem(s) {
+  zapisz(path.join(s.projekt, 'docs', 'USTAWIENIA.md'),
+    '# USTAWIENIA\n\nWersja RelAI: 3.7.0\n\n| Data | Czego dotyczy | Decyzja |\n|---|---|---|\n' +
+    '| 2026-09-03 | Artefakty robocze | włączone · 1 MB |\n');
+  zapisz(path.join(s.projekt, '.claude', 'relai', '.gitignore'), '*\n');
+  const ciezki = path.join(s.projekt, '.claude', 'relai', 'work', 'STARY', 'E1', 'dane.bin');
+  zapisz(ciezki, Buffer.alloc(2 * 1024 * 1024));
+  return { ciezki, plik: path.join(s.projekt, '.claude', 'relai', 'artefakty-start.json') };
+}
+
+const NARZEDZIE = path.join(ROOT, 'core', 'process', 'work-artifacts.js');
+const narzedzie = (s, ...args) => spawnSync(process.execPath, [NARZEDZIE, ...args],
+  { cwd: s.projekt, env: s.env, encoding: 'utf8', timeout: 60000 });
+
+// Czeka na pomiar inny niz podany; zapis wyniku to ostatni krok osobnego procesu.
+async function czekajNaPomiar(projekt, poprzedni) {
+  for (let i = 0; i < 150; i++) {
+    const w = wa.ostatniPomiar(projekt);
+    if (w && w.zmierzono !== poprzedni) return w.zmierzono;
+    await new Promise((r) => setTimeout(r, 100));
+  }
+  return null;
+}
+
+test('session start launches the scan in a separate process and the next start shows its result', async () => {
+  const s = srodowisko();
+  try {
+    projektZArtefaktem(s);
+    const payload = { hook_event_name: 'SessionStart', source: 'startup', cwd: s.projekt, session_id: 'skan' };
+
+    const pierwszy = hook(payload, s.env);
+    assert.match(pierwszy, /\[RelAI session-context\]/);
+    assert.doesNotMatch(pierwszy, /artefakty robocze\]/);
+    const pomiar = await czekajNaPomiar(s.projekt, '');
+    assert.ok(pomiar, 'osobny proces nie zapisal pomiaru');
+
+    const drugi = hook(payload, s.env);
+    assert.match(drugi, /\[RelAI artefakty robocze\].* waza 2\.0 MB w 1 poz\. przy progu 1 MB/);
+    assert.match(drugi, /Pomiar z \d{4}-\d{2}-\d{2}\./);
+    assert.ok(await czekajNaPomiar(s.projekt, pomiar), 'drugi start nie odswiezyl pomiaru');
+  } finally {
+    fs.rmSync(s.baza, { recursive: true, force: true });
+  }
+});
+
+test('session start reads the saved result and does not walk the work directories itself', () => {
+  const s = srodowisko();
+  const oryginal = wa.artefaktyRobocze;
+  try {
+    projektZArtefaktem(s);
+    const uruchomione = [];
+    wa.artefaktyRobocze = () => { throw new Error('skan w procesie startu'); };
+    const o = { markeryGoscia: ['.claude/relai.json'], uruchomPomiar: (cwd) => uruchomione.push(cwd) };
+
+    assert.deepEqual(core.artefaktyRobocze(s.projekt, o), { wlaczone: true, progMB: 1, brakPomiaru: true });
+    assert.deepEqual(uruchomione, [s.projekt]);
+  } finally {
+    wa.artefaktyRobocze = oryginal;
+    fs.rmSync(s.baza, { recursive: true, force: true });
+  }
+});
+
+test('a disabled row launches no scan and a damaged result file stays silent', () => {
+  const s = srodowisko();
+  try {
+    const { plik } = projektZArtefaktem(s);
+    const uruchomione = [];
+    const o = { markeryGoscia: ['.claude/relai.json'], uruchomPomiar: (cwd) => uruchomione.push(cwd) };
+    for (const tresc of ['{"suma":', 'null', '{"suma":1,"pozycji":1,"zmierzono":"2026-12-28T10:00:00Z","najciezsze":[{}]}']) {
+      fs.writeFileSync(plik, tresc);
+      assert.deepEqual(core.artefaktyRoboczeReport(core.artefaktyRobocze(s.projekt, o)), [], tresc);
+    }
+    assert.equal(uruchomione.length, 3);
+
+    zapisz(path.join(s.projekt, 'docs', 'USTAWIENIA.md'),
+      '# USTAWIENIA\n\nWersja RelAI: 3.7.0\n\n| Data | Czego dotyczy | Decyzja |\n|---|---|---|\n' +
+      '| 2026-09-03 | Artefakty robocze | wyłączone |\n');
+    assert.deepEqual(core.artefaktyRobocze(s.projekt, o), { wlaczone: false });
+    assert.equal(uruchomione.length, 3);
+  } finally {
+    fs.rmSync(s.baza, { recursive: true, force: true });
+  }
+});
+
+test('deleting artifacts refreshes the saved result, so the next start does not report them', () => {
+  const s = srodowisko();
+  try {
+    const { ciezki, plik } = projektZArtefaktem(s);
+    assert.equal(narzedzie(s, 'pomiar', s.projekt).status, 0);
+    assert.equal(wa.ostatniPomiar(s.projekt).pozycji, 1);
+
+    const lista = path.join(s.tmp, 'lista.json');
+    fs.writeFileSync(lista, JSON.stringify([path.dirname(ciezki)]));
+    const w = narzedzie(s, 'kasuj', lista);
+    assert.equal(w.status, 0, w.stdout + w.stderr);
+    assert.equal(fs.existsSync(ciezki), false);
+    assert.equal(wa.ostatniPomiar(s.projekt).suma, 0);
+
+    // Projekt bez zapisanego wyniku: kasowanie go nie zaklada.
+    fs.rmSync(plik);
+    assert.equal(narzedzie(s, 'kasuj', lista).error, undefined);
+    assert.equal(fs.existsSync(plik), false);
+  } finally {
+    fs.rmSync(s.baza, { recursive: true, force: true });
+  }
+});
+
+test('keeping an artifact refreshes the saved result', () => {
+  const s = srodowisko();
+  try {
+    projektZArtefaktem(s);
+    assert.equal(narzedzie(s, 'pomiar', s.projekt).status, 0);
+    assert.equal(narzedzie(s, 'zachowaj', '.claude/relai/work/STARY/E1').status, 0);
+    assert.equal(wa.ostatniPomiar(s.projekt).suma, 0);
+  } finally {
+    fs.rmSync(s.baza, { recursive: true, force: true });
+  }
+});
+
+test('the detached scan runs git without a console window', () => {
+  const zrodlo = fs.readFileSync(NARZEDZIE, 'utf8');
+  const wywolania = zrodlo.split('execFileSync(').slice(1);
+  assert.ok(wywolania.length > 0);
+  for (const w of wywolania) assert.ok(w.split('});')[0].includes('windowsHide: true'), w.slice(0, 60));
+});
+
+test('the first start in a project without .claude/relai still saves a result', async () => {
+  const s = srodowisko();
+  try {
+    projektZArtefaktem(s);
+    fs.rmSync(path.join(s.projekt, '.claude'), { recursive: true });
+    hook({ hook_event_name: 'SessionStart', source: 'startup', cwd: s.projekt, session_id: 'swiezy' }, s.env);
+    assert.ok(await czekajNaPomiar(s.projekt, ''), 'pierwszy start bez zapisanego pomiaru');
+  } finally {
+    fs.rmSync(s.baza, { recursive: true, force: true });
+  }
+});
+
+test('the Cursor hook shows the saved result, and a background agent gets no command proposal', async () => {
+  const s = srodowisko();
+  try {
+    projektZArtefaktem(s);
+    assert.equal(narzedzie(s, 'pomiar', s.projekt).status, 0);
+    const cursor = path.join(ROOT, 'adapters', 'cursor', 'hooks', 'session-context.js');
+    for (const wTle of [false, true]) {
+      const przed = wa.ostatniPomiar(s.projekt).zmierzono;
+      const r = spawnSync(process.execPath, [cursor], {
+        input: JSON.stringify({ hook_event_name: 'sessionStart', workspace_roots: [s.projekt], cwd: s.projekt, is_background_agent: wTle }),
+        cwd: s.projekt, encoding: 'utf8', env: s.env, timeout: 60000,
+      });
+      const linia = JSON.parse(r.stdout).additional_context.split('\n').find((l) => l.startsWith('[RelAI artefakty robocze]'));
+      assert.ok(linia, r.stdout.slice(0, 200) + r.stderr);
+      assert.equal(linia.includes('/relai-clean'), !wTle);
+      assert.ok(await czekajNaPomiar(s.projekt, przed), 'Cursor nie uruchomil pomiaru');
+    }
+  } finally {
+    fs.rmSync(s.baza, { recursive: true, force: true });
+  }
+});
+
+test('the measurement writes nothing where .claude/relai does not exist', () => {
+  const s = srodowisko();
+  try {
+    assert.equal(narzedzie(s, 'pomiar', s.projekt).status, 1);
+    assert.equal(fs.existsSync(path.join(s.projekt, '.claude')), false);
   } finally {
     fs.rmSync(s.baza, { recursive: true, force: true });
   }
