@@ -1,242 +1,376 @@
 {
-  "meta": {
-    "tytul": "RelAI: Twój projekt pamięta wszystko",
-    "opis": "RelAI trzyma pamięć projektu w zwykłych plikach obok kodu, więc każda sesja z agentem AI zaczyna tam, gdzie skończyła poprzednia. Claude Code, Cursor i Codex."
-  },
-  "nawigacja": {
-    "etykieta": "Mapa biurka",
-    "jezykEtykieta": "English",
-    "jezykKod": "en",
-    "jezykSciezka": "",
-    "jezykNazwa": "Język"
-  },
-  "hero": {
-    "id": "biurko",
-    "nazwa": "Biurko",
-    "naglowek": "Twój projekt pamięta wszystko.",
-    "zdanie": "Zwykłe pliki obok kodu pamiętają to, co agent AI zapomina. Każda sesja zaczyna tam, gdzie skończyła poprzednia.",
-    "wezwanie": "Zainstaluj",
-    "wezwanieTelefon": "Jak zacząć"
-  },
-  "przystanki": [
-    {
-      "id": "amnezja",
-      "nazwa": "Amnezja",
-      "naglowek": "Każda sesja zaczyna od zera.",
-      "tekst": "Tłumaczysz projekt od nowa, szukasz wczorajszej decyzji i drugi raz poprawiasz ten sam błąd.",
-      "liczbaKomend": false
-    },
-    {
-      "id": "porzadek",
-      "nazwa": "Porządek",
-      "naglowek": "Pamięć mieszka w plikach.",
-      "tekst": "Stan, dziennik, lekcje i decyzje to zwykłe pliki Markdown obok kodu. Sesja czyta je na starcie i dopisuje w trakcie pracy.",
-      "liczbaKomend": false
-    },
-    {
-      "id": "plan",
-      "nazwa": "Plan",
-      "naglowek": "Plan, który się nie rozjeżdża.",
-      "tekst": "Duża praca idzie etapami. Po akceptacji plan jest zamrożony, a każdy etap rusza w świeżej sesji.",
-      "liczbaKomend": false
-    },
-    {
-      "id": "panel",
-      "nazwa": "Panel",
-      "naglowek": "Wszystko widać nad promptem.",
-      "tekst": "Paski w oknie Claude Code pokazują etapy planu, następny krok, agentów, limity i koszt sesji. Kokpit /relai-mods pokazuje pluginy i hooki i włącza je jednym przyciskiem.",
-      "liczbaKomend": false
-    },
-    {
-      "id": "komendy",
-      "nazwa": "Komendy",
-      "naglowek": "komend albo zwykłe zdania.",
-      "tekst": "„Kontynuujemy pracę”, „kończymy na dziś”: RelAI rozumie frazy i ma komendy na etap, odnogę, kopię zapasową i przegląd.",
-      "liczbaKomend": true
-    }
+  "title": "RelAI: Twój projekt pamięta wszystko",
+  "description": "RelAI prowadzi projekt razem z Claude. Zapisuje ustalenia w plikach obok kodu, pilnuje planu i zawsze wie, na czym stanęło.",
+  "skip": "Przejdź do treści",
+  "menu": "Główna",
+  "open": "Menu",
+  "nav": [
+    [
+      "pamiec",
+      "Pamięć"
+    ],
+    [
+      "plan",
+      "Plan"
+    ],
+    [
+      "mody",
+      "Mody"
+    ],
+    [
+      "instalacja",
+      "Instalacja"
+    ],
+    [
+      "pytania",
+      "Pytania"
+    ]
   ],
-  "instalacja": {
-    "id": "instalacja",
-    "nazwa": "Instalacja",
-    "naglowek": "Zacznij tutaj.",
-    "tekst": "Wybierz narzędzie i składniki. Komendę kopiujesz albo otwierasz w terminalu i wysyłasz ją sam, Enterem."
-  },
-  "konfigurator": {
-    "tryb": "Co robisz",
-    "instaluje": "Instaluję",
-    "aktualizuje": "Aktualizuję",
-    "narzedzie": "Narzędzie",
-    "skladniki": "Składniki",
-    "relai": "RelAI, pamięć projektu",
-    "panel": "Panel",
-    "postep": "Agenci sesji",
-    "cache": "Cache i limity",
-    "wczesny": "wczesny dostęp",
-    "komendyEtykieta": "Komendy do wklejenia w terminalu",
-    "kopiuj": "Kopiuj",
-    "skopiowano": "Skopiowano",
-    "zaznaczono": "Zaznaczone. Skopiuj skrótem Ctrl+C.",
-    "terminal": "Otwórz w terminalu",
-    "aplikacja": "Otwórz w aplikacji",
-    "uwagaLink": "Link tylko wpisuje polecenie. Wysyłasz je sam, Enterem.",
-    "brakSchematu": "Nic się nie otworzyło? Skopiuj komendy i wklej je w terminalu. Link działa, gdy Claude Code jest zainstalowany.",
-    "brakWyboru": "Wybierz co najmniej jeden składnik.",
-    "wersje": "Aktualne wersje",
-    "ekran": {
-      "tytul": "RelAI · instalacja",
-      "wroc": "Wróć do biurka",
-      "etykieta": "Ekran laptopa z konfiguratorem instalacji. Enter przybliża ekran, Escape oddala."
-    },
-    "uwagi": {
-      "brakWyboru": "Wybierz co najmniej jeden składnik.",
-      "panelTylkoClaude": "Panele i paski nad promptem działają tylko w Claude Code.",
-      "panelBezRelai": "Bez RelAI paski milczą: pokazują się tylko w projekcie RelAI.",
-      "restart": "Po instalacji albo aktualizacji zamknij i otwórz całą aplikację.",
-      "sciezkaWindows": "Na Windows zamiast ~/narzedzia/relai użyj C:/Narzedzia/relai."
-    }
-  },
-  "scena": {
-    "karteczki": ["o czym rozmawialiśmy?", "jaka była ta decyzja?", "znowu ten sam błąd", "tłumaczę projekt trzeci raz", "gdzie skończyliśmy?", "dlaczego tak?", "który plik?"],
-    "dokumenty": [
-      { "tytul": "Stan", "plik": "STATE.md" },
-      { "tytul": "Dziennik", "plik": "DZIENNIK.md" },
-      { "tytul": "Lekcje", "plik": "LEKCJE.md" },
-      { "tytul": "Decyzje", "plik": "DECYZJE.md" }
+  "install": "Zainstaluj",
+  "cta": "Zainstaluj RelAI",
+  "code": "Kod na GitHubie",
+  "h1": "Twój projekt<br>pamięta wszystko.",
+  "lead": "RelAI prowadzi projekt razem z Claude. Zapisuje ustalenia, pilnuje planu i zawsze wie, na czym stanęło.",
+  "what": "Darmowa wtyczka do Claude Code, Cursora i Codeksa. Działa na Twoim komputerze.",
+  "window": {
+    "project": "Księgarnia",
+    "sample": "projekt przykładowy",
+    "said": "kontynuujemy pracę",
+    "reply": [
+      "Jesteśmy w etapie <b>E3, Płatności kartą</b>. Gotowe są 3 z 5 punktów.",
+      "Wczoraj ustaliliśmy, że rabat liczy się od ceny z podatkiem. Zapisałem to w decyzjach.",
+      "Zostało sprawdzić, co widzi klient, gdy bank odrzuci kartę. Zacząć od tego?"
     ],
-    "teczka": "Plan",
-    "etapy": [
-      { "nazwa": "E1 · Wywiad i plan", "stan": "zrobiony", "status": "zrealizowany" },
-      { "nazwa": "E2 · Szkielet", "stan": "zrobiony", "status": "zrealizowany" },
-      { "nazwa": "E3 · Pierwsza wersja", "stan": "biezacy", "status": "w toku" },
-      { "nazwa": "E4 · Testy", "stan": "czeka", "status": "oczekuje" },
-      { "nazwa": "E5 · Wydanie", "stan": "czeka", "status": "oczekuje" }
+    "prompt": "Napisz wiadomość…",
+    "bars": "Paski RelAI nad polem wiadomości: plan z etapami, dwóch pracujących agentów, limity i koszt sesji.",
+    "tabs": [
+      "Teraz",
+      "Komendy",
+      "Koszty",
+      "Dokumenty",
+      "Mapa",
+      "Pomoc"
     ],
-    "przyklad": "dane przykładowe"
+    "panels": [
+      "Panel RelAI, zakładka Teraz: etap Płatności kartą z trzema z pięciu punktów, koszt sesji, zostało 59 % limitu tygodnia, pięć zmienionych dokumentów.",
+      "Zakładka Komendy: kafle z komendami RelAI i modów, każda z ikoną i krótkim opisem.",
+      "Zakładka Koszty: wydatek sesji i etapu, oszczędność z pamięci podręcznej, limity planu.",
+      "Zakładka Dokumenty: półka z dokumentami projektu i lista zmienionych od ostatniego zapisu.",
+      "Zakładka Mapa: droga przez sześć etapów planu, dwa zamknięte, trzeci w toku.",
+      "Zakładka Pomoc: zdania, które wystarczy napisać, na przykład „kontynuujemy pracę”."
+    ],
+    "tablist": "Zakładki panelu RelAI"
   },
-  "zaslona": {
-    "napis": "Rozkładam biurko"
-  },
-  "plakat": {
-    "alt": "Biurko nocą w świetle lampy: korkowa tablica z kartką RelAI, otwarta teczka z planem, laptop z paskami panelu, kubek i karteczki rozrzucone po blacie, za oknem miasto."
-  },
-  "szuflady": {
-    "etykieta": "Szuflady",
-    "zamknij": "Zamknij",
-    "dokumenty": {
-      "id": "szuflada-dokumenty",
-      "nazwa": "Dokumenty",
-      "tytul": "Cztery pliki pamięci",
-      "tekst": "Każdy plik odpowiada na inne pytanie z karteczek. Sesja czyta je na starcie, a w trakcie pracy dopisuje nowe wpisy."
-    },
-    "teczka": {
-      "id": "szuflada-teczka",
-      "nazwa": "Teczka",
-      "tytul": "Plan z etapami",
-      "tekst": "Plan powstaje po wywiadzie i po akceptacji jest zamrożony. Zmiany idą datowanymi aneksami, a każdy etap rusza w świeżej sesji i kończy się wpisem do dziennika."
-    },
-    "laptop": {
-      "id": "szuflada-laptop",
-      "nazwa": "Laptop",
-      "tytul": "Paski nad promptem",
-      "tekst": "Trzy paski w oknie Claude Code: szlak etapów planu, agenci sesji oraz cache z limitami, kontekstem i kosztem.",
-      "zakladki": "Paski panelu"
-    },
-    "pudelko": {
-      "id": "szuflada-pudelko",
-      "nazwa": "Pudełko",
-      "tytul": "komend w pudełku",
-      "tekst": "Każda fiszka to jedna komenda: do czego służy i co wpisać."
-    }
-  },
-  "film": {
-    "pasek": "Na skróty",
-    "ladowanie": "Ładuję stronę",
-    "hero": {
-      "linie": ["Twój projekt", "pamięta wszystko."],
-      "okno": "nowa sesja",
-      "czat": "Od czego zaczynamy?",
-      "notatka": "o czym rozmawialiśmy?"
-    },
-    "amnezja": {
-      "zdania": ["Tłumaczysz projekt od nowa.", "Szukasz wczorajszej decyzji.", "Drugi raz poprawiasz ten sam błąd."]
-    },
-    "pamiec": {
-      "przyklad": "wpisy przykładowe",
-      "dokumenty": [
-        { "tytul": "Stan", "plik": "STATE.md", "wpisy": [
-          { "pytanie": "gdzie skończyliśmy?", "wpis": "Etap E3 w toku: testy płatności" },
-          { "pytanie": "tłumaczę projekt trzeci raz", "wpis": "Sklep: koszyk, faktury, płatności kartą" }
-        ] },
-        { "tytul": "Dziennik", "plik": "DZIENNIK.md", "wpisy": [
-          { "pytanie": "co ustaliliśmy wczoraj?", "wpis": "14.10 · ustalony wzór faktury" },
-          { "pytanie": "który plik?", "wpis": "14.10 · zmiany w src/platnosci/" }
-        ] },
-        { "tytul": "Lekcje", "plik": "LEKCJE.md", "wpisy": [
-          { "pytanie": "znowu ten sam błąd", "wpis": "L-07 · daty zawsze w UTC" },
-          { "pytanie": "jak to się testuje?", "wpis": "L-08 · płatności testujemy na sandboxie" }
-        ] },
-        { "tytul": "Decyzje", "plik": "DECYZJE.md", "wpisy": [
-          { "pytanie": "jaka była ta decyzja?", "wpis": "D-12 · baza: Postgres" },
-          { "pytanie": "dlaczego tak?", "wpis": "D-12 · powód: transakcje" }
-        ] }
+  "memory": {
+    "h2": "Rozmowa się kończy. Ustalenia zostają.",
+    "p": "Czat z AI zapomina wszystko, gdy go zamkniesz. RelAI wyłapuje z rozmowy to, co ważne, i zapisuje w zwykłych plikach obok kodu.",
+    "talk": "W rozmowie",
+    "files": "Pamięć projektu",
+    "guide": "Przewodnik RelAI siedzi na składanym stołku, pochylony nad dziennikiem na kolanach, i zapisuje dzień.",
+    "pairs": [
+      [
+        "Rabat liczymy od ceny z podatkiem, dobra?",
+        "humanize",
+        "Decyzje",
+        "Rabat liczony od ceny z podatkiem."
+      ],
+      [
+        "Czemu ta data znowu się przesunęła?",
+        "help",
+        "Lekcje",
+        "Daty zapisujemy w jednej strefie czasowej."
+      ],
+      [
+        "Zwroty zróbmy dopiero po płatnościach.",
+        "changelog",
+        "Dziennik",
+        "Zwroty przeniesione do następnego etapu."
+      ],
+      [
+        "Kończę na dziś, zostały dwa testy.",
+        "stage",
+        "Stan",
+        "Płatności: zostały dwa testy."
       ]
+    ]
+  },
+  "plan": {
+    "h2": "Duże zadanie idzie etapami.",
+    "p": "Z jednego „zróbmy sklep” powstaje droga, którą da się przejść. Zawsze widać, ile już za Tobą i co jest następne.",
+    "map": "Rozłożona mapa, z której wyrasta prawdziwy teren: droga prowadzi przez sześć drogowskazów na szczyt z chorągiewką, a przewodnik stoi przy trzecim.",
+    "name": "Plan koszyka",
+    "list": "Etapy planu",
+    "states": {
+      "done": "gotowe",
+      "now": "w toku",
+      "wait": "czeka"
     },
-    "plan": {
-      "tytul": "Plan PŁATNOŚCI",
-      "pieczatka": "zaakceptowany · zamrożony",
-      "przyklad": "plan przykładowy"
-    },
-    "panel": {
-      "okno": "Claude Code",
-      "czat": { "ja": "kontynuujemy pracę", "odpowiedz": "Wracam do etapu E3: testy płatności odrzuconych. Zostały 3 punkty weryfikacji." },
-      "przyklad": "dane przykładowe"
-    },
-    "komendy": {
-      "przewin": "Przewiń w bok albo przeciągnij"
-    },
-    "instalacja": {
-      "reflektor": "Twoja komenda, Twój Enter",
-      "telefon": {
-        "tekst": "RelAI instalujesz na komputerze, w Claude Code, Cursorze albo Codeksie. Wyślij sobie link albo skopiuj komendy na później.",
-        "wyslij": "Wyślij sobie link",
-        "kopiuj": "Kopiuj komendy",
-        "linkSkopiowany": "Link skopiowany. Otwórz go na komputerze.",
-        "skopiowano": "Komendy skopiowane.",
-        "blad": "Schowek jest niedostępny w tej przeglądarce."
+    "stages": [
+      {
+        "name": "Ceny i rabaty",
+        "state": "done",
+        "note": "Zamknięty 4 grudnia, z wpisem w dzienniku.",
+        "checks": [
+          "Rabat liczony od ceny z podatkiem",
+          "Ceny zgadzają się co do grosza",
+          "Stare zamówienia bez zmian"
+        ]
+      },
+      {
+        "name": "Koszyk",
+        "state": "done",
+        "note": "Zamknięty 9 grudnia, z wpisem w dzienniku.",
+        "checks": [
+          "Koszyk pamięta książki po zamknięciu strony",
+          "Zmiana liczby sztuk przelicza sumę",
+          "Pusty koszyk mówi, co dalej"
+        ]
+      },
+      {
+        "name": "Płatności kartą",
+        "state": "now",
+        "note": "Gotowe są 3 z 5 punktów.",
+        "checks": [
+          "Karta przyjęta, zamówienie zapisane",
+          "Potwierdzenie przychodzi pocztą",
+          "Podwójne kliknięcie nie płaci dwa razy",
+          "Płatność odrzucona",
+          "Kwota na karcie równa sumie w koszyku"
+        ],
+        "closed": 3
+      },
+      {
+        "name": "Zwroty",
+        "state": "wait",
+        "note": "Ruszy po Twoim „tak”.",
+        "checks": [
+          "Zwrot całości i jednej książki",
+          "Pieniądze wracają na tę samą kartę",
+          "Klient widzi, na czym stoi zwrot"
+        ]
+      },
+      {
+        "name": "Faktury",
+        "state": "wait",
+        "note": "Ruszy po Twoim „tak”.",
+        "checks": [
+          "Numer faktury bez przerw",
+          "Faktura do pobrania z konta",
+          "Korekta po zwrocie"
+        ]
+      },
+      {
+        "name": "Wdrożenie",
+        "state": "wait",
+        "note": "Ruszy po Twoim „tak”.",
+        "checks": [
+          "Kopia sklepu przed zmianą",
+          "Zamówienie próbne przechodzi całe",
+          "Droga powrotu sprawdzona"
+        ]
       }
-    }
-  },
-  "znaczniki": { "zajrzyj": "Zajrzyj", "przybliz": "Przybliż ekran" },
-  "brakSceny":{
-    "tekst":"Przeglądarka nie pokazuje sceny 3D, więc widzisz tę samą treść na zdjęciach biurka.",
-    "jak":"Jak włączyć 3D?",
-    "kroki":[
-      "Chrome, Brave, Edge: Ustawienia → System → włącz akcelerację (przyspieszanie) grafiki i uruchom przeglądarkę ponownie.",
-      "Firefox: Ustawienia → Ogólne → Wydajność → odznacz ustawienia zalecane i włącz akcelerację sprzętową.",
-      "Dalej bez sceny? Sprawdź, czy przeglądarka jest aktualna, i odśwież stronę."
     ],
-    "zwin":"Zwiń notatkę",
-    "krotko":"Widok bez 3D"
+    "points": [
+      [
+        "Najpierw pytania.",
+        "Gdy czegoś brakuje, RelAI pyta, zanim ułoży plan. Odpowiedzi trafiają do planu."
+      ],
+      [
+        "Potem Twoje „tak”.",
+        "Przed każdym etapem widzisz, co się zmieni i jak to sprawdzić."
+      ],
+      [
+        "Na końcu sprawdzenie.",
+        "Etap zamyka się dopiero wtedy, gdy przejdą wszystkie jego punkty."
+      ]
+    ]
   },
-  "stopka": {
-    "licencja": "Licencja MIT",
-    "kod": "Kod na GitHubie"
-  },
-  "publikacja": {
-    "ankietaAdres": "https://tally.so/r/BE4lQ5",
-    "uwagi": "Zgłoś uwagę",
-    "kolofon": {
-      "zdanie": "Ta sama historia, przy",
-      "akcent": "biurku 3D",
-      "obwod": "ANKIETA · 1 MINUTA ·",
-      "srodek": "Głosuj"
+  "mods": {
+    "h2": "Wszystko widać obok rozmowy.",
+    "p": "Mody to małe dodatki, które pokazują RelAI w oknie Claude Code. Jest ich dziewięć, każdy instalujesz osobno.",
+    "team": [
+      "Wiesz, kto nad czym pracuje",
+      "Claude dzieli większą pracę między pomocników. Każdy ma swoją postać, zadanie, czas i koszt."
+    ],
+    "teamAlt": "Sowa, bóbr i lis pracują przy jednym stole z pnia: jedno czyta kartkę, drugie pisze na laptopie, trzecie ogląda mapę przez lupę.",
+    "agentsBar": "Pasek agentów: lis szuka słowa „rabat”, sowa czyta plan.",
+    "limits": [
+      "Limit Claude Cię nie zaskoczy",
+      "Fiolka opróżnia się razem z limitem. Zanim się skończy, RelAI proponuje zapisać pracę i wrócić do niej po odnowieniu."
+    ],
+    "limitsAlt": "Drewniany stojak z trzema fiolkami: jedna prawie pełna, druga w połowie, trzecia na dnie. Na stojaku budzik, przed nim moneta.",
+    "limitsBar": "Pasek limitów: limit pięciogodzinny, czas do odnowienia, limit tygodnia i koszt sesji.",
+    "list": "Lista modów",
+    "all": {
+      "relai-panel": {
+        "name": "Panel",
+        "note": "Plan, koszty i dokumenty pod ręką, z przyciskami zamiast komend."
+      },
+      "relai-progress": {
+        "name": "Agenci",
+        "note": "Pasek i lista pomocników, z postaciami i kosztem każdego."
+      },
+      "relai-cache-keeper": {
+        "name": "Limity i koszt",
+        "note": "Ile zostało limitu i miejsca w rozmowie, ile kosztuje sesja."
+      },
+      "relai-mods": {
+        "name": "Kokpit modów",
+        "note": "Wszystkie mody na jednej liście, z przełącznikami."
+      },
+      "relai-browser": {
+        "name": "Mniejsze obrazy",
+        "note": "Zmniejsza zrzuty ekranu, więc zużywają mniej limitu."
+      },
+      "relai-input-router": {
+        "name": "Długie pliki",
+        "note": "Duży plik czyta najpierw tańszy model i robi z niego notatki."
+      },
+      "relai-model-router": {
+        "name": "Dobór modelu",
+        "note": "Pomocnik dostaje najtańszy model, który udźwignie zadanie."
+      },
+      "relai-effort": {
+        "name": "Dobór wysiłku",
+        "note": "Przy dużym zadaniu podpowiada, jak długo Claude ma myśleć."
+      },
+      "relai-research": {
+        "name": "Szukanie w sieci",
+        "note": "Bada pytanie i cytuje strony, które naprawdę przeczytał."
+      }
     },
-    "notki": {
-      "drugaNad": "druga wersja",
-      "druga": "film →",
-      "ankietaNad": "która lepsza?",
-      "ankieta": "ankieta, 1 min",
-      "uwagiNad": "coś nie gra?"
+    "note": "Mody działają tylko w Claude Code i są we wczesnym dostępie."
+  },
+  "setup": {
+    "h2": "Zapakuj tylko to, czego potrzebujesz.",
+    "p": "Zaznacz składniki, a dostaniesz gotowe polecenia. Wystarczy je skopiować i wkleić.",
+    "pack": "Otwarty niebieski plecak, a w nim dziennik, mapa, luneta, stoper i fiolka. Obok czekają kompas i karabinek.",
+    "form": "Wybór składników instalacji",
+    "mode": "Co chcesz zrobić",
+    "modes": [
+      [
+        "instaluje",
+        "Zainstalować"
+      ],
+      [
+        "aktualizuje",
+        "Zaktualizować"
+      ]
+    ],
+    "tool": "Narzędzie",
+    "tools": [
+      [
+        "claude",
+        "Claude Code"
+      ],
+      [
+        "cursor",
+        "Cursor"
+      ],
+      [
+        "codex",
+        "Codex"
+      ]
+    ],
+    "parts": "Składniki",
+    "core": [
+      "RelAI",
+      "pamięć projektu, plan i komendy"
+    ],
+    "extra": "Na start polecamy trzy zaznaczone mody. Działają tylko w Claude Code i są we wczesnym dostępie. <a href=\"#mody\">Co robi każdy z nich</a>",
+    "commands": "Polecenia do terminala",
+    "place": "tu wpisz ścieżkę folderu projektu",
+    "needs": "Potrzebny jest <a href=\"https://nodejs.org\">Node.js</a> 14 albo nowszy, a przy Cursorze i Codeksie także <a href=\"https://git-scm.com\">Git</a>. Mody wymagają Claude Code 2.1.332 albo nowszego.",
+    "plain": "Przeglądarka nie uruchamia skryptów, więc widzisz polecenia dla Claude Code. Polecenia dla Cursora i Codeksa są w <a href=\"https://github.com/nowilus/relai/blob/main/docs/INSTALACJA.md\">instrukcji instalacji</a>.",
+    "steps": [
+      "Otwórz terminal. W Windows to program PowerShell.",
+      "Wklej polecenia i naciśnij Enter.",
+      "Zamknij i otwórz aplikację, wejdź do folderu projektu i napisz: <b>zacznijmy projekt</b>."
+    ],
+    "shortcut": "Masz już Claude Code? Polecenia mogą się w nim otworzyć same. Zostaje Ci Enter.",
+    "ui": {
+      "jezyk": "pl",
+      "kopiuj": "Kopiuj",
+      "skopiowano": "Skopiowane",
+      "zaznaczono": "Zaznaczone. Skopiuj skrótem Ctrl+C.",
+      "terminal": "Otwórz w terminalu",
+      "aplikacja": "Otwórz w aplikacji",
+      "brakSchematu": "Nic się nie otworzyło? Skopiuj polecenia i wklej je w terminalu.",
+      "brakWyboru": "Zaznacz co najmniej jeden składnik.",
+      "zmiana": [
+        "polecenie",
+        "polecenia",
+        "poleceń"
+      ],
+      "bezModow": "Mody są niedostępne.",
+      "folder": "<folder-projektu>",
+      "uwagi": {
+        "panelBezRelai": "Bez RelAI część modów nie pokaże nic: czytają pamięć projektu.",
+        "innyFolder": "Masz RelAI w innym folderze niż narzedzia/relai w katalogu domowym? Zmień ścieżkę w poleceniach."
+      }
+    },
+    "phone": {
+      "h3": "Czytasz na telefonie?",
+      "p": "RelAI instaluje się na komputerze. Wyślij sobie link i wróć do niego przy biurku.",
+      "send": "Wyślij sobie link",
+      "copied": "Link skopiowany",
+      "failed": "Nie udało się skopiować. Zaznacz adres strony w pasku przeglądarki."
     }
+  },
+  "questions": {
+    "h2": "Zanim zaczniesz",
+    "list": [
+      [
+        "Czy muszę umieć programować?",
+        "Nie. Piszesz zwykłymi zdaniami, na przykład „kontynuujemy pracę” albo „przygotuj plan”. Potrzebujesz folderu z projektem i jednego z trzech narzędzi: Claude Code, Cursora albo Codeksa."
+      ],
+      [
+        "Gdzie trafia to, co RelAI zapisuje?",
+        "Do zwykłych plików tekstowych w folderze Twojego projektu. RelAI nie ma własnego serwera ani konta. Część modów daje innemu modelowi Claude do przeczytania długi plik, zrzut ekranu albo treść zadania. Pytają o zgodę raz na projekt."
+      ],
+      [
+        "Ile to kosztuje?",
+        "RelAI jest darmowy, na licencji MIT. Płacisz tylko za narzędzie, w którym pracujesz."
+      ],
+      [
+        "Mam już projekt. Czy RelAI coś zepsuje?",
+        "Polecenie <code>/relai-adopt</code> najpierw robi pełną kopię, potem pokazuje listę zmian i czeka na Twoją zgodę. Kodu nie rusza."
+      ],
+      [
+        "Czy zadziała na claude.ai?",
+        "Nie. RelAI potrzebuje folderu na komputerze, a czat w przeglądarce go nie ma."
+      ],
+      [
+        "Co zostanie, gdy go odinstaluję?",
+        "Wszystkie dokumenty. Otworzysz je w każdym edytorze, także bez RelAI."
+      ]
+    ]
+  },
+  "end": {
+    "h2": "Jutro zaczniesz tam, gdzie dziś skończysz.",
+    "camp": "Obóz na szlaku pod wieczór: przewodnik grzeje ręce o kubek przy ognisku, zamknięty dziennik leży obok na pniu, lis śpi, a sowa drzemie."
+  },
+  "foot": {
+    "label": "Stopka",
+    "links": [
+      [
+        "Kod na GitHubie",
+        "https://github.com/nowilus/relai"
+      ],
+      [
+        "Instrukcja instalacji",
+        "https://github.com/nowilus/relai/blob/main/docs/INSTALACJA.md"
+      ],
+      [
+        "Przewodnik",
+        "https://github.com/nowilus/relai/blob/main/docs/PRZEWODNIK.md"
+      ],
+      [
+        "Zgłoś problem",
+        "https://github.com/nowilus/relai/issues"
+      ]
+    ],
+    "licence": "Licencja MIT",
+    "version": "Wersja"
   }
 }

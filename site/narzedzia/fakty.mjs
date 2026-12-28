@@ -103,7 +103,7 @@ function collectVersions(repoRoot) {
   return Object.fromEntries(plugins.map(({ name, version }) => [name, version]));
 }
 
-function collectCommands(repoRoot, names) {
+export function collectCommands(repoRoot, names) {
   const dir = join(repoRoot, 'adapters', 'claude-code', 'commands');
   if (!existsSync(dir)) throw new Error(`Missing directory: ${dir}`);
   const files = readdirSync(dir).filter((f) => f.endsWith('.md')).sort();
@@ -117,7 +117,7 @@ function collectCommands(repoRoot, names) {
       throw new Error(`${path}: ${err.message}`);
     }
     const pl = Object.hasOwn(names, nazwa) ? names[nazwa] : undefined;
-    if (!pl) throw new Error(`Command ${nazwa} is missing from NAMES in core/panel/theme.mjs`);
+    if (!pl?.[0] || !pl[1]) throw new Error(`Command ${nazwa} has no name or no sentence in NAMES in core/panel/theme.mjs`);
     return { nazwa, opisEn: firstSentence(description), nazwaPl: pl[0], opisPl: pl[1] };
   });
 }

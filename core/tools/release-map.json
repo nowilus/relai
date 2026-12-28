@@ -16,14 +16,13 @@
         "adapters/codex/skills (generator)",
         "adapters/cursor/README.md",
         "adapters/claude-code/commands/relai-update.md",
-        "site/tresc/en.json (film.fiszki)",
         "film: CYKL i rekwizyt w src/sceny/komendy/",
         "history.md",
         "docs/ARTEFAKTY.md"
       ],
       "kontrole": [
         "readme-komendy",
-        "strona-komendy",
+        "strona-fakty",
         "film-komendy",
         "film-rekwizyty",
         "generator-codex",
@@ -204,12 +203,13 @@
       "komponenty": [
         "kopie rdzenia w modach (sync-panel-core)",
         "film: paski.json i manifest (paski)",
-        "strona: nazwy PL komend przez fakty"
+        "strona: nazwy PL komend przez fakty, rysunki okna panelu (site/narzedzia/makiety.mjs)"
       ],
       "kontrole": [
         "sync-panel-core",
         "film-paski",
-        "strona-komendy"
+        "strona-fakty",
+        "testy-strony"
       ]
     },
     {
@@ -294,6 +294,7 @@
         "walidator",
         "readme-mody",
         "strona-fakty",
+        "strona-mody",
         "plugin-test"
       ]
     },
@@ -313,6 +314,7 @@
         "walidator",
         "readme-mody",
         "strona-fakty",
+        "strona-mody",
         "plugin-test"
       ]
     },
@@ -332,6 +334,7 @@
         "walidator",
         "readme-mody",
         "strona-fakty",
+        "strona-mody",
         "plugin-test"
       ]
     },
@@ -351,6 +354,7 @@
         "walidator",
         "readme-mody",
         "strona-fakty",
+        "strona-mody",
         "plugin-test"
       ]
     },
@@ -370,6 +374,7 @@
         "walidator",
         "readme-mody",
         "strona-fakty",
+        "strona-mody",
         "plugin-test"
       ]
     },
@@ -389,6 +394,7 @@
         "walidator",
         "readme-mody",
         "strona-fakty",
+        "strona-mody",
         "plugin-test"
       ]
     },
@@ -408,6 +414,7 @@
         "walidator",
         "readme-mody",
         "strona-fakty",
+        "strona-mody",
         "plugin-test"
       ]
     },
@@ -417,7 +424,7 @@
       "wzorce": ["effort/**"],
       "wydanie": "mod:relai-effort",
       "komponenty": ["effort/.claude-plugin/plugin.json i wpis marketplace (numer)", "README.md (wiersz modu)", "site/dane/fakty.json (wersje)"],
-      "kontrole": ["walidator", "readme-mody", "strona-fakty", "plugin-test"]
+      "kontrole": ["walidator", "readme-mody", "strona-fakty", "strona-mody", "plugin-test"]
     },
     {
       "id": "mod-research",
@@ -425,11 +432,11 @@
       "wzorce": ["research/**"],
       "wydanie": "mod:relai-research",
       "komponenty": ["research/.claude-plugin/plugin.json i wpis marketplace (numer)", "README.md (wiersz modu)", "site/dane/fakty.json (wersje)"],
-      "kontrole": ["walidator", "readme-mody", "strona-fakty", "plugin-test"]
+      "kontrole": ["walidator", "readme-mody", "strona-fakty", "strona-mody", "plugin-test"]
     },
     {
       "id": "strona",
-      "opis": "strona (Film i Biurko, PL i EN), jej narzedzia i workflow",
+      "opis": "strona (PL i EN), jej narzedzia i workflow",
       "wzorce": [
         "site/**",
         ".github/workflows/strona.yml",
@@ -438,12 +445,13 @@
       "wydanie": "brak",
       "komponenty": [
         "site/dane/fakty.json (z repo)",
+        "site/grafika/okno/ (rysunki okna z core/panel)",
         "site/index.html, site/pl/, site/biurko/ (budowa)",
         "testy strony"
       ],
       "kontrole": [
-        "strona-komendy",
         "strona-fakty",
+        "strona-mody",
         "strona-film",
         "testy-strony"
       ]
@@ -572,13 +580,12 @@
     "adapters/claude-code/skills/relai-core/history.md",
     "adapters/codex/skills/relai-core/history.md",
     "**/package-lock.json",
-    "site/vendor/**",
     "**/*.test.*"
   ],
   "strona": {
-    "komendy": "lista z faktow (site/dane/fakty.json z adapters/claude-code/commands): nazwa PL z NAMES w core/panel/theme.mjs, fiszka EN w site/tresc/en.json film.fiszki; liczba komend z faktow w naglowkach obu wersji",
+    "komendy": "strona nie ma listy komend; zakladka Komendy w oknie produktu jest rysowana z core/panel. Fakty (site/dane/fakty.json) licza komendy i nazwy PL z NAMES - kontrola 'strona-fakty'; nieaktualny rysunek lapia testy strony (makiety.test.mjs)",
     "hooki": "strona nie ma listy hookow (jedno slowo 'hook' w opisie kokpitu relai-mods) - kontroli nie ma, bo nie ma czego porownac",
-    "mody": "strona nie ma listy modow; konfigurator pokazuje wersje relai i relai-panel z fakty.wersje - kontrola 'strona-fakty' porownuje fakty z repo"
+    "mody": "lista dziewieciu modow i konfigurator: nazwa i zdanie w site/tresc/{pl,en}.json (mods.all), klucz w PLUGINY site/js/konfigurator.js - kontrola 'strona-mody'; wersja relai w stopce z faktow"
   },
   "film": {
     "pokazuje": [

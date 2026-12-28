@@ -1,395 +1,83 @@
 <!doctype html>
-<html lang="en" class="film" data-wersja-relai="3.13.1" data-wersja-panel="0.26.1">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>RelAI: your project remembers everything</title>
-<meta name="description" content="RelAI keeps your project&#39;s memory in plain files beside your code, so every session with an AI agent starts where the last one stopped. Claude Code, Cursor and Codex.">
-<meta name="color-scheme" content="light">
-<meta name="theme-color" content="#f2e9d8">
-<link rel="canonical" href="https://nowilus.github.io/relai/">
-<link rel="alternate" hreflang="en" href="https://nowilus.github.io/relai/">
-<link rel="alternate" hreflang="pl" href="https://nowilus.github.io/relai/pl/">
-<link rel="alternate" hreflang="x-default" href="https://nowilus.github.io/relai/">
-<link rel="icon" href="./grafika/logo.svg" type="image/svg+xml">
-<link rel="preload" href="./fonty/fraunces-latin-wonk.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="./fonty/hanken-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="./fonty/kalam-700-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="./vendor/scrollcraft/scrollcraft.css">
-<link rel="stylesheet" href="./css/film.css">
-<script>document.documentElement.classList.add("ladowanie");setTimeout(function(){document.documentElement.classList.remove("ladowanie")},4000);</script>
-<script defer src="./vendor/scrollcraft/scrollcraft.js"></script>
-<script type="module" src="./film/start.js"></script>
-</head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RelAI: your project remembers everything</title><meta name="description" content="RelAI keeps your project on track together with Claude. It writes what you agreed to files next to your code, keeps the plan and always knows where you stopped.">
+<meta name="theme-color" content="#090b11"><meta name="color-scheme" content="dark">
+<link rel="canonical" href="https://nowilus.github.io/relai/"><link rel="alternate" hreflang="en" href="https://nowilus.github.io/relai/"><link rel="alternate" hreflang="pl" href="https://nowilus.github.io/relai/pl/"><link rel="alternate" hreflang="x-default" href="https://nowilus.github.io/relai/">
+<meta property="og:type" content="website"><meta property="og:site_name" content="RelAI"><meta property="og:locale" content="en_US">
+<meta property="og:url" content="https://nowilus.github.io/relai/"><meta property="og:title" content="RelAI: your project remembers everything"><meta property="og:description" content="RelAI keeps your project on track together with Claude. It writes what you agreed to files next to your code, keeps the plan and always knows where you stopped.">
+<meta property="og:image" content="https://nowilus.github.io/relai/grafika/podglad-en.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="grafika/logo-maly.svg" type="image/svg+xml">
+<link rel="preload" href="fonty/nunito.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="grafika/strona/wstega.avif" as="image" type="image/avif">
+<link rel="stylesheet" href="css/podstawa.css"><link rel="stylesheet" href="css/okno.css"><link rel="stylesheet" href="css/sekcje.css">
+<noscript><style>.karta[hidden],.punkty[hidden]{display:block!important}.panel{height:auto;-webkit-mask:none;mask:none;max-height:none}.szczegoly{display:block}.wybor fieldset,.zachety,.kopiuj,.telefon,.tu,.zakladki{display:none!important}.lista button{pointer-events:none}</style></noscript></head>
 <body>
-<div class="stol" aria-hidden="true"></div>
-
-<div class="zaslona" data-zaslona aria-hidden="true">
-  <div class="zaslona__srodek">
-    <img class="zaslona__znak" src="./grafika/logo.svg" alt="" width="220" height="220">
-    <svg class="zaslona__kreska" viewBox="0 0 100 10" preserveAspectRatio="none"><path d="M 1 6 C 22 2.5, 48 8.5, 70 4.5 S 92 5, 99 3.5" pathLength="1"/></svg>
-    <p class="zaslona__napis">Loading the page</p>
-  </div>
-</div>
-
-<header class="pasek">
-  <a class="pasek__znak" href="#biurko">Rel<span>AI</span></a>
-  <nav class="pasek__nav" aria-label="Shortcuts">
-    <a class="pasek__jezyk" href="./pl/" hreflang="pl" lang="pl" data-jezyk="pl">Polski</a>
-    <a class="przycisk przycisk--maly" href="#instalacja"><span class="pasek__komputer">Install</span><span class="pasek__telefon">Get started</span></a>
-  </nav>
-</header>
-
-<main>
-  <section class="akt wejscie" id="biurko" data-sc-act="flow" aria-labelledby="t-wejscie">
-    <div class="wejscie__plan wejscie__plan--srodek" data-sc-parallax="1.6" aria-hidden="true">
-      <div class="okno wejscie__okno">
-        <div class="okno__tytul">new session</div>
-        <div class="okno__czat"><p class="okno__wiersz">Where do we start?</p></div>
-        <div class="okno__prompt"><i class="okno__kursor"></i></div>
-      </div>
-      <img class="wejscie__logo" src="./grafika/logo.svg" alt="" width="230" height="230">
-    </div>
-    <div class="wejscie__plan wejscie__plan--przod" data-sc-parallax="-3.2" aria-hidden="true">
-      <p class="karteczka wejscie__notka">what did we talk about?</p>
-    </div>
-    <div class="wejscie__tekst">
-      <h1 id="t-wejscie"><span class="wejscie__linia"><span>Your project</span></span> <span class="wejscie__linia"><span>remembers everything.</span></span> </h1>
-      <p class="wejscie__zdanie">Plain files beside your code hold what your AI agent forgets. Each new session starts where the last one stopped.</p>
-      <a class="przycisk wejscie__wezwanie" href="#instalacja">Install</a>
-    </div>
-  </section>
-
-  <section class="akt amnezja" id="amnezja" data-sc-act="flow" data-raz="amnezja" aria-labelledby="t-amnezja">
-    <div class="amnezja__tekst">
-      <h2 id="t-amnezja">Every session starts from zero.</h2>
-      <p class="amnezja__zdanie">You explain the project again.</p>
-      <p class="amnezja__zdanie">You hunt for yesterday&#39;s decision.</p>
-      <p class="amnezja__zdanie">You fix the same mistake a second time.</p>
-    </div>
-    <ul class="karteczki" aria-label="Amnesia">
-      <li class="karteczka" data-karteczka>where did we stop?</li>
-      <li class="karteczka" data-karteczka>explaining the project a third time</li>
-      <li class="karteczka" data-karteczka>what did we agree yesterday?</li>
-      <li class="karteczka" data-karteczka>which file?</li>
-      <li class="karteczka" data-karteczka>same bug again</li>
-      <li class="karteczka" data-karteczka>how do we test this?</li>
-      <li class="karteczka" data-karteczka>what was that decision?</li>
-      <li class="karteczka" data-karteczka>why that way?</li>
-    </ul>
-  </section>
-
-  <section class="akt pamiec" id="porzadek" data-sc-act="flow" data-raz="pamiec" aria-labelledby="t-porzadek">
-    <div class="pamiec__tekst">
-      <h2 id="t-porzadek">Memory lives in files.</h2>
-      <p>State, journal, lessons and decisions are plain Markdown files beside your code. A session reads them at the start and adds to them as you work.</p>
-    </div>
-    <div class="pamiec__lot" data-lot aria-hidden="true"></div>
-    <div class="dokumenty">
-      <article class="dokument" data-dokument>
-        <h3 class="dokument__plik">STATE.md</h3>
-        <p class="dokument__tytul">State</p>
-        <ol class="dokument__wpisy">
-          <li data-wpis>Stage E3 in progress: payment tests</li>
-          <li data-wpis>Shop: cart, invoices, card payments</li>
-        </ol>
-      </article>
-      <article class="dokument" data-dokument>
-        <h3 class="dokument__plik">JOURNAL.md</h3>
-        <p class="dokument__tytul">Journal</p>
-        <ol class="dokument__wpisy">
-          <li data-wpis>Oct 14 · invoice layout agreed</li>
-          <li data-wpis>Oct 14 · changes in src/payments/</li>
-        </ol>
-      </article>
-      <article class="dokument" data-dokument>
-        <h3 class="dokument__plik">LESSONS.md</h3>
-        <p class="dokument__tytul">Lessons</p>
-        <ol class="dokument__wpisy">
-          <li data-wpis>L-07 · dates always in UTC</li>
-          <li data-wpis>L-08 · payments tested on the sandbox</li>
-        </ol>
-      </article>
-      <article class="dokument" data-dokument>
-        <h3 class="dokument__plik">DECISIONS.md</h3>
-        <p class="dokument__tytul">Decisions</p>
-        <ol class="dokument__wpisy">
-          <li data-wpis>D-12 · database: Postgres</li>
-          <li data-wpis>D-12 · reason: transactions</li>
-        </ol>
-      </article>
-      <p class="dokumenty__przyklad">sample entries</p>
-    </div>
-  </section>
-
-  <section class="akt plan" id="plan" data-sc-act="flow" data-raz="plan" aria-labelledby="t-plan">
-    <div class="plan__scena">
-      <div class="plan__tekst">
-        <h2 id="t-plan">A plan that holds.</h2>
-        <p>Big work goes in stages. Once accepted, the plan is frozen and every stage starts in a fresh session.</p>
-      </div>
-      <figure class="arkusz plan__arkusz" data-arkusz>
-        <figcaption class="arkusz__tytul">Plan PAYMENTS</figcaption>
-        <ol class="arkusz__etapy">
-          <li class="arkusz__etap" data-etap style="--znak-kolor:#4d9c45"><span class="arkusz__numer">E1</span><span class="arkusz__nazwa">Cart</span><span class="arkusz__status"><span class="arkusz__znak" aria-hidden="true">✓</span> done</span></li>
-          <li class="arkusz__etap" data-etap style="--znak-kolor:#4d9c45"><span class="arkusz__numer">E2</span><span class="arkusz__nazwa">Invoices</span><span class="arkusz__status"><span class="arkusz__znak" aria-hidden="true">✓</span> done</span></li>
-          <li class="arkusz__etap" data-etap style="--znak-kolor:#c48a2c"><span class="arkusz__numer">E3</span><span class="arkusz__nazwa">Card payments</span><span class="arkusz__status"><span class="arkusz__znak" aria-hidden="true">●</span> in progress</span></li>
-          <li class="arkusz__etap" data-etap style="--znak-kolor:#52514e"><span class="arkusz__numer">E4</span><span class="arkusz__nazwa">Refunds</span><span class="arkusz__status"><span class="arkusz__znak" aria-hidden="true">○</span> waiting</span></li>
-          <li class="arkusz__etap" data-etap style="--znak-kolor:#52514e"><span class="arkusz__numer">E5</span><span class="arkusz__nazwa">Release</span><span class="arkusz__status"><span class="arkusz__znak" aria-hidden="true">○</span> waiting</span></li>
-        </ol>
-        <p class="arkusz__pieczatka" data-pieczatka>accepted · frozen</p>
-        <p class="arkusz__przyklad">sample plan</p>
-      </figure>
-    </div>
-  </section>
-
-  <section class="akt panel" id="panel" data-sc-act="flow" data-raz="panel" aria-labelledby="t-panel">
-    <div class="panel__scena">
-      <div class="panel__tekst">
-        <h2 id="t-panel">It all shows above the prompt.</h2>
-        <p>Bars in the Claude Code window show the plan&#39;s stages, the next step, your agents, your limits and the session&#39;s cost. The /relai-mods cockpit lists your plugins and hooks and switches a plugin with one button.</p>
-      </div>
-      <div class="panel__uklad">
-        <div class="okno panel__okno" data-okno-panelu style="--m-tekst:#f0efec;--m-wyciszony:#c3c2b8;--m-linia:#636260;--m-tor:#484847;--m-w-toku:#ce932a;--m-karta:#212121;--m-okno:#151515;--m-prompt:#20201f">
-          <div class="okno__tytul">Claude Code</div>
-          <div class="panel__czat">
-            <p class="panel__ja">let&#39;s continue</p>
-            <p class="panel__odpowiedz">Back to stage E3: declined-payment tests. 3 verification points left.</p>
-          </div>
-          <div class="paski" role="img" aria-label="Mock-up of the three RelAI bars above the prompt on sample data: the road of the plan&#39;s stages, the session&#39;s agents, and the cache, limits, context and cost.">
-            <div class="pasek-makieta" data-pasek="plan">
-              <span class="pasek-makieta__etykieta">plan</span>
-              <span class="pasek-makieta__tresc">
-                <span class="pm-plan"><img src="./grafika/paski/szlak.svg" alt="" width="200" height="66" loading="lazy"><span class="pm-karta"><b>E3 · Płatności kartą</b><span class="pm-status">w toku</span><span class="pm-cichy">PLATNOSCI</span></span></span>
-              </span>
-              <span class="pasek-makieta__liczba"><b>2/5</b> etapów</span>
-            </div>
-            <div class="pasek-makieta" data-pasek="agenci">
-              <span class="pasek-makieta__etykieta">agenci</span>
-              <span class="pasek-makieta__tresc">
-                <span class="pm-agenci">
-                  <img src="./grafika/paski/agent-developer.svg" alt="" width="54" height="56" loading="lazy">
-                  <img src="./grafika/paski/agent-reviewer.svg" alt="" width="54" height="56" loading="lazy">
-                  <img src="./grafika/paski/agent-tester.svg" alt="" width="54" height="56" loading="lazy">
-                </span>
-              </span>
-              <span class="pasek-makieta__liczba"><b>2</b> pracują</span>
-            </div>
-            <div class="pasek-makieta" data-pasek="cache">
-              <span class="pasek-makieta__etykieta">cache</span>
-              <span class="pasek-makieta__tresc">
-                <picture class="pm-cache"><source media="(max-width: 860px)" srcset="./grafika/paski/cache-waski.svg" width="340" height="103"><img src="./grafika/paski/cache.svg" alt="" width="720" height="40" loading="lazy"></picture>
-              </span>
-            </div>
-          </div>
-          <div class="okno__prompt"><i class="okno__kursor"></i></div>
-        </div>
-        <p class="panel__przyklad">sample data</p>
-      </div>
-    </div>
-  </section>
-
-  <section class="akt komendy" id="komendy" data-sc-act="pan" data-sc-span="4" aria-labelledby="t-komendy">
-    <div class="komendy__scena" data-sc-stage>
-      <div class="tasma__wstep">
-        <h2 id="t-komendy"><span data-liczba-komend>16</span> commands, or plain sentences.</h2>
-        <p>“Let&#39;s continue”, “wrapping up”: RelAI understands phrases and has commands for a stage, a side thread, a backup and a review.</p>
-      </div>
-      <div class="tasma" data-sc-pan="0.019">
-        <ol class="tasma__fiszki">
-          <li class="fiszka" data-fiszka>
-            <img class="fiszka__ikona" src="./grafika/ikony/adopt.svg" alt="" width="56" height="56">
-            <h3 class="fiszka__nazwa">Project adoption</h3>
-            <p class="fiszka__opis">RelAI in the project you already have</p>
-            <code class="fiszka__komenda">/relai-adopt</code>
-          </li>
-          <li class="fiszka" data-fiszka>
-            <img class="fiszka__ikona" src="./grafika/ikony/audit.svg" alt="" width="56" height="56">
-            <h3 class="fiszka__nazwa">Project review</h3>
-            <p class="fiszka__opis">A quick health check of your docs</p>
-            <code class="fiszka__komenda">/relai-audit</code>
-          </li>
-          <li class="fiszka" data-fiszka>
-            <img class="fiszka__ikona" src="./grafika/ikony/backup.svg" alt="" width="56" height="56">
-            <h3 class="fiszka__nazwa">Backup</h3>
-            <p class="fiszka__opis">The whole project in a ZIP, no secrets</p>
-            <code class="fiszka__komenda">/relai-backup</code>
-          </li>
-          <li class="fiszka" data-fiszka>
-            <img class="fiszka__ikona" src="./grafika/ikony/branch.svg" alt="" width="56" height="56">
-            <h3 class="fiszka__nazwa">Plan branch</h3>
-            <p class="fiszka__opis">A side idea waits for its turn</p>
-            <code class="fiszka__komenda">/relai-branch</code>
-          </li>
-          <li class="fiszka" data-fiszka>
-            <img class="fiszka__ikona" src="./grafika/ikony/changelog.svg" alt="" width="56" height="56">
-            <h3 class="fiszka__nazwa">Changelog</h3>
-            <p class="fiszka__opis">What changed, straight from the journal</p>
-            <code class="fiszka__komenda">/relai-changelog</code>
-          </li>
-          <li class="fiszka" data-fiszka>
-            <img class="fiszka__ikona" src="./grafika/ikony/clean.svg" alt="" width="56" height="56">
-            <h3 class="fiszka__nazwa">Cleanup</h3>
-            <p class="fiszka__opis">Clears away leftover working files</p>
-            <code class="fiszka__komenda">/relai-clean</code>
-          </li>
-          <li class="fiszka" data-fiszka>
-            <img class="fiszka__ikona" src="./grafika/ikony/crew.svg" alt="" width="56" height="56">
-            <h3 class="fiszka__nazwa">Agent crew</h3>
-            <p class="fiszka__opis">A bigger task shared among agents</p>
-            <code class="fiszka__komenda">/relai-crew</code>
-          </li>
-          <li class="fiszka" data-fiszka>
-            <img class="fiszka__ikona" src="./grafika/ikony/handover.svg" alt="" width="56" height="56">
-            <h3 class="fiszka__nazwa">Handover package</h3>
-            <p class="fiszka__opis">The whole project in one handover file</p>
-            <code class="fiszka__komenda">/relai-handover</code>
-          </li>
-          <li class="fiszka" data-fiszka>
-            <img class="fiszka__ikona" src="./grafika/ikony/help.svg" alt="" width="56" height="56">
-            <h3 class="fiszka__nazwa">Project cheat sheet</h3>
-            <p class="fiszka__opis">Every command in one place</p>
-            <code class="fiszka__komenda">/relai-help</code>
-          </li>
-          <li class="fiszka" data-fiszka>
-            <img class="fiszka__ikona" src="./grafika/ikony/humanize.svg" alt="" width="56" height="56">
-            <h3 class="fiszka__nazwa">Humanize text</h3>
-            <p class="fiszka__opis">Strips AI writing habits from a text</p>
-            <code class="fiszka__komenda">/relai-humanize</code>
-          </li>
-          <li class="fiszka" data-fiszka>
-            <img class="fiszka__ikona" src="./grafika/ikony/models.svg" alt="" width="56" height="56">
-            <h3 class="fiszka__nazwa">Model list</h3>
-            <p class="fiszka__opis">An always up-to-date list of models</p>
-            <code class="fiszka__komenda">/relai-models</code>
-          </li>
-          <li class="fiszka" data-fiszka>
-            <img class="fiszka__ikona" src="./grafika/ikony/prompt.svg" alt="" width="56" height="56">
-            <h3 class="fiszka__nazwa">Prompt optimizer</h3>
-            <p class="fiszka__opis">From a loose sentence to a precise prompt</p>
-            <code class="fiszka__komenda">/relai-prompt</code>
-          </li>
-          <li class="fiszka" data-fiszka>
-            <img class="fiszka__ikona" src="./grafika/ikony/security.svg" alt="" width="56" height="56">
-            <h3 class="fiszka__nazwa">Dependency security</h3>
-            <p class="fiszka__opis">Scans your dependencies for vulnerabilities</p>
-            <code class="fiszka__komenda">/relai-security</code>
-          </li>
-          <li class="fiszka" data-fiszka>
-            <img class="fiszka__ikona" src="./grafika/ikony/stage.svg" alt="" width="56" height="56">
-            <h3 class="fiszka__nazwa">Plan stage</h3>
-            <p class="fiszka__opis">The plan&#39;s next stage in one click</p>
-            <code class="fiszka__komenda">/relai-stage</code>
-          </li>
-          <li class="fiszka" data-fiszka>
-            <img class="fiszka__ikona" src="./grafika/ikony/tour.svg" alt="" width="56" height="56">
-            <h3 class="fiszka__nazwa">Project tour</h3>
-            <p class="fiszka__opis">A quick introduction to the project</p>
-            <code class="fiszka__komenda">/relai-tour</code>
-          </li>
-          <li class="fiszka" data-fiszka>
-            <img class="fiszka__ikona" src="./grafika/ikony/update.svg" alt="" width="56" height="56">
-            <h3 class="fiszka__nazwa">Update</h3>
-            <p class="fiszka__opis">Up to the latest version of RelAI</p>
-            <code class="fiszka__komenda">/relai-update</code>
-          </li>
-        </ol>
-      </div>
-    </div>
-  </section>
-
-  <section class="akt instalacja" id="instalacja" data-sc-act="flow" data-raz="instalacja" aria-labelledby="t-instalacja">
-    <div class="instalacja__scena">
-      <div class="instalacja__tekst">
-        <p class="instalacja__notka">Your command, your Enter</p>
-        <h2 id="t-instalacja">Start here.</h2>
-        <p>Pick your tool and parts. Copy the commands, or open them in the terminal and send them yourself with Enter.</p>
-      </div>
-      <div class="okno okno--jasne instalacja__okno">
-        <div class="okno__tytul">RelAI · install</div>
-        <form class="konfigurator" data-konfigurator aria-labelledby="t-instalacja"
-          data-jezyk="en"
-          data-kopiuj-tekst="Copy"
-          data-skopiowano="Copied"
-          data-zaznaczono="Selected. Copy with Ctrl+C."
-          data-brak-schematu="Nothing opened? Copy the commands and paste them into a terminal. The link works when Claude Code is installed."
-          data-brak-wyboru="Choose at least one part.">
-          <div class="konfigurator__wybor">
-          <fieldset class="konfigurator__grupa">
-            <legend>What you&#39;re doing</legend>
-            <label><input type="radio" name="tryb" value="instaluje" checked> Installing</label>
-            <label><input type="radio" name="tryb" value="aktualizuje"> Updating</label>
-          </fieldset>
-          <fieldset class="konfigurator__grupa">
-            <legend>Tool</legend>
-            <label><input type="radio" name="narzedzie" value="claude" checked> Claude Code</label>
-            <label><input type="radio" name="narzedzie" value="cursor"> Cursor</label>
-            <label><input type="radio" name="narzedzie" value="codex"> Codex</label>
-          </fieldset>
-          <fieldset class="konfigurator__grupa">
-            <legend>Parts</legend>
-            <label><input type="checkbox" name="skladnik" value="relai" checked> RelAI, project memory</label>
-            <label><input type="checkbox" name="skladnik" value="panel" checked> Panel <small>early access</small></label>
-            <label><input type="checkbox" name="skladnik" value="postep"> Session agents <small>early access</small></label>
-            <label><input type="checkbox" name="skladnik" value="cache" checked> Cache and limits <small>early access</small></label>
-          </fieldset>
-          </div>
-          <div class="konfigurator__wynik">
-          <p class="konfigurator__etykieta" id="k-komendy">Commands to paste into a terminal</p>
-          <pre class="konfigurator__komendy" data-komendy aria-labelledby="k-komendy" aria-live="polite">claude plugin install relai --marketplace nowilus/relai
-claude plugin install relai-panel@relai
-claude plugin install relai-cache-keeper@relai</pre>
-          <ul class="konfigurator__uwagi" data-uwagi>
-            <li>After installing or updating, close and reopen the whole app.</li>
-          </ul>
-          <template data-uwagi-teksty>
-            <p data-klucz="brakWyboru">Choose at least one part.</p>
-            <p data-klucz="panelTylkoClaude">The panels and the bars above the prompt work in Claude Code only.</p>
-            <p data-klucz="panelBezRelai">Without RelAI the bars stay silent: they show only in a RelAI project.</p>
-            <p data-klucz="restart">After installing or updating, close and reopen the whole app.</p>
-            <p data-klucz="sciezkaWindows">On Windows use C:/Narzedzia/relai instead of ~/narzedzia/relai.</p>
-          </template>
-          <div class="konfigurator__akcje">
-            <button type="button" class="przycisk" data-kopiuj hidden>Copy</button>
-            <a class="przycisk przycisk--drugi" data-terminal hidden>Open in terminal</a>
-            <a class="przycisk przycisk--drugi" data-aplikacja hidden>Open in the app</a>
-          </div>
-          <p class="konfigurator__status" data-status role="status"></p>
-          <p class="konfigurator__uwaga">The link only types the command. You send it yourself, with Enter.</p>
-          </div>
-          <p class="konfigurator__wersje">Current versions: RelAI <span data-wersja="relai">3.13.1</span> · panel <span data-wersja="panel">0.26.1</span></p>
-        </form>
-      </div>
-      <div class="okno okno--jasne instalacja__telefon" data-telefon
-        data-tytul="RelAI: your project remembers everything"
-        data-link-skopiowany="Link copied. Open it on your computer."
-        data-skopiowano="Commands copied."
-        data-blad="The clipboard is not available in this browser.">
-        <p class="instalacja__telefon-tekst">You install RelAI on a computer, in Claude Code, Cursor or Codex. Send yourself the link or copy the commands for later.</p>
-        <pre class="konfigurator__komendy" data-komendy-telefonu>claude plugin install relai --marketplace nowilus/relai
-claude plugin install relai-panel@relai
-claude plugin install relai-cache-keeper@relai</pre>
-        <div class="instalacja__telefon-akcje">
-          <button type="button" class="przycisk" data-wyslij hidden>Send yourself the link</button>
-          <button type="button" class="przycisk przycisk--drugi" data-kopiuj-komendy hidden>Copy commands</button>
-        </div>
-        <p class="konfigurator__status" data-status-telefonu role="status"></p>
-        <p class="konfigurator__wersje">Current versions: RelAI <span data-wersja="relai">3.13.1</span> · panel <span data-wersja="panel">0.26.1</span></p>
-      </div>
-      <footer class="stopka stopka--kolofon">
-        <div class="kolofon__tekst">
-          <span class="kolofon__ozdoba" aria-hidden="true">❦</span>
-          <p class="kolofon__zdanie"><a href="./biurko/" data-druga-wersja>The same story, at the <em>3D desk</em></a></p>
-          <p class="kolofon__drobne"><a href="https://github.com/nowilus/relai/issues">Report an issue</a> · <a href="https://github.com/nowilus/relai">Code on GitHub</a> · <span>MIT licence</span></p>
-        </div>
-        <!-- the name comes from the visible text (ring + centre), so the label matches what is seen -->
-        <a class="kolofon__pieczec" href="https://tally.so/r/X5lkMj?wersja=film&amp;jezyk=en" target="_blank" rel="noopener" data-ankieta>
-          <svg viewBox="0 0 92 92"><defs><path id="kolofon-krag" d="M46 46 m-33 0 a33 33 0 1 1 66 0 a33 33 0 1 1 -66 0"/></defs><text><textPath href="#kolofon-krag" textLength="205" lengthAdjust="spacing">SURVEY · 1 MINUTE ·</textPath></text></svg>
-          <b>Vote</b>
-        </a>
-      </footer>
-    </div>
-  </section>
-</main>
-</body>
-</html>
+<a class="pomin" href="#tresc">Skip to content</a>
+<header class="gora"><a class="znak" href="#tresc" aria-label="RelAI"><img src="grafika/logo-120.webp" width="36" height="36" alt=""><span>RelAI</span></a>
+<nav class="szeroka" aria-label="Main"><a href="#pamiec">Memory</a><a href="#plan">Plan</a><a href="#mody">Mods</a><a href="#instalacja">Install</a><a href="#pytania">Questions</a></nav>
+<a class="jezyk" href="pl/" lang="pl" hreflang="pl" aria-label="PL, polski" data-jezyk="pl">PL</a>
+<a class="guzik guzik--maly" href="#instalacja">Install</a>
+<button class="menu" type="button" popovertarget="menu" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9h14M5 15h14"/></svg></button>
+<nav class="waska" id="menu" popover aria-label="Menu"><a href="#pamiec">Memory</a><a href="#plan">Plan</a><a href="#mody">Mods</a><a href="#instalacja">Install</a><a href="#pytania">Questions</a></nav></header>
+<main id="tresc" tabindex="-1"><section class="start"><div class="wstega" aria-hidden="true"></div>
+<div class="slowa"><h1>Your project<br>remembers everything.</h1><p>RelAI keeps your project on track together with Claude. It writes down what you agreed, follows the plan and always knows where you stopped.</p><div class="guziki"><a class="guzik" href="#instalacja">Install RelAI</a><a class="guzik guzik--cichy" href="https://github.com/nowilus/relai">Code on GitHub</a></div><p class="czym">A free plugin for Claude Code, Cursor and Codex. It runs on your computer.</p></div>
+<div class="okno" data-okno><div class="belka"><i></i><i></i><i></i><b>Bookshop</b><small>sample project</small></div>
+<div class="czat"><div class="watek"><p class="ja">let’s continue</p><div class="relai" data-odpowiedz><img src="grafika/logo-120.webp" width="32" height="32" alt="RelAI"><p>We are in stage <b>E3, Card payments</b>. 3 of 5 checks are done.</p><p>Yesterday we agreed that discounts count from the price with tax. It is in the decisions.</p><p>Next is what the customer sees when the bank declines a card. Shall I start there?</p></div></div>
+<div class="pole"><picture><source media="(max-width:760px)" srcset="grafika/okno/paski-waski-en.svg" width="336" height="289"><img src="grafika/okno/paski-szeroki-en.svg" width="640" height="202" alt="RelAI bars above the message box: the plan with its stages, two agents at work, limits and session cost." class="paski"></picture><p class="wpis" aria-hidden="true">Write a message…</p></div></div>
+<div class="panel"><div class="zakladki" role="tablist" aria-label="Tabs of the RelAI panel" data-zakladki><button type="button" role="tab" id="zakladka-now" aria-controls="karta-now" aria-selected="true"><span>Now</span></button><button type="button" role="tab" id="zakladka-commands" aria-controls="karta-commands" aria-selected="false" tabindex="-1"><span>Commands</span></button><button type="button" role="tab" id="zakladka-costs" aria-controls="karta-costs" aria-selected="false" tabindex="-1"><span>Costs</span></button><button type="button" role="tab" id="zakladka-docs" aria-controls="karta-docs" aria-selected="false" tabindex="-1"><span>Documents</span></button><button type="button" role="tab" id="zakladka-map" aria-controls="karta-map" aria-selected="false" tabindex="-1"><span>Map</span></button><button type="button" role="tab" id="zakladka-help" aria-controls="karta-help" aria-selected="false" tabindex="-1"><span>Help</span></button></div><div class="karta" id="karta-now" role="tabpanel" aria-labelledby="zakladka-now"><picture><source media="(max-width:760px)" srcset="grafika/okno/now-waski-en.svg" width="336" height="605"><img src="grafika/okno/now-szeroki-en.svg" width="520" height="475" alt="RelAI panel, Now tab: the Card payments stage with three of five checks done, the session cost, 59% of the weekly limit left, five changed documents."></picture></div>
+<div class="karta" id="karta-commands" role="tabpanel" aria-labelledby="zakladka-commands" hidden><picture><source media="(max-width:760px)" srcset="grafika/okno/commands-waski-en.svg" width="336" height="768"><img src="grafika/okno/commands-szeroki-en.svg" width="520" height="664" alt="Commands tab: tiles with the commands of RelAI and its mods, each with an icon and a short description." loading="lazy"></picture></div>
+<div class="karta" id="karta-costs" role="tabpanel" aria-labelledby="zakladka-costs" hidden><picture><source media="(max-width:760px)" srcset="grafika/okno/costs-waski-en.svg" width="336" height="781"><img src="grafika/okno/costs-szeroki-en.svg" width="520" height="665" alt="Costs tab: what the session and the stage cost, what the cache saved, the plan limits." loading="lazy"></picture></div>
+<div class="karta" id="karta-docs" role="tabpanel" aria-labelledby="zakladka-docs" hidden><picture><source media="(max-width:760px)" srcset="grafika/okno/docs-waski-en.svg" width="336" height="468"><img src="grafika/okno/docs-szeroki-en.svg" width="520" height="484" alt="Documents tab: a shelf with the project documents and a list of those changed since the last commit." loading="lazy"></picture></div>
+<div class="karta" id="karta-map" role="tabpanel" aria-labelledby="zakladka-map" hidden><picture><source media="(max-width:760px)" srcset="grafika/okno/map-waski-en.svg" width="336" height="674"><img src="grafika/okno/map-szeroki-en.svg" width="520" height="690" alt="Map tab: the road through six stages of the plan, two closed, the third in progress." loading="lazy"></picture></div>
+<div class="karta" id="karta-help" role="tabpanel" aria-labelledby="zakladka-help" hidden><picture><source media="(max-width:760px)" srcset="grafika/okno/help-waski-en.svg" width="336" height="590"><img src="grafika/okno/help-szeroki-en.svg" width="520" height="486" alt="Help tab: sentences you can simply write, such as “let’s continue”." loading="lazy"></picture></div></div></div></section>
+<section class="pamiec" id="pamiec"><div class="wstep"><h2>The chat ends. What you agreed stays.</h2><p>An AI chat forgets everything once you close it. RelAI picks out what matters and writes it to plain files next to your code.</p></div>
+<div class="droga" data-droga><svg class="nitki" aria-hidden="true"></svg><div class="rozmowa"><h3>In the chat</h3><ul><li>Discounts count from the price with tax, right?</li><li>Why has that date moved again?</li><li>Let’s do refunds after payments.</li><li>Done for today, two tests left.</li></ul></div>
+<picture class="przewodnik"><source type="image/avif" srcset="grafika/strona/zapis.avif"><img src="grafika/strona/zapis.webp" width="680" height="679" alt="The RelAI guide sits on a folding stool, bent over the logbook on his knees, and writes the day down." loading="lazy" decoding="async"></picture>
+<div class="pliki"><h3>Project memory</h3><ul><li><img src="grafika/ikony/humanize.svg" width="40" height="40" alt=""><div><b>Decisions</b><span>Discounts count from the price with tax.</span></div></li><li><img src="grafika/ikony/help.svg" width="40" height="40" alt=""><div><b>Lessons</b><span>Dates are stored in one time zone.</span></div></li><li><img src="grafika/ikony/changelog.svg" width="40" height="40" alt=""><div><b>Journal</b><span>Refunds moved to the next stage.</span></div></li><li><img src="grafika/ikony/stage.svg" width="40" height="40" alt=""><div><b>State</b><span>Payments: two tests left.</span></div></li></ul></div></div></section>
+<section class="plan" id="plan"><div class="wstep wstep--slup"><h2>Big work goes in stages.</h2><p>One “let’s build a shop” becomes a road you can walk. You always see how much is behind you and what comes next.</p></div>
+<div class="trasa" data-trasa><div class="mapa"><picture><source type="image/avif" srcset="grafika/strona/plan.avif"><img src="grafika/strona/plan.webp" width="1440" height="952" alt="An unfolded map with real land rising out of it: a road leads past six waymarks to a peak with a flag, and the guide stands at the third." loading="lazy" decoding="async"></picture><i class="tu" style="--x:47.6;--y:41;--d:9.4"></i><div aria-hidden="true"><button type="button" tabindex="-1" data-etap="0" style="left:14.2%;top:60.5%;width:11%"></button><button type="button" tabindex="-1" data-etap="1" style="left:26.9%;top:51.5%;width:9.4%"></button><button type="button" tabindex="-1" data-etap="2" style="left:47.6%;top:41%;width:9.4%"></button><button type="button" tabindex="-1" data-etap="3" style="left:62.5%;top:29.7%;width:6.6%"></button><button type="button" tabindex="-1" data-etap="4" style="left:71.4%;top:20.5%;width:5.4%"></button><button type="button" tabindex="-1" data-etap="5" style="left:80%;top:15.1%;width:5%"></button></div></div>
+<div class="etapy"><h3>The cart plan</h3><div class="lista" role="tablist" aria-orientation="vertical" aria-label="Stages of the plan" data-zakladki><button type="button" role="tab" id="etap-0" aria-controls="punkty-0" aria-selected="false" tabindex="-1" class="done"><svg class="znaczek" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M7.5 12.4l3 3 6-6.4"/></svg><b>E1</b> <span>Prices and discounts</span> <small>done</small></button><button type="button" role="tab" id="etap-1" aria-controls="punkty-1" aria-selected="false" tabindex="-1" class="done"><svg class="znaczek" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M7.5 12.4l3 3 6-6.4"/></svg><b>E2</b> <span>Cart</span> <small>done</small></button><button type="button" role="tab" id="etap-2" aria-controls="punkty-2" aria-selected="true" class="now"><svg class="znaczek" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M7.5 12.4l3 3 6-6.4"/></svg><b>E3</b> <span>Card payments</span> <small>in progress</small></button><button type="button" role="tab" id="etap-3" aria-controls="punkty-3" aria-selected="false" tabindex="-1" class="wait"><svg class="znaczek" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M7.5 12.4l3 3 6-6.4"/></svg><b>E4</b> <span>Refunds</span> <small>waiting</small></button><button type="button" role="tab" id="etap-4" aria-controls="punkty-4" aria-selected="false" tabindex="-1" class="wait"><svg class="znaczek" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M7.5 12.4l3 3 6-6.4"/></svg><b>E5</b> <span>Invoices</span> <small>waiting</small></button><button type="button" role="tab" id="etap-5" aria-controls="punkty-5" aria-selected="false" tabindex="-1" class="wait"><svg class="znaczek" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M7.5 12.4l3 3 6-6.4"/></svg><b>E6</b> <span>Release</span> <small>waiting</small></button></div><div class="szczegoly"><div class="punkty" id="punkty-0" role="tabpanel" aria-labelledby="etap-0" hidden><p>Closed on 4 December, with a journal entry.</p><ul><li class="done"><svg class="znaczek" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M7.5 12.4l3 3 6-6.4"/></svg>Discounts count from the price with tax</li><li class="done"><svg class="znaczek" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M7.5 12.4l3 3 6-6.4"/></svg>Prices match to the cent</li><li class="done"><svg class="znaczek" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M7.5 12.4l3 3 6-6.4"/></svg>Old orders unchanged</li></ul></div>
+<div class="punkty" id="punkty-1" role="tabpanel" aria-labelledby="etap-1" hidden><p>Closed on 9 December, with a journal entry.</p><ul><li class="done"><svg class="znaczek" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M7.5 12.4l3 3 6-6.4"/></svg>The cart keeps its books after the page closes</li><li class="done"><svg class="znaczek" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M7.5 12.4l3 3 6-6.4"/></svg>Changing a quantity updates the total</li><li class="done"><svg class="znaczek" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M7.5 12.4l3 3 6-6.4"/></svg>An empty cart says what to do next</li></ul></div>
+<div class="punkty" id="punkty-2" role="tabpanel" aria-labelledby="etap-2"><p>3 of 5 checks are done.</p><ul><li class="done"><svg class="znaczek" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M7.5 12.4l3 3 6-6.4"/></svg>Card accepted, order saved</li><li class="done"><svg class="znaczek" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M7.5 12.4l3 3 6-6.4"/></svg>The confirmation arrives by mail</li><li class="done"><svg class="znaczek" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M7.5 12.4l3 3 6-6.4"/></svg>A double click does not pay twice</li><li class="now"><svg class="znaczek" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M7.5 12.4l3 3 6-6.4"/></svg>Payment declined</li><li class="wait"><svg class="znaczek" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M7.5 12.4l3 3 6-6.4"/></svg>The charge equals the cart total</li></ul></div>
+<div class="punkty" id="punkty-3" role="tabpanel" aria-labelledby="etap-3" hidden><p>Starts after your yes.</p><ul><li class="wait"><svg class="znaczek" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M7.5 12.4l3 3 6-6.4"/></svg>Refund of the whole order and of one book</li><li class="wait"><svg class="znaczek" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M7.5 12.4l3 3 6-6.4"/></svg>Money goes back to the same card</li><li class="wait"><svg class="znaczek" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M7.5 12.4l3 3 6-6.4"/></svg>The customer sees where the refund stands</li></ul></div>
+<div class="punkty" id="punkty-4" role="tabpanel" aria-labelledby="etap-4" hidden><p>Starts after your yes.</p><ul><li class="wait"><svg class="znaczek" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M7.5 12.4l3 3 6-6.4"/></svg>Invoice numbers without gaps</li><li class="wait"><svg class="znaczek" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M7.5 12.4l3 3 6-6.4"/></svg>Invoices to download from the account</li><li class="wait"><svg class="znaczek" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M7.5 12.4l3 3 6-6.4"/></svg>A correction after a refund</li></ul></div>
+<div class="punkty" id="punkty-5" role="tabpanel" aria-labelledby="etap-5" hidden><p>Starts after your yes.</p><ul><li class="wait"><svg class="znaczek" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M7.5 12.4l3 3 6-6.4"/></svg>A copy of the shop before the change</li><li class="wait"><svg class="znaczek" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M7.5 12.4l3 3 6-6.4"/></svg>A trial order goes all the way through</li><li class="wait"><svg class="znaczek" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M7.5 12.4l3 3 6-6.4"/></svg>The way back is tested</li></ul></div></div></div></div>
+<ul class="zasady"><li><b>Questions first.</b> When something is missing, RelAI asks before it writes the plan. Your answers go into it.</li><li><b>Then your yes.</b> Before each stage you see what will change and how you will check it.</li><li><b>Checks at the end.</b> A stage closes only when every one of its checks has passed.</li></ul></section>
+<section class="mody" id="mody"><div class="wstep"><h2>All of it sits beside the chat.</h2><p>Mods are small add-ons that show RelAI in the Claude Code window. There are nine, and you install each one separately.</p></div>
+<div class="para"><article class="zespol"><h3>You know who is doing what</h3><p>Claude splits larger work between helpers. Each has a character, a task, its time and its cost.</p><div class="pasek"><picture><source media="(max-width:1160px)" srcset="grafika/okno/agenci-waski-en.svg" width="336" height="48"><img src="grafika/okno/agenci-szeroki-en.svg" width="640" height="48" alt="Agents bar: the fox searches for “discount”, the owl reads the plan." loading="lazy"></picture></div><picture><source type="image/avif" srcset="grafika/strona/zespol.avif"><img src="grafika/strona/zespol.webp" width="1120" height="737" alt="An owl, a beaver and a fox work at one tree-stump table: one reads a sheet, one types on a laptop, one studies a map through a magnifying glass." loading="lazy" decoding="async"></picture></article>
+<article class="limity"><h3>Claude’s limits stop being a surprise</h3><p>A vial empties as its limit is used. Before it runs dry, RelAI offers to save the work and pick it up after the reset.</p><div class="pasek"><img src="grafika/okno/limity-waski-en.svg" width="236" height="67" alt="Limits bar: the five-hour limit, the time to its reset, the weekly limit and the session cost." loading="lazy"></div><picture><source type="image/avif" srcset="grafika/strona/fiolki.avif"><img src="grafika/strona/fiolki.webp" width="760" height="807" alt="A wooden rack with three vials: one nearly full, one half full, one almost empty. An alarm clock on top, a coin in front." loading="lazy" decoding="async"></picture></article></div>
+<ul class="siatka" aria-label="List of mods"><li><img src="grafika/mody/relai-panel.webp" width="64" height="64" alt="" loading="lazy"><b>Panel</b><span>Plan, costs and documents at hand, with buttons instead of commands.</span></li>
+<li><img src="grafika/mody/relai-progress.webp" width="64" height="64" alt="" loading="lazy"><b>Agents</b><span>A bar and a list of helpers, each with a character and a cost.</span></li>
+<li><img src="grafika/mody/relai-cache-keeper.webp" width="64" height="64" alt="" loading="lazy"><b>Limits and cost</b><span>How much limit and conversation space is left, and what the session costs.</span></li>
+<li><img src="grafika/mody/relai-mods.webp" width="64" height="64" alt="" loading="lazy"><b>Mod cockpit</b><span>Every mod on one list, with switches.</span></li>
+<li><img src="grafika/mody/relai-browser.webp" width="64" height="64" alt="" loading="lazy"><b>Smaller images</b><span>Shrinks screenshots, so they use less of your limit.</span></li>
+<li><img src="grafika/mody/relai-input-router.webp" width="64" height="64" alt="" loading="lazy"><b>Long files</b><span>A cheaper model reads a big file first and takes notes.</span></li>
+<li><img src="grafika/mody/relai-model-router.webp" width="64" height="64" alt="" loading="lazy"><b>Model choice</b><span>A helper gets the cheapest model that can carry the task.</span></li>
+<li><img src="grafika/mody/relai-effort.webp" width="64" height="64" alt="" loading="lazy"><b>Effort choice</b><span>On a big task it suggests how long Claude should think.</span></li>
+<li><img src="grafika/mody/relai-research.webp" width="64" height="64" alt="" loading="lazy"><b>Web research</b><span>Looks into a question and cites the pages it really read.</span></li></ul><p class="dopisek">Mods work in Claude Code only and are in early access.</p></section>
+<section class="instalacja" id="instalacja"><div class="obok"><div class="wstep wstep--slup"><h2>Pack only what you need.</h2><p>Tick the parts and you get ready commands. All you do is copy and paste them.</p></div><picture class="plecak"><source type="image/avif" srcset="grafika/strona/plecak.avif"><img src="grafika/strona/plecak.webp" width="860" height="879" alt="An open blue backpack with a logbook, a map, a telescope, a stopwatch and a vial. A compass and a carabiner wait beside it." loading="lazy" decoding="async"></picture></div>
+<div class="prawa"><form class="wybor" data-konfigurator aria-label="Choice of parts to install"><fieldset><legend>I want to</legend><div class="przelacznik"><label><input type="radio" name="tryb" value="instaluje" checked><span>Install</span></label><label><input type="radio" name="tryb" value="aktualizuje"><span>Update</span></label></div></fieldset>
+<fieldset><legend>Tool</legend><div class="przelacznik"><label><input type="radio" name="narzedzie" value="claude" checked><span>Claude Code</span></label><label><input type="radio" name="narzedzie" value="cursor"><span>Cursor</span></label><label><input type="radio" name="narzedzie" value="codex"><span>Codex</span></label></div></fieldset>
+<fieldset><legend>Parts</legend><label class="skladnik skladnik--caly"><input type="checkbox" name="skladnik" value="relai" checked><img src="grafika/logo-120.webp" width="36" height="36" alt="" loading="lazy"><span><b>RelAI</b><small>project memory, plan and commands</small></span><i aria-hidden="true"><svg class="znaczek" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M7.5 12.4l3 3 6-6.4"/></svg></i></label></fieldset><p class="zachety">The three ticked mods are a good start. Mods work in Claude Code only and are in early access. <a href="#mody">What each one does</a></p><noscript><p class="uwagi">Your browser runs no scripts, so these are the commands for Claude Code. Those for Cursor and Codex are in the <a href="https://github.com/nowilus/relai/blob/main/docs/INSTALACJA.md">installation guide (Polish)</a>.</p></noscript>
+<fieldset class="skladniki" data-mody aria-label="List of mods"><label class="skladnik"><input type="checkbox" name="skladnik" value="panel" checked><img src="grafika/mody/relai-panel.webp" width="36" height="36" alt="" loading="lazy"><span><b>Panel</b></span><i aria-hidden="true"><svg class="znaczek" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M7.5 12.4l3 3 6-6.4"/></svg></i></label>
+<label class="skladnik"><input type="checkbox" name="skladnik" value="postep" checked><img src="grafika/mody/relai-progress.webp" width="36" height="36" alt="" loading="lazy"><span><b>Agents</b></span><i aria-hidden="true"><svg class="znaczek" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M7.5 12.4l3 3 6-6.4"/></svg></i></label>
+<label class="skladnik"><input type="checkbox" name="skladnik" value="cache" checked><img src="grafika/mody/relai-cache-keeper.webp" width="36" height="36" alt="" loading="lazy"><span><b>Limits and cost</b></span><i aria-hidden="true"><svg class="znaczek" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M7.5 12.4l3 3 6-6.4"/></svg></i></label>
+<label class="skladnik"><input type="checkbox" name="skladnik" value="mods"><img src="grafika/mody/relai-mods.webp" width="36" height="36" alt="" loading="lazy"><span><b>Mod cockpit</b></span><i aria-hidden="true"><svg class="znaczek" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M7.5 12.4l3 3 6-6.4"/></svg></i></label>
+<label class="skladnik"><input type="checkbox" name="skladnik" value="browser"><img src="grafika/mody/relai-browser.webp" width="36" height="36" alt="" loading="lazy"><span><b>Smaller images</b></span><i aria-hidden="true"><svg class="znaczek" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M7.5 12.4l3 3 6-6.4"/></svg></i></label>
+<label class="skladnik"><input type="checkbox" name="skladnik" value="input"><img src="grafika/mody/relai-input-router.webp" width="36" height="36" alt="" loading="lazy"><span><b>Long files</b></span><i aria-hidden="true"><svg class="znaczek" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M7.5 12.4l3 3 6-6.4"/></svg></i></label>
+<label class="skladnik"><input type="checkbox" name="skladnik" value="model"><img src="grafika/mody/relai-model-router.webp" width="36" height="36" alt="" loading="lazy"><span><b>Model choice</b></span><i aria-hidden="true"><svg class="znaczek" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M7.5 12.4l3 3 6-6.4"/></svg></i></label>
+<label class="skladnik"><input type="checkbox" name="skladnik" value="effort"><img src="grafika/mody/relai-effort.webp" width="36" height="36" alt="" loading="lazy"><span><b>Effort choice</b></span><i aria-hidden="true"><svg class="znaczek" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M7.5 12.4l3 3 6-6.4"/></svg></i></label>
+<label class="skladnik"><input type="checkbox" name="skladnik" value="research"><img src="grafika/mody/relai-research.webp" width="36" height="36" alt="" loading="lazy"><span><b>Web research</b></span><i aria-hidden="true"><svg class="znaczek" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M7.5 12.4l3 3 6-6.4"/></svg></i></label></fieldset>
+<div class="polecenia"><div><h3 id="polecenia">Commands for the terminal</h3><button type="button" class="kopiuj" data-kopiuj>Copy</button></div><pre role="region" aria-labelledby="polecenia"><code data-komendy><span><span>claude</span> <span>plugin</span> <span>install</span> <span>relai</span> <span>--marketplace</span> <span>nowilus/relai</span></span><span><span>claude</span> <span>plugin</span> <span>install</span> <span>relai-panel@relai</span></span><span><span>claude</span> <span>plugin</span> <span>install</span> <span>relai-progress@relai</span></span><span><span>claude</span> <span>plugin</span> <span>install</span> <span>relai-cache-keeper@relai</span></span></code></pre><p class="miejsce" data-miejsce hidden><mark>&lt;project-folder></mark> put the path of the project folder here</p></div>
+<p class="status" role="status" data-status></p><p class="ukryte" role="status" data-glos></p><ul class="uwagi" data-uwagi></ul><ol class="kroki"><li><span>Open a terminal. On Windows that is PowerShell.</span></li><li><span>Paste the commands and press Enter.</span></li><li><span>Close and reopen the app, go to the project folder and write: <b>start project</b>.</span></li></ol><p class="uwagi">You need <a href="https://nodejs.org">Node.js</a> 14 or newer, and <a href="https://git-scm.com">Git</a> too for Cursor and Codex. The mods need Claude Code 2.1.332 or newer.</p>
+<div class="skrot"><p>Already have Claude Code? The commands can open right in it. All that is left is Enter.</p><div class="guziki"><a class="guzik guzik--cichy" data-aplikacja href="claude://code/new?q=Install%20RelAI.%20Run%20these%20in%20the%20shell%2C%20in%20order%3A%0Aclaude%20plugin%20install%20relai%20--marketplace%20nowilus%2Frelai%0Aclaude%20plugin%20install%20relai-panel%40relai%0Aclaude%20plugin%20install%20relai-progress%40relai%0Aclaude%20plugin%20install%20relai-cache-keeper%40relai%0AThen%20tell%20me%20whether%20the%20app%20needs%20a%20restart.">Open in the app</a><a class="guzik guzik--cichy" data-terminal href="claude-cli://open?q=Install%20RelAI.%20Run%20these%20in%20the%20shell%2C%20in%20order%3A%0Aclaude%20plugin%20install%20relai%20--marketplace%20nowilus%2Frelai%0Aclaude%20plugin%20install%20relai-panel%40relai%0Aclaude%20plugin%20install%20relai-progress%40relai%0Aclaude%20plugin%20install%20relai-cache-keeper%40relai%0AThen%20tell%20me%20whether%20the%20app%20needs%20a%20restart.">Open in the terminal</a></div></div></form>
+<div class="telefon"><div><h3>Reading on a phone?</h3><p>RelAI installs on a computer. Send yourself the link and come back to it at your desk.</p></div><button type="button" class="guzik guzik--cichy" data-link data-gotowe="Link copied" data-blad="Copying failed. Select the page address in the browser bar.">Send myself the link</button><p class="status" role="status"></p></div></div>
+<script type="application/json" data-teksty>{"jezyk":"en","kopiuj":"Copy","skopiowano":"Copied","zaznaczono":"Selected. Copy with Ctrl+C.","terminal":"Open in the terminal","aplikacja":"Open in the app","brakSchematu":"Nothing opened? Copy the commands and paste them in a terminal.","brakWyboru":"Tick at least one part.","zmiana":["command","commands","commands"],"bezModow":"Mods are not available.","folder":"&lt;project-folder>","uwagi":{"panelBezRelai":"Without RelAI some mods show nothing: they read the project memory.","innyFolder":"Is your RelAI in a different folder than narzedzia/relai in your home folder? Change the path in the commands."}}</script></section>
+<section class="pytania" id="pytania"><h2>Before you start</h2><div><details name="pytania"><summary>Do I need to know how to code?</summary><p>No. You write plain sentences, such as “let’s continue” or “make a plan”. You need a project folder and one of three tools: Claude Code, Cursor or Codex.</p></details>
+<details name="pytania"><summary>Where does RelAI keep what it writes?</summary><p>In plain text files in your project folder. RelAI has no server and no account of its own. Some mods hand a long file, a screenshot or the text of a task to another Claude model to read. They ask for your consent once per project.</p></details>
+<details name="pytania"><summary>What does it cost?</summary><p>RelAI is free, under the MIT licence. You pay only for the tool you work in.</p></details>
+<details name="pytania"><summary>I already have a project. Will RelAI break it?</summary><p>The command <code>/relai-adopt</code> makes a full backup first, then shows a list of changes and waits for your consent. It leaves the code alone.</p></details>
+<details name="pytania"><summary>Does it work on claude.ai?</summary><p>No. RelAI needs a folder on a computer, and a chat in the browser has none.</p></details>
+<details name="pytania"><summary>What stays after I uninstall it?</summary><p>All the documents. They open in any editor, with or without RelAI.</p></details></div></section>
+<section class="koniec"><h2>Tomorrow starts where today ends.</h2><a class="guzik" href="#instalacja">Install RelAI</a><picture><source type="image/avif" srcset="grafika/strona/oboz.avif"><img src="grafika/strona/oboz.webp" width="1672" height="849" alt="A camp on the trail at dusk: the guide warms his hands on a mug by the fire, the closed logbook lies on the log beside him, a fox sleeps and an owl dozes." loading="lazy" decoding="async"></picture></section></main>
+<footer class="stopka"><img src="grafika/logo.svg" width="96" height="96" alt="RelAI" loading="lazy"><nav aria-label="Footer"><a href="https://github.com/nowilus/relai">Code on GitHub</a><a href="https://github.com/nowilus/relai/blob/main/docs/INSTALACJA.md">Installation guide (Polish)</a><a href="https://github.com/nowilus/relai/blob/main/docs/PRZEWODNIK.md">Handbook (Polish)</a><a href="https://github.com/nowilus/relai/issues">Report a problem</a></nav><p>Version 4.0.0. <a href="https://github.com/nowilus/relai/blob/main/LICENSE">MIT licence</a></p></footer>
+<script type="module" src="js/strona.js"></script></body></html>

@@ -1,260 +1,376 @@
 {
-  "meta": {
-    "tytul": "RelAI: your project remembers everything",
-    "opis": "RelAI keeps your project's memory in plain files beside your code, so every session with an AI agent starts where the last one stopped. Claude Code, Cursor and Codex."
-  },
-  "nawigacja": {
-    "etykieta": "Desk map",
-    "jezykEtykieta": "Polski",
-    "jezykKod": "pl",
-    "jezykSciezka": "pl/",
-    "jezykNazwa": "Language"
-  },
-  "hero": {
-    "id": "biurko",
-    "nazwa": "Desk",
-    "naglowek": "Your project remembers everything.",
-    "zdanie": "Plain files beside your code hold what your AI agent forgets. Each new session starts where the last one stopped.",
-    "wezwanie": "Install",
-    "wezwanieTelefon": "Get started"
-  },
-  "przystanki": [
-    {
-      "id": "amnezja",
-      "nazwa": "Amnesia",
-      "naglowek": "Every session starts from zero.",
-      "tekst": "You explain the project again, hunt for yesterday's decision and fix the same mistake a second time.",
-      "liczbaKomend": false
-    },
-    {
-      "id": "porzadek",
-      "nazwa": "Order",
-      "naglowek": "Memory lives in files.",
-      "tekst": "State, journal, lessons and decisions are plain Markdown files beside your code. A session reads them at the start and adds to them as you work.",
-      "liczbaKomend": false
-    },
-    {
-      "id": "plan",
-      "nazwa": "Plan",
-      "naglowek": "A plan that holds.",
-      "tekst": "Big work goes in stages. Once accepted, the plan is frozen and every stage starts in a fresh session.",
-      "liczbaKomend": false
-    },
-    {
-      "id": "panel",
-      "nazwa": "Panel",
-      "naglowek": "It all shows above the prompt.",
-      "tekst": "Bars in the Claude Code window show the plan's stages, the next step, your agents, your limits and the session's cost. The /relai-mods cockpit lists your plugins and hooks and switches a plugin with one button.",
-      "liczbaKomend": false
-    },
-    {
-      "id": "komendy",
-      "nazwa": "Commands",
-      "naglowek": "commands, or plain sentences.",
-      "tekst": "“Let's continue”, “wrapping up”: RelAI understands phrases and has commands for a stage, a side thread, a backup and a review.",
-      "liczbaKomend": true
-    }
+  "title": "RelAI: your project remembers everything",
+  "description": "RelAI keeps your project on track together with Claude. It writes what you agreed to files next to your code, keeps the plan and always knows where you stopped.",
+  "skip": "Skip to content",
+  "menu": "Main",
+  "open": "Menu",
+  "nav": [
+    [
+      "pamiec",
+      "Memory"
+    ],
+    [
+      "plan",
+      "Plan"
+    ],
+    [
+      "mody",
+      "Mods"
+    ],
+    [
+      "instalacja",
+      "Install"
+    ],
+    [
+      "pytania",
+      "Questions"
+    ]
   ],
-  "instalacja": {
-    "id": "instalacja",
-    "nazwa": "Install",
-    "naglowek": "Start here.",
-    "tekst": "Pick your tool and parts. Copy the commands, or open them in the terminal and send them yourself with Enter."
-  },
-  "konfigurator": {
-    "tryb": "What you're doing",
-    "instaluje": "Installing",
-    "aktualizuje": "Updating",
-    "narzedzie": "Tool",
-    "skladniki": "Parts",
-    "relai": "RelAI, project memory",
-    "panel": "Panel",
-    "postep": "Session agents",
-    "cache": "Cache and limits",
-    "wczesny": "early access",
-    "komendyEtykieta": "Commands to paste into a terminal",
-    "kopiuj": "Copy",
-    "skopiowano": "Copied",
-    "zaznaczono": "Selected. Copy with Ctrl+C.",
-    "terminal": "Open in terminal",
-    "aplikacja": "Open in the app",
-    "uwagaLink": "The link only types the command. You send it yourself, with Enter.",
-    "brakSchematu": "Nothing opened? Copy the commands and paste them into a terminal. The link works when Claude Code is installed.",
-    "brakWyboru": "Choose at least one part.",
-    "wersje": "Current versions",
-    "ekran": {
-      "tytul": "RelAI · install",
-      "wroc": "Back to the desk",
-      "etykieta": "Laptop display with the install configurator. Enter zooms in, Escape zooms out."
-    },
-    "uwagi": {
-      "brakWyboru": "Choose at least one part.",
-      "panelTylkoClaude": "The panels and the bars above the prompt work in Claude Code only.",
-      "panelBezRelai": "Without RelAI the bars stay silent: they show only in a RelAI project.",
-      "restart": "After installing or updating, close and reopen the whole app.",
-      "sciezkaWindows": "On Windows use C:/Narzedzia/relai instead of ~/narzedzia/relai."
-    }
-  },
-  "scena": {
-    "karteczki": ["what did we talk about?", "what was that decision?", "same bug again", "explaining the project a third time", "where did we stop?", "why that way?", "which file?"],
-    "dokumenty": [
-      { "tytul": "State", "plik": "STATE.md" },
-      { "tytul": "Journal", "plik": "JOURNAL.md" },
-      { "tytul": "Lessons", "plik": "LESSONS.md" },
-      { "tytul": "Decisions", "plik": "DECISIONS.md" }
+  "install": "Install",
+  "cta": "Install RelAI",
+  "code": "Code on GitHub",
+  "h1": "Your project<br>remembers everything.",
+  "lead": "RelAI keeps your project on track together with Claude. It writes down what you agreed, follows the plan and always knows where you stopped.",
+  "what": "A free plugin for Claude Code, Cursor and Codex. It runs on your computer.",
+  "window": {
+    "project": "Bookshop",
+    "sample": "sample project",
+    "said": "let’s continue",
+    "reply": [
+      "We are in stage <b>E3, Card payments</b>. 3 of 5 checks are done.",
+      "Yesterday we agreed that discounts count from the price with tax. It is in the decisions.",
+      "Next is what the customer sees when the bank declines a card. Shall I start there?"
     ],
-    "teczka": "Plan",
-    "etapy": [
-      { "nazwa": "E1 · Interview and plan", "stan": "zrobiony", "status": "done" },
-      { "nazwa": "E2 · Skeleton", "stan": "zrobiony", "status": "done" },
-      { "nazwa": "E3 · First version", "stan": "biezacy", "status": "in progress" },
-      { "nazwa": "E4 · Tests", "stan": "czeka", "status": "waiting" },
-      { "nazwa": "E5 · Release", "stan": "czeka", "status": "waiting" }
+    "prompt": "Write a message…",
+    "bars": "RelAI bars above the message box: the plan with its stages, two agents at work, limits and session cost.",
+    "tabs": [
+      "Now",
+      "Commands",
+      "Costs",
+      "Documents",
+      "Map",
+      "Help"
     ],
-    "przyklad": "sample data"
+    "panels": [
+      "RelAI panel, Now tab: the Card payments stage with three of five checks done, the session cost, 59% of the weekly limit left, five changed documents.",
+      "Commands tab: tiles with the commands of RelAI and its mods, each with an icon and a short description.",
+      "Costs tab: what the session and the stage cost, what the cache saved, the plan limits.",
+      "Documents tab: a shelf with the project documents and a list of those changed since the last commit.",
+      "Map tab: the road through six stages of the plan, two closed, the third in progress.",
+      "Help tab: sentences you can simply write, such as “let’s continue”."
+    ],
+    "tablist": "Tabs of the RelAI panel"
   },
-  "zaslona": {
-    "napis": "Setting up the desk"
-  },
-  "plakat": {
-    "alt": "A desk at night under a lamp: a cork board with a RelAI note, an open folder with the plan, a laptop showing the panel bars, a mug and sticky notes scattered across the desk, the city behind the window."
-  },
-  "szuflady": {
-    "etykieta": "Drawers",
-    "zamknij": "Close",
-    "dokumenty": {
-      "id": "szuflada-dokumenty",
-      "nazwa": "Documents",
-      "tytul": "Four memory files",
-      "tekst": "Each file answers a different question from the notes. A session reads them at the start and adds entries as it works."
-    },
-    "teczka": {
-      "id": "szuflada-teczka",
-      "nazwa": "Folder",
-      "tytul": "A plan in stages",
-      "tekst": "A plan is written after an interview and frozen once accepted. Changes go in as dated annexes, and every stage starts in a fresh session and ends with a journal entry."
-    },
-    "laptop": {
-      "id": "szuflada-laptop",
-      "nazwa": "Laptop",
-      "tytul": "Bars above the prompt",
-      "tekst": "Three bars in the Claude Code window: the road of the plan's stages, the session's agents, and the cache with limits, context and cost.",
-      "zakladki": "Panel bars"
-    },
-    "pudelko": {
-      "id": "szuflada-pudelko",
-      "nazwa": "Box",
-      "tytul": "commands in the box",
-      "tekst": "Each card is one command: what it is for and what to type."
-    }
-  },
-  "film": {
-    "pasek": "Shortcuts",
-    "ladowanie": "Loading the page",
-    "hero": {
-      "linie": ["Your project", "remembers everything."],
-      "okno": "new session",
-      "czat": "Where do we start?",
-      "notatka": "what did we talk about?"
-    },
-    "amnezja": {
-      "zdania": ["You explain the project again.", "You hunt for yesterday's decision.", "You fix the same mistake a second time."]
-    },
-    "pamiec": {
-      "przyklad": "sample entries",
-      "dokumenty": [
-        { "tytul": "State", "plik": "STATE.md", "wpisy": [
-          { "pytanie": "where did we stop?", "wpis": "Stage E3 in progress: payment tests" },
-          { "pytanie": "explaining the project a third time", "wpis": "Shop: cart, invoices, card payments" }
-        ] },
-        { "tytul": "Journal", "plik": "JOURNAL.md", "wpisy": [
-          { "pytanie": "what did we agree yesterday?", "wpis": "Oct 14 · invoice layout agreed" },
-          { "pytanie": "which file?", "wpis": "Oct 14 · changes in src/payments/" }
-        ] },
-        { "tytul": "Lessons", "plik": "LESSONS.md", "wpisy": [
-          { "pytanie": "same bug again", "wpis": "L-07 · dates always in UTC" },
-          { "pytanie": "how do we test this?", "wpis": "L-08 · payments tested on the sandbox" }
-        ] },
-        { "tytul": "Decisions", "plik": "DECISIONS.md", "wpisy": [
-          { "pytanie": "what was that decision?", "wpis": "D-12 · database: Postgres" },
-          { "pytanie": "why that way?", "wpis": "D-12 · reason: transactions" }
-        ] }
+  "memory": {
+    "h2": "The chat ends. What you agreed stays.",
+    "p": "An AI chat forgets everything once you close it. RelAI picks out what matters and writes it to plain files next to your code.",
+    "talk": "In the chat",
+    "files": "Project memory",
+    "guide": "The RelAI guide sits on a folding stool, bent over the logbook on his knees, and writes the day down.",
+    "pairs": [
+      [
+        "Discounts count from the price with tax, right?",
+        "humanize",
+        "Decisions",
+        "Discounts count from the price with tax."
+      ],
+      [
+        "Why has that date moved again?",
+        "help",
+        "Lessons",
+        "Dates are stored in one time zone."
+      ],
+      [
+        "Let’s do refunds after payments.",
+        "changelog",
+        "Journal",
+        "Refunds moved to the next stage."
+      ],
+      [
+        "Done for today, two tests left.",
+        "stage",
+        "State",
+        "Payments: two tests left."
       ]
+    ]
+  },
+  "plan": {
+    "h2": "Big work goes in stages.",
+    "p": "One “let’s build a shop” becomes a road you can walk. You always see how much is behind you and what comes next.",
+    "map": "An unfolded map with real land rising out of it: a road leads past six waymarks to a peak with a flag, and the guide stands at the third.",
+    "name": "The cart plan",
+    "list": "Stages of the plan",
+    "states": {
+      "done": "done",
+      "now": "in progress",
+      "wait": "waiting"
     },
-    "plan": {
-      "tytul": "Plan PAYMENTS",
-      "pieczatka": "accepted · frozen",
-      "przyklad": "sample plan"
-    },
-    "panel": {
-      "okno": "Claude Code",
-      "czat": { "ja": "let's continue", "odpowiedz": "Back to stage E3: declined-payment tests. 3 verification points left." },
-      "przyklad": "sample data"
-    },
-    "komendy": {
-      "przewin": "Scroll sideways or drag"
-    },
-    "fiszki": {
-      "relai-adopt": { "tytul": "Project adoption", "opis": "RelAI in the project you already have" },
-      "relai-audit": { "tytul": "Project review", "opis": "A quick health check of your docs" },
-      "relai-backup": { "tytul": "Backup", "opis": "The whole project in a ZIP, no secrets" },
-      "relai-branch": { "tytul": "Plan branch", "opis": "A side idea waits for its turn" },
-      "relai-changelog": { "tytul": "Changelog", "opis": "What changed, straight from the journal" },
-      "relai-clean": { "tytul": "Cleanup", "opis": "Clears away leftover working files" },
-      "relai-crew": { "tytul": "Agent crew", "opis": "A bigger task shared among agents" },
-      "relai-handover": { "tytul": "Handover package", "opis": "The whole project in one handover file" },
-      "relai-help": { "tytul": "Project cheat sheet", "opis": "Every command in one place" },
-      "relai-humanize": { "tytul": "Humanize text", "opis": "Strips AI writing habits from a text" },
-      "relai-models": { "tytul": "Model list", "opis": "An always up-to-date list of models" },
-      "relai-prompt": { "tytul": "Prompt optimizer", "opis": "From a loose sentence to a precise prompt" },
-      "relai-security": { "tytul": "Dependency security", "opis": "Scans your dependencies for vulnerabilities" },
-      "relai-stage": { "tytul": "Plan stage", "opis": "The plan's next stage in one click" },
-      "relai-tour": { "tytul": "Project tour", "opis": "A quick introduction to the project" },
-      "relai-update": { "tytul": "Update", "opis": "Up to the latest version of RelAI" }
-    },
-    "instalacja": {
-      "reflektor": "Your command, your Enter",
-      "telefon": {
-        "tekst": "You install RelAI on a computer, in Claude Code, Cursor or Codex. Send yourself the link or copy the commands for later.",
-        "wyslij": "Send yourself the link",
-        "kopiuj": "Copy commands",
-        "linkSkopiowany": "Link copied. Open it on your computer.",
-        "skopiowano": "Commands copied.",
-        "blad": "The clipboard is not available in this browser."
+    "stages": [
+      {
+        "name": "Prices and discounts",
+        "state": "done",
+        "note": "Closed on 4 December, with a journal entry.",
+        "checks": [
+          "Discounts count from the price with tax",
+          "Prices match to the cent",
+          "Old orders unchanged"
+        ]
+      },
+      {
+        "name": "Cart",
+        "state": "done",
+        "note": "Closed on 9 December, with a journal entry.",
+        "checks": [
+          "The cart keeps its books after the page closes",
+          "Changing a quantity updates the total",
+          "An empty cart says what to do next"
+        ]
+      },
+      {
+        "name": "Card payments",
+        "state": "now",
+        "note": "3 of 5 checks are done.",
+        "checks": [
+          "Card accepted, order saved",
+          "The confirmation arrives by mail",
+          "A double click does not pay twice",
+          "Payment declined",
+          "The charge equals the cart total"
+        ],
+        "closed": 3
+      },
+      {
+        "name": "Refunds",
+        "state": "wait",
+        "note": "Starts after your yes.",
+        "checks": [
+          "Refund of the whole order and of one book",
+          "Money goes back to the same card",
+          "The customer sees where the refund stands"
+        ]
+      },
+      {
+        "name": "Invoices",
+        "state": "wait",
+        "note": "Starts after your yes.",
+        "checks": [
+          "Invoice numbers without gaps",
+          "Invoices to download from the account",
+          "A correction after a refund"
+        ]
+      },
+      {
+        "name": "Release",
+        "state": "wait",
+        "note": "Starts after your yes.",
+        "checks": [
+          "A copy of the shop before the change",
+          "A trial order goes all the way through",
+          "The way back is tested"
+        ]
       }
-    }
-  },
-  "znaczniki": { "zajrzyj": "Take a look", "przybliz": "Zoom in" },
-  "brakSceny":{
-    "tekst":"Your browser does not show the 3D scene, so you see the same content on photos of the desk.",
-    "jak":"How to turn on 3D?",
-    "kroki":[
-      "Chrome, Brave, Edge: Settings → System → turn on graphics acceleration and restart the browser.",
-      "Firefox: Settings → General → Performance → untick the recommended settings and turn on hardware acceleration.",
-      "Still no scene? Check that the browser is up to date and reload the page."
     ],
-    "zwin":"Fold the note",
-    "krotko":"View without 3D"
+    "points": [
+      [
+        "Questions first.",
+        "When something is missing, RelAI asks before it writes the plan. Your answers go into it."
+      ],
+      [
+        "Then your yes.",
+        "Before each stage you see what will change and how you will check it."
+      ],
+      [
+        "Checks at the end.",
+        "A stage closes only when every one of its checks has passed."
+      ]
+    ]
   },
-  "stopka": {
-    "licencja": "MIT licence",
-    "kod": "Code on GitHub"
-  },
-  "publikacja": {
-    "ankietaAdres": "https://tally.so/r/X5lkMj",
-    "uwagi": "Report an issue",
-    "kolofon": {
-      "zdanie": "The same story, at the",
-      "akcent": "3D desk",
-      "obwod": "SURVEY · 1 MINUTE ·",
-      "srodek": "Vote"
+  "mods": {
+    "h2": "All of it sits beside the chat.",
+    "p": "Mods are small add-ons that show RelAI in the Claude Code window. There are nine, and you install each one separately.",
+    "team": [
+      "You know who is doing what",
+      "Claude splits larger work between helpers. Each has a character, a task, its time and its cost."
+    ],
+    "teamAlt": "An owl, a beaver and a fox work at one tree-stump table: one reads a sheet, one types on a laptop, one studies a map through a magnifying glass.",
+    "agentsBar": "Agents bar: the fox searches for “discount”, the owl reads the plan.",
+    "limits": [
+      "Claude’s limits stop being a surprise",
+      "A vial empties as its limit is used. Before it runs dry, RelAI offers to save the work and pick it up after the reset."
+    ],
+    "limitsAlt": "A wooden rack with three vials: one nearly full, one half full, one almost empty. An alarm clock on top, a coin in front.",
+    "limitsBar": "Limits bar: the five-hour limit, the time to its reset, the weekly limit and the session cost.",
+    "list": "List of mods",
+    "all": {
+      "relai-panel": {
+        "name": "Panel",
+        "note": "Plan, costs and documents at hand, with buttons instead of commands."
+      },
+      "relai-progress": {
+        "name": "Agents",
+        "note": "A bar and a list of helpers, each with a character and a cost."
+      },
+      "relai-cache-keeper": {
+        "name": "Limits and cost",
+        "note": "How much limit and conversation space is left, and what the session costs."
+      },
+      "relai-mods": {
+        "name": "Mod cockpit",
+        "note": "Every mod on one list, with switches."
+      },
+      "relai-browser": {
+        "name": "Smaller images",
+        "note": "Shrinks screenshots, so they use less of your limit."
+      },
+      "relai-input-router": {
+        "name": "Long files",
+        "note": "A cheaper model reads a big file first and takes notes."
+      },
+      "relai-model-router": {
+        "name": "Model choice",
+        "note": "A helper gets the cheapest model that can carry the task."
+      },
+      "relai-effort": {
+        "name": "Effort choice",
+        "note": "On a big task it suggests how long Claude should think."
+      },
+      "relai-research": {
+        "name": "Web research",
+        "note": "Looks into a question and cites the pages it really read."
+      }
     },
-    "notki": {
-      "drugaNad": "other version",
-      "druga": "film →",
-      "ankietaNad": "which is better?",
-      "ankieta": "1-min survey",
-      "uwagiNad": "something off?"
+    "note": "Mods work in Claude Code only and are in early access."
+  },
+  "setup": {
+    "h2": "Pack only what you need.",
+    "p": "Tick the parts and you get ready commands. All you do is copy and paste them.",
+    "pack": "An open blue backpack with a logbook, a map, a telescope, a stopwatch and a vial. A compass and a carabiner wait beside it.",
+    "form": "Choice of parts to install",
+    "mode": "I want to",
+    "modes": [
+      [
+        "instaluje",
+        "Install"
+      ],
+      [
+        "aktualizuje",
+        "Update"
+      ]
+    ],
+    "tool": "Tool",
+    "tools": [
+      [
+        "claude",
+        "Claude Code"
+      ],
+      [
+        "cursor",
+        "Cursor"
+      ],
+      [
+        "codex",
+        "Codex"
+      ]
+    ],
+    "parts": "Parts",
+    "core": [
+      "RelAI",
+      "project memory, plan and commands"
+    ],
+    "extra": "The three ticked mods are a good start. Mods work in Claude Code only and are in early access. <a href=\"#mody\">What each one does</a>",
+    "commands": "Commands for the terminal",
+    "place": "put the path of the project folder here",
+    "needs": "You need <a href=\"https://nodejs.org\">Node.js</a> 14 or newer, and <a href=\"https://git-scm.com\">Git</a> too for Cursor and Codex. The mods need Claude Code 2.1.332 or newer.",
+    "plain": "Your browser runs no scripts, so these are the commands for Claude Code. Those for Cursor and Codex are in the <a href=\"https://github.com/nowilus/relai/blob/main/docs/INSTALACJA.md\">installation guide (Polish)</a>.",
+    "steps": [
+      "Open a terminal. On Windows that is PowerShell.",
+      "Paste the commands and press Enter.",
+      "Close and reopen the app, go to the project folder and write: <b>start project</b>."
+    ],
+    "shortcut": "Already have Claude Code? The commands can open right in it. All that is left is Enter.",
+    "ui": {
+      "jezyk": "en",
+      "kopiuj": "Copy",
+      "skopiowano": "Copied",
+      "zaznaczono": "Selected. Copy with Ctrl+C.",
+      "terminal": "Open in the terminal",
+      "aplikacja": "Open in the app",
+      "brakSchematu": "Nothing opened? Copy the commands and paste them in a terminal.",
+      "brakWyboru": "Tick at least one part.",
+      "zmiana": [
+        "command",
+        "commands",
+        "commands"
+      ],
+      "bezModow": "Mods are not available.",
+      "folder": "<project-folder>",
+      "uwagi": {
+        "panelBezRelai": "Without RelAI some mods show nothing: they read the project memory.",
+        "innyFolder": "Is your RelAI in a different folder than narzedzia/relai in your home folder? Change the path in the commands."
+      }
+    },
+    "phone": {
+      "h3": "Reading on a phone?",
+      "p": "RelAI installs on a computer. Send yourself the link and come back to it at your desk.",
+      "send": "Send myself the link",
+      "copied": "Link copied",
+      "failed": "Copying failed. Select the page address in the browser bar."
     }
+  },
+  "questions": {
+    "h2": "Before you start",
+    "list": [
+      [
+        "Do I need to know how to code?",
+        "No. You write plain sentences, such as “let’s continue” or “make a plan”. You need a project folder and one of three tools: Claude Code, Cursor or Codex."
+      ],
+      [
+        "Where does RelAI keep what it writes?",
+        "In plain text files in your project folder. RelAI has no server and no account of its own. Some mods hand a long file, a screenshot or the text of a task to another Claude model to read. They ask for your consent once per project."
+      ],
+      [
+        "What does it cost?",
+        "RelAI is free, under the MIT licence. You pay only for the tool you work in."
+      ],
+      [
+        "I already have a project. Will RelAI break it?",
+        "The command <code>/relai-adopt</code> makes a full backup first, then shows a list of changes and waits for your consent. It leaves the code alone."
+      ],
+      [
+        "Does it work on claude.ai?",
+        "No. RelAI needs a folder on a computer, and a chat in the browser has none."
+      ],
+      [
+        "What stays after I uninstall it?",
+        "All the documents. They open in any editor, with or without RelAI."
+      ]
+    ]
+  },
+  "end": {
+    "h2": "Tomorrow starts where today ends.",
+    "camp": "A camp on the trail at dusk: the guide warms his hands on a mug by the fire, the closed logbook lies on the log beside him, a fox sleeps and an owl dozes."
+  },
+  "foot": {
+    "label": "Footer",
+    "links": [
+      [
+        "Code on GitHub",
+        "https://github.com/nowilus/relai"
+      ],
+      [
+        "Installation guide (Polish)",
+        "https://github.com/nowilus/relai/blob/main/docs/INSTALACJA.md"
+      ],
+      [
+        "Handbook (Polish)",
+        "https://github.com/nowilus/relai/blob/main/docs/PRZEWODNIK.md"
+      ],
+      [
+        "Report a problem",
+        "https://github.com/nowilus/relai/issues"
+      ]
+    ],
+    "licence": "MIT licence",
+    "version": "Version"
   }
 }

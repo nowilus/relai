@@ -87,22 +87,22 @@ Szesnaście skrótów dla operacji, które w rozmowie byłyby uciążliwe do opi
 
 | Komenda | Co robi |
 |---|---|
-| <img src="zasoby/branding/ikony/stage.svg" width="24" align="absmiddle"> `/relai-stage` | uruchamia kolejny etap aktywnego planu — pokazuje, co zrobi, i **czeka** na zgodę |
-| <img src="zasoby/branding/ikony/backup.svg" width="24" align="absmiddle"> `/relai-backup` | pakuje projekt do ZIP-a w centralnym folderze kopii, z twardym wykluczeniem sekretów |
-| <img src="zasoby/branding/ikony/audit.svg" width="24" align="absmiddle"> `/relai-audit` | raport o stanie dokumentacji, mapie testów i [kolizjach z regułami spoza projektu](ZGODNOSC.md), zakończony listą propozycji — sam niczego nie zmienia |
-| <img src="zasoby/branding/ikony/changelog.svg" width="24" align="absmiddle"> `/relai-changelog` | destyluje dziennik do listy zmian; na ekran, do pliku dopiero na życzenie |
-| <img src="zasoby/branding/ikony/handover.svg" width="24" align="absmiddle"> `/relai-handover` | składa pakiet przekazania projektu w jednym pliku HTML do wysłania dalej |
-| <img src="zasoby/branding/ikony/tour.svg" width="24" align="absmiddle"> `/relai-tour` | oprowadza po projekcie wyłącznie na podstawie jego dokumentów; niczego nie zapisuje |
-| <img src="zasoby/branding/ikony/help.svg" width="24" align="absmiddle"> `/relai-help` | pokazuje ściągę projektu — komendy, frazy i zachowania automatyczne |
-| <img src="zasoby/branding/ikony/adopt.svg" width="24" align="absmiddle"> `/relai-adopt` | przenosi zastany projekt na strukturę RelAI z backupem-bramką i ścieżką cofnięcia |
-| <img src="zasoby/branding/ikony/update.svg" width="24" align="absmiddle"> `/relai-update` | dociąga projekt do wersji pluginu; pokazuje różnice, zmienia wyłącznie za zgodą |
-| <img src="zasoby/branding/ikony/branch.svg" width="24" align="absmiddle"> `/relai-branch` | odkłada boczny wątek jako odnogę: karta i gotowy prompt świeżej sesji, plan bez zmian |
-| <img src="zasoby/branding/ikony/clean.svg" width="24" align="absmiddle"> `/relai-clean` | pokazuje artefakty po zamkniętych etapach w grupach i kasuje wyłącznie te, na które powiesz „tak" |
-| <img src="zasoby/branding/ikony/security.svg" width="24" align="absmiddle"> `/relai-security` | skanuje zależności kodu (nie dokumenty) Trivy: liczby według wagi, plan aktualizacji, nowe krytyczne i wysokie podatności jako ryzyka w dzienniku; aktualizuje dopiero po „tak"; z `--full` pełny audyt kodu skillem Cloudflare `security-audit` po uwadze o koszcie i „tak" |
-| <img src="zasoby/branding/ikony/models.svg" width="24" align="absmiddle"> `/relai-models` | odświeża listę modeli narzędzia: zgoda na sieć, źródło albo pytanie do Ciebie, różnica przed zapisem |
-| <img src="zasoby/branding/ikony/crew.svg" width="24" align="absmiddle"> `/relai-crew` | zamienia sesję w orkiestratora: fale zadań bez konfliktów plików, delegacja i przegląd krzyżowy |
-| <img src="zasoby/branding/ikony/prompt.svg" width="24" align="absmiddle"> `/relai-prompt` | zamienia podyktowane zdanie w precyzyjny prompt: oryginał obok propozycji, każde dopowiedzenie oznaczone, wykonanie czeka na zgodę. Tryb ciągły robi to z każdym promptem — ale najpierw pyta raz na sesję, czy ma działać (`on` / `off` / `off --globalnie` przestawiają go bez edycji pliku) |
-| <img src="zasoby/branding/ikony/humanize.svg" width="24" align="absmiddle"> `/relai-humanize` | usuwa z tekstu albo pliku nawyki pisarskie AI: oryginał obok wersji poprawionej, lista usuniętych wzorców, liczby, daty, linki i kod pilnowane, plik zmieniony dopiero po „tak". `on` / `off` przełączają tryb ciągły (w Claude Code), `ustawienia` powtarza wywiad |
+| <img src="zasoby/branding/ikony/stage.svg" alt="" width="24" align="absmiddle"> `/relai-stage` | uruchamia kolejny etap aktywnego planu — pokazuje, co zrobi, i **czeka** na zgodę |
+| <img src="zasoby/branding/ikony/backup.svg" alt="" width="24" align="absmiddle"> `/relai-backup` | pakuje projekt do ZIP-a w centralnym folderze kopii, z twardym wykluczeniem sekretów |
+| <img src="zasoby/branding/ikony/audit.svg" alt="" width="24" align="absmiddle"> `/relai-audit` | raport o stanie dokumentacji, mapie testów i [kolizjach z regułami spoza projektu](ZGODNOSC.md), zakończony listą propozycji — sam niczego nie zmienia |
+| <img src="zasoby/branding/ikony/changelog.svg" alt="" width="24" align="absmiddle"> `/relai-changelog` | destyluje dziennik do listy zmian; na ekran, do pliku dopiero na życzenie |
+| <img src="zasoby/branding/ikony/handover.svg" alt="" width="24" align="absmiddle"> `/relai-handover` | składa pakiet przekazania projektu w jednym pliku HTML do wysłania dalej |
+| <img src="zasoby/branding/ikony/tour.svg" alt="" width="24" align="absmiddle"> `/relai-tour` | oprowadza po projekcie wyłącznie na podstawie jego dokumentów; niczego nie zapisuje |
+| <img src="zasoby/branding/ikony/help.svg" alt="" width="24" align="absmiddle"> `/relai-help` | pokazuje ściągę projektu — komendy, frazy i zachowania automatyczne |
+| <img src="zasoby/branding/ikony/adopt.svg" alt="" width="24" align="absmiddle"> `/relai-adopt` | przenosi zastany projekt na strukturę RelAI z backupem-bramką i ścieżką cofnięcia |
+| <img src="zasoby/branding/ikony/update.svg" alt="" width="24" align="absmiddle"> `/relai-update` | dociąga projekt do wersji pluginu; pokazuje różnice, zmienia wyłącznie za zgodą |
+| <img src="zasoby/branding/ikony/branch.svg" alt="" width="24" align="absmiddle"> `/relai-branch` | odkłada boczny wątek jako odnogę: karta i gotowy prompt świeżej sesji, plan bez zmian |
+| <img src="zasoby/branding/ikony/clean.svg" alt="" width="24" align="absmiddle"> `/relai-clean` | pokazuje artefakty po zamkniętych etapach w grupach i kasuje wyłącznie te, na które powiesz „tak" |
+| <img src="zasoby/branding/ikony/security.svg" alt="" width="24" align="absmiddle"> `/relai-security` | skanuje zależności kodu (nie dokumenty) Trivy: liczby według wagi, plan aktualizacji, nowe krytyczne i wysokie podatności jako ryzyka w dzienniku; aktualizuje dopiero po „tak"; z `--full` pełny audyt kodu skillem Cloudflare `security-audit` po uwadze o koszcie i „tak" |
+| <img src="zasoby/branding/ikony/models.svg" alt="" width="24" align="absmiddle"> `/relai-models` | odświeża listę modeli narzędzia: zgoda na sieć, źródło albo pytanie do Ciebie, różnica przed zapisem |
+| <img src="zasoby/branding/ikony/crew.svg" alt="" width="24" align="absmiddle"> `/relai-crew` | zamienia sesję w orkiestratora: fale zadań bez konfliktów plików, delegacja i przegląd krzyżowy |
+| <img src="zasoby/branding/ikony/prompt.svg" alt="" width="24" align="absmiddle"> `/relai-prompt` | zamienia podyktowane zdanie w precyzyjny prompt: oryginał obok propozycji, każde dopowiedzenie oznaczone, wykonanie czeka na zgodę. Tryb ciągły robi to z każdym promptem — ale najpierw pyta raz na sesję, czy ma działać (`on` / `off` / `off --globalnie` przestawiają go bez edycji pliku) |
+| <img src="zasoby/branding/ikony/humanize.svg" alt="" width="24" align="absmiddle"> `/relai-humanize` | usuwa z tekstu albo pliku nawyki pisarskie AI: oryginał obok wersji poprawionej, lista usuniętych wzorców, liczby, daty, linki i kod pilnowane, plik zmieniony dopiero po „tak". `on` / `off` przełączają tryb ciągły (w Claude Code), `ustawienia` powtarza wywiad |
 
 Claude Code rejestruje komendy pluginu pod pełną nazwą `/relai:relai-<nazwa>`. Skrócona forma
 (`/relai-backup`) działa tam, gdzie podpowiadacz ją rozwija.

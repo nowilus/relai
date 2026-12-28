@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import {
   firstSentence,
   parseFrontmatterDescription,
+  collectCommands,
   collectFacts,
   checkVersions,
   serialize,
@@ -27,6 +28,15 @@ test('wersje match marketplace.json read independently', async () => {
   assert.equal(Object.keys(facts.wersje).length, marketplace.plugins.length);
   for (const { name, version } of marketplace.plugins) {
     assert.equal(facts.wersje[name], version, name);
+  }
+});
+
+test('a command without a Polish name or sentence stops the facts, so the release check sees it', async () => {
+  const { NAMES } = await import('../../core/panel/theme.mjs');
+  const [first] = Object.keys(NAMES);
+  assert.equal(collectCommands(repoRoot, NAMES).length, Object.keys(NAMES).length);
+  for (const wrong of [undefined, ['', ''], ['Nazwa', '']]) {
+    assert.throws(() => collectCommands(repoRoot, { ...NAMES, [first]: wrong }), /has no name or no sentence in NAMES/);
   }
 });
 

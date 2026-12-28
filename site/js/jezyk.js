@@ -31,11 +31,14 @@ function zapamietaj(win, jezyk) {
   }
 }
 
+/** True when the person came here with Back or Forward: then the page they went to is the one they want. */
+const wrocil = (win) => win.performance?.getEntriesByType?.("navigation")[0]?.type === "back_forward";
+
 /** Browser entry point; never throws. */
 export function zamontujJezyk(doc = document, win = window) {
   try {
     const preferowane = Array.from(win.navigator?.languages ?? []);
-    const cel = docelowyJezyk({
+    const cel = wrocil(win) ? null : docelowyJezyk({
       aktualny: doc.documentElement.lang,
       zapisany: odczytajZapisany(win),
       preferowane,
@@ -46,7 +49,7 @@ export function zamontujJezyk(doc = document, win = window) {
       const alt = doc.querySelector(`link[rel="alternate"][hreflang="${cel}"]`);
       const href = link?.href || alt?.href;
       if (href) {
-        win.location.replace(href);
+        win.location.replace(href + (href.includes("#") ? "" : win.location.hash ?? "")); // a link to a section stays a link to it
         return;
       }
     }

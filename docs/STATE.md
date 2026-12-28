@@ -1,14 +1,11 @@
 # STATE — RelAI
 
-Stan na: 2026-12-25 (RelAI 4.0.0; NOWY_WYGLAD E5 w toku, wydanie wspólne z planem USPRAWNIENIA_PANELU)
+Stan na: 2026-12-28 (RelAI 4.0.0 wydane; NOWY_WYGLAD: E1–E6 zamknięte, nowa strona publiczna, E7 gotowy do startu)
 
 ## Gdzie jesteśmy
 
 RelAI **4.0.0** z 2026-12-25 niesie nowy wygląd całości: panel, paski, siedem modów, plany HTML i logo, wszystko po polsku albo po angielsku
-(NOWY_WYGLAD E2–E5, USPRAWNIENIA_PANELU E4–E7). Przed nim 3.13.1 z 2026-12-23 (rysowane paski nad polem), 3.12.1
-z 2026-12-22 (E1–E2: poprawki panelu i cennika) i 3.12.0 z tego samego dnia (effort na liście modeli,
-przydział modeli subagentom, kolizje z otoczeniem w `/relai-audit`), 3.11.1 (modele 5.6)
-i 3.11.0 z 2026-12-20 (testy zakresowe i pierwszeństwo RelAI).
+(NOWY_WYGLAD E2–E5, USPRAWNIENIA_PANELU E4–E7). Wcześniejsze wydania i ich zakres: tagi i [wydania na GitHubie](https://github.com/nowilus/relai/releases).
 Plugin `relai` działa w trzech narzędziach — Claude Code, Cursorze i Codeksie — na jednym rdzeniu
 procesu, z szesnastoma komendami i piętnastoma hookami w Claude Code. Marketplace tego repozytorium
 niesie też dziewięć modów: `relai-panel` 0.27.0, `relai-progress` 0.10.0, `relai-cache-keeper` 0.17.0
@@ -19,7 +16,7 @@ Na maszynie Łukasza `relai` 4.0.0 stoi w zakresie `user` i lokalnie w tym repo 
 w PATH to 2.1.355 (od 2.1.354 aliasy `opus` i `sonnet` uruchamiają modele 5.6). Tryb „RelAI tylko
 w projektach” jest dostępny (`relai-scope.js apply`), ale nie jest włączony.
 
-Aktywny plan: NOWY_WYGLAD (E2–E4 zamknięte); plan USPRAWNIENIA_PANELU ma wszystkie etapy zamknięte i czeka na wspólne wydanie 4.0.0 i odbiór. Główny model pracy to Opus 5.6, subagentów Sonnet 5.6 (D-95); na 5.6 skille wyzwalają się
+Aktywny plan: NOWY_WYGLAD (E1–E6 zamknięte, nowa strona opublikowana 2026-12-28; zostaje E7: film, wydanie 2 i zamknięcie planu); plan USPRAWNIENIA_PANELU ma wszystkie etapy zamknięte i wydane, czeka na odbiór i zamknięcie. Główny model pracy to Opus 5.6, subagentów Sonnet 5.6 (D-95); na 5.6 skille wyzwalają się
 14 na 14 ([pomiar](archiwum/pomiary/EVAL_TRIGGERS_2026-12-21.md)), a 12 z 13 zachowań przeszło bez poprawek.
 PANEL_CODEX wstrzymany 2026-10-27 decyzją Łukasza.
 Push do `main` uruchamia testy rdzenia i adapterów (`testy.yml`), chyba że zmienia tylko `docs/` albo `site/`. Opinii spoza projektu nadal nie ma.
@@ -127,12 +124,10 @@ Push do `main` uruchamia testy rdzenia i adapterów (`testy.yml`), chyba że zmi
   pliki przemianowane i UTF-16), ślad po awarii hooka, piętnasty hook `bash-guard`, hook Stop
   o commitach bez wpisu, progi dokumentów osiągalne rotacją, prompty etapów z numerami zasad,
   workflow `testy.yml` (Windows, Node 24, `autocrlf false`).
-- **Strona-wizytówka** https://nowilus.github.io/relai/ (plan
-  [STRONA_RELAI](archiwum/plany/STRONA_RELAI/STATUS.md)): Film (`/`, `/pl/`) i Biurko 3D
-  (`/biurko/`, `/pl/biurko/`, z plakatem bez WebGL), obie na telefonie, konfigurator instalacji
-  i ankieta w Tally (PL https://tally.so/r/BE4lQ5, EN https://tally.so/r/X5lkMj). Wdrożenie
-  `.github/workflows/strona.yml` po pushu na `main`; konfigurator pokazuje RelAI 3.8.0. Testy 396,
-  w tym test odwołań: zbudowana strona wskazująca nieistniejący plik zatrzymuje wdrożenie.
+- **Strona** https://nowilus.github.io/relai/ (NOWY_WYGLAD E6, opis: [site/README.md](../site/README.md)): jedna ciemna strona
+  po angielsku (`/`) i po polsku (`/pl/`) z oknem produktu rysowanym kodem panelu, planem, dziewięcioma modami i konfiguratorem
+  instalacji. Scena 3D, dawny Film w korzeniu i ankieta zdjęte; `/biurko/` przekierowuje, `/wideo/` działa bez linku ze strony.
+  Wdrożenie `.github/workflows/strona.yml` po pushu na `main`; nowa strona publiczna od 2026-12-28.
 - **Zgłoszenia z GitHuba #1–#3** (plan [ZGLOSZENIA](archiwum/plany/ZGLOSZENIA/STATUS.md),
   zamknięty 2026-10-27, wydanie 3.5.0): nowa sesja etapu dostaje tytuł z hooka `session-title`
   (P-055); „kończymy na dziś” pyta o istniejący plik wznowienia; pasek cache w terminalu to siatka.
@@ -145,15 +140,17 @@ Push do `main` uruchamia testy rdzenia i adapterów (`testy.yml`), chyba że zmi
 ## Nad czym pracujemy teraz
 
 - **Aktywny plan: [NOWY_WYGLAD](plany/NOWY_WYGLAD/STATUS.md)** — ZAAKCEPTOWANY 2026-12-23, 7 etapów, Opus 5.6: styl pasków
-  w całym RelAI. E1 zamknięty: wybrany „Szlak” ([WZOR.md](plany/NOWY_WYGLAD/WZOR.md)). E2 zamknięty 2026-12-24, niewydany:
+  w całym RelAI. E1 zamknięty: wybrany „Szlak” ([WZOR.md](plany/NOWY_WYGLAD/WZOR.md)). E2 zamknięty 2026-12-24:
   Szlak, sześć scen i 48 ikon we wspólnym kodzie, nagłówki Nunito w panelu i kokpicie. E3 zamknięty
-  2026-12-24, niewydany: plany HTML i pakiet przekazania w stylu Szlaku. E4 zamknięty tego samego dnia, niewydany:
-  osiem paneli siedmiu modów w Szlaku, przyjęty w aplikacji 2026-12-25. E5 (nowy znak, README, wydanie 4.0.0; D-101) w toku: logo zatwierdzone 2026-12-25, dalej od [WZNOWIENIE_E5.md](plany/NOWY_WYGLAD/WZNOWIENIE_E5.md).
+  2026-12-24: plany HTML i pakiet przekazania w stylu Szlaku. E4 zamknięty tego samego dnia:
+  osiem paneli siedmiu modów w Szlaku, przyjęty w aplikacji 2026-12-25. E5 zamknięty 2026-12-25: nowe logo, README i wydanie 4.0.0 (D-101).
+  E6 zamknięty 2026-12-28: nowa strona w stylu Linear, Raycast i Notion opublikowana, 195 starych plików usuniętych, kontrole strony wróciły
+  (D-97 dotyczy już tylko filmu). Następny E7: nowy film PL i EN, wydanie 2 i zamknięcie planu ([PROMPT_ETAP_7.md](plany/NOWY_WYGLAD/PROMPT_ETAP_7.md)).
 - **Przeplata się z nim [USPRAWNIENIA_PANELU](plany/USPRAWNIENIA_PANELU/STATUS.md)** — ZAAKCEPTOWANY 2026-12-22, 8 etapów:
-  wszystkie zamknięte, otwarty do wydania (w E5 wyżej) i odbioru. Niewydane: E4 (jeden pas na pytanie, pracę i wynik, „Panel” na pasku planu),
+  wszystkie zamknięte i wydane w 4.0.0, otwarty do odbioru. W panelu 0.27.0: E4 (jeden pas na pytanie, pracę i wynik, „Panel” na pasku planu),
   E5 („Teraz” na wejściu, komendy w kaflach) i E6 (Koszty z Oszczędnościami i „Kontekstem”, Dokumenty, Mapa ze startem etapu, Pomoc).
-  E7 (panel i paski po angielsku w projekcie angielskim) przyjęty 2026-12-24. W wydanym 0.26.1 „Zamknij” w formularzu komendy nie działa, a „Zaczynamy”
-  zostaje na pasku po odmowie; „Otwórz E… obok” gubi model, gdy plan wymienia dwa (P-096). Poprawki czekają na wydanie 2.
+  E7 (panel i paski po angielsku w projekcie angielskim) przyjęty 2026-12-24. Panel 0.27.0 poprawia też trzy usterki z 0.26.1: „Zamknij” w formularzu komendy nie działało, „Zaczynamy”
+  zostawało na pasku po odmowie, a „Otwórz E… obok” gubiło model, gdy plan wymieniał dwa (P-096).
 - **Po całej przebudowie: [LEKKA_INSTALACJA](plany/LEKKA_INSTALACJA/STATUS.md)** (kolejność: decyzja Łukasza
   2026-12-23; przed startem aneks z nową bazą) — ZAAKCEPTOWANY 2026-12-03, 5 etapów, Opus 5.6, baza
   `v3.12.0` (Aneks A): dystrybucja G1 wariantem B — plugin `relai` instaluje się z podkatalogu `plugin/` (ok. 4,8 MB zamiast 123 MB na wersję), narzędzie sprzątania
@@ -204,9 +201,7 @@ Push do `main` uruchamia testy rdzenia i adapterów (`testy.yml`), chyba że zmi
   0.0.9 (fonty, przyciski, świeży szkic), prompt E2 po odbiorze E1; potem aneks z zapisem pracy
   przed limitem (2026-10-12). Z nim: los `cache-timer.mjs` (K-F4, K-F5),
   przepięcie `prompt-mode.js` na `threshold.js`.
-- **Strona:** ankieta i kierunek (Aneks D pkt 3 STRONA_RELAI); Biurko na słabszym laptopie (T1,
-  `site/README.md`); teksty EN u native speakera; karta „Zacznij tutaj” przy 1024 px, logo zasłony
-  Filmu po SVG.
+- **Strona:** teksty EN u native speakera; sprawdzenie na prawdziwym telefonie, w Safari i Firefoksie.
 - **Kokpit i zasięg (ZASIEG_PLUGINU):** `undo` zostawia pusty `"enabledPlugins": {}` (P-058);
   „Włącz” przy stanie „● włączony z ustawień globalnych” myli — lepiej „Przypnij w tym projekcie”;
   `.worktreeinclude` w 9 pozostałych projektach zostaje lokalny (decyzja Łukasza).

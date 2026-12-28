@@ -15,7 +15,7 @@
 //   flagi: --json (raport JSON), --skrot (z --json: skrot dla kroku 2 /relai-release - pelne bledy
 //          i ostrzezenia, bez list plikow i powodow; POPRAWKI_MODOW E4, P-077),
 //          --szybko (bez ciezkich zestawow, raport mowi, co pominieto),
-//          --bez-wstrzymania (kontrole strony i filmu licza sie jak przed D-97),
+//          --bez-wstrzymania (kontrole filmu licza sie jak przed D-97),
 //          --tylko <id,id> (wybrane kontrole), --mapa <plik>, --repo <katalog> (fixtury testow),
 //          --wydanie (tryb wydania: komponent ze zmianami i numerem bazy = czerwien "podbicie"),
 //          --komponent <mod> (E3: wydanie samego modu - kontrole z wierszy mapy "mod:<nazwa>",

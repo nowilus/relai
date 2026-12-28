@@ -817,7 +817,7 @@ Specyfikacja: `SPEC_PULAPKI.md`.
   Dzieci `Button` to tylko tekst i `Text` — `Svg` w przycisku jest odrzucany, więc chevron
   to znak, nie rysunek.
 
-### P-048 — Strona z three.js: mobilny Chrome oddala widok, gdy element szerszy niż okno stoi w przepływie choć przez chwilę · 2026-10-18 · AKTYWNA
+### P-048 — Strona z three.js: mobilny Chrome oddala widok, gdy element szerszy niż okno stoi w przepływie choć przez chwilę · 2026-10-18 · AKTYWNA (scena 3D zdjęta ze strony 2026-12-28, kod w historii gita)
 
 - **Objaw:** Biurko na telefonie 390 × 844 rysowało płótno 1156 × 2502, cała scena była mała
   i przesunięta (STRONA_RELAI E6).
@@ -1738,7 +1738,7 @@ Specyfikacja: `SPEC_PULAPKI.md`.
   `nowilus.github.io/relai/` ma wersje wpieczone w HTML, więc po zmianie
   `.claude-plugin/marketplace.json` z korzenia repo: `node site/narzedzia/fakty.mjs`,
   `node site/narzedzia/makiety.mjs`, `node site/narzedzia/zbuduj.mjs`,
-  `node --test "site/**/*.test.mjs"` (test `strony.test.mjs` wywraca się, gdy strona niesie inną
+  `node --test "site/**/*.test.mjs"` (test `zbuduj.test.mjs` wywraca się, gdy strona niesie inną
   wersję niż marketplace), potem commit stron razem z wydaniem. Push na `main` ze zmianą w `site/**`
   albo w `marketplace.json` oraz opublikowanie wydania uruchamia workflow
   `.github/workflows/strona.yml`, który buduje, testuje i publikuje; wynik:

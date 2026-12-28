@@ -15,7 +15,7 @@ const { SKRYPT, git, repo } = require('./release-fixture.js');
 const kontrole = require('../../tools/release-checks.js');
 
 const WSZYSTKIE = 'walidator,generator-codex,sync-panel-core,readme-komendy,readme-hooki,readme-mody,historia,artefakty,'
-  + 'strona-komendy,strona-fakty,strona-film,film-komendy,film-rekwizyty,film-zakladki,film-paski,film-narzedzia,modele,nakladka-nazwy,modele-wiek,stary-numer,podbicie,pre-push';
+  + 'strona-mody,strona-fakty,strona-film,film-komendy,film-rekwizyty,film-zakladki,film-paski,film-narzedzia,modele,nakladka-nazwy,modele-wiek,stary-numer,podbicie,pre-push';
 
 test('czysta fixtura: wszystkie kontrole zielone, kazda z licznikiem > 0, kod 0', (t) => {
   const r = repo(t).uruchom();
@@ -148,12 +148,13 @@ const MUTACJE = [
   ['readme-mody', 'brak wiersza modu', (f) => f.zapisz('README.md', f.czytaj('README.md').replace('| `relai-progress` (0.1.0) | postep |\n', '')), /brak wiersza modu relai-progress/],
   ['historia', 'wersja podbita bez wpisu w history.md', (f) => f.zapisz('.claude-plugin/plugin.json', JSON.stringify({ name: 'relai', version: '1.1.0' })), /nie ma wpisu "Wersja 1\.1\.0"/],
   ['artefakty', 'artefakt zmieniony bez wpisu', (f) => f.zapisz('adapters/claude-code/commands/relai-b.md', f.czytaj('adapters/claude-code/commands/relai-b.md') + '\nNowy akapit.\n'), /relai-b\.md zmieniony od v1\.0\.0 bez nowego wpisu/],
-  ['strona-komendy', 'brak fiszki EN', (f) => {
+  ['strona-mody', 'mod bez opisu EN', (f) => {
     const en = JSON.parse(f.czytaj('site/tresc/en.json'));
-    delete en.film.fiszki['relai-c'];
+    delete en.mods.all['relai-progress'];
     f.zapisz('site/tresc/en.json', JSON.stringify(en));
-  }, /relai-c bez fiszki EN/],
-  ['strona-komendy', 'brak nazwy PL w NAMES', (f) => f.zapisz('core/panel/theme.mjs', f.czytaj('core/panel/theme.mjs').replace("  'relai-d': ['Nazwa relai-d', 'Opis relai-d'],\n", '')), /relai-d bez nazwy PL w NAMES/],
+  }, /relai-progress bez nazwy albo zdania w site\/tresc\/en\.json/],
+  ['strona-mody', 'mod poza konfiguratorem', (f) => f.zapisz('site/js/konfigurator.js', f.czytaj('site/js/konfigurator.js').replace(", postep: 'relai-progress'", '')), /relai-progress poza konfiguratorem strony/],
+  ['strona-mody', 'konfigurator z modem spoza marketplace', (f) => f.zapisz('site/js/konfigurator.js', f.czytaj('site/js/konfigurator.js').replace('{ panel', "{ stary: 'relai-stary', panel")), /polecenie dla relai-stary, ktorego nie ma w marketplace/],
   ['strona-fakty', 'fakty.json nieaktualne', (f) => f.zapisz('site/dane/fakty.json', JSON.stringify({ liczbaKomend: 4 })), /pole "liczbaKomend" inne niz w repo/],
   ['strona-film', 'odtwarzacz na zasobach starego wydania', (f) => f.zapisz('site/wideo/index.html', f.czytaj('site/wideo/index.html').split('/v1.0.0/').join('/v0.9.0/')), /site\/wideo\/index\.html: v0\.9\.0, a film jest z wersji 1\.0\.0/],
   ['film-komendy', 'nowa komenda bez miejsca w filmie', (f) => f.zapisz('adapters/claude-code/commands/relai-f.md', '---\ndescription: "F."\n---\n'), /film nie pokazuje komend: relai-f/],
@@ -193,31 +194,30 @@ function dniTemu(n) {
   return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 }
 
-test('wstrzymanie strony i filmu (D-97): ich braki to ostrzezenia z kodem 0, inne kontrole nadal czerwone', (t) => {
+test('wstrzymanie filmu (D-97): jego braki to ostrzezenia z kodem 0, inne kontrole, takze strony, nadal czerwone', (t) => {
   const f = repo(t);
   f.zapisz('adapters/claude-code/commands/relai-f.md', '---\ndescription: "F."\n---\n');
-  const tylko = ['--tylko', 'film-komendy,strona-komendy'];
+  const tylko = ['--tylko', 'film-komendy'];
   assert.equal(f.uruchom(tylko).kod, 1); // bez wstrzymania ten sam brak jest czerwony
   const r = f.uruchom(tylko, { wstrzymanie: true });
   assert.equal(r.kod, 0);
-  for (const id of ['film-komendy', 'strona-komendy']) {
-    assert.deepEqual(r.k(id).bledy, []);
-    assert.match(r.k(id).ostrzezenia.join('\n'), /^wstrzymane \(D-97\): .*relai-f/m);
-  }
+  assert.deepEqual(r.k('film-komendy').bledy, []);
+  assert.match(r.k('film-komendy').ostrzezenia.join('\n'), /^wstrzymane \(D-97\): .*relai-f/m);
   assert.equal(f.uruchom(['--tylko', 'readme-komendy'], { wstrzymanie: true }).kod, 1);
+  const strona = f.uruchom(['--tylko', 'strona-fakty'], { wstrzymanie: true }); // nowa komenda, fakty strony stare
+  assert.equal(strona.kod, 1);
+  assert.match(strona.k('strona-fakty').bledy.join('\n'), /liczbaKomend/);
 });
 
-test('wstrzymanie strony i filmu (D-97): stary numer w ich plikach to ostrzezenie, w kazdym innym nadal czerwony', (t) => {
+test('wstrzymanie filmu (D-97) nie lagodzi starego numeru: w plikach strony i w README nadal czerwony', (t) => {
   const f = repo(t);
   const tylko = ['--tylko', 'stary-numer'];
   f.zapisz('.claude-plugin/plugin.json', JSON.stringify({ name: 'relai', version: '1.1.0' }));
   f.zapisz('site/dane/wersje.json', '{ "relai": "1.0.0" }\n');
   f.commit('chore: 1.1.0');
-  assert.match(f.uruchom(tylko).k('stary-numer').bledy.join('\n'), /site\/dane\/wersje\.json/); // bez wstrzymania czerwony
   const r = f.uruchom(tylko, { wstrzymanie: true }).k('stary-numer');
-  assert.match(r.ostrzezenia.join('\n'), /^wstrzymane \(D-97\): .*site\/dane\/wersje\.json/m);
-  assert.doesNotMatch(r.bledy.join('\n'), /site\//);
-  assert.match(r.bledy.join('\n'), /README\.md/); // numer poza strona dalej zatrzymuje wydanie
+  assert.match(r.bledy.join('\n'), /site\/dane\/wersje\.json/);
+  assert.match(r.bledy.join('\n'), /README\.md/);
 });
 
 test('modele-wiek: data starsza niz 30 dni ostrzega z kodem 0, swieza i swiezo sprawdzona milczy (obie galezie)', (t) => {

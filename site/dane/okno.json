@@ -1,0 +1,138 @@
+{
+  "paski-szeroki-pl.svg": {
+    "width": 640,
+    "height": 193
+  },
+  "paski-waski-pl.svg": {
+    "width": 336,
+    "height": 289
+  },
+  "agenci-szeroki-pl.svg": {
+    "width": 640,
+    "height": 48
+  },
+  "agenci-waski-pl.svg": {
+    "width": 336,
+    "height": 48
+  },
+  "limity-waski-pl.svg": {
+    "width": 236,
+    "height": 67
+  },
+  "now-szeroki-pl.svg": {
+    "width": 520,
+    "height": 475
+  },
+  "now-waski-pl.svg": {
+    "width": 336,
+    "height": 605
+  },
+  "commands-szeroki-pl.svg": {
+    "width": 520,
+    "height": 664
+  },
+  "commands-waski-pl.svg": {
+    "width": 336,
+    "height": 768
+  },
+  "costs-szeroki-pl.svg": {
+    "width": 520,
+    "height": 665
+  },
+  "costs-waski-pl.svg": {
+    "width": 336,
+    "height": 781
+  },
+  "docs-szeroki-pl.svg": {
+    "width": 520,
+    "height": 484
+  },
+  "docs-waski-pl.svg": {
+    "width": 336,
+    "height": 498
+  },
+  "map-szeroki-pl.svg": {
+    "width": 520,
+    "height": 690
+  },
+  "map-waski-pl.svg": {
+    "width": 336,
+    "height": 674
+  },
+  "help-szeroki-pl.svg": {
+    "width": 520,
+    "height": 486
+  },
+  "help-waski-pl.svg": {
+    "width": 336,
+    "height": 590
+  },
+  "paski-szeroki-en.svg": {
+    "width": 640,
+    "height": 202
+  },
+  "paski-waski-en.svg": {
+    "width": 336,
+    "height": 289
+  },
+  "agenci-szeroki-en.svg": {
+    "width": 640,
+    "height": 48
+  },
+  "agenci-waski-en.svg": {
+    "width": 336,
+    "height": 48
+  },
+  "limity-waski-en.svg": {
+    "width": 236,
+    "height": 67
+  },
+  "now-szeroki-en.svg": {
+    "width": 520,
+    "height": 475
+  },
+  "now-waski-en.svg": {
+    "width": 336,
+    "height": 605
+  },
+  "commands-szeroki-en.svg": {
+    "width": 520,
+    "height": 664
+  },
+  "commands-waski-en.svg": {
+    "width": 336,
+    "height": 768
+  },
+  "costs-szeroki-en.svg": {
+    "width": 520,
+    "height": 665
+  },
+  "costs-waski-en.svg": {
+    "width": 336,
+    "height": 781
+  },
+  "docs-szeroki-en.svg": {
+    "width": 520,
+    "height": 484
+  },
+  "docs-waski-en.svg": {
+    "width": 336,
+    "height": 468
+  },
+  "map-szeroki-en.svg": {
+    "width": 520,
+    "height": 690
+  },
+  "map-waski-en.svg": {
+    "width": 336,
+    "height": 674
+  },
+  "help-szeroki-en.svg": {
+    "width": 520,
+    "height": 486
+  },
+  "help-waski-en.svg": {
+    "width": 336,
+    "height": 590
+  }
+}

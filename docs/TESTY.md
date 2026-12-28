@@ -1,6 +1,6 @@
 # TESTY — RelAI
 
-Stan na: 2026-12-20
+Stan na: 2026-12-28
 
 Repozytorium ma cztery stosy testów: `node:test` dla rdzenia, adapterów, strony, filmu i skilla
 security-audit (komendy z korzenia repozytorium, Node 24), `claude plugin test` dla dziewięciu
@@ -40,10 +40,10 @@ kopiuje całe drzewo robocze, ma własną sekcję zależną od wszystkich pozost
 | jednostkowe | `node --test "core/evals/fixtures/zakres/test/*.test.js"` | `node --test {pliki}` | Fixtura stanowiska pomiaru |
 | jednostkowe | `npm --prefix docs/zasoby/film/zrodla test` — od TESTY_I_SPOJNOSC E9 zakładki sceny 3 i fakt testów rdzenia sprawdzane wobec kotwicy (`d917011`; zmierzone 2026-12-20: 37 z 37); wymaga `node_modules` filmu i pliku muzyki spoza gita (`npm --prefix docs/zasoby/film/zrodla run muzyka`) | — | Film |
 
-**Strona i Film są wstrzymane (D-97, 2026-12-23)** do końca przebudowy wyglądu RelAI: ich źródła w
-mapie zawężone do `site/**` i `docs/zasoby/film/**`, więc zmiana panelu ich nie woła; w pełnym
-zestawie przy zamknięciu etapu pomijasz obie sekcje i piszesz o tym w zdaniu o zakresie. Koniec
-wstrzymania przywraca źródła z historii tego pliku.
+**Film jest wstrzymany (D-97, 2026-12-23)** do końca przebudowy wyglądu RelAI: jego źródła w
+mapie zawężone do `docs/zasoby/film/**`, więc zmiana panelu go nie woła; w pełnym zestawie przy
+zamknięciu etapu pomijasz tę sekcję i piszesz o tym w zdaniu o zakresie. Koniec wstrzymania
+przywraca źródła z historii tego pliku. Strona wróciła do zwykłych testów 2026-12-28 (NOWY_WYGLAD E6).
 
 ## Mapa sekcji
 
@@ -56,7 +56,7 @@ wstrzymania przywraca źródła z historii tego pliku.
 | Spójność adapterów | `core/tools/validate-adapters.js`, `core/tools/skill-metadata.js` | `adapters/codex/tests/validate-adapters.test.js` | — | — | Rdzeń procesu, Guardrails, Panel rdzenia, Adapter Codex, Adapter Cursor, Skill security-audit, Strona, Film, Mod panel, Mod progress, Mod cache-keeper, Mod cache-keeper — kontrakt, Mod mods, Mod browser, Mod input-router, Mod model-router, Mod effort, Mod research, Mod research — node:test, Metadane repozytorium |
 | Adapter Cursor | `adapters/cursor/**`, `adapters/claude-code/commands/**`, `adapters/claude-code/agents/**`, `adapters/claude-code/skills/**`, `core/MANIFEST.json`, `core/templates/**`, `core/process/bundled-skills.js`, `core/process/session-signals.js` | `adapters/cursor/tests/*.test.js` | — | — | — |
 | Skill security-audit | `adapters/claude-code/skills/security-audit/**`, `adapters/codex/skills/security-audit/**` | `adapters/*/skills/security-audit/*.test.cjs` | — | — | — |
-| Strona | `site/**` | `site/**/*.test.mjs` | — | — | — |
+| Strona | `site/**`, `core/panel/*.mjs`, `panel/hooks/plan-road.ts`, `docs/zasoby/branding/**`, `adapters/**`, `.claude-plugin/**`, `*/.claude-plugin/plugin.json`, `.github/workflows/strona.yml` | `site/**/*.test.mjs` | — | — | — |
 | Film | `docs/zasoby/film/**` | `docs/zasoby/film/zrodla/testy/*.test.mjs` | — | — | — |
 | Mod panel | `panel/**` | `panel/**/*.test.ts*` | — | — | — |
 | Mod progress | `progress/**` | `progress/**/*.test.ts*` | — | — | — |
