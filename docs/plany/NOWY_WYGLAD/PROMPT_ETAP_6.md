@@ -111,10 +111,10 @@ zaraz po jego sprawdzeniu, nie na końcu etapu; punkt, który nie przeszedł, zo
 - [x] Testy: jednostkowe sekcji dotkniętych (Strona, Rdzeń procesu i to, co wskaże mapa) z `test-scope.js plan` (zdanie „Zakres testów: …” przed pierwszą komendą, każdy przebieg z `record`).
 - [x] Raport testera i recenzenta we wpisie: co znaleźli, co poprawione, co zostaje i dlaczego.
 - [x] Wejście od człowieka (konfigurator, parametry adresu) trafia do strony wyłącznie jako tekst; `git grep` po wzorcu klucza nic nie zwraca. Zależności etap nie dodaje.
-- [ ] Odbiór Łukasza na podglądzie, przed publikacją; po publikacji `strona.yml` zielony, a oba języki sprawdzone pod adresem publicznym.
+- [x] Odbiór Łukasza na podglądzie, przed publikacją; po publikacji `strona.yml` zielony, a oba języki sprawdzone pod adresem publicznym.
 - [x] Wpis w `docs/DZIENNIK.md` na końcu sekcji „Wpisy”.
 - [x] Pełny zestaw jednostkowy raz, przed commitem: `test-scope.js plan --zamkniecie`, komendy z wyniku z `record`. Film pominięty (D-97). Nowa porażka nie przechodzi.
-- [ ] Katalog roboczy: **(a)** `.claude/relai/work/NOWY_WYGLAD/E6/` przejrzany raportem (`node .claude/relai/tools/clean-work.js raport`) i skasowany po „tak”, z liczbami przed i po
+- [x] Katalog roboczy: **(a)** `.claude/relai/work/NOWY_WYGLAD/E6/` przejrzany raportem (`node .claude/relai/tools/clean-work.js raport`) i skasowany po „tak”, z liczbami przed i po
       do wpisu; **(b)** artefakty spoza katalogu wypisane z nazwy razem z tym, co się z nimi stało.
 
 ## Na koniec (rytuał obowiązkowy — bez tego rytuału etap nie jest ukończony)

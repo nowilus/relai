@@ -11,8 +11,8 @@ Plan: [PLAN.html](PLAN.html) · Utworzony: 2026-12-23 · Status planu: **ZAAKCEP
 | E3 | Plany HTML | ZREALIZOWANY 2026-12-24 | [PROMPT_ETAP_3.md](PROMPT_ETAP_3.md) | nowy szablon planów i pakietu przekazania w stylu Szlaku, Nunito, jasny i ciemny, druk; niewydany; [WPIS_ETAP_3.md](WPIS_ETAP_3.md) |
 | E4 | Pozostałe mody | ZREALIZOWANY 2026-12-24 | [PROMPT_ETAP_4.md](PROMPT_ETAP_4.md) | siedem modów ma panele w Szlaku, osiem paneli razem; niewydany, przyjęty w aplikacji 2026-12-25; [WPIS_ETAP_4.md](WPIS_ETAP_4.md) |
 | E5 | Logo, README i wydanie | ZREALIZOWANY 2026-12-25 | [PROMPT_ETAP_5.md](PROMPT_ETAP_5.md) | wydanie 1, wspólne z panelem: `relai` 4.0.0 i dziewięć modów (D-101); nowe logo; historia rund: [WZNOWIENIE_E5.md](WZNOWIENIE_E5.md) |
-| E6 | Strona | W TOKU | [PROMPT_ETAP_6.md](PROMPT_ETAP_6.md) | strona przyjęta 2026-12-28, przenoszenie do `site/` w toku; kontrole strony wracają (D-97) |
-| E7 | Film i zamknięcie | OCZEKUJE | — | wydanie 2; po nim plan LEKKA_INSTALACJA |
+| E6 | Strona | ZREALIZOWANY 2026-12-28 | [PROMPT_ETAP_6.md](PROMPT_ETAP_6.md) | nowa strona PL i EN opublikowana (`332ad0c`); kontrole strony wróciły, D-97 dotyczy już tylko filmu |
+| E7 | Film i zamknięcie | GOTOWY DO STARTU | [PROMPT_ETAP_7.md](PROMPT_ETAP_7.md) | wydanie 2; film zostaje poza stroną; po nim plan LEKKA_INSTALACJA |
 
 ## Bramki manualne
 
@@ -79,6 +79,7 @@ Plan: [PLAN.html](PLAN.html) · Utworzony: 2026-12-23 · Status planu: **ZAAKCEP
     jakby kamery”. Zasada: L-0433. Od nowa zrobione cztery obrazy (przewodnik z dziennikiem, zespół, plecak, obóz) i jedna poprawka mapy; mapa planu, fiolki i ikony bez zmian.
   - **strona przyjęta, 2026-12-28**, Łukasz dosłownie: „Tak, przenoś stronę”. Strona z `prosta/` idzie do `site/` razem z testami. Skasowanie starych plików strony
     i publikacja dostają osobne „tak”. Tego samego dnia zgoda na skasowanie 195 starych plików (14,5 MB): „Tak, usuń 195 plików”.
+  - **opublikowana, 2026-12-28**: „Tak, opublikuj”. Folder roboczy E6 z galerią i makietami skasowany za zgodą Łukasza („Tak, usuń oba”), więc ścieżki do niego powyżej są już tylko historią.
   - skille do makiet, Łukasz 2026-12-25: „używaj skilla UI UX Pro Max, ewentualnie Nathan Herc Design”. Z UI UX Pro Max czytelność i dostępność; podpowiadany
     przez niego brutalizm z czcionką maszynową odpada (kierunki odrzucone na stałe).
 
@@ -114,3 +115,4 @@ Plan: [PLAN.html](PLAN.html) · Utworzony: 2026-12-23 · Status planu: **ZAAKCEP
   i zrzuty w README. `PROMPT_ETAP_6.md` wygenerowany.
 - 2026-12-25 — E6 rozpoczęty.
 - 2026-12-26 — E6 wraca do wyboru stylu z galerii: malowany świat odrzucony i usunięty, strona ma być prosta i pokazywać produkt. Przerwane do następnej sesji na prośbę Łukasza.
+- 2026-12-28 — E6 zamknięty: nowa strona PL i EN publiczna, 4282 testy bez porażek, oba workflow zielone, 195 starych plików usuniętych. `PROMPT_ETAP_7.md` wygenerowany.

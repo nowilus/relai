@@ -1,6 +1,6 @@
 # STATE — RelAI
 
-Stan na: 2026-12-28 (RelAI 4.0.0 wydane; NOWY_WYGLAD: E1–E5 zamknięte, E6: nowa strona w `site/`, przed publikacją)
+Stan na: 2026-12-28 (RelAI 4.0.0 wydane; NOWY_WYGLAD: E1–E6 zamknięte, nowa strona publiczna, E7 gotowy do startu)
 
 ## Gdzie jesteśmy
 
@@ -16,7 +16,7 @@ Na maszynie Łukasza `relai` 4.0.0 stoi w zakresie `user` i lokalnie w tym repo 
 w PATH to 2.1.355 (od 2.1.354 aliasy `opus` i `sonnet` uruchamiają modele 5.6). Tryb „RelAI tylko
 w projektach” jest dostępny (`relai-scope.js apply`), ale nie jest włączony.
 
-Aktywny plan: NOWY_WYGLAD (E1–E5 zamknięte, E6 w toku: nowa strona przyjęta i przeniesiona do `site/`, jeszcze nieopublikowana); plan USPRAWNIENIA_PANELU ma wszystkie etapy zamknięte i wydane, czeka na odbiór i zamknięcie. Główny model pracy to Opus 5.6, subagentów Sonnet 5.6 (D-95); na 5.6 skille wyzwalają się
+Aktywny plan: NOWY_WYGLAD (E1–E6 zamknięte, nowa strona opublikowana 2026-12-28; zostaje E7: film, wydanie 2 i zamknięcie planu); plan USPRAWNIENIA_PANELU ma wszystkie etapy zamknięte i wydane, czeka na odbiór i zamknięcie. Główny model pracy to Opus 5.6, subagentów Sonnet 5.6 (D-95); na 5.6 skille wyzwalają się
 14 na 14 ([pomiar](archiwum/pomiary/EVAL_TRIGGERS_2026-12-21.md)), a 12 z 13 zachowań przeszło bez poprawek.
 PANEL_CODEX wstrzymany 2026-10-27 decyzją Łukasza.
 Push do `main` uruchamia testy rdzenia i adapterów (`testy.yml`), chyba że zmienia tylko `docs/` albo `site/`. Opinii spoza projektu nadal nie ma.
@@ -127,7 +127,7 @@ Push do `main` uruchamia testy rdzenia i adapterów (`testy.yml`), chyba że zmi
 - **Strona** https://nowilus.github.io/relai/ (NOWY_WYGLAD E6, opis: [site/README.md](../site/README.md)): jedna ciemna strona
   po angielsku (`/`) i po polsku (`/pl/`) z oknem produktu rysowanym kodem panelu, planem, dziewięcioma modami i konfiguratorem
   instalacji. Scena 3D, dawny Film w korzeniu i ankieta zdjęte; `/biurko/` przekierowuje, `/wideo/` działa bez linku ze strony.
-  Wdrożenie `.github/workflows/strona.yml` po pushu na `main`; publicznie stoi jeszcze poprzednia wersja.
+  Wdrożenie `.github/workflows/strona.yml` po pushu na `main`; nowa strona publiczna od 2026-12-28.
 - **Zgłoszenia z GitHuba #1–#3** (plan [ZGLOSZENIA](archiwum/plany/ZGLOSZENIA/STATUS.md),
   zamknięty 2026-10-27, wydanie 3.5.0): nowa sesja etapu dostaje tytuł z hooka `session-title`
   (P-055); „kończymy na dziś” pyta o istniejący plik wznowienia; pasek cache w terminalu to siatka.
@@ -144,8 +144,8 @@ Push do `main` uruchamia testy rdzenia i adapterów (`testy.yml`), chyba że zmi
   Szlak, sześć scen i 48 ikon we wspólnym kodzie, nagłówki Nunito w panelu i kokpicie. E3 zamknięty
   2026-12-24: plany HTML i pakiet przekazania w stylu Szlaku. E4 zamknięty tego samego dnia:
   osiem paneli siedmiu modów w Szlaku, przyjęty w aplikacji 2026-12-25. E5 zamknięty 2026-12-25: nowe logo, README i wydanie 4.0.0 (D-101).
-  E6, strona, w toku: styl Linear, Raycast i Notion wybrany i przyjęty 2026-12-28, strona przeniesiona do `site/` z testami, 195 starych plików usuniętych,
-  kontrole strony wróciły (D-97 dotyczy już tylko filmu). Zostaje odbiór na podglądzie i publikacja ([PROMPT_ETAP_6.md](plany/NOWY_WYGLAD/PROMPT_ETAP_6.md)).
+  E6 zamknięty 2026-12-28: nowa strona w stylu Linear, Raycast i Notion opublikowana, 195 starych plików usuniętych, kontrole strony wróciły
+  (D-97 dotyczy już tylko filmu). Następny E7: nowy film PL i EN, wydanie 2 i zamknięcie planu ([PROMPT_ETAP_7.md](plany/NOWY_WYGLAD/PROMPT_ETAP_7.md)).
 - **Przeplata się z nim [USPRAWNIENIA_PANELU](plany/USPRAWNIENIA_PANELU/STATUS.md)** — ZAAKCEPTOWANY 2026-12-22, 8 etapów:
   wszystkie zamknięte i wydane w 4.0.0, otwarty do odbioru. W panelu 0.27.0: E4 (jeden pas na pytanie, pracę i wynik, „Panel” na pasku planu),
   E5 („Teraz” na wejściu, komendy w kaflach) i E6 (Koszty z Oszczędnościami i „Kontekstem”, Dokumenty, Mapa ze startem etapu, Pomoc).
