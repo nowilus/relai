@@ -1482,3 +1482,24 @@ Autor: RelAI (Opus 5.6) + Lukasz
 - Pamięć wyników w `release-check.js`: bramka wydania ma za każdym razem naprawdę uruchomić testy, a po podziale rdzeń trwa niecałą minutę.
 - Dalsze przyspieszenie panelu: silnik ładuje cały mod przy każdym teście (P-106), więc dałoby je dopiero mniej testów albo lżejszy mod.
 - Typów nie sprawdziłem, `tsc` nie jest zainstalowany.
+
+### 2026-12-28 — Aneks B do planu LEKKA_INSTALACJA: baza 4.2.1 i nowy zakres E2
+
+Autor: RelAI (Opus 5.6) + Lukasz
+
+**Zrobione:**
+
+- Aneks B w [planie](plany/LEKKA_INSTALACJA/PLAN.html), sekcja 10, po zgodzie Łukasza („Dopisz aneks”). Baza pomiaru to `v4.2.1` (`eef1f42`) zamiast `v3.12.0`.
+- E2 zmienia zakres (wybór Łukasza: „Porządek we wpisach”): raport o tym, kto trzyma stare wersje, usunięcie wpisów nieistniejących folderów po „tak” i polecenia aktualizacji dla istniejących projektów.
+- `PROMPT_ETAP_1.md` przepisany na nową bazę, `STATUS.md`, `STATE.md`, `CLAUDE.md` i `AGENTS.md` zaktualizowane.
+
+**Zweryfikowane — jak dokładnie:**
+
+- Drzewo tagu `v4.2.1`: 2203 pliki, 118,2 MB; warstwa do przeniesienia 587 plików, 5,6 MB (`git ls-tree`).
+- Cache na maszynie Łukasza: 12 wersji, 1478 MB. Wersje bez wpisu mają plik `.orphaned_at`, a 3.10.0 i 3.11.x zniknęły bez naszego udziału. Założenie planu, że Claude Code sam nie kasuje starych wersji, było więc nieprawdziwe.
+- Wpisów `relai@relai` jest 25, z tego 11 prowadzi do nieistniejących folderów. Tylko odczyt, w profilu użytkownika nic nie zmienione.
+
+**Świadomie odłożone:**
+
+- Sposób usunięcia wpisu nieistniejącego folderu (polecenie `plugin uninstall` albo zmiana `installed_plugins.json`) nie jest sprawdzony; ustala go początek E2.
+- E1 rusza w świeżej sesji.

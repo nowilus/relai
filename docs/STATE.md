@@ -16,7 +16,7 @@ Na maszynie Łukasza `relai` 4.2.1 stoi w zakresie `user` i lokalnie w tym repo 
 w PATH to 2.1.355, w aplikacji 2.1.358 (od 2.1.354 aliasy `opus` i `sonnet` uruchamiają modele 5.6). Tryb „RelAI tylko
 w projektach” jest dostępny (`relai-scope.js apply`), ale nie jest włączony.
 
-Aktywny plan: LEKKA_INSTALACJA (E1 gotowy do startu, przed nim aneks z nową bazą). Plany NOWY_WYGLAD i SLOWNIK_RZEMIOSLA zrealizowane 2026-12-28; plan USPRAWNIENIA_PANELU ma wszystkie etapy zamknięte i wydane, czeka na odbiór i zamknięcie. Główny model pracy to Opus 5.6, subagentów Sonnet 5.6 (D-95); na 5.6 skille wyzwalają się
+Aktywny plan: LEKKA_INSTALACJA (E1 gotowy do startu, Aneks B: baza 4.2.1). Plany NOWY_WYGLAD i SLOWNIK_RZEMIOSLA zrealizowane 2026-12-28; plan USPRAWNIENIA_PANELU ma wszystkie etapy zamknięte i wydane, czeka na odbiór i zamknięcie. Główny model pracy to Opus 5.6, subagentów Sonnet 5.6 (D-95); na 5.6 skille wyzwalają się
 14 na 14 ([pomiar](archiwum/pomiary/EVAL_TRIGGERS_2026-12-21.md)), a 12 z 13 zachowań przeszło bez poprawek.
 PANEL_CODEX wstrzymany 2026-10-27 decyzją Łukasza.
 Push do `main` uruchamia testy rdzenia i adapterów (`testy.yml`), chyba że zmienia tylko `docs/` albo `site/`. Opinii spoza projektu nadal nie ma.
@@ -144,9 +144,9 @@ Push do `main` uruchamia testy rdzenia i adapterów (`testy.yml`), chyba że zmi
 ## Nad czym pracujemy teraz
 
 - **Aktywny plan: [LEKKA_INSTALACJA](plany/LEKKA_INSTALACJA/STATUS.md)** (kolejność: decyzja Łukasza 2026-12-28) — ZAAKCEPTOWANY 2026-12-03,
-  5 etapów, Opus 5.6: plugin `relai` instaluje się z podkatalogu `plugin/` (ok. 4,8 MB zamiast 123 MB na wersję, dystrybucja G1, wariant B), a stare wersje
-  w cache sprząta grupa w `/relai-clean` i przycisk w kokpicie `relai-mods`. E1 mierzy przejście aktualizacji i może plan zatrzymać.
-  Przed E1 potrzebny aneks: baza to `v3.12.0` (Aneks A), a do `plugin/` jedzie też `core/optional-skills/` (uwaga w STATUS planu).
+  5 etapów, Opus 5.6: plugin `relai` instaluje się z podkatalogu `plugin/` (ok. 6 MB zamiast 118 MB na wersję, dystrybucja G1, wariant B), a wpisy instalacji
+  trzymające stare wersje porządkuje grupa w `/relai-clean` i przycisk w kokpicie `relai-mods`. E1 mierzy przejście aktualizacji i może plan zatrzymać.
+  Aneks B z 2026-12-28: baza `v4.2.1`, nowy zakres E2; porzucone wersje z cache kasuje sam Claude Code.
 - **Czeka na odbiór i zamknięcie: [USPRAWNIENIA_PANELU](plany/USPRAWNIENIA_PANELU/STATUS.md)** — ZAAKCEPTOWANY 2026-12-22, 8 etapów:
   wszystkie zamknięte i wydane w 4.0.0, otwarty do odbioru. W panelu 0.27.0: E4 (jeden pas na pytanie, pracę i wynik, „Panel” na pasku planu),
   E5 („Teraz” na wejściu, komendy w kaflach) i E6 (Koszty z Oszczędnościami i „Kontekstem”, Dokumenty, Mapa ze startem etapu, Pomoc).
@@ -290,7 +290,7 @@ zamknięte: [docs/archiwum/plany/](archiwum/plany/) • Backupy: `C:\Users\Lukas
 Kontekst pierwszej tury po KONTEKST_STARTU (E5, `claude -p`, Opus 5.5): „kontynuujemy pracę” 32 377
 tokenów, zadanie z wyzwalaczem 24 732 — wobec ok. 72 tys. przed planem
 ([archiwum planu](archiwum/plany/KONTEKST_STARTU/STATUS.md)) •
-Plany zamknięte: 25 (ostatni TESTY_I_SPOJNOSC, 2026-12-22) • Aktywny: NOWY_WYGLAD • W toku obok: USPRAWNIENIA_PANELU • W kolejce: LEKKA_INSTALACJA • Wstrzymany:
+Plany zamknięte: 27 (ostatni SLOWNIK_RZEMIOSLA, 2026-12-28) • Aktywny: LEKKA_INSTALACJA • W toku obok: USPRAWNIENIA_PANELU • Wstrzymany:
 PANEL_CODEX • Ostatnia rotacja 2026-12-24 (dziennik i lekcje) •
 Adaptery: 3 • Komendy: 16 • Hooki Claude Code: 15 • Testy (2026-12-24, po poprawce pasków): 4139 bez
 strony i filmu, 0 porażek • Projekty z markerem RelAI na tej maszynie: 15 (status

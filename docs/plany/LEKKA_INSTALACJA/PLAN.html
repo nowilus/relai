@@ -557,7 +557,7 @@ footer .pis{font-family:var(--pis); font-size:1.2rem; color:var(--glina); margin
 
 <section id="s10">
   <svg class="pinezka" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="7" fill="#5f8a68"/><circle cx="9.5" cy="6.5" r="2.2" fill="rgba(255,255,255,.5)"/><path d="M12 16v6" stroke="#456338" stroke-width="2" stroke-linecap="round"/></svg>
-  <div class="tyt-sek"><span class="nr">10</span><h2>Aneksy</h2><span class="szept">Aneks A: drzewo bazowe 3.12.0</span></div>
+  <div class="tyt-sek"><span class="nr">10</span><h2>Aneksy</h2><span class="szept">Aneks A: baza 3.12.0 · Aneks B: baza 4.2.1, nowy zakres E2</span></div>
   <p>Po akceptacji sekcje 1–9 są zamrożone. Zmiany wyłącznie tutaj, jako datowane aneksy. Odchylenie fundamentalne (zmiana celu albo wybranego wariantu — np. wynik „nie przechodzi” w E1) → status CZĘŚCIOWO ZREALIZOWANY i nowy plan z linkiem do tego dokumentu.</p>
 
   <h3 id="aneks-a">Aneks A — 2026-12-22, drzewo bazowe 3.12.0 zamiast 3.10.0</h3>
@@ -573,6 +573,26 @@ footer .pis{font-family:var(--pis); font-size:1.2rem; color:var(--glina); margin
     <li><b>Wykonawca:</b> klasa <code>strong</code>, dziś Opus 5.6 (lista modeli z 2026-12-22; D-85 mówi „Opus”). Bramka w promptach porównuje klasę modelu, nie nazwę.</li>
   </ul>
   <p class="szept">RelAI (Opus 5.6) + Lukasz · 2026-12-22</p>
+
+  <h3 id="aneks-b">Aneks B — 2026-12-28, drzewo bazowe 4.2.1 i nowy zakres E2</h3>
+  <p><b>Status:</b> zatwierdzony przez Łukasza 2026-12-28 („Dopisz aneks”; zakres E2: „Porządek we wpisach”). Wariant B, próg 10 MB i kolejność etapów bez zmian. Zmienia się baza pomiaru, zakres E2 i sposób poznania, że cel sprzątania jest spełniony. Tam, gdzie Aneks A podaje inną bazę albo liczbę, obowiązuje Aneks B.</p>
+  <ul>
+    <li><b>Baza:</b> tag <code>v4.2.1</code>, commit <code>eef1f42</code> (wydanie z 2026-12-28). E1 mierzy przejście z 4.2.1 na wersję z podkatalogu.</li>
+    <li><b>Waga drzewa ze źródłem <code>"./"</code>:</b> 2203 pliki, 118,2 MB <span class="et et-f">FAKT</span>. Z tego <code>docs/</code> 97,5 MB, <code>site/</code> 7,5 MB, <code>core/</code> 3,8 MB, <code>panel/</code> 2,5 MB, <code>adapters/</code> 1,8 MB <span class="et et-f">FAKT</span>.</li>
+    <li><b>Warstwa wykonawcza do przeniesienia:</b> 587 plików, 5,6 MB <span class="et et-f">FAKT</span>, wobec 498 plików i 4,7 MB w 3.12.0. Lista katalogów z sekcji 5 bez zmian.</li>
+    <li><b>Nowe części warstwy dla E3:</b> <code>core/optional-skills/</code>, rozbudowany <code>core/panel/</code>, <code>core/process/craft-vocabulary.js</code>, <code>core/tools/words-check.js</code> i nowe zasoby <code>core/templates/HTML_PLAN/</code>. Katalog <code>core/optional-skills/</code> musi zostać obok <code>core/process/</code>, bo hook startu bierze stamtąd skill <code>craft-anchors</code> ścieżką względną.</li>
+    <li><b>Zmiany na <code>main</code> po tagu:</b> hook startu uruchamia <code>core/process/work-artifacts.js</code> jako osobny proces, doszło <code>core/tools/mod-test.js</code>, a testy kontroli wydania są podzielone na więcej plików. E1 tego nie zmierzy, więc E3 po przenosinach sprawdza hook startu jeszcze raz.</li>
+    <li><b>Mapy i dokumenty:</b> narzędzia repo mają 230 odwołań do <code>core/</code> i <code>adapters/</code>, najwięcej <code>docs/TESTY.md</code> (91) i <code>core/tools/release-map.json</code> (47); żywych dokumentów z poleceniami do zmiany jest 31 <span class="et et-f">FAKT</span>. E3 i E5 liczą je od nowa na swoim drzewie. E3 sprawdza też <code>network-calls.js</code>, <code>release-verify.js</code>, <code>words-check.js</code>, <code>mod-test.js</code> i testy modów, które czytają <code>core/</code>.</li>
+    <li><b>Sprostowanie do sekcji 5 (symulator):</b> założenie, że Claude Code sam nie kasuje starych wersji, jest nieprawdziwe. Wersje bez wpisu instalacji dostają plik <code>.orphaned_at</code>, a wersje 3.10.0 i 3.11.x zniknęły bez naszego udziału <span class="et et-f">FAKT</span>. Dzieje się to po ok. 7 dniach <span class="et et-s">SZACUNEK</span>.</li>
+    <li><b>Co naprawdę zajmuje miejsce u Łukasza:</b> 12 wersji <code>relai</code>, razem 1478 MB; klon marketplace 199 MB. Wersje wskazywane przez wpisy instalacji zajmują 1012 MB. Wpisów <code>relai@relai</code> jest 25, z tego 11 prowadzi do folderów, których już nie ma; tylko one trzymają 131 MB <span class="et et-f">FAKT</span>.</li>
+    <li><b>E2 po zmianie, „Porządek we wpisach instalacji”:</b> raport pokazuje, które projekty i które nieistniejące foldery trzymają stare wersje. Po „tak” narzędzie usuwa wpisy nieistniejących folderów, a dla istniejących projektów podaje polecenie aktualizacji. Katalogów w cache nie kasuje, robi to Claude Code. Miejsca bez zmian: grupa w <code>/relai-clean</code> i przycisk w kokpicie <code>relai-mods</code>.</li>
+    <li><b>Do ustalenia na początku E2:</b> czy wpis nieistniejącego folderu da się usunąć poleceniem <code>plugin uninstall</code>. Jeśli nie, zostaje zmiana <code>installed_plugins.json</code> z kopią zapasową i sprawdzeniem po zapisie; o tej drodze decyduje Łukasz. Folder na odłączonym dysku albo zasobie sieciowym nie jest „nieistniejący”: narzędzie pokazuje go osobno i nie usuwa jego wpisu.</li>
+    <li><b>Cel sprzątania, nowe kryterium:</b> po przebiegu żaden wpis <code>relai@relai</code> nie prowadzi do nieistniejącego folderu, a wpisy istniejących projektów są identyczne jak przed nim. Dowód: test na fiksturze i przebieg u Łukasza po „tak”. Zastępuje kryterium o kasowaniu niewskazywanych wersji.</li>
+    <li><b>Ryzyko R4 po zmianie:</b> narzędzie mogłoby usunąć wpis projektu, który istnieje. Poziom średni; mitygacja: ponowne sprawdzenie folderu tuż przed zapisem, raport przed „tak”, kopia zapasowa. Reguła „wersje z <code>.in_use</code> nietykalne” odpada: katalog <code>.in_use/</code> mają wszystkie wersje, także z numerami dawno zamkniętych procesów <span class="et et-f">FAKT</span>.</li>
+    <li><b>Numer wydania (sekcja 9):</b> do wyboru przed E5 jest dziś 4.3.0 albo 5.0.0.</li>
+    <li><b>Zysk:</b> 131 MB zwolni się po porządku we wpisach, gdy Claude Code skasuje porzucone wersje. Reszta zależy od aktualizacji projektów. Każda nowa wersja doda ok. 6 MB zamiast ok. 118 MB <span class="et et-s">SZACUNEK</span>; wagę po instalacji mierzy E1.</li>
+  </ul>
+  <p class="szept">RelAI (Opus 5.6) + Lukasz · 2026-12-28</p>
 </section>
 
 <footer>

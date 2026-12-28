@@ -2,7 +2,7 @@
 
 Plan: [PLAN.html](PLAN.html) · Utworzony: 2026-12-03 · Status planu: **ZAAKCEPTOWANY 2026-12-03** · Model
 wykonawczy etapów: **Opus 5.6 w Claude Code** (klasa `strong`), świeże sesje wg `PROMPT_ETAP_N.md`
-(D-85; do 2026-12-22 Opus 5.5, zmiana w Aneksie A) · Baza: tag `v3.12.0`, commit `73be2af` · Wydanie:
+(D-85; do 2026-12-22 Opus 5.5, zmiana w Aneksie A) · Baza: tag `v4.2.1`, commit `eef1f42` (Aneks B) · Wydanie:
 jedno, w E5.
 
 ## Tabela etapów
@@ -10,7 +10,7 @@ jedno, w E5.
 | Etap | Nazwa | Status | Prompt | Uwagi |
 |---|---|---|---|---|
 | E1 | Pomiar przejścia (bramka) | GOTOWY DO STARTU | [PROMPT_ETAP_1.md](PROMPT_ETAP_1.md) | wynik „nie przechodzi” zatrzymuje plan |
-| E2 | Sprzątanie cache | OCZEKUJE | — | grupa w `/relai-clean` + przycisk w kokpicie `relai-mods` |
+| E2 | Porządek we wpisach instalacji | OCZEKUJE | — | zakres z Aneksu B: raport, wpisy nieistniejących folderów po „tak”, polecenia aktualizacji; grupa w `/relai-clean` + przycisk w kokpicie `relai-mods` |
 | E3 | Przenosiny i narzędzia repo | OCZEKUJE | — | `git mv` do `plugin/`, mapa, walidator, `pre-push`, CI |
 | E4 | Codex i Cursor | OCZEKUJE | — | pomiar na żywo w Codeksie (bramka manualna) |
 | E5 | Dokumenty i wydanie | OCZEKUJE | — | numer wydania — decyzja Łukasza (sekcja 9 planu) |
@@ -32,3 +32,5 @@ jedno, w E5.
 - 2026-12-23 — kolejność zmieniona przez Łukasza: plan rusza dopiero po całym planie NOWY_WYGLAD, ze stroną i filmem.
 - 2026-12-28 — uwaga do przyszłego aneksu (SLOWNIK_RZEMIOSLA E2, ryzyko R6): do `plugin/` jedzie też `core/optional-skills/`. Hooki startu i `core/process/craft-vocabulary.js`
   biorą stamtąd skill `craft-anchors` ścieżką względną `../optional-skills/`, więc katalog musi zostać obok `core/process/`.
+- 2026-12-28 — Aneks B: baza `v4.2.1` (`eef1f42`), warstwa do przeniesienia 587 plików i 5,6 MB. E2 porządkuje wpisy instalacji zamiast kasować
+  wersje, bo porzucone wersje kasuje sam Claude Code (wybór Łukasza). `PROMPT_ETAP_1.md` przepisany; E1 gotowy do startu.
