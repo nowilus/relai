@@ -2,7 +2,7 @@
 
 Film „Jeden dzień w projekcie”: 1 min 33 s (2790 klatek, 1920×1080, 30 kl./s), z muzyką i napisami,
 bez lektora, w dwóch wersjach — polskiej i angielskiej. Zrobiony od zera w planie
-[NOWY_WYGLAD](../../plany/NOWY_WYGLAD/STATUS.md) (E7, grudzień 2026) dla każdego, kto pierwszy raz
+[NOWY_WYGLAD](../../archiwum/plany/NOWY_WYGLAD/STATUS.md) (E7, grudzień 2026) dla każdego, kto pierwszy raz
 słyszy o RelAI. Poprzedni film (plan FILM_PREZENTACYJNY, wydania 3.0.0 i 3.4.0) zostaje w historii
 gita i w zasobach tamtych wydań.
 

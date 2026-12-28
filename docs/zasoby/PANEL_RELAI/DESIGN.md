@@ -248,7 +248,7 @@ Wzór i pomiary: [D_proba_E3.md](../../plany/USPRAWNIENIA_PANELU/ROZPOZNANIE/D_p
 
 ### 4.1b Szlak — wygląd wybrany w NOWY_WYGLAD E1 (2026-12-23), w panelu od E5 i E6
 
-Rysunki są we wspólnym kodzie, a wszystkie sześć zakładek i panele siedmiu modów z niego korzystają. Wzór, uwagi Łukasza, progi i kod: [WZOR.md](../../plany/NOWY_WYGLAD/WZOR.md).
+Rysunki są we wspólnym kodzie, a wszystkie sześć zakładek i panele siedmiu modów z niego korzystają. Wzór, uwagi Łukasza, progi i kod: [WZOR.md](../../archiwum/plany/NOWY_WYGLAD/WZOR.md).
 
 - **Kolejność zakładki:** zakładki z ikoną, pytanie, scena, karta tego, co trwa, kafle, listy. Barwy spokojne, ikony mniejsze.
 - **Scena** ma 100 px od 420 px szerokości, 84 px od 300 i 66 px od 200; niżej jej nie ma. Pokazuje tylko dane, które

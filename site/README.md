@@ -1,7 +1,7 @@
 # site/: strona RelAI
 
 Statyczna strona po angielsku (korzeń) i po polsku (`pl/`), bez bundlera i bez zależności npm. Jeden wygląd, tylko ciemny.
-Wybór stylu i historia: bramka „Wybór wzoru strony” w [STATUS planu NOWY_WYGLAD](../docs/plany/NOWY_WYGLAD/STATUS.md).
+Wybór stylu i historia: bramka „Wybór wzoru strony” w [STATUS planu NOWY_WYGLAD](../docs/archiwum/plany/NOWY_WYGLAD/STATUS.md).
 Reguły wyglądu (litery, odstępy, stany, ruch, grafiki): [docs/zasoby/STRONA/REGULY.md](../docs/zasoby/STRONA/REGULY.md).
 
 ## Co gdzie leży

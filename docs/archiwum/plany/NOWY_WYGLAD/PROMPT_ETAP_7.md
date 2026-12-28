@@ -108,11 +108,11 @@ zaraz po jego sprawdzeniu, nie na końcu etapu; punkt, który nie przeszedł, zo
 - [x] Strona główna w obu językach nadal nie ma linku do filmu; odtwarzacze mówią prawdziwy czas i rozmiar.
 - [x] Testy: jednostkowe sekcji dotkniętych (Film, Strona, Rdzeń procesu i to, co wskaże mapa) z `test-scope.js plan` (zdanie „Zakres testów: …” przed pierwszą komendą, każdy przebieg z `record`).
 - [x] Audyt zależności filmu: skan Trivy ze skilla `trivy-scan` na projekcie, liczby według wagi do wpisu, zero nowych CRITICAL i HIGH; bez Trivy `npm audit --omit=dev` w `docs/zasoby/film/zrodla/`.
-- [ ] Raport testera i recenzenta we wpisie: co znaleźli, co poprawione, co zostaje i dlaczego.
-- [ ] Odbiór Łukasza na całym filmie, przed wydaniem; po wydaniu zasoby MP4 i oba odtwarzacze sprawdzone pod adresem publicznym, workflow zielone.
-- [ ] Wpis w `docs/DZIENNIK.md` na końcu sekcji „Wpisy”.
+- [x] Raport testera i recenzenta we wpisie: co znaleźli, co poprawione, co zostaje i dlaczego.
+- [x] Odbiór Łukasza na całym filmie, przed wydaniem; po wydaniu zasoby MP4 i oba odtwarzacze sprawdzone pod adresem publicznym, workflow zielone.
+- [x] Wpis w `docs/DZIENNIK.md` na końcu sekcji „Wpisy”.
 - [x] Pełny zestaw jednostkowy raz, przed commitem: `test-scope.js plan --zamkniecie`, komendy z wyniku z `record`, razem z filmem. Nowa porażka nie przechodzi.
-- [ ] Katalog roboczy: **(a)** `.claude/relai/work/NOWY_WYGLAD/E7/` przejrzany raportem (`node .claude/relai/tools/clean-work.js raport`) i skasowany po „tak”, z liczbami przed i po
+- [x] Katalog roboczy: **(a)** `.claude/relai/work/NOWY_WYGLAD/E7/` przejrzany raportem (`node .claude/relai/tools/clean-work.js raport`) i skasowany po „tak”, z liczbami przed i po
       do wpisu; **(b)** artefakty spoza katalogu wypisane z nazwy razem z tym, co się z nimi stało.
 
 ## Na koniec (rytuał obowiązkowy — bez tego rytuału etap nie jest ukończony)

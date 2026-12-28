@@ -1,6 +1,6 @@
 # STATE — RelAI
 
-Stan na: 2026-12-28 (RelAI 4.0.0 wydane; NOWY_WYGLAD: E1–E6 zamknięte, nowa strona publiczna, E7 gotowy do startu)
+Stan na: 2026-12-28 (RelAI 4.1.0 wydane; plan NOWY_WYGLAD zrealizowany, następny SLOWNIK_RZEMIOSLA)
 
 ## Gdzie jesteśmy
 
@@ -12,11 +12,11 @@ niesie też dziewięć modów: `relai-panel` 0.27.0, `relai-progress` 0.10.0, `r
 (te trzy „early access”), kokpit `relai-mods` 0.6.0 oraz pięć modów
 oszczędzania: `relai-input-router` 0.4.0, `relai-model-router` 0.3.0, `relai-browser` 0.2.0,
 `relai-effort` 0.5.0, `relai-research` 0.2.0. Wydanie: fraza „gotowi do wydania?” (`/relai-release`).
-Na maszynie Łukasza `relai` 4.0.0 stoi w zakresie `user` i lokalnie w tym repo (P-062), a Claude Code
+Na maszynie Łukasza `relai` 4.1.0 stoi w zakresie `user` i lokalnie w tym repo (P-062), a Claude Code
 w PATH to 2.1.355 (od 2.1.354 aliasy `opus` i `sonnet` uruchamiają modele 5.6). Tryb „RelAI tylko
 w projektach” jest dostępny (`relai-scope.js apply`), ale nie jest włączony.
 
-Aktywny plan: NOWY_WYGLAD (E1–E6 zamknięte, nowa strona opublikowana 2026-12-28; zostaje E7: film, wydanie 2 i zamknięcie planu); plan USPRAWNIENIA_PANELU ma wszystkie etapy zamknięte i wydane, czeka na odbiór i zamknięcie. Główny model pracy to Opus 5.6, subagentów Sonnet 5.6 (D-95); na 5.6 skille wyzwalają się
+Aktywny plan: SLOWNIK_RZEMIOSLA (E1 gotowy do startu). Plan NOWY_WYGLAD zrealizowany 2026-12-28; plan USPRAWNIENIA_PANELU ma wszystkie etapy zamknięte i wydane, czeka na odbiór i zamknięcie. Główny model pracy to Opus 5.6, subagentów Sonnet 5.6 (D-95); na 5.6 skille wyzwalają się
 14 na 14 ([pomiar](archiwum/pomiary/EVAL_TRIGGERS_2026-12-21.md)), a 12 z 13 zachowań przeszło bez poprawek.
 PANEL_CODEX wstrzymany 2026-10-27 decyzją Łukasza.
 Push do `main` uruchamia testy rdzenia i adapterów (`testy.yml`), chyba że zmienia tylko `docs/` albo `site/`. Opinii spoza projektu nadal nie ma.
@@ -138,27 +138,22 @@ Push do `main` uruchamia testy rdzenia i adapterów (`testy.yml`), chyba że zmi
 
 ## Nad czym pracujemy teraz
 
-- **Aktywny plan: [NOWY_WYGLAD](plany/NOWY_WYGLAD/STATUS.md)** — ZAAKCEPTOWANY 2026-12-23, 7 etapów, Opus 5.6: styl pasków
-  w całym RelAI. E1 zamknięty: wybrany „Szlak” ([WZOR.md](plany/NOWY_WYGLAD/WZOR.md)). E2 zamknięty 2026-12-24:
-  Szlak, sześć scen i 48 ikon we wspólnym kodzie, nagłówki Nunito w panelu i kokpicie. E3 zamknięty
-  2026-12-24: plany HTML i pakiet przekazania w stylu Szlaku. E4 zamknięty tego samego dnia:
-  osiem paneli siedmiu modów w Szlaku, przyjęty w aplikacji 2026-12-25. E5 zamknięty 2026-12-25: nowe logo, README i wydanie 4.0.0 (D-101).
-  E6 zamknięty 2026-12-28: nowa strona w stylu Linear, Raycast i Notion opublikowana, 195 starych plików usuniętych, kontrole strony wróciły
-  (D-97 dotyczy już tylko filmu). Następny E7: nowy film PL i EN, wydanie 2 i zamknięcie planu ([PROMPT_ETAP_7.md](plany/NOWY_WYGLAD/PROMPT_ETAP_7.md)).
-- **Przeplata się z nim [USPRAWNIENIA_PANELU](plany/USPRAWNIENIA_PANELU/STATUS.md)** — ZAAKCEPTOWANY 2026-12-22, 8 etapów:
+- **Aktywny plan: [SLOWNIK_RZEMIOSLA](plany/SLOWNIK_RZEMIOSLA/STATUS.md)** (ZAAKCEPTOWANY 2026-12-28, 5 etapów, Opus 5.6) —
+  skill `craft-anchors` jako komponent opcjonalny: po jednym „tak” kopia w katalogu skilli projektu, po „nie” żadnego śladu.
+  E1 gotowy do startu (próba w trzech narzędziach). Potem LEKKA_INSTALACJA.
+- **Czeka na odbiór i zamknięcie: [USPRAWNIENIA_PANELU](plany/USPRAWNIENIA_PANELU/STATUS.md)** — ZAAKCEPTOWANY 2026-12-22, 8 etapów:
   wszystkie zamknięte i wydane w 4.0.0, otwarty do odbioru. W panelu 0.27.0: E4 (jeden pas na pytanie, pracę i wynik, „Panel” na pasku planu),
   E5 („Teraz” na wejściu, komendy w kaflach) i E6 (Koszty z Oszczędnościami i „Kontekstem”, Dokumenty, Mapa ze startem etapu, Pomoc).
   E7 (panel i paski po angielsku w projekcie angielskim) przyjęty 2026-12-24. Panel 0.27.0 poprawia też trzy usterki z 0.26.1: „Zamknij” w formularzu komendy nie działało, „Zaczynamy”
   zostawało na pasku po odmowie, a „Otwórz E… obok” gubiło model, gdy plan wymieniał dwa (P-096).
-- **Po całej przebudowie: [LEKKA_INSTALACJA](plany/LEKKA_INSTALACJA/STATUS.md)** (kolejność: decyzja Łukasza
-  2026-12-23; przed startem aneks z nową bazą) — ZAAKCEPTOWANY 2026-12-03, 5 etapów, Opus 5.6, baza
+- **Po SLOWNIK_RZEMIOSLA: [LEKKA_INSTALACJA](plany/LEKKA_INSTALACJA/STATUS.md)** (kolejność: decyzja Łukasza
+  2026-12-28; przed startem aneks z nową bazą) — ZAAKCEPTOWANY 2026-12-03, 5 etapów, Opus 5.6, baza
   `v3.12.0` (Aneks A): dystrybucja G1 wariantem B — plugin `relai` instaluje się z podkatalogu `plugin/` (ok. 4,8 MB zamiast 123 MB na wersję), narzędzie sprzątania
   starych wersji w cache (grupa w `/relai-clean` i przycisk w kokpicie `relai-mods`); E1 to pomiar
   przejścia aktualizacji, który może plan zatrzymać.
-- **W kolejce: [SLOWNIK_RZEMIOSLA](plany/SLOWNIK_RZEMIOSLA/STATUS.md)** (ZAAKCEPTOWANY 2026-12-28, 5 etapów, Opus 5.6) —
-  skill `craft-anchors` jako komponent opcjonalny: po jednym „tak” kopia w katalogu skilli projektu, po „nie” żadnego śladu.
-  Kolejność: po NOWY_WYGLAD, przed LEKKA_INSTALACJA.
-- Ostatni zamknięty: [TESTY_I_SPOJNOSC](archiwum/plany/TESTY_I_SPOJNOSC/STATUS.md) (2026-12-22, 15 etapów,
+- Ostatni zamknięty: [NOWY_WYGLAD](archiwum/plany/NOWY_WYGLAD/STATUS.md) (2026-12-28, 7 etapów, wydany w 4.0.0 i 4.1.0): panel, paski,
+  siedem modów, plany HTML, logo, strona i film w jednym stylu „Szlak”. Uwagi testera filmu do słów samego panelu: „Co dalej”.
+- Wcześniej: [TESTY_I_SPOJNOSC](archiwum/plany/TESTY_I_SPOJNOSC/STATUS.md) (2026-12-22, 15 etapów,
   wydany w 3.11.0, 3.11.1 i 3.12.0). Codex ma regułę zakresu i pierwszeństwa z `core/process/rules-en.js`
   w trzech miejscach oraz hook `test-guard`; `test-scope.js plan` w jego sandboxie daje kod 4
   ([PROBA_E8](archiwum/plany/TESTY_I_SPOJNOSC/PROBA_E8.md)). Poprzednio
@@ -177,20 +172,21 @@ Push do `main` uruchamia testy rdzenia i adapterów (`testy.yml`), chyba że zmi
 - **Wpisy lokalne pluginów** w innych projektach (ExpensesManager, TargiKielce, PekaoWektor, PolyFlow, PolyFlow-rust, dwa
   worktree) stoją na wersjach 3.6.0–3.9.0 — `plugin update` z folderu projektu, gdy do niego wrócisz (P-062).
 - **Ikony wierszy modów w panelu** (uwaga Łukasza z odbioru 3.10.0): do sprawdzenia przy odbiorze kafli z E5.
-- **`npm ci` w `docs/zasoby/film/zrodla/`** przed testami filmu i pełnym zestawem: `node_modules` skasowane
-  2026-12-22 dla miejsca na dysku.
-- **Mody oszczędzania — świadomie poza planami:** nowy render filmu z zakładką „Oszczędności”
-  (do tego czasu wyjątek `zakladki-poza-filmem` w `release-map.json`) i uwagi ścisłego
+- **`npm ci` i `npm run przygotuj` w `docs/zasoby/film/zrodla/`** przed testami filmu i pełnym zestawem: `node_modules` skasowane
+  2026-12-28 dla miejsca na dysku.
+- **Słowa panelu, które myliły testera filmu** (bez zmian w E7, panel był poza zakresem): w Kosztach limit pokazuje, ile zostało, a pasek, ile zużyto,
+  bez słowa „zostało”; „2 z 6” na pasku nie mówi, że to etapy zamknięte; „E4 z E6” na karcie startu; „limit planu” obok planu prac; „week limit” na pasku
+  i „weekly limit” w Kosztach; ucięty tytuł na grzbiecie książki „DECYZJE”.
+- **Mody oszczędzania — świadomie poza planami:** uwagi ścisłego
   TypeScriptu z `plugin validate` (ostrzeżenia, nie błędy); opisane zamiast zmiany kodu: budżet
   10 s opisu Browsera, auto Research przy streszczaniu `WebSearch` przez silnik (P-073).
 - **Kandydaci na plan:** migracja projektów sprzed KONTEKST_STARTU przez `/relai-update`; tryb ciągły
   optymalizatora dla Cursora i Codeksa z licznikiem kosztu (2026-10-15).
 - **`/relai-release` i wydania:** `--scope user` w kroku 6.8 przy wpisie `user` (L-0351, P-062);
-  `strona-film` nie pilnuje czasu ani rozmiaru
-  filmu w odtwarzaczu; bramka bez testów filmu (`--rev` bez `node_modules`); raport wydania bez
+  `strona-film` nie pilnuje rozmiaru
+  filmu w odtwarzaczu; commit „feat” samej strony albo filmu podnosi propozycję numeru pluginu, gdy dotknie też README; bramka bez testów filmu (`--rev` bez `node_modules`); raport wydania bez
   nazw porażek `plugin test` (trzy ostatnie linie); `relai-panel` chwieje się pod obciążeniem
-  (~5 s przy równoległych przebiegach); brak ikony pluginu; miniatura filmu w README ze starego
-  filmu; parzystość Codeksa przy `core.autocrlf=true` i sumy bez CRLF → LF.
+  (~5 s przy równoległych przebiegach); brak ikony pluginu; parzystość Codeksa przy `core.autocrlf=true` i sumy bez CRLF → LF.
 - **Świadomie otwarte:** pomiar w Cursorze, czy koder bez `-f` uruchomi testy (K-D7), i zdarzenia
   po narzędziu (`postToolUse` / `afterFileEdit` / `afterShellExecution` → `lockfile-scan`
   w instalatorze); bramki: start etapu z karty panelu bez drugiego pytania (E5 PANEL_CLAUDE), brak pytania po zadaniu w tle

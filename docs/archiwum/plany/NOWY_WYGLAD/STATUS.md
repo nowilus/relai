@@ -1,6 +1,6 @@
 # STATUS — plan NOWY_WYGLAD
 
-Plan: [PLAN.html](PLAN.html) · Utworzony: 2026-12-23 · Status planu: **ZAAKCEPTOWANY 2026-12-23** · Model wykonawczy etapów: **Opus 5.6 w Claude Code** (klasa `strong`), świeże sesje wg `PROMPT_ETAP_N.md` · Baza: tag `v3.13.1`, commit `9b175f8` · Wydania: dwa, w E5 i E7
+Plan: [PLAN.html](PLAN.html) · Utworzony: 2026-12-23 · Status planu: **ZREALIZOWANY 2026-12-28** (zaakceptowany 2026-12-23) · Model wykonawczy etapów: **Opus 5.6 w Claude Code** (klasa `strong`), świeże sesje wg `PROMPT_ETAP_N.md` · Baza: tag `v3.13.1`, commit `9b175f8` · Wydania: dwa, w E5 i E7
 
 ## Tabela etapów
 
@@ -12,7 +12,7 @@ Plan: [PLAN.html](PLAN.html) · Utworzony: 2026-12-23 · Status planu: **ZAAKCEP
 | E4 | Pozostałe mody | ZREALIZOWANY 2026-12-24 | [PROMPT_ETAP_4.md](PROMPT_ETAP_4.md) | siedem modów ma panele w Szlaku, osiem paneli razem; niewydany, przyjęty w aplikacji 2026-12-25; [WPIS_ETAP_4.md](WPIS_ETAP_4.md) |
 | E5 | Logo, README i wydanie | ZREALIZOWANY 2026-12-25 | [PROMPT_ETAP_5.md](PROMPT_ETAP_5.md) | wydanie 1, wspólne z panelem: `relai` 4.0.0 i dziewięć modów (D-101); nowe logo; historia rund: [WZNOWIENIE_E5.md](WZNOWIENIE_E5.md) |
 | E6 | Strona | ZREALIZOWANY 2026-12-28 | [PROMPT_ETAP_6.md](PROMPT_ETAP_6.md) | nowa strona PL i EN opublikowana (`332ad0c`); kontrole strony wróciły, D-97 dotyczy już tylko filmu |
-| E7 | Film i zamknięcie | W TOKU | [PROMPT_ETAP_7.md](PROMPT_ETAP_7.md) | wydanie 2; film zostaje poza stroną; po nim plan LEKKA_INSTALACJA |
+| E7 | Film i zamknięcie | ZREALIZOWANY 2026-12-28 | [PROMPT_ETAP_7.md](PROMPT_ETAP_7.md) | nowy film PL i EN, 1 min 33 s; wydanie 2: `relai` 4.1.0; film zostaje poza stroną główną; następny plan SLOWNIK_RZEMIOSLA |
 
 ## Bramki manualne
 
@@ -138,3 +138,4 @@ Plan: [PLAN.html](PLAN.html) · Utworzony: 2026-12-23 · Status planu: **ZAAKCEP
 - 2026-12-26 — E6 wraca do wyboru stylu z galerii: malowany świat odrzucony i usunięty, strona ma być prosta i pokazywać produkt. Przerwane do następnej sesji na prośbę Łukasza.
 - 2026-12-28 — E6 zamknięty: nowa strona PL i EN publiczna, 4282 testy bez porażek, oba workflow zielone, 195 starych plików usuniętych. `PROMPT_ETAP_7.md` wygenerowany.
 - 2026-12-28 — E7 rozpoczęty.
+- 2026-12-28 — E7 i cały plan zamknięte: film „Jeden dzień w projekcie”, wydanie 4.1.0 z dwoma MP4, stary film skasowany, wstrzymanie D-97 zakończone.

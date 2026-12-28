@@ -39,10 +39,10 @@ Pierwsza wiadomość sesji to komenda (zaczyna się od `/`) → najpierw komenda
 | Co | Status | Gdzie |
 |---|---|---|
 | Plugin RelAI — wydany, trzy adaptery | DZIAŁA (4.1.0 z 2026-12-28 — nowy wygląd całego RelAI, nowa strona i film, plan NOWY_WYGLAD; w marketplace dziewięć modów, każdy z własnym tagiem i wydaniem: relai-panel 0.27.0, relai-progress 0.10.0, relai-cache-keeper 0.17.0 („early access”), relai-mods 0.6.0, `relai-browser` 0.2.0, `relai-input-router` 0.4.0, `relai-model-router` 0.3.0, `relai-effort` 0.5.0, `relai-research` 0.2.0) | [docs/STATE.md](docs/STATE.md) |
-| Plany zamknięte | 25, ostatni TESTY_I_SPOJNOSC 2026-12-22 (wydany w 3.12.0) | [archiwum planów](docs/archiwum/plany/), [docs/STATE.md](docs/STATE.md) |
+| Plany zamknięte | 26, ostatni NOWY_WYGLAD 2026-12-28 (wydany w 4.0.0 i 4.1.0) | [archiwum planów](docs/archiwum/plany/), [docs/STATE.md](docs/STATE.md) |
 | Odnogi i wątki samodzielne | 1 otwarta: `OPIS_REPO` (od 2026-09-24); zamknięte — karty w [docs/fixy/](docs/fixy/) | [docs/STATE.md](docs/STATE.md) |
 
-Aktywny plan: [NOWY_WYGLAD](docs/plany/NOWY_WYGLAD/STATUS.md) — ZAAKCEPTOWANY 2026-12-23, 7 etapów, Opus 5.6: styl pasków w całym RelAI; E1–E5 zamknięte i wydane (D-101), E6 (strona) zamknięty i opublikowany 2026-12-28, E7 (film i zamknięcie) gotowy do startu. Na odbiór i zamknięcie czeka [USPRAWNIENIA_PANELU](docs/plany/USPRAWNIENIA_PANELU/STATUS.md) — ZAAKCEPTOWANY 2026-12-22, 8 etapów, wszystkie zamknięte i wydane. Po obu [LEKKA_INSTALACJA](docs/plany/LEKKA_INSTALACJA/STATUS.md) — ZAAKCEPTOWANY 2026-12-03, przed startem E1 aneks z nową bazą. Ostatni zamknięty: [TESTY_I_SPOJNOSC](docs/archiwum/plany/TESTY_I_SPOJNOSC/STATUS.md), 2026-12-22 (wydany od 3.11.0 do 3.12.0). [PANEL_CODEX](docs/plany/PANEL_CODEX/STATUS.md) **WSTRZYMANY 2026-10-27** decyzją Łukasza.
+Aktywny plan: [SLOWNIK_RZEMIOSLA](docs/plany/SLOWNIK_RZEMIOSLA/STATUS.md) — ZAAKCEPTOWANY 2026-12-28, 5 etapów, Opus 5.6: skill `craft-anchors` jako komponent opcjonalny; E1 gotowy do startu. Na odbiór i zamknięcie czeka [USPRAWNIENIA_PANELU](docs/plany/USPRAWNIENIA_PANELU/STATUS.md) — ZAAKCEPTOWANY 2026-12-22, 8 etapów, wszystkie zamknięte i wydane. Po SLOWNIK_RZEMIOSLA [LEKKA_INSTALACJA](docs/plany/LEKKA_INSTALACJA/STATUS.md) — ZAAKCEPTOWANY 2026-12-03, przed startem E1 aneks z nową bazą. Ostatni zamknięty: [NOWY_WYGLAD](docs/archiwum/plany/NOWY_WYGLAD/STATUS.md), 2026-12-28 (wydany w 4.0.0 i 4.1.0). [PANEL_CODEX](docs/plany/PANEL_CODEX/STATUS.md) **WSTRZYMANY 2026-10-27** decyzją Łukasza.
 
 ## Reguły procesu
 
