@@ -758,6 +758,16 @@ w wyzwalacz, przed pracą doczytujesz pełne brzmienie zasady z sekcji „Pełne
 - **Trigger:** SLOWNIK_RZEMIOSLA E4. Pierwszy zapis etapu zaczynał się od `cd docs/plany/… &&`; trzy równoległe odczyty z tej samej wiadomości nie znalazły plików. Powtórka L-0298 i L-0302.
 - **Zasada (zasada 5):** `sed` i `printf` dostają ścieżkę od korzenia repo; łańcuch, który potrzebuje katalogu, stoi w podpowłoce.
 
+### L-0445 — Pomiar z wiersza poleceń uznany za dowód dla aplikacji · 2026-12-28 · AKTYWNA
+
+- **Trigger:** SLOWNIK_RZEMIOSLA E5. Świeży worktree w `claude -p` miał skill na liście w każdej próbie, a worktree z aplikacji desktop, na wydanej już wersji 4.2.0, nie miał go wcale. Skończyło się wydaniem poprawki tego samego dnia.
+- **Zasada (zasada 13):** zachowanie, które człowiek zobaczy w aplikacji, mierzysz w aplikacji. Gdy da się to zrobić dopiero po wydaniu, notatka wydania i README nie obiecują tego przypadku, dopóki próba nie przejdzie.
+
+### L-0446 — `--help` w narzędziu bez pomocy uruchomiło prawdziwy pomiar · 2026-12-28 · AKTYWNA
+
+- **Trigger:** SLOWNIK_RZEMIOSLA E5. `node core/tools/eval-triggers.js --help` pominęło nieznaną flagę i zaczęło płatne sesje pomiarowe; trzeba było je zatrzymać i sprzątnąć trzy katalogi.
+- **Zasada (zasada 13):** argumenty narzędzia, które uruchamia sesje albo wydaje limit, czytasz w jego kodzie; `--help` puszczasz dopiero wtedy, gdy kod go obsługuje.
+
 ## Lekcje zwinięte
 
 Pełne wpisy lekcji, których zasady żyją w destylacie „Zasady aktywne" (kompresja 2026-08-20).

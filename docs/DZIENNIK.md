@@ -33,8 +33,8 @@
 | ZT4 | Hook ostrzega fałszywie przed testami: alias skryptu, monorepo, komenda z dodatkową flagą — model uczy się ignorować ostrzeżenie (plan TESTY_I_SPOJNOSC, ryzyko 4) | **Niski** (2026-12-19 po E5; przy akceptacji planu średni) | **OTWARTE** | E5: porównanie dosłowne z kolumną „Komenda pełna” po normalizacji białych znaków, polecenie złożone segmentami, treść heredoku pominięta; komenda zakresowa nie ostrzega nigdy; wyłącznik `Zakres testów \| wyłączony`; hook nigdy nie blokuje. Zmierzone: testy obu gałęzi werdyktu (16 nowych, zielone), na żywo po `plan --pelny` zero ostrzeżeń, komenda z dodatkową flagą, inny cudzysłów i treść heredoku — cisza. Koszt tej ostrożności to fałszywa cisza (alias, przekierowanie) — zapisana przy ZT2. E9 (2026-12-20, decyzja Łukasza): przekierowania na końcu segmentu zdejmowane przed porównaniem, `npm test`/`npm run test`/`pnpm test`/`yarn test` bez argumentów rozwijane do `scripts.test` — testy obu gałęzi (flaga przed przekierowaniem i alias z argumentami dalej milczą, `scripts.test` spoza mapy milczy). Poziom bez zmiany. |
 | UP1 | Nowy element silnika trafia do starszej aplikacji i znika cały panel (plan USPRAWNIENIA_PANELU, ryzyko R1) | **Średni** (2026-12-25 po wydaniu 4.0.0; wcześniej wysoki) | **OTWARTE** | Tabela wersji i drugi rysunek bez nowości (E4); testy panelu na 2.1.295 i na bieżącej wersji przed każdym wydaniem. E1 (2026-12-22): CLI 2.1.295 w katalogu planu; 281 z 283 testów, dwie porażki zastane, bo stary silnik nie zna `AbovePromptList`. E2 (2026-12-22): 311 z 313, te same dwie. E3 (2026-12-22): 313 z 315, te same dwie; stary silnik odrzuca `Text size` i `Button` z `Box`, tabela wersji w `D_proba_E3.md`. Otwarte: jak pasek z tym elementem wygląda na prawdziwej starszej aplikacji (E4). E8 (2026-12-23): panel 391 z 396, `relai-progress` 29 z 30, `relai-cache-keeper` 217 z 217; nowe porażki to testy `AbovePromptList` i rysunku w `Button`, których 2.1.295 nie zna, a tam paski schodzą do wersji słownej. E4 (2026-12-23): tabela wersji `since.ts` i rysunek zapasowy `drawnFor`; panel 421 z 426, te same pięć porażek. Zapas łapie tylko element odrzucony przy tworzeniu (`Button` z `Box`). Cechę tekstu (`weight`, `size`) stary silnik odrzuca już po oddaniu rysunku, więc tam chroni wyłącznie tabela (P-091). NOWY_WYGLAD E1 (2026-12-23): kod panelu bez zmian, wzór działa tylko w aplikacji, a jego wersję tekstową i zgodność z 2.1.295 sprawdza E2. NOWY_WYGLAD E2 (2026-12-24): części Szlaku mają wersję słowną z tymi samymi przyciskami, a odsłanianie pod kursorem włącza się od 2.1.353; na 2.1.295 panel 454 z 459, mods 92 z 92, `relai-progress` 29 z 30, `relai-cache-keeper` 222 z 222, bez nowych porażek. NOWY_WYGLAD E4 (2026-12-24): siedem modów bierze rysunek w przycisku i światło pod kursorem tylko tam, gdzie silnik je trzyma (`howOf`); na 2.1.295 progress 42 z 43, mods, effort i oba routery bez porażek, browser i research nie ładują się tam tak samo jak przed etapem. E5 (2026-12-24): „Teraz” i Komendy mają wersję słowną z tymi samymi kluczami; panel 563 z 568 na 2.1.295, te same pięć porażek. E6 (2026-12-24): wszystkie zakładki mają wersję słowną; panel 804 z 809 na 2.1.295, te same pięć porażek; „Kontekst” wchodzi przez `since.ts` od 2.1.353. E7 (2026-12-24): nowego elementu silnika nie ma; panel 1657 z 1662 na 2.1.295, te same pięć porażek. Otwarte: wygląd na prawdziwej starszej aplikacji. NOWY_WYGLAD E5 (2026-12-25): przed wydaniem 4.0.0 dziewięć modów na 2.1.295, bez nowych przyczyn porażek; browser i research nie wczytują się tam od poprzednich wydań, notatki to mówią. SLOWNIK_RZEMIOSLA E3 (2026-12-28): „Pomoc” dostała przycisk z gotowych części, bez nowego elementu silnika; przebieg na 2.1.295 nie był robiony, należy do wydania w E5. |
 | UP3 | Karta w `relai-panel` 0.25.1 zostaje na ekranie po „Tak”, a wynik kliknięcia jest niewidoczny; wydane w 3.12.1 (sprawdzenie Łukasza, USPRAWNIENIA_PANELU E2) | **Średni** (2026-12-25; wcześniej wysoki) | **OTWARTE** | Log aplikacji pokazuje jedną otwartą sesję, więc akcja nie wykonała się drugi raz. Test tego nie odtwarza, przyczyna nieznana. E3 (2026-12-22): cztery próby na żywo zdjęły kartę od razu, trzy podejrzenia odrzucone sondą, pełnego restartu aplikacji nie sprawdzono. Decyzja Łukasza „Zabezpiecz teraz (Rekomendowane)”: klik na nieaktualnej karcie odświeża panel i mówi, że nic nie wysłał (niewydane, wyjdzie z wydaniem 2). Otwarte: przyczyna, do obserwacji; stałe miejsce na kartę i wynik w E4. E8 (2026-12-23): zabezpieczenie wychodzi z wydaniem E8; karta nie została na ekranie w żadnej próbie tego etapu. E4 (2026-12-23): pytanie, praca i wynik mają jedno miejsce pod zakładkami, wynik zostaje do „Schowaj”; w próbie na żywo usterka się nie powtórzyła, a Łukasz widział pytanie i wynik bez przewijania. Niewydane. Otwarte: przyczyna. E5 planu NOWY_WYGLAD (2026-12-25): stałe miejsce na kartę i wynik wydane w panelu 0.27.0; przy odbiorze nowych paneli Łukasz usterki nie zgłosił. |
-| SR1 | Claude Code nie zobaczy kopii skilla w pierwszej turze albo w świeżym worktree, więc odpowiedź „tak” nic nie da (plan SLOWNIK_RZEMIOSLA, ryzyko R1) | **Średni** (2026-12-28 po E1; wcześniej wysoki) | **OTWARTE** | E1: z `reloadSkills` 6 z 6 w pierwszej turze, bez niego 0 z 6; świeży worktree z hookiem 2 z 2. E2: prawdziwy hook, skill na liście i wywołany w pierwszej turze 4 z 4, w tym 2 z 2 w świeżym worktree. Zostaje worktree z aplikacji desktop (E5, po wydaniu) i pierwsza tura w Codeksie, w której hook podaje ścieżkę do pliku. |
-| SR2 | Synchronizacja kopii nadpisze albo skasuje cudzy skill o nazwie `craft-anchors` (plan SLOWNIK_RZEMIOSLA, ryzyko R2) | **Niski** (2026-12-28 po E2; wcześniej wysoki) | **OTWARTE** | Usuwa i nadpisuje tylko katalog ze znacznikiem RelAI. Dowód negatywny w trzech adapterach, mutacje ochrony katalogu zabite. Zostaje przypadek przyjęty w planie: kto przerobi samą kopię na własny skill i zostawi w niej znacznik, straci zmiany przy następnym starcie. |
+| SR1 | Claude Code nie zobaczy kopii skilla w pierwszej turze albo w świeżym worktree, więc odpowiedź „tak” nic nie da (plan SLOWNIK_RZEMIOSLA, ryzyko R1) | **Niski** (2026-12-28 po E5; wcześniej średni) | **ZAMKNIĘTE 2026-12-28** — na wydanej 4.2.1 skill jest na liście od pierwszej tury także w worktree z aplikacji (SLOWNIK_RZEMIOSLA E5) | E1: z `reloadSkills` 6 z 6 w pierwszej turze, bez niego 0 z 6; świeży worktree z hookiem 2 z 2. E2: prawdziwy hook, skill na liście i wywołany w pierwszej turze 4 z 4, w tym 2 z 2 w świeżym worktree. Zostaje worktree z aplikacji desktop (E5, po wydaniu) i pierwsza tura w Codeksie, w której hook podaje ścieżkę do pliku. |
+| SR2 | Synchronizacja kopii nadpisze albo skasuje cudzy skill o nazwie `craft-anchors` (plan SLOWNIK_RZEMIOSLA, ryzyko R2) | **Niski** (2026-12-28 po E2; wcześniej wysoki) | **ZAMKNIĘTE 2026-12-28** — ochrona cudzego katalogu wydana i pokryta testami (SLOWNIK_RZEMIOSLA E5) | Usuwa i nadpisuje tylko katalog ze znacznikiem RelAI. Dowód negatywny w trzech adapterach, mutacje ochrony katalogu zabite. Zostaje przypadek przyjęty w planie: kto przerobi samą kopię na własny skill i zostawi w niej znacznik, straci zmiany przy następnym starcie. |
 
 > Ryzyka zamknięte T1, T2, BZ1 (3 pozycje) są w
 > [docs/archiwum/ryzyka/RYZYKA_2026-12-28.md](archiwum/ryzyka/RYZYKA_2026-12-28.md)
@@ -1261,7 +1261,9 @@ Autor: RelAI (Opus 5.6) + Lukasz
 **Do zrobienia przez człowieka:**
 
 - Worktree utworzony przez aplikację desktop: sprawdzenie, czy skill jest na liście (w E2, na prawdziwej kopii).
+  *(rozstrzygnięte 2026-12-28 — sprawdzone w E5: od 4.2.1 skill jest na liście)*
 - Cursor: zalogowanie CLI `agent` albo ręczna próba w aplikacji (przed E4).
+  *(rozstrzygnięte 2026-12-28 — Łukasz zostawił pomiar otwarty, pozycja w `docs/STATE.md`, „Co dalej”)*
 
 ### 2026-12-28 — SLOWNIK_RZEMIOSLA E2 zamknięty: jeden wiersz ustawień daje albo zabiera skill
 
@@ -1298,6 +1300,7 @@ Autor: RelAI (Opus 5.6) + Lukasz
 **Do zrobienia przez człowieka:**
 
 - Worktree utworzony przez aplikację desktop: sprawdzenie listy skilli po wydaniu, w E5. Dziś aplikacja ładuje wersję bez tego mechanizmu.
+  *(rozstrzygnięte 2026-12-28 — sprawdzone w E5: w 4.2.0 brak na liście, od 4.2.1 jest)*
 
 ### 2026-12-28 — SLOWNIK_RZEMIOSLA E3 zamknięty: jedno pytanie, dwie frazy i przycisk
 
@@ -1399,3 +1402,36 @@ Autor: RelAI (Opus 5.6) + Lukasz
 **Do zrobienia przez człowieka:**
 
 - Uruchomienie próby 2 w świeżym worktree z aplikacji.
+  *(rozstrzygnięte 2026-12-28 — próba 2 i próba na wydanej 4.2.1 przeszły)*
+
+### 2026-12-28 — SLOWNIK_RZEMIOSLA zamknięty: słownik rzemiosła wydany w 4.2.0 i 4.2.1
+
+Autor: RelAI (Opus 5.6) + Lukasz
+
+**Zrobione — dowiezione vs plan:**
+
+- Miało powstać: skill `craft-anchors` jako komponent opcjonalny, bez śladu po „nie”. Powstało: kopia sterowana wierszem ustawień, jedno pytanie, dwie frazy, przycisk w „Pomocy”, opis w README.
+- Poza planem doszedł Aneks A: linia kopii w `.worktreeinclude`, bo w 4.2.0 nowy worktree z aplikacji nie miał skilla na liście. Wydane w RelAI 4.2.1 z `relai-panel` 0.28.1.
+- Porządek u Łukasza zrobiony: słownik włączony globalnie, prywatna kopia usunięta, backup został.
+- Przepadło: pomiar w Cursorze. Codex zostaje poniżej progu z planu (15 z 18), co Łukasz przyjął w E4.
+- Plan przeniesiony do [archiwum](archiwum/plany/SLOWNIK_RZEMIOSLA/STATUS.md), aktywny jest LEKKA_INSTALACJA (wybór Łukasza). Ryzyka SR1 i SR2 zamknięte, lekcje L-0445 i L-0446, P-104 z ósmym punktem.
+
+**Zweryfikowane — jak dokładnie:**
+
+- Worktree z aplikacji, po jednej sesji: 4.2.0 bez skilla w dwóch turach, z próbną linią i na wydanej 4.2.1 skill na liście od pierwszej tury, `git status` czysty.
+- 4.2.1: pełny zestaw zamknięcia, 21 komend, 4363 testy, 0 porażek; bramka wydania z kodem 0; na GitHubie zielone testy i wdrożenie strony. Panel na 2.1.295: te same 5 porażek co wcześniej.
+- `relai` i `relai-panel` w pliku instalacji zgodne z tagami (`release-verify.js`).
+- Ocena wpływu Aneksu A (subagent) znalazła, że błąd zapisu linii wyłączyłby przeładowanie skilli, a panel milczał o zmianie widocznej dla gita. Poprawione z testami.
+- Skan Trivy: HIGH tylko w celowo starych plikach próbnych `trivy-scan/evals/`; pakiety filmu bez znalezisk. Nowych ryzyk brak.
+- Katalog roboczy: przed E5 74 pliki i 1942 KB, `WYDANIE/4.2.0` 7 plików i 17 KB, `WYDANIE/4.2.1` 2 pliki i 9 KB; po 0. Projekty `%TEMP%/relai-slownik-e5-*` (`frazy-claude`, `frazy-codex`, `cache-tak`, `cache-nie`,
+  `cache-tak-worktree`, `zywa-*`, `strumien-*`, `baza`) i `node_modules` filmu też skasowane.
+
+**Świadomie odłożone:**
+
+- Cursor, pierwsza sesja aplikacji w zwykłym folderze, pytanie po udanej adopcji i projekt w podfolderze repozytorium: [STATE.md](STATE.md), „Co dalej”.
+- `docs/USTAWIENIA.md` ma 6,2 KB przy progu 6 KB; rotacja czeka na zgodę.
+- Zostały `%TEMP%/relai-slownik-e3-tak` i `-en` oraz trzy sesje próbne z worktree; do sprzątnięcia po zgodzie.
+
+**Do zrobienia przez człowieka:**
+
+- Restart aplikacji albo `/reload-plugins`, żeby otwarte sesje wzięły `relai` 4.2.1.

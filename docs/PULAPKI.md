@@ -29,6 +29,8 @@ Specyfikacja: `SPEC_PULAPKI.md`.
   5. **Cursor (odczyt kodu, bez próby na żywo):** `.cursor/skills` i `.agents/skills` czyta zawsze, `.claude/skills` i `.codex/skills` zależnie od ustawienia zgodności.
   6. **Codex, odczyt listy:** `debug prompt-input` skraca ścieżki do `r15/craft-anchors/SKILL.md`, a katalogi podaje osobno. Szukaj nazwy skilla, nie ścieżki z projektu.
   7. **Claude Code, długi kontekst z hooka startu:** 12 000 znaków trafia do pliku, a model dostaje tylko początek; 8000 przechodzi w całości. Zwykły tekst i JSON zachowują się tak samo.
+  8. **Aplikacja desktop, nowy worktree (silnik 2.1.358, SLOWNIK_RZEMIOSLA E5):** kopia położona przez hook startu nie trafia na listę skilli ani w pierwszej, ani w drugiej turze, mimo `reloadSkills`. Ten sam układ w `claude -p` działa.
+     Pomaga linia z katalogiem kopii w `.worktreeinclude`: aplikacja kopiuje skill razem z worktree, przed startem sesji. Po jednej sesji na wariant; przyczyny w aplikacji nie znamy.
 - **Zasięg:** skille projektu w trzech narzędziach, Windows 11. Co dostaje model w Codeksie, pokaże `codex debug prompt-input`. Ta komenda nie dowodzi zachowania hooka startu:
   do tego służył zapis żądania na lokalnym serwerze.
 

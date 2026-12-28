@@ -83,12 +83,12 @@ końcu etapu; punkt, który nie przeszedł, zostaje pusty.
 - [x] `node core/tools/release-check.js --json --skrot --wydanie` kończy się kodem 0 przed tagiem; źródło skilla jest w wydanym pakiecie (8 plików).
 - [x] Wydanie widoczne na GitHubie, a wersje w pliku instalacji u Łukasza równe wydanym (`release-verify.js --sesja`).
 - [x] Projekt z odpowiedzią „tak”: skill na liście w pierwszej turze wydanej wersji. Projekt z „nie”: brak katalogu kopii, brak pozycji na liście, `git status` czysty.
-- [ ] Worktree z aplikacji desktop: skill na liście w pierwszej turze.
+- [x] Worktree z aplikacji desktop: skill na liście w pierwszej turze. (W 4.2.0 nie przeszło; w wydanej 4.2.1, po Aneksie A, przeszło w jednej sesji 2026-12-28.)
 - [x] Prywatna kopia: backup istnieje i jest zgodny z oryginałem, obu ścieżek w `~` nie ma, a `codex debug prompt-input` w projekcie ze słownikiem pokazuje jedną pozycję.
 - [x] Testy jednostkowe sekcji z `test-scope.js plan` zielone, zdanie „Zakres testów: …” przed pierwszą komendą, każdy przebieg z `record`.
 - [x] Pełny zestaw jednostkowy raz, przed commitem: `node .claude/relai/tools/test-scope.js plan --zamkniecie`, komendy z wyniku z `record`. Film wymaga `npm --prefix docs/zasoby/film/zrodla ci`
       i `npm --prefix docs/zasoby/film/zrodla run przygotuj`; paczki kasujesz po przebiegu.
-- [ ] Katalog roboczy `.claude/relai/work/SLOWNIK_RZEMIOSLA/E5/` przejrzany raportem (`node .claude/relai/tools/clean-work.js raport`)
+- [x] Katalog roboczy `.claude/relai/work/SLOWNIK_RZEMIOSLA/E5/` przejrzany raportem (`node .claude/relai/tools/clean-work.js raport`)
       i skasowany po „tak”, liczby przed i po we wpisie; projekty `%TEMP%/relai-slownik-e5-*` wypisane z nazwy i posprzątane.
 
 ## Na koniec (rytuał obowiązkowy — bez niego etap nie jest ukończony)

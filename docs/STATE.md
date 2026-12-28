@@ -1,6 +1,6 @@
 # STATE — RelAI
 
-Stan na: 2026-12-28 (RelAI 4.2.1; plan SLOWNIK_RZEMIOSLA w etapie E5)
+Stan na: 2026-12-28 (RelAI 4.2.1; plan SLOWNIK_RZEMIOSLA zamknięty, następny LEKKA_INSTALACJA)
 
 ## Gdzie jesteśmy
 
@@ -12,11 +12,11 @@ niesie też dziewięć modów: `relai-panel` 0.28.1, `relai-progress` 0.11.0, `r
 (te trzy „early access”), kokpit `relai-mods` 0.6.0 oraz pięć modów
 oszczędzania: `relai-input-router` 0.5.0, `relai-model-router` 0.4.0, `relai-browser` 0.2.0,
 `relai-effort` 0.5.0, `relai-research` 0.2.0. Wydanie: fraza „gotowi do wydania?” (`/relai-release`).
-Na maszynie Łukasza `relai` 4.2.0 stoi w zakresie `user` i lokalnie w tym repo (P-062), a Claude Code
-w PATH to 2.1.355 (od 2.1.354 aliasy `opus` i `sonnet` uruchamiają modele 5.6). Tryb „RelAI tylko
+Na maszynie Łukasza `relai` 4.2.1 stoi w zakresie `user` i lokalnie w tym repo (P-062), słownik rzemiosła jest włączony globalnie, a Claude Code
+w PATH to 2.1.355, w aplikacji 2.1.358 (od 2.1.354 aliasy `opus` i `sonnet` uruchamiają modele 5.6). Tryb „RelAI tylko
 w projektach” jest dostępny (`relai-scope.js apply`), ale nie jest włączony.
 
-Aktywny plan: SLOWNIK_RZEMIOSLA (E1–E4 zamknięte, E5 w toku: Aneks A, kopia w worktree z aplikacji przez `.worktreeinclude`, wydanie poprawki i powtórka sprawdzenia). Plan NOWY_WYGLAD zrealizowany 2026-12-28; plan USPRAWNIENIA_PANELU ma wszystkie etapy zamknięte i wydane, czeka na odbiór i zamknięcie. Główny model pracy to Opus 5.6, subagentów Sonnet 5.6 (D-95); na 5.6 skille wyzwalają się
+Aktywny plan: LEKKA_INSTALACJA (E1 gotowy do startu, przed nim aneks z nową bazą). Plany NOWY_WYGLAD i SLOWNIK_RZEMIOSLA zrealizowane 2026-12-28; plan USPRAWNIENIA_PANELU ma wszystkie etapy zamknięte i wydane, czeka na odbiór i zamknięcie. Główny model pracy to Opus 5.6, subagentów Sonnet 5.6 (D-95); na 5.6 skille wyzwalają się
 14 na 14 ([pomiar](archiwum/pomiary/EVAL_TRIGGERS_2026-12-21.md)), a 12 z 13 zachowań przeszło bez poprawek.
 PANEL_CODEX wstrzymany 2026-10-27 decyzją Łukasza.
 Push do `main` uruchamia testy rdzenia i adapterów (`testy.yml`), chyba że zmienia tylko `docs/` albo `site/`. Opinii spoza projektu nadal nie ma.
@@ -130,6 +130,11 @@ Push do `main` uruchamia testy rdzenia i adapterów (`testy.yml`), chyba że zmi
 - **Zgłoszenia z GitHuba #1–#3** (plan [ZGLOSZENIA](archiwum/plany/ZGLOSZENIA/STATUS.md),
   zamknięty 2026-10-27, wydanie 3.5.0): nowa sesja etapu dostaje tytuł z hooka `session-title`
   (P-055); „kończymy na dziś” pyta o istniejący plik wznowienia; pasek cache w terminalu to siatka.
+- **Słownik rzemiosła** (plan [SLOWNIK_RZEMIOSLA](archiwum/plany/SLOWNIK_RZEMIOSLA/STATUS.md), zamknięty 2026-12-28, wydania 4.2.0 i 4.2.1):
+  wiersz `Słownik rzemiosła` w ustawieniach kładzie w projekcie kopię skilla `craft-anchors` poza gitem, a „wyłączony” ją usuwa; cudzy skill
+  o tej nazwie zostaje. Włącza go jedno pytanie, fraza albo przycisk w „Pomocy”. W Claude Code włącza się sam w 36 z 36 próśb i ani razu
+  w 24 kontrolnych, w Codeksie w 15 z 18 ([POMIAR_E4](archiwum/plany/SLOWNIK_RZEMIOSLA/POMIAR_E4.md)). Linia w `.worktreeinclude`
+  daje go też nowemu worktree z aplikacji.
 - Skille według praktyk Agent Skills (odnoga [AUDYT_SKILLI](fixy/AUDYT_SKILLI/ODNOGA.md)):
   walidator metadanych, pliki doczytywane, ewaluacje wyzwalania, pięć komend tylko na jawne
   wywołanie.
@@ -138,20 +143,17 @@ Push do `main` uruchamia testy rdzenia i adapterów (`testy.yml`), chyba że zmi
 
 ## Nad czym pracujemy teraz
 
-- **Aktywny plan: [SLOWNIK_RZEMIOSLA](plany/SLOWNIK_RZEMIOSLA/STATUS.md)** (ZAAKCEPTOWANY 2026-12-28, 5 etapów, Opus 5.6) —
-  skill `craft-anchors` jako komponent opcjonalny: po jednym „tak” kopia w katalogu skilli projektu, po „nie” żadnego śladu.
-  E1 zamknięty 2026-12-28, bramka przeszła ([pomiar](plany/SLOWNIK_RZEMIOSLA/POMIAR_E1.md)); E2 (mechanizm kopii, `core/process/craft-vocabulary.js`) zamknięty 2026-12-28, niewydany; E3 (jedno pytanie, frazy i przycisk w „Pomocy”) zamknięty 2026-12-28, niewydany; E4 zamknięty 2026-12-28 ([pomiar](plany/SLOWNIK_RZEMIOSLA/POMIAR_E4.md)): w Claude Code skill włącza się sam w 36 z 36 próśb i ani razu w 24 kontrolnych, w Codeksie w 15 z 18, Cursor niesprawdzony; E5 (wydanie) gotowy do startu. Potem LEKKA_INSTALACJA.
+- **Aktywny plan: [LEKKA_INSTALACJA](plany/LEKKA_INSTALACJA/STATUS.md)** (kolejność: decyzja Łukasza 2026-12-28) — ZAAKCEPTOWANY 2026-12-03,
+  5 etapów, Opus 5.6: plugin `relai` instaluje się z podkatalogu `plugin/` (ok. 4,8 MB zamiast 123 MB na wersję, dystrybucja G1, wariant B), a stare wersje
+  w cache sprząta grupa w `/relai-clean` i przycisk w kokpicie `relai-mods`. E1 mierzy przejście aktualizacji i może plan zatrzymać.
+  Przed E1 potrzebny aneks: baza to `v3.12.0` (Aneks A), a do `plugin/` jedzie też `core/optional-skills/` (uwaga w STATUS planu).
 - **Czeka na odbiór i zamknięcie: [USPRAWNIENIA_PANELU](plany/USPRAWNIENIA_PANELU/STATUS.md)** — ZAAKCEPTOWANY 2026-12-22, 8 etapów:
   wszystkie zamknięte i wydane w 4.0.0, otwarty do odbioru. W panelu 0.27.0: E4 (jeden pas na pytanie, pracę i wynik, „Panel” na pasku planu),
   E5 („Teraz” na wejściu, komendy w kaflach) i E6 (Koszty z Oszczędnościami i „Kontekstem”, Dokumenty, Mapa ze startem etapu, Pomoc).
   E7 (panel i paski po angielsku w projekcie angielskim) przyjęty 2026-12-24. Panel 0.27.0 poprawia też trzy usterki z 0.26.1: „Zamknij” w formularzu komendy nie działało, „Zaczynamy”
   zostawało na pasku po odmowie, a „Otwórz E… obok” gubiło model, gdy plan wymieniał dwa (P-096).
-- **Po SLOWNIK_RZEMIOSLA: [LEKKA_INSTALACJA](plany/LEKKA_INSTALACJA/STATUS.md)** (kolejność: decyzja Łukasza
-  2026-12-28; przed startem aneks z nową bazą) — ZAAKCEPTOWANY 2026-12-03, 5 etapów, Opus 5.6, baza
-  `v3.12.0` (Aneks A): dystrybucja G1 wariantem B — plugin `relai` instaluje się z podkatalogu `plugin/` (ok. 4,8 MB zamiast 123 MB na wersję), narzędzie sprzątania
-  starych wersji w cache (grupa w `/relai-clean` i przycisk w kokpicie `relai-mods`); E1 to pomiar
-  przejścia aktualizacji, który może plan zatrzymać.
-- Ostatni zamknięty: [NOWY_WYGLAD](archiwum/plany/NOWY_WYGLAD/STATUS.md) (2026-12-28, 7 etapów, wydany w 4.0.0 i 4.1.0): panel, paski,
+- Ostatni zamknięty: [SLOWNIK_RZEMIOSLA](archiwum/plany/SLOWNIK_RZEMIOSLA/STATUS.md) (2026-12-28, 5 etapów, wydany w 4.2.0 i 4.2.1), opis w „Co działa”.
+- Przed nim: [NOWY_WYGLAD](archiwum/plany/NOWY_WYGLAD/STATUS.md) (2026-12-28, 7 etapów, wydany w 4.0.0 i 4.1.0): panel, paski,
   siedem modów, plany HTML, logo, strona i film w jednym stylu „Szlak”. Uwagi testera filmu do słów samego panelu: „Co dalej”.
 - Wcześniej: [TESTY_I_SPOJNOSC](archiwum/plany/TESTY_I_SPOJNOSC/STATUS.md) (2026-12-22, 15 etapów,
   wydany w 3.11.0, 3.11.1 i 3.12.0). Codex ma regułę zakresu i pierwszeństwa z `core/process/rules-en.js`
@@ -167,6 +169,9 @@ Push do `main` uruchamia testy rdzenia i adapterów (`testy.yml`), chyba że zmi
 
 ## Co dalej
 
+- **Słownik rzemiosła, niesprawdzone na żywo** (bramka zostawiona otwarta przez Łukasza 2026-12-28): Cursor — które katalogi skilli czyta i czy
+  pokazuje dwie pozycje (CLI `agent` wymaga zalogowania); pierwsza sesja aplikacji w zwykłym folderze; pytanie po udanej adopcji.
+  Projekt w podfolderze repozytorium nie dostaje linii w `.worktreeinclude`.
 - **Źródła designu (prośba Łukasza 2026-12-22, odłożona do końca TESTY_I_SPOJNOSC):** React Bits i Canvas UI
   przez MCP shadcn, fonty Fontshare, wzorce designmd.app — skill dla niego i odnoga przy kroku `DESIGN.md`.
 - **Wpisy lokalne pluginów** w innych projektach (ExpensesManager, TargiKielce, PekaoWektor, PolyFlow, PolyFlow-rust, dwa
