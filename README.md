@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <em>Wersja 4.1.0 &nbsp;·&nbsp; licencja MIT &nbsp;·&nbsp; Claude Code, Cursor albo Codex, plus Node.js 14+ &nbsp;·&nbsp; zero zależności npm</em>
+  <em>Wersja 4.2.0 &nbsp;·&nbsp; licencja MIT &nbsp;·&nbsp; Claude Code, Cursor albo Codex, plus Node.js 14+ &nbsp;·&nbsp; zero zależności npm</em>
 </p>
 
 **RelAI to plugin do Claude Code, Cursora i Codeksa, który zamienia rozmowę z agentem w prowadzony projekt.** Ustalenia, decyzje, stan prac i historia
@@ -135,6 +135,27 @@ optymalizator promptów, humanizacja tekstu, skan zależności…). Pełna lista
 kosztu i Twoim „tak”.
 W Claude Code komendy mają pełną nazwę `/relai:relai-<nazwa>`.
 
+### Słownik rzemiosła (opcjonalny, od 4.2.0)
+
+Skill `craft-anchors` pomaga przy grafikach, filmach, renderach i ekranach aplikacji: podsuwa modelowi
+fachowe zwroty (światło, obiektyw, druk, ruch interfejsu) i kontrole przed oddaniem pracy. RelAI pyta
+o niego raz, przy zakładaniu projektu albo w `/relai-update`. Później wystarczy zdanie:
+
+| Powiesz | Co się stanie |
+|---|---|
+| „włącz słownik rzemiosła” | projekt dostaje kopię skilla; git jej nie widzi |
+| „wyłącz słownik rzemiosła” | kopia znika; Twojego własnego skilla o tej nazwie RelAI nie rusza |
+
+- **Claude Code:** po włączeniu wpisz `/reload-skills` albo zacznij nową sesję. Dalej skill włącza się
+  sam (w pomiarze 36 na 36 próśb). To samo co zdania robi przycisk w zakładce „Pomoc” panelu.
+- **Codex:** widzi skill od następnej wiadomości i zwykle włącza go sam (15 na 18 próśb). Gdy tego nie
+  zrobi, dopisz do prośby `$craft-anchors`.
+- **Cursor:** niesprawdzone w Cursorze.
+
+Zanim odinstalujesz RelAI, powiedz „wyłącz słownik rzemiosła” w każdym projekcie, który go ma. Kopia
+nie znika razem z pluginem ani z adapterem Cursora; zostawioną usuwasz ręcznie, kasując katalog
+`craft-anchors` w `.claude/skills/`, `.agents/skills/` albo `.cursor/skills/`.
+
 ## Panel w Claude Code (early access)
 
 Dziewięć osobnych pluginów z tego samego marketplace działa w oknie Claude Code: cztery
@@ -168,13 +189,13 @@ zmienić bez zapowiedzi i wtedy mod przestanie się ładować. Zmierzone na wers
 
 | Plugin | Co pokazuje |
 |---|---|
-| `relai-panel` (0.27.0) | nad promptem: drogowskaz z nazwą folderu i gałęzią gita, a za nim plan jako kręty szlak etapów (dowolna ich liczba w jednym niskim rzędzie; kliknięcie etapu mówi obok, jak się nazywa i ile punktów ma za sobą), a za nim następny krok, gdy jest co zrobić: karta decyzji „Tak / Nie”, „Zaczynamy” przy karcie startu, „Otwórz E… obok” (gotowy etap w nowej sesji obok, na modelu z planu), „Commit i push” (wysyła polecenie do czatu, sam niczego nie zapisuje) albo inna sesja, która czeka na odpowiedź; `/relai-panel` otwiera panel z sześcioma zakładkami: „Teraz” (etap, punkty weryfikacji, główny przycisk, koszt, limit i zmienione dokumenty), Komendy (kafle szesnastu komend RelAI i dziesięciu poleceń modów; brakujący mod prowadzi do linii instalacji), Koszty (wydane, zaoszczędzone, limity planu, co zajmuje pamięć rozmowy, cennik), Dokumenty (zmienione od commita, z folderem pod nazwą, zmiany i treść), Mapa (plany, etapy, odnogi, przebiegi załogi; gotowy etap uruchomisz też stąd) i Pomoc (frazy, ściąga, mody). Na górze każdej stoi rysunek z jej danymi. Na desktopie start etapu z karty otwiera nową sesję aplikacji z komendą w polu — jeden Enter, a rozmowa, w której kliknąłeś, zostaje |
-| `relai-progress` (0.10.0) | nad promptem: subagenci sesji jako rysowane postacie według roli; rozwinięty pasek dzieli ich na pracujących, skończonych i przerwanych, a o wybranym mówi: model, czas, kroki, kontekst i koszt. `/relai-agents` otwiera panel z tymi samymi postaciami, zadaniem i każdym krokiem; przy wielu agentach otwiera go też „+N” na pasku |
-| `relai-cache-keeper` (0.17.0) | nad promptem sześć rysowanych obiektów: stoper z czasem cache promptu, fiolki limitu 5 h, limitu tygodnia i kontekstu, budzik z czasem do resetu i moneta z kosztem sesji. Płyn pokazuje, ile zostało, liczba stoi obok, pełne słowa są w dymku aplikacji, a słój kontekstu pokazuje drogę do auto-compactu: pusty znaczy, że kompaktowanie rusza zaraz (z `CLAUDE_AUTOCOMPACT_PCT_OVERRIDE`). Mod podpowiada, kiedy nowa sesja się zwróci (`/cache` pokazuje rachunek). Limit planu: progi 5 h (90 %) i tygodnia (98 %) z podpisem przy fiolce, karta „pracuję dalej / zapisz pracę” po turze ponad progiem, a po resecie „Wznów pracę” — czysty czat od pliku wznowienia. Progi zmieniasz w panelu, zakładka Koszty |
+| `relai-panel` (0.28.0) | nad promptem: drogowskaz z nazwą folderu i gałęzią gita, a za nim plan jako kręty szlak etapów (dowolna ich liczba w jednym niskim rzędzie; kliknięcie etapu mówi obok, jak się nazywa i ile punktów ma za sobą), a za nim następny krok, gdy jest co zrobić: karta decyzji „Tak / Nie”, „Zaczynamy” przy karcie startu, „Otwórz E… obok” (gotowy etap w nowej sesji obok, na modelu z planu), „Commit i push” (wysyła polecenie do czatu, sam niczego nie zapisuje) albo inna sesja, która czeka na odpowiedź; `/relai-panel` otwiera panel z sześcioma zakładkami: „Teraz” (etap, punkty weryfikacji, główny przycisk, koszt, limit i zmienione dokumenty), Komendy (kafle szesnastu komend RelAI i dziesięciu poleceń modów; brakujący mod prowadzi do linii instalacji), Koszty (wydane, zaoszczędzone, limity planu, co zajmuje pamięć rozmowy, cennik), Dokumenty (zmienione od commita, z folderem pod nazwą, zmiany i treść), Mapa (plany, etapy, odnogi, przebiegi załogi; gotowy etap uruchomisz też stąd) i Pomoc (frazy, ściąga, mody). Na górze każdej stoi rysunek z jej danymi. Na desktopie start etapu z karty otwiera nową sesję aplikacji z komendą w polu — jeden Enter, a rozmowa, w której kliknąłeś, zostaje |
+| `relai-progress` (0.11.0) | nad promptem: subagenci sesji jako rysowane postacie według roli; rozwinięty pasek dzieli ich na pracujących, skończonych i przerwanych, a o wybranym mówi: model, czas, kroki, kontekst i koszt. `/relai-agents` otwiera panel z tymi samymi postaciami, zadaniem i każdym krokiem; przy wielu agentach otwiera go też „+N” na pasku |
+| `relai-cache-keeper` (0.18.0) | nad promptem sześć rysowanych obiektów: stoper z czasem cache promptu, fiolki limitu 5 h, limitu tygodnia i kontekstu, budzik z czasem do resetu i moneta z kosztem sesji. Płyn pokazuje, ile zostało, liczba stoi obok, pełne słowa są w dymku aplikacji, a słój kontekstu pokazuje drogę do auto-compactu: pusty znaczy, że kompaktowanie rusza zaraz (z `CLAUDE_AUTOCOMPACT_PCT_OVERRIDE`). Mod podpowiada, kiedy nowa sesja się zwróci (`/cache` pokazuje rachunek). Limit planu: progi 5 h (90 %) i tygodnia (98 %) z podpisem przy fiolce, karta „pracuję dalej / zapisz pracę” po turze ponad progiem, a po resecie „Wznów pracę” — czysty czat od pliku wznowienia. Progi zmieniasz w panelu, zakładka Koszty |
 | `relai-mods` (0.6.0) | `/relai-mods` otwiera kokpit modów, pluginów i hooków z `settings.json` tej maszyny, czytany z dysku: przełącznik włącza albo wyłącza plugin przez `claude plugin` z PATH, a Przeładuj w terminalu przeładowuje od razu, na desktopie prosi o wpisanie `/reload-plugins`. Hooki, pluginy z polityki i sam kokpit mają kłódkę. Wiersz „RelAI w tym projekcie” nad listą włącza albo wyłącza RelAI i trzy dodatki w folderze sesji (`claude plugin … --scope local`, po karcie „Tak / Nie”) i dopisuje `.claude/settings.local.json` do `.worktreeinclude` — to jedyny plik, który kokpit zapisuje sam |
-| `relai-input-router` (0.4.0) | duży plik, PDF albo wynik konektora najpierw czyta tańszy model pomocniczy; Claude dostaje notatki z numerami linii i ścieżkę do pełnego tekstu. Pliki procesu RelAI, instrukcje, sekrety, obrazy i błędy idą zawsze w całości |
+| `relai-input-router` (0.5.0) | duży plik, PDF albo wynik konektora najpierw czyta tańszy model pomocniczy; Claude dostaje notatki z numerami linii i ścieżkę do pełnego tekstu. Pliki procesu RelAI, instrukcje, sekrety, obrazy i błędy idą zawsze w całości |
 | `relai-browser` (0.2.0) | zrzuty i obrazy z narzędzi są zmniejszane, zanim Claude je przeczyta; współrzędne kliknięć przeliczone |
-| `relai-model-router` (0.3.0) | przed startem subagenta sędzia (Haiku) wybiera najtańszy model, który zadanie udźwignie; model wskazany przez kogoś zmienia się tylko po karcie, a `/relai-crew` dostaje jedną kartę dla całej załogi |
+| `relai-model-router` (0.4.0) | przed startem subagenta sędzia (Haiku) wybiera najtańszy model, który zadanie udźwignie; model wskazany przez kogoś zmienia się tylko po karcie, a `/relai-crew` dostaje jedną kartę dla całej załogi |
 | `relai-effort` (0.5.0) | przy poleceniu od 600 znaków i na starcie etapu podpowiada poziom `/effort`: karta z wyborem „ta odpowiedź / cała sesja / zostaw / nie pytaj”, która po 3 minutach znika bez zmian, albo tryb automatyczny. Krótkich wiadomości nie ocenia |
 | `relai-research` (0.2.0) | `/relai-research` bada pytanie w sieci: tryb quick czyta strony sam i cytuje tylko przeczytane, deep rozdziela pytanie na części dla agentów z samymi narzędziami web |
 
