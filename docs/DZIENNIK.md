@@ -1051,3 +1051,24 @@ Autor: RelAI (Opus 5.6) + Lukasz
 - Napis przełącznika w panelu agentów. ROZSTRZYGNIĘTE 2026-12-25: „Układ: droga / ramki”, zmienione po polsku i po angielsku.
 - Wybór logo. ROZSTRZYGNIĘTE 2026-12-25: „Zatwierdzam”.
 - Obejrzenie nowych modów w projektach pokazowych. ROZSTRZYGNIĘTE 2026-12-25: „przyjmuje”.
+
+### 2026-12-28 — plan SLOWNIK_RZEMIOSLA: skill `craft-anchors` jako komponent opcjonalny
+
+Autor: RelAI (Sonnet 5.6) + Lukasz
+
+**Zrobione:**
+
+- Plan [SLOWNIK_RZEMIOSLA](plany/SLOWNIK_RZEMIOSLA/PLAN.html) (5 etapów, 5–7 sesji SZACUNEK) i STATUS, status „do akceptacji”. Bez zmian w kodzie.
+- Wybory z wywiadu: kopia w katalogu skilli projektu (nie piąty skill pluginu); pytanie w nowym projekcie, po adopcji i przy `/relai-update`,
+  w kreatorze jako osobne pytanie po trzech startowych (aneks do D-20 w E3); prywatna kopia Łukasza usuwana po wydaniu; kolejność po NOWY_WYGLAD,
+  przed LEKKA_INSTALACJA.
+- Sprawdzone w dokumentacji: `skillOverrides` nie obejmuje skilli z pluginu; hook startu może poprosić o ponowne wczytanie skilli (`reloadSkills`);
+  skill osobisty wygrywa w Claude Code z projektowym o tej samej nazwie. Do potwierdzenia pomiarem w E1.
+
+**Świadomie odłożone:**
+
+- Hook podpowiadający użycie skilla: tylko gdy E4 pokaże, że skill sam się nie włącza.
+
+**Do zrobienia przez człowieka:**
+
+- Akceptacja planu SLOWNIK_RZEMIOSLA.
