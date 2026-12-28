@@ -135,10 +135,12 @@ w wyzwalacz, przed pracą doczytujesz pełne brzmienie zasady z sekcji „Pełne
      koszt pierwszej wizyty z solą w definicjach shadera, kompilacja i pierwsze rysowanie osobno,
      licznikiem przerw głównego wątku — przeładowanie mierzy ciepłą pamięć (L-0227); sonda
      `initScript` sprawdza istnienie dokumentu i pisze do `sessionStorage` (L-0232).
+   - **Bramka i dane:** wartość polecaną człowiekowi najpierw przepuszczasz przez bramkę, która ją
+     sprawdzi (L-0435); kod z danymi w parametrze ma dla każdej wartości test „inna dana, inny wynik” (L-0436).
    (L-0017, L-0018, L-0040, L-0051, L-0052, L-0063, L-0069, L-0082, L-0115, L-0117, L-0123, L-0134,
    L-0144, L-0150, L-0154, L-0155, L-0156, L-0158, L-0159, L-0165, L-0175, L-0177, L-0182, L-0184,
    L-0186, L-0191, L-0195, L-0213, L-0214, L-0218, L-0222, L-0224, L-0227, L-0274, L-0275, L-0278,
-   L-0301, L-0303, L-0304, L-0310, L-0355, L-0361, L-0363, L-0368, L-0404, L-0405)
+   L-0301, L-0303, L-0304, L-0310, L-0355, L-0361, L-0363, L-0368, L-0404, L-0405, L-0435, L-0436)
 5. **Instrument pomiarowy sam bywa źródłem fałszu.**
    - **Backslash:** wyrażenia regularne i ścieżki Windows tylko w pliku pisanym Write/Edit albo
      z `/`; skrypt edycji niosący `\n`, backtick lub ścieżkę — Write, heredok bez wyjątku, także
@@ -701,6 +703,23 @@ w wyzwalacz, przed pracą doczytujesz pełne brzmienie zasady z sekcji „Pełne
   `&&` tylko jako błąd składni, `~` oddaje programowi jako zwykły znak, a `<` jest w nim operatorem. Złapali to tester i recenzent, nie testy.
 - **Zasada:** polecenie do skopiowania uruchamiasz (albo choć przepuszczasz przez składnię) w tej powłoce, którą wskazuje instrukcja obok, na każdym wymienionym systemie. Jedna wersja dla
   wszystkich: jedno polecenie w wierszu, `$HOME` zamiast `~`, miejsce do podmiany w cudzysłowie.
+
+### L-0435 — Polecony numer wydania, którego bramka nie przepuszcza · 2026-12-28 · AKTYWNA
+
+- **Trigger:** NOWY_WYGLAD E7. Poleciłem Łukaszowi 4.0.1, bo plugin działa tak samo, choć raport proponował 4.1.0. Kontrola `podbicie` w trybie wydania i hook `pre-push` odrzucają
+  numer poniżej propozycji, więc po podbiciu wszystkich plików pytanie wróciło do niego drugi raz.
+- **Zasada (zasada 4):** zanim polecisz człowiekowi wartość, którą sprawdza bramka, przepuszczasz ją przez tę bramkę. Numer wydania: opcje pytania to propozycja raportu i numery wyższe.
+
+### L-0436 — Rysownik wzięty z drugiego miejsca niósł jego liczby na sztywno · 2026-12-28 · AKTYWNA
+
+- **Trigger:** NOWY_WYGLAD E7. Okno strony (`site/narzedzia/okno.mjs`) dostało dane jako parametr dla filmu, ale zakładka Koszty dalej rysowała 81 % i 59 % z próbki strony, a kafel limitu
+  zawsze nazywał tydzień najbliższym. Test był zielony, bo porównywał rysownik z nim samym. Złapały to przegląd kadrów i recenzent.
+- **Zasada (zasada 4):** po wyniesieniu danych do parametru szukasz w kodzie liczb, które zostały, i dla każdej wartości w obrazie masz test: inna dana, inny obraz.
+
+### L-0437 — Warunek z tabeli ryzyk przeczytany po kroku, którego dotyczył · 2026-12-28 · AKTYWNA
+
+- **Trigger:** NOWY_WYGLAD E7. Ryzyko BZ1 mówiło „przed następnym `npm ci` podnieś dwie paczki”. Uruchomiłem `npm ci` na początku etapu, a warunek zobaczyłem dopiero przy skanie na końcu.
+- **Zasada:** etap, który dotyka obszaru z tabeli ryzyk, zaczyna od przeczytania mitygacji jej wierszy; warunek „przed X” wpisujesz do planu pracy przed X.
 
 ## Lekcje zwinięte
 

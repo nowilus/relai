@@ -8,6 +8,14 @@ Specyfikacja: `SPEC_PULAPKI.md`.
 
 ## Pułapki
 
+### P-103 — Remotion pobiera przeglądarkę do katalogu, z którego uruchomiono skrypt · 2026-12-28 · AKTYWNA
+
+- **Objaw:** po `node docs/zasoby/film/zrodla/skrypty/kontrola.mjs` z korzenia repozytorium w korzeniu powstaje `.remotion/` (120 MB, prawie 300 plików), a `test-scope.js plan` liczy je jako
+  zmiany poza mapą.
+- **Przyczyna:** `@remotion/renderer` szuka Chrome Headless Shell względem bieżącego katalogu, nie położenia skryptu.
+- **Obejście:** skrypty filmu uruchamiasz w `docs/zasoby/film/zrodla` (podpowłoka `( cd … && … )`) albo przez `npm --prefix`. Katalog `.remotion/` w korzeniu można skasować.
+- **Zasięg:** render i kontrola filmu, Remotion 4.0.535.
+
 ### P-102 — `Box` z `position="absolute"` leży na desktopie nad zwykłymi sąsiadami, a zwykły `Svg` w wierszu staje w połowie jego wysokości · 2026-12-25 · AKTYWNA
 
 - **Objaw i przyczyna:**

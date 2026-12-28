@@ -413,12 +413,17 @@ test('stary-numer: plik testu z numerem bazy pominiety, plik produkcyjny nadal c
   const f = repo(t);
   f.zapisz('.claude-plugin/plugin.json', JSON.stringify({ name: 'relai', version: '1.1.0' }));
   f.zapisz('site/js/wersja.test.mjs', "// dane testu: stara wersja 1.0.0\n");
+  f.zapisz('panel/hooks/tabs-fixture.ts', "export const SETTINGS = 'Wersja RelAI: 1.0.0';\n");
+  f.zapisz('panel/hooks/tabs.ts', "export const WERSJA = '1.0.0';\n");
   f.zapisz('core/process/produkcja.js', "const WERSJA = '1.0.0';\n");
   f.commit('chore: 1.1.0');
   const r = f.uruchom(['--tylko', 'stary-numer']);
   const bledy = r.k('stary-numer').bledy.join('\n');
   assert.match(bledy, /core\/process\/produkcja\.js/);
   assert.doesNotMatch(bledy, /wersja\.test\.mjs/);
+  // Dane testow moda ('*-fixture.ts') tak samo; plik obok nich nadal czerwony (NOWY_WYGLAD E7).
+  assert.doesNotMatch(bledy, /tabs-fixture\.ts/);
+  assert.match(bledy, /panel\/hooks\/tabs\.ts/);
   // Kontrola pozytywna reguly: ten sam plik testu poza wzorcem '*.test.*' wchodzi do trafien.
   f.zapisz('site/js/wersja-dane.mjs', "// dane testu: stara wersja 1.0.0\n");
   f.commit('chore: dane');

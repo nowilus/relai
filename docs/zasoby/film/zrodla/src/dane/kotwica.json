@@ -1,6 +1,6 @@
 {
   "commit": {
-    "wartosc": "d917011d142808d12ad166bbac98b55bb72dd256",
+    "wartosc": "7fc3741c89fcc55dd738bf3edf1df3cb6d6d4d38",
     "zrodlo": "git rev-parse przy node skrypty/kotwica.mjs --nowa; dane filmu liczone z git worktree tego commitu"
   }
 }
