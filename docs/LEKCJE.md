@@ -768,6 +768,11 @@ w wyzwalacz, przed pracą doczytujesz pełne brzmienie zasady z sekcji „Pełne
 - **Trigger:** SLOWNIK_RZEMIOSLA E5. `node core/tools/eval-triggers.js --help` pominęło nieznaną flagę i zaczęło płatne sesje pomiarowe; trzeba było je zatrzymać i sprzątnąć trzy katalogi.
 - **Zasada (zasada 13):** argumenty narzędzia, które uruchamia sesje albo wydaje limit, czytasz w jego kodzie; `--help` puszczasz dopiero wtedy, gdy kod go obsługuje.
 
+### L-0447 — Skrót JSON zależny od kolejności pól ogłosił zmianę, której nie było · 2026-12-28 · AKTYWNA
+
+- **Trigger:** LEKKA_INSTALACJA E1. Porównanie wpisów `relai@relai` przed pomiarem i po nim dało „ROZNE”, bo CLI zapisało te same pola w innej kolejności. Wartości były identyczne.
+- **Zasada (zasada 5):** plik JSON, który pisze też cudze narzędzie, porównujesz po posortowaniu kluczy, z kontrolą pozytywną na podmienionej wartości; „bajt w bajt” obiecujesz tylko dla pliku, który piszesz sam.
+
 ## Lekcje zwinięte
 
 Pełne wpisy lekcji, których zasady żyją w destylacie „Zasady aktywne" (kompresja 2026-08-20).

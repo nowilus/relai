@@ -9,8 +9,8 @@ jedno, w E5.
 
 | Etap | Nazwa | Status | Prompt | Uwagi |
 |---|---|---|---|---|
-| E1 | Pomiar przejścia (bramka) | GOTOWY DO STARTU | [PROMPT_ETAP_1.md](PROMPT_ETAP_1.md) | wynik „nie przechodzi” zatrzymuje plan |
-| E2 | Porządek we wpisach instalacji | OCZEKUJE | — | zakres z Aneksu B: raport, wpisy nieistniejących folderów po „tak”, polecenia aktualizacji; grupa w `/relai-clean` + przycisk w kokpicie `relai-mods` |
+| E1 | Pomiar przejścia (bramka) | ZREALIZOWANY 2026-12-28 | [PROMPT_ETAP_1.md](PROMPT_ETAP_1.md) | werdykt PRZECHODZI, [POMIAR_E1](POMIAR_E1.md) |
+| E2 | Porządek we wpisach instalacji | GOTOWY DO STARTU | [PROMPT_ETAP_2.md](PROMPT_ETAP_2.md) | zakres z Aneksu B: raport, wpisy nieistniejących folderów po „tak”, polecenia aktualizacji; grupa w `/relai-clean` + przycisk w kokpicie `relai-mods` |
 | E3 | Przenosiny i narzędzia repo | OCZEKUJE | — | `git mv` do `plugin/`, mapa, walidator, `pre-push`, CI |
 | E4 | Codex i Cursor | OCZEKUJE | — | pomiar na żywo w Codeksie (bramka manualna) |
 | E5 | Dokumenty i wydanie | OCZEKUJE | — | numer wydania — decyzja Łukasza (sekcja 9 planu) |
@@ -34,3 +34,6 @@ jedno, w E5.
   biorą stamtąd skill `craft-anchors` ścieżką względną `../optional-skills/`, więc katalog musi zostać obok `core/process/`.
 - 2026-12-28 — Aneks B: baza `v4.2.1` (`eef1f42`), warstwa do przeniesienia 587 plików i 5,6 MB. E2 porządkuje wpisy instalacji zamiast kasować
   wersje, bo porzucone wersje kasuje sam Claude Code (wybór Łukasza). `PROMPT_ETAP_1.md` przepisany; E1 gotowy do startu.
+- 2026-12-28 — E1 rozpoczęty.
+- 2026-12-28 — E1 zrealizowany, werdykt **PRZECHODZI** ([POMIAR_E1](POMIAR_E1.md)): aktualizacja z `"./"` na `"./plugin"` daje w świeżej sesji 16 komend, 4 skille,
+  4 agentów i działające hooki, cache 5,7 MB zamiast 118,5 MB. `PROMPT_ETAP_2.md` wygenerowany, E2 gotowy do startu.

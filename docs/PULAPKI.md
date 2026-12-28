@@ -8,6 +8,16 @@ Specyfikacja: `SPEC_PULAPKI.md`.
 
 ## Pułapki
 
+### P-107 — Próbny marketplace: `file://` odrzucony, klon wymaga pełnego HTTP gita, a `uninstall` zostawia cache · 2026-12-28 · AKTYWNA
+
+- **Objaw 1:** `plugin marketplace add file:///…` kończy się „Invalid marketplace source format”, a zwykły serwer plików HTTP — „dumb http transport does not support shallow capabilities”.
+  **Przyczyna:** CLI robi płytki klon. **Obejście:** repozytorium podane przez `git http-backend` na `127.0.0.1`; ścieżka do katalogu też jest dozwolona, ale CLI nie robi wtedy klonu.
+- **Objaw 2:** po `plugin uninstall` i `plugin marketplace remove` katalog `~/.claude/plugins/cache/<marketplace>/` nadal leży na dysku, a nazwa pluginu trafia do `declinedPlugins` w `~/.claude.json`.
+  **Obejście:** po próbie kasujesz cache próbnego marketplace ręcznie; wzmianka w `declinedPlugins` niczego nie włącza.
+- **Objaw 3:** `installed_plugins.json` po poleceniach CLI różni się bajtami także we wpisach, których polecenie nie dotyczyło.
+  **Przyczyna:** CLI zapisuje cały plik i może zmienić kolejność pól. **Obejście:** porównanie po posortowaniu kluczy (L-0447).
+- **Zasięg:** Claude Code 2.1.358, Windows; pomiar LEKKA_INSTALACJA E1.
+
 ### P-106 — `plugin test` ładuje cały mod przy każdym teście, a `--file` udaje filtr · 2026-12-28 · AKTYWNA
 
 - **Objaw 1:** najprostszy test panelu trwa 170–270 ms, z czego 130–190 ms zajmuje pierwszy `session.start`. Wygląda to na wolny kod modu.

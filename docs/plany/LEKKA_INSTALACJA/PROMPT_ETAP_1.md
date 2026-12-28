@@ -133,29 +133,29 @@ działania), R8 (dogfooding) — sekcja 7 planu.
 Każdy punkt Weryfikacji, który przeszedł, odhaczasz w `PROMPT_ETAP_1.md` (`- [ ]` → `- [x]`)
 zaraz po jego sprawdzeniu, nie na końcu etapu; punkt, który nie przeszedł, zostaje pusty.
 
-- [ ] Model sesji ma klasę `strong` albo wyższą (bramka z nagłówka); `git status --short` przed pracą
+- [x] Model sesji ma klasę `strong` albo wyższą (bramka z nagłówka); `git status --short` przed pracą
       pokazuje tylko `.claude/launch.json` (inaczej — zatrzymaj się i zapytaj).
-- [ ] Wpisy `relai@relai` w `~/.claude/plugins/installed_plugins.json` zapisane do katalogu
+- [x] Wpisy `relai@relai` w `~/.claude/plugins/installed_plugins.json` zapisane do katalogu
       roboczego **przed** pierwszym krokiem ⚑ (materiał do dowodu negatywnego na końcu).
-- [ ] `zbuduj-pomiar.cjs` tworzy marketplace z dwoma commitami; `git -C <marketplace> show
+- [x] `zbuduj-pomiar.cjs` tworzy marketplace z dwoma commitami; `git -C <marketplace> show
       --stat` commitu B pokazuje przeniesienia do `plugin/` i zmianę źródła na `"./plugin"`;
       `$CLAUDE_CODE_EXECPATH plugin validate <marketplace>/plugin` → „Validation passed”.
-- [ ] Odczyt A: ścieżka z `init` wskazuje `…/cache/relai-pomiar/relai/4.2.1`, hook startu
+- [x] Odczyt A: ścieżka z `init` wskazuje `…/cache/relai-pomiar/relai/4.2.1`, hook startu
       zadziałał, 16 komend, 4 agentów.
-- [ ] Odczyt B (po `plugin update`): ścieżka z `init` wskazuje `…/relai-pomiar/relai/4.2.99`,
+- [x] Odczyt B (po `plugin update`): ścieżka z `init` wskazuje `…/relai-pomiar/relai/4.2.99`,
       hook startu i drugi hook zadziałały, 16 komend, 4 agentów, skille obecne; cache bez `docs/`
       i `site/`, waga poniżej 10 MB (w pomiarze z 2026-11-10 było 4,8 MB; na 4.2.1 spodziewane ok. 6 MB).
-- [ ] Odczyt C (świeża instalacja z B): te same liczby co w B; w projekcie próbnym jest skill `craft-anchors`.
-- [ ] `POMIAR_E1.md` ma każdy wiersz z wynikiem, dowodem i werdyktem oraz werdykt etapu.
+- [x] Odczyt C (świeża instalacja z B): te same liczby co w B; w projekcie próbnym jest skill `craft-anchors`.
+- [x] `POMIAR_E1.md` ma każdy wiersz z wynikiem, dowodem i werdyktem oraz werdykt etapu.
       **NIE PRZECHODZI → zatrzymanie: wpis w dzienniku, pytanie do Łukasza (aneks albo
       wariant C), E2 nie dostaje statusu GOTOWY DO STARTU.**
-- [ ] Dowód negatywny: repozytorium RelAI zmienione wyłącznie w `docs/plany/LEKKA_INSTALACJA/`
+- [x] Dowód negatywny: repozytorium RelAI zmienione wyłącznie w `docs/plany/LEKKA_INSTALACJA/`
       i dokumentach rytuału (`git status --short`); wpisy `relai@relai` w
       `installed_plugins.json` po sprzątaniu identyczne z zapisem sprzed pomiaru; `relai-pomiar`
       nie występuje w `plugin marketplace list` ani w `~/.claude/plugins/cache/`.
-- [ ] Wpis w `docs/DZIENNIK.md` na końcu sekcji „Wpisy”, z podpisem i cytatami każdego „tak”
+- [x] Wpis w `docs/DZIENNIK.md` na końcu sekcji „Wpisy”, z podpisem i cytatami każdego „tak”
       do kroków ⚑.
-- [ ] Katalog roboczy `.claude/relai/work/LEKKA_INSTALACJA/E1/` przejrzany raportem
+- [x] Katalog roboczy `.claude/relai/work/LEKKA_INSTALACJA/E1/` przejrzany raportem
       (`node .claude/relai/tools/clean-work.js raport`; katalog otwartego etapu raport pomija —
       wtedy `find`/`du`) i skasowany po „tak”; liczby przed i po we wpisie. Artefakty spoza
       katalogu: `relai-pomiar-g1-*` w `os.tmpdir()`, cache `~/.claude/plugins/cache/relai-pomiar/`
