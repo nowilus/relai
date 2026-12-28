@@ -471,7 +471,7 @@ test('--rev: drzewo rewizji z LF niezaleznie od core.autocrlf=true repozytorium 
 test('stary-numer: zapis przeszlosci (slowo z zamknietej listy przed numerem) pominiety, deklaracja stanu czerwona (PIPELINE_WYDAN, Aneks A)', (t) => {
   const f = repo(t);
   f.zapisz('.claude-plugin/plugin.json', JSON.stringify({ name: 'relai', version: '1.1.0' }));
-  f.zapisz('docs/historia-a.md', 'Tabela komend (od 1.0.0 `/relai-x`), W 1.0.0 dochodzi skan,\nprzy 1.0.0 trzy luki; since v1.0.0; (po 1.0.0) sprzed 1.0.0, after 1.0.0, in 1.0.0, do 1.0.0.\n');
+  f.zapisz('docs/historia-a.md', 'Tabela komend (od 1.0.0 `/relai-x`), W 1.0.0 dochodzi skan,\nprzy 1.0.0 trzy luki; since v1.0.0; (po 1.0.0) sprzed 1.0.0, after 1.0.0, in 1.0.0, older than 1.0.0, do 1.0.0.\n');
   f.zapisz('docs/stan-b.md', '| Obszar | Stan docelowy 1.0.0 |\n');
   f.zapisz('docs/mieszany-c.md', 'od 1.0.0 nowa komenda; naglowek `RelAI 1.0.0`\n');
   f.zapisz('docs/wydanie-d.md', 'w repo, do wydania 1.0.0\n');

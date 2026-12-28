@@ -251,7 +251,8 @@ Code, `codex` w Codeksie, `cursor` w Cursorze) albo
 `node .claude/relai/tools/craft-vocabulary.js off`. Wiersza `Słownik rzemiosła` w ustawieniach nie
 piszesz ręcznie i kopii skilla nie kasujesz sam. Odpowiadasz w 1–2 zdaniach z JSON-a: stan, treść
 pola `wskazowka`; `kopia.co` = `cudzy-katalog` → wiersz zapisany, ale własny skill użytkownika
-w `kopia.katalog` zostaje nietknięty; kod inny niż 0 → powód z pola `blad`, bez powtarzania.
+w `kopia.katalog` zostaje nietknięty; pole `worktree` → powiedz, że zmieniła się jedna linia
+w `.worktreeinclude` i czeka na commit; kod inny niż 0 → powód z pola `blad`, bez powtarzania.
 Pliku narzędzia nie ma → powiedz, że projekt czeka na aktualizację pluginu RelAI i nową sesję.
 
 ---

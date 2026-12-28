@@ -78,6 +78,60 @@ function markerWKatalogu(dir) {
   return null;
 }
 
+// --- .worktreeinclude: ignorowane sciezki, ktore nowy worktree dostaje z folderu glownego ---------
+// Uzywaja go relai-scope (ustawienia lokalne) i craft-vocabulary (kopia skilla).
+
+// 'repo' | 'worktree' | null. Plik .worktreeinclude dziala tylko w repozytorium glownym;
+// w worktree .git jest plikiem.
+function rodzajGita(folder) {
+  try { return fs.statSync(path.join(folder, '.git')).isDirectory() ? 'repo' : 'worktree'; } catch (_) { return null; }
+}
+
+// Tresc pliku jako latin1: kazdy bajt cudzych linii wraca taki sam. null = pliku nie ma. Katalog,
+// dowiazanie i UTF-16 rzucaja: takiego pliku RelAI nie zmienia.
+function czytajWorktreeInclude(folder) {
+  const plik = path.join(folder, '.worktreeinclude');
+  let st;
+  try { st = fs.lstatSync(plik); } catch (e) {
+    if (e.code === 'ENOENT') return null;
+    throw e;
+  }
+  if (!st.isFile()) throw new Error('.worktreeinclude nie jest zwyklym plikiem');
+  const txt = fs.readFileSync(plik, 'latin1');
+  if (txt.includes(String.fromCharCode(0))) throw new Error('.worktreeinclude nie jest plikiem UTF-8');
+  return txt;
+}
+
+// Odczyt do pokazania stanu: nie rzuca, bo relai-scope przeglada nim wiele folderow naraz.
+function maLinieWorktree(folder, linia) {
+  let txt = null;
+  try { txt = czytajWorktreeInclude(folder); } catch (_) { return { istnieje: true, maLinie: false }; }
+  return { istnieje: txt !== null, maLinie: txt !== null && txt.split(/\r?\n/).some((l) => l.trim() === linia) };
+}
+
+function dopiszLinieWorktree(folder, linia) {
+  const plik = path.join(folder, '.worktreeinclude');
+  const txt = czytajWorktreeInclude(folder);
+  if (txt === null) {
+    fs.writeFileSync(plik, linia + '\n');
+    return { plikPowstal: true, dopisano: true };
+  }
+  if (maLinieWorktree(folder, linia).maLinie) return { plikPowstal: false, dopisano: false };
+  const nl = txt.includes('\r\n') ? '\r\n' : '\n';
+  fs.writeFileSync(plik, txt + (txt === '' || txt.endsWith('\n') ? '' : nl) + linia + nl, 'latin1');
+  return { plikPowstal: false, dopisano: true };
+}
+
+// Zwraca, czy linia byla. Pozostale linie zostaja bajt w bajt.
+function usunLinieWorktree(folder, linia, kasujPusty) {
+  if (!maLinieWorktree(folder, linia).maLinie) return false;
+  const plik = path.join(folder, '.worktreeinclude');
+  const nowy = czytajWorktreeInclude(folder).split(/(?<=\n)/).filter((l) => l.trim() !== linia).join('');
+  if (kasujPusty && nowy.trim() === '') fs.unlinkSync(plik);
+  else fs.writeFileSync(plik, nowy, 'latin1');
+  return true;
+}
+
 // Marker projektu RelAI szukany od KATALOGU SESJI. Zwraca sciezke pliku albo null
 // (brak struktury, tryb goscia, nieczytelne docs/).
 function relaiMarkerFile(cwd, markeryGoscia) {
@@ -2026,6 +2080,10 @@ module.exports = {
   jestMetadanymiNarzedzi,
   isGuest,
   relaiMarkerFile,
+  rodzajGita,
+  maLinieWorktree,
+  dopiszLinieWorktree,
+  usunLinieWorktree,
   projektDlaPliku, // rozpoznanie od sciezki pliku (guardraile, 1.8.1)
   rozpoznajOdSciezki, // eksportowane, zeby dalo sie pokazac trzeci stan (tryb goscia) testem
   todayLocal,

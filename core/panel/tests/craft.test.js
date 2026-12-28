@@ -89,6 +89,18 @@ test('off: names what went, and says so when there was nothing', (t) => {
   assert.match(craft.craftSaid(false, p.run(craft.craftArgv(false))).text, /nie było/);
 });
 
+test('the line in .worktreeinclude: added, removed and refused are all said, in a git project', (t) => {
+  const p = project(t);
+  const file = path.join(p.cwd, '.worktreeinclude');
+  fs.mkdirSync(path.join(p.cwd, '.git'));
+  assert.match(craft.craftSaid(true, p.run(craft.craftArgv(true))).text, /włączony\. Doszła jedna linia w \.worktreeinclude/);
+  assert.match(craft.craftSaid(false, p.run(craft.craftArgv(false))).text, /Zniknęła jedna linia z \.worktreeinclude/);
+  fs.mkdirSync(file);
+  const said = craft.craftSaid(true, p.run(craft.craftArgv(true)));
+  assert.equal(said.kind, 'ok', 'the vocabulary is on, only the line is not');
+  assert.match(said.text, /nie udało się zmienić: \S/);
+});
+
 test('a refusal, a broken answer and silence are errors with a reason, never "on"', (t) => {
   const p = project(t);
   fs.writeFileSync(p.settings, '# no marker\n');
@@ -120,7 +132,7 @@ test('English: every state, card and answer is said in English', () => inEnglish
     ran({ kopia: { co: 'utworzona' }, wskazowka: 'skill widoczny od nastepnej tury' }),
     ran({ kopia: { co: 'utworzona' }, wskazowka: 'nowy katalog .claude/skills: skill widoczny po /reload-skills albo w nowej sesji' }),
     ran({ kopia: { co: 'cudzy-katalog', katalog: '.claude/skills/craft-anchors' } }),
-  ].map((r) => craft.craftSaid(true, r)).concat([ran({ usuniete: [] }), ran({ usuniete: ['a'] })].map((r) => craft.craftSaid(false, r)));
+  ].map((r) => craft.craftSaid(true, r)).concat([ran({ usuniete: [] }), ran({ usuniete: ['a'], worktree: 'usunieta' }), ran({ usuniete: [], worktree: 'blad', worktreeBlad: 'EPERM' })].map((r) => craft.craftSaid(false, r)));
   const words = [...states.map(craft.craftWords), ...cards.flatMap((c) => [cardTitle(c.title), c.question, ...c.facts.flatMap((f) => [f.label, f.value])]), ...said.flatMap((s) => [s.text, s.next ?? ''])];
   for (const w of words) {
     assert.doesNotMatch(w, POLISH, w);

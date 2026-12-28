@@ -46,6 +46,9 @@ export const EN = Object.freeze({
   'Słownik rzemiosła wyłączony. Usunięto: {1}': 'Craft vocabulary is off. Removed: {1}',
   'Słownik rzemiosła wyłączony. Kopii RelAI w projekcie nie było.': 'Craft vocabulary is off. There was no RelAI copy in the project.',
   'W tej sesji skill może jeszcze być na liście. W nowej już go nie będzie.': 'In this session the skill may still be listed. A new one will not have it.',
+  'Doszła jedna linia w .worktreeinclude, dla nowych worktree. Czeka na Twój commit.': 'One line was added to .worktreeinclude, for new worktrees. It waits for your commit.',
+  'Zniknęła jedna linia z .worktreeinclude. Ta zmiana czeka na Twój commit.': 'One line was removed from .worktreeinclude. The change waits for your commit.',
+  'Pliku .worktreeinclude nie udało się zmienić: {1}': 'The file .worktreeinclude could not be changed: {1}',
   'Nie włączono słownika rzemiosła: {1}': 'The craft vocabulary was not turned on: {1}',
   'Nie wyłączono słownika rzemiosła: {1}': 'The craft vocabulary was not turned off: {1}',
 });

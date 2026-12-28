@@ -84,17 +84,25 @@ const HINTS = Object.freeze({
 /** @param {unknown} hint @returns {{ next?: string }} */
 const nextOf = (hint) => (typeof hint === 'string' ? { next: tr(HINTS[/** @type {keyof typeof HINTS} */ (hint)] ?? hint) } : {});
 
+/** The line of .worktreeinclude a switch changed: git sees that file, so the person hears of it. @param {Record<string, any>} said */
+function lineOf(said) {
+  if (said.worktree === 'dopisana') return ' ' + tr`Doszła jedna linia w .worktreeinclude, dla nowych worktree. Czeka na Twój commit.`;
+  if (said.worktree === 'usunieta') return ' ' + tr`Zniknęła jedna linia z .worktreeinclude. Ta zmiana czeka na Twój commit.`;
+  if (said.worktree === 'blad') return ' ' + tr`Pliku .worktreeinclude nie udało się zmienić: ${String(said.worktreeBlad)}`;
+  return '';
+}
+
 /** What a switch did, in words for the sent line. @param {boolean} isOn @param {Ran} ran @returns {CraftSaid} */
 export function craftSaid(isOn, ran) {
   const said = answerOf(ran.stdout);
   if (ran.exitCode !== 0 || !said) return craftFailed(isOn, reasonOf(ran, said));
   if (!isOn) {
     const gone = Array.isArray(said.usuniete) ? said.usuniete : [];
-    if (!gone.length) return { kind: 'ok', text: tr`Słownik rzemiosła wyłączony. Kopii RelAI w projekcie nie było.` };
-    return { kind: 'ok', text: tr`Słownik rzemiosła wyłączony. Usunięto: ${gone.join(', ')}`, next: tr`W tej sesji skill może jeszcze być na liście. W nowej już go nie będzie.` };
+    if (!gone.length) return { kind: 'ok', text: tr`Słownik rzemiosła wyłączony. Kopii RelAI w projekcie nie było.` + lineOf(said) };
+    return { kind: 'ok', text: tr`Słownik rzemiosła wyłączony. Usunięto: ${gone.join(', ')}` + lineOf(said), next: tr`W tej sesji skill może jeszcze być na liście. W nowej już go nie będzie.` };
   }
   if (said.kopia?.co === 'cudzy-katalog') return { kind: 'info', text: tr`Zapisano „włączony”, ale ${said.kopia.katalog} to Twój własny skill i RelAI go nie rusza.` };
-  return { kind: 'ok', text: tr`Słownik rzemiosła włączony.`, ...nextOf(said.wskazowka) };
+  return { kind: 'ok', text: tr`Słownik rzemiosła włączony.` + lineOf(said), ...nextOf(said.wskazowka) };
 }
 
 /** @param {boolean} isOn @param {string} reason @returns {CraftSaid} */

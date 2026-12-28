@@ -600,7 +600,7 @@ function kontrolaModeleWiek(ctx) {
 // Zapis przeszlosci w pliku nie-historycznym (PIPELINE_WYDAN, Aneks A): slowo z zamknietej listy
 // tuz przed numerem bazy ("od 3.3.0", "W 3.3.0 dochodzi", "since v3.3.0") nie jest deklaracja
 // stanu. Takie wystapienia wycinamy przed testem; kazde inne zostaje trafieniem.
-const SLOWA_PRZESZLOSCI = ['od', 'po', 'przy', 'w', 'do', 'sprzed', 'since', 'after', 'before', 'in'];
+const SLOWA_PRZESZLOSCI = ['od', 'po', 'przy', 'w', 'do', 'sprzed', 'since', 'after', 'before', 'in', 'than'];
 
 function kontrolaStaryNumer(ctx) {
   const w = wynik('stary-numer', 'stary numer wersji poza sciezkami historycznymi');

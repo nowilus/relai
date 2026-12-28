@@ -19,7 +19,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const { isGuest, relaiMarkerFile } = require('./session-signals.js');
+const { isGuest, relaiMarkerFile, rodzajGita, maLinieWorktree, dopiszLinieWorktree, usunLinieWorktree } = require('./session-signals.js');
 
 const ZESTAW = ['relai@relai', 'relai-panel@relai', 'relai-progress@relai', 'relai-cache-keeper@relai', 'relai-browser@relai', 'relai-input-router@relai', 'relai-model-router@relai', 'relai-effort@relai', 'relai-research@relai'];
 const LINIA_WORKTREE = '.claude/settings.local.json';
@@ -67,14 +67,6 @@ function zainstalowaneZestawu(home) {
   const { dane } = czytajJson(path.join(home, '.claude', 'plugins', 'installed_plugins.json'));
   const pluginy = dane && dane.plugins && typeof dane.plugins === 'object' ? dane.plugins : {};
   return ZESTAW.filter((id) => Array.isArray(pluginy[id]) && pluginy[id].some((e) => e && e.scope === 'user'));
-}
-
-function maLinieWorktree(folder) {
-  let txt;
-  try { txt = fs.readFileSync(path.join(folder, '.worktreeinclude'), 'utf8'); } catch (_) {
-    return { istnieje: false, maLinie: false };
-  }
-  return { istnieje: true, maLinie: txt.split(/\r?\n/).some((l) => l.trim() === LINIA_WORKTREE) };
 }
 
 // --- odkrywanie folderow ---------------------------------------------------------------
@@ -133,10 +125,6 @@ function odkryjFoldery(home, dodatkowe) {
 
 // .git jako plik = worktree: dostaje lokalne enable, ale .worktreeinclude dziala tylko
 // w repozytorium glownym, z ktorego powstaja nowe worktree.
-function rodzajGita(folder) {
-  try { return fs.statSync(path.join(folder, '.git')).isDirectory() ? 'repo' : 'worktree'; } catch (_) { return null; }
-}
-
 function klasyfikuj(folder) {
   const rodzaj = isGuest(folder) ? 'gosc' : relaiMarkerFile(folder) ? 'zaadoptowany' : 'inny';
   const git = rodzajGita(folder);
@@ -147,7 +135,7 @@ function klasyfikuj(folder) {
     jestWorktree: git === 'worktree',
     lokalne: wartosciZestawu(plikLokalny(folder)),
     projektowe: wartosciZestawu(path.join(folder, '.claude', 'settings.json')),
-    worktree: maLinieWorktree(folder),
+    worktree: maLinieWorktree(folder, LINIA_WORKTREE),
   };
 }
 
@@ -213,32 +201,6 @@ function czytajDziennik(home) {
 }
 
 const zapiszDziennik = (home, d) => zapiszAtomowo(plikDziennika(home), JSON.stringify(d, null, 2) + '\n');
-
-function dopiszLinieWorktree(folder) {
-  const plik = path.join(folder, '.worktreeinclude');
-  const stan = maLinieWorktree(folder);
-  if (stan.maLinie) return { plikPowstal: false, dopisano: false };
-  if (!stan.istnieje) {
-    fs.writeFileSync(plik, LINIA_WORKTREE + '\n');
-    return { plikPowstal: true, dopisano: true };
-  }
-  const txt = fs.readFileSync(plik, 'utf8');
-  const nl = txt.includes('\r\n') ? '\r\n' : '\n';
-  fs.writeFileSync(plik, txt + (txt === '' || txt.endsWith('\n') ? '' : nl) + LINIA_WORKTREE + nl);
-  return { plikPowstal: false, dopisano: true };
-}
-
-function usunLinieWorktree(folder, kasujPusty) {
-  const plik = path.join(folder, '.worktreeinclude');
-  let txt;
-  try { txt = fs.readFileSync(plik, 'utf8'); } catch (_) { return; }
-  const linie = txt.split(/(?<=\n)/);
-  const zostaje = linie.filter((l) => l.trim() !== LINIA_WORKTREE);
-  if (zostaje.length === linie.length) return;
-  const nowy = zostaje.join('');
-  if (kasujPusty && nowy.trim() === '') fs.unlinkSync(plik);
-  else fs.writeFileSync(plik, nowy);
-}
 
 // Waski zapis JSON: skasowanie jednego klucza w enabledPlugins, reszta obiektu bez zmian,
 // wciecie i konce linii jak w oryginale. Plik, ktory powstal przez apply i zostal pusty, znika.
@@ -344,7 +306,7 @@ function wykonajPlan(kroki, { uruchom, cli, home, teraz }) {
     if (krok.typ === 'worktreeinclude') {
       const wpis = { typ: 'worktreeinclude', folder: krok.folder, plikPowstal: false, dopisano: false, data: teraz };
       try {
-        Object.assign(wpis, dopiszLinieWorktree(krok.folder));
+        Object.assign(wpis, dopiszLinieWorktree(krok.folder, LINIA_WORKTREE));
       } catch (e) {
         return { ok: false, blad: '.worktreeinclude w ' + krok.folder + ': ' + e.message, wykonane, reczne: poleceniaReczne(kroki.slice(n), cli) };
       }
@@ -384,7 +346,7 @@ function cofnij({ uruchom, cli, home }) {
   for (let n = 0; n < plan.length; n++) {
     const c = plan[n];
     try {
-      if (c.akcja === 'usunLinie') usunLinieWorktree(c.folder, c.kasujPusty);
+      if (c.akcja === 'usunLinie') usunLinieWorktree(c.folder, LINIA_WORKTREE, c.kasujPusty);
       else if (c.akcja === 'usunKlucz') usunKlucz(plikZakresu(c, home), c.id, c.kasujPusty);
       else if (c.akcja !== 'nic') {
         const blad = krokPluginu(c, c.akcja, c.akcja === 'enable', { uruchom, cli, home });
@@ -418,7 +380,7 @@ function wykonajJednego(kroki, { uruchom, cli, home }) {
     const krok = kroki[n];
     if (krok.typ === 'worktreeinclude') {
       try {
-        dopiszLinieWorktree(krok.folder);
+        dopiszLinieWorktree(krok.folder, LINIA_WORKTREE);
       } catch (e) {
         return { ok: false, blad: '.worktreeinclude w ' + krok.folder + ': ' + e.message, wykonane, reczne: poleceniaReczne(kroki.slice(n), cli) };
       }

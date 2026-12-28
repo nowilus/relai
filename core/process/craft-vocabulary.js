@@ -31,6 +31,9 @@ const KATALOGI = Object.freeze({
   codex: '.agents/skills/' + SKILL,
   cursor: '.cursor/skills/' + SKILL,
 });
+// Aplikacja desktopowa nie pokazuje skilla, ktorego katalog powstal dopiero w hooku startu, wiec nowy
+// worktree dostaje kopie z folderu glownego przez .worktreeinclude (Aneks A, pomiar 2026-12-28).
+const LINIA_WORKTREE = KATALOGI['claude-code'] + '/';
 // Zmienne, po ktorych narzedzie rozpoznaje swoja sesje. CURSOR_TRACE_ID pominiete celowo: ma je
 // kazdy terminal w aplikacji Cursor, takze ten, w ktorym dziala Claude Code.
 const OTOCZENIE = Object.freeze({
@@ -189,6 +192,21 @@ function dopilnujBraku(cwd, katalogRel) {
   return { co: 'usunieta', katalog: katalogRel };
 }
 
+// Linia kopii Claude Code w .worktreeinclude idzie za wierszem. Zwraca {} albo { worktree } o wartosci
+// dopisana | usunieta | blad (wtedy tez { worktreeBlad }). Blad linii nie moze zgasic wyniku kopii:
+// hook startu prosi po nim o przeladowanie skilli, a narzedzie mowi, ze slownik jest wlaczony.
+// Wlasny skill czlowieka = jego sprawa: linii ani nie dopisujemy, ani nie usuwamy.
+function uzgodnijWorktree(cwd, wlaczony) {
+  if (core.rodzajGita(cwd) !== 'repo') return {};
+  if (rozpoznajKatalog(cwd, path.join(cwd, ...KATALOGI['claude-code'].split('/'))) === 'cudzy') return {};
+  try {
+    if (wlaczony) return core.dopiszLinieWorktree(cwd, LINIA_WORKTREE).dopisano ? { worktree: 'dopisana' } : {};
+    return core.usunLinieWorktree(cwd, LINIA_WORKTREE, true) ? { worktree: 'usunieta' } : {};
+  } catch (e) {
+    return { worktree: 'blad', worktreeBlad: e.code || e.message };
+  }
+}
+
 const pierwszaZmiana = (wyniki) => wyniki.find((w) => w.co !== 'bez-zmian') || wyniki[0];
 
 // Cursor czyta .agents/skills zawsze (POMIAR_E1), wiec kopia RelAI lezaca tam zastepuje jego wlasna:
@@ -210,7 +228,8 @@ function tenSamKatalog(cwd, a, b) {
 }
 
 // Doprowadza kopie JEDNEGO narzedzia do wiersza. Zwraca { co, katalog }, gdzie co to: utworzona,
-// odswiezona, usunieta, bez-zmian albo cudzy-katalog. Blad zapisu rzuca — wolajacy go zglasza.
+// odswiezona, usunieta, bez-zmian albo cudzy-katalog; w Claude Code takze { worktree }, gdy zmienila sie
+// linia w .worktreeinclude. Blad zapisu rzuca — wolajacy go zglasza.
 // Projekt RelAI i tryb goscia sprawdza wolajacy (hook ma juz marker).
 function uzgodnij(cwd, opcje) {
   const o = opcje || {};
@@ -218,7 +237,20 @@ function uzgodnij(cwd, opcje) {
   const { stan } = odczytaj({ cwd, home: o.home });
   if (stan === null) return { co: 'bez-zmian', katalog: null };
   if (o.narzedzie === 'cursor') return uzgodnijCursora(cwd, stan);
-  return (stan ? dopilnujKopii : dopilnujBraku)(cwd, KATALOGI[o.narzedzie]);
+  const kopia = (stan ? dopilnujKopii : dopilnujBraku)(cwd, KATALOGI[o.narzedzie]);
+  return o.narzedzie === 'claude-code' ? { ...kopia, ...uzgodnijWorktree(cwd, stan) } : kopia;
+}
+
+function raportWorktree(zmiana, blad) {
+  if (!zmiana) return [];
+  if (zmiana === 'blad') {
+    return ['Slownik rzemiosla dziala, ale linii ' + LINIA_WORKTREE + ' w .worktreeinclude nie udalo sie zmienic (' + blad +
+      '). Nowy worktree z aplikacji moze nie pokazac skilla craft-anchors. Powiedz o tym uzytkownikowi jednym zdaniem.'];
+  }
+  return ['Slownik rzemiosla: linia ' + LINIA_WORKTREE + ' zostala wlasnie ' + (zmiana === 'dopisana'
+    ? 'dopisana do .worktreeinclude, zeby nowe worktree mialy skill od startu.'
+    : 'usunieta z .worktreeinclude, bo slownik jest wylaczony.') +
+    ' Powiedz o tym uzytkownikowi jednym zdaniem; plik jest widoczny w gicie, a commit nalezy do niego.'];
 }
 
 // Zdania dla hooka startu (ASCII, zasada 15). Claude Code o nowej kopii nie mowi nic, bo reloadSkills
@@ -231,7 +263,8 @@ function raport(wynik, opcje) {
       ? 'The craft vocabulary setting is on, but ' + katalog + ' has no RelAI marker: it is the user\'s own skill and RelAI leaves it alone. Tell the user in one sentence.'
       : 'Slownik rzemiosla jest wlaczony, ale ' + katalog + ' nie ma znacznika RelAI: to wlasny skill uzytkownika i RelAI go nie rusza. Powiedz o tym uzytkownikowi jednym zdaniem.'];
   }
-  if (co !== 'utworzona' || narzedzie === 'claude-code') return [];
+  if (narzedzie === 'claude-code') return raportWorktree(wynik.worktree, wynik.worktreeBlad);
+  if (co !== 'utworzona') return [];
   return [narzedzie === 'codex'
     ? 'The craft-anchors skill was just copied into this project and may be missing from the skill list in this turn. For images, video or screens read ' + katalog + '/SKILL.md directly.'
     : 'Skill craft-anchors zostal wlasnie skopiowany do projektu i moze go jeszcze nie byc na liscie skilli. Przy obrazach, filmach i ekranach przeczytaj wprost ' + katalog + '/SKILL.md.'];
@@ -258,8 +291,9 @@ function wskazowka(narzedzie, co, bylKatalogSkilli) {
 function wlacz(cwd, narzedzie) {
   const bylKatalogSkilli = fs.existsSync(path.dirname(path.join(cwd, KATALOGI[narzedzie])));
   const wiersz = zapiszWiersz(cwd, true);
-  const kopia = uzgodnij(cwd, { narzedzie });
-  return { ...wiersz, kopia, wskazowka: wskazowka(narzedzie, kopia.co, bylKatalogSkilli) };
+  const { co, katalog, ...worktree } = uzgodnij(cwd, { narzedzie });
+  const kopia = { co, katalog };
+  return { ...wiersz, kopia, ...worktree, wskazowka: wskazowka(narzedzie, kopia.co, bylKatalogSkilli) };
 }
 
 // Wylaczenie dotyczy projektu, nie narzedzia, wiec znikaja kopie wszystkich trzech.
@@ -267,7 +301,7 @@ function wylacz(cwd) {
   const wiersz = zapiszWiersz(cwd, false);
   const usuniete = Object.values(KATALOGI).map((k) => dopilnujBraku(cwd, k))
     .filter((w) => w.co === 'usunieta').map((w) => w.katalog);
-  return { ...wiersz, usuniete };
+  return { ...wiersz, usuniete, ...uzgodnijWorktree(cwd, false) };
 }
 
 function main(argv, env, cwd, wyjscie) {
@@ -287,4 +321,4 @@ function main(argv, env, cwd, wyjscie) {
 
 if (require.main === module) process.exitCode = main(process.argv.slice(2), process.env, process.cwd(), process.stdout);
 
-module.exports = { SKILL, KATALOGI, ZNACZNIK, odczytaj, uzgodnij, raport, wlacz, wylacz };
+module.exports = { SKILL, KATALOGI, ZNACZNIK, LINIA_WORKTREE, odczytaj, uzgodnij, raport, wlacz, wylacz };

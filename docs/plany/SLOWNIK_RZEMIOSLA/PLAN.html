@@ -671,8 +671,14 @@ footer .pis{margin-left:auto; font-weight:750}
 </section>
 
 <section id="s10">
-  <div class="tyt-sek"><svg class="kamien" viewBox="0 0 46 44" aria-hidden="true"><use href="#kamien"/><use href="#r-archiwum" x="8" y="9" width="28" height="28"/></svg><span class="nr">10</span><h2>Aneksy</h2><span class="szept">na razie pusto</span></div>
+  <div class="tyt-sek"><svg class="kamien" viewBox="0 0 46 44" aria-hidden="true"><use href="#kamien"/><use href="#r-archiwum" x="8" y="9" width="28" height="28"/></svg><span class="nr">10</span><h2>Aneksy</h2><span class="szept">jeden</span></div>
   <p>Po akceptacji sekcje 1–9 są zamrożone. Zmiany wyłącznie tutaj, jako datowane aneksy. Odchylenie fundamentalne (zmiana celu albo wybranego wariantu) → status CZĘŚCIOWO ZREALIZOWANY i nowy plan z linkiem do tego dokumentu.</p>
+  <h3>Aneks A — 2026-12-28: kopia skilla trafia do worktree z aplikacji desktop</h3>
+  <p><b>Powód.</b> Na wydanej wersji 4.2.0, w aplikacji z silnikiem 2.1.358, hook startu położył kopię w nowym worktree i poprosił o przeładowanie skilli, a skilla nie było na liście ani w pierwszej, ani w drugiej turze. Z linią katalogu kopii w <code>.worktreeinclude</code> aplikacja przeniosła kopię przed startem sesji i skill był na liście od pierwszej tury. Po jednej sesji na wariant. Z wiersza poleceń skill był widoczny w obu.</p>
+  <p><b>Zmiana.</b> Włączony słownik dopisuje linię <code>.claude/skills/craft-anchors/</code> do <code>.worktreeinclude</code> w głównym folderze projektu z gitem, także przy starcie sesji z wiersza globalnego, i mówi o tym jednym zdaniem. Wyłączenie ją usuwa, cudze linie zostają nietknięte. README o tym mówi. E5 dostaje testy tej zmiany, wydanie 4.2.1 i powtórkę punktu o worktree z aplikacji.</p>
+  <p><b>Bez zmian.</b> Cel, wariant A, pytanie, przycisk i treść skilla; Codex i Cursor.</p>
+  <p><b>Koszt.</b> <code>.worktreeinclude</code> jest widoczny w gicie, więc w każdym projekcie z włączonym słownikiem czeka jedna zmiana do commita.</p>
+  <p><b>Zgoda:</b> „Tak, dopisz” i „Zawsze, gdy włączony” (Łukasz, 2026-12-28).</p>
 </section>
 
 <footer>

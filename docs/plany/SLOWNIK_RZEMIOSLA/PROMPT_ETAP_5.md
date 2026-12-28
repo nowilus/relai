@@ -80,11 +80,11 @@ końcu etapu; punkt, który nie przeszedł, zostaje pusty.
 - [x] README opisuje włączenie, wyłączenie i odinstalowanie; zdania o Codeksie i Cursorze zgadzają się z `POMIAR_E4.md`; każda podana fraza uruchomiona dosłownie.
 - [x] `history.md` ma wpis nowej wersji, `node adapters/codex/generate-skills.js --verify` zielony.
 - [x] Testy modów z kopią wspólnego kodu zielone na silniku 2.1.295 i na bieżącym. (Na 2.1.295 zostało 5 porażek panelu i 1 `relai-progress`, te same co w 4.1.0; przyjęte przez Łukasza 2026-12-28.)
-- [ ] `node core/tools/release-check.js --json --skrot --wydanie` kończy się kodem 0 przed tagiem; źródło skilla jest w wydanym pakiecie (8 plików).
-- [ ] Wydanie widoczne na GitHubie, a wersje w pliku instalacji u Łukasza równe wydanym (`release-verify.js --sesja`).
-- [ ] Projekt z odpowiedzią „tak”: skill na liście w pierwszej turze wydanej wersji. Projekt z „nie”: brak katalogu kopii, brak pozycji na liście, `git status` czysty.
+- [x] `node core/tools/release-check.js --json --skrot --wydanie` kończy się kodem 0 przed tagiem; źródło skilla jest w wydanym pakiecie (8 plików).
+- [x] Wydanie widoczne na GitHubie, a wersje w pliku instalacji u Łukasza równe wydanym (`release-verify.js --sesja`).
+- [x] Projekt z odpowiedzią „tak”: skill na liście w pierwszej turze wydanej wersji. Projekt z „nie”: brak katalogu kopii, brak pozycji na liście, `git status` czysty.
 - [ ] Worktree z aplikacji desktop: skill na liście w pierwszej turze.
-- [ ] Prywatna kopia: backup istnieje i jest zgodny z oryginałem, obu ścieżek w `~` nie ma, a `codex debug prompt-input` w projekcie ze słownikiem pokazuje jedną pozycję.
+- [x] Prywatna kopia: backup istnieje i jest zgodny z oryginałem, obu ścieżek w `~` nie ma, a `codex debug prompt-input` w projekcie ze słownikiem pokazuje jedną pozycję.
 - [x] Testy jednostkowe sekcji z `test-scope.js plan` zielone, zdanie „Zakres testów: …” przed pierwszą komendą, każdy przebieg z `record`.
 - [x] Pełny zestaw jednostkowy raz, przed commitem: `node .claude/relai/tools/test-scope.js plan --zamkniecie`, komendy z wyniku z `record`. Film wymaga `npm --prefix docs/zasoby/film/zrodla ci`
       i `npm --prefix docs/zasoby/film/zrodla run przygotuj`; paczki kasujesz po przebiegu.

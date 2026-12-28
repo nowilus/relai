@@ -32,3 +32,4 @@ Plan: [PLAN.html](PLAN.html) · Utworzony: 2026-12-28 · Status planu: **ZAAKCEP
 - 2026-12-28 — E4 rozpoczęty; Cursor pominięty decyzją Łukasza („Start, bez Cursora”).
 - 2026-12-28 — E4 ZREALIZOWANY: w Claude Code skill włącza się sam w 36 z 36 próśb i w 0 z 24 kontrolnych, w Codeksie w 15 z 18 i w 0 z 12; opis bez zmian. `PROMPT_ETAP_5.md` wygenerowany.
 - 2026-12-28 — E5 rozpoczęty.
+- 2026-12-28 — E5 w toku: RelAI 4.2.0 i pięć modów wydane i zainstalowane u Łukasza, słownik włączony globalnie, prywatna kopia usunięta (backup `craft-anchors_2026-12-28`). Świeży worktree z `git worktree add` ma skill w pierwszej turze. Zostaje worktree z aplikacji desktop, bramka Cursora i zamknięcie planu.

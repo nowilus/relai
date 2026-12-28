@@ -704,6 +704,12 @@ pamięcią podręczną wiersza: hook startu sesji i narzędzie niżej uzgadniaj�
 | `włączony` (`on`) | w projekcie leży kopia skilla, poza gitem; start sesji ją odświeża |
 | `wyłączony` (`off`) | kopii nie ma; pytanie nie wraca |
 
+**Worktree (Claude Code, od 4.2.1).** W głównym folderze projektu z gitem włączony słownik dopisuje
+też linię `.claude/skills/craft-anchors/` do `.worktreeinclude`: aplikacja desktopowa przenosi wtedy
+kopię do nowego worktree przed startem sesji i skill jest na liście od pierwszej tury. Wyłączenie
+usuwa tę jedną linię, a pusty po niej plik znika; cudze linie zostają bez zmian. Plik jest widoczny
+w gicie, commit należy do człowieka.
+
 **Brak wiersza** znaczy, że nikt jeszcze nie odpowiedział: nic się nie kopiuje. **Wartość spoza
 listy** → cisza: niczego nie kopiuje i niczego nie usuwa. Wiersz projektu wygrywa z wierszem
 w `~/.claude/relai/USTAWIENIA.md`; literówka w projekcie nie uruchamia wartości globalnej.
@@ -725,6 +731,7 @@ zapisem, przy 1 i 2 powód stoi w polu `blad`. Polecenia nie powtarzasz i wiersz
 |---|---|
 | pole `wskazowka` | jej treść: od kiedy skill jest widoczny (w Claude Code nowy `.claude/skills/` widać po `/reload-skills` albo w nowej sesji) |
 | `kopia.co` = `cudzy-katalog` | wiersz zapisany, ale w `kopia.katalog` leży własny skill człowieka o tej nazwie i RelAI go nie rusza |
+| pole `worktree` | `dopisana` albo `usunieta`: zmieniła się jedna linia w `.worktreeinclude` i czeka na commit człowieka; `blad`: słownik działa, a linii nie udało się zmienić (powód w `worktreeBlad`) |
 | `usuniete` po `off` | które kopie zniknęły; w trwającej sesji skill może jeszcze stać na liście, wywołanie da `Unknown skill` |
 
 ### Pytanie — jedno na projekt
