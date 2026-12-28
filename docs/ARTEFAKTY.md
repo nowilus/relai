@@ -93,6 +93,12 @@ którego wersji nie da się podbijać osobno.
 | Profil stylu autora — format i budowa | `core/humanize/PROFIL_STYLU.md` | 1 | 2026-10-14 | nowy artefakt (plan HUMANIZACJA, E2): czym profil jest (cechy, nigdy surowe teksty, najwyżej jeden zwrot do pięciu słów, rytm mowy bez jej potknięć, zero danych osobowych i sekretów), gdzie leży (`~/.claude/relai/STYL.md`, projektowy tylko na prośbę), trzy źródła jako „tekst, który wskazujesz” (wklejony, pliki, logi dyktowania), format `STYL.md` z przykładem, procedura (źródło → opis → kontrola skryptem → pokaz → zapis po „tak”) i rodzaje tekstu, w których profil działa | Profil stylu z Aneksu A2–A5: opcjonalny, globalny, bez zależności od narzędzia dyktowania, z kontrolą cytatów i danych wrażliwych, której model nie może pominąć |
 | Ściąga trybu ciągłego humanizacji | `core/humanize/SKROT.md` | 1 | 2026-10-14 | nowy artefakt (plan HUMANIZACJA, E3): trzy reguły rozstrzygające (tylko proza, bez nowych faktów, „nic do zmiany” to wynik), wyłączenia, 13 najczęstszych wzorców z polskimi nazwami i formami, cztery słabe sygnały, polskie nadpisania (półpauza, „…”, formy bezosobowe, złożenia), ton per rodzaj tekstu, profil tylko w rodzajach z `profil w`, sposób pokazania wyniku w czacie i w dokumentach; 5 271 B | Reguła hooka płaci się przy każdym prompcie, więc ma do 600 B i tylko wskazuje ściągę; pełna baza (28,6 KB z nakładką) byłaby zbyt droga do czytania przy każdym tekście z zakresu (ryzyko H5) |
 
+## Skille opcjonalne — `core/optional-skills/` (1)
+
+| Artefakt | Plik | Wersja | Data | Co się zmieniło | Po co |
+|---|---|---|---|---|---|
+| Skill `craft-anchors` (słownik rzemiosła) | `core/optional-skills/craft-anchors/**` | 1 | 2026-12-28 | nowy artefakt w repo (plan SLOWNIK_RZEMIOSLA, E2): `SKILL.md` i siedem plików `references/`, bajt w bajt z prywatnego skilla Łukasza, z jedną zmianą. Krok czytający dziennik sesji Codeksa poza projektem dostał wyjście: brak dostępu albo pliku → jedno zdanie i praca idzie dalej (zasada 9) | Osoba bez fachowego słownika dostaje z modelu obrazy i ekrany z „wyglądem AI”; skill dobiera zwroty i kontroluje wynik. Poza listą skilli pluginu, żeby projekt z odpowiedzią „nie” nie miał żadnego śladu |
+
 ## Komendy — `adapters/claude-code/commands/` (16)
 
 | Artefakt | Plik | Wersja | Data | Co się zmieniło | Po co |

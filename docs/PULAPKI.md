@@ -8,6 +8,22 @@ Specyfikacja: `SPEC_PULAPKI.md`.
 
 ## Pułapki
 
+### P-104 — Skill położony w projekcie: każde narzędzie zauważa go w innym momencie · 2026-12-28 · AKTYWNA
+
+- **Objaw:** kopia skilla leży na dysku, a sesja jej nie widzi albo widzi ją tylko częściowo.
+- **Przyczyna i obejście (pomiar SLOWNIK_RZEMIOSLA E1):**
+  1. **Claude Code 2.1.355, hook `SessionStart`:** lista skilli powstaje przed hookiem. Kopia z hooka jest widoczna w pierwszej turze tylko z `hookSpecificOutput.reloadSkills: true`.
+  2. **Claude Code, środek sesji:** nowy skill pojawia się w następnej turze, jeśli `.claude/skills/` istniało przy starcie. Gdy nie istniało, pomaga dopiero `/reload-skills`.
+     Po skasowaniu model pamięta starą listę i dostaje `Unknown skill`.
+  3. **Claude Code, worktree bez własnej kopii:** skill z głównego drzewa jest na liście, ale odczyt jego `references/` wymaga zgody, bo leży poza katalogiem roboczym.
+  4. **Codex 0.179.0:** kopia z hooka startu jest widoczna od następnego startu, a kopia dodana między turami od następnej tury. Modelowi idzie sama nazwa i ścieżka skilla, bez opisu
+     (`omit_skill_descriptions` domyślnie włączone), więc nie licz na włączanie po opisie.
+  5. **Cursor (odczyt kodu, bez próby na żywo):** `.cursor/skills` i `.agents/skills` czyta zawsze, `.claude/skills` i `.codex/skills` zależnie od ustawienia zgodności.
+  6. **Codex, odczyt listy:** `debug prompt-input` skraca ścieżki do `r15/craft-anchors/SKILL.md`, a katalogi podaje osobno. Szukaj nazwy skilla, nie ścieżki z projektu.
+  7. **Claude Code, długi kontekst z hooka startu:** 12 000 znaków trafia do pliku, a model dostaje tylko początek; 8000 przechodzi w całości. Zwykły tekst i JSON zachowują się tak samo.
+- **Zasięg:** skille projektu w trzech narzędziach, Windows 11. Co dostaje model w Codeksie, pokaże `codex debug prompt-input`. Ta komenda nie dowodzi zachowania hooka startu:
+  do tego służył zapis żądania na lokalnym serwerze.
+
 ### P-103 — Remotion pobiera przeglądarkę do katalogu, z którego uruchomiono skrypt · 2026-12-28 · AKTYWNA
 
 - **Objaw:** po `node docs/zasoby/film/zrodla/skrypty/kontrola.mjs` z korzenia repozytorium w korzeniu powstaje `.remotion/` (120 MB, prawie 300 plików), a `test-scope.js plan` liczy je jako

@@ -30,3 +30,5 @@ jedno, w E5.
 - 2026-12-22 — kolejność ustalona przez Łukasza: najpierw USPRAWNIENIA_PANELU, bo oba plany zmieniają `core/panel/`.
   Przed startem E1 potrzebny aneks z nową bazą.
 - 2026-12-23 — kolejność zmieniona przez Łukasza: plan rusza dopiero po całym planie NOWY_WYGLAD, ze stroną i filmem.
+- 2026-12-28 — uwaga do przyszłego aneksu (SLOWNIK_RZEMIOSLA E2, ryzyko R6): do `plugin/` jedzie też `core/optional-skills/`. Hooki startu i `core/process/craft-vocabulary.js`
+  biorą stamtąd skill `craft-anchors` ścieżką względną `../optional-skills/`, więc katalog musi zostać obok `core/process/`.

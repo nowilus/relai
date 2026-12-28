@@ -23,12 +23,16 @@ test('the repository copy leaves out other checkouts and stage work, and nothing
   for (const kept of ['', '.gitignore', 'README.md', '.claude/relai/tools/test-scope.js', 'core/tools/validate-adapters.js']) assert.equal(isCopied(path.join(ROOT, kept)), true, kept);
 });
 
-test('validator rejects a manual duplicate of a core file on a repository copy', (t) => {
+test('validator rejects a manual duplicate of a core file and a faulty optional skill on a repository copy', (t) => {
   const copy = fs.mkdtempSync(path.join(os.tmpdir(), 'relai-e7-validator-'));
   t.after(() => fs.rmSync(copy, { recursive: true, force: true }));
   fs.cpSync(ROOT, copy, { recursive: true, filter: isCopied });
   const duplicate = path.join(copy, 'adapters', 'codex', 'hooks', 'manual-core-copy.js');
   fs.copyFileSync(path.join(copy, 'core', 'process', 'session-signals.js'), duplicate);
+  // SLOWNIK_RZEMIOSLA E2: an optional skill outside the manifest, with a description over the limit.
+  const faulty = path.join(copy, 'core', 'optional-skills', 'faulty-skill');
+  fs.mkdirSync(faulty);
+  fs.writeFileSync(path.join(faulty, 'SKILL.md'), '---\nname: faulty-skill\ndescription: ' + 'x'.repeat(1025) + '\n---\nText.\n');
 
   const result = spawnSync(process.execPath, [path.join(copy, 'core', 'tools', 'validate-adapters.js')], {
     cwd: copy,
@@ -37,6 +41,9 @@ test('validator rejects a manual duplicate of a core file on a repository copy',
   });
   assert.equal(result.status, 1, result.stdout + result.stderr);
   assert.match(result.stderr, /manual-core-copy\.js/);
+  assert.match(result.stderr, /MANIFEST rdzenia nie wymienia skilla opcjonalnego "faulty-skill"/);
+  assert.match(result.stderr, /optional-skills\/faulty-skill\/SKILL\.md": description ma 1025 znakow/);
+  assert.doesNotMatch(result.stderr, /craft-anchors/);
 });
 
 test('validator rejects a version drift in the README banner or in STATE "Gdzie jesteśmy"', (t) => {

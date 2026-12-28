@@ -119,7 +119,7 @@ test('session-context: one failing report keeps the block, the ritual line and t
   const sygnaly = path.join(ROOT, 'core', 'process', 'session-signals.js');
   // E9: hook startu laduje tez test-scope.js (pytanie o mape testow) — atrapa niesie kazdy modul hooka.
   const wspolne = { 'prompt-mode.js': reeksport('prompt-mode.js'), 'resume.js': reeksport('resume.js'),
-    'test-scope.js': reeksport('test-scope.js') };
+    'test-scope.js': reeksport('test-scope.js'), 'craft-vocabulary.js': reeksport('craft-vocabulary.js') };
 
   const zepsuta = atrapa(b, 'session-context', {
     ...wspolne,

@@ -721,6 +721,23 @@ w wyzwalacz, przed pracą doczytujesz pełne brzmienie zasady z sekcji „Pełne
 - **Trigger:** NOWY_WYGLAD E7. Ryzyko BZ1 mówiło „przed następnym `npm ci` podnieś dwie paczki”. Uruchomiłem `npm ci` na początku etapu, a warunek zobaczyłem dopiero przy skanie na końcu.
 - **Zasada:** etap, który dotyka obszaru z tabeli ryzyk, zaczyna od przeczytania mitygacji jej wierszy; warunek „przed X” wpisujesz do planu pracy przed X.
 
+### L-0438 — „Nie jest zainstalowane” wpisane do planu po samym PATH · 2026-12-28 · AKTYWNA
+
+- **Trigger:** SLOWNIK_RZEMIOSLA E1. Plan podał jako FAKT, że CLI Cursora nie ma na maszynie. Leżało w `%LOCALAPPDATA%/cursor-agent`, tylko Git Bash go nie znajdował; brakowało logowania, nie instalacji.
+- **Zasada (zasada 13):** brak narzędzia stwierdzasz po PATH obu powłok i po katalogach instalacji, a w planie piszesz, czego naprawdę brakuje: pliku, ścieżki czy logowania.
+
+### L-0439 — Wyjątek w jednym przebiegu po cichu anulował następny · 2026-12-28 · AKTYWNA
+
+- **Trigger:** SLOWNIK_RZEMIOSLA E1. Serię ośmiu sesji zatrzymał błąd parsera wyniku. `ThreadPoolExecutor.map` anulował czekające zadania, więc ósma sesja w ogóle nie ruszyła.
+  Wykrył to odczyt z dysku, który wypisał brak pliku.
+- **Zasada (zasada 5):** seria pomiarowa zapisuje surowe wyjście przed parsowaniem, a odczyt liczy przebiegi wobec planu i zgłasza brakujące.
+
+### L-0440 — Nowy moduł hooka dopisany bez atrapy, która wylicza moduły z nazwy · 2026-12-28 · AKTYWNA
+
+- **Trigger:** SLOWNIK_RZEMIOSLA E2. Hook startu dostał `require` nowego modułu, a `hook-failures.test.js` buduje kopię pluginu z ręcznej listy modułów. Brak pliku dałby drugą linię na stderr i dwie czerwienie.
+  Znalazła to ocena wpływu przed testami, nie autor zmiany.
+- **Zasada (zasada 4):** nowy `require` w hooku zaczyna się od `grep` po testach za nazwą modułu, który hook już ładuje; każda lista modułów dostaje nowy w tej samej zmianie.
+
 ## Lekcje zwinięte
 
 Pełne wpisy lekcji, których zasady żyją w destylacie „Zasady aktywne" (kompresja 2026-08-20).

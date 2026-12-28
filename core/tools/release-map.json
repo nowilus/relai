@@ -258,6 +258,24 @@
       ]
     },
     {
+      "id": "skill-opcjonalny",
+      "opis": "skill opcjonalny kopiowany do projektu po zgodzie (core/optional-skills)",
+      "wzorce": [
+        "core/optional-skills/**"
+      ],
+      "wydanie": "rdzen",
+      "komponenty": [
+        "core/MANIFEST.json (optional-skills)",
+        "docs/ARTEFAKTY.md",
+        "history.md"
+      ],
+      "kontrole": [
+        "walidator",
+        "testy-rdzenia",
+        "artefakty"
+      ]
+    },
+    {
       "id": "zakladki-panelu",
       "opis": "zakladki panelu (TABS)",
       "wzorce": [

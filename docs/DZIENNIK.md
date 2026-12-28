@@ -33,8 +33,8 @@
 | ZT4 | Hook ostrzega fałszywie przed testami: alias skryptu, monorepo, komenda z dodatkową flagą — model uczy się ignorować ostrzeżenie (plan TESTY_I_SPOJNOSC, ryzyko 4) | **Niski** (2026-12-19 po E5; przy akceptacji planu średni) | **OTWARTE** | E5: porównanie dosłowne z kolumną „Komenda pełna” po normalizacji białych znaków, polecenie złożone segmentami, treść heredoku pominięta; komenda zakresowa nie ostrzega nigdy; wyłącznik `Zakres testów \| wyłączony`; hook nigdy nie blokuje. Zmierzone: testy obu gałęzi werdyktu (16 nowych, zielone), na żywo po `plan --pelny` zero ostrzeżeń, komenda z dodatkową flagą, inny cudzysłów i treść heredoku — cisza. Koszt tej ostrożności to fałszywa cisza (alias, przekierowanie) — zapisana przy ZT2. E9 (2026-12-20, decyzja Łukasza): przekierowania na końcu segmentu zdejmowane przed porównaniem, `npm test`/`npm run test`/`pnpm test`/`yarn test` bez argumentów rozwijane do `scripts.test` — testy obu gałęzi (flaga przed przekierowaniem i alias z argumentami dalej milczą, `scripts.test` spoza mapy milczy). Poziom bez zmiany. |
 | UP1 | Nowy element silnika trafia do starszej aplikacji i znika cały panel (plan USPRAWNIENIA_PANELU, ryzyko R1) | **Średni** (2026-12-25 po wydaniu 4.0.0; wcześniej wysoki) | **OTWARTE** | Tabela wersji i drugi rysunek bez nowości (E4); testy panelu na 2.1.295 i na bieżącej wersji przed każdym wydaniem. E1 (2026-12-22): CLI 2.1.295 w katalogu planu; 281 z 283 testów, dwie porażki zastane, bo stary silnik nie zna `AbovePromptList`. E2 (2026-12-22): 311 z 313, te same dwie. E3 (2026-12-22): 313 z 315, te same dwie; stary silnik odrzuca `Text size` i `Button` z `Box`, tabela wersji w `D_proba_E3.md`. Otwarte: jak pasek z tym elementem wygląda na prawdziwej starszej aplikacji (E4). E8 (2026-12-23): panel 391 z 396, `relai-progress` 29 z 30, `relai-cache-keeper` 217 z 217; nowe porażki to testy `AbovePromptList` i rysunku w `Button`, których 2.1.295 nie zna, a tam paski schodzą do wersji słownej. E4 (2026-12-23): tabela wersji `since.ts` i rysunek zapasowy `drawnFor`; panel 421 z 426, te same pięć porażek. Zapas łapie tylko element odrzucony przy tworzeniu (`Button` z `Box`). Cechę tekstu (`weight`, `size`) stary silnik odrzuca już po oddaniu rysunku, więc tam chroni wyłącznie tabela (P-091). NOWY_WYGLAD E1 (2026-12-23): kod panelu bez zmian, wzór działa tylko w aplikacji, a jego wersję tekstową i zgodność z 2.1.295 sprawdza E2. NOWY_WYGLAD E2 (2026-12-24): części Szlaku mają wersję słowną z tymi samymi przyciskami, a odsłanianie pod kursorem włącza się od 2.1.353; na 2.1.295 panel 454 z 459, mods 92 z 92, `relai-progress` 29 z 30, `relai-cache-keeper` 222 z 222, bez nowych porażek. NOWY_WYGLAD E4 (2026-12-24): siedem modów bierze rysunek w przycisku i światło pod kursorem tylko tam, gdzie silnik je trzyma (`howOf`); na 2.1.295 progress 42 z 43, mods, effort i oba routery bez porażek, browser i research nie ładują się tam tak samo jak przed etapem. E5 (2026-12-24): „Teraz” i Komendy mają wersję słowną z tymi samymi kluczami; panel 563 z 568 na 2.1.295, te same pięć porażek. E6 (2026-12-24): wszystkie zakładki mają wersję słowną; panel 804 z 809 na 2.1.295, te same pięć porażek; „Kontekst” wchodzi przez `since.ts` od 2.1.353. E7 (2026-12-24): nowego elementu silnika nie ma; panel 1657 z 1662 na 2.1.295, te same pięć porażek. Otwarte: wygląd na prawdziwej starszej aplikacji. NOWY_WYGLAD E5 (2026-12-25): przed wydaniem 4.0.0 dziewięć modów na 2.1.295, bez nowych przyczyn porażek; browser i research nie wczytują się tam od poprzednich wydań, notatki to mówią. |
 | UP3 | Karta w `relai-panel` 0.25.1 zostaje na ekranie po „Tak”, a wynik kliknięcia jest niewidoczny; wydane w 3.12.1 (sprawdzenie Łukasza, USPRAWNIENIA_PANELU E2) | **Średni** (2026-12-25; wcześniej wysoki) | **OTWARTE** | Log aplikacji pokazuje jedną otwartą sesję, więc akcja nie wykonała się drugi raz. Test tego nie odtwarza, przyczyna nieznana. E3 (2026-12-22): cztery próby na żywo zdjęły kartę od razu, trzy podejrzenia odrzucone sondą, pełnego restartu aplikacji nie sprawdzono. Decyzja Łukasza „Zabezpiecz teraz (Rekomendowane)”: klik na nieaktualnej karcie odświeża panel i mówi, że nic nie wysłał (niewydane, wyjdzie z wydaniem 2). Otwarte: przyczyna, do obserwacji; stałe miejsce na kartę i wynik w E4. E8 (2026-12-23): zabezpieczenie wychodzi z wydaniem E8; karta nie została na ekranie w żadnej próbie tego etapu. E4 (2026-12-23): pytanie, praca i wynik mają jedno miejsce pod zakładkami, wynik zostaje do „Schowaj”; w próbie na żywo usterka się nie powtórzyła, a Łukasz widział pytanie i wynik bez przewijania. Niewydane. Otwarte: przyczyna. E5 planu NOWY_WYGLAD (2026-12-25): stałe miejsce na kartę i wynik wydane w panelu 0.27.0; przy odbiorze nowych paneli Łukasz usterki nie zgłosił. |
-| SR1 | Claude Code nie zobaczy kopii skilla w pierwszej turze albo w świeżym worktree, więc odpowiedź „tak” nic nie da (plan SLOWNIK_RZEMIOSLA, ryzyko R1) | **Wysoki** (2026-12-28, przy akceptacji planu) | **OTWARTE** | Pomiar w E1 przed kodem; `reloadSkills` w hooku startu; bramka po E1 — nie przechodzi, to aneks zamiast E2. |
-| SR2 | Synchronizacja kopii nadpisze albo skasuje cudzy skill o nazwie `craft-anchors` (plan SLOWNIK_RZEMIOSLA, ryzyko R2) | **Wysoki** (2026-12-28, przy akceptacji planu) | **OTWARTE** | Usuwa i nadpisuje tylko katalog ze znacznikiem RelAI; test z dowodem negatywnym w E2. |
+| SR1 | Claude Code nie zobaczy kopii skilla w pierwszej turze albo w świeżym worktree, więc odpowiedź „tak” nic nie da (plan SLOWNIK_RZEMIOSLA, ryzyko R1) | **Średni** (2026-12-28 po E1; wcześniej wysoki) | **OTWARTE** | E1: z `reloadSkills` 6 z 6 w pierwszej turze, bez niego 0 z 6; świeży worktree z hookiem 2 z 2. E2: prawdziwy hook, skill na liście i wywołany w pierwszej turze 4 z 4, w tym 2 z 2 w świeżym worktree. Zostaje worktree z aplikacji desktop (E5, po wydaniu) i pierwsza tura w Codeksie, w której hook podaje ścieżkę do pliku. |
+| SR2 | Synchronizacja kopii nadpisze albo skasuje cudzy skill o nazwie `craft-anchors` (plan SLOWNIK_RZEMIOSLA, ryzyko R2) | **Niski** (2026-12-28 po E2; wcześniej wysoki) | **OTWARTE** | Usuwa i nadpisuje tylko katalog ze znacznikiem RelAI. Dowód negatywny w trzech adapterach, mutacje ochrony katalogu zabite. Zostaje przypadek przyjęty w planie: kto przerobi samą kopię na własny skill i zostawi w niej znacznik, straci zmiany przy następnym starcie. |
 
 > Ryzyka zamknięte T1, T2, BZ1 (3 pozycje) są w
 > [docs/archiwum/ryzyka/RYZYKA_2026-12-28.md](archiwum/ryzyka/RYZYKA_2026-12-28.md)
@@ -1229,3 +1229,72 @@ Autor: RelAI (Opus 5.6) + Lukasz
 **Do zrobienia przez człowieka:**
 
 - Restart aplikacji albo `/reload-plugins`, żeby otwarte sesje wzięły `relai` 4.1.0.
+
+### 2026-12-28 — SLOWNIK_RZEMIOSLA E1 zamknięty: kopia skilla działa w pierwszej turze Claude Code
+
+Autor: RelAI (Opus 5.6) + Lukasz
+
+**Zrobione:**
+
+- [POMIAR_E1.md](plany/SLOWNIK_RZEMIOSLA/POMIAR_E1.md): bramka planu przechodzi, aneks nie jest potrzebny. Katalogi dla E2: `.claude/skills/`, `.agents/skills/`, `.cursor/skills/`.
+- [PROMPT_ETAP_2.md](plany/SLOWNIK_RZEMIOSLA/PROMPT_ETAP_2.md), pułapka P-104, lekcje L-0438 i L-0439. Ryzyko SR1 z wysokiego na średni.
+- Sprostowanie do planu: CLI Cursora jest na maszynie (`%LOCALAPPDATA%/cursor-agent`, 2026.09.02), brakuje tylko logowania.
+
+**Zweryfikowane — jak dokładnie:**
+
+- Claude Code 2.1.355, `claude -p` na Opus 5.6, bez ustawień użytkownika. Kontrola: z kopią skill na liście i wywołany, bez kopii nie ma go wcale. Hook startu z `reloadSkills` 6 z 6, bez niego 0 z 6;
+  wynik nie zależy od tego, czy `.claude/skills/` istniało.
+- W trakcie sesji (9 sesji) i w worktree (8 sesji): kopia dodana między turami działa, gdy katalog był przy starcie, inaczej dopiero po `/reload-skills`. Worktree z kopią z głównego drzewa nie może czytać `references/`.
+- Codex 0.179.0: `codex debug prompt-input`, 7 sesji `codex exec` i zapis żądania na lokalnym serwerze. Kopia z hooka jest widoczna dopiero przy następnym starcie, kopia dodana między turami od następnej tury.
+  Wywołany po nazwie skill działa; sam nie włączył się w żadnej z 6 prób na jednej prośbie.
+- Prywatny skill, `config.toml` i `hooks.json` Codeksa: sumy takie same przed i po.
+- Testy: pełny zestaw jednostkowy, 21 komend, 0 porażek po powtórce. Film padł za pierwszym razem (21 z 22), bo jego `node_modules` skasowano przy zamknięciu NOWY_WYGLAD; po `npm ci` 22 z 22, paczki znów usunięte.
+- Katalog roboczy E1: przed 95 plików i 2,1 MB, po 0. Skasowane też 56 pozycji `%TEMP%/relai-slownik-e1-*` (127 MB, w tym próbny plugin `relai-slownik-e1-plugin`) i 39 katalogów transkryptów sesji próbnych.
+  Wpisów zaufania w Codeksie nie było.
+
+**Świadomie odłożone:**
+
+- Cursor na żywo: decyzja Łukasza „Pomiń Cursora”, próba przechodzi do E4. W pomiarze jest tylko odczyt kodu.
+- Hook próbny w prawdziwej sesji Codeksa: wymagałby ręcznego zaufania hooka (P-054).
+- Samoczynne włączanie w Codeksie: 0 z 6 to sygnał dla E4, nie wynik E4.
+
+**Do zrobienia przez człowieka:**
+
+- Worktree utworzony przez aplikację desktop: sprawdzenie, czy skill jest na liście (w E2, na prawdziwej kopii).
+- Cursor: zalogowanie CLI `agent` albo ręczna próba w aplikacji (przed E4).
+
+### 2026-12-28 — SLOWNIK_RZEMIOSLA E2 zamknięty: jeden wiersz ustawień daje albo zabiera skill
+
+Autor: RelAI (Opus 5.6) + Lukasz
+
+**Zrobione:**
+
+- `core/optional-skills/craft-anchors/`: treść prywatnego skilla z jedną zmianą. Krok czytający dziennik Codeksa ma wyjście, gdy brakuje dostępu. Prywatnych preferencji w nim nie ma.
+- `core/process/craft-vocabulary.js`: odczyt wiersza `Słownik rzemiosła`, kopia, odświeżenie, usunięcie oraz polecenia `on`, `off` i `status`. Kopia narzędzia i źródło skilla jadą do `.claude/relai/` projektu.
+- Hooki startu trzech adapterów uzgadniają kopię z wierszem. Hook Claude Code oddaje JSON z `reloadSkills` tylko wtedy, gdy zmienił kopię; każdy inny start daje ten sam tekst co dotąd.
+- Cursor korzysta z kopii w `.agents/skills/`, gdy ją zastanie, i sam ją odświeża.
+- Manifest, mapa wydania (nowy wiersz `skill-opcjonalny`), walidator, `docs/TESTY.md`, `docs/ARTEFAKTY.md`, uwaga w statusie LEKKA_INSTALACJA, [PROMPT_ETAP_3.md](plany/SLOWNIK_RZEMIOSLA/PROMPT_ETAP_3.md).
+
+**Zweryfikowane — jak dokładnie:**
+
+- Testy modułu: 21, z tego 19 czerwonych na zaślepce i 21 zielonych po napisaniu kodu. Osiem mutacji, wszystkie zabite.
+- Dowód negatywny SR2: suma całego katalogu bez znacznika jest ta sama po „włączony”, „wyłączony”, starcie hooka i obu poleceniach narzędzia, w trzech adapterach. Kontrola pozytywna w tym samym teście kasuje kopię ze znacznikiem.
+- Claude Code 2.1.355, `claude -p` na Opus 5.6 z tym drzewem jako `--plugin-dir`, 7 sesji. Skill na liście i wywołany w pierwszej turze 4 z 4: bez `.claude/skills/`, z nim i w dwóch świeżych worktree; `references/` czytane bez odmowy.
+  Po „wyłączony” kopia i pozycja znikają, bez wiersza nic nie powstaje.
+- Kontekst startu z transkryptów: 4002 znaki i, po pominięciu liczby skopiowanych plików, ta sama suma w siedmiu sesjach, w tym jednej na kodzie sprzed zmiany. Próg cięcia długiego kontekstu jest wspólny dla tekstu i JSON (P-104 pkt 7).
+- Projekt bez wiersza: kolejny start identyczny co do znaku w trzech hookach. Pierwszy różni się tylko liczbą skopiowanych plików, 61 zamiast 52, bo doszło narzędzie i osiem plików źródła skilla.
+- Codex 0.179.0, `codex debug prompt-input`: po hooku jest nowa pozycja z projektu, po „wyłączony” znika. W pierwszej turze jej nie ma, dlatego hook podaje modelowi ścieżkę do `SKILL.md`.
+- `git status` projektów próbnych nie pokazuje kopii. Prywatny skill: osiem plików, sumy bez zmian.
+- Ocena wpływu przed testami (subagent) znalazła atrapę bez nowego modułu (L-0440), zbędne kasowanie wspólnej kopii przy dowiązanych katalogach w Cursorze i braki w mapie testów. Wszystko poprawione.
+- Testy: pełny zestaw zamknięcia, 21 komend z `record`, 0 porażek. Walidator i `release-check` zielone, 0 plików poza mapą.
+- Katalog roboczy E2: przed 62 pliki i 0,7 MB, po 0. Skasowane też 20 pozycji `%TEMP%/relai-slownik-e2-*` (145 MB, w tym worktree `relai-slownik-e2-baza`), 13 katalogów transkryptów i `node_modules` filmu.
+
+**Świadomie odłożone:**
+
+- Do E5: README ma mówić, że przed odinstalowaniem pluginu wyłącza się słownik. Deinstalator Cursora kopii nie usuwa.
+- Na maszynie Łukasza Codeks pokaże dwie pozycje `craft-anchors`, dopóki istnieje prywatna kopia; znika ona w E5.
+- `AGENTS.md` ma starszą linię aktywnego planu niż `CLAUDE.md`; synchronizacja czeka na zgodę.
+
+**Do zrobienia przez człowieka:**
+
+- Worktree utworzony przez aplikację desktop: sprawdzenie listy skilli po wydaniu, w E5. Dziś aplikacja ładuje wersję bez tego mechanizmu.

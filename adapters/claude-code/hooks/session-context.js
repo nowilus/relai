@@ -61,6 +61,14 @@ try {
   // zostaje zaslepka: zero znakow w bloku startu, slad na stderr (K-C4)
 }
 
+// Slownik rzemiosla (SLOWNIK_RZEMIOSLA E2) laduje sie osobno z tego samego powodu.
+let slownik = null;
+try {
+  slownik = require(path.join(PLUGIN_ROOT, 'core', 'process', 'craft-vocabulary.js'));
+} catch (e) {
+  slad(e);
+}
+
 // Regula pierwszenstwa RelAI (D-94, TESTY_I_SPOJNOSC E3). ASCII w komunikacie hooka (zasada 15).
 const PIERWSZENSTWO = 'Pierwszenstwo RelAI: w tym projekcie planowanie, testy, przeglad zmian i definicje ' +
   'ukonczenia prowadzi RelAI. Gdy stala regula spoza projektu - reguly globalne uzytkownika, inny plugin, ' +
@@ -347,7 +355,21 @@ function onSessionStart(input) {
     oznaczUstawieniaPodane(input.session_id);
   }
 
-  process.stdout.write(out.join('\n'));
+  // Slownik rzemiosla: kopia skilla zgodna z wierszem ustawien. Lista skilli powstaje przed hookiem,
+  // wiec po zmianie kopii prosimy o jej ponowne wczytanie (P-104). Tylko wtedy wyjscie jest JSON-em;
+  // kazdy inny start oddaje ten sam zwykly tekst co dotad.
+  let zmienionaKopia = false;
+  raport(out, 'slownik rzemiosla', () => {
+    if (!slownik) return [];
+    const wynik = slownik.uzgodnij(cwd, { narzedzie: 'claude-code' });
+    zmienionaKopia = ['utworzona', 'odswiezona', 'usunieta'].includes(wynik.co);
+    return slownik.raport(wynik, { narzedzie: 'claude-code' });
+  });
+
+  const tekst = out.join('\n');
+  process.stdout.write(zmienionaKopia ? JSON.stringify({
+    hookSpecificOutput: { hookEventName: 'SessionStart', additionalContext: tekst, reloadSkills: true },
+  }) : tekst);
   process.exit(0);
 }
 

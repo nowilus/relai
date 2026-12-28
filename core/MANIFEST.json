@@ -81,6 +81,14 @@
       "description": "Sciaga trybu ciaglego humanizacji (do 6 KB): trzy reguly (tylko proza, bez nowych faktow, nic do zmiany to wynik), wylaczenia, najczestsze wzorce z polskimi nazwami i formami, nadpisania polskie, ton per rodzaj tekstu, profil tylko w rodzajach z profil w, sposob pokazywania wyniku. Wskazuje ja regula hooka humanize-continuous."
     }
   ],
+  "optional-skills": [
+    {
+      "id": "craft-anchors",
+      "file": "./optional-skills/craft-anchors/SKILL.md",
+      "kind": "skill opcjonalny",
+      "description": "Slownik rzemiosla: fachowe zwroty i kontrole do obrazow, filmu, 3D i interfejsow. Poza lista skilli pluginu i poza bundled-skills.js; do katalogu skilli projektu trafia wylacznie jako kopia sterowana wierszem ustawien (process/craft-vocabulary.js)."
+    }
+  ],
   "process": [
     {
       "id": "session-signals",
@@ -165,6 +173,12 @@
       "file": "./process/bundled-skills.js",
       "kind": "biblioteka",
       "description": "Lista skilli dolaczanych do Codeksa i Cursora (relai-core, relai-planning, trivy-scan, security-audit) i lista plikow skilla z podkatalogami bez evals/ (BEZPIECZENSTWO E5, ryzyko 8). Wola ja generator skilli Codeksa i instalator Cursora; katalog spoza listy nie trafia nigdzie."
+    },
+    {
+      "id": "craft-vocabulary",
+      "file": "./process/craft-vocabulary.js",
+      "kind": "biblioteka+CLI",
+      "description": "Slownik rzemiosla (skill opcjonalny craft-anchors): odczyt wiersza ustawien (projekt przed globalnym, zamknieta lista wartosci), kopia, odswiezenie i usuniecie skilla w katalogu skilli projektu osobno dla trzech narzedzi, zdania dla hooka startu; CLI on | off | status. Rusza wylacznie katalog ze znacznikiem .relai-copy.json. Kopia w projekcie: .claude/relai/tools/craft-vocabulary.js."
     }
   ],
   "tools": [
@@ -217,6 +231,7 @@
       "models": "./../adapters/claude-code/MODELE.md",
       "uses": [
         "./templates/",
+        "./optional-skills/",
         "./prompt/",
         "./humanize/",
         "./guardrails/secret-scan.js",
@@ -228,6 +243,7 @@
         "./process/crew.js",
         "./process/humanize-facts.js",
         "./process/humanize-mode.js",
+        "./process/craft-vocabulary.js",
         "./process/humanize-continuous.js",
         "./process/test-scope.js",
         "./process/test-guard.js"
@@ -241,6 +257,7 @@
       "models": "./../adapters/cursor/MODELE.md",
       "uses": [
         "./templates/",
+        "./optional-skills/",
         "./guardrails/secret-scan.js",
         "./process/session-signals.js",
         "./process/bundled-skills.js",
@@ -248,6 +265,7 @@
         "./process/crew.js",
         "./process/humanize-facts.js",
         "./process/humanize-mode.js",
+        "./process/craft-vocabulary.js",
         "./process/test-scope.js"
       ]
     },
@@ -259,6 +277,7 @@
       "models": "./../adapters/codex/MODELE.md",
       "uses": [
         "./templates/",
+        "./optional-skills/",
         "./guardrails/secret-scan.js",
         "./process/session-signals.js",
         "./process/bundled-skills.js",
@@ -266,6 +285,7 @@
         "./process/crew.js",
         "./process/humanize-facts.js",
         "./process/humanize-mode.js",
+        "./process/craft-vocabulary.js",
         "./process/test-scope.js",
         "./process/test-guard.js",
         "./process/rules-en.js"

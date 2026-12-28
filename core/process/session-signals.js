@@ -205,6 +205,9 @@ const NARZEDZIA = [
   { zrodlo: 'test-scope.js', cel: 'test-scope.js' },
   // TESTY_I_SPOJNOSC E11: kolizje z otoczeniem dla /relai-audit — samowystarczalne
   { zrodlo: 'env-collisions.js', cel: 'env-collisions.js' },
+  // SLOWNIK_RZEMIOSLA E2: wlacz/wylacz slownik rzemiosla. Bierze session-signals.js
+  // i humanize-mode.js, ktore jada obok, a skill ze zrodla w ../optional-skills/.
+  { zrodlo: 'craft-vocabulary.js', cel: 'craft-vocabulary.js' },
 ];
 
 function provisionTools(destRoot, opcje) {
@@ -282,6 +285,20 @@ function provisionHumanize(destRoot, opcje) {
   return copyTree(src, dest);
 }
 
+// Skille opcjonalne (SLOWNIK_RZEMIOSLA E2): zrodlo dla craft-vocabulary.js, ktore dziala bez katalogu
+// pluginu. To nie jest katalog skilli zadnego narzedzia, wiec sesja ich stad nie widzi. Cel jest
+// kasowany przed kopia: plik wycofany ze zrodla nie moze zostac w kopii w projekcie.
+function provisionOptionalSkills(destRoot, opcje) {
+  const src = (opcje || {}).coreOptionalSkills || path.resolve(__dirname, '..', 'optional-skills');
+  const dest = path.join(destRoot, 'optional-skills');
+  if (!fs.existsSync(src) || path.resolve(src) === path.resolve(dest)) return 0;
+  try {
+    fs.rmSync(dest, { recursive: true, force: true });
+    fs.mkdirSync(dest, { recursive: true });
+  } catch (_) { return 0; }
+  return copyTree(src, dest);
+}
+
 // --- znacznik prowizji (audyt C2) -------------------------------------------
 // Kopia 52 plikow (ok. 934 KB) szla przy kazdym starcie i kazdym wywolaniu skilla RelAI.
 // Znacznik trzyma odciski zrodel i kopii z ostatniej kopii kompletnej; odcisk to stat
@@ -301,7 +318,7 @@ function paryDrzewa(src, dest, out) {
   return out;
 }
 
-// Te same pary co copyTree, provisionTools, provisionPrompt i provisionHumanize, plus pliki
+// Te same pary co copyTree, provisionTools, provisionPrompt, provisionHumanize i provisionOptionalSkills, plus pliki
 // pisane obok: .gitignore i package.json katalogow skryptow (markCommonJs).
 function plikiProwizji(src, destRoot, o) {
   const pary = paryDrzewa(src, path.join(destRoot, 'templates'), []);
@@ -311,6 +328,7 @@ function plikiProwizji(src, destRoot, o) {
   }
   paryDrzewa(o.corePrompt || path.resolve(__dirname, '..', 'prompt'), path.join(destRoot, 'prompt'), pary);
   paryDrzewa(o.coreHumanize || path.resolve(__dirname, '..', 'humanize'), path.join(destRoot, 'humanize'), pary);
+  paryDrzewa(o.coreOptionalSkills || path.resolve(__dirname, '..', 'optional-skills'), path.join(destRoot, 'optional-skills'), pary);
   const obok = [path.join(destRoot, '.gitignore'), path.join(destRoot, 'tools', 'package.json')];
   if (fs.existsSync(path.join(src, 'HTML_PLAN'))) obok.push(path.join(destRoot, 'templates', 'HTML_PLAN', 'package.json'));
   return { zrodla: pary.map((p) => p.zrodlo), cele: pary.map((p) => p.cel).concat(obok) };
@@ -347,7 +365,7 @@ function provisionTemplates(cwd, opcje) {
     // .gitignore z "*" — lokalna kopia to cache narzedzia, nie zawartosc repo
     try { fs.writeFileSync(path.join(destRoot, '.gitignore'), '*\n'); } catch (_) { /* cisza */ }
     const n = copyTree(src, dest) + provisionTools(destRoot, o) + provisionPrompt(destRoot, o)
-      + provisionHumanize(destRoot, o);
+      + provisionHumanize(destRoot, o) + provisionOptionalSkills(destRoot, o);
     markCommonJs(destRoot);
     // Znacznik tylko po kopii kompletnej: brakujacy plik wymusza kopie przy nastepnym starcie.
     if (komplet()) {

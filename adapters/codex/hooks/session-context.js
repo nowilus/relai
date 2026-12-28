@@ -72,6 +72,13 @@ function main(input) {
   // the digest no longer repeats the section.
   for (const line of core.sprawyPrzeterminowaneReport(
     core.sprawyPrzeterminowane(cwd, { markeryGoscia: markers }))) lines.push(line);
+  // Craft vocabulary (SLOWNIK_RZEMIOSLA E2): the project copy of the skill follows the settings row.
+  try {
+    const craft = require(path.join(ROOT, 'core', 'process', 'craft-vocabulary.js'));
+    lines.push(...craft.raport(craft.uzgodnij(cwd, { narzedzie: 'codex' }), { narzedzie: 'codex' }));
+  } catch (e) {
+    process.stderr.write('[RelAI session-context] craft-vocabulary: ' + (e && e.message ? e.message : String(e)) + '\n');
+  }
   process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: 'SessionStart', additionalContext: lines.join('\n') } }));
 }
 

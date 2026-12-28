@@ -15,6 +15,8 @@ istniała, zanim po drugiej stronie pojawi się drugi konsument.
 | `guardrails/pre-commit.js` | hook gita: zatrzymuje commit z sekretem w indeksie. Jedyna gwarancja RelAI działająca **niezależnie od narzędzia** |
 | `guardrails/install-precommit.js` | instaluje i odinstalowuje powyższy hook w `.git/hooks` wskazanego repozytorium |
 | `process/session-signals.js` | rozpoznania startu sesji: marker projektu, tryb gościa, wersja projektu, luka promptu etapowego (D-34), rozjazd stanu, nieznany autor (D-27), ustawienia globalne, prowizjonowanie specyfikacji. Od 1.8.1 także `projektDlaPliku()` — projekt liczony **od ścieżki pliku** w górę, dla guardraili. Fakty na wyjściu, zero wiedzy o protokole hooków |
+| `optional-skills/craft-anchors/` | skill opcjonalny „słownik rzemiosła”: fachowe zwroty do obrazów, filmu i ekranów. Nie jest na liście skilli pluginu; do projektu trafia jako kopia |
+| `process/craft-vocabulary.js` | uzgadnia tę kopię z wierszem ustawień „Słownik rzemiosła” i ma polecenia `on`, `off` i `status`. Rusza tylko katalog z własnym znacznikiem |
 | `tools/validate-adapters.js` | sprawdza, czy adaptery nie odjechały od rdzenia: martwe odwołania (także te z **kodu** adapterów), rozjazd numerów wersji |
 | `MANIFEST.json` | spis treści rdzenia i rejestr adapterów; czyta go walidator |
 

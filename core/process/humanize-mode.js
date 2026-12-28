@@ -149,13 +149,14 @@ function czytaj(plik) {
 }
 
 // Pierwszy wiersz `Humanizacja` nad sekcja wycofanych: { komorka, indeks } albo null.
-function znajdzWiersz(txt) {
+// wzorzec: nazwa innego wiersza ustawien (craft-vocabulary.js korzysta z tego samego odczytu i zapisu).
+function znajdzWiersz(txt, wzorzec) {
   const linie = String(txt || '').split('\n');
   for (let i = 0; i < linie.length; i++) {
     if (WYCOFANE.test(linie[i])) return null;
     if (!linie[i].trim().startsWith('|')) continue;
     const cells = linie[i].split('|').map((c) => c.trim());
-    if (cells.length < 5 || !NAZWA.test(cells[2].replace(/\*\*/g, '').trim())) continue;
+    if (cells.length < 5 || !(wzorzec || NAZWA).test(cells[2].replace(/\*\*/g, '').trim())) continue;
     return { komorka: cells[3], indeks: i };
   }
   return null;
@@ -209,12 +210,12 @@ function dzisiaj() {
 // Tekst pliku ustawien z wierszem nadpisanym w miejscu albo dopisanym na koncu pierwszej
 // tabeli nad sekcja wycofanych. Kazda inna linia zostaje bajt w bajt razem z wlasnym koncem
 // (plik z mieszanymi CRLF i LF nie jest ujednolicany); nowa linia dostaje koniec sasiadki.
-function wstawWiersz(txt, komorka, data, nazwaWiersza) {
+function wstawWiersz(txt, komorka, data, nazwaWiersza, wzorzec) {
   const czesci = txt.split(/(\r?\n)/); // [linia, koniec, linia, koniec, ..., ostatnia]
   const linie = czesci.filter((_, i) => i % 2 === 0);
   const koniecLinii = (i) => czesci[2 * i + 1] || (/\r\n/.test(txt) ? '\r\n' : '\n');
   const wiersz = '| ' + data + ' | ' + nazwaWiersza + ' | ' + komorka + ' |';
-  const jest = znajdzWiersz(linie.join('\n'));
+  const jest = znajdzWiersz(linie.join('\n'), wzorzec);
   if (jest) {
     czesci[2 * jest.indeks] = wiersz;
     return czesci.join('');

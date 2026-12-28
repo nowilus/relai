@@ -43,6 +43,7 @@ if (manifest) {
     .concat((manifest.guardrails || []).map((g) => g.file))
     .concat((manifest.process || []).map((p) => p.file))
     .concat((manifest.tools || []).map((t) => t.file))
+    .concat((manifest['optional-skills'] || []).map((s) => s.file))
     .filter(Boolean);
   for (const p of pliki) {
     const rel = zRdzenia(p);
@@ -505,6 +506,18 @@ const ostrzezenia = [];
       pozycje.push({ rel, tekst: fs.readFileSync(path.resolve(ROOT, rel), 'utf8') });
     }
   } catch (_) { /* brak katalogu zglasza punkt 3 */ }
+  // Skille opcjonalne (SLOWNIK_RZEMIOSLA E2): te same granice, choc nie ma ich na liscie pluginu.
+  // Zrodlem listy jest dysk, a manifest musi wymieniac kazdy z nich.
+  let opcjonalnych = 0;
+  const wManifescie = new Set(((manifest || {})['optional-skills'] || []).map((s) => s.id));
+  const katalogOpcjonalnych = path.join(ROOT, 'core', 'optional-skills');
+  for (const s of fs.existsSync(katalogOpcjonalnych) ? fs.readdirSync(katalogOpcjonalnych) : []) {
+    const rel = 'core/optional-skills/' + s + '/SKILL.md';
+    if (!jest(rel)) { bledy.push('skill opcjonalny "' + s + '" nie ma pliku SKILL.md'); continue; }
+    if (!wManifescie.has(s)) bledy.push('MANIFEST rdzenia nie wymienia skilla opcjonalnego "' + s + '"');
+    opcjonalnych++;
+    pozycje.push({ rel, tekst: fs.readFileSync(path.resolve(ROOT, rel), 'utf8') });
+  }
   let komend = 0;
   try {
     for (const n of fs.readdirSync(path.join(ROOT, 'adapters', 'claude-code', 'commands')).filter((x) => x.endsWith('.md'))) {
@@ -523,7 +536,7 @@ const ostrzezenia = [];
   const { bledy: zostaja, pokryte } = meta.zastosujWyjatki(surowe, WYJATKI);
   for (const b of zostaja) bledy.push('metadane skilla "' + b.rel + '": ' + b.opis);
   for (const b of pokryte) ostrzezenia.push(b.rel + ': ' + b.opis + ' (wyjatek zastany do S2)');
-  sprawdzone.push('metadane skilli i komend: ' + skilli + ' skilli + ' + komend + ' komend, '
+  sprawdzone.push('metadane skilli i komend: ' + skilli + ' skilli + ' + opcjonalnych + ' opcjonalnych + ' + komend + ' komend, '
     + zostaja.length + ' bledow, ' + pokryte.length + ' wyjatkow zastanych');
 
   // 10) Rytual "Na koniec": te same kroki w skillu relai-planning i w SPEC_PROMPT_ETAPU.md —

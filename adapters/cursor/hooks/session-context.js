@@ -173,6 +173,14 @@ function onSessionStart(input) {
     out.push('Ustawienia globalne uzytkownika (' + gs.file + '; wpis projektowy w docs/USTAWIENIA.md ma pierwszenstwo):\n' + gs.text);
   }
 
+  // Slownik rzemiosla (SLOWNIK_RZEMIOSLA E2): kopia skilla w projekcie zgodna z wierszem ustawien.
+  try {
+    const slownik = require(path.join(REPO_ROOT, 'core', 'process', 'craft-vocabulary.js'));
+    out.push(...slownik.raport(slownik.uzgodnij(cwd, { narzedzie: 'cursor' }), { narzedzie: 'cursor' }));
+  } catch (e) {
+    process.stderr.write('[RelAI session-context] craft-vocabulary: ' + (e && e.message ? e.message : String(e)) + '\n');
+  }
+
   process.stdout.write(JSON.stringify({ continue: true, additional_context: out.join('\n') }));
   process.exit(0);
 }
