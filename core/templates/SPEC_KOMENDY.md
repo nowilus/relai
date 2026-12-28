@@ -106,7 +106,9 @@ tryb ciągły włącza wyłącznie człowiek, komendą albo w wywiadzie. W 3.3.0
 zależności**: szesnasta komenda `/relai-security` w tabeli, bez argumentu; wiersz mówi wprost, że
 dotyczy kodu i zależności, nie dokumentów (od dokumentów jest `/relai-audit`), że nowe krytyczne
 i wysokie podatności trafiają do ryzyk w dzienniku bez dublowania, a aktualizacja czeka na „tak”.
-Sekcja o zachowaniach automatycznych nie rośnie. Działa:
+Sekcja o zachowaniach automatycznych nie rośnie. W 4.2.0 dochodzi **słownik rzemiosła**: dwa
+wiersze w tabeli fraz, „włącz słownik rzemiosła” i „wyłącz słownik rzemiosła”, bez nowej komendy;
+piszesz je niezależnie od tego, czy projekt ma słownik włączony. Działa:
 
 - inicjalizacja struktury projektu (zgoda → trzy pytania → osiem dokumentów),
 - rozpoznanie folderu, który już jest projektem RelAI,
@@ -294,6 +296,8 @@ oraz tabelę fraz naturalnych:
 | „kontynuujemy pracę" / „let's continue" | odtworzenie kontekstu z dokumentów + akapit „gdzie jesteśmy" + propozycja najbliższego kroku |
 | „sprawdź status" / „status check" | raport: stan, plany i etapy, otwarte ryzyka, zaległości dokumentacyjne |
 | „zapisz pracę" / „save my work" | zapis przed wyczerpaniem limitu: testy, commit lokalny (zgoda z karty limitu albo pytanie), STATE, wpis w dzienniku, STATUS planu, plik wznowienia, linia `ZAPIS GOTOWY` |
+| „włącz słownik rzemiosła" / „turn on the craft vocabulary" | kopia skilla `craft-anchors` (zwroty i kontrole do grafik, filmów i ekranów) w tym projekcie, poza gitem; wiersz `Słownik rzemiosła` w ustawieniach |
+| „wyłącz słownik rzemiosła" / „turn off the craft vocabulary" | kopia skilla znika, wiersz zmienia się na `wyłączony`; własny skill użytkownika o tej nazwie zostaje |
 | „przygotuj plan …" / „zaplanuj …" / „rozpisz to na etapy" / „make a plan" | plan w strukturze projektu: pełny PLAN z etapami albo miniplan w dzienniku — po jednym pytaniu o rodzaj, format i model |
 
 ## Zakazy
@@ -341,6 +345,8 @@ z podpowiedzi; skrócona forma działa tam, gdzie podpowiadacz ją rozwinie.
 | „kontynuujemy pracę" / „let's continue" | RelAI odtwarza kontekst z dokumentów, mówi, gdzie jesteśmy, i proponuje najbliższy krok |
 | „sprawdź status" / „status check" | krótki raport: stan projektu, plany i etapy, otwarte ryzyka, zaległości w dokumentach |
 | „przygotuj plan…" / „zaplanuj…" / „rozpisz to na etapy" | powstaje plan w `docs/plany/` z wariantami, ryzykami i etapami — albo krótki miniplan w dzienniku, jeśli zadanie jest drobne |
+| „włącz słownik rzemiosła" / „turn on the craft vocabulary" | projekt dostaje skill `craft-anchors`: fachowe zwroty i kontrole do grafik, filmów i ekranów. Kopia nie wchodzi do gita |
+| „wyłącz słownik rzemiosła" / „turn off the craft vocabulary" | RelAI usuwa swoją kopię tego skilla z projektu; Twojego własnego skilla o tej nazwie nie rusza |
 | „dodaj RelAI" / „dołącz strukturę RelAI" | RelAI dołoży brakujące dokumenty, nie ruszając niczego, co już jest |
 
 ## Czego RelAI pilnuje bez proszenia

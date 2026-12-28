@@ -35,7 +35,8 @@ ten folder nie jest projektem RelAI; nowy projekt zakłada inicjalizacja, istnie
 
 Rozstrzygnięcie:
 
-- **równe** → „Projekt jest aktualny (X)." — koniec, bez wpisu w dzienniku. Dopisz **jedno zdanie**
+- **równe** → „Projekt jest aktualny (X)." — bez wpisu w dzienniku; zostaje tylko pytanie z kroku 4a,
+  o ile nikt na nie jeszcze nie odpowiedział. Dopisz **jedno zdanie**
   na wypadek, gdy użytkownik właśnie zaktualizował plugin i spodziewa się różnicy: aktualizacja
   pluginu wchodzi w życie **dopiero po restarcie aplikacji**, więc sesja uruchomiona wcześniej
   wykonuje starą wersję tej komendy i widzi starą wersję docelową (L-0031). Nie potrafisz tego
@@ -71,6 +72,7 @@ tą samą procedurą. Sprawdzasz kolejno:
 | `.claude/relai/MODELE-<narzędzie>.md` | lista modeli nie starsza niż w pluginie (od 3.11.1); kopię projektu zmienia **tylko zgoda**. Nazwę podaje zdanie hooka startu | jest obok `.claude/relai/Z-PLUGINU-MODELE-<narzędzie>.md` (hook kładzie go tylko przy nowszej liście pluginu) → proponujesz jej przyjęcie, w kroku 3 z różnicą **linia po linii**: `list-date` stara → nowa, linie klas dodane, usunięte i zmienione w całości; pozycje, które są tylko w projekcie, nazywasz osobno, bo przyjęcie je usuwa. Pliku obok nie ma → o liście nic nie mówisz |
 | `docs/USTAWIENIA.md` | wiersz `Tryb ciągły` z wartością `włączony` albo `wyłączony` na **początku** komórki (nowość 2.2.0; format i wartość domyślna: `SPEC_USTAWIENIA.md`) | wiersz **już obecny — nie nadpisujesz**, także gdy stoi w nim `wyłączony`: to świadomy wybór projektu (R6). Brak wiersza → dopisujesz go z dzisiejszą datą i wartością domyślną **`wyłączony`** — tryb ciągły włącza się jawnie, bo przerabia każdy prompt merytoryczny. Wyłącznik jest **osobny** od pozostałych i od wiersza `Model optymalizatora` |
 | `docs/USTAWIENIA.md` | wiersz `Humanizacja` (nowość 3.1.0; format: `SPEC_USTAWIENIA.md`) **nie jest** stanem docelowym aktualizacji: zapisuje go wywiad przy pierwszym `/relai-humanize`, a jego brak znaczy, że wywiadu jeszcze nie było | wiersz obecny → **nie nadpisujesz** (R6). Brak wiersza → **nic nie dopisujesz**; w podsumowaniu jedno zdanie, że `/relai-humanize` zapyta o ustawienia przy pierwszym użyciu |
+| `docs/USTAWIENIA.md` | wiersz `Słownik rzemiosła` (nowość 4.2.0; format: `SPEC_USTAWIENIA.md`) — **odpowiedź człowieka**, nie wartość domyślna | wiersz obecny w projekcie albo globalnie, z dowolną wartością → **nie nadpisujesz** i nie pytasz (R6). Brak wiersza → nie jest pozycją różnic z kroku 3; pytanie pada osobno w kroku 4a |
 | `docs/USTAWIENIA.md` | wiersz `Zakres testów` z wartością `włączony · delegacja: od 2 sekcji` na **początku** komórki — **tylko w projekcie z testami** (od 3.11.0, aneks do D-25; format: `SPEC_USTAWIENIA.md`). Wiersz `Podejście do testów` zostaje bez zmian. Wiersza `Mapa testów` aktualizacja **nie dopisuje** i mapy nie tworzy — daje ją jednorazowe pytanie hooka startu | projekt z testami = `node .claude/relai/tools/test-scope.js draft` kończy się kodem 0; kod 2 (nie wykryto plików testów) → wiersza **nie dopisujesz** i mówisz to jednym zdaniem. Wiersz już obecny → nie nadpisujesz, także `wyłączony` (R6). Projekt z **własną regułą** zakresu testów — wiersz pod inną nazwą, który mówi, które testy uruchamiać (np. „Testy — zakres przed uruchomieniem") → pokazujesz go **obok** wiersza standardowego i proponujesz zastąpienie: nowy wiersz, stary pod nagłówek „Ustawienia wycofane" (`SPEC_USTAWIENIA.md`) z datą i powodem. **Bez zgody** na zastąpienie nie ruszasz starego wiersza i nie dopisujesz nowego — nadpisania lokalne są nietykalne |
 | włączenie lokalne (**tylko Claude Code** — w Codeksie i Cursorze wiersz pomijasz) | wpisy `true` zainstalowanych pluginów zestawu (`relai`, `relai-panel`, `relai-progress`, `relai-cache-keeper`) w `.claude/settings.local.json` projektu — **wyłącznie wtedy, gdy RelAI jest wyłączony globalnie**. Globalnie włączony → nic nie dopisujesz; w podsumowaniu jedno zdanie, że jest tryb „RelAI tylko w projektach”, z podglądem `node "<installPath>/core/tools/relai-scope.js" status` | globalnie: klucz `relai@relai` w `enabledPlugins` pliku `~/.claude/settings.json` (`false` = wyłączony); lokalnie: ten sam obiekt w `.claude/settings.local.json`. Lokalne `false` przy którymkolwiek pluginie zestawu **zostaje** (R6) i wtedy nie wołasz narzędzia — `on` by je przestawił; brakujące klucze podajesz jako polecenia ręczne. W pozostałych przypadkach brak wpisów → działanie do zatwierdzenia, wykonywane w kroku 4 narzędziem `relai-scope` (`installPath` z `claude plugin list --json`, wpis `relai@relai`) |
 | marker wersji | `Wersja RelAI: 4.1.0` | zmiana **na końcu**, po wykonaniu zatwierdzonych zmian |
@@ -151,10 +153,22 @@ kolejne wywołanie tej komendy dokończyło pracę.
   `SPEC_CLAUDE_MD.md` w języku projektu; niczego innego w `CLAUDE.md` nie zmieniasz.
 - Marker: linia `Wersja RelAI:` dostaje wersję docelową; data inicjalizacji zostaje.
 
+## Krok 4a — pytanie o słownik rzemiosła
+
+Gdy zmiany są wykonane, a przed wpisem i commitem — albo gdy projekt był już aktualny — zadaj **jedno osobne pytanie**
+tak/nie: czy dołączyć do projektu słownik rzemiosła (skill `craft-anchors` do lepszych grafik
+i interfejsów). Warunki, brzmienie i zapis odpowiedzi: sekcja „Pytanie — jedno na projekt” w
+`.claude/relai/templates/SPEC_USTAWIENIA.md`. W skrócie: najpierw
+`node .claude/relai/tools/craft-vocabulary.js status`; `zrodlo` inne niż `brak` albo sesja
+nieinteraktywna → nie pytasz i nic nie zapisujesz; odpowiedź zapisuje wyłącznie to narzędzie
+(`on --narzedzie …` albo `off`). Odmowa aktualizacji w kroku 3 kończy komendę także bez tego
+pytania: projekt zostaje nietknięty. Przy projekcie aktualnym odpowiedź kończy komendę, bez wpisu
+w dzienniku.
+
 ## Krok 5 — wpis w dzienniku i podsumowanie
 
 1. Wpis na końcu sekcji „Wpisy" `docs/DZIENNIK.md` wg `SPEC_DZIENNIK.md` (D-72): wersja
-   z → na, lista wykonanych zmian, lista pominiętych nadpisań lokalnych, co odrzucono.
+   z → na, lista wykonanych zmian, lista pominiętych nadpisań lokalnych, co odrzucono, odpowiedź na pytanie z kroku 4a.
 2. Propozycja commita: `chore: update RelAI project to 4.1.0`. Commit wyłącznie za zgodą.
 3. Podsumowanie 2–4 zdania: co się zmieniło, czego nie ruszono i dlaczego, czy coś czeka na
    człowieka.

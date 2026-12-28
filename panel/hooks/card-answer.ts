@@ -14,6 +14,7 @@ import { answer, cardTitle, crewWriteBlock, isSameCard, runOfTasks, staleStage, 
 import type { Action, Card } from './core/decisions.mjs'
 import { pl, translator } from './core/lang.mjs'
 import { parseActivePlan } from './core/plan-state.mjs'
+import { EN as CRAFT_WORDS } from './core/words-craft.mjs'
 import { EN as WORDS } from './core/words-pane-acts.mjs'
 import { join } from './fmt'
 import { openedSaid } from './launch'
@@ -26,7 +27,7 @@ import { CREW_DIR, localDay, readRel } from './pane-io'
 import type { PaneIo } from './pane-io'
 import { pricingState } from './tab-data'
 
-const tr = translator(WORDS)
+const tr = translator(CRAFT_WORDS, WORDS)
 
 export type Acts = {
   io: PaneIo
@@ -133,20 +134,24 @@ async function refusal(acts: Acts, card: Card): Promise<string> {
   return ''
 }
 
+const isCraft = (card: Card): boolean => card.actions.some((a) => a.kind === 'craft')
+
 // What the strip says while the steps run
 function workWords(card: Card): string {
   const started = card.actions.find((a) => a.kind === 'newSession')
   if (started?.kind === 'newSession') return tr`Otwieram nową sesję z etapem ${started.stage}…`
+  if (isCraft(card)) return tr`Przełączam słownik rzemiosła…`
   return card.actions.every((a) => a.kind === 'write') ? tr`Zapisuję plik…` : tr`Wysyłam do czatu: ${cardTitle(card.title)}…`
 }
 
 // The steps in order, stopped at the first that fails, saying which; the last words when all ran
 async function runSteps(acts: Acts, card: Card, names: Record<string, string | null>) {
-  let opened: Said | null = null // NOWA_SESJA: what the new session's step says, when the card had one
+  let opened: Said | null = null // the words of a step that says its own: the new session's (NOWA_SESJA), the craft vocabulary's
   for (const a of stepsToRun(card)) {
     try {
       const r = await acts.runStep(a, names)
       if (a.kind === 'newSession') opened = openedSaid(`/${names[a.command] ?? a.command} ${a.args}`, r as Started)
+      if (a.kind === 'craft') opened = r as Said
       const run = a.kind === 'write' ? runOfTasks(a.path) : null
       if (run !== null) await acts.dropDraft(run) // the editor closes: its file is written
     } catch (err) {
@@ -176,7 +181,7 @@ export async function answerCard(acts: Acts, card: Card, said: 'tak' | 'nie', na
       await acts.say(failure(tr`Przypomnienie zostaje.`, tr`Anulowano: ${cardTitle(card.title)} — cennik nietknięty, wyciszenia nie zapisano`, err), 'error')
       return
     }
-    const what = !isRead ? tr`nic nie wysłano` : card.asks?.models.length ? tr`cennik nietknięty, przypomnienie wyciszone do zmiany daty cennika` : tr`cennik nietknięty`
+    const what = isCraft(card) ? tr`nic nie zmieniono` : !isRead ? tr`nic nie wysłano` : card.asks?.models.length ? tr`cennik nietknięty, przypomnienie wyciszone do zmiany daty cennika` : tr`cennik nietknięty`
     await acts.say(tr`Anulowano: ${cardTitle(card.title)} — ${what}`, 'info')
     return
   }

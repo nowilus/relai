@@ -738,6 +738,16 @@ w wyzwalacz, przed pracą doczytujesz pełne brzmienie zasady z sekcji „Pełne
   Znalazła to ocena wpływu przed testami, nie autor zmiany.
 - **Zasada (zasada 4):** nowy `require` w hooku zaczyna się od `grep` po testach za nazwą modułu, który hook już ładuje; każda lista modułów dostaje nowy w tej samej zmianie.
 
+### L-0441 — Pytanie dopisane do komendy za krokiem, który zapisuje i commituje · 2026-12-28 · AKTYWNA
+
+- **Trigger:** SLOWNIK_RZEMIOSLA E3. Pytanie o słownik trafiło w `/relai-update` za wpis do dziennika i commit, więc odpowiedź zostawiałaby niezapisaną zmianę w ustawieniach. Znalazła to ocena wpływu przed testami.
+- **Zasada (zasada 14):** krok, który zapisuje plik, stoi przed dziennikiem i commitem tej samej komendy; po dopisaniu kroku czytasz komendę do końca i sprawdzasz, co po nim zapisuje stan.
+
+### L-0442 — To samo polskie słowo z dwoma angielskimi odpowiednikami · 2026-12-28 · AKTYWNA
+
+- **Trigger:** SLOWNIK_RZEMIOSLA E3. Etykieta „Zapis” na nowej karcie panelu miała już w innym słowniku inne tłumaczenie, a tytuł karty nie miał pary wcale i zostałby polski w projekcie angielskim.
+- **Zasada (zasada 7):** zanim dodasz polski tekst do panelu, szukasz go we wszystkich `words-*.mjs`; tekst już zajęty dostaje inne słowo, a nowy stan ekranu wchodzi do `english*.test.ts` w tej samej zmianie.
+
 ## Lekcje zwinięte
 
 Pełne wpisy lekcji, których zasady żyją w destylacie „Zasady aktywne" (kompresja 2026-08-20).

@@ -288,6 +288,14 @@ finish a larger chunk of work:
   after the commits — never committed; (6) the last line of the answer, alone: `ZAPIS GOTOWY`,
   only when steps 1–5 went through. A step that failed is said in one sentence, without the line.
 
+- "włącz słownik rzemiosła" / "turn on the craft vocabulary" → run
+  `node .claude/relai/tools/craft-vocabulary.js on --narzedzie cursor`; "wyłącz słownik rzemiosła" /
+  "turn off the craft vocabulary" → the same tool with `off`. The phrase is the consent. Never edit
+  the settings row or the skill copy by hand. Answer in one or two sentences from the JSON: the
+  state and the `wskazowka` field; `kopia.co` = `cudzy-katalog` means the row is saved but the
+  user's own skill in that folder stays untouched; a non-zero exit code → the reason from `blad`,
+  no retry.
+
 Phrases that are not on this list you do not handle and do not announce.
 
 ## 6. Specifications — where they live
@@ -316,7 +324,8 @@ ask the user to run the adapter installer; do not generate documents from memory
 ## 8. Hard limits
 
 - Never delete or overwrite anything RelAI did not create in this session.
-- Never ask more than three initialization questions.
+- Never ask more than three initialization questions; the craft vocabulary question is separate and
+  comes once per project, after the structure exists.
 - Never write a secret into a tracked file — keys live only in `.env` covered by `.gitignore`.
 - Never create a git repository nested inside another git repository.
 - Never promise commands or rituals this version does not have. The list of what really works is in

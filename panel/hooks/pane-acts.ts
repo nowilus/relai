@@ -9,6 +9,8 @@ import { MERGE_FILE, mergeBlock, parseMerges, serializeMerges } from './core/flo
 import type { Merges } from './core/flow.mjs'
 import { CLEAN_ARGV, cleanChoices, crewCard, crewDraft, crewTasksPath, phraseCard, runOfTasks, setTask } from './core/decisions.mjs'
 import type { Action, Card } from './core/decisions.mjs'
+import { CRAFT_STATUS, CRAFT_TOOL, craftArgv, craftCard, craftFailed, craftSaid, craftState } from './core/craft.mjs'
+import type { CraftSaid, CraftState } from './core/craft.mjs'
 import { EN as WORDS } from './core/words-pane-acts.mjs'
 import { noteStage } from './bar-acts'
 import { IN_CHAT } from './card-answer'
@@ -112,10 +114,40 @@ export async function runStep(h: Host, a: Action, names: Record<string, string |
     return h.command({ command: names[a.command] ?? a.command, args: a.args })
   }
   if (a.kind === 'write') return h.write(join(h.session().cwd, a.path), a.text)
+  if (a.kind === 'craft') return switchCraft(h, a.isOn)
   if (a.kind === 'newSession') return openSession(h, a, names[a.command] ?? a.command)
   return h.submit({ text: a.text, asUser: true })
 }
 
+// ---------- the craft vocabulary (SLOWNIK_RZEMIOSLA E3): the project's own tool, by its closed argv ----------
+
+const hasCraftTool = (h: Host): Promise<boolean> => h.exists(join(h.session().cwd, CRAFT_TOOL))
+const reasonOf = (err: unknown): string => (err instanceof Error ? err.message : String(err))
+
+/** Under the drawing's own budget (10 s): a tool that hangs is said in the section, the tab stays. */
+export async function readCraft(h: Host): Promise<CraftState> {
+  try {
+    if (!await hasCraftTool(h)) return { kind: 'missing' }
+    return craftState(await h.run(CRAFT_STATUS, { cwd: h.session().cwd, timeoutMs: 8_000 }))
+  } catch (err) {
+    return { kind: 'failed', reason: reasonOf(err) }
+  }
+}
+
+export async function prepareCraft(h: Host, isOn: boolean) {
+  await h.offer({ kind: 'card', card: craftCard(await h.cardId(), isOn) })
+}
+
+// Whatever it did, the section reads the state again: a failed write may have saved the row already
+async function switchCraft(h: Host, isOn: boolean): Promise<CraftSaid> {
+  try {
+    return craftSaid(isOn, await h.run(craftArgv(isOn), { cwd: h.session().cwd, timeoutMs: 30_000 }))
+  } catch (err) {
+    return craftFailed(isOn, reasonOf(err))
+  } finally {
+    bump('craft', 'docs')
+  }
+}
 
 const CLEAN_TODO = pl('Spróbuj „Wczytaj ponownie” albo wpisz /relai-clean w czacie.')
 

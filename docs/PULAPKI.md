@@ -8,6 +8,14 @@ Specyfikacja: `SPEC_PULAPKI.md`.
 
 ## Pułapki
 
+### P-105 — Narzędzia zrzutów panelu nie znajdują okna aplikacji, a test panelu nie znajduje klucza na `Text` · 2026-12-28 · AKTYWNA
+
+- **Objaw 1:** `okno.ps1`, `nazwy.ps1` i `zrzut-panelu.ps1` z `docs/zasoby/PANEL_RELAI/narzedzia/` kończą się bez okna, choć aplikacja jest otwarta.
+  **Przyczyna:** szukają tytułu równego „Claude”, a aplikacja daje dziś „<nazwa sesji> — Claude”. **Obejście:** w kopii skryptu warunek `-like '*Claude'` zamiast `-eq 'Claude'`.
+- **Objaw 2:** `find` w testach `claude-code/testing` nie widzi elementu z `key`, choć tekst jest na ekranie.
+  **Przyczyna:** klucz na `Text` nie trafia do drzewa, po którym szuka test. **Obejście:** klucz na otaczającym `Box`.
+- **Zasięg:** aplikacja desktop na Windows 11 i Claude Code 2.1.355, pomiar w SLOWNIK_RZEMIOSLA E3.
+
 ### P-104 — Skill położony w projekcie: każde narzędzie zauważa go w innym momencie · 2026-12-28 · AKTYWNA
 
 - **Objaw:** kopia skilla leży na dysku, a sesja jej nie widzi albo widzi ją tylko częściowo.

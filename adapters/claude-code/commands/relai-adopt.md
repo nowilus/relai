@@ -184,6 +184,19 @@ Istniejący `CLAUDE.md` **scalasz, nigdy nie nadpisujesz**:
    i dlatego rośnie. JiraManager po adopcji — osiem decyzji dopisanych do `CLAUDE.md` zamiast do
    pustego `DECYZJE.md` i plik na 639 linii (retrospektywa 2026-08-12, `FAKT`).
 
+## Krok 5a — pytanie o słownik rzemiosła
+
+Struktura jest gotowa, raportu jeszcze nie ma. Zadaj **jedno osobne pytanie** tak/nie: czy dołączyć
+do projektu słownik rzemiosła (skill `craft-anchors` do lepszych grafik i interfejsów). Warunki,
+brzmienie i zapis odpowiedzi: sekcja „Pytanie — jedno na projekt” w
+`.claude/relai/templates/SPEC_USTAWIENIA.md`. W skrócie: najpierw
+`node .claude/relai/tools/craft-vocabulary.js status`; `zrodlo` inne niż `brak` albo sesja
+nieinteraktywna → nie pytasz i nic nie zapisujesz; odpowiedź zapisuje wyłącznie to narzędzie
+(`on --narzedzie …` albo `off`). Zgoda na plan zmian z kroku 3 nie jest odpowiedzią na to pytanie.
+
+Po „tak” katalog z pola `kopia.katalog` trafia do raportu: do listy tego, co powstało, i do
+procedury pełnego cofnięcia.
+
 ## Krok 6 — raport adopcji
 
 Wygeneruj `docs/RAPORT_ADOPCJI.md` wg `SPEC_RAPORT_ADOPCJI.md` (z lokalnej kopii specyfikacji):

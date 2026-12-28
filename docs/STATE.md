@@ -16,7 +16,7 @@ Na maszynie Łukasza `relai` 4.1.0 stoi w zakresie `user` i lokalnie w tym repo 
 w PATH to 2.1.355 (od 2.1.354 aliasy `opus` i `sonnet` uruchamiają modele 5.6). Tryb „RelAI tylko
 w projektach” jest dostępny (`relai-scope.js apply`), ale nie jest włączony.
 
-Aktywny plan: SLOWNIK_RZEMIOSLA (E1 i E2 zamknięte, E3 gotowy do startu). Plan NOWY_WYGLAD zrealizowany 2026-12-28; plan USPRAWNIENIA_PANELU ma wszystkie etapy zamknięte i wydane, czeka na odbiór i zamknięcie. Główny model pracy to Opus 5.6, subagentów Sonnet 5.6 (D-95); na 5.6 skille wyzwalają się
+Aktywny plan: SLOWNIK_RZEMIOSLA (E1, E2 i E3 zamknięte, E4 gotowy do startu). Plan NOWY_WYGLAD zrealizowany 2026-12-28; plan USPRAWNIENIA_PANELU ma wszystkie etapy zamknięte i wydane, czeka na odbiór i zamknięcie. Główny model pracy to Opus 5.6, subagentów Sonnet 5.6 (D-95); na 5.6 skille wyzwalają się
 14 na 14 ([pomiar](archiwum/pomiary/EVAL_TRIGGERS_2026-12-21.md)), a 12 z 13 zachowań przeszło bez poprawek.
 PANEL_CODEX wstrzymany 2026-10-27 decyzją Łukasza.
 Push do `main` uruchamia testy rdzenia i adapterów (`testy.yml`), chyba że zmienia tylko `docs/` albo `site/`. Opinii spoza projektu nadal nie ma.
@@ -140,7 +140,7 @@ Push do `main` uruchamia testy rdzenia i adapterów (`testy.yml`), chyba że zmi
 
 - **Aktywny plan: [SLOWNIK_RZEMIOSLA](plany/SLOWNIK_RZEMIOSLA/STATUS.md)** (ZAAKCEPTOWANY 2026-12-28, 5 etapów, Opus 5.6) —
   skill `craft-anchors` jako komponent opcjonalny: po jednym „tak” kopia w katalogu skilli projektu, po „nie” żadnego śladu.
-  E1 zamknięty 2026-12-28, bramka przeszła ([pomiar](plany/SLOWNIK_RZEMIOSLA/POMIAR_E1.md)); E2 (mechanizm kopii, `core/process/craft-vocabulary.js`) zamknięty 2026-12-28, niewydany; E3 (pytanie i przełącznik) gotowy do startu. Potem LEKKA_INSTALACJA.
+  E1 zamknięty 2026-12-28, bramka przeszła ([pomiar](plany/SLOWNIK_RZEMIOSLA/POMIAR_E1.md)); E2 (mechanizm kopii, `core/process/craft-vocabulary.js`) zamknięty 2026-12-28, niewydany; E3 (jedno pytanie, frazy i przycisk w „Pomocy”) zamknięty 2026-12-28, niewydany; E4 (pomiar samoczynnego włączania) gotowy do startu. Potem LEKKA_INSTALACJA.
 - **Czeka na odbiór i zamknięcie: [USPRAWNIENIA_PANELU](plany/USPRAWNIENIA_PANELU/STATUS.md)** — ZAAKCEPTOWANY 2026-12-22, 8 etapów:
   wszystkie zamknięte i wydane w 4.0.0, otwarty do odbioru. W panelu 0.27.0: E4 (jeden pas na pytanie, pracę i wynik, „Panel” na pasku planu),
   E5 („Teraz” na wejściu, komendy w kaflach) i E6 (Koszty z Oszczędnościami i „Kontekstem”, Dokumenty, Mapa ze startem etapu, Pomoc).

@@ -16,8 +16,11 @@ import { buildPhrase, isReadOnlyPhrase, searchSheet } from './core/phrases.mjs'
 import type { Phrase, SheetRow } from './core/phrases.mjs'
 import { FORMS, MODS, MOD_FORMS } from './core/commands.mjs'
 import type { Mod } from './core/commands.mjs'
+import { CRAFT_ABOUT, craftNext, craftWords, isCraftSought } from './core/craft.mjs'
+import type { CraftState } from './core/craft.mjs'
 import { translator } from './core/lang.mjs'
 import { EN as COMMAND_WORDS } from './core/words-commands.mjs'
+import { EN as CRAFT_WORDS } from './core/words-craft.mjs'
 import { EN } from './core/words-help.mjs'
 import { sceneHelp } from './core/scene-help.mjs'
 import type { PanelIcon } from './core/trail.mjs'
@@ -26,7 +29,7 @@ import { TABS } from './pane-parts'
 import type { Ctx, Parts, TabView } from './pane-parts'
 import type { TrailCell } from './trail-draw'
 
-const tr = translator(EN, COMMAND_WORDS) // the mods and their forms are named by commands.mjs
+const tr = translator(EN, CRAFT_WORDS, COMMAND_WORDS) // the mods and their forms are named by commands.mjs
 
 const wordsIn = (query: string) => query.toLowerCase().split(/\s+/).filter(Boolean)
 const formsOf = (m: Mod) => MOD_FORMS.filter((f) => f.mod === m.id)
@@ -56,6 +59,8 @@ export type HelpCtx = {
   data: PaneData
   query: string
   fills: Record<string, string>
+  craft: CraftState | null // the craft vocabulary in this project (SLOWNIK_RZEMIOSLA E3); null: not read
+  prepareCraft: (isOn: boolean) => void // through a card, like every switch
   setQuery: (q: string) => void
   pressPhrase: (phrase: string, text: string, effect: string) => void // a reading phrase goes at once, any other by a card
   setFill: (phrase: string, v: string) => void
@@ -166,6 +171,16 @@ export function helpTab(c: Ctx, p: Parts, s: HelpCtx): TabView {
     ], first ? btn(`open-mod-${m.id}`, isOff ? tr`Jak go dodać` : tr`Otwórz`, 'secondary', () => s.openForm(first.command)) : [])
   }
 
+  // ---------- the craft vocabulary ----------
+  // The state in words and one button that turns it the other way; no tool in the project: the words alone
+  const craftSection = (state: CraftState) => {
+    const isOn = craftNext(state)
+    return titled('craft', PANEL_ICONS.palette!, tr`Słownik rzemiosła`, tr(CRAFT_ABOUT), [
+      <Box key="craft-state"><Text bold color={THEME.title}>{craftWords(state)}</Text></Box>,
+      ...(isOn === null ? [] : [<Box key="craft-act" flexDirection="row">{act('craft-switch', isOn ? tr`Włącz…` : tr`Wyłącz…`, 'play', 'main', () => s.prepareCraft(isOn))}</Box>]),
+    ])
+  }
+
   // ---------- the tab ----------
   const hit = d.sheet.reason ? { commands: [], phrases: [] } : searchSheet(d.sheet, q)
   const placed: Placed[] = hit.phrases.map((ph) => [ph, d.sheet.phrases.indexOf(ph)] as const)
@@ -174,7 +189,8 @@ export function helpTab(c: Ctx, p: Parts, s: HelpCtx): TabView {
   const [cells, words] = [ready.filter(isSendable), ready.filter((x) => !isSendable(x))]
   const toFill = placed.filter(([ph]) => ph.isTemplate)
   const mods = searchMods(q)
-  const isNothing = hit.commands.length + placed.length + mods.length === 0
+  const craft = s.craft && isCraftSought(q) ? s.craft : null
+  const isNothing = hit.commands.length + placed.length + mods.length === 0 && !craft
 
   const all = d.sheet.phrases
   const nReading = all.filter((ph) => isReadOnlyPhrase(ph.phrase)).length
@@ -192,6 +208,7 @@ export function helpTab(c: Ctx, p: Parts, s: HelpCtx): TabView {
       ...(ready.length ? [titled('phrases-ready', PANEL_ICONS.calls!, tr`Gotowe frazy`, '', // each tile says whether it goes at once or after "Tak"
         [...(cells.length ? [<Box key="phrases-cells" flexDirection="column">{draw.grid('phrases-grid', cells.map(phraseCell))}</Box>] : []), ...words.map(unsent)])] : []),
       ...(toFill.length ? [titled('phrases-fill', PANEL_ICONS.doc!, tr`Do uzupełnienia`, tr`Wpisz brakującą część, sprawdź podgląd i przygotuj kartę.`, toFill.map(fillForm))] : []),
+      ...(craft ? [craftSection(craft)] : []),
       ...(placed.length ? [folded('effects', PANEL_ICONS.lifebuoy!, tr`Co robi każda fraza`, String(placed.length), () => placed.map(effectRow))] : []),
       ...(hit.commands.length ? [folded('sheet', PANEL_ICONS.commands!, tr`Ściąga komend`, `${hit.commands.length} · ${tr`docs/KOMENDY.md`}`, () => [
         <Text key="sheet-about" color={THEME.body}>{tr`„Otwórz” pokazuje formularz na górze zakładki Komendy.`}</Text>, ...hit.commands.map(commandRow)])] : []),

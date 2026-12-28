@@ -3,6 +3,7 @@ import type { On } from 'claude-code'
 import { FORMS } from './core/commands.mjs'
 import { setLanguage } from './core/lang.mjs'
 import { EN as BAR } from './core/words-bar.mjs'
+import { EN as CRAFT } from './core/words-craft.mjs'
 import { EN as FLOW_WORDS } from './core/words-flow.mjs'
 import { EN as HELP } from './core/words-help.mjs'
 import { EN as MAP } from './core/words-map.mjs'
@@ -368,7 +369,7 @@ const EXTRA: Screen[] = [
 // pricing.mjs's sentence is part B's: a list of the project's own takes its place in the map's foot
 const PRICES = { [`${CWD}/.claude/relai/panel/cennik.json`]: JSON.stringify({ v: 1, versions: [{ date: '2026-12-23', source: 'API price list', from: Date.UTC(2026, 11, 23), models: { 'claude-opus-5-6': { input: 5, output: 25 } } }] }) }
 for (const s of EXTRA) if (s.tab === 'map') { s.english = { ...s.english, ...PRICES }; s.polish = { ...s.polish, ...PRICES } }
-const PAIRS = [BAR, FLOW_WORDS, HELP, MAP, SCENE_MAP, SIGNPOST]
+const PAIRS = [BAR, CRAFT, FLOW_WORDS, HELP, MAP, SCENE_MAP, SIGNPOST]
 describe('screens beyond the guard’s', () => guard(EXTRA, [], PAIRS))
 
 describe('a card with a warning, and the second step of a card', () => {

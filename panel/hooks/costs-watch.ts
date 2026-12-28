@@ -80,7 +80,7 @@ export function settleCosts(h: Host): Promise<void> {
 // A tab the person opens shows the project as it is now; the costs, the dearest to reckon, are
 // asked first whether anything moved
 export function freshen(tab: PanelView) {
-  if (tab === 'help') return
+  if (tab === 'help') return bump('craft')
   if (tab === 'costs') {
     doubtCosts()
     return bump('limits', 'savings')

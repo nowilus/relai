@@ -1,6 +1,6 @@
 # SPEC — `docs/USTAWIENIA.md`
 
-Zawartość: Rola · Odbiorca · Warstwy ustawień (D-23) · Struktura pliku · Wiersz to jedna decyzja, jednym zdaniem (od 1.6.0) · Wpisy tworzone przy inicjalizacji · Wiersz `Rotacja dokumentów` (od 1.2.0) · Wiersz `Budżet startu sesji` (od 1.6.0) · Wiersz `Przegląd spraw człowieka` (od 1.7.0) · Wiersz `Artefakty robocze` (od 1.8.0) · Wiersz `Lista modeli` (od 1.9.0) · Wiersz `Tryb ciągły` (od 2.2.0) · Wiersze `Próg limitu` i `Próg limitu tygodnia` (od 2.9.0) · Wiersz `Humanizacja` (od 3.1.0) · Wiersze warstwy globalnej (od 2.3.0) · Rotacja ustawień (od 1.7.0) · Katalog progów (od 1.7.0) · Polityka aktualizacji · Co tu trafia, a co nie · Zakazy · Przykład (projekt polski).
+Zawartość: Rola · Odbiorca · Warstwy ustawień (D-23) · Struktura pliku · Wiersz to jedna decyzja, jednym zdaniem (od 1.6.0) · Wpisy tworzone przy inicjalizacji · Wiersz `Rotacja dokumentów` (od 1.2.0) · Wiersz `Budżet startu sesji` (od 1.6.0) · Wiersz `Przegląd spraw człowieka` (od 1.7.0) · Wiersz `Artefakty robocze` (od 1.8.0) · Wiersz `Lista modeli` (od 1.9.0) · Wiersz `Tryb ciągły` (od 2.2.0) · Wiersze `Próg limitu` i `Próg limitu tygodnia` (od 2.9.0) · Wiersz `Humanizacja` (od 3.1.0) · Wiersz `Słownik rzemiosła` (od 4.2.0) · Wiersze warstwy globalnej (od 2.3.0) · Rotacja ustawień (od 1.7.0) · Katalog progów (od 1.7.0) · Polityka aktualizacji · Co tu trafia, a co nie · Zakazy · Przykład (projekt polski).
 
 Specyfikacja dla LLM (D-60). Nie kopiuj tego pliku. Wygeneruj `docs/USTAWIENIA.md` **w języku
 projektu** (`docs/SETTINGS.md` dla projektu angielskiego).
@@ -91,7 +91,7 @@ sesji, zanim skrócisz wiersz.
 
 ### Wiersze czytane maszynowo — tej reguły nie dotyczą
 
-Dwanaście wierszy ma **zamknięty format** opisany niżej w tej specyfikacji i jest parsowanych przez hooki, skrypty rdzenia albo procedurę sesji:
+Trzynaście wierszy ma **zamknięty format** opisany niżej w tej specyfikacji i jest parsowanych przez hooki, skrypty rdzenia albo procedurę sesji:
 
 | Wiersz | Czyta go |
 |---|---|
@@ -107,12 +107,13 @@ Dwanaście wierszy ma **zamknięty format** opisany niżej w tej specyfikacji i 
 | `Humanizacja` | komenda `/relai-humanize` przez `core/process/humanize-mode.js` (od 3.1.0, wiersz z wywiadu przy pierwszym użyciu) oraz hook `humanize-continuous` w Claude Code: `UserPromptSubmit` dla zakresów `czat` i `zewnętrzne`, `PostToolUse` po zapisie dokumentu dla zakresu `dokumenty` |
 | `Zakres testów` | procedura zakresu testów sesji (`relai-core/test-scope.md`): wyłącznik i próg delegacji oceny wpływu do subagenta (od 3.11.0) |
 | `Mapa testów` | ta sama procedura: `brak` znaczy, że człowiek odmówił mapy i propozycja nie wraca (od 3.11.0) |
+| `Słownik rzemiosła` | hook startu sesji i narzędzie `craft-vocabulary.js`: kopia skilla `craft-anchors` w projekcie (od 4.2.0) |
 
 **Ich nie skracasz.** Człony rozdzielone `·` wyglądają jak rozwlekłość, a są składnią: usunięcie
 członu zmienia próg na domyślny, a przeredagowanie kotwicy na początku komórki **wycisza mechanizm
 w ciszy** (L-0025). Skrócenie, które wyłącza pomiar albo rotację, jest defektem, nie oszczędnością.
 
-**Nie schodzą też do archiwum** (od 1.7.0) — te dwanaście oraz **`Język projektu`**, razem trzynaście
+**Nie schodzą też do archiwum** (od 1.7.0) — te trzynaście oraz **`Język projektu`**, razem czternaście
 wierszy wypisanych z nazwy w sekcji „Rotacja ustawień". `Język projektu` nie jest parsowany przez
 żaden hook, ale rozstrzyga, w jakim języku powstają dokumenty i pliki archiwum; jego nieobecność
 kończy się tym samym co brak wiersza czytanego maszynowo — mechanizm robi coś innego, niż projekt
@@ -146,6 +147,9 @@ wspomniana w prozie środka komórki nie jest wyborem profilu i celowo nie dzia�
 Wiersz **`Humanizacja`** (od 3.1.0) **nie powstaje** przy inicjalizacji ani przy `/relai-update`:
 zapisuje go wywiad przy pierwszym `/relai-humanize`, a jego brak jest sygnałem, że wywiadu jeszcze
 nie było.
+
+Wiersz **`Słownik rzemiosła`** (od 4.2.0) powstaje z odpowiedzi na osobne pytanie, zadane raz po
+wygenerowaniu struktury (sekcja niżej, aneks do D-20) — nigdy z wartości domyślnej.
 
 Wiersz **`Podejście do testów`** powstaje dopiero przy pierwszym kodzie w profilu `app` (D-25) —
 nie przy inicjalizacji. Jego obecność wycisza pytanie o testy, więc nazwy tego wiersza też nie
@@ -682,6 +686,72 @@ który ma testy. `Mapa testów` — gdy człowiek przyjmie albo odrzuci szkic ma
 `Podejście do testów` mówi, kiedy test powstaje pierwszy; te dwa wiersze — które testy się
 uruchamia.
 
+## Wiersz `Słownik rzemiosła` (od 4.2.0)
+
+Skill `craft-anchors` — fachowe zwroty i kontrole dla obrazów, filmów i ekranów aplikacji — jest
+w RelAI opcjonalny. Ten wiersz mówi, czy projekt go ma. Kopia skilla w katalogu skilli projektu jest
+pamięcią podręczną wiersza: hook startu sesji i narzędzie niżej uzgadniają ją z nim same.
+
+```
+| 2026-12-28 | Słownik rzemiosła | włączony |
+```
+
+**Nazwa w komórce `Czego dotyczy`:** `Słownik rzemiosła` (EN: `Craft vocabulary`). Komórka
+`Decyzja` jest czytana od **początku**, zamknięta lista brzmień, ogonki opcjonalne przy odczycie:
+
+| Wartość (PL / EN) | Znaczenie |
+|---|---|
+| `włączony` (`on`) | w projekcie leży kopia skilla, poza gitem; start sesji ją odświeża |
+| `wyłączony` (`off`) | kopii nie ma; pytanie nie wraca |
+
+**Brak wiersza** znaczy, że nikt jeszcze nie odpowiedział: nic się nie kopiuje. **Wartość spoza
+listy** → cisza: niczego nie kopiuje i niczego nie usuwa. Wiersz projektu wygrywa z wierszem
+w `~/.claude/relai/USTAWIENIA.md`; literówka w projekcie nie uruchamia wartości globalnej.
+
+**Wiersz zapisuje wyłącznie narzędzie**, nigdy edycja ręczna modelu — razem z wierszem robi albo
+usuwa kopię:
+
+```
+node .claude/relai/tools/craft-vocabulary.js status
+node .claude/relai/tools/craft-vocabulary.js on --narzedzie claude-code
+node .claude/relai/tools/craft-vocabulary.js off
+```
+
+Wartość `--narzedzie` to narzędzie tej sesji: `claude-code` w Claude Code, `codex` w Codeksie,
+`cursor` w Cursorze. Wynik to JSON na stdout; kod 0 — zrobione, 1 — błąd zapisu, 2 — odmowa przed
+zapisem, przy 1 i 2 powód stoi w polu `blad`. Polecenia nie powtarzasz i wiersza nie dopisujesz sam.
+
+| W wyniku | Co mówisz człowiekowi |
+|---|---|
+| pole `wskazowka` | jej treść: od kiedy skill jest widoczny (w Claude Code nowy `.claude/skills/` widać po `/reload-skills` albo w nowej sesji) |
+| `kopia.co` = `cudzy-katalog` | wiersz zapisany, ale w `kopia.katalog` leży własny skill człowieka o tej nazwie i RelAI go nie rusza |
+| `usuniete` po `off` | które kopie zniknęły; w trwającej sesji skill może jeszcze stać na liście, wywołanie da `Unknown skill` |
+
+### Pytanie — jedno na projekt
+
+Pada w trzech miejscach: po wygenerowaniu struktury nowego projektu, po `/relai-adopt`
+i w `/relai-update`. Jest **osobne** od trzech pytań startowych (aneks do D-20).
+
+1. `status` → `zrodlo` inne niż `brak` (`projekt` albo `globalnie`) → **nie pytasz i nic nie
+   mówisz**, także przy wartości spoza listy. Brak pliku narzędzia → nie pytasz; zada je
+   `/relai-update`.
+2. Sesja nieinteraktywna → nie pytasz i **nie zapisujesz wiersza**; brak odpowiedzi nie jest
+   odpowiedzią „nie”.
+3. Jedno pytanie w języku projektu (AskUserQuestion, dwie opcje, bez rekomendacji):
+
+   | | Polski | English |
+   |---|---|---|
+   | Pytanie | Dołączyć do projektu słownik rzemiosła, czyli skill do lepszych grafik i interfejsów? | Add the craft vocabulary to this project, a skill for better graphics and interfaces? |
+   | Tak | w projekcie powstaje kopia skilla `craft-anchors`, poza gitem; wyłączysz ją zdaniem „wyłącz słownik rzemiosła” | a copy of the `craft-anchors` skill is placed in the project, outside git; “turn off the craft vocabulary” removes it |
+   | Nie | nic nie powstaje i pytanie nie wraca; włączysz go zdaniem „włącz słownik rzemiosła” | nothing is added and the question does not come back; “turn on the craft vocabulary” adds it |
+
+4. „Tak” → `on`, „nie” → `off`; **obie** odpowiedzi zapisują wiersz. Człowiek pominął pytanie →
+   nie zapisujesz nic.
+
+Zmiana zdania: frazy „włącz słownik rzemiosła” / „turn on the craft vocabulary” i „wyłącz słownik
+rzemiosła” / „turn off the craft vocabulary”, a w Claude Code także przycisk w zakładce „Pomoc”
+panelu `relai-panel`.
+
 ## Wiersze warstwy globalnej (od 2.3.0)
 
 Dwa wiersze mieszkają **wyłącznie** w `~/.claude/relai/USTAWIENIA.md`, bo dotyczą człowieka i jego
@@ -778,7 +848,7 @@ sesji. Rotacja ustawień nie jest trzecim wejściem i **nie dokłada własnego k
 `docs/archiwum/ustawienia/USTAWIENIA_<data-rotacji>.md`, bajt w bajt, procedurą dwufazową z sumą
 kontrolną. Pod tabelą sekcji zostaje **jedna** linia-odsyłacz na rotację.
 
-**Czego nie ruszasz nigdy — trzynaście wierszy, z nazwy:**
+**Czego nie ruszasz nigdy — czternaście wierszy, z nazwy:**
 
 | Wiersz | Dlaczego zostaje |
 |---|---|
@@ -794,6 +864,7 @@ kontrolną. Pod tabelą sekcji zostaje **jedna** linia-odsyłacz na rotację.
 | `Humanizacja` | czyta go `/relai-humanize`; bez niego komenda wraca do wywiadu, o który człowiek już raz odpowiedział |
 | `Zakres testów` | czyta go procedura zakresu testów; bez niego próg delegacji wraca do domyślnego, a wyłączenie znika |
 | `Mapa testów` | wartość `brak` zamyka propozycję mapy; bez niej propozycja wraca, choć człowiek już odmówił |
+| `Słownik rzemiosła` | czyta go hook startu sesji; bez niego kopia skilla przestaje się odświeżać, a pytanie wraca |
 | `Język projektu` | rozstrzyga język dokumentów i nazwy plików archiwum |
 
 Zostają **niezależnie od wieku** i niezależnie od tego, czy ktoś przeniósł je do sekcji „Ustawienia
@@ -905,7 +976,7 @@ zgody na wyjątki od reguł domyślnych, wybrany kierunek designu.
   środowiskowej i miejsce, gdzie trzymany jest sekret, nigdy wartość.
 - Nie usuwasz wierszy z tabeli. Rotacja ustawień usunięciem nie jest: przenosi wiersze **wycofane**
   bajt w bajt i zostawia po nich linię-odsyłacz z sumą kontrolną.
-- Nie przenosisz do archiwum dziewięciu wierszy wypisanych z nazwy w sekcji „Rotacja ustawień" — także
+- Nie przenosisz do archiwum wierszy wypisanych z nazwy w sekcji „Rotacja ustawień" — także
   wtedy, gdy stoją w „Ustawieniach wycofanych".
 - Nie zmieniasz brzmienia linii `Wersja RelAI:` — jest wykrywana dosłownie.
 

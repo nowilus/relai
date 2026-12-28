@@ -2,6 +2,7 @@ import { describe, expect, test } from 'claude-code/testing'
 import { setLanguage } from './core/lang.mjs'
 import { EN as BAR } from './core/words-bar.mjs'
 import { EN as COMMAND_WORDS } from './core/words-commands.mjs'
+import { EN as CRAFT } from './core/words-craft.mjs'
 import { EN as FLOW_WORDS } from './core/words-flow.mjs'
 import { EN as HELP } from './core/words-help.mjs'
 import { EN as MAP } from './core/words-map.mjs'
@@ -142,7 +143,7 @@ const SCREENS: Screen[] = priced([
 const NOT_YET: string[] = []
 // The roles of a crew are the values /relai-crew takes: the same in both languages
 const VALUES = { 'coder tester reviewer': 'coder tester reviewer' }
-const PAIRS: Readonly<Record<string, string>>[] = [BAR, COMMAND_WORDS, FLOW_WORDS, HELP, MAP, SCENE_MAP, SIGNPOST, THEME_WORDS, VALUES]
+const PAIRS: Readonly<Record<string, string>>[] = [BAR, CRAFT, COMMAND_WORDS, FLOW_WORDS, HELP, MAP, SCENE_MAP, SIGNPOST, THEME_WORDS, VALUES]
 
 describe('Map, Help and the plan bar', () => guard(SCREENS, NOT_YET, PAIRS))
 

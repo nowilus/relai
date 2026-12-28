@@ -25,10 +25,10 @@ import { crewWaves } from './flow.mjs';
  * @typedef {{ label: string, value: string, tone?: 'ok' | 'warn' }} Fact
  * @typedef {{ question: string, facts: Fact[] }} Step
  * @typedef {{ kind: 'clear' } | { kind: 'command', command: string, args: string } | { kind: 'submit', text: string }
- *   | { kind: 'write', path: string, text: string, expected?: string }
+ *   | { kind: 'write', path: string, text: string, expected?: string } | { kind: 'craft', isOn: boolean }
  *   | { kind: 'newSession', command: string, args: string, topic: string, stage: string, name: string, card: string }} Action
  *   write: a path relative to the project root, `expected` the text a crew's file held when its
- *   draft was opened; newSession: a new desktop session with the command
+ *   draft was opened; craft: the switch of the craft vocabulary (craft.mjs); newSession: a new desktop session with the command
  *   ready in it, the card's consent left in consentPath(topic, stage)
  * @typedef {'open' | 'second' | 'confirmed' | 'cancelled'} CardState
  * @typedef {{ topic: string, stage: string, statusPath: string, status: string, isActive: boolean }} StageRef
@@ -57,7 +57,7 @@ export const cardTitle = (title) => tr(title);
 /** The consent token /relai-stage reads; only a card's send carries it (P-022). */
 export const CONSENT_FLAG = '--zgoda-panelu';
 
-/** The only process the panel runs: the clean report as JSON. Nothing from a form enters it. */
+/** The clean report as JSON: a closed argv, nothing from a form enters it. */
 export const CLEAN_ARGV = Object.freeze(['node', '.claude/relai/tools/clean-work.js', 'raport', '--json']);
 
 /** Closed lists of a crew task, as core/process/crew.js knows them. */

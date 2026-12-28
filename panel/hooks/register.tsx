@@ -78,7 +78,7 @@ import { NO_PATHS, docsData, turnPaths } from './docs-shelf'
 import { changeLimit, limitRows, savingsData } from './limits'
 import { contextNow } from './context-now'
 import { barIo, fileConsent, offersStart, prepareStage, stageFromLink, showSession, takeHandoff } from './stage-session'
-import { abandonCrew, confirmCrew, dropDraft, editCrew, editTask, loadClean, mutePricing, PLAN_CARD, preparePlan, preparePricing, pressPhrase, runStep, saveMerges, sendCommand } from './pane-acts'
+import { abandonCrew, confirmCrew, dropDraft, editCrew, editTask, loadClean, mutePricing, PLAN_CARD, prepareCraft, preparePlan, preparePricing, pressPhrase, readCraft, runStep, saveMerges, sendCommand } from './pane-acts'
 import { carry, chooseFocus, followFocus, syncSession } from './session-focus'
 
 type $T = EngineInterface
@@ -509,6 +509,7 @@ export const register: Register = (on) => {
     const at = await $.clock.now()
     const [figures, crowd] = isNow ? await Promise.all([remember('figures', `${key('figures')}|${S.work.tag}`, () => nowFigures(host)), read($, live)]) : [null, AT_REST]
     const costs = tab === 'costs' ? await remember('costs', key('costs'), () => readCosts(host)) : null
+    const craft = tab === 'help' ? await remember('craft', key('craft'), () => readCraft(host)) : null
     const map = tab === 'map' ? await remember('map', key('map'), () => mapData(host)) : null
     const [savings, savingsNow, context] = costs ? await Promise.all([remember('savings', key('savings'), () => savingsData(host)).catch(() => null), read($, savingsFilter), remember('context', key('context'), () => contextNow(host))]) : [null, 'chat' as const, null]
     const [pickNow, modeNow, filterNow, layoutNow, pageNow, changedNow, liveNow, listNow] = tab === 'docs'
@@ -581,7 +582,8 @@ export const register: Register = (on) => {
         dropDraft: (run) => { attempt($, tr`Nie porzucono zmian przebiegu ${run}`, abandonCrew(host, run)) },
         confirmCrew: (run) => { attempt($, tr(NO_CARD), confirmCrew(host, run)) },
       }) : helpTab(c, p, {
-        data: d, query: q, fills: filled,
+        data: d, query: q, fills: filled, craft,
+        prepareCraft: (isOn) => { attempt($, tr(NO_CARD), prepareCraft(host, isOn)) },
         setQuery: (x) => { void update($, query, () => x) },
         pressPhrase: (phrase, text, effect) => {
           const send = async () => { const sending = pressPhrase(host, phrase, text, effect); attempt($, tr`Nie wysłano „${text}”`, sending); return sending }

@@ -6,9 +6,10 @@ description: >
   (docs/USTAWIENIA.md contains "Wersja RelAI" / "RelAI version"), reads state, journal, lessons
   and settings when it is, and offers the structure when it is not. Phrases (Polish): "zacznijmy
   projekt", "nowy projekt", "zainicjuj projekt", "dodaj RelAI", "co to za projekt", "kończymy na
-  dziś", "kontynuujemy pracę", "sprawdź status", "jak stoimy", "zapisz pracę"; English: "start
+  dziś", "kontynuujemy pracę", "sprawdź status", "jak stoimy", "zapisz pracę",
+  "włącz słownik rzemiosła", "wyłącz słownik rzemiosła"; English: "start
   project", "new project", "set up RelAI", "wrapping up", "let's continue", "status check", "save
-  my work". Also covers guest mode, the closing ritual, lessons after corrections and profile
+  my work", "turn on the craft vocabulary", "turn off the craft vocabulary". Also covers guest mode, the closing ritual, lessons after corrections and profile
   rules. Plans: relai-planning.
 ---
 
@@ -242,6 +243,17 @@ Otwórz **`limit-checkpoint.md`** i wykonaj procedurę krok po kroku: testy, com
 plik wznowienia, znacznik `ZAPIS GOTOWY`. Fraza z karty limitu niesie zgodę na commit lokalny;
 wpisana ręcznie — pytasz o commit raz.
 
+### „włącz słownik rzemiosła" / „turn on the craft vocabulary" i „wyłącz słownik rzemiosła" / „turn off the craft vocabulary"
+
+Fraza jest zgodą — nie pytasz drugi raz. Uruchamiasz jedno polecenie:
+`node .claude/relai/tools/craft-vocabulary.js on --narzedzie <narzędzie>` (`claude-code` w Claude
+Code, `codex` w Codeksie, `cursor` w Cursorze) albo
+`node .claude/relai/tools/craft-vocabulary.js off`. Wiersza `Słownik rzemiosła` w ustawieniach nie
+piszesz ręcznie i kopii skilla nie kasujesz sam. Odpowiadasz w 1–2 zdaniach z JSON-a: stan, treść
+pola `wskazowka`; `kopia.co` = `cudzy-katalog` → wiersz zapisany, ale własny skill użytkownika
+w `kopia.katalog` zostaje nietknięty; kod inny niż 0 → powód z pola `blad`, bez powtarzania.
+Pliku narzędzia nie ma → powiedz, że projekt czeka na aktualizację pluginu RelAI i nową sesję.
+
 ---
 
 ## Granice tego skilla
@@ -249,7 +261,8 @@ wpisana ręcznie — pytasz o commit raz.
 - Kasujesz i nadpisujesz wyłącznie to, co RelAI utworzył w tej sesji.
 - Wiersz `Propozycja RelAI poza projektem` = `nie proponuj` → żadnej propozycji inicjalizacji ani
   adopcji, także „przy okazji" innego tematu.
-- Pytania startowe: najwyżej trzy, w jednym wywołaniu (D-20).
+- Pytania startowe: najwyżej trzy, w jednym wywołaniu (D-20); pytanie o słownik rzemiosła pada
+  osobno, raz na projekt, po wygenerowaniu struktury (aneks do D-20).
 - Lekcje i aktualizacje STATE/DZIENNIKA zapisujesz bez pytania; reguły w `CLAUDE.md` i zamrożenie
   decyzji — dopiero po zgodzie człowieka.
 - Sekrety wyłącznie w `.env` objętym `.gitignore`, nigdy w plikach śledzonych (D-42).

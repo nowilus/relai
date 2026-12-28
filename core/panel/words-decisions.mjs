@@ -30,6 +30,10 @@ export const EN = Object.freeze({
   'ta sama klasa': 'same class',
   'wyższa klasa': 'higher class',
 
+  // The craft vocabulary (craft.mjs): its cards' titles, said by cardTitle()
+  'Włącz słownik rzemiosła': 'Turn on the craft vocabulary',
+  'Wyłącz słownik rzemiosła': 'Turn off the craft vocabulary',
+
   // The stage card
   '{1} z E{2}': '{1} of E{2}',
   'nowa, obok tej — zapyta tam o start; ta sesja zostaje': 'new, beside this one: it asks there before starting; this session stays',

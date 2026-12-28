@@ -12,7 +12,7 @@ Zapytaj **zwykłym tekstem**, krótko: czym jest RelAI (framework dokumentacyjno
 pamięta ustalenia, decyzje i stan między sesjami), co konkretnie powstanie (`CLAUDE.md`, `README.md`
 i `docs/` z sześcioma dokumentami) i że nic poza tym nie zostanie utworzone — w Claude Code
 dochodzi jeszcze włączenie RelAI w tym projekcie (`.claude/settings.local.json`, przy gicie linia
-w `.worktreeinclude`; sekcja 3). Poproś o zgodę.
+w `.worktreeinclude`; sekcja 3b). Poproś o zgodę.
 
 - **Zgoda** → punkt 2.
 - **Odmowa** → utwórz `.claude/relai.json` o treści `{"mode":"guest"}`, potwierdź jednym zdaniem
@@ -145,8 +145,20 @@ Zasady generacji:
 - Podfolderów `docs/plany/`, `docs/fixy/`, `docs/archiwum/`, `docs/zasoby/` **nie** twórz na zapas —
   powstają, gdy pojawia się pierwsza zawartość (D-11).
 - Datę bierz z kontekstu sesji, nigdy z pamięci modelu.
-- Po zapisie: gdy wybrano git, wykonaj `git init` (jeśli trzeba) i **jeden** commit
+- Po zapisie i po pytaniu z sekcji 3a: gdy wybrano git, wykonaj `git init` (jeśli trzeba) i **jeden** commit
   `chore: initialize RelAI project structure`. Bez pytania o commit — to część inicjalizacji.
+
+### 3a. Pytanie o słownik rzemiosła — osobno, po plikach, przed commitem
+
+Gdy osiem dokumentów jest już zapisanych, zadaj **jedno osobne pytanie** tak/nie: czy dołączyć do
+projektu słownik rzemiosła (skill `craft-anchors` do lepszych grafik i interfejsów). Nie wchodzi
+do paczki z sekcji 2 (aneks do D-20). Warunki, brzmienie i zapis odpowiedzi: sekcja „Pytanie — jedno
+na projekt” w `.claude/relai/templates/SPEC_USTAWIENIA.md`. W skrócie: najpierw
+`node .claude/relai/tools/craft-vocabulary.js status`; `zrodlo` inne niż `brak` albo sesja
+nieinteraktywna → nie pytasz i nic nie zapisujesz; odpowiedź zapisuje wyłącznie to narzędzie
+(`on --narzedzie …` albo `off`).
+
+### 3b. Włączenie RelAI w projekcie
 
 **Włączenie RelAI w tym projekcie — tylko Claude Code** (w Codeksie i Cursorze ten akapit
 pomijasz w całości), po commicie, w ramach zgody z punktu 1:
@@ -175,7 +187,8 @@ Plik `.worktreeinclude` zostaje poza commitem inicjalizacji — jego commit nale
 
 Trzy–pięć zdań: co powstało, co robi każdy dokument, co się dzieje dalej („od teraz mówisz normalnie
 — dokumenty aktualizują się w ramach pracy"), plus zdanie o zapamiętanej preferencji globalnej.
-W Claude Code także zdanie o włączeniu RelAI w projekcie: wynik z sekcji 3 albo polecenie ręczne.
+W Claude Code także zdanie o włączeniu RelAI w projekcie: wynik z sekcji 3b albo polecenie ręczne.
+Po „tak” dla słownika rzemiosła także zdanie z pola `wskazowka`: od kiedy skill jest widoczny.
 Bez ozdobników i bez listy komend, których jeszcze nie ma.
 
 ---

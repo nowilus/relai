@@ -81,17 +81,17 @@ każdy z własnym `git init`, wypisane z nazwy w dzienniku.
 Każdy punkt Weryfikacji, który przeszedł, odhaczasz w `PROMPT_ETAP_3.md` (`- [ ]` → `- [x]`) zaraz po jego sprawdzeniu, nie na
 końcu etapu; punkt, który nie przeszedł, zostaje pusty.
 
-- [ ] Testy jednostkowe sekcji z `test-scope.js plan` (spodziewane: Rdzeń procesu, Panel rdzenia, Adapter Codex, Adapter Cursor, Spójność adapterów, Mod panel) zielone, każdy przebieg z `record`.
-- [ ] Na żywo, nowy projekt: struktura powstaje po trzech pytaniach, pytanie o słownik pada osobno po generacji; „tak” daje wiersz i kopię, „nie” daje wiersz i brak kopii.
-- [ ] Na żywo, pytanie pada raz: następna sesja, `/relai-update` i `/relai-adopt` w projekcie z wierszem o nic nie pytają. To samo przy wierszu tylko globalnym (podstawiony katalog domowy).
-- [ ] Sesja nieinteraktywna bez wiersza: brak pytania i brak wiersza.
-- [ ] Fraza i przycisk dają ten sam wynik: porównany wiersz i suma kopii po „włącz” i po „wyłącz”.
-- [ ] Panel: przycisk sprawdzony w działającej aplikacji zrzutem, po polsku i po angielsku; karta pokazuje, co się stanie; po „Tak” widać wynik.
-- [ ] Panel w projekcie bez `craft-vocabulary.js` w narzędziach: zrozumiałe zdanie zamiast błędu.
-- [ ] Trzy pytania startowe bez zmian: tekst sekcji „Paczka dokładnie trzech pytań (D-20)” w `new-project.md` bajt w bajt.
-- [ ] `node core/tools/validate-adapters.js`, `node adapters/codex/generate-skills.js --verify`, `node core/tools/sync-panel-core.js --check` i `node core/tools/release-check.js` zielone.
-- [ ] Pełny zestaw jednostkowy raz, przed commitem: `node .claude/relai/tools/test-scope.js plan --zamkniecie`, komendy z wyniku z `record`. Film wymaga `npm --prefix docs/zasoby/film/zrodla ci`; paczki kasujesz po przebiegu.
-- [ ] Katalog roboczy `.claude/relai/work/SLOWNIK_RZEMIOSLA/E3/` przejrzany raportem (`node .claude/relai/tools/clean-work.js raport`)
+- [x] Testy jednostkowe sekcji z `test-scope.js plan` (spodziewane: Rdzeń procesu, Panel rdzenia, Adapter Codex, Adapter Cursor, Spójność adapterów, Mod panel) zielone, każdy przebieg z `record`.
+- [x] Na żywo, nowy projekt: struktura powstaje po trzech pytaniach, pytanie o słownik pada osobno po generacji; „tak” daje wiersz i kopię, „nie” daje wiersz i brak kopii.
+- [x] Na żywo, pytanie pada raz: następna sesja, `/relai-update` i `/relai-adopt` w projekcie z wierszem o nic nie pytają. To samo przy wierszu tylko globalnym (podstawiony katalog domowy).
+- [x] Sesja nieinteraktywna bez wiersza: brak pytania i brak wiersza.
+- [x] Fraza i przycisk dają ten sam wynik: porównany wiersz i suma kopii po „włącz” i po „wyłącz”.
+- [x] Panel: przycisk sprawdzony w działającej aplikacji zrzutem, po polsku i po angielsku; karta pokazuje, co się stanie; po „Tak” widać wynik.
+- [x] Panel w projekcie bez `craft-vocabulary.js` w narzędziach: zrozumiałe zdanie zamiast błędu.
+- [x] Trzy pytania startowe bez zmian: tekst sekcji „Paczka dokładnie trzech pytań (D-20)” w `new-project.md` bajt w bajt.
+- [x] `node core/tools/validate-adapters.js`, `node adapters/codex/generate-skills.js --verify`, `node core/tools/sync-panel-core.js --check` i `node core/tools/release-check.js` zielone.
+- [x] Pełny zestaw jednostkowy raz, przed commitem: `node .claude/relai/tools/test-scope.js plan --zamkniecie`, komendy z wyniku z `record`. Film wymaga `npm --prefix docs/zasoby/film/zrodla ci`; paczki kasujesz po przebiegu.
+- [x] Katalog roboczy `.claude/relai/work/SLOWNIK_RZEMIOSLA/E3/` przejrzany raportem (`node .claude/relai/tools/clean-work.js raport`)
       i skasowany po „tak”, liczby przed i po we wpisie; projekty `%TEMP%/relai-slownik-e3-*` wypisane z nazwy i posprzątane.
 
 ## Na koniec (rytuał obowiązkowy — bez niego etap nie jest ukończony)
