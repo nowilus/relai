@@ -1341,3 +1341,36 @@ Autor: RelAI (Opus 5.6) + Lukasz
 **Do zrobienia przez człowieka:**
 
 - Decyzja, kto mierzy Cursora: Łukasz w aplikacji czy sesja przez CLI `agent` po zalogowaniu (przed E4).
+  *(rozstrzygnięte 2026-12-28 — nikt; Cursor pominięty w E4 decyzją Łukasza)*
+
+### 2026-12-28 — SLOWNIK_RZEMIOSLA E4 zamknięty: słownik włącza się sam w Claude Code, w Codeksie nie zawsze
+
+Autor: RelAI (Opus 5.6) + Lukasz
+
+**Zrobione:**
+
+- Zestaw w `core/evals/triggers.json`: 6 próśb i 4 kontrolne, z progiem zapisanym przed pomiarem. Projekt próbny `core/evals/fixtures/slownik` z wierszem „włączony”.
+- `core/tools/eval-triggers.js` zapisuje, czy mierzony skill był na liście sesji. Gdy go nie było, brak wywołania to „nie zmierzono”, a nie wynik.
+- [POMIAR_E4.md](plany/SLOWNIK_RZEMIOSLA/POMIAR_E4.md), [PROMPT_ETAP_5.md](plany/SLOWNIK_RZEMIOSLA/PROMPT_ETAP_5.md), lekcje L-0443 i L-0444. Linia „Aktywny plan” w `AGENTS.md` zrównana z `CLAUDE.md`.
+
+**Zweryfikowane — jak dokładnie:**
+
+- Claude Code 2.1.355, Sonnet 5.6 i Opus 5.6, 60 sesji: prośby 36 z 36, kontrolne 0 z 24, „nie zmierzono” 0. Skill na liście w każdej sesji. Koszt według CLI 21,44 USD, na subskrypcji.
+- Kontrola: przed sesją kopii nie ma, po niej jest ze znacznikiem RelAI. Ten sam projekt bez wiersza nie dostaje kopii ani pozycji na liście.
+- Codex 0.179.0, `gpt-6.2-sol`, sama kopia projektowa, 30 przebiegów: prośby 15 z 18, kontrolne 0 z 12. `craft-p6` (przeróbka opisu do Midjourney) 1 z 3, więc próg nie przechodzi. Łukasz przyjął ten wynik.
+- Codex z prywatną kopią obok, 30 przebiegów i jedna powtórka: prośby 18 z 18, kontrolne 1 z 12. Zawsze czytał kopię projektową.
+- Opis skilla bez zmian: Codex go modelowi nie wysyła, a w Claude Code próg przeszedł.
+- Ocena wpływu przed testami (subagent) wskazała, że nowe pole nie wpływało na werdykt, a test zestawu nie sprawdzał markera projektu. Oba poprawione.
+- Testy sekcji z `record`: Rdzeń procesu 670, Panel rdzenia 429, Spójność adapterów 3, bez porażek. Pełny zestaw zamknięcia: 21 komend, 0 porażek. Walidator, `test-scope.js check` i `release-check` zielone.
+- Katalog roboczy E4: przed 176 plików i 3,1 MB, po 0. Skasowane też 65 projektów `%TEMP%/relai-slownik-e4-*` (`z-wierszem`, `bez-wiersza`, `codex-lista` i 62 `codex-<seria>-<prośba>-r<n>`; 2269 plików, 10 MB),
+  transkrypty sesji próbnych Claude (66 plików, 36 MB) i `node_modules` filmu.
+
+**Świadomie odłożone:**
+
+- **Cursor niesprawdzony** („Start, bez Cursora”); bramka przeszła do E5.
+- Hook podpowiadający skill w Codeksie: nie powstaje, decyzja Łukasza.
+- Dlaczego E1 dał w Codeksie 0 z 6: nie mierzyłem. Inna była i nazwa skilla, i prośba.
+- Zapisy sesji próbnych Codeksa zostały w `~/.codex/sessions/2026/12/28/`.
+- `docs/USTAWIENIA.md` ma 6,2 KB przy progu 6 KB; rotacja czeka na zgodę.
+
+**Do zrobienia przez człowieka:** —

@@ -748,6 +748,16 @@ w wyzwalacz, przed pracą doczytujesz pełne brzmienie zasady z sekcji „Pełne
 - **Trigger:** SLOWNIK_RZEMIOSLA E3. Etykieta „Zapis” na nowej karcie panelu miała już w innym słowniku inne tłumaczenie, a tytuł karty nie miał pary wcale i zostałby polski w projekcie angielskim.
 - **Zasada (zasada 7):** zanim dodasz polski tekst do panelu, szukasz go we wszystkich `words-*.mjs`; tekst już zajęty dostaje inne słowo, a nowy stan ekranu wchodzi do `english*.test.ts` w tej samej zmianie.
 
+### L-0443 — Prywatna kopia mierzonego skilla stała obok projektowej · 2026-12-28 · AKTYWNA
+
+- **Trigger:** SLOWNIK_RZEMIOSLA E4. Pierwsza seria w Codeksie szła na maszynie z drugą kopią skilla w `~/.agents/skills`. Dała inny wynik niż seria bez niej: `craft-p6` 3 z 3 i 1 z 3, `craft-n1` 1 z 3 i 0 z 3.
+- **Zasada (zasada 5):** przed serią wypisujesz, ile pozycji o mierzonej nazwie widzi sesja; więcej niż jedna → drugą wyłączasz na czas próby (Codex: `-c skills.config=[{path=…,enabled=false}]`) i sprawdzasz listę.
+
+### L-0444 — Gołe `cd` na początku łańcucha znów przesunęło katalog sesji · 2026-12-28 · AKTYWNA
+
+- **Trigger:** SLOWNIK_RZEMIOSLA E4. Pierwszy zapis etapu zaczynał się od `cd docs/plany/… &&`; trzy równoległe odczyty z tej samej wiadomości nie znalazły plików. Powtórka L-0298 i L-0302.
+- **Zasada (zasada 5):** `sed` i `printf` dostają ścieżkę od korzenia repo; łańcuch, który potrzebuje katalogu, stoi w podpowłoce.
+
 ## Lekcje zwinięte
 
 Pełne wpisy lekcji, których zasady żyją w destylacie „Zasady aktywne" (kompresja 2026-08-20).

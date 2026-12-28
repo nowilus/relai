@@ -93,11 +93,11 @@ każdy z własnym `git init`, wypisane z nazwy w dzienniku.
 Każdy punkt Weryfikacji, który przeszedł, odhaczasz w `PROMPT_ETAP_1.md` (`- [ ]` → `- [x]`) zaraz po jego sprawdzeniu, nie na
 końcu etapu; punkt, który nie przeszedł, zostaje pusty.
 
-- [ ] Kontrola pozytywna instrumentu: kopia położona przed startem jest na liście skilli i sesja ją wywołuje; bez kopii nazwy na liście nie ma.
+- [x] Kontrola pozytywna instrumentu: kopia położona przed startem jest na liście skilli i sesja ją wywołuje; bez kopii nazwy na liście nie ma.
 - [ ] `POMIAR_E1.md` ma wynik dla czterech wariantów hooka startu, dla tworzenia i kasowania w trakcie sesji oraz dla świeżego worktree.
-- [ ] Codex: wynik z `codex debug prompt-input` i z sesji, dla kopii sprzed startu i z hooka.
+- [x] Codex: wynik z `codex debug prompt-input` i z sesji, dla kopii sprzed startu i z hooka.
 - [ ] Cursor: wynik od człowieka albo jawne „niesprawdzone w Cursorze” z powodem i etapem, w którym da się go sprawdzić (E4).
-- [ ] Rozstrzygnięcie bramki planu zapisane jednym zdaniem w `POMIAR_E1.md`: przechodzi / nie przechodzi.
+- [x] Rozstrzygnięcie bramki planu zapisane jednym zdaniem w `POMIAR_E1.md`: przechodzi / nie przechodzi.
 - [ ] Prywatna kopia nietknięta: lista plików i sumy `~/.agents/skills/craft-anchors` takie same przed i po.
 - [ ] `git status --short` pokazuje tylko dokumenty (`docs/`), zero zmian w `core/` i `adapters/`.
 - [ ] Wpis w `docs/DZIENNIK.md` dopisany na końcu sekcji „Wpisy”, z autorem w nagłówku.

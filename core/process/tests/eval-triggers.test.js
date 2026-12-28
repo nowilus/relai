@@ -29,6 +29,39 @@ test('wywolanie skilla i odczyt pliku doczytywanego ze sciezka Windows', () => {
   assert.equal(a.init.skill, true);
 });
 
+test('init: mierzony skill na liscie sesji, z przedrostkiem pluginu i bez niego', () => {
+  const zLista = Object.assign({}, init, { skills: ['craft-anchors', 'relai:relai-core'] });
+  assert.equal(analizuj(linie(zLista), 'craft-anchors').init.naLiscie, true);
+  assert.equal(analizuj(linie(zLista), 'relai-core').init.naLiscie, true);
+  assert.equal(analizuj(linie(zLista), 'anchors').init.naLiscie, false);
+  assert.equal(analizuj(linie(init), 'craft-anchors').init.naLiscie, null);
+});
+
+test('werdykt: skilla nie ma na liscie sesji, wiec cisza to nie zmierzono (poza --baseline)', () => {
+  const sesja = (skills) => analizuj(linie(Object.assign({}, init, { skills }), koniec('success', 'Gotowe.')), 'craft-anchors');
+  for (const expect of ['trigger', 'none']) assert.equal(werdykt({ expect }, sesja(['dataviz'])), 'nie zmierzono');
+  assert.equal(werdykt({ expect: 'none' }, sesja(['craft-anchors'])), 'ok');
+  assert.equal(werdykt({ expect: 'trigger' }, sesja(['craft-anchors'])), 'blad');
+  assert.equal(werdykt({ expect: 'none' }, sesja(['dataviz']), true), 'ok');
+});
+
+test('zestaw craft: 6 prosb i 4 kontrolne bez nazwy skilla, w projekcie z wierszem "wlaczony"', () => {
+  const { odczytaj } = require('../craft-vocabulary.js');
+  const { relaiMarkerFile } = require('../session-signals.js');
+  const korzen = path.join(__dirname, '..', '..', '..');
+  const zestaw = JSON.parse(fs.readFileSync(path.join(korzen, 'core', 'evals', 'triggers.json'), 'utf8'));
+  const craft = zestaw.pozycje.filter((p) => p.skill === 'craft-anchors');
+  assert.equal(craft.filter((p) => p.expect === 'trigger').length, 6);
+  assert.equal(craft.filter((p) => p.expect === 'none').length, 4);
+  for (const p of craft) {
+    assert.doesNotMatch(p.prompt, /craft|anchor|kotwic|rzemios/i, p.id);
+    const projekt = path.join(korzen, zestaw.fixtures[p.folder]);
+    assert.ok(relaiMarkerFile(projekt), p.id + ': bez markera hook nie polozy kopii');
+    const stan = odczytaj({ cwd: projekt, home: korzen });
+    assert.deepEqual([stan.stan, stan.zrodlo], [true, 'projekt'], p.id);
+  }
+});
+
 test('inny skill na tym samym wejsciu nie liczy sie jako wywolanie mierzonego', () => {
   const tekst = linie(init, narzedzie('Skill', { skill: 'relai:relai-core' }), koniec('success', 'ok'));
   assert.equal(analizuj(tekst, 'relai-planning').wywolany, false);

@@ -81,16 +81,17 @@ wypisane z nazwy w dzienniku.
 Każdy punkt Weryfikacji, który przeszedł, odhaczasz w `PROMPT_ETAP_4.md` (`- [ ]` → `- [x]`) zaraz po jego sprawdzeniu, nie na
 końcu etapu; punkt, który nie przeszedł, zostaje pusty.
 
-- [ ] Zestaw i próg zapisane przed pierwszym pomiarem; w zestawie nie ma nazwy skilla.
-- [ ] Kontrola pozytywna: skill jest na liście w pierwszej turze sesji pomiarowej, a kopię położył hook, nie człowiek.
-- [ ] Claude Code, Sonnet 5.6: 6 próśb po co najmniej 2 z 3, 4 kontrolne po 0 z 3; liczba sesji „nie zmierzono” podana.
-- [ ] Claude Code, Opus 5.6: to samo.
-- [ ] Codex: wynik każdej prośby z 3 przebiegów, z podaniem, którą kopię skilla wziął. Wynik poniżej progu jest wynikiem, a nie powodem do przemilczenia: trafia do tabeli i do Łukasza.
-- [ ] Cursor: wynik z aplikacji albo CLI, a przy braku pomiaru zdanie „niesprawdzone w Cursorze” w `POMIAR_E4.md`.
-- [ ] Zmieniony opis skilla (jeśli był): najwyżej dwie wersje, każda zmierzona całym zestawem, `docs/ARTEFAKTY.md` podbity.
-- [ ] Testy jednostkowe sekcji z `test-scope.js plan` (spodziewane: Rdzeń procesu) zielone, każdy przebieg z `record`; `node core/tools/validate-adapters.js` i `node core/tools/release-check.js` zielone.
-- [ ] Pełny zestaw jednostkowy raz, przed commitem: `node .claude/relai/tools/test-scope.js plan --zamkniecie`, komendy z wyniku z `record`. Film wymaga `npm --prefix docs/zasoby/film/zrodla ci`; paczki kasujesz po przebiegu.
-- [ ] Katalog roboczy `.claude/relai/work/SLOWNIK_RZEMIOSLA/E4/` przejrzany raportem (`node .claude/relai/tools/clean-work.js raport`)
+- [x] Zestaw i próg zapisane przed pierwszym pomiarem; w zestawie nie ma nazwy skilla.
+- [x] Kontrola pozytywna: skill jest na liście w pierwszej turze sesji pomiarowej, a kopię położył hook, nie człowiek.
+- [x] Claude Code, Sonnet 5.6: 6 próśb po co najmniej 2 z 3, 4 kontrolne po 0 z 3; liczba sesji „nie zmierzono” podana.
+- [x] Claude Code, Opus 5.6: to samo.
+- [x] Codex: wynik każdej prośby z 3 przebiegów, z podaniem, którą kopię skilla wziął. Wynik poniżej progu jest wynikiem, a nie powodem do przemilczenia: trafia do tabeli i do Łukasza.
+- [x] Cursor: wynik z aplikacji albo CLI, a przy braku pomiaru zdanie „niesprawdzone w Cursorze” w `POMIAR_E4.md`.
+- [x] Zmieniony opis skilla (jeśli był): najwyżej dwie wersje, każda zmierzona całym zestawem, `docs/ARTEFAKTY.md` podbity.
+      Adnotacja 2026-12-28: opis bez zmian. W Claude Code próg przeszedł, a Codex nie wysyła opisu modelowi, więc poprawka nie miała tam na co działać.
+- [x] Testy jednostkowe sekcji z `test-scope.js plan` (spodziewane: Rdzeń procesu) zielone, każdy przebieg z `record`; `node core/tools/validate-adapters.js` i `node core/tools/release-check.js` zielone.
+- [x] Pełny zestaw jednostkowy raz, przed commitem: `node .claude/relai/tools/test-scope.js plan --zamkniecie`, komendy z wyniku z `record`. Film wymaga `npm --prefix docs/zasoby/film/zrodla ci`; paczki kasujesz po przebiegu.
+- [x] Katalog roboczy `.claude/relai/work/SLOWNIK_RZEMIOSLA/E4/` przejrzany raportem (`node .claude/relai/tools/clean-work.js raport`)
       i skasowany po „tak”, liczby przed i po we wpisie; projekty `%TEMP%/relai-slownik-e4-*` wypisane z nazwy i posprzątane.
 
 ## Na koniec (rytuał obowiązkowy — bez niego etap nie jest ukończony)

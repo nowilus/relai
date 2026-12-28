@@ -61,7 +61,10 @@ function analizuj(stdout, skill) {
     let j;
     try { j = JSON.parse(linia); } catch (_) { continue; }
     if (j.type === 'system' && j.subtype === 'init') {
-      wynik.init = { narzedzia: (j.tools || []).length, skill: (j.tools || []).includes('Skill'), pluginy: (j.plugins || []).map((p) => p.name + '@' + p.path) };
+      wynik.init = { narzedzia: (j.tools || []).length, skill: (j.tools || []).includes('Skill'),
+        // mierzony skill na liscie sesji (null: zdarzenie listy nie niesie); czyta to werdykt
+        naLiscie: Array.isArray(j.skills) ? j.skills.some((s) => s === skill || s.endsWith(':' + skill)) : null,
+        pluginy: (j.plugins || []).map((p) => p.name + '@' + p.path) };
     }
     if (j.type === 'assistant' && j.message && Array.isArray(j.message.content)) {
       for (const c of j.message.content) {
@@ -93,7 +96,9 @@ function analizuj(stdout, skill) {
   return wynik;
 }
 
-function werdykt(pozycja, a) {
+function werdykt(pozycja, a, baseline) {
+  // skilla nie bylo na liscie sesji: cisza nic nie znaczy, takze przy pozycji kontrolnej
+  if (!baseline && a.init && a.init.naLiscie === false && !a.wywolany && !a.odczyty.length) return 'nie zmierzono';
   const plikiDoczytywane = a.odczyty.filter((p) => p !== 'SKILL.md');
   // is_error przy subtype "success" (logowanie, limit konta) = sesja nie odpowiedziala na prompt
   const zakonczona = a.subtype === 'success' && !a.isError;
@@ -142,7 +147,7 @@ function sesja(pozycja, zestaw, o) {
       try { fs.rmSync(dir, { recursive: true, force: true }); } catch (_) { /* katalog tymczasowy */ }
       resolve(Object.assign({ id: pozycja.id, skill: pozycja.skill, expect: pozycja.expect, miara: pozycja.miara || 'wywolanie',
         folder: pozycja.folder, model: o.model, wariant: o.wariant, kod, sekundy: Math.round((Date.now() - start) / 1000),
-        werdykt: werdykt(pozycja, a), stderr: err.slice(0, 300) }, a, { tekst: a.tekst.slice(0, 400) }));
+        werdykt: werdykt(pozycja, a, o.baseline), stderr: err.slice(0, 300) }, a, { tekst: a.tekst.slice(0, 400) }));
     });
     child.stdin.end(pozycja.prompt);
   });

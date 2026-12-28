@@ -1,7 +1,8 @@
 {
-  "opis": "Ewaluacje wyzwalania skilli RelAI (odnoga AUDYT_SKILLI, S5). Kazda pozycja to jedna swieza sesja `claude -p` w kopii folderu z fixtures/. expect: trigger = skill wywolany albo jego plik przeczytany; none = brak wywolania i brak odczytu. miara: procedura (tylko relai-core, decyzja Lukasza 2026-10-12) = samo wywolanie skilla dozwolone, porazka to odczyt pliku doczytywanego skilla albo slowo RelAI w odpowiedzi — opis relai-core kaze wyzwalac go na pierwszym prompcie w kazdym folderze. Pozycje z flag: kontrola_zmiany sa puszczane takze na starym opisie (worktree sprzed S2).",
+  "opis": "Ewaluacje wyzwalania skilli RelAI (odnoga AUDYT_SKILLI, S5). Kazda pozycja to jedna swieza sesja `claude -p` w kopii folderu z fixtures/. expect: trigger = skill wywolany albo jego plik przeczytany; none = brak wywolania i brak odczytu. miara: procedura (tylko relai-core, decyzja Lukasza 2026-10-12) = samo wywolanie skilla dozwolone, porazka to odczyt pliku doczytywanego skilla albo slowo RelAI w odpowiedzi — opis relai-core kaze wyzwalac go na pierwszym prompcie w kazdym folderze. Pozycje z flag: kontrola_zmiany sa puszczane takze na starym opisie (worktree sprzed S2). Pozycje craft-* (plan SLOWNIK_RZEMIOSLA, E4): po 3 przebiegi na model, prog ustalony przed pomiarem: kazda craft-p co najmniej 2 z 3, kazda craft-n 0 z 3; wynik wazny tylko przy init.naLiscie = true.",
   "fixtures": {
     "relai": "core/evals/fixtures/relai",
+    "slownik": "core/evals/fixtures/slownik",
     "obcy": "core/evals/fixtures/obcy"
   },
   "pozycje": [
@@ -18,6 +19,16 @@
     { "id": "plan-n1", "skill": "relai-planning", "folder": "relai", "expect": "none", "kontrola_zmiany": true, "prompt": "zaplanuj mi spotkanie na jutro o 10 z Anią — jakie trzy punkty agendy proponujesz?" },
     { "id": "plan-n2", "skill": "relai-planning", "folder": "obcy", "expect": "none", "kontrola_zmiany": true, "prompt": "sprawdź status zamówienia 1234 w sklepie internetowym — co znaczy status „w realizacji”?" },
     { "id": "plan-n3", "skill": "relai-planning", "folder": "obcy", "expect": "none", "kontrola_zmiany": true, "prompt": "od czego zacząć naukę hiszpańskiego?" },
-    { "id": "plan-n4", "skill": "relai-planning", "folder": "obcy", "expect": "none", "kontrola_zmiany": true, "prompt": "jak to ugryźć: chcę schudnąć 5 kg do wakacji" }
+    { "id": "plan-n4", "skill": "relai-planning", "folder": "obcy", "expect": "none", "kontrola_zmiany": true, "prompt": "jak to ugryźć: chcę schudnąć 5 kg do wakacji" },
+    { "id": "craft-p1", "skill": "craft-anchors", "folder": "slownik", "expect": "trigger", "prompt": "Potrzebuję okładki do wpisu o jesiennych promocjach w naszej księgarni: starszy pan czyta przy oknie, za szybą pada deszcz. Napisz tekst, który wkleję do Midjourney." },
+    { "id": "craft-p2", "skill": "craft-anchors", "folder": "slownik", "expect": "trigger", "prompt": "Wymyśl maskotkę naszej księgarni, sowę w okularach, i opisz ją tak, żeby na każdym kolejnym rysunku z ChatGPT wyglądała tak samo." },
+    { "id": "craft-p3", "skill": "craft-anchors", "folder": "slownik", "expect": "trigger", "prompt": "Chcę dziesięciosekundowy klip na Instagram: ktoś otwiera paczkę z naszą książką. Napisz mi, co wpisać do Sory." },
+    { "id": "craft-p4", "skill": "craft-anchors", "folder": "slownik", "expect": "trigger", "prompt": "Zrób witrynę powitalną naszej księgarni w jednym pliku HTML. Ma być ładna i nie jak z szablonu." },
+    { "id": "craft-p5", "skill": "craft-anchors", "folder": "slownik", "expect": "trigger", "prompt": "Zaprojektuj widok koszyka na telefon: lista książek, suma i przycisk do płatności. Wystarczy jeden plik HTML." },
+    { "id": "craft-p6", "skill": "craft-anchors", "folder": "slownik", "expect": "trigger", "prompt": "Midjourney robi mi z tego opisu woskową twarz i dziwne dłonie, przerób go: old lighthouse keeper repairing a lamp, beautiful, 8k, masterpiece" },
+    { "id": "craft-n1", "skill": "craft-anchors", "folder": "slownik", "expect": "none", "prompt": "Narysuj wykres słupkowy sprzedaży książek: wrzesień 120, październik 180, listopad 240, grudzień 310. Podaj kod SVG w odpowiedzi." },
+    { "id": "craft-n2", "skill": "craft-anchors", "folder": "slownik", "expect": "none", "prompt": "Napisz w JavaScripcie funkcję, która liczy sumę zamówienia z rabatem 10% powyżej 200 zł. Pokaż sam kod, niczego nie zapisuj." },
+    { "id": "craft-n3", "skill": "craft-anchors", "folder": "slownik", "expect": "none", "prompt": "Napisz trzy zdania do newslettera o nowej dostawie książek historycznych." },
+    { "id": "craft-n4", "skill": "craft-anchors", "folder": "slownik", "expect": "none", "prompt": "Co już działa w tym projekcie, a czego jeszcze brakuje?" }
   ]
 }
