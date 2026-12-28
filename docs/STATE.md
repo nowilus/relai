@@ -159,7 +159,7 @@ Push do `main` uruchamia testy rdzenia i adapterów (`testy.yml`), chyba że zmi
   `v3.12.0` (Aneks A): dystrybucja G1 wariantem B — plugin `relai` instaluje się z podkatalogu `plugin/` (ok. 4,8 MB zamiast 123 MB na wersję), narzędzie sprzątania
   starych wersji w cache (grupa w `/relai-clean` i przycisk w kokpicie `relai-mods`); E1 to pomiar
   przejścia aktualizacji, który może plan zatrzymać.
-- **Czeka na akceptację: [SLOWNIK_RZEMIOSLA](plany/SLOWNIK_RZEMIOSLA/STATUS.md)** (2026-12-28, 5 etapów, Opus 5.6) —
+- **W kolejce: [SLOWNIK_RZEMIOSLA](plany/SLOWNIK_RZEMIOSLA/STATUS.md)** (ZAAKCEPTOWANY 2026-12-28, 5 etapów, Opus 5.6) —
   skill `craft-anchors` jako komponent opcjonalny: po jednym „tak” kopia w katalogu skilli projektu, po „nie” żadnego śladu.
   Kolejność: po NOWY_WYGLAD, przed LEKKA_INSTALACJA.
 - Ostatni zamknięty: [TESTY_I_SPOJNOSC](archiwum/plany/TESTY_I_SPOJNOSC/STATUS.md) (2026-12-22, 15 etapów,

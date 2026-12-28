@@ -38,6 +38,8 @@
 | UP3 | Karta w `relai-panel` 0.25.1 zostaje na ekranie po „Tak”, a wynik kliknięcia jest niewidoczny; wydane w 3.12.1 (sprawdzenie Łukasza, USPRAWNIENIA_PANELU E2) | **Wysoki** (2026-12-22) | **OTWARTE** | Log aplikacji pokazuje jedną otwartą sesję, więc akcja nie wykonała się drugi raz. Test tego nie odtwarza, przyczyna nieznana. E3 (2026-12-22): cztery próby na żywo zdjęły kartę od razu, trzy podejrzenia odrzucone sondą, pełnego restartu aplikacji nie sprawdzono. Decyzja Łukasza „Zabezpiecz teraz (Rekomendowane)”: klik na nieaktualnej karcie odświeża panel i mówi, że nic nie wysłał (niewydane, wyjdzie z wydaniem 2). Otwarte: przyczyna, do obserwacji; stałe miejsce na kartę i wynik w E4. E8 (2026-12-23): zabezpieczenie wychodzi z wydaniem E8; karta nie została na ekranie w żadnej próbie tego etapu. E4 (2026-12-23): pytanie, praca i wynik mają jedno miejsce pod zakładkami, wynik zostaje do „Schowaj”; w próbie na żywo usterka się nie powtórzyła, a Łukasz widział pytanie i wynik bez przewijania. Niewydane. Otwarte: przyczyna. |
 | NW1 | Obraz u góry zakładki odsuwa treść, po którą człowiek przyszedł (plan NOWY_WYGLAD, ryzyko R1) | **Wysoki** (2026-12-23, przy akceptacji planu) | **OTWARTE** | Limit wysokości i progi ustalone na wzorze w E1; w E2 test, że przy 31 kolumnach pytanie i pierwszy przycisk widać bez przewijania. Obraz ustępuje pierwszy. E1 (2026-12-23): scena ma 100, 84 albo 66 px od szerokości 420, 300 i 200 px, poniżej 200 px jej nie ma; przy 31 kolumnach „Tak” kończy się na 318 px z 1060 px. E2 (2026-12-24): test we wspólnym kodzie przy 31, 46 i 60 kolumnach: pytanie i pierwszy przycisk mieszczą się w 480 px; kontrola z za wysoką sceną pada. E5 panelu (2026-12-24): stały test całych zakładek „Teraz” i Komendy przy 31 kolumnach, z kartą i bez niej. E6 panelu (2026-12-24): ten sam test na Kosztach, Dokumentach, Mapie i Pomocy; pierwszy przycisk i „Tak” powyżej 480 px. Otwarte: obejrzenie w aplikacji. |
 | NW2 | Po scaleniu trzech równoległych gałęzi wychodzi błąd, którego żadna sama nie pokazuje: rozjechane kopie, zmiana w `core/panel/`, wspólny plik `trail-draw.tsx` (Aneks B planu NOWY_WYGLAD) | **Średni** (2026-12-24, przy starcie trzech etapów) | **OTWARTE** | Każdy etap ma własne foldery, w `core/panel/` tylko dodaje; scalanie po jednej gałęzi, po każdej `sync-panel-core.js --check` i pełny zestaw testów, na końcu przegląd w aplikacji. E3 i E4 scalone bez konfliktów, E5 panelu z jednym, w teście (2026-12-24). E6 scalony w trzech częściach (2026-12-24): konflikty tylko w pięciu plikach, po każdym scaleniu cały panel zielony. E7 scalony w czterech częściach bez konfliktu plików (2026-12-24), ale w kilku miejscach polskie słowo jednej części stało na ekranie innej: większość wymieniły raporty i testy, stopkę Mapy i uciętą datę pokazał dopiero podgląd całości. `trail-draw.tsx`, `bar-draw.tsx` i `drawn-fixture.ts` mają kopie w siedmiu modach: gdy E5 je zmieni, test `mods-parity` padnie, a pliki trzeba skopiować z `panel/hooks/`. |
+| SR1 | Claude Code nie zobaczy kopii skilla w pierwszej turze albo w świeżym worktree, więc odpowiedź „tak” nic nie da (plan SLOWNIK_RZEMIOSLA, ryzyko R1) | **Wysoki** (2026-12-28, przy akceptacji planu) | **OTWARTE** | Pomiar w E1 przed kodem; `reloadSkills` w hooku startu; bramka po E1 — nie przechodzi, to aneks zamiast E2. |
+| SR2 | Synchronizacja kopii nadpisze albo skasuje cudzy skill o nazwie `craft-anchors` (plan SLOWNIK_RZEMIOSLA, ryzyko R2) | **Wysoki** (2026-12-28, przy akceptacji planu) | **OTWARTE** | Usuwa i nadpisuje tylko katalog ze znacznikiem RelAI; test z dowodem negatywnym w E2. |
 
 > Ryzyka zamknięte M2, UP2 (2 pozycje) są w
 > [docs/archiwum/ryzyka/RYZYKA_2026-12-23.md](archiwum/ryzyka/RYZYKA_2026-12-23.md)
@@ -1071,4 +1073,14 @@ Autor: RelAI (Sonnet 5.6) + Lukasz
 
 **Do zrobienia przez człowieka:**
 
-- Akceptacja planu SLOWNIK_RZEMIOSLA.
+- Akceptacja planu SLOWNIK_RZEMIOSLA. *(rozstrzygnięte 2026-12-28 — „Akceptuję plan”, bez poprawek)*
+
+### 2026-12-28 — SLOWNIK_RZEMIOSLA zaakceptowany
+
+Autor: RelAI (Sonnet 5.6) + Lukasz
+
+**Zrobione:**
+
+- Plan zaakceptowany bez poprawek, więc zostaje też przycisk w panelu. [PROMPT_ETAP_1.md](plany/SLOWNIK_RZEMIOSLA/PROMPT_ETAP_1.md) wygenerowany; E1 ma bramkę:
+  rusza po zamknięciu planu NOWY_WYGLAD.
+- Do tabeli ryzyk dopisane SR1 i SR2.
