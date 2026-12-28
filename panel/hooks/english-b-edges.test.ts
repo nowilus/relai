@@ -27,12 +27,12 @@ import { exact } from './pane-savings'
 import { CWD, NOW, P, isDrawingEngine, open, step, walk } from './tabs-fixture'
 import type { Any, Engine, Host, Ui } from './tabs-fixture'
 
-// The states of "Koszty" and "Dokumenty" that english-b.test.ts does not reach (USPRAWNIENIA_PANELU E7, the tester of part
+// The states of "Koszty" and "Dokumenty" that part B (english-b-fixture.ts) does not reach (USPRAWNIENIA_PANELU E7, the tester of part
 // B): rare records, thresholds of every level, a home that is not known, a document gone, a session after one in the other
 // language. The guard finds Polish words only; whether the English ones say the right thing is asserted here in full.
 
 const PAIRS: readonly Readonly<Record<string, string>>[] = [CONTEXT, COSTS, DOCS_WORDS, DOCUMENTS, LIMITS, MEASURE, PRICING_WORDS, SAVINGS]
-/** A tool's name and a unit, the same in both languages (as in english-b.test.ts). */
+/** A tool's name and a unit, the same in both languages (as in english-b-fixture.ts). */
 const isName = (found: string) => /^(bash|kb) ← /.test(found)
 const DAY = 86_400_000
 const usage = { input_tokens: 5, cache_read_input_tokens: 40_000, cache_creation_input_tokens: 2_000, output_tokens: 300 }

@@ -14,6 +14,13 @@ odczyt zależności testów z 2026-12-18); dlatego jeden plik bywa w kilku sekcj
 kopiuje całe drzewo robocze, ma własną sekcję zależną od wszystkich pozostałych. Specyfikacja:
 `core/templates/SPEC_TESTY.md`; narzędzie: `node .claude/relai/tools/test-scope.js plan`.
 
+**Praca nad modem:** `plugin test` nie ma filtra plików, więc w trakcie zmiany uruchamiasz wybrane pliki:
+`node core/tools/mod-test.js panel clicks documents` (kopia modu bez pozostałych testów, ok. 17 s zamiast ok. 90 s).
+Zakres z `test-scope.js plan` i zamknięcie etapu nadal wymagają pełnej komendy z tabeli; wyniku `mod-test.js` nie zapisujesz przez `record`.
+
+**Długi plik testów wyznacza czas całego zestawu**, bo pliki idą równolegle, a testy w pliku po kolei. Plik, który trwa
+tyle co reszta zestawu, dzielisz; ekrany panelu po angielsku i podłożone defekty wydania dzielą się same po numerze pozycji.
+
 ## Komendy
 
 | Rodzaj | Komenda pełna | Komenda zakresowa | Dotyczy |

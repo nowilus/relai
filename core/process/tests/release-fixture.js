@@ -2,7 +2,7 @@
 
 // Fixtura testow pipeline'u wydan (PIPELINE_WYDAN E1-E3): male repozytorium git w katalogu
 // tymczasowym, z ukladem sciezek jak w RelAI i tagami v1.0.0 i relai-panel-v0.1.0. Wspolna dla
-// release-check.test.js i release-pre-push.test.js (wyniesiona w E3, tresc bez zmian).
+// release-check*.test.js i release-pre-push.test.js (wyniesiona w E3).
 // Opcja "narzedzia" kopiuje prawdziwe narzedzia wydania do core/tools/ fixtury przed pierwszym
 // commitem (hook pre-push wola release-check.js z drzewa roboczego repozytorium).
 
@@ -85,13 +85,28 @@ function git(dir, args, opcje = {}) {
   return opcje.wolnoPorazke ? r : r.stdout;
 }
 
-function repo(t, opcje = {}) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'relai-release-test-'));
-  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
-  const zapisz = (rel, tresc) => {
-    fs.mkdirSync(path.dirname(path.join(dir, rel)), { recursive: true });
-    fs.writeFileSync(path.join(dir, rel), tresc);
-  };
+const zapiszW = (dir) => (rel, tresc) => {
+  fs.mkdirSync(path.dirname(path.join(dir, rel)), { recursive: true });
+  fs.writeFileSync(path.join(dir, rel), tresc);
+};
+
+// Repozytorium startowe powstaje raz na proces i wariant opcji (osiem wywolan gita), a kazdy test
+// dostaje wlasna kopie katalogu.
+const szablony = new Map();
+process.on('exit', () => { for (const d of szablony.values()) fs.rmSync(d, { recursive: true, force: true }); });
+
+function szablon(opcje) {
+  const klucz = [Boolean(opcje.narzedzia), opcje.tag !== false].join();
+  if (!szablony.has(klucz)) {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'relai-release-szablon-'));
+    szablony.set(klucz, dir);
+    zbuduj(dir, opcje);
+  }
+  return szablony.get(klucz);
+}
+
+function zbuduj(dir, opcje) {
+  const zapisz = zapiszW(dir);
   git(dir, ['init', '-q', '-b', 'main']);
   for (const [rel, tresc] of Object.entries(pliki())) zapisz(rel, tresc);
   if (opcje.narzedzia) {
@@ -107,6 +122,13 @@ function repo(t, opcje = {}) {
     git(dir, ['tag', 'v1.0.0']);
     git(dir, ['tag', 'relai-panel-v0.1.0']);
   }
+}
+
+function repo(t, opcje = {}) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'relai-release-test-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  fs.cpSync(szablon(opcje), dir, { recursive: true });
+  const zapisz = zapiszW(dir);
   const commit = (msg) => { git(dir, ['add', '-A', '--', '.', ':!.claude']); git(dir, ['commit', '-q', '-m', msg || 'zmiana']); };
   const uruchom = (args = []) => {
     const r = spawnSync(process.execPath, [SKRYPT, '--repo', dir, '--json', '--szybko'].concat(args), { encoding: 'utf8' });

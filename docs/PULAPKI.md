@@ -8,6 +8,16 @@ Specyfikacja: `SPEC_PULAPKI.md`.
 
 ## Pułapki
 
+### P-106 — `plugin test` ładuje cały mod przy każdym teście, a `--file` udaje filtr · 2026-12-28 · AKTYWNA
+
+- **Objaw 1:** najprostszy test panelu trwa 170–270 ms, z czego 130–190 ms zajmuje pierwszy `session.start`. Wygląda to na wolny kod modu.
+  **Przyczyna:** silnik ładuje wszystkie moduły moda od nowa dla każdego testu; sam hook startu panelu trwa ok. 5 ms (pomiar w środku hooka).
+  **Obejście:** mniej uruchomień i krótsze pliki, nie zmiana hooka.
+- **Objaw 2:** `plugin test --help` nie zna `--file`, a przełącznik działa dla jednego pliku i przy porażce daje kod 0 (P-069).
+  **Obejście:** `node core/tools/mod-test.js <mod> <plik>`, zwykła komenda na kopii modu.
+- **Objaw 3:** czas panelu z P-092 (ok. 12 s) dotyczy 409 testów z 2026-12-23. Przy 1700 testach pełny zestaw trwa ok. 90 s na 2.1.358.
+- **Zasięg:** Claude Code 2.1.358, Windows, 16 wątków, z grą działającą w tle.
+
 ### P-105 — Narzędzia zrzutów panelu nie znajdują okna aplikacji, a test panelu nie znajduje klucza na `Text` · 2026-12-28 · AKTYWNA
 
 - **Objaw 1:** `okno.ps1`, `nazwy.ps1` i `zrzut-panelu.ps1` z `docs/zasoby/PANEL_RELAI/narzedzia/` kończą się bez okna, choć aplikacja jest otwarta.

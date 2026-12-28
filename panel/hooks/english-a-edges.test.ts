@@ -20,7 +20,7 @@ import type { Started } from './launch'
 import { CELL, CWD, NOW, P, endOf, has, isDrawingEngine, open, walk, world } from './tabs-fixture'
 import type { Engine, Ui } from './tabs-fixture'
 
-// Part A of the English panel (USPRAWNIENIA_PANELU E7), the tester's: what the screens of english-a.test.ts do not reach.
+// Part A of the English panel (USPRAWNIENIA_PANELU E7), the tester's: what the screens of part A (english-a-fixture.ts) do not reach.
 // The rare answers of the app and of a file, the field of a new plan, numbers, the language of the next project, long names.
 
 const SETS = [COMMAND_WORDS, FORM_WORDS, DECISION_WORDS, LAUNCH_WORDS, ACT_WORDS, THEME_WORDS]

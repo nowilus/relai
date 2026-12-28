@@ -1,7 +1,7 @@
 'use strict';
 
 // The cards and the forms of an English project (USPRAWNIENIA_PANELU E7, step 2 part A, the tester's): what the screens
-// of panel/hooks/english-a.test.ts do not reach — each reason a card or a form refuses with, the numbers of a clean-up,
+// of panel/hooks/english-a-fixture.ts do not reach — each reason a card or a form refuses with, the numbers of a clean-up,
 // and that a command, its values and the consent are the same in both languages.
 
 const assert = require('node:assert/strict');

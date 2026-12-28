@@ -160,3 +160,16 @@ export function guard(screens: readonly Screen[], notYet: readonly string[], pai
     })
   }
 }
+
+/**
+ * Every `of`-th screen from `nth` (0-based). Each test file has a process of its own, and the screens of one part in one
+ * file took as long as the whole suite, so they stand in a few files; a new screen needs no choice of a file.
+ */
+export const share = <T,>(screens: readonly T[], nth: number, of: number): T[] => screens.filter((_, i) => i % of === nth)
+
+/** guard() over a share of the screens; a wrong name on `notYet` still fails in every file. */
+export function guardShare(screens: readonly Screen[], notYet: readonly string[], pairs: readonly Pairs[], nth: number, of: number): void {
+  for (const name of notYet) if (!screens.some((s) => s.name === name)) throw new Error(`no screen is called ${name}`)
+  const mine = share(screens, nth, of)
+  guard(mine, notYet.filter((name) => mine.some((s) => s.name === name)), pairs)
+}

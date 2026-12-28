@@ -1457,3 +1457,28 @@ Autor: RelAI (Opus 5.6) + Lukasz
 **Świadomie odłożone:**
 
 - Cursor sprawdzony tylko testem hooka, nie żywą sesją. Zmiana niewydana.
+
+### 2026-12-28 — Szybsze testy: rdzeń, kontrola wydania i mod panel
+
+Autor: RelAI (Opus 5.6) + Lukasz
+
+**Zrobione:**
+
+- `release-check.test.js` podzielony na pięć plików, a repozytorium próbne powstaje raz na plik i jest kopiowane dla każdego testu.
+- Ekrany panelu po angielsku (części A, B i C) biegną w dziesięciu plikach zamiast w trzech. Treść testów bez zmian; nowe testy pilnują, że żadna część tabeli nie wypadła.
+- `core/tools/mod-test.js`: wybrane pliki testów moda w trakcie pracy. Etap nadal zamyka pełny zestaw. Opis w [TESTY.md](TESTY.md), pułapka P-106.
+
+**Zweryfikowane — jak dokładnie:**
+
+- Rdzeń procesu: 113–147 s przed, 44–51 s po. Testy wydania w tym zestawie: 141 s przed, 30 s po.
+- Mod panel: 96–115 s przed (przebiegi z 24–28 grudnia), 83–88 s po, 1700 testów w obu. Jeden lub dwa pliki przez `mod-test.js`: 17 s.
+- `release-check.js`: 158 s (rdzeń 56 s, panel 98 s). Wcześniejsze 278–328 s obejmowały też inne zestawy, więc to nie jest czyste porównanie.
+- Nazwy testów rdzenia sprzed zmiany są w nowym zestawie wszystkie; żadna linia testu nie zginęła poza nagłówkami pętli.
+- Testy z planu zakresu: 2829, 0 porażek (rdzeń procesu 693, panel rdzenia 433, spójność 3, mod panel 1700). Czasy mierzone z grą działającą w tle.
+- W pomiarze kontroli wydania padł raz jeden test rdzenia, bez zapisanej nazwy; powtórka tego samego zestawu i późniejszy przebieg rdzenia były zielone. Prawdopodobna przyczyna: równoległe polecenie `git add` w tym samym repozytorium.
+
+**Świadomie odłożone:**
+
+- Pamięć wyników w `release-check.js`: bramka wydania ma za każdym razem naprawdę uruchomić testy, a po podziale rdzeń trwa niecałą minutę.
+- Dalsze przyspieszenie panelu: silnik ładuje cały mod przy każdym teście (P-106), więc dałoby je dopiero mniej testów albo lżejszy mod.
+- Typów nie sprawdziłem, `tsc` nie jest zainstalowany.
