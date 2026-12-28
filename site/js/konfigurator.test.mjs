@@ -1,11 +1,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { SKLADNIKI, zbudujKomendy } from "./konfigurator.js";
+import { PLUGINY, SKLADNIKI, zbudujKomendy } from "./konfigurator.js";
 
 const TRYBY = ["instaluje", "aktualizuje"];
 const NARZEDZIA = ["claude", "cursor", "codex"];
 const JEZYKI = ["pl", "en"];
-const PLUGINY = { panel: "relai-panel", postep: "relai-progress", cache: "relai-cache-keeper" };
 
 function podzbiory() {
   const wynik = [];
@@ -82,7 +81,7 @@ function sprawdzPusty(k, w) {
 }
 
 for (const jezyk of JEZYKI) {
-  test(`all 96 combinations satisfy the invariants (${jezyk})`, () => {
+  test(`every combination of tool, mode and parts satisfies the invariants (${jezyk})`, () => {
     // Arrange
     const wszystkie = kombinacje(jezyk);
     let sprawdzone = 0;
@@ -97,7 +96,7 @@ for (const jezyk of JEZYKI) {
       sprawdzPusty(k, w);
       sprawdzone += 1;
     }
-    assert.equal(sprawdzone, 96);
+    assert.equal(sprawdzone, TRYBY.length * NARZEDZIA.length * 2 ** 10); // RelAI and nine mods
   });
 }
 
@@ -150,12 +149,12 @@ test("cursor install and update lines use the language-specific folder placehold
   const upd = zbudujKomendy({ tryb: "aktualizuje", narzedzie: "cursor", skladniki: ["relai"] }, "en");
 
   assert.deepEqual([...inst.linie], [
-    "git clone https://github.com/nowilus/relai.git ~/narzedzia/relai",
-    "node ~/narzedzia/relai/adapters/cursor/install.js <folder-projektu>",
+    "git clone https://github.com/nowilus/relai.git $HOME/narzedzia/relai",
+    'node $HOME/narzedzia/relai/adapters/cursor/install.js "<folder-projektu>"',
   ]);
   assert.deepEqual([...upd.linie], [
-    "cd ~/narzedzia/relai && git pull",
-    "node ~/narzedzia/relai/adapters/cursor/install.js <project-folder>",
+    "git -C $HOME/narzedzia/relai pull",
+    'node $HOME/narzedzia/relai/adapters/cursor/install.js "<project-folder>"',
   ]);
 });
 
@@ -164,16 +163,16 @@ test("codex install and update lines match INSTALACJA.md", () => {
   const upd = zbudujKomendy({ tryb: "aktualizuje", narzedzie: "codex", skladniki: ["relai"] }, "pl");
 
   assert.deepEqual([...inst.linie], [
-    "git clone https://github.com/nowilus/relai.git ~/narzedzia/relai",
-    "codex plugin marketplace add ~/narzedzia/relai",
+    "git clone https://github.com/nowilus/relai.git $HOME/narzedzia/relai",
+    "codex plugin marketplace add $HOME/narzedzia/relai",
     "codex plugin add relai@relai",
-    "node ~/narzedzia/relai/adapters/codex/install.js <project-folder>",
+    'node $HOME/narzedzia/relai/adapters/codex/install.js "<project-folder>"',
   ]);
   assert.deepEqual([...upd.linie], [
-    "cd ~/narzedzia/relai && git pull",
+    "git -C $HOME/narzedzia/relai pull",
     "codex plugin marketplace upgrade",
     "codex plugin add relai@relai",
-    "node ~/narzedzia/relai/adapters/codex/install.js <folder-projektu>",
+    'node $HOME/narzedzia/relai/adapters/codex/install.js "<folder-projektu>"',
   ]);
 });
 
@@ -183,11 +182,11 @@ test("uwagi appear in the documented order and at most once", () => {
   const claudeFull = zbudujKomendy({ tryb: "aktualizuje", narzedzie: "claude", skladniki: ["relai", "panel"] }, "en");
   const cursorPanelOnly = zbudujKomendy({ tryb: "instaluje", narzedzie: "codex", skladniki: ["panel"] }, "en");
 
-  assert.deepEqual([...cursorPanel.uwagi], ["panelTylkoClaude", "restart", "sciezkaWindows"]);
-  assert.deepEqual([...claudePanelOnly.uwagi], ["panelBezRelai", "restart"]);
-  assert.deepEqual([...claudeFull.uwagi], ["restart"]);
+  assert.deepEqual([...cursorPanel.uwagi], []);
+  assert.deepEqual([...claudePanelOnly.uwagi], ["panelBezRelai"]);
+  assert.deepEqual([...claudeFull.uwagi], []);
   assert.deepEqual([...cursorPanelOnly.linie], []);
-  assert.deepEqual([...cursorPanelOnly.uwagi], ["panelTylkoClaude"]);
+  assert.deepEqual([...cursorPanelOnly.uwagi], []);
 });
 
 test("a prompt with &, #, ?, spaces and newlines round-trips through encodeURIComponent", () => {

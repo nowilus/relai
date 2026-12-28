@@ -1,0 +1,25 @@
+/* First screen: quiet words, one strong sign, and the product under both */
+main>.start{position:relative;padding-top:138px}.start>*{position:relative}
+main>section>.wstega{position:absolute;z-index:0;top:0;right:0;width:max(1180px,82vw);max-width:100%;aspect-ratio:2400/1500;background:image-set(url(../grafika/strona/wstega.avif) type('image/avif'),url(../grafika/strona/wstega.webp) type('image/webp')) 100% 0/cover;-webkit-mask:linear-gradient(90deg,#0000 6%,#000 42%),linear-gradient(#000 62%,#0000 98%);-webkit-mask-composite:source-in;mask:linear-gradient(90deg,#0000 6%,#000 42%),linear-gradient(#000 62%,#0000 98%);mask-composite:intersect;animation:wstega 1.4s var(--wejscie) both}
+@keyframes wstega{from{opacity:0;transform:translate(60px,-50px)}}
+.slowa .czym{margin:18px 0 0;font-size:16px;color:var(--tekst)}
+.slowa p:not(.czym){max-width:27em;margin:20px 0 28px;font-size:clamp(18px,1.45vw,21px);line-height:1.5;color:#cdd4e1}
+main>section>.okno{margin-top:56px}
+.okno{display:grid;grid-template-columns:minmax(0,1.17fr) minmax(0,1fr);border:1px solid var(--obrys);border-radius:24px;background:var(--karta);overflow:hidden;box-shadow:0 60px 120px -30px #000,0 0 0 6px #ffffff08}
+.belka{grid-column:1/-1;display:flex;align-items:center;gap:8px;padding:12px 20px;border-bottom:1px solid var(--linia);background:var(--glebia);font-size:15px;line-height:22px}.belka i{width:11px;height:11px;border-radius:50%;background:#ffffff24}.belka b{margin-left:10px}.belka small{font-size:inherit;color:var(--cichy)}
+.czat{display:flex;flex-direction:column;min-height:640px}.watek{flex:1;padding:28px 30px}
+.ja{width:fit-content;max-width:80%;margin-left:auto;padding:10px 18px;border-radius:18px 18px 6px;background:#262c3d;color:var(--krem);font-weight:650}
+.relai{position:relative;margin-top:24px;padding-left:46px;color:#d6dce8}.relai img{position:absolute;left:0;top:-2px}.relai p+p{margin-top:12px}
+.pole{margin:0 16px 16px;padding:16px 18px 10px;border:1px solid var(--obrys);border-radius:18px;background:var(--glebia)}.paski{width:100%}
+.wpis{margin-top:14px;padding:12px 2px 6px;border-top:1px solid var(--linia);color:var(--cichy);min-height:45px}
+.panel{position:relative;padding:18px 20px 0;border-left:1px solid var(--linia);background:#0e111a;height:690px;overflow:hidden;-webkit-mask:linear-gradient(#000 88%,#0000);mask:linear-gradient(#000 88%,#0000)}.panel img{width:100%}
+.zakladki{position:absolute;z-index:1;inset:12px 20px auto;display:grid;grid-template-columns:repeat(6,1fr);height:66px}
+.zakladki button{border:0;border-radius:12px;background:none;transition:background .15s var(--stan)}.zakladki button:focus-visible{outline-offset:-2px}
+@media(hover:hover){.zakladki button:hover{background:var(--najazd);transition-duration:0s}}.zakladki button:active{background:#ffffff24}
+.zakladki span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.karta:not([hidden]){animation:krok .26s var(--wejscie)}@keyframes krok{from{opacity:.3;transform:translateY(5px)}}
+/* the reply comes line by line, once; without the script everything is simply there */
+[data-okno].gra .relai p{visibility:hidden}[data-okno].gra .relai .jest{visibility:visible;animation:krok .32s var(--wejscie)}
+
+@media(max-width:1000px){.okno{grid-template-columns:minmax(0,1fr)}.czat{min-height:0}.panel{border-left:0;border-top:1px solid var(--linia);height:auto;max-height:720px}}
+@media(max-width:760px){main>.start{padding-top:124px}main>section>.wstega{width:100%;height:560px;aspect-ratio:auto;background-size:auto 760px;background-position:62% 0;opacity:.42}.slowa p:not(.czym){margin:18px 0 26px}main>section>.okno{margin-top:48px}.okno{border-radius:18px}.belka{padding:12px 16px}.watek{padding:20px 16px}.relai{padding-left:40px}.pole{margin:0 10px 10px;padding:12px 12px 6px}.panel{padding:12px 10px 0;max-height:620px}.zakladki{inset:8px 10px auto;height:58px}}

@@ -58,7 +58,10 @@ function pliki() {
   f['core/panel/theme.mjs'] = 'export const NAMES = Object.freeze({\n'
     + KOMENDY.map((k) => "  '" + k + "': ['Nazwa " + k + "', 'Opis " + k + "'],").join('\n')
     + "\n});\nexport const BAND = Object.freeze({ plan: {}, postep: {}, cache: {} });\n";
-  f['site/tresc/en.json'] = JSON.stringify({ film: { fiszki: Object.fromEntries(KOMENDY.map((k) => [k, { tytul: 'T ' + k, opis: 'O ' + k }])) } });
+  const opisModu = { name: 'Nazwa', note: 'Zdanie.' };
+  for (const jezyk of ['pl', 'en']) f['site/tresc/' + jezyk + '.json'] = JSON.stringify({ mods: { all: { 'relai-panel': opisModu, 'relai-progress': opisModu } } });
+  f['site/package.json'] = JSON.stringify({ private: true, type: 'module' });
+  f['site/js/konfigurator.js'] = "export const PLUGINY = Object.freeze({ panel: 'relai-panel', postep: 'relai-progress' });\n";
   f['site/narzedzia/fakty.mjs'] = "import { readdirSync } from 'node:fs';\nimport { join } from 'node:path';\n"
     + "export async function collectFacts(root) {\n  return { liczbaKomend: readdirSync(join(root, 'adapters', 'claude-code', 'commands')).length };\n}\n";
   f['site/dane/fakty.json'] = JSON.stringify({ liczbaKomend: 5 });
@@ -113,7 +116,7 @@ function repo(t, opcje = {}) {
     git(dir, ['tag', 'relai-panel-v0.1.0']);
   }
   const commit = (msg) => { git(dir, ['add', '-A', '--', '.', ':!.claude']); git(dir, ['commit', '-q', '-m', msg || 'zmiana']); };
-  // Kontrole strony i filmu maja dzialac takze w czasie wstrzymania (D-97), wiec testy je widza.
+  // Kontrole filmu maja dzialac takze w czasie wstrzymania (D-97), wiec testy je widza.
   const uruchom = (args = [], { wstrzymanie = false } = {}) => {
     const r = spawnSync(process.execPath, [SKRYPT, '--repo', dir, '--json', '--szybko'].concat(wstrzymanie ? [] : ['--bez-wstrzymania'], args), { encoding: 'utf8' });
     const json = JSON.parse(r.stdout);

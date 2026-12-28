@@ -46,7 +46,7 @@ w wyzwalacz, przed pracą doczytujesz pełne brzmienie zasady z sekcji „Pełne
   odwołuje się do wariantu planu, cytuje jego definicję z planu.
 - **15 · Pytasz raz na projekt, komponent opcjonalny znika bez śladu, komunikaty hooków są
   ASCII** — dodajesz pytanie do człowieka, komponent opcjonalny albo komunikat hooka; każda praca
-  nad wyglądem (mod, panel, strona, film, scena 3D, makieta).
+  nad wyglądem (mod, panel, strona, film, scena 3D, makieta, grafika z generatora).
 
 ### Pełne brzmienie
 
@@ -368,6 +368,9 @@ w wyzwalacz, przed pracą doczytujesz pełne brzmienie zasady z sekcji „Pełne
       kontrast — pomiar i wybór zamiast kolejnej rundy (L-0196); tekst ucinany w modzie stoi
       w pudełku o bazie zerowej (`width={0}` + `flexGrow`), próba wyglądu startuje na
       najdłuższych realnych danych (L-0197).
+    - **Ilustracja:** jeden cały obraz ze wspólnym światłem i perspektywą (L-0431). Kadr jak zdjęcie
+      kogoś, kto coś robi: każdy przedmiot zwrócony do tego, kto go używa, nigdy do widza, poza,
+      chwyt i ciężar naturalne; zlecenie ma osobny blok o kamerze i pozie (L-0433).
     - **Nośnik:** na ograniczonym zestawie elementów sonda ustala pułap przed projektem, warianty
       w tym samym nośniku, różne już w stanie domyślnym (L-0197), ograniczenie mówione wprost;
       animacja znaczy trwającą czynność i ma źródło w sygnale narzędzia, wskaźnik postępu rośnie
@@ -665,6 +668,39 @@ w wyzwalacz, przed pracą doczytujesz pełne brzmienie zasady z sekcji „Pełne
 - **Trigger:** NOWY_WYGLAD E5. Raport wydania był zielony i Łukasz dał zgody, więc tagi poszły w drogę. Weryfikacja etapu wymagała jeszcze testów dziewięciu modów na 2.1.295, a raport
   wydania ich nie liczy. Brak wyszedł przy odhaczaniu listy w trakcie sprawdzania tagów; wysyłanie zdążyłem zatrzymać. Przebieg pokazał nieprawdziwe zdanie w notatkach.
 - **Zasada (zasada 4):** przed pytaniem o krok, którego nie da się cofnąć, przechodzisz całą Weryfikację etapu punkt po punkcie. Zielony raport narzędzia dowodzi tylko tego, co narzędzie sprawdza.
+
+### L-0431 — Prośba o wygenerowane, zespolone obrazy skończyła się wycinkami na tle, a potem bryłami z kodu · 2026-12-25 · AKTYWNA
+
+- **Trigger:** NOWY_WYGLAD E6, strona. Motywy „Wyprawa” i „Malowana noc” składały się z wyciętej postaci, skały i mgły przesuwanych nad tłem. Łukasz: „naklejasz to na siebie, jakbyś
+  przyklejał po prostu wycięte łatki. Ty masz mieć wygenerowane obrazy, które będą ze sobą zespolone”. Druga próba zastąpiła obrazy sceną 3D rysowaną kodem, bez pytania o zmianę
+  sposobu, i też wyszła jako „niedopracowany AI slop”.
+- **Zasada:** ilustracja strony to jeden obraz z generatora, ze wspólnym światłem i perspektywą; kod dodaje tylko ruch i światło. Zmianę sposobu, który człowiek nazwał wprost,
+  zgłaszasz przed budową, a pierwszą próbą jest jeden kadr do oceny, nie cała scena.
+
+### L-0432 — Siedem rund coraz bogatszej strony zamiast jednej prostej do porównania · 2026-12-26 · AKTYWNA
+
+- **Trigger:** NOWY_WYGLAD E6. Łukasz prosił o „efekt wow” i wybrał wzór z galerii, więc każda runda dokładała: motywy, scenę 3D, obrazy, ruch, sześć scen. Po obejrzeniu całości:
+  „Za dużo tu komplikujemy […] musimy zrobić prosty landing page, który będzie pokazywał nasz produkt”. Produkt grał w tych scenach drugą rolę, a całość powstała, zanim padło pytanie,
+  czy taki kierunek w ogóle ma sens.
+- **Zasada:** przy wyborze wyglądu strony obok bogatego wariantu stoi od pierwszej rundy prosty: zwykły układ, w którym główną rolę gra produkt. Drugie odrzucenie z rzędu to sygnał,
+  żeby zapytać o sam kierunek i pokazać prostszą wersję, a nie poprawiać tę samą.
+
+### L-0433 — Postać pokazywała książkę kamerze zamiast w niej pisać · 2026-12-28 · AKTYWNA
+
+- **Trigger:** NOWY_WYGLAD E6, grafiki strony. Zlecenie prosiło, żeby na stronach dziennika było widać znaki, więc przewodnik trzymał go otwartego do widza. Łukasz: „on tą jakby
+  książkę trzyma tak centralnie otwartą też w naszą stronę […] on jakby nie byłby w stanie normalnie w niej pisać”; „on coś robi, a my jako ten fotograf robimy mu zdjęcie”.
+  To samo było w trzech innych obrazach: stoper stojący tarczą do nas, lupa zwrócona do kamery, dziennik trzymany okładką do widza.
+- **Zasada (zasada 15):** ilustracja to zdjęcie kogoś, kto nie wie o fotografie. Każda rzecz (książka, mapa, tablet, telefon, zegarek, bidon, plecak, okulary, ubranie) jest zwrócona do
+  tego, kto jej używa, a widz widzi ją z boku, w skrócie albo od tyłu; rzecz odłożona leży płasko. Dobry kąt wybierasz kamerą, nie obracaniem przedmiotów. Zlecenie dla generatora
+  ma osobny blok o kamerze, pozie, chwycie, ciężarze i ubraniu, a przy każdym przedmiocie mówi, do kogo jest zwrócony. Nie prosisz o pokazanie treści, którą widzi tylko postać.
+  Przed oddaniem sprawdzasz każdy przedmiot: linia od oczu, chwyt, ciężar.
+
+### L-0434 — Polecenie dla czytelnika sprawdzone nie w tej powłoce, do której go odsyłamy · 2026-12-28 · AKTYWNA
+
+- **Trigger:** NOWY_WYGLAD E6, konfigurator na stronie. Krok 1 mówił „w Windows to program PowerShell”, a polecenia miały `&&`, `~` i goły `<folder-projektu>`: Windows PowerShell 5.1 zna
+  `&&` tylko jako błąd składni, `~` oddaje programowi jako zwykły znak, a `<` jest w nim operatorem. Złapali to tester i recenzent, nie testy.
+- **Zasada:** polecenie do skopiowania uruchamiasz (albo choć przepuszczasz przez składnię) w tej powłoce, którą wskazuje instrukcja obok, na każdym wymienionym systemie. Jedna wersja dla
+  wszystkich: jedno polecenie w wierszu, `$HOME` zamiast `~`, miejsce do podmiany w cudzysłowie.
 
 ## Lekcje zwinięte
 

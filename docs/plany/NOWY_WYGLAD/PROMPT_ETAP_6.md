@@ -96,24 +96,24 @@ Każdy punkt Weryfikacji, który przeszedł, odhaczasz w `PROMPT_ETAP_6.md` (`- 
 zaraz po jego sprawdzeniu, nie na końcu etapu; punkt, który nie przeszedł, zostaje pusty.
 **Przed pytaniem o publikację przechodzisz całą tę listę** (L-0430).
 
-- [ ] Model sesji ma klasę `strong` albo wyższą.
-- [ ] Odpowiedzi z wywiadu i wybór wzoru zapisane słowami Łukasza w `STATUS.md`.
-- [ ] `git grep -il "kalam\|hanken" -- site ':!*.bin'` nic nie zwraca, a to samo polecenie na commicie sprzed etapu zwraca 15 plików.
-- [ ] Rysunki pasków, scen i ikon na stronie pochodzą z `core/panel/` przez skrypt: drugi przebieg `makiety.mjs` i `zbuduj.mjs` nie zmienia żadnego pliku.
-- [ ] Zrzuty każdej sekcji: 1366 i 390 px szerokości, PL i EN, jasno i ciemno, jeśli strona ma oba wyglądy. Strona nie przewija się w bok, a kontrast tekstu ma co najmniej 4,5 : 1.
-- [ ] Strona bez JavaScriptu i przy ograniczonym ruchu ma pełną treść.
-- [ ] Ciężar pierwszego wejścia i p95 klatki zmierzone sposobem z `site/README.md`; liczby we wpisie obok starych (Film 0,317 MiB, Biurko 9,52 MiB).
-- [ ] Każdy link lokalny i zewnętrzny odpowiada; konfigurator podaje polecenia, które działają z 4.0.0.
-- [ ] Zrzuty przejrzane w powiększeniu: żadnych prywatnych nazw, adresów, kluczy ani kosztów.
-- [ ] Kontrole `strona-*` i zestaw `testy-strony` liczą się w zwykłym trybie i są zielone: `node core/tools/release-check.js --json --skrot` nie ma czerwieni strony. Kontrola pozytywna: stary numer
+- [x] Model sesji ma klasę `strong` albo wyższą.
+- [x] Odpowiedzi z wywiadu i wybór wzoru zapisane słowami Łukasza w `STATUS.md`.
+- [x] `git grep -il "kalam\|hanken" -- site ':!*.bin'` nic nie zwraca, a to samo polecenie na commicie sprzed etapu zwraca 15 plików.
+- [x] Rysunki pasków, scen i ikon na stronie pochodzą z `core/panel/` przez skrypt: drugi przebieg `makiety.mjs` i `zbuduj.mjs` nie zmienia żadnego pliku.
+- [x] Zrzuty każdej sekcji: 1366 i 390 px szerokości, PL i EN, jasno i ciemno, jeśli strona ma oba wyglądy. Strona nie przewija się w bok, a kontrast tekstu ma co najmniej 4,5 : 1.
+- [x] Strona bez JavaScriptu i przy ograniczonym ruchu ma pełną treść.
+- [x] Ciężar pierwszego wejścia i p95 klatki zmierzone sposobem z `site/README.md`; liczby we wpisie obok starych (Film 0,317 MiB, Biurko 9,52 MiB).
+- [x] Każdy link lokalny i zewnętrzny odpowiada; konfigurator podaje polecenia, które działają z 4.0.0.
+- [x] Zrzuty przejrzane w powiększeniu: żadnych prywatnych nazw, adresów, kluczy ani kosztów.
+- [x] Kontrole `strona-*` i zestaw `testy-strony` liczą się w zwykłym trybie i są zielone: `node core/tools/release-check.js --json --skrot` nie ma czerwieni strony. Kontrola pozytywna: stary numer
       wstawiony w plik `site/` daje czerwień.
-- [ ] Dowód negatywny: `git diff --stat` od commitu sprzed etapu nie pokazuje `docs/zasoby/film/`, `panel/`, `progress/` ani `cache-keeper/`.
-- [ ] Testy: jednostkowe sekcji dotkniętych (Strona, Rdzeń procesu i to, co wskaże mapa) z `test-scope.js plan` (zdanie „Zakres testów: …” przed pierwszą komendą, każdy przebieg z `record`).
-- [ ] Raport testera i recenzenta we wpisie: co znaleźli, co poprawione, co zostaje i dlaczego.
-- [ ] Wejście od człowieka (konfigurator, parametry adresu) trafia do strony wyłącznie jako tekst; `git grep` po wzorcu klucza nic nie zwraca. Zależności etap nie dodaje.
+- [x] Dowód negatywny: `git diff --stat` od commitu sprzed etapu nie pokazuje `docs/zasoby/film/`, `panel/`, `progress/` ani `cache-keeper/`.
+- [x] Testy: jednostkowe sekcji dotkniętych (Strona, Rdzeń procesu i to, co wskaże mapa) z `test-scope.js plan` (zdanie „Zakres testów: …” przed pierwszą komendą, każdy przebieg z `record`).
+- [x] Raport testera i recenzenta we wpisie: co znaleźli, co poprawione, co zostaje i dlaczego.
+- [x] Wejście od człowieka (konfigurator, parametry adresu) trafia do strony wyłącznie jako tekst; `git grep` po wzorcu klucza nic nie zwraca. Zależności etap nie dodaje.
 - [ ] Odbiór Łukasza na podglądzie, przed publikacją; po publikacji `strona.yml` zielony, a oba języki sprawdzone pod adresem publicznym.
-- [ ] Wpis w `docs/DZIENNIK.md` na końcu sekcji „Wpisy”.
-- [ ] Pełny zestaw jednostkowy raz, przed commitem: `test-scope.js plan --zamkniecie`, komendy z wyniku z `record`. Film pominięty (D-97). Nowa porażka nie przechodzi.
+- [x] Wpis w `docs/DZIENNIK.md` na końcu sekcji „Wpisy”.
+- [x] Pełny zestaw jednostkowy raz, przed commitem: `test-scope.js plan --zamkniecie`, komendy z wyniku z `record`. Film pominięty (D-97). Nowa porażka nie przechodzi.
 - [ ] Katalog roboczy: **(a)** `.claude/relai/work/NOWY_WYGLAD/E6/` przejrzany raportem (`node .claude/relai/tools/clean-work.js raport`) i skasowany po „tak”, z liczbami przed i po
       do wpisu; **(b)** artefakty spoza katalogu wypisane z nazwy razem z tym, co się z nimi stało.
 

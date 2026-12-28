@@ -153,13 +153,13 @@ test('wydanie samego modu: czerwony film nie blokuje tagu modu, czerwone README 
     { cwd: f.dir, encoding: 'utf8', env: srodowisko() }).stdout);
   assert.deepEqual(raport.komponent.wiersze, ['mod-panel']);
   assert.ok(raport.pominiete.includes('film-komendy: poza komponentem relai-panel'), raport.pominiete.join(' | '));
-  assert.deepEqual(raport.kontrole.map((k) => k.id).sort(), ['diff', 'mapa', 'podbicie', 'readme-mody', 'strona-fakty', 'walidator']);
+  assert.deepEqual(raport.kontrole.map((k) => k.id).sort(), ['diff', 'mapa', 'podbicie', 'readme-mody', 'strona-fakty', 'strona-mody', 'walidator']);
 
   git(f.dir, ['tag', 'relai-panel-v0.1.1']);
   const mod = f.push('relai-panel-v0.1.1');
   assert.equal(mod.kod, 0, mod.err);
   assert.match(mod.err, /komponent relai-panel/);
-  // Kontrola pozytywna: brak filmu jest prawdziwy - widzi go raport bez wstrzymania strony i filmu (D-97),
+  // Kontrola pozytywna: brak filmu jest prawdziwy - widzi go raport bez wstrzymania filmu (D-97),
   // a wydanie rdzenia zatrzymuja inne braki.
   const bezWstrzymania = JSON.parse(spawnSync(process.execPath, ['core/tools/release-check.js', '--tylko', 'film-komendy', '--bez-wstrzymania', '--json'],
     { cwd: f.dir, encoding: 'utf8', env: srodowisko() }).stdout);

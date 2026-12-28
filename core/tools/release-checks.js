@@ -312,23 +312,27 @@ function kontrolaArtefakty(ctx) {
 
 // --- strona ----------------------------------------------------------------------
 
-async function kontrolaStronaKomendy(ctx) {
-  const w = wynik('strona-komendy', 'strona: kazda komenda ma nazwe PL i fiszke EN');
-  const komendy = komendyRepo(ctx.korzen);
-  if (!komendy.length) { w.bledy.push('nie znaleziono komend'); return w; }
-  let names = null;
-  try { names = (await importuj(ctx.korzen, 'core/panel/theme.mjs')).NAMES; } catch (e) {
-    w.bledy.push('nie moge wczytac NAMES z core/panel/theme.mjs (' + e.message + ')');
+async function kontrolaStronaMody(ctx) {
+  const w = wynik('strona-mody', 'strona: kazdy mod ma nazwe i zdanie w obu jezykach i stoi w konfiguratorze');
+  const mody = modyMarketplace(ctx.korzen).map((m) => m.nazwa);
+  if (!mody.length) { w.bledy.push('marketplace nie ma ani jednego modu'); return w; }
+  for (const jezyk of ['pl', 'en']) {
+    const rel = 'site/tresc/' + jezyk + '.json';
+    const tresc = czytajJson(ctx.korzen, rel);
+    if (!tresc) { w.bledy.push('nie moge odczytac ' + rel); continue; }
+    const opisy = (tresc.mods && tresc.mods.all) || {};
+    for (const m of mody) if (!(opisy[m] && opisy[m].name && opisy[m].note)) w.bledy.push('mod ' + m + ' bez nazwy albo zdania w ' + rel + ' (mods.all)');
+    for (const m of Object.keys(opisy)) if (!mody.includes(m)) w.bledy.push(rel + ' opisuje mod ' + m + ', ktorego nie ma w marketplace');
   }
-  const en = czytajJson(ctx.korzen, 'site/tresc/en.json');
-  if (!en) w.bledy.push('nie moge odczytac site/tresc/en.json');
-  const fiszki = (en && en.film && en.film.fiszki) || {};
-  for (const k of komendy) {
-    if (names && !(names[k] && names[k][0] && names[k][1])) w.bledy.push('komenda ' + k + ' bez nazwy PL w NAMES (core/panel/theme.mjs)');
-    if (en && !(fiszki[k] && fiszki[k].tytul && fiszki[k].opis)) w.bledy.push('komenda ' + k + ' bez fiszki EN w site/tresc/en.json (film.fiszki)');
+  try {
+    const wtyczki = Object.values((await importuj(ctx.korzen, 'site/js/konfigurator.js')).PLUGINY);
+    for (const m of mody) if (!wtyczki.includes(m)) w.bledy.push('mod ' + m + ' poza konfiguratorem strony (PLUGINY w site/js/konfigurator.js)');
+    for (const m of wtyczki) if (!mody.includes(m)) w.bledy.push('konfigurator strony daje polecenie dla ' + m + ', ktorego nie ma w marketplace');
+  } catch (e) {
+    w.bledy.push('nie moge wczytac PLUGINY z site/js/konfigurator.js (' + e.message + ')');
   }
-  w.sprawdzono = komendy.length;
-  w.licznik = 'komend ' + komendy.length + ', fiszek EN ' + Object.keys(fiszki).length;
+  w.sprawdzono = mody.length;
+  w.licznik = 'modow ' + mody.length;
   return w;
 }
 
@@ -642,7 +646,6 @@ function kontrolaModeleWiek(ctx) {
 // Zapis przeszlosci w pliku nie-historycznym (PIPELINE_WYDAN, Aneks A): slowo z zamknietej listy
 // tuz przed numerem bazy ("od 3.3.0", "W 3.3.0 dochodzi", "since v3.3.0") nie jest deklaracja
 // stanu. Takie wystapienia wycinamy przed testem; kazde inne zostaje trafieniem.
-const PLIKI_STRONY_I_FILMU = /^(site|docs\/zasoby\/film)\//;
 const SLOWA_PRZESZLOSCI = ['od', 'po', 'przy', 'w', 'do', 'sprzed', 'since', 'after', 'before', 'in'];
 
 function kontrolaStaryNumer(ctx) {
@@ -677,13 +680,7 @@ function kontrolaStaryNumer(ctx) {
   const opis = (lista) => 'numer bazy ' + stary + ' w ' + lista.length + ' plikach poza historycznymi: ' + lista.slice(0, 12).join(', ')
     + (lista.length > 12 ? ' (+' + (lista.length - 12) + ')' : '');
   if (trafienia.length && !czerwien) w.ostrzezenia.push(opis(trafienia) + ' - wydawany numer rowny bazie, lista do rozstrzygniecia przy podbiciu');
-  if (trafienia.length && czerwien) {
-    // Pliki strony i filmu osobno: gdy stoja (WSTRZYMANE), ich blad staje sie ostrzezeniem, a reszta zostaje czerwona
-    const stojace = trafienia.filter((rel) => PLIKI_STRONY_I_FILMU.test(rel));
-    const inne = trafienia.filter((rel) => !stojace.includes(rel));
-    if (inne.length) w.bledy.push(opis(inne));
-    if (stojace.length) { w.bledy.push(opis(stojace)); w.bledyStojacych = [opis(stojace)]; }
-  }
+  if (trafienia.length && czerwien) w.bledy.push(opis(trafienia));
   w.licznik = 'plikow przejrzanych ' + przejrzane + ', z numerem ' + stary + ': ' + trafienia.length;
   return w;
 }
@@ -785,23 +782,19 @@ const kontrolaGenerator = kontrolaNarzedzia('generator-codex', 'generate-skills.
 const kontrolaSync = kontrolaNarzedzia('sync-panel-core', 'sync-panel-core.js --check', 'core/tools/sync-panel-core.js', ['--check'],
   (out) => Number((/(\d+) plikow core\/panel/.exec(out) || [0, 0])[1]));
 
-// Strona i film stoja do konca przebudowy wygladu RelAI (D-97, 2026-12-23): ich braki nie zatrzymuja
-// wydania, tylko sa w raporcie jako ostrzezenia, a ich zestawy testow sa pominiete. Koniec
-// wstrzymania = null.
-const WSTRZYMANE = { decyzja: 'D-97', kontrole: /^(film-.+|strona-.+|testy-strony|testy-filmu)$/ };
+// Film stoi do konca przebudowy wygladu RelAI (D-97, 2026-12-23): jego braki nie zatrzymuja wydania,
+// tylko sa w raporcie jako ostrzezenia, a jego testy sa pominiete. Strona wrocila do zwyklych kontroli
+// razem z nowym wygladem (NOWY_WYGLAD E6, 2026-12-28). Koniec wstrzymania = null.
+const WSTRZYMANE = { decyzja: 'D-97', kontrole: /^(film-.+|testy-filmu)$/ };
 
 function czyWstrzymana(id, wstrzymane = WSTRZYMANE) {
   return Boolean(wstrzymane && wstrzymane.kontrole.test(id));
 }
 
-// Nowy wynik: bledy wstrzymanej kontroli przechodza do ostrzezen, a z innej kontroli tylko te, ktore dotycza
-// stojacych plikow strony i filmu (`bledyStojacych`); reszta bez zmian.
-function poWstrzymaniu(wejscie, wstrzymane = WSTRZYMANE) {
-  const { bledyStojacych = [], ...w } = wejscie;
-  if (!wstrzymane) return w;
-  const stoi = czyWstrzymana(w.id, wstrzymane) ? w.bledy : bledyStojacych;
-  if (!stoi.length) return w;
-  return { ...w, bledy: w.bledy.filter((b) => !stoi.includes(b)), ostrzezenia: w.ostrzezenia.concat(stoi.map((b) => 'wstrzymane (' + wstrzymane.decyzja + '): ' + b)) };
+// Nowy wynik: bledy wstrzymanej kontroli przechodza do ostrzezen; inna kontrola bez zmian.
+function poWstrzymaniu(w, wstrzymane = WSTRZYMANE) {
+  if (!w.bledy.length || !czyWstrzymana(w.id, wstrzymane)) return w;
+  return { ...w, bledy: [], ostrzezenia: w.ostrzezenia.concat(w.bledy.map((b) => 'wstrzymane (' + wstrzymane.decyzja + '): ' + b)) };
 }
 
 const KONTROLE = [
@@ -813,7 +806,7 @@ const KONTROLE = [
   ['readme-mody', kontrolaReadmeMody],
   ['historia', kontrolaHistoria],
   ['artefakty', kontrolaArtefakty],
-  ['strona-komendy', kontrolaStronaKomendy],
+  ['strona-mody', kontrolaStronaMody],
   ['strona-fakty', kontrolaStronaFakty],
   ['strona-film', kontrolaStronaFilm],
   ['film-komendy', kontrolaFilmKomendy],

@@ -15,12 +15,11 @@ nie wstawiasz go do polecenia, mówisz jednym zdaniem, co komenda przyjmuje.
 **Źródło prawdy to raport skryptu.** Nie liczysz kontroli od nowa i nie oceniasz „na oko”, co jest
 gotowe. Zmiana kontroli = zmiana w `core/tools/release-checks.js` z testem, nie w tej komendzie.
 
-**Strona i film są wstrzymane (D-97, 2026-12-23)** do końca przebudowy wyglądu RelAI: wydanie nie
-wymaga nowych zrzutów, renderu filmu ani odświeżenia strony. Braki kontroli `strona-*` i `film-*`
-oraz stary numer w plikach strony i filmu (`stary-numer`; w innych plikach nadal czerwony) raport podaje jako ostrzeżenia „wstrzymane (D-97)”, a zestawy `testy-strony` i `testy-filmu` pomija.
-Nie naprawiasz ich i nie pytasz o nie; w werdykcie mówisz o wstrzymaniu jednym zdaniem. Wiersze
-strony i filmu w tabeli Kroku 3 i akapit o MP4 w Kroku 6 wracają, gdy `WSTRZYMANE`
-w `core/tools/release-checks.js` wróci do `null`.
+**Film jest wstrzymany (D-97, 2026-12-23)** do końca przebudowy wyglądu RelAI: wydanie nie wymaga
+renderu filmu. Braki kontroli `film-*` raport podaje jako ostrzeżenia „wstrzymane (D-97)”, a zestaw
+`testy-filmu` pomija. Nie naprawiasz ich i nie pytasz o nie; w werdykcie mówisz o wstrzymaniu jednym
+zdaniem. Wiersz filmu w tabeli Kroku 3 i akapit o MP4 w Kroku 6 wracają, gdy `WSTRZYMANE`
+w `core/tools/release-checks.js` wróci do `null`. Strona liczy się zwyczajnie od 2026-12-28.
 
 ## Krok 1 — raport
 
@@ -79,7 +78,7 @@ Każdą czerwień i ostrzeżenie przypisz do jednej z dwóch list według tabeli
 | `readme-komendy`, `readme-hooki` | bezpieczne (szkic) | liczba w prozie i wiersz tabeli hooków równe repo |
 | `historia` | bezpieczne (szkic) | wpis `Wersja X.Y.Z (…)` na górze listy w `adapters/claude-code/skills/relai-core/history.md`, układ jak wpis poprzedni (jeden akapit: temat wydania, plan, zmiany po kolei); potem generator Codeksa |
 | `artefakty` | bezpieczne (szkic) | dla każdego pliku z błędu: nowy wiersz w `docs/ARTEFAKTY.md` — wersja +1, data, co się zmieniło, po co (zasady prowadzenia rejestru) |
-| `strona-komendy` | bezpieczne (szkic) | fiszka EN w `site/tresc/en.json` (`film.fiszki`), nazwa PL w `NAMES` `core/panel/theme.mjs` + `sync-panel-core.js` |
+| `strona-mody` | bezpieczne (szkic) | nazwa i jedno zdanie modu w `mods.all` w `site/tresc/pl.json` i `en.json`, wpis w `PLUGINY` w `site/js/konfigurator.js`; ikona modu to praca dla człowieka (`site/README.md`, „Nowy mod”) |
 | notatki wydania EN | bezpieczne (szkic) | `.claude/relai/work/WYDANIE/<wersja>/NOTATKI_EN.md` w układzie notatek `gh release view v<poprzednia>`: zdanie wstępne, lista zmian, linia „Checks:”, instrukcja aktualizacji |
 | `film-komendy`, `film-rekwizyty`, `film-*`, `testy-filmu` | człowiek | rekwizyt i slogan to kalibracja z człowiekiem (plan PIPELINE_WYDAN E4); komenda nie naprawia filmu |
 | `modele` | człowiek | `/relai-models`, potem przeniesienie listy do `adapters/claude-code/MODELE.md` — zmienia artefakt pluginu, osobne „tak” |

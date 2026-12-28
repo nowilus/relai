@@ -1,139 +1,67 @@
-import { test, describe } from "node:test";
+// The drawings of the product window: saved as the mods' own code draws them today, dark, whole and in both languages.
+import { describe, test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
-import { buildMakiety, buildDrawings, darkOnly, SAMPLE_STATUS, SAMPLE_CACHE, SAMPLE_AGENTS, APP_SURFACES, OUTPUT, DRAWINGS } from "./makiety.mjs";
+import { readdirSync, readFileSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { buildFiles } from "./makiety.mjs";
+import { darkOnly, LANGUAGES, loadCore, strictTranslator, TABS } from "./okno.mjs";
 
-const HERE = dirname(fileURLToPath(import.meta.url));
-const ROOT_DIR = join(HERE, "..", "..");
-
-// The same core the generator loads, merged.
-const load = (name) => import(pathToFileURL(join(ROOT_DIR, "core", "panel", name)).href);
-const core = Object.assign({}, ...(await Promise.all(["theme.mjs", "plan-state.mjs", "stageart.mjs", "agentfigure.mjs", "mascots.mjs", "slurps.mjs", "objectrow.mjs"].map(load))));
-const { BAND, INK, ROOT, FLOW, parseStatus } = core;
-
-const makiety = buildMakiety(core);
-const drawings = buildDrawings(core);
-const LANGUAGES = ["pl", "en"];
-const barOf = (lang, klucz) => makiety[lang].paski.find((p) => p.klucz === klucz);
-
-describe("makiety: both languages", () => {
-  test("pl and en entries are both present with the same shape", () => {
-    assert.deepEqual(Object.keys(makiety).sort(), ["en", "pl"]);
-    assert.deepEqual(Object.keys(makiety.pl).sort(), Object.keys(makiety.en).sort());
-    for (const lang of LANGUAGES) assert.ok(makiety[lang].opis.length > 0);
-  });
-});
-
-describe("makiety: colours come from core", () => {
-  for (const lang of LANGUAGES) {
-    test(`${lang}: shared colours equal the dark ink`, () => {
-      const { kolory } = makiety[lang];
-      assert.equal(kolory.tekst, INK.dark.text);
-      assert.equal(kolory.wyciszony, INK.dark.muted);
-      assert.equal(kolory.linia, INK.dark.rule);
-      assert.equal(kolory.tor, INK.dark.track);
-      assert.equal(kolory.w_toku, INK.dark.running);
-      assert.deepEqual(
-        { karta: kolory.karta, okno: kolory.okno, prompt: kolory.prompt },
-        { karta: APP_SURFACES.karta, okno: APP_SURFACES.okno, prompt: APP_SURFACES.prompt },
-      );
-    });
-
-    test(`${lang}: plan sheet stage colours come from the light ink by the map's item kind`, () => {
-      const { stages } = parseStatus(SAMPLE_STATUS);
-      const { etapy } = makiety[lang].plan;
-      const lightOf = { done: INK.light.done, running: INK.light.running };
-      assert.equal(etapy.length, stages.length);
-      etapy.forEach((row, i) => {
-        const look = FLOW.stage[stages[i].status];
-        assert.equal(row.id, stages[i].id);
-        assert.equal(row.znak, look.mark);
-        assert.equal(row.kolor, lightOf[look.item] ?? INK.light.muted, `stage ${row.id}`);
-      });
-    });
-
-    test(`${lang}: every hex colour in the output is a core colour`, () => {
-      const allowed = new Set([...Object.values(INK.dark), ...Object.values(INK.light), ...Object.values(APP_SURFACES)]);
-      const found = JSON.stringify(makiety[lang]).match(/#[0-9a-fA-F]{6}\b/g) ?? [];
-      assert.ok(found.length > 0);
-      for (const hex of found) assert.ok(allowed.has(hex), `${hex} is not in INK or APP_SURFACES`);
-    });
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
+const SITE = join(ROOT, "site");
+const files = await buildFiles(ROOT);
+const drawings = Object.entries(files).filter(([name]) => name.startsWith("grafika/okno/"));
+const same = (bytes) => Buffer.from(bytes).toString("utf8").replaceAll("\r\n", "\n");
+/** Ids that stand twice with two meanings. The road brings the same three gradients with every tile: the same is allowed. */
+function clashes(svg) {
+  const meaning = new Map();
+  const wrong = [];
+  for (const [whole, , id] of svg.matchAll(/<(\w+)[^>]*?\bid=["']([^"']+)["'][^>]*>(?:(?:<stop [^>]*>)*<\/\w+>)?/g)) {
+    if (meaning.has(id) && meaning.get(id) !== whole) wrong.push(id);
+    meaning.set(id, whole);
   }
+  return { ids: [...meaning.keys()], wrong };
+}
+
+describe("saved files", () => {
+  for (const [name, content] of Object.entries(files)) test(`${name} is what the tool makes today`, () => assert.equal(same(readFileSync(join(SITE, name))), same(content)));
+  test("no old drawing stays in the folder", () => assert.deepEqual(readdirSync(join(SITE, "grafika/okno")).sort(), drawings.map(([name]) => name.split("/").pop()).sort()));
 });
 
-describe("makiety: bars", () => {
-  for (const lang of LANGUAGES) {
-    test(`${lang}: the three bars of the app in its order: plan, agents, cache`, () => {
-      const bars = makiety[lang].paski;
-      assert.deepEqual(bars.map((p) => p.klucz), ["plan", "agenci", "cache"]);
-      assert.deepEqual([bars[0].etykieta, bars[2].etykieta], [BAND.panel.label, BAND.cache.label]);
-    });
-
-    test(`${lang}: plan figure is closed/total from the parsed status`, () => {
-      const { stages } = parseStatus(SAMPLE_STATUS);
-      const closed = stages.filter((s) => s.status === "ZREALIZOWANY").length;
-      assert.equal(barOf(lang, "plan").licznik.liczba, `${closed}/${stages.length}`);
-    });
-
-    test(`${lang}: every bar carries every section key, the undrawn ones false`, () => {
-      for (const bar of makiety[lang].paski) {
-        for (const key of ["plan", "agenci", "cache"]) {
-          assert.ok(Object.hasOwn(bar, key), `${bar.klucz} lacks ${key}`);
-          assert.equal(Boolean(bar[key]), key === bar.klucz, `${bar.klucz}.${key}`);
-        }
-      }
-    });
-  }
-});
-
-describe("makiety: the drawings", () => {
-  test("every drawing a bar names exists, with its own size", () => {
-    const named = (value) => (value && typeof value === "object" ? (value.plik ? [value] : Object.values(value).flatMap(named)) : []);
-    for (const lang of LANGUAGES) {
-      const used = makiety[lang].paski.flatMap(named);
-      assert.deepEqual(used.map((u) => u.plik).sort(), drawings.map((d) => d.file).sort());
-      for (const u of used) {
-        const d = drawings.find((x) => x.file === u.plik);
-        assert.ok(d.svg.startsWith(`<svg xmlns="http://www.w3.org/2000/svg" width="${u.szer}" height="${u.wys}"`), u.plik);
-      }
+describe("drawings", () => {
+  test("every tab and both rows of bars, wide and slim, in both languages", () => {
+    const names = drawings.map(([name]) => name);
+    for (const lang of LANGUAGES) for (const part of [...TABS, "paski", "agenci"]) for (const size of ["szeroki", "waski"]) assert.ok(names.includes(`grafika/okno/${part}-${size}-${lang}.svg`), `${part}-${size}-${lang}`);
+  });
+  test("each has its size, one frame and no id with two meanings", () => {
+    const sizes = JSON.parse(files["dane/okno.json"]);
+    for (const [name, svg] of drawings) {
+      const { width, height } = sizes[name.split("/").pop()];
+      assert.ok(svg.startsWith(`<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">`), name);
+      const { ids, wrong } = clashes(svg);
+      assert.deepEqual(wrong, [], `${name}: an id stands twice with two meanings`);
+      const used = [...svg.matchAll(/url\(#([^)]+)\)|href=["']#([^"']+)["']/g)].map((m) => m[1] ?? m[2]);
+      assert.deepEqual(used.filter((id) => !ids.includes(id)), [], `${name}: points at an id that is not there`);
+      assert.doesNotMatch(svg, /undefined|NaN|\[object/, name);
     }
+    assert.deepEqual(clashes('<g id="a"/><path id="a"/>').wrong, ["a"], "positive control");
   });
-
-  test("they keep the dark palette only, for the mock-up is a dark window in a light system too", () => {
-    for (const d of drawings) assert.doesNotMatch(d.svg, /prefers-color-scheme/, d.file);
-    assert.equal(darkOnly("a{b:c}@media (prefers-color-scheme:light){:root{x:y}.k{z:w}}d{e:f}"), "a{b:c}d{e:f}");
+  test("dark only: no drawing changes with the system, and the filter does cut", () => {
+    for (const [name, svg] of drawings) assert.doesNotMatch(svg, /prefers-color-scheme:\s*light/, name);
+    assert.equal(darkOnly("<style>a{x:1}@media (prefers-color-scheme:light){a{x:2}b{x:3}}c{x:4}</style>"), "<style>a{x:1}c{x:4}</style>");
   });
-
-  test("a stage a tile, an agent a file, and all six measures in both widths of the cache", () => {
-    const { stages } = parseStatus(SAMPLE_STATUS);
-    const byName = Object.fromEntries(drawings.map((d) => [d.file, d]));
-    assert.equal(byName["szlak.svg"].width, stages.length * core.STAGE_TILE.width);
-    for (const a of SAMPLE_AGENTS) assert.ok(byName[`agent-${a.role}.svg`], a.role);
-    for (const file of ["cache.svg", "cache-waski.svg"]) for (const m of SAMPLE_CACHE) assert.ok(byName[file].svg.includes(`o-${m.name}"`), `${file}: ${m.name}`);
+  // The words are drawn as outlines, so they cannot be read back; instead a word without its English pair stops the tool.
+  test("a word of the panel without its English pair stops the English window, not the Polish one", async () => {
+    const core = await loadCore(ROOT);
+    const [known, english] = Object.entries(Object.assign({}, ...core.words)).find(([pl, en]) => pl !== en && !pl.includes("{") && !pl.includes("|"));
+    try {
+      core.setLanguage("en");
+      assert.equal(strictTranslator(core)(known), english);
+      assert.throws(() => strictTranslator(core)("zdanie, którego nikt nie przełożył"), /brak angielskich słów/);
+      core.setLanguage("pl");
+      assert.equal(strictTranslator(core)("zdanie, którego nikt nie przełożył"), "zdanie, którego nikt nie przełożył");
+    } finally { core.setLanguage("pl"); }
+    for (const [name, svg] of drawings.filter(([n]) => n.endsWith("-en.svg"))) assert.notEqual(svg, files[name.replace("-en.svg", "-pl.svg")], `${name} is the Polish drawing`);
   });
-});
-
-describe("makiety: files in the repo", () => {
-  test("the committed drawings are up to date with the generator", () => {
-    for (const d of drawings) assert.equal(readFileSync(join(ROOT_DIR, DRAWINGS, d.file), "utf8"), d.svg, `${d.file} is stale; run node site/narzedzia/makiety.mjs`);
-  });
-
-  test("the committed site/dane/makiety.json is up to date with the generator", () => {
-    const onDisk = readFileSync(join(ROOT_DIR, OUTPUT), "utf8");
-    assert.equal(onDisk, JSON.stringify(makiety, null, 2) + "\n", `${OUTPUT} is stale; run node site/narzedzia/makiety.mjs`);
-  });
-
-  test("the ROOT block of site/css/film.css equals core ROOT exactly", () => {
-    const css = readFileSync(join(ROOT_DIR, "site", "css", "film.css"), "utf8");
-    const block = css.match(/:root\s*\{([^}]*)\}/)?.[1];
-    assert.ok(block, ":root block not found in film.css");
-    const keys = Object.keys(ROOT);
-    assert.equal(keys.length, 12);
-    for (const key of keys) {
-      const hex = block.match(new RegExp(`(?:^|[\\s;{])--${key}:\\s*(#[0-9a-fA-F]{6})\\b`))?.[1];
-      assert.equal(hex?.toLowerCase(), ROOT[key].toLowerCase(), `--${key}`);
-    }
-  });
+  test("a second run draws the same", async () => assert.deepEqual(await buildFiles(ROOT), files));
 });

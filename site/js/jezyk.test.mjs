@@ -4,7 +4,7 @@ import { KLUCZ, docelowyJezyk, zamontujJezyk } from "./jezyk.js";
 
 // A Polish browser on the EN page: where does the redirect go? Fake document with the absolute
 // hreflang link (E8) and, optionally, the relative language link of the header.
-function przekierowanie({ zLinkiem }) {
+function przekierowanie({ zLinkiem, hash = "", wejscie = "navigate" }) {
   const elementy = {
     'a[data-jezyk="pl"]': zLinkiem ? { href: "http://localhost:4520/pl/" } : null,
     'link[rel="alternate"][hreflang="pl"]': { href: "https://nowilus.github.io/relai/pl/" },
@@ -17,8 +17,9 @@ function przekierowanie({ zLinkiem }) {
   };
   const win = {
     navigator: { languages: ["pl-PL"] },
+    performance: { getEntriesByType: () => [{ type: wejscie }] },
     localStorage: { getItem: () => null, setItem: () => {} },
-    location: { replace: (href) => { cel = href; } },
+    location: { hash, replace: (href) => { cel = href; } },
   };
   zamontujJezyk(doc, win);
   return cel;
@@ -30,6 +31,14 @@ test("redirect follows the relative language link, not the absolute hreflang (lo
 
 test("positive control: without the language link the redirect falls back to hreflang", () => {
   assert.equal(przekierowanie({ zLinkiem: false }), "https://nowilus.github.io/relai/pl/");
+});
+
+test("a link to a section stays a link to that section after the redirect", () => {
+  assert.equal(przekierowanie({ zLinkiem: true, hash: "#instalacja" }), "http://localhost:4520/pl/#instalacja");
+});
+
+test("Back returns to the page it left, whatever language was chosen since", () => {
+  assert.equal(przekierowanie({ zLinkiem: true, wejscie: "back_forward" }), null);
 });
 
 test("storage key is relai-jezyk", () => {

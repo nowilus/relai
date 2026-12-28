@@ -36,8 +36,10 @@
 | BZ1 | Podatne zależności w narzędziach filmu (`docs/zasoby/film/zrodla/package-lock.json`): `cross-spawn` 7.0.6 CRITICAL i `ws` 8.21.0 HIGH, obie pośrednio przez `@remotion/cli` 4.0.535 (skan Trivy 2026-12-22, zamknięcie TESTY_I_SPOJNOSC) | **Niski** (2026-12-22) | **OTWARTE** | Narzędzie deweloperskie do renderu, nie trafia do sesji użytkownika; `node_modules` skasowane 2026-12-22, więc nic z tego się nie uruchamia. Przed następnym `npm ci` aktualizacja do `cross-spawn` 7.1.1 i `ws` 8.23.0 przez `/relai-security` i testy filmu. |
 | UP1 | Nowy element silnika trafia do starszej aplikacji i znika cały panel (plan USPRAWNIENIA_PANELU, ryzyko R1) | **Średni** (2026-12-25 po wydaniu 4.0.0; wcześniej wysoki) | **OTWARTE** | Tabela wersji i drugi rysunek bez nowości (E4); testy panelu na 2.1.295 i na bieżącej wersji przed każdym wydaniem. E1 (2026-12-22): CLI 2.1.295 w katalogu planu; 281 z 283 testów, dwie porażki zastane, bo stary silnik nie zna `AbovePromptList`. E2 (2026-12-22): 311 z 313, te same dwie. E3 (2026-12-22): 313 z 315, te same dwie; stary silnik odrzuca `Text size` i `Button` z `Box`, tabela wersji w `D_proba_E3.md`. Otwarte: jak pasek z tym elementem wygląda na prawdziwej starszej aplikacji (E4). E8 (2026-12-23): panel 391 z 396, `relai-progress` 29 z 30, `relai-cache-keeper` 217 z 217; nowe porażki to testy `AbovePromptList` i rysunku w `Button`, których 2.1.295 nie zna, a tam paski schodzą do wersji słownej. E4 (2026-12-23): tabela wersji `since.ts` i rysunek zapasowy `drawnFor`; panel 421 z 426, te same pięć porażek. Zapas łapie tylko element odrzucony przy tworzeniu (`Button` z `Box`). Cechę tekstu (`weight`, `size`) stary silnik odrzuca już po oddaniu rysunku, więc tam chroni wyłącznie tabela (P-091). NOWY_WYGLAD E1 (2026-12-23): kod panelu bez zmian, wzór działa tylko w aplikacji, a jego wersję tekstową i zgodność z 2.1.295 sprawdza E2. NOWY_WYGLAD E2 (2026-12-24): części Szlaku mają wersję słowną z tymi samymi przyciskami, a odsłanianie pod kursorem włącza się od 2.1.353; na 2.1.295 panel 454 z 459, mods 92 z 92, `relai-progress` 29 z 30, `relai-cache-keeper` 222 z 222, bez nowych porażek. NOWY_WYGLAD E4 (2026-12-24): siedem modów bierze rysunek w przycisku i światło pod kursorem tylko tam, gdzie silnik je trzyma (`howOf`); na 2.1.295 progress 42 z 43, mods, effort i oba routery bez porażek, browser i research nie ładują się tam tak samo jak przed etapem. E5 (2026-12-24): „Teraz” i Komendy mają wersję słowną z tymi samymi kluczami; panel 563 z 568 na 2.1.295, te same pięć porażek. E6 (2026-12-24): wszystkie zakładki mają wersję słowną; panel 804 z 809 na 2.1.295, te same pięć porażek; „Kontekst” wchodzi przez `since.ts` od 2.1.353. E7 (2026-12-24): nowego elementu silnika nie ma; panel 1657 z 1662 na 2.1.295, te same pięć porażek. Otwarte: wygląd na prawdziwej starszej aplikacji. NOWY_WYGLAD E5 (2026-12-25): przed wydaniem 4.0.0 dziewięć modów na 2.1.295, bez nowych przyczyn porażek; browser i research nie wczytują się tam od poprzednich wydań, notatki to mówią. |
 | UP3 | Karta w `relai-panel` 0.25.1 zostaje na ekranie po „Tak”, a wynik kliknięcia jest niewidoczny; wydane w 3.12.1 (sprawdzenie Łukasza, USPRAWNIENIA_PANELU E2) | **Średni** (2026-12-25; wcześniej wysoki) | **OTWARTE** | Log aplikacji pokazuje jedną otwartą sesję, więc akcja nie wykonała się drugi raz. Test tego nie odtwarza, przyczyna nieznana. E3 (2026-12-22): cztery próby na żywo zdjęły kartę od razu, trzy podejrzenia odrzucone sondą, pełnego restartu aplikacji nie sprawdzono. Decyzja Łukasza „Zabezpiecz teraz (Rekomendowane)”: klik na nieaktualnej karcie odświeża panel i mówi, że nic nie wysłał (niewydane, wyjdzie z wydaniem 2). Otwarte: przyczyna, do obserwacji; stałe miejsce na kartę i wynik w E4. E8 (2026-12-23): zabezpieczenie wychodzi z wydaniem E8; karta nie została na ekranie w żadnej próbie tego etapu. E4 (2026-12-23): pytanie, praca i wynik mają jedno miejsce pod zakładkami, wynik zostaje do „Schowaj”; w próbie na żywo usterka się nie powtórzyła, a Łukasz widział pytanie i wynik bez przewijania. Niewydane. Otwarte: przyczyna. E5 planu NOWY_WYGLAD (2026-12-25): stałe miejsce na kartę i wynik wydane w panelu 0.27.0; przy odbiorze nowych paneli Łukasz usterki nie zgłosił. |
-| NW1 | Obraz u góry zakładki odsuwa treść, po którą człowiek przyszedł (plan NOWY_WYGLAD, ryzyko R1) | **Wysoki** (2026-12-23, przy akceptacji planu) | **ZAMKNIĘTE 2026-12-25** | Limit wysokości i progi ustalone na wzorze w E1; w E2 test, że przy 31 kolumnach pytanie i pierwszy przycisk widać bez przewijania. Obraz ustępuje pierwszy. E1 (2026-12-23): scena ma 100, 84 albo 66 px od szerokości 420, 300 i 200 px, poniżej 200 px jej nie ma; przy 31 kolumnach „Tak” kończy się na 318 px z 1060 px. E2 (2026-12-24): test we wspólnym kodzie przy 31, 46 i 60 kolumnach: pytanie i pierwszy przycisk mieszczą się w 480 px; kontrola z za wysoką sceną pada. E5 panelu (2026-12-24): stały test całych zakładek „Teraz” i Komendy przy 31 kolumnach, z kartą i bez niej. E6 panelu (2026-12-24): ten sam test na Kosztach, Dokumentach, Mapie i Pomocy; pierwszy przycisk i „Tak” powyżej 480 px. Otwarte: obejrzenie w aplikacji. Łukasz obejrzał panele i paski w aplikacji: „przyjmuje” (2026-12-25). |
-| NW2 | Po scaleniu trzech równoległych gałęzi wychodzi błąd, którego żadna sama nie pokazuje: rozjechane kopie, zmiana w `core/panel/`, wspólny plik `trail-draw.tsx` (Aneks B planu NOWY_WYGLAD) | **Średni** (2026-12-24, przy starcie trzech etapów) | **ZAMKNIĘTE 2026-12-25** | Każdy etap ma własne foldery, w `core/panel/` tylko dodaje; scalanie po jednej gałęzi, po każdej `sync-panel-core.js --check` i pełny zestaw testów, na końcu przegląd w aplikacji. E3 i E4 scalone bez konfliktów, E5 panelu z jednym, w teście (2026-12-24). E6 scalony w trzech częściach (2026-12-24): konflikty tylko w pięciu plikach, po każdym scaleniu cały panel zielony. E7 scalony w czterech częściach bez konfliktu plików (2026-12-24), ale w kilku miejscach polskie słowo jednej części stało na ekranie innej: większość wymieniły raporty i testy, stopkę Mapy i uciętą datę pokazał dopiero podgląd całości. `trail-draw.tsx`, `bar-draw.tsx` i `drawn-fixture.ts` mają kopie w siedmiu modach: gdy E5 je zmieni, test `mods-parity` padnie, a pliki trzeba skopiować z `panel/hooks/`. Całość wydana jako 4.0.0: 4146 testów bez porażek, kopie rdzenia zgodne (86 plików), panele przyjęte w aplikacji. |
+
+> Ryzyka zamknięte NW1, NW2 (2 pozycje) są w
+> [docs/archiwum/ryzyka/RYZYKA_2026-12-26.md](archiwum/ryzyka/RYZYKA_2026-12-26.md)
+> — przeniesione 2026-12-26, suma kontrolna `a5d8e335be9af7b6`.
 
 > Ryzyka zamknięte M2, UP2 (2 pozycje) są w
 > [docs/archiwum/ryzyka/RYZYKA_2026-12-23.md](archiwum/ryzyka/RYZYKA_2026-12-23.md)
@@ -1070,3 +1072,76 @@ Autor: RelAI (Opus 5.6) + Lukasz
 - Spojrzenie na panel z zainstalowanego 4.0.0 po `/reload-plugins`.
 - Wysłanie wiadomości na Teams.
 - Zamknięcie planu USPRAWNIENIA_PANELU: po odbiorze wydania zostają bramka „Zaczynamy” i zgoda na resztę jego katalogu roboczego (474 MB, z tego 248 MB to CLI 2.1.295).
+
+### 2026-12-26 — NOWY_WYGLAD E6: malowana strona odrzucona, powrót do wyboru stylu
+
+Autor: RelAI (Opus 5.6) + Lukasz
+
+**Zrobione:**
+
+- E6 rozpoczęty 2026-12-25: wywiad, przegląd 56 stron i galeria 29 z nich z filmikami przewijania. Odpowiedzi z wywiadu stoją w `STATUS.md` planu.
+- Na wzorach z galerii powstało siedem rund makiet, od trzech prostych układów po sześć malowanych scen przechodzących jedna w drugą (Codex, `gpt-6.2-sol`, 21 obrazów
+  razem z odrzuconymi). **Łukasz odrzucił cały kierunek:** „Za dużo tu komplikujemy […] musimy zrobić prosty landing page, który będzie pokazywał nasz produkt”,
+  bez animacji przewijania. Styl wybierze od nowa z galerii, w innej sesji.
+- Sprzątanie na polecenie Łukasza, do Kosza systemowego: 150 pozycji, czyli wszystkie makiety, obrazy, skrypty i zrzuty tego etapu, `site/narzedzia/okno.mjs`
+  i `okno-dane.mjs` (nigdy niezacommitowane) oraz 21 kopii obrazów w `~/.codex/generated_images/`. Katalog `NOWY_WYGLAD/E6`: 230 MB → 79 MB. Została w nim sama galeria.
+- Rotacja ryzyk: 2 zamknięte wiersze (NW1, NW2) → `docs/archiwum/ryzyka/RYZYKA_2026-12-26.md`, suma `a5d8e335be9af7b6`, dziennik 112,8 KB → 110,8 KB, martwych kotwic 0.
+  `STATE.md` skrócony poniżej 300 linii: zniknął opis wydań 3.11.0–3.13.1, które są w wydaniach na GitHubie.
+- Lekcje L-0431 (obrazy zespolone, nie wycinki) i L-0432 (prosty wariant obok bogatego od pierwszej rundy).
+
+**Zweryfikowane — jak dokładnie:**
+
+- Galeria po sprzątaniu: 174 odwołania lokalne, 0 brakujących plików; otwarta wprost z dysku w Chrome, bez serwera, obejrzana na zrzucie.
+- `git status`: w repo zmienione są tylko dokumenty; `site/` bez zmian wobec `5ecd5a0`, więc strona publiczna jest taka jak po wydaniu 4.0.0.
+- Serwer podglądu na porcie 4510 zatrzymany, port wolny; w `%TEMP%` 0 profili `relai-e6-*`.
+- Testów nie uruchamiano: w repo nie zmienił się żaden kod.
+
+**Świadomie odłożone:**
+
+- Cała budowa strony, kontrole strony w raporcie wydania (D-97) i `PROMPT_ETAP_7.md`: po wyborze stylu, w tym samym E6.
+- `.claude/launch.json` (nieśledzony, dwa adresy podglądu) zostawiony: nie powstał w tym etapie.
+
+**Do zrobienia przez człowieka:**
+
+- Wybór stylu strony z galerii `.claude/relai/work/NOWY_WYGLAD/E6/wzory/galeria.html`.
+
+### 2026-12-28 — NOWY_WYGLAD E6: nowa strona wybrana, zbudowana i przeniesiona do `site/`, przed publikacją
+
+Autor: RelAI (Opus 5.6) + Lukasz
+
+**Zrobione:**
+
+- Łukasz wybrał styl („połączenie linear z raycast i animacjami i grafikami z notion”), przyjął wygląd i grafiki, a potem polecił: „Tak, przenoś stronę”. Przebieg wyboru stoi w bramce
+  „Wybór wzoru strony” w `STATUS.md` planu.
+- Nowa strona w `site/`, po angielsku i po polsku: okno produktu rysowane kodem panelu (`narzedzia/okno.mjs`), pamięć, plan, dziewięć modów, konfigurator instalacji dziewięciu modów
+  i RelAI dla trzech narzędzi, pytania, „Wyślij sobie link”. Treść w `tresc/{pl,en}.json`, generator w `zbuduj.mjs` i `sekcje.mjs`, obrazek linku w `podglad.mjs`.
+- Siedem grafik i dziewięć ikon modów z Codeksa, zrobionych dla tej strony. Zlecenia, surowe obrazy i skrypty: `docs/zasoby/STRONA/GRAFIKI/`; reguły wyglądu: `docs/zasoby/STRONA/REGULY.md`.
+- `/biurko/` i `/pl/biurko/` przekierowują na stronę. `/wideo/` działa bez linku ze strony, w Nunito i na ciemnym tle.
+- Skasowane za zgodą Łukasza 195 starych plików strony (14,5 MB): scena 3D z modelami, dawny Film z korzenia, stare pisma, plakaty, ankieta i ich testy. `site/`: 7,4 MB.
+- Kontrole wydania: wstrzymanie D-97 obejmuje już tylko film. Kontrola `strona-mody` zastąpiła `strona-komendy`, bo strona ma listę modów, a nie komend; brak nazwy komendy łapie `strona-fakty`.
+  Zmienione razem z testami, `release-map.json`, `docs/TESTY.md` i komendą `/relai-release` (wersja 7).
+- Nowy test `zachowanie.test.mjs` klika stronę w prawdziwym Chrome: zakładki, plan, polecenia, kopiowanie, język, wersja bez skryptów. Workflow publikacji musi go przejść.
+
+**Zweryfikowane — jak dokładnie:**
+
+- Strona z `site/` porównana ze wzorem na pełnych zrzutach 1440 i 390 px: ta sama wysokość, różnica 304 i 107 pikseli w ruchomych punktach.
+- Ciężar (sposób z `site/README.md`): pierwszy ekran 0,302 MiB, cała strona 0,999 MiB; przy CPU ×4 p95 klatki 7,1 ms na 1366 × 768 i 390 × 844. Poprzednio Film 0,317 MiB, Biurko 9,52 MiB.
+- Kontrast co najmniej 4,5 : 1 i brak przewijania w bok na 320, 360, 390, 768, 1024, 1366, 1440 i 1920 px. Drugi przebieg `makiety.mjs` i `zbuduj.mjs`: 0 zmienionych plików.
+- `git grep -il "kalam\|hanken" -- site`: 0 trafień, przed etapem 16. `docs/zasoby/film/`, `panel/`, `progress/` i `cache-keeper/` bez zmian.
+- Tester (subagent, Opus): bez P1. Poprawione: polecenia Cursora i Codeksa działają w PowerShellu bez ręcznych zmian (`$HOME`, `git -C`, folder w cudzysłowie), pełniejsza odpowiedź o prywatności,
+  dopisek „(Polish)” przy polskich dokumentach na stronie EN, „Wstecz” po zmianie języka, zdanie o pytaniach przed planem, wymagana wersja Claude Code, liczba testów w przykładzie, odtwarzacz na niskim oknie.
+- Recenzent (subagent, Opus): WARN, bez P1. Poprawione: brak testu zachowania strony, numer wydania w komentarzu, który zatrzymałby następne wydanie, `&&` w poleceniu dla PowerShella, fokus na ukrytym
+  przycisku mapy, martwy formularz bez skryptów, puste nazwy komend, brakujące zlecenia grafik, liczby w `REGULY.md`. Zostaje `.scrollcraft.json` w korzeniu: należy do narzędzia, nie do strony.
+- Testy: pełny zestaw jednostkowy bez filmu (D-97), 20 komend, 4 282 testy, wszystkie zielone. W pierwszym przebiegu padł jeden: test wydania samego modu wyliczał kontrole bez nowej `strona-mody`; poprawiony razem z kodem,
+  po nim powtórzone sekcje Rdzeń procesu, Spójność adapterów i Panel rdzenia. Strona: 135 testów.
+
+**Świadomie odłożone:**
+
+- Film i jego odtwarzacz w nowym wyglądzie: E7. Film nie wraca na stronę także po E7 (decyzja z wywiadu).
+- Prawdziwy telefon, Safari, Firefox i czytnik ekranu: niesprawdzone.
+- Wbudowanie w RelAI słownika zwrotów do grafik i interfejsów: osobna sesja, osobna zgoda i plan.
+
+**Do zrobienia przez człowieka:**
+
+- Odbiór strony na podglądzie i osobne „tak” na commit i publikację.
+- Zgoda na skasowanie katalogu roboczego `.claude/relai/work/NOWY_WYGLAD/E6/` po publikacji.

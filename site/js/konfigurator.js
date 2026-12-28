@@ -1,16 +1,21 @@
 // Install configurator. Commands follow docs/INSTALACJA.md; deep links open a prefilled prompt only.
 // Pure core (zbudujKomendy) has no DOM access; DOM is touched only inside zamontuj / odczytajWybor.
 
-export const SKLADNIKI = Object.freeze(["relai", "panel", "postep", "cache"]);
-
-const PLUGINY = Object.freeze({ panel: "relai-panel", postep: "relai-progress", cache: "relai-cache-keeper" });
+/** Key of the form → plugin of the marketplace; the page shows the mods in this order. */
+export const PLUGINY = Object.freeze({
+  panel: "relai-panel", postep: "relai-progress", cache: "relai-cache-keeper", mods: "relai-mods", browser: "relai-browser",
+  input: "relai-input-router", model: "relai-model-router", effort: "relai-effort", research: "relai-research",
+});
+export const SKLADNIKI = Object.freeze(["relai", ...Object.keys(PLUGINY)]);
 const REPO = "nowilus/relai";
 const TRYBY = ["instaluje", "aktualizuje"];
 const NARZEDZIA = ["claude", "cursor", "codex"];
 const JEZYKI = ["pl", "en"];
 const MAX_PROMPT = 5000;
-const KLON = `git clone https://github.com/${REPO}.git ~/narzedzia/relai`;
-const AKTUALIZACJA_REPO = "cd ~/narzedzia/relai && git pull";
+// $HOME, not ~: the PowerShell of Windows hands ~ over to a program as a plain character
+const KATALOG = "$HOME/narzedzia/relai";
+const KLON = `git clone https://github.com/${REPO}.git ${KATALOG}`;
+const AKTUALIZACJA_REPO = `git -C ${KATALOG} pull`; // one command: the PowerShell of Windows does not know &&
 
 function waliduj(wybor, jezyk) {
   if (!wybor || typeof wybor !== "object") throw new TypeError("wybor must be an object");
@@ -40,12 +45,13 @@ function liniePluginuClaude(tryb, rdzen, panele) {
 }
 
 function linieAdapteru(narzedzie, tryb, jezyk) {
-  const folder = jezyk === "pl" ? "<folder-projektu>" : "<project-folder>";
-  const instalator = `node ~/narzedzia/relai/adapters/${narzedzie}/install.js ${folder}`;
+  // in quotes: a bare < is an operator of the shell, and a path of a project often has a space
+  const folder = jezyk === "pl" ? '"<folder-projektu>"' : '"<project-folder>"';
+  const instalator = `node ${KATALOG}/adapters/${narzedzie}/install.js ${folder}`;
   const zrodlo = tryb === "instaluje" ? KLON : AKTUALIZACJA_REPO;
   if (narzedzie === "cursor") return [zrodlo, instalator];
   const wtyczka = tryb === "instaluje"
-    ? ["codex plugin marketplace add ~/narzedzia/relai"]
+    ? [`codex plugin marketplace add ${KATALOG}`]
     : ["codex plugin marketplace upgrade"];
   return [zrodlo, ...wtyczka, "codex plugin add relai@relai", instalator];
 }
@@ -61,13 +67,11 @@ function zbudujPrompt(tryb, linie, jezyk) {
   return prompt;
 }
 
-function zbudujUwagi({ narzedzie, wybrane, rdzen, panele, linie }) {
+function zbudujUwagi({ tryb, narzedzie, wybrane, rdzen, panele, linie }) {
   const uwagi = [];
   if (linie.length === 0 && wybrane.length === 0) uwagi.push("brakWyboru");
-  if (narzedzie !== "claude" && panele.length) uwagi.push("panelTylkoClaude");
   if (narzedzie === "claude" && !rdzen && panele.length) uwagi.push("panelBezRelai");
-  if (linie.length) uwagi.push("restart");
-  if (narzedzie !== "claude" && linie.length) uwagi.push("sciezkaWindows");
+  if (narzedzie !== "claude" && tryb === "aktualizuje" && linie.length) uwagi.push("innyFolder");
   return uwagi;
 }
 
@@ -93,7 +97,7 @@ export function zbudujKomendy(wybor, jezyk = "en") {
     prompt,
     linkTerminal: maLinki ? `claude-cli://open?q=${q}` : null,
     linkAplikacja: maLinki ? `claude://code/new?q=${q}` : null,
-    uwagi: Object.freeze(zbudujUwagi({ narzedzie: wybor.narzedzie, wybrane, rdzen, panele, linie })),
+    uwagi: Object.freeze(zbudujUwagi({ tryb: wybor.tryb, narzedzie: wybor.narzedzie, wybrane, rdzen, panele, linie })),
   });
 }
 
@@ -103,7 +107,8 @@ export function odczytajWybor(form) {
   return {
     tryb: dane.get("tryb") || "instaluje",
     narzedzie: dane.get("narzedzie") || "claude",
-    skladniki: dane.getAll("skladnik"),
+    // a mod switched off by the choice of the tool stays ticked, so it comes back with Claude Code
+    skladniki: Array.from(form.querySelectorAll('[name="skladnik"]:checked'), (pole) => pole.value),
   };
 }
 
@@ -128,6 +133,21 @@ function wypiszUwagi(lista, uwagi, teksty, doc) {
     li.textContent = tekst;
     lista.appendChild(li);
   }
+}
+
+/** One line, one element; a line that was not there a moment ago lights up for a while. */
+function wypiszLinie(el, linie, poprzednie, doc, folder) {
+  el.replaceChildren(...linie.map((linia) => {
+    const wiersz = doc.createElement("span");
+    // word by word, so a narrow screen breaks a command only at its spaces
+    linia.split(" ").forEach((slowo, i) => {
+      const el = doc.createElement(slowo.includes(folder) ? "mark" : "span");
+      el.textContent = slowo;
+      wiersz.append(i ? " " : "", el);
+    });
+    if (poprzednie && !poprzednie.includes(linia)) wiersz.className = "nowa";
+    return wiersz;
+  }));
 }
 
 function zaznaczTekst(el, doc, win) {
@@ -167,15 +187,35 @@ export function zamontuj(form, teksty) {
   const aplikacja = form.querySelector("[data-aplikacja]");
   const uwagi = form.querySelector("[data-uwagi]");
   const status = form.querySelector("[data-status]");
+  const mody = form.querySelector("[data-mody]");
   let tekstKomend = "";
+  let poprzednie = null;
+  const objasnienie = form.querySelector("[data-miejsce]");
+
+  /** One short sentence for a screen reader after each choice. */
+  const powiedz = (ile, bezModow) => {
+    if (!ile) return teksty.brakWyboru;
+    const [jedno, kilka, wiele] = teksty.zmiana;
+    const slowo = ile === 1 ? jedno : ile % 10 >= 2 && ile % 10 <= 4 && (ile < 10 || ile > 20) ? kilka : wiele;
+    return `${ile} ${slowo}. ${bezModow ? teksty.bezModow : ""}`.trim();
+  };
   let timerKopiuj = null;
 
   const ustawStatus = (t) => { if (status) status.textContent = t; };
 
   function odswiez() {
-    const wynik = zbudujKomendy(odczytajWybor(form), teksty.jezyk);
+    const wybor = odczytajWybor(form);
+    const wynik = zbudujKomendy(wybor, teksty.jezyk);
+    if (mody) mody.disabled = wybor.narzedzie !== "claude";
     tekstKomend = wynik.linie.join("\n");
-    wyjscie.textContent = tekstKomend || teksty.brakWyboru;
+    if (tekstKomend) wypiszLinie(wyjscie, wynik.linie, poprzednie, doc, teksty.folder);
+    else wyjscie.textContent = teksty.brakWyboru;
+    if (kopiuj) kopiuj.disabled = !tekstKomend;
+    if (objasnienie) objasnienie.hidden = !tekstKomend.includes(teksty.folder);
+    const isFirst = poprzednie === null;
+    poprzednie = [...wynik.linie];
+    const glos = form.querySelector("[data-glos]");
+    if (glos && !isFirst) glos.textContent = powiedz(wynik.linie.length, wybor.narzedzie !== "claude");
     ustawLink(terminal, wynik.linkTerminal);
     ustawLink(aplikacja, wynik.linkAplikacja);
     wypiszUwagi(uwagi, wynik.uwagi, teksty, doc);
