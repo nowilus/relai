@@ -10,7 +10,8 @@ Argument (opcjonalny): `$ARGUMENTS`
 
 Twoje zadanie: pokazać, **co realnie leży** po zamkniętych etapach — w katalogu roboczym projektu,
 w `%TEMP%` i wśród plików nieśledzonych — a potem skasować **wyłącznie to, na co człowiek powiedział
-„tak"**. Kroki wykonujesz po kolei.
+„tak"**. Osobną grupą są wpisy instalacji pluginów RelAI, które prowadzą do nieistniejących folderów.
+Kroki wykonujesz po kolei.
 
 ---
 
@@ -44,10 +45,33 @@ Pokaż użytkownikowi wersję dla człowieka:
 - **suma kandydatów** i czas pomiaru,
 - projekt bez gita → jedno zdanie, że skan plików nieśledzonych został pominięty.
 
+### Wpisy instalacji
+
+Claude Code pamięta każdy folder, w którym zainstalowano pluginy RelAI. Wpis skasowanego folderu
+zostaje i trzyma na dysku starą wersję pluginu. Liczy to drugie narzędzie:
+
+```bash
+node .claude/relai/tools/install-entries.js raport
+```
+
+Niczego nie zapisuje. Pokaż użytkownikowi:
+
+- **foldery, których już nie ma** — ścieżka, pluginy i wersje oraz wersje z dopiskiem `TYLKO MARTWE`
+  z wagą: po usunięciu wpisów nikt ich nie trzyma,
+- **foldery niedostępne** — z powodem (odłączony dysk, zasób sieciowy); ich wpisy zostają,
+- **ten sam folder zapisany inaczej** — tylko informacja, te wpisy też zostają,
+- **istniejące projekty na starszej wersji** — ile ich jest; same polecenia aktualizacji podajesz
+  dopiero w podsumowaniu.
+
+Pliku narzędzia nie ma, kod 1 z `brak pliku` albo raport bez martwych, niedostępnych i starszych
+wpisów → o wpisach instalacji nie mówisz nic. Inny błąd → pokaż go jednym zdaniem i pomiń tę grupę.
+
+---
+
 Argument `raport` **kończy komendę w tym miejscu**: żadnych pytań, żadnego kasowania, żadnego wpisu
 w dzienniku.
 
-Raport pusty (zero grup) → jedno zdanie i koniec. Nie proponujesz „porządków" na siłę.
+Zero grup plików i zero martwych wpisów → jedno zdanie i koniec. Nie proponujesz „porządków" na siłę.
 
 ## Krok 3 — pytania, partiami po cztery
 
@@ -66,6 +90,10 @@ dostają markera, więc wrócą następnym razem.
 **Rekomendacji nie podajesz.** To nie jest wybór techniczny — to decyzja właściciela o jego własnych
 plikach. Grupa ma więcej niż dziesięć pozycji → pytanie odsyła do `.claude/relai/clean-raport.json`
 po pełną listę; grupy nie dzielisz na mniejsze.
+
+Martwe wpisy instalacji to **jedna osobna grupa** z własnym pytaniem: ile wpisów, z ilu folderów,
+jakie wersje przestaną być trzymane. Dwie opcje: **Usunąć wpisy** i **Zostawić tym razem**. Pytanie
+mówi wprost, że zmienia się plik `installed_plugins.json` w profilu użytkownika, a nie pliki projektu.
 
 ## Krok 4 — lista do skasowania
 
@@ -97,12 +125,29 @@ wtedy listę do ręcznego skasowania i tej listy nie ukrywasz.
 
 Narzędzie mierzy ponownie po kasowaniu. Nie zgłaszasz „skasowane" na podstawie samego kodu wyjścia.
 
+### Wpisy instalacji — po „tak"
+
+```bash
+node .claude/relai/tools/install-entries.js usun <klucz> <klucz>
+```
+
+Klucze to ośmioznakowe kody z początku wierszy raportu. Podajesz wyłącznie foldery objęte zgodą;
+wyjątki wskazane przez człowieka pomijasz. Jeden wpis to ok. sekunda, więc limit czasu polecenia
+ustawiasz na 10 minut.
+
+Narzędzie sprawdza każdy folder jeszcze raz, robi kopię pliku, usuwa wpisy poleceniem
+`claude plugin uninstall` i porównuje resztę pliku ze stanem sprzed. Wynik pokazujesz w całości, razem
+ze ścieżką kopii. `POMINIETE` znaczy, że od raportu coś się zmieniło i wpis został: pokaż nowy raport
+i zapytaj ponownie. Przy `BLAD` niczego nie naprawiasz sam, tylko pokazujesz treść i ścieżkę kopii.
+Starych wersji z dysku nie kasujesz: robi to Claude Code, zwykle po kilku dniach.
+
 ## Krok 6 — wpis w dzienniku
 
 Dopisz wpis na **końcu** sekcji „Wpisy" w `docs/DZIENNIK.md`, wg `SPEC_DZIENNIK.md` (cztery sekcje
 o stałych nazwach):
 
-- **Zrobione** — które grupy, ile pozycji, ile MB; gdzie dopisano markery.
+- **Zrobione** — które grupy, ile pozycji, ile MB; gdzie dopisano markery; ile wpisów instalacji
+  usunięto i gdzie leży kopia pliku.
 - **Zweryfikowane — jak dokładnie** — pomiar po kasowaniu (MB przed i po), lista niepowodzeń.
 - **Świadomie odłożone** — grupy zostawione tym razem i wyjątki wskazane przez człowieka.
 - **Do zrobienia przez człowieka** — niepowodzenia wymagające jego ręki: otwarty uchwyt, brak
@@ -115,6 +160,10 @@ Kasowania nie było (same „zostawić") → wpisu nie dopisujesz; wystarczy pod
 Trzy zdania: co zniknęło i ile to ważyło, co zostało chronione i dlaczego, co wróci w następnym
 raporcie.
 
+Raport pokazał istniejące projekty na starszej wersji → pod spodem podajesz ich polecenia
+aktualizacji, przepisane z raportu, osobny blok na projekt, po jednym poleceniu w wierszu. Sam ich
+nie uruchamiasz: zmieniają inne projekty.
+
 ---
 
 ## Zakazy tej komendy
@@ -124,7 +173,10 @@ raporcie.
 - Nie kasujesz plików **śledzonych przez gita** — nawet na wyraźną prośbę. To zmiana produktu i idzie
   zwykłą drogą pracy, nie komendą sprzątającą.
 - Nie kasujesz niczego poza katalogiem projektu i poza `os.tmpdir()`. Odmowę narzędzia pokazujesz,
-  nie obchodzisz.
+  nie obchodzisz. Jedyny wyjątek to **wpisy instalacji** nieistniejących folderów: usuwa je
+  `install-entries.js` po osobnym „tak". Dotyczy wpisów, nie plików.
+- Nie edytujesz `installed_plugins.json` ręcznie i nie kasujesz katalogów wersji pluginu
+  z `~/.claude/plugins/cache/`.
 - Nie ruszasz folderu backupów ani `.git`.
 - Nie cytujesz treści pliku chronionego powodem `sekret` — sama ścieżka wystarczy (D-42).
 - Nie improwizujesz zastępnika, gdy narzędzia brak: żadnego kasowania z ręki, żadnego skryptu

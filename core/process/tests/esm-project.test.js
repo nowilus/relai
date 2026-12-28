@@ -69,6 +69,17 @@ for (const [nazwa, typ] of PROBKI) {
     assert.equal(typeof JSON.parse(r.stdout), 'object');
   });
 
+  // LEKKA_INSTALACJA E2: narzedzie wpisow instalacji z kopii projektu, na podstawionym profilu.
+  test('tools/install-entries.js raport runs in a project with ' + nazwa, (t) => {
+    const cwd = projekt(typ);
+    t.after(() => fs.rmSync(cwd, { recursive: true, force: true }));
+    fs.mkdirSync(path.join(cwd, 'profil', 'plugins'), { recursive: true });
+    fs.writeFileSync(path.join(cwd, 'profil', 'plugins', 'installed_plugins.json'), JSON.stringify({ version: 2, plugins: {} }));
+    const r = uruchom(cwd, 'tools/install-entries.js', ['raport', '--json', '--profil', 'profil']);
+    assert.equal(r.status, 0, opis(r));
+    assert.equal(JSON.parse(r.stdout).liczby.wpisy, 0);
+  });
+
   test('tools/crew.js detect runs in a project with ' + nazwa, (t) => {
     const cwd = projekt(typ);
     t.after(() => fs.rmSync(cwd, { recursive: true, force: true }));

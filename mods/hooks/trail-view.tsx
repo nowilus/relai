@@ -6,7 +6,8 @@ import type { RenderChildren } from 'claude-code'
 import { STATE_WORD, headerOf } from './inventory'
 import type { Item } from './inventory'
 import { FILTERS, SCOPE_KEY, isQueued, itemKey, lockOf, pageOf, pendingText, projectLabel, rowLockWord, scopeFacts, scopeStateWord, scopeWant, switchWord, visible } from './cockpit'
-import type { Page, ScopeRow } from './cockpit'
+import type { Page } from './cockpit'
+import { ENTRIES_KEY, askedOf, entriesFacts, entriesWords } from './entries'
 import { KEY, flipSvg, lockAlt, lockedSvg } from './look'
 import { GROUPS, breakable, details, isChosen, isOnRow, nameOf, tailOf } from './views'
 import type { View } from './views'
@@ -119,25 +120,49 @@ function pendingCard(v: View, k: Kit): RenderChildren[] {
 }
 
 // What waits on the person's decision is the one thing with a frame (DESIGN.md 4.1)
-function scopeCard(v: View, how: TrailHow, row: ScopeRow, want: boolean) {
+type Decision = { name: string, eyebrow: string, facts: Array<[string, string]>, question: string, yes: string, no: string, onDecide: (isYes: boolean) => void }
+
+function decisionCard(v: View, how: TrailHow, d: Decision) {
   const { Box, Text } = v.el
-  const { facts, question } = scopeFacts(row, want)
   const k = trailDraw(v.el as Parameters<typeof trailDraw>[0], { ...how, px: how.px - FRAME_PX })
   return (
-    <Box key="scope-card" flexDirection="column" paddingX={1} rowGap={1} borderStyle="round" borderColor={KEY.accent}>
+    <Box key={`${d.name}-card`} flexDirection="column" paddingX={1} rowGap={1} borderStyle="round" borderColor={KEY.accent}>
       {/* What a yes changes stands before the buttons that say it */}
       <Box key="facts" flexDirection="column">
-        {facts.map(([label, value], n) => <Text key={`scope-fact-${n}`} color={KEY.text}><Text color={KEY.muted}>{label}: </Text>{breakable(v, value)}</Text>)}
+        {d.facts.map(([label, value], n) => <Text key={`${d.name}-fact-${n}`} color={KEY.text}><Text color={KEY.muted}>{label}: </Text>{breakable(v, value)}</Text>)}
       </Box>
-      {k.card('scope-ask', {
-        icon: PANEL_ICONS.question!, hue: 'amber', eyebrow: 'Twoja decyzja', title: question, note: '', tone: 'm',
+      {k.card(`${d.name}-ask`, {
+        icon: PANEL_ICONS.question!, hue: 'amber', eyebrow: d.eyebrow, title: d.question, note: '', tone: 'm',
         acts: [
-          { key: 'scope-yes', label: 'Tak', icon: 'yes', role: 'main', press: () => v.onDecide(true, want) },
-          { key: 'scope-no', label: 'Nie', icon: 'no', role: 'stop', press: () => v.onDecide(false, want) },
+          { key: `${d.name}-yes`, label: d.yes, icon: 'yes', role: 'main', press: () => d.onDecide(true) },
+          { key: `${d.name}-no`, label: d.no, icon: 'no', role: 'stop', press: () => d.onDecide(false) },
         ],
       })}
     </Box>
   )
+}
+
+// The install entries of folders that no longer exist (LEKKA_INSTALACJA E2), as entriesSection of views.tsx
+function entriesSection(v: View, how: TrailHow, k: Kit): RenderChildren[] {
+  const { Text } = v.el
+  const e = v.entries
+  const err = v.errors[ENTRIES_KEY]
+  const said = [
+    ...(v.entriesNote ? [<Text key="entries-note" color={KEY.done}>{breakable(v, v.entriesNote)}</Text>] : []),
+    ...(err ? [<Text key="entries-err" color={KEY.failed}>{breakable(v, err)}</Text>] : []),
+  ]
+  if (!e || !e.dead.length) return said
+  const words = entriesWords(e)
+  const isBusy = isQueued(v.queue, ENTRIES_KEY)
+  const isAsked = askedOf(e, v.entriesAsk).length > 0
+  return [
+    k.card('entries', {
+      icon: PANEL_ICONS.archive!, hue: 'stone', eyebrow: words.eyebrow, title: words.title, note: '', tone: 'm',
+      acts: [{ key: 'entries-clean', label: isBusy ? '…' : words.clean, icon: 'list', role: 'calm', press: () => { if (!isBusy && !isAsked) v.onEntriesAsk(e.dead.map((f) => f.key)) } }],
+    }),
+    ...(isAsked ? [decisionCard(v, how, { name: 'entries', eyebrow: words.eyebrow, ...entriesFacts(e, v.entriesAsk), yes: words.yes, no: words.no, onDecide: v.onEntriesDecide })] : []),
+    ...said,
+  ]
 }
 
 function scopeSection(v: View, how: TrailHow, k: Kit): RenderChildren[] {
@@ -154,7 +179,9 @@ function scopeSection(v: View, how: TrailHow, k: Kit): RenderChildren[] {
       title: scopeStateWord(row).replace(/^\S\s/, ''), note: '', tone: 'm',
       acts: [{ key: 'scope-flip', label: isBusy ? '…' : want ? 'Włącz' : 'Wyłącz', icon: want ? 'play' : 'halt', role: 'calm', press: () => { if (!isBusy && !v.ask) v.onAsk(want) } }],
     }),
-    ...(v.ask ? [scopeCard(v, how, row, v.ask === 'on')] : []),
+    ...(v.ask ? [decisionCard(v, how, {
+      name: 'scope', eyebrow: 'Twoja decyzja', ...scopeFacts(row, v.ask === 'on'), yes: 'Tak', no: 'Nie', onDecide: (isYes) => v.onDecide(isYes, v.ask === 'on'),
+    })] : []),
     ...(err ? [<Text key="scope-err" color={KEY.failed}>{err}</Text>] : []),
   ]
 }
@@ -169,6 +196,7 @@ export function trailCockpit(v: View, how: TrailHow): RenderChildren {
       {v.inv.problem ? <Text key="problem" color={KEY.failed}>{v.inv.problem}</Text> : null}
       {pendingCard(v, k)}
       {scopeSection(v, how, k)}
+      {entriesSection(v, how, k)}
       <Input key="query" label="Szukaj" placeholder="nazwa, opis, zdarzenie" value={v.query} onInput={(q) => v.onQuery(q)} onSubmit={(q) => v.onQuery(q)} />
       {k.acts('filters', FILTERS.map(([f, word]) => pick(how, {
         key: `filter-${f}`, label: `${word} ${visible(v.inv.items, f, '').length}`, isOn: f === v.filter, icon: 'list', press: () => v.onFilter(f),

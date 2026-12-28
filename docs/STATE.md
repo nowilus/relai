@@ -16,7 +16,7 @@ Na maszynie Łukasza `relai` 4.2.1 stoi w zakresie `user` i lokalnie w tym repo 
 w PATH to 2.1.355, w aplikacji 2.1.358 (od 2.1.354 aliasy `opus` i `sonnet` uruchamiają modele 5.6). Tryb „RelAI tylko
 w projektach” jest dostępny (`relai-scope.js apply`), ale nie jest włączony.
 
-Aktywny plan: LEKKA_INSTALACJA (E1 zamknięty: przejście działa; E2 gotowy do startu). Plany NOWY_WYGLAD i SLOWNIK_RZEMIOSLA zrealizowane 2026-12-28; plan USPRAWNIENIA_PANELU ma wszystkie etapy zamknięte i wydane, czeka na odbiór i zamknięcie. Główny model pracy to Opus 5.6, subagentów Sonnet 5.6 (D-95); na 5.6 skille wyzwalają się
+Aktywny plan: LEKKA_INSTALACJA (E1 i E2 zamknięte; E3, przenosiny do `plugin/`, gotowy do startu). Plany NOWY_WYGLAD i SLOWNIK_RZEMIOSLA zrealizowane 2026-12-28; plan USPRAWNIENIA_PANELU ma wszystkie etapy zamknięte i wydane, czeka na odbiór i zamknięcie. Główny model pracy to Opus 5.6, subagentów Sonnet 5.6 (D-95); na 5.6 skille wyzwalają się
 14 na 14 ([pomiar](archiwum/pomiary/EVAL_TRIGGERS_2026-12-21.md)), a 12 z 13 zachowań przeszło bez poprawek.
 PANEL_CODEX wstrzymany 2026-10-27 decyzją Łukasza.
 Push do `main` uruchamia testy rdzenia i adapterów (`testy.yml`), chyba że zmienia tylko `docs/` albo `site/`. Opinii spoza projektu nadal nie ma.
@@ -146,7 +146,9 @@ Push do `main` uruchamia testy rdzenia i adapterów (`testy.yml`), chyba że zmi
 - **Aktywny plan: [LEKKA_INSTALACJA](plany/LEKKA_INSTALACJA/STATUS.md)** (kolejność: decyzja Łukasza 2026-12-28) — ZAAKCEPTOWANY 2026-12-03,
   5 etapów, Opus 5.6: plugin `relai` instaluje się z podkatalogu `plugin/` (ok. 6 MB zamiast 118 MB na wersję, dystrybucja G1, wariant B), a wpisy instalacji
   trzymające stare wersje porządkuje grupa w `/relai-clean` i przycisk w kokpicie `relai-mods`. E1 zamknięty 2026-12-28 werdyktem PRZECHODZI:
-  po `plugin update` RelAI ładuje się z `plugin/` w komplecie, 5,7 MB zamiast 118,5 MB ([pomiar](plany/LEKKA_INSTALACJA/POMIAR_E1.md)). Następny jest E2.
+  po `plugin update` RelAI ładuje się z `plugin/` w komplecie, 5,7 MB zamiast 118,5 MB ([pomiar](plany/LEKKA_INSTALACJA/POMIAR_E1.md)).
+  E2 zamknięty 2026-12-28, niewydany: `install-entries.js` pokazuje, kto trzyma stare wersje, i usuwa wpisy nieistniejących folderów przez CLI. Na maszynie Łukasza zostało 91 wpisów `@relai`, żaden martwy;
+  siedem wpisów powtarza istniejące foldery inną wielkością liter i zostaje (P-108). Przycisk w kokpicie da się obejrzeć po wydaniu. Następny jest E3.
   Aneks B z 2026-12-28: baza `v4.2.1`, nowy zakres E2; porzucone wersje z cache kasuje sam Claude Code.
 - **Czeka na odbiór i zamknięcie: [USPRAWNIENIA_PANELU](plany/USPRAWNIENIA_PANELU/STATUS.md)** — ZAAKCEPTOWANY 2026-12-22, 8 etapów:
   wszystkie zamknięte i wydane w 4.0.0, otwarty do odbioru. W panelu 0.27.0: E4 (jeden pas na pytanie, pracę i wynik, „Panel” na pasku planu),

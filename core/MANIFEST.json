@@ -127,6 +127,12 @@
       "description": "Pomiar artefaktow roboczych (katalog roboczy, TEMP, pliki niesledzone), zamknieta lista powodow ochrony, raport w grupach i kasowanie listy sciezek z asercjami korzeni. Nigdy nie decyduje sam, co skasowac."
     },
     {
+      "id": "install-entries",
+      "file": "./process/install-entries.js",
+      "kind": "biblioteka+CLI",
+      "description": "Porzadek we wpisach instalacji pluginow @relai (LEKKA_INSTALACJA E2): raport, kto trzyma ktora wersje, usuniecie wpisow nieistniejacych folderow przez claude plugin uninstall po zgodzie czlowieka, polecenia aktualizacji istniejacych projektow. Samo pisze tylko kopie zapasowa w <profil>/relai/kopie. Folder na odlaczonym dysku albo zasobie sieciowym to niedostepny, nie martwy. Katalogow w cache nie kasuje."
+    },
+    {
       "id": "crew",
       "file": "./process/crew.js",
       "kind": "biblioteka+CLI",
@@ -240,6 +246,7 @@
         "./process/session-title.js",
         "./process/resume.js",
         "./process/work-artifacts.js",
+        "./process/install-entries.js",
         "./process/crew.js",
         "./process/humanize-facts.js",
         "./process/humanize-mode.js",
@@ -262,6 +269,7 @@
         "./process/session-signals.js",
         "./process/bundled-skills.js",
         "./process/work-artifacts.js",
+        "./process/install-entries.js",
         "./process/crew.js",
         "./process/humanize-facts.js",
         "./process/humanize-mode.js",
@@ -282,6 +290,7 @@
         "./process/session-signals.js",
         "./process/bundled-skills.js",
         "./process/work-artifacts.js",
+        "./process/install-entries.js",
         "./process/crew.js",
         "./process/humanize-facts.js",
         "./process/humanize-mode.js",

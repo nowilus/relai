@@ -97,20 +97,21 @@ Wpisy na maszynie Łukasza (FAKT 2026-12-28, tylko odczyt):
 Każdy punkt Weryfikacji, który przeszedł, odhaczasz w `PROMPT_ETAP_2.md` (`- [ ]` → `- [x]`)
 zaraz po jego sprawdzeniu, nie na końcu etapu; punkt, który nie przeszedł, zostaje pusty.
 
-- [ ] Model sesji ma klasę `strong` albo wyższą; `git status --short` przed pracą pokazuje najwyżej `.claude/launch.json`.
-- [ ] Wynik pomiaru CLI (zakres, pkt 1) zapisany z poleceniem i wyjściem; odpowiedzi Łukasza na pytania z pkt 1–2 zacytowane we wpisie.
-- [ ] Testy: jednostkowe sekcji »Rdzeń procesu«, »Mod mods« i pozostałych z `test-scope.js plan` (zdanie „Zakres testów: …” przed pierwszą komendą,
+- [x] Model sesji ma klasę `strong` albo wyższą; `git status --short` przed pracą pokazuje najwyżej `.claude/launch.json`.
+- [x] Wynik pomiaru CLI (zakres, pkt 1) zapisany z poleceniem i wyjściem; odpowiedzi Łukasza na pytania z pkt 1–2 zacytowane we wpisie.
+- [x] Testy: jednostkowe sekcji »Rdzeń procesu«, »Mod mods« i pozostałych z `test-scope.js plan` (zdanie „Zakres testów: …” przed pierwszą komendą,
       każdy przebieg z `record`); osiem przypadków z zakresu, pkt 7, przechodzi.
-- [ ] **Dowód negatywny na fiksturze:** po `usun` wpisy żywe, niedostępne i obce są identyczne jak przed — porównanie treści niezależne od kolejności pól
+- [x] **Dowód negatywny na fiksturze:** po `usun` wpisy żywe, niedostępne i obce są identyczne jak przed — porównanie treści niezależne od kolejności pól
       (L-0447), z kontrolą pozytywną, która wykrywa podmienioną wersję.
-- [ ] `raport` nie zmienia żadnego pliku: suma `installed_plugins.json` przed i po ta sama.
-- [ ] Folder odtworzony po raporcie, a przed zapisem, zachowuje wpis (test wyścigu z R4).
-- [ ] `"$CLAUDE_CODE_EXECPATH" plugin validate mods` → „Validation passed”; karta kokpitu obejrzana na żywo przez Łukasza albo zapisana jako bramka manualna.
-- [ ] Przebieg u Łukasza po „tak”: żaden wpis `relai@relai` nie prowadzi do nieistniejącego folderu, wpisy istniejących projektów identyczne, kopia zapasowa istnieje.
-- [ ] Podstawy bezpieczeństwa: ścieżki z `installed_plugins.json` nie trafiają do powłoki jako sklejony tekst; zapis wyłącznie do tego jednego pliku i kopii.
-- [ ] Wpis w `docs/DZIENNIK.md` na końcu sekcji „Wpisy”, z podpisem i cytatami każdego „tak”.
+- [x] `raport` nie zmienia żadnego pliku: suma `installed_plugins.json` przed i po ta sama.
+- [x] Folder odtworzony po raporcie, a przed zapisem, zachowuje wpis (test wyścigu z R4).
+- [x] `"$CLAUDE_CODE_EXECPATH" plugin validate mods` → „Validation passed”; karta kokpitu obejrzana na żywo przez Łukasza albo zapisana jako bramka manualna.
+- [x] Przebieg u Łukasza po „tak”: żaden wpis `relai@relai` nie prowadzi do nieistniejącego folderu, wpisy istniejących projektów identyczne, kopia zapasowa istnieje.
+- [x] Podstawy bezpieczeństwa: ścieżki z `installed_plugins.json` nie trafiają do powłoki jako sklejony tekst; zapis wyłącznie do tego jednego pliku i kopii.
+- [x] Wpis w `docs/DZIENNIK.md` na końcu sekcji „Wpisy”, z podpisem i cytatami każdego „tak”.
 - [ ] Pełny zestaw jednostkowy raz, przed commitem: `test-scope.js plan --zamkniecie`, komendy z wyniku z `record`; zielone wszystkie sekcje.
-- [ ] Katalog roboczy `.claude/relai/work/LEKKA_INSTALACJA/E2/` przejrzany raportem (`node .claude/relai/tools/clean-work.js raport`; otwarty etap raport pomija —
+      *(2026-12-28: 20 z 21 komend zielonych; Film 21 z 22, porażka zastana w E1 — brak `node_modules`; Łukasz: „Zamknij, porażka zastana”)*
+- [x] Katalog roboczy `.claude/relai/work/LEKKA_INSTALACJA/E2/` przejrzany raportem (`node .claude/relai/tools/clean-work.js raport`; otwarty etap raport pomija —
       wtedy `find`/`du`) i skasowany po „tak”; liczby przed i po we wpisie. Artefakty spoza katalogu wypisane z nazwy z tym, co się z nimi stało.
 
 ## Na koniec (rytuał obowiązkowy — bez niego etap nie jest ukończony)

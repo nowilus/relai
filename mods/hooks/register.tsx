@@ -8,6 +8,8 @@
 // a refresh from disk every REFRESH_MS while the pane is open, and a press that carries its target.
 // ZASIEG_PLUGINU E3: the row "RelAI w tym projekcie" — the set enabled or disabled in the session's
 // folder with `--scope local`, after a "Tak" card; its one write of its own is the line in .worktreeinclude.
+// LEKKA_INSTALACJA E2: the install entries of folders that no longer exist, removed after a "Tak" card by the tool of the
+// installed relai plugin (./entries).
 
 import { atom, read, update } from 'claude-code'
 import type { EngineInterface, Register } from 'claude-code'
@@ -21,6 +23,10 @@ import {
   withWorktreeLine,
 } from './cockpit'
 import type { Queue, ScopeCall, ScopeRow } from './cockpit'
+import { ENTRIES_KEY, REMOVE_TIMEOUT_MS, REPORT_TIMEOUT_MS, entriesOf, noTool, notFinished, removalSaid, removeArgv, reportArgv, toolPaths } from './entries'
+import type { Entries, Language } from './entries'
+import { findProject } from './core/doc-names.mjs'
+import { ancestors } from './core/plan-state.mjs'
 import { cockpit, mobileList } from './views'
 import { trailCockpit } from './trail-view'
 import { DRAW_LIMIT, howOf, isLight, treeWeight } from './trail-how'
@@ -47,6 +53,9 @@ const wants = atom({ ...S, key: 'wants' } as const, {} as Record<string, boolean
 const tick = atom({ ...S, key: 'tick' } as const, 0)
 const ask = atom({ ...S, key: 'ask' } as const, '')
 const pages = atom({ ...S, key: 'pages' } as const, {} as Record<string, number>)
+const entriesAsk = atom({ ...S, key: 'entriesAsk' } as const, [] as readonly string[])
+const entriesAgreed = atom({ ...S, key: 'entriesAgreed' } as const, [] as readonly string[])
+const entriesNote = atom({ ...S, key: 'entriesNote' } as const, '')
 // The module's own; a reload of its code starts them over (and cancels the timer's waits) and
 // session.start sets root again
 let root = ''
@@ -129,13 +138,28 @@ async function readScope($: $T): Promise<ScopeRow | null> {
   })
 }
 
+// The install entries of folders that no longer exist: the report of the installed relai plugin's tool, which writes
+// nothing. An older relai has no such tool, and a report that failed is no reason to lose the list: the section stays away
+async function readEntries($: $T, installs: Install[], language: Language): Promise<Entries | null> {
+  for (const tool of toolPaths(installs)) {
+    if (!(await $.fs.exists(tool).catch(() => false))) continue
+    return await $.process.run(reportArgv(tool), { timeoutMs: REPORT_TIMEOUT_MS }).then((r) => entriesOf(tool, r, language), () => null)
+  }
+  return null
+}
+
+// The section speaks the language of the session's project; the rest of the cockpit is Polish
+async function readLanguage($: $T, cwd: string): Promise<Language> {
+  return (await findProject((path: string) => readText($, path), ancestors(cwd)))?.language ?? 'pl'
+}
+
 // ---------- the cockpit's memory (audit F1) ----------
 // What the drawing shows, read once and kept while the files it came from stand still: a key
 // press in the search, a filter or a fold draws from here, the refresh every REFRESH_MS asks only
 // the files' times. Data only, never `$` (P-023 pkt 10). Per module: another chat's write moves a
 // file's time, so the key sees it. A plugin's own folder is not watched: an installPath holds one
 // version, a new version comes with a new installed_plugins.json.
-type Disk = { home: string, cwd: string, policy: string, paths: string[], stamp: string, inv: Inventory, scope: ScopeRow | null }
+type Disk = { home: string, cwd: string, policy: string, paths: string[], stamp: string, inv: Inventory, scope: ScopeRow | null, entries: Entries | null }
 let disk: Disk | null = null
 
 // The pane opened again, a reload and every press of a switch read the disk anew
@@ -153,9 +177,11 @@ async function readDisk($: $T): Promise<Disk> {
   const before = isSamePlace && disk ? await stampOf($, disk.paths) : null
   if (disk && before !== null && before === disk.stamp) return disk
   const [inv, scope] = await Promise.all([readInventory($), readScope($)])
-  const paths = watchedPaths(home, cwd, inv.items.filter((i): i is PluginItem => i.kind !== 'hook'))
+  const installs = inv.items.filter((i): i is PluginItem => i.kind !== 'hook')
+  const entries = await readEntries($, installs, await readLanguage($, cwd))
+  const paths = watchedPaths(home, cwd, installs)
   const isSamePaths = disk !== null && paths.length === disk.paths.length && paths.every((p, i) => p === disk?.paths[i])
-  disk = { home, cwd, policy, paths, stamp: isSamePaths && before !== null ? before : await stampOf($, paths), inv, scope }
+  disk = { home, cwd, policy, paths, stamp: isSamePaths && before !== null ? before : await stampOf($, paths), inv, scope, entries }
   return disk
 }
 
@@ -211,8 +237,26 @@ async function runScope($: $T, want: boolean): Promise<void> {
   await setError($, SCOPE_KEY, '')
 }
 
+// The section's press after "Tak": only the folders its card named. The tool checks each once more, copies the file, has
+// the CLI remove the entries and compares the rest, so its answer is what the pane says
+async function runEntries($: $T): Promise<void> {
+  const { installs } = parseInstalls(await readText($, joinPath(await homeDir($), '.claude/plugins/installed_plugins.json')))
+  const language = await readLanguage($, await cwdOf($))
+  const entries = await readEntries($, installs, language)
+  if (!entries) return await setError($, ENTRIES_KEY, noTool(language))
+  const argv = removeArgv(entries.tool, await read($, entriesAgreed))
+  try {
+    const said = removalSaid(await $.process.run(argv, { timeoutMs: REMOVE_TIMEOUT_MS }), language)
+    await update($, entriesNote, () => said.note)
+    await setError($, ENTRIES_KEY, said.error)
+  } catch (err) {
+    await setError($, ENTRIES_KEY, notFinished(errorText(err).split(/\r?\n/)[0] ?? '', language))
+  }
+}
+
 async function runOne($: $T, key: string): Promise<void> {
   try {
+    if (key === ENTRIES_KEY) return await runEntries($)
     if (key === SCOPE_KEY) return await runScope($, (await read($, wants))[key] ?? true)
     const row = (await readInventory($)).items.find((i) => itemKey(i) === key)
     if (!row || row.kind === 'hook' || lockOf(row)) return await setError($, key, 'Tej pozycji nie da się przełączyć z panelu.')
@@ -339,6 +383,8 @@ export const register: Register = (on) => {
     engine = await $.session.version().then((v) => v.base ?? v.version, () => null)
     await update($, queue, () => EMPTY_QUEUE)
     await update($, ask, () => '')
+    await update($, entriesAsk, () => [])
+    await update($, entriesNote, () => '')
     askCliVersion($)
     takeSnapshot($)
     await $.command.register({ name: 'relai-mods', description: 'RelAI Mods: mody, pluginy i hooki z dysku — przełączanie, szczegóły i przeładowanie' }).catch(() => undefined)
@@ -362,14 +408,14 @@ export const register: Register = (on) => {
     const el = $.ui.resolve(e)
     // From memory while the watched files stand still (audit F1): a typed letter, a filter or a
     // fold reads no file, the refresh's tick asks only their times
-    const { inv, scope } = await readDisk($)
+    const { inv, scope, entries } = await readDisk($)
     if (e.surface === 'mobile') return mobileList(el, inv)
     // Drawings only where the surface draws them, decided by the surface (as relai-panel does)
     const Svg = ((e.surface === 'desktop' || e.surface === 'vscode') && 'Svg' in el ? el.Svg : null) as SvgTag
     // tick is read only so its write redraws the pane, which asks the files' times again (the refresh)
-    const [q, f, sel, qu, errs, said, version, cwd, was, asked, turned] = await Promise.all([
+    const [q, f, sel, qu, errs, said, version, cwd, was, asked, turned, askedEntries, entriesSaid] = await Promise.all([
       read($, query), read($, filterAtom), read($, selected), read($, queue), read($, errors), read($, note), read($, cli),
-      cwdOf($), read($, loaded), read($, ask), read($, pages), read($, tick),
+      cwdOf($), read($, loaded), read($, ask), read($, pages), read($, entriesAsk), read($, entriesNote), read($, tick),
     ])
     const filter = isFilter(f) ? f : 'all'
     const shown = visible(inv.items, filter, q)
@@ -384,6 +430,17 @@ export const register: Register = (on) => {
         void (async () => {
           await update($, ask, () => '')
           if (isYes) await press($, SCOPE_KEY, want)
+        })().catch(() => undefined)
+      },
+      entries, entriesAsk: askedEntries, entriesNote: entriesSaid,
+      onEntriesAsk: (keys) => { void (async () => { await update($, entriesNote, () => ''); await update($, entriesAsk, () => keys) })().catch(() => undefined) },
+      onEntriesDecide: (isYes) => {
+        void (async () => {
+          const keys = await read($, entriesAsk)
+          await update($, entriesAsk, () => [])
+          if (!isYes || !keys.length) return
+          await update($, entriesAgreed, () => keys)
+          await press($, ENTRIES_KEY, true)
         })().catch(() => undefined)
       },
       // The accordion opens only what was picked; a second press folds it again

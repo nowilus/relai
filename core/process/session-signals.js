@@ -262,6 +262,8 @@ const NARZEDZIA = [
   // SLOWNIK_RZEMIOSLA E2: wlacz/wylacz slownik rzemiosla. Bierze session-signals.js
   // i humanize-mode.js, ktore jada obok, a skill ze zrodla w ../optional-skills/.
   { zrodlo: 'craft-vocabulary.js', cel: 'craft-vocabulary.js' },
+  // LEKKA_INSTALACJA E2: wpisy instalacji nieistniejacych folderow, grupa w /relai-clean
+  { zrodlo: 'install-entries.js', cel: 'install-entries.js' },
 ];
 
 function provisionTools(destRoot, opcje) {

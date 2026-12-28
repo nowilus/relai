@@ -13,6 +13,8 @@ import {
   scopeFacts, scopeStateWord, scopeWant, selfCommand, switchWord, visible,
 } from './cockpit'
 import type { Filter, Queue, ScopeRow } from './cockpit'
+import { ENTRIES_KEY, askedOf, entriesFacts, entriesWords } from './entries'
+import type { Entries } from './entries'
 import { KEY, KIND_KEY, LOCK, RULE, SWITCH, lockAlt, lockSvg, switchAlt, switchSvg } from './look'
 import { headingArt } from './core/headings.mjs'
 import { twoTone } from './core/theme.mjs'
@@ -51,6 +53,13 @@ export type View = {
   ask: '' | 'on' | 'off'
   onAsk: (want: boolean) => void
   onDecide: (isYes: boolean, want: boolean) => void
+  /** Install entries of folders that no longer exist; null without the tool or a report (LEKKA_INSTALACJA E2). */
+  entries: Entries | null
+  /** The keys of the folders on its open card, [] for none, and what the last removal said. */
+  entriesAsk: readonly string[]
+  entriesNote: string
+  onEntriesAsk: (keys: readonly string[]) => void
+  onEntriesDecide: (isYes: boolean) => void
   /** The page of each group in the trail view, by its kind, and a press that turns it (NOWY_WYGLAD E4). */
   pages: Readonly<Record<string, number>>
   onPage: (kind: string, page: number) => void
@@ -214,24 +223,56 @@ function pendingBar(v: View) {
   )
 }
 
-// The card of the row: a frame only for what waits on the person's decision (DESIGN.md §4.1),
+type Decision = { name: string, facts: Array<[string, string]>, question: string, yes: string, no: string, onDecide: (isYes: boolean) => void }
+
+// A decision's card: a frame only for what waits on the person's decision (DESIGN.md §4.1),
 // what a "Tak" changes in rows of facts, the question, "Tak" (primary) and "Nie"
-function scopeCard(v: View, row: ScopeRow, want: boolean) {
+function decisionCard(v: View, d: Decision) {
   const { Box, Text, Button } = v.el
-  const { facts, question } = scopeFacts(row, want)
   return (
-    <Box key="scope-card" flexDirection="column" marginTop={1} paddingX={1} borderStyle="round" borderColor={KEY.accent}>
-      {facts.map(([label, value], n) => (
-        <Box key={`scope-fact-${n}`} flexDirection="row" flexWrap="wrap" columnGap={1}>
+    <Box key={`${d.name}-card`} flexDirection="column" marginTop={1} paddingX={1} borderStyle="round" borderColor={KEY.accent}>
+      {d.facts.map(([label, value], n) => (
+        <Box key={`${d.name}-fact-${n}`} flexDirection="row" flexWrap="wrap" columnGap={1}>
           <Box key="l" flexShrink={0} width={9}><Text color={KEY.muted}>{label}</Text></Box>
           <Box key="v" width={0} flexGrow={1}><Text color={KEY.text}>{breakable(v, value)}</Text></Box>
         </Box>
       ))}
-      <Text key="scope-question" bold color={KEY.text}>{question}</Text>
-      <Box key="scope-act" flexDirection="row" flexWrap="wrap" columnGap={1} rowGap={1}>
-        <Button key="scope-yes" variant="primary" label="Tak" onPress={() => v.onDecide(true, want)} />
-        <Button key="scope-no" variant="secondary" label="Nie" onPress={() => v.onDecide(false, want)} />
+      <Text key={`${d.name}-question`} bold color={KEY.text}>{d.question}</Text>
+      <Box key={`${d.name}-act`} flexDirection="row" flexWrap="wrap" columnGap={1} rowGap={1}>
+        <Button key={`${d.name}-yes`} variant="primary" label={d.yes} onPress={() => d.onDecide(true)} />
+        <Button key={`${d.name}-no`} variant="secondary" label={d.no} onPress={() => d.onDecide(false)} />
       </Box>
+    </Box>
+  )
+}
+
+const scopeCard = (v: View, row: ScopeRow, want: boolean) =>
+  decisionCard(v, { name: 'scope', ...scopeFacts(row, want), yes: 'Tak', no: 'Nie', onDecide: (isYes) => v.onDecide(isYes, want) })
+
+// The install entries of folders that no longer exist (LEKKA_INSTALACJA E2): how many and one button that only opens the
+// card. Nothing dead: no button, only what the last removal said
+function entriesSection(v: View) {
+  const { Box, Text, Button } = v.el
+  const e = v.entries
+  const err = v.errors[ENTRIES_KEY]
+  const hasDead = e !== null && e.dead.length > 0
+  if (!hasDead && !err && !v.entriesNote) return null
+  const isBusy = isQueued(v.queue, ENTRIES_KEY)
+  const words = e && hasDead ? entriesWords(e) : null
+  const isAsked = e !== null && askedOf(e, v.entriesAsk).length > 0
+  return (
+    <Box key="entries" flexDirection="column" marginTop={1}>
+      {e && words ? (
+        <Box key="entries-row" flexDirection="row" flexWrap="wrap" columnGap={1} rowGap={1} alignItems="center">
+          <Box key="entries-words" width={0} flexGrow={1}>
+            <Text><Text bold color={KEY.text}>{words.eyebrow} </Text><Text color={KEY.muted}>{words.title}</Text></Text>
+          </Box>
+          <Button key="entries-clean" variant="secondary" label={isBusy ? '…' : words.clean} onPress={() => { if (!isBusy && !isAsked) v.onEntriesAsk(e.dead.map((f) => f.key)) }} />
+        </Box>
+      ) : null}
+      {e && words && isAsked ? decisionCard(v, { name: 'entries', ...entriesFacts(e, v.entriesAsk), yes: words.yes, no: words.no, onDecide: v.onEntriesDecide }) : null}
+      {v.entriesNote ? <Text key="entries-note" color={KEY.done}>{breakable(v, v.entriesNote)}</Text> : null}
+      {err ? <Text key="entries-err" color={KEY.failed}>{breakable(v, err)}</Text> : null}
     </Box>
   )
 }
@@ -357,6 +398,7 @@ export function cockpit(v: View) {
       {head(v)}
       {pendingBar(v)}
       {scopeSection(v)}
+      {entriesSection(v)}
       {body(v)}
     </Box>
   )

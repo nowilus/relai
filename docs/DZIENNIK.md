@@ -1533,3 +1533,39 @@ Autor: RelAI (Opus 5.6) + Lukasz
 - `declinedPlugins` w `~/.claude.json` ma wzmiankę o próbnym pluginie. Plikiem zarządza Claude Code, więc zostaje.
 
 **Do zrobienia przez człowieka:** —
+
+### 2026-12-28 — LEKKA_INSTALACJA E2: martwe wpisy instalacji usunięte, narzędzie gotowe do wydania
+
+Autor: RelAI (Opus 5.6) + Lukasz
+
+**Zrobione:**
+
+- `core/process/install-entries.js`: `raport` pokazuje, kto trzyma którą wersję pluginów `@relai`, a `usun` kasuje wpisy nieistniejących folderów. Samo pisze tylko kopię w `~/.claude/relai/kopie/`; wpis usuwa `claude plugin uninstall`.
+  Jeden samowystarczalny plik jak `crew.js`, bez osobnego narzędzia w `core/tools/`, bo hook startu kopiuje go do projektów.
+- `/relai-clean` w wersji 3: osobna grupa „wpisy instalacji” i polecenia aktualizacji istniejących projektów. Kopia Codeksa wygenerowana, Cursor bierze ten sam plik.
+- Kokpit `relai-mods`: przycisk „Posprzątaj” z kartą „Tak / Nie”, po polsku i po angielsku. Uruchamia narzędzie wyłącznie z zainstalowanego pluginu `relai`, nigdy z folderu sesji.
+- Decyzje Łukasza: zakres „relai i mody @relai”; wpisy powtórzone inną wielkością liter „Tylko pokazać w raporcie”.
+- Pułapka P-108, lekcja L-0448, [PROMPT_ETAP_3](plany/LEKKA_INSTALACJA/PROMPT_ETAP_3.md).
+
+**Zweryfikowane — jak dokładnie:**
+
+- Pomiar CLI na podstawionym profilu (2.1.355 i 2.1.358): `plugin uninstall alfa@probny --scope local` z innego folderu → kod 1, „is not installed in local scope”; z odtworzonego pustego folderu → kod 0, „Successfully uninstalled”,
+  wpis znika, w folderze nic nie powstaje. Tak samo dla skasowanego worktree w repozytorium i dla zakresu `project`. Bezpośredni zapis `installed_plugins.json` nie był potrzebny.
+- Przebieg u Łukasza po „Tak, usuń 74 wpisy”: 74 wpisy z 11 folderów usunięte w 74 s. Osobny skrypt porównał plik przed i po: 177 → 103 wpisy, wszystkie 103 identyczne, podmieniona wersja wykryta, martwych 0, `settings.json` bez zmian.
+  Kopia: `~/.claude/relai/kopie/installed_plugins-2026-12-28T22-30-04-470Z.json`.
+- Testy narzędzia: 39 zaliczonych, 1 pominięty (tylko macOS i Linux). Mod mods: 127 na 127. `plugin validate mods`: „Validation passed with warnings”; ostrzeżenia tych samych rodzajów były przed zmianą, doszło ich siedem.
+- Ocena wpływu przez subagenta przed testami rdzenia. Poprawione po niej: dyski wymienne i punkty montowania, limit czasu przed kolejnym folderem, język poza nową sekcją, trzy brakujące testy, wiersz w `docs/TESTY.md`.
+- Pełny zestaw jednostkowy, 21 komend z `record`: 20 zielonych. **Film: 21 z 22**, ta sama porażka co w E1 (brak `node_modules` w `docs/zasoby/film/zrodla`); decyzja: „Zamknij, porażka zastana”.
+  Jeden z późniejszych przebiegów równoległych dał porażkę w teście hooka Cursora („Cursor nie uruchomil pomiaru”). Potem `start-hook-cost.test.js` osobno trzy razy 18 na 18, a cały rdzeń 735 zaliczonych, 0 porażek; przyczyna nieustalona, podejrzenie: obciążenie maszyny.
+- Katalog roboczy E2: ok. 80 plików, 1,4 MB przed, 0 po. Spoza niego skasowany `relai-wpisy-pomiar` w `os.tmpdir()` (43 pliki, 33 KB). Zgoda: „Tak, skasuj oba”.
+
+**Świadomie odłożone:**
+
+- Siedem wpisów istniejących folderów zapisanych inną wielkością liter zostaje; relai 3.8.0 trzymają tylko one (120 MB).
+- Projekty na starszych wersjach czekają na aktualizację; polecenia daje `raport`. Żadnego nie uruchomiłem.
+- `SPEC_KOMENDY.md` nie wspomina jeszcze o nowej grupie; to dokumenty wydania, E5.
+- Zabicie narzędzia w środku wywołania CLI zostawia pusty folder, a jego wpis wygląda wtedy na żywy. Limit czasu zmniejsza to ryzyko, ale go nie usuwa.
+
+**Do zrobienia przez człowieka:**
+
+- Obejrzeć przycisk „Posprzątaj” w kokpicie po wydaniu (E5). Teraz się nie da, bo zainstalowana wersja 4.2.1 nie ma narzędzia.

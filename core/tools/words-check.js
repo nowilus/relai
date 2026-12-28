@@ -25,7 +25,7 @@ const { pathToFileURL } = require('url');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const CORE = 'core/panel';
-const FOLDERS = [CORE, 'panel/hooks', 'progress/hooks', 'cache-keeper/hooks'];
+const FOLDERS = [CORE, 'panel/hooks', 'progress/hooks', 'cache-keeper/hooks', 'mods/hooks'];
 const POLISH = /[ąćęłńóśźżĄĆĘŁŃÓŚŹŻ„]/;
 // A slash opens a regular expression after one of these; otherwise it divides
 const BEFORE_REGEX = /(?:^|[(,=:[!&|?{;]|\breturn|=>)\s*$/;

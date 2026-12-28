@@ -39,7 +39,7 @@ Pierwsza wiadomość sesji to komenda (zaczyna się od `/`) → najpierw komenda
 | Plany zamknięte | 27, ostatni SLOWNIK_RZEMIOSLA 2026-12-28 | [archiwum planów](docs/archiwum/plany/), [docs/STATE.md](docs/STATE.md) |
 | Odnogi i wątki samodzielne | 1 otwarta: `OPIS_REPO` (od 2026-09-24); zamknięte — karty w [docs/fixy/](docs/fixy/) | [docs/STATE.md](docs/STATE.md) |
 
-Aktywny plan: [LEKKA_INSTALACJA](docs/plany/LEKKA_INSTALACJA/STATUS.md) — ZAAKCEPTOWANY 2026-12-03, 5 etapów, Opus 5.6; E1 zamknięty (przejście działa), E2 gotowy do startu. Na odbiór i zamknięcie czeka [USPRAWNIENIA_PANELU](docs/plany/USPRAWNIENIA_PANELU/STATUS.md) — ZAAKCEPTOWANY 2026-12-22, 8 etapów, wszystkie zamknięte i wydane. Ostatni zamknięty: [SLOWNIK_RZEMIOSLA](docs/archiwum/plany/SLOWNIK_RZEMIOSLA/STATUS.md), 2026-12-28. [PANEL_CODEX](docs/plany/PANEL_CODEX/STATUS.md) **WSTRZYMANY 2026-10-27** decyzją Łukasza.
+Aktywny plan: [LEKKA_INSTALACJA](docs/plany/LEKKA_INSTALACJA/STATUS.md) — ZAAKCEPTOWANY 2026-12-03, 5 etapów, Opus 5.6; E1 i E2 zamknięte, E3 gotowy do startu. Na odbiór i zamknięcie czeka [USPRAWNIENIA_PANELU](docs/plany/USPRAWNIENIA_PANELU/STATUS.md) — ZAAKCEPTOWANY 2026-12-22, 8 etapów, wszystkie zamknięte i wydane. Ostatni zamknięty: [SLOWNIK_RZEMIOSLA](docs/archiwum/plany/SLOWNIK_RZEMIOSLA/STATUS.md), 2026-12-28. [PANEL_CODEX](docs/plany/PANEL_CODEX/STATUS.md) **WSTRZYMANY 2026-10-27** decyzją Łukasza.
 
 ## Reguły procesu
 

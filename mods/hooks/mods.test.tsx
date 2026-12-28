@@ -86,6 +86,25 @@ function localCall(disk: Record<string, string>, cwd: string, verb: string, id: 
   return ok()
 }
 
+// core/process/install-entries.js of the installed relai: a folder is dead when nothing of it is on the disk
+const TOOL = 'C:/x/relai/core/process/install-entries.js'
+const INSTALLED = key(`${HOME}/.claude/plugins/installed_plugins.json`)
+const DEAD = 'C:/stare/projekt'
+const DEAD_KEY = 'abcdef12'
+const answer = (v: unknown, exitCode = 0) => ({ value: { exitCode, stdout: JSON.stringify(v), stderr: '', isStdoutTruncated: false, isStderrTruncated: false } })
+
+function entriesCall(fake: Fake, argv: string[]) {
+  const file = JSON.parse(fake.disk[INSTALLED] ?? '{}') as { version: number, plugins: Record<string, Array<{ projectPath?: string }>> }
+  const isDead = (e: { projectPath?: string }) => e.projectPath === DEAD && !Object.keys(fake.disk).some((p) => p.startsWith(`${DEAD}/`))
+  const own = Object.entries(file.plugins).flatMap(([id, list]) => list.filter(isDead).map(() => ({ id, zakres: 'local', wersja: '3.6.0' })))
+  if (argv[2] === 'raport') {
+    return answer({ ok: true, plik: INSTALLED, martwe: own.length ? [{ klucz: DEAD_KEY, folder: DEAD, wpisy: own }] : [], wersje: [{ id: 'relai@relai', wersja: '3.6.0', tylkoMartwe: own.length > 0 }] })
+  }
+  if (!argv.includes(DEAD_KEY) || !own.length) return answer({ ok: false, usuniete: 0, bledy: [], pominiete: [{ klucz: DEAD_KEY }] }, 1)
+  fake.disk[INSTALLED] = JSON.stringify({ ...file, plugins: Object.fromEntries(Object.entries(file.plugins).map(([id, list]) => [id, list.filter((e) => !isDead(e))])) })
+  return answer({ ok: true, usuniete: own.length, bledy: [], pominiete: [], kopia: 'C:/kopia.json' })
+}
+
 // The CLI: 'ok' writes the user file as claude plugin enable/disable does, 'fail' exits 1, 'hang' runs past the limit
 function engine(on: On, mode: 'ok' | 'fail' | 'hang', extra: Record<string, unknown[]> = {}, sessionCwd = CWD): Fake {
   const installs = { ...INSTALLS, ...extra }
@@ -125,6 +144,7 @@ function engine(on: On, mode: 'ok' | 'fail' | 'hang', extra: Record<string, unkn
     if (argv[1] === '--version') return { value: { exitCode: 0, stdout: '2.1.304 (Claude Code)\n', stderr: '', isStdoutTruncated: false, isStderrTruncated: false } }
     const cwd = e.init?.cwd
     fake.calls.push(cwd ? { argv, cwd } : { argv })
+    if (argv[0] === 'node') return entriesCall(fake, argv)
     if (mode === 'hang') return { deny: 'timed out after 20000 ms' }
     if (mode === 'fail') return { value: { exitCode: 1, stdout: '', stderr: 'Error: plugin not found', isStdoutTruncated: false, isStderrTruncated: false } }
     const [, , verb, id] = argv
@@ -636,6 +656,90 @@ describe('the row "RelAI w tym projekcie"', () => {
     expect(fake.calls).toHaveLength(1)
     expect((await ui.find({ type: 'Text', text: /^Błąd CLI/ }))?.text).toBe('Błąd CLI (kod 1): Error: plugin not found')
     expect(fake.disk[LOCAL_FILE]).toBe(JSON.stringify({ enabledPlugins: { 'over@x': false } }))
+    await ui.unmount()
+  })
+})
+
+// ---------- the section "Wpisy instalacji" (LEKKA_INSTALACJA E2) ----------
+
+// Two entries of one folder that is gone, beside the installs of the other tests; the tool stands in the installed relai
+const withDead = (on: On, hasTool = true, language = 'Wersja RelAI: 4.2.1'): Fake => {
+  const fake = engine(on, 'ok')
+  const file = JSON.parse(fake.disk[INSTALLED] ?? '{}') as { version: number, plugins: Record<string, unknown[]> }
+  const entry = { scope: 'local', projectPath: DEAD, version: '3.6.0', installPath: 'C:\\x\\stary' }
+  fake.disk[INSTALLED] = JSON.stringify({ ...file, plugins: { ...file.plugins, 'relai@relai': [...(file.plugins['relai@relai'] ?? []), entry], 'relai-panel@relai': [entry] } })
+  if (hasTool) fake.disk[TOOL] = '//'
+  fake.disk[`C:/proj/docs/${language.startsWith('RelAI') ? 'SETTINGS' : 'USTAWIENIA'}.md`] = language
+  return fake
+}
+const removals = (fake: Fake) => fake.calls.filter((c) => c.argv[2] === 'usun').map((c) => c.argv)
+const openOn = async ($: Parameters<TestBody>[0], surface: 'vscode' | 'desktop' | 'terminal') => {
+  await $.session.start({ cwd: CWD, surface: 'desktop', isInteractive: true })
+  return await $.ui.mount({ ...PANE, surface })
+}
+
+describe('the section "Wpisy instalacji"', () => {
+  for (const surface of ['vscode', 'desktop', 'terminal'] as const) {
+    test(`${surface}: the button only opens the card, Nie removes nothing, Tak removes the named folder and the button goes`, async ($, on) => {
+      const fake = withDead(on)
+      const ui = await openOn($, surface)
+      await ui.press({ key: 'entries-clean' })
+      expect(await ui.find({ key: 'entries-yes' })).toBeTruthy()
+      await ui.press({ key: 'entries-no' })
+      expect(await ui.find({ key: 'entries-yes' })).toBeFalsy()
+      expect(removals(fake)).toEqual([])
+      await ui.press({ key: 'entries-clean' })
+      await ui.press({ key: 'entries-yes' })
+      expect(removals(fake)).toEqual([['node', TOOL, 'usun', DEAD_KEY, '--json']])
+      expect(await ui.find({ key: 'entries-clean' })).toBeFalsy()
+      expect((await ui.find({ type: 'Text', text: /^✓ Usunięto/ }))?.text ?? '').toContain('2 wpisy')
+      await ui.unmount()
+    })
+  }
+
+  test('no dead entry: the report ran, no section at all', async ($, on) => {
+    const fake = withDead(on)
+    fake.disk[`${DEAD}/plik.txt`] = 'x'
+    const ui = await openOn($, 'vscode')
+    expect(fake.calls.some((c) => c.argv[2] === 'raport')).toBe(true)
+    expect(await ui.find({ key: 'entries-clean' })).toBeFalsy()
+    await ui.unmount()
+  })
+
+  test('no tool in the installed relai: no section at all', async ($, on) => {
+    const fake = withDead(on, false)
+    const ui = await openOn($, 'vscode')
+    expect(await ui.find({ key: 'entries-clean' })).toBeFalsy()
+    expect(fake.calls.filter((c) => c.argv[0] === 'node')).toEqual([])
+    await ui.unmount()
+  })
+
+  test('a tool lying in the session folder is never run', async ($, on) => {
+    const fake = withDead(on, false)
+    fake.disk['C:/proj/.claude/relai/tools/install-entries.js'] = '//'
+    fake.disk['C:/proj/core/process/install-entries.js'] = '//'
+    const ui = await openOn($, 'vscode')
+    expect(fake.calls.filter((c) => c.argv[0] === 'node')).toEqual([])
+    await ui.unmount()
+  })
+
+  test('the folder is back before Tak: the entry stays and the pane says why', async ($, on) => {
+    const fake = withDead(on)
+    const ui = await openOn($, 'vscode')
+    await ui.press({ key: 'entries-clean' })
+    fake.disk[`${DEAD}/plik.txt`] = 'x'
+    await ui.press({ key: 'entries-yes' })
+    expect(fake.disk[INSTALLED] ?? '').toContain(DEAD)
+    expect((await ui.find({ type: 'Text', text: /otwórz ją ponownie/ }))?.text ?? '').toContain('Usunięto: 0 wpisów')
+    await ui.unmount()
+  })
+
+  test('an English project reads the section in English', async ($, on) => {
+    withDead(on, true, 'RelAI version: 4.2.1')
+    const ui = await openOn($, 'vscode')
+    expect((await ui.find({ type: 'Button', key: 'entries-clean' }))?.text).toBe('Clean up')
+    expect(await ui.find({ type: 'Text', text: /2 entries without an existing folder/ })).toBeTruthy()
+    expect(await ui.find({ type: 'Text', text: /^RelAI w tym projekcie/ })).toBeTruthy() // the rest stays Polish
     await ui.unmount()
   })
 })

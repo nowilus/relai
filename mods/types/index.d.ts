@@ -34,6 +34,12 @@ declare module 'claude-code' {
       ask: string
       /** The page each group of a long list stands on in the drawn cockpit, by the group's kind; no entry is the first (NOWY_WYGLAD E4). */
       pages: Record<string, number>
+      /** The keys of the folders on the open card of "Wpisy instalacji"; [] for none (LEKKA_INSTALACJA E2). */
+      entriesAsk: readonly string[]
+      /** The keys the person's "Tak" agreed to: all the removal may touch. */
+      entriesAgreed: readonly string[]
+      /** What the last removal said; '' for none. */
+      entriesNote: string
     }
   }
 }

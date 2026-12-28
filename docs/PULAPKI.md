@@ -8,6 +8,17 @@ Specyfikacja: `SPEC_PULAPKI.md`.
 
 ## Pułapki
 
+### P-108 — `plugin uninstall --scope local` działa tylko na folderze, z którego jest wołane, a przy dublecie ścieżki wyłącza plugin w żywym projekcie · 2026-12-28 · AKTYWNA
+
+- **Objaw 1:** wpis skasowanego folderu zostaje w `installed_plugins.json` na stałe, a polecenie z innego folderu mówi „is not installed in local scope” (kod 1). Opcji wskazania folderu nie ma.
+  **Obejście:** pusty folder pod tą samą ścieżką, polecenie z niego i skasowanie folderu. CLI niczego w nim nie zapisuje. Działa też dla zakresu `project` i dla skasowanego worktree wewnątrz repozytorium,
+  które ma własny wpis. Robi to `core/process/install-entries.js`.
+- **Objaw 2:** ten sam folder bywa zapisany dwa razy, inną wielkością liter (`Desktop\RelAI` i `desktop\relai`). `uninstall` z drugiego zapisu usuwa tylko swój wpis, ale kasuje też klucz pluginu
+  z `.claude/settings.local.json`, więc wyłącza plugin w istniejącym projekcie. **Obejście:** takich wpisów nie usuwasz automatycznie; narzędzie tylko je pokazuje.
+- **Objaw 3:** bez `--keep-data` CLI może skasować dane pluginu. **Obejście:** `--keep-data` przy każdym porządkowaniu wpisów.
+- **Izolacja próby:** wystarcza `CLAUDE_CONFIG_DIR` wskazujące podstawiony katalog; prawdziwy `installed_plugins.json` miał po próbach tę samą sumę.
+- **Zasięg:** Claude Code 2.1.355 i 2.1.358, Windows; pomiar LEKKA_INSTALACJA E2. Jeden wpis to ok. 0,5 s na próbnym profilu i ok. 1 s na prawdziwym (74 wpisy w 74 s).
+
 ### P-107 — Próbny marketplace: `file://` odrzucony, klon wymaga pełnego HTTP gita, a `uninstall` zostawia cache · 2026-12-28 · AKTYWNA
 
 - **Objaw 1:** `plugin marketplace add file:///…` kończy się „Invalid marketplace source format”, a zwykły serwer plików HTTP — „dumb http transport does not support shallow capabilities”.

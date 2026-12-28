@@ -10,10 +10,15 @@ jedno, w E5.
 | Etap | Nazwa | Status | Prompt | Uwagi |
 |---|---|---|---|---|
 | E1 | Pomiar przejścia (bramka) | ZREALIZOWANY 2026-12-28 | [PROMPT_ETAP_1.md](PROMPT_ETAP_1.md) | werdykt PRZECHODZI, [POMIAR_E1](POMIAR_E1.md) |
-| E2 | Porządek we wpisach instalacji | GOTOWY DO STARTU | [PROMPT_ETAP_2.md](PROMPT_ETAP_2.md) | zakres z Aneksu B: raport, wpisy nieistniejących folderów po „tak”, polecenia aktualizacji; grupa w `/relai-clean` + przycisk w kokpicie `relai-mods` |
-| E3 | Przenosiny i narzędzia repo | OCZEKUJE | — | `git mv` do `plugin/`, mapa, walidator, `pre-push`, CI |
+| E2 | Porządek we wpisach instalacji | ZREALIZOWANY 2026-12-28 | [PROMPT_ETAP_2.md](PROMPT_ETAP_2.md) | zakres z Aneksu B: raport, wpisy nieistniejących folderów po „tak”, polecenia aktualizacji; grupa w `/relai-clean` + przycisk w kokpicie `relai-mods` |
+| E3 | Przenosiny i narzędzia repo | GOTOWY DO STARTU | [PROMPT_ETAP_3.md](PROMPT_ETAP_3.md) | `git mv` do `plugin/`, mapa, walidator, `pre-push`, CI |
 | E4 | Codex i Cursor | OCZEKUJE | — | pomiar na żywo w Codeksie (bramka manualna) |
 | E5 | Dokumenty i wydanie | OCZEKUJE | — | numer wydania — decyzja Łukasza (sekcja 9 planu) |
+
+## Bramki manualne
+
+- **Przycisk „Posprzątaj” w kokpicie `relai-mods` na żywo** · źródło: wpis dziennika 2026-12-28 (E2), punkt 7 Weryfikacji E2 · status **OTWARTA** · da się sprawdzić po wydaniu w E5: kokpit bierze narzędzie
+  z zainstalowanego pluginu `relai`, a 4.2.1 go nie ma. Do obejrzenia: liczba wpisów, karta „Tak / Nie”, zdanie po usunięciu
 
 ## Dziennik wdrożenia
 
@@ -37,3 +42,6 @@ jedno, w E5.
 - 2026-12-28 — E1 rozpoczęty.
 - 2026-12-28 — E1 zrealizowany, werdykt **PRZECHODZI** ([POMIAR_E1](POMIAR_E1.md)): aktualizacja z `"./"` na `"./plugin"` daje w świeżej sesji 16 komend, 4 skille,
   4 agentów i działające hooki, cache 5,7 MB zamiast 118,5 MB. `PROMPT_ETAP_2.md` wygenerowany, E2 gotowy do startu.
+- 2026-12-28 — E2 rozpoczęty.
+- 2026-12-28 — E2 zrealizowany: `install-entries.js`, grupa w `/relai-clean`, przycisk w kokpicie (niewydane). U Łukasza zniknęły 74 martwe wpisy pluginów `@relai`, pozostałe 103 wpisy bez zmian. Wpis usuwa CLI, bez ręcznej
+  zmiany pliku. `PROMPT_ETAP_3.md` wygenerowany, E3 gotowy do startu.

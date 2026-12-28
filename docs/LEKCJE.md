@@ -773,6 +773,12 @@ w wyzwalacz, przed pracą doczytujesz pełne brzmienie zasady z sekcji „Pełne
 - **Trigger:** LEKKA_INSTALACJA E1. Porównanie wpisów `relai@relai` przed pomiarem i po nim dało „ROZNE”, bo CLI zapisało te same pola w innej kolejności. Wartości były identyczne.
 - **Zasada (zasada 5):** plik JSON, który pisze też cudze narzędzie, porównujesz po posortowaniu kluczy, z kontrolą pozytywną na podmienionej wartości; „bajt w bajt” obiecujesz tylko dla pliku, który piszesz sam.
 
+### L-0448 — Ustawienie wspólne dla całego modu zmieniło napisy poza sekcją, dla której je dodałem · 2026-12-28 · AKTYWNA
+
+- **Trigger:** LEKKA_INSTALACJA E2. Nowa sekcja kokpitu miała mówić językiem projektu, więc rejestracja modu wołała `setLanguage`. Z tego samego ustawienia korzystają rysowane nagłówki, więc w angielskim projekcie polski kokpit
+  dostałby angielskie tytuły. Znalazł to subagent przy ocenie wpływu; test nowej sekcji był zielony.
+- **Zasada (zasada 4):** zanim zmienisz stan modułu wspólnego, szukasz wszystkich, którzy go czytają. Stan dla jednej części ustawiasz tylko na czas jej budowania, a test sprawdza też napis spoza tej części.
+
 ## Lekcje zwinięte
 
 Pełne wpisy lekcji, których zasady żyją w destylacie „Zasady aktywne" (kompresja 2026-08-20).
