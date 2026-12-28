@@ -56,16 +56,10 @@ Push do `main` uruchamia testy rdzenia i adapterów (`testy.yml`), chyba że zmi
   pierwszym audytem zależności w punktach procesu (D-91). Codex i Cursor mają oba skille
   bezpieczeństwa; Cursor bez hooka (pomiar odłożony).
 - **Pipeline wydań** (plan [PIPELINE_WYDAN](archiwum/plany/PIPELINE_WYDAN/STATUS.md), zamknięty
-  2026-10-26, 5 etapów, Aneksy A–B): `node core/tools/release-check.js` — diff od ostatniego tagu
-  przez mapę wpływu (`release-map.json`, plik bez wiersza = czerwień), 27 kontroli (README,
-  `ARTEFAKTY.md`, historia, strona i odtwarzacz filmu, film, lista modeli, nazwy w nakładkach, wiek
-  list i nakładek ponad 30 dni jako ostrzeżenie, stary numer z wyjątkiem zapisu przeszłości, podbicie, `pre-push`, testy), propozycje numerów z conventional commits,
-  tryb `--wydanie`. Komenda projektowa `/relai-release` (fraza „gotowi do wydania?”, tylko w tym
-  repo). Hook `pre-push` odmawia tagu `v*` / `relai-<mod>-v*` przy czerwieni w drzewie tagu
-  (worktree z LF); obejście tylko z powodem i wpisem w dzienniku. Po publikacji
-  `release-verify.js` (cache = drzewo tagu, świeża sesja); `release-hint.js` mówi na starcie sesji,
-  że jest co wydać. Pierwsze wydanie przez pipeline: 3.4.0 — pytania tylko o zgody i decyzje plus
-  dwie fałszywe czerwienie instrumentu, obie naprawione z testem.
+  2026-10-26): `node core/tools/release-check.js` porównuje diff od ostatniego tagu z mapą wpływu (`release-map.json`,
+  plik bez wiersza = czerwień), robi 27 kontroli i proponuje numery z conventional commits. Komenda projektowa `/relai-release`
+  (tylko w tym repo). Hook `pre-push` odmawia tagu przy czerwieni w jego drzewie; obejście tylko z powodem i wpisem
+  w dzienniku. Po publikacji `release-verify.js`; na starcie sesji `release-hint.js` mówi, że jest co wydać.
 - **Film prezentacyjny** „Jeden dzień w projekcie”: 1 min 33 s, PL i cały EN, okno przykładowej księgarni rysowane kodem panelu
   z commitu-kotwicy (`docs/zasoby/film/zrodla/src/dane/kotwica.json`); MP4 w zasobach wydania `v4.1.0`, gra je odtwarzacz `/wideo/`
   i `/pl/wideo/` (kontrola `strona-film`). Źródła, budowanie i kontrole: [README filmu](zasoby/film/README.md).
@@ -104,25 +98,17 @@ Push do `main` uruchamia testy rdzenia i adapterów (`testy.yml`), chyba że zmi
   na desktopie `/reload-plugins` (P-052, P-053). Od 0.3.0 wiersz „RelAI w tym projekcie”:
   Włącz/Wyłącz RelAI w folderze sesji (`--scope local`) z kartą „Tak / Nie”.
 - **RelAI tylko w projektach** (plan [ZASIEG_PLUGINU](archiwum/plany/ZASIEG_PLUGINU/STATUS.md),
-  zamknięty 2026-10-28, wydanie 3.6.0, D-92): w Claude Code tryb do wyboru — `relai`
-  i trzy dodatki `false` w ustawieniach użytkownika, `true` w `.claude/settings.local.json`
-  każdego projektu z RelAI; poza projektami RelAI nie ładuje się wcale (zmierzone: folder bez
-  RelAI — tylko `relai-mods`, 0 komend, 0 kontekstu). Narzędzie `core/tools/relai-scope.js`
-  (`status` / `apply` / `undo` / `on` / `off`, dziennik `~/.claude/relai/zasieg-pluginu.json`)
-  uruchamiane z PowerShella (README), adopcja, inicjalizacja i `/relai-update` włączają RelAI
-  w projekcie same; sesja w worktree dostaje plik lokalny (CLI 2.1.304 i aplikacja 2.1.308,
-  P-058). Maszyna Łukasza przełączona 2026-10-28 (15 projektów).
+  zamknięty 2026-10-28, wydanie 3.6.0, D-92): w Claude Code tryb do wyboru, w którym poza projektami RelAI nie ładuje się
+  wcale. Narzędzie `core/tools/relai-scope.js` (`status` / `apply` / `undo` / `on` / `off`) uruchamiane z PowerShella (README);
+  adopcja, inicjalizacja i `/relai-update` włączają RelAI w projekcie same, a worktree dostaje plik lokalny (P-058).
 - **Lżejszy start sesji** (plan [KONTEKST_STARTU](archiwum/plany/KONTEKST_STARTU/STATUS.md),
   zamknięty 2026-10-28, wydanie 3.7.0, D-15 Aneks A, D-93): rytuał startu to
   `node .claude/relai/tools/start-digest.js` — skrót STATE, ryzyk, ostatniego wpisu, ustawień
   i planu z drogowskazami, zawsze w limicie wyjścia; „Zasady aktywne” jako indeks z wyzwalaczami,
   pełne brzmienie przy wyzwalaczu; budżet startu liczy skrót. Instrument `core/tools/start-context.js`.
 - **Naprawy po audycie** (plan [OPTYMALIZACJA_PO_AUDYCIE](archiwum/plany/OPTYMALIZACJA_PO_AUDYCIE/STATUS.md),
-  zamknięty 2026-11-10, wydanie 3.8.0, aneksy D-14, D-40, D-85, D-88, D-93; źródło
-  [raport audytu](AUDYT_RELAI_2026-11-09.md)): szerszy skaner sekretów (JSON, YAML, URL, `Bash`,
-  pliki przemianowane i UTF-16), ślad po awarii hooka, piętnasty hook `bash-guard`, hook Stop
-  o commitach bez wpisu, progi dokumentów osiągalne rotacją, prompty etapów z numerami zasad,
-  workflow `testy.yml` (Windows, Node 24, `autocrlf false`).
+  zamknięty 2026-11-10, wydanie 3.8.0; źródło [raport audytu](AUDYT_RELAI_2026-11-09.md)): szerszy skaner sekretów,
+  ślad po awarii hooka, hook `bash-guard`, hook Stop o commitach bez wpisu, progi dokumentów osiągalne rotacją, workflow `testy.yml`.
 - **Strona** https://nowilus.github.io/relai/ (NOWY_WYGLAD E6, opis: [site/README.md](../site/README.md)): jedna ciemna strona
   po angielsku (`/`) i po polsku (`/pl/`) z oknem produktu rysowanym kodem panelu, planem, dziewięcioma modami i konfiguratorem
   instalacji. Scena 3D, dawny Film w korzeniu i ankieta zdjęte; `/biurko/` przekierowuje, `/wideo/` działa bez linku ze strony.
@@ -151,18 +137,12 @@ Push do `main` uruchamia testy rdzenia i adapterów (`testy.yml`), chyba że zmi
   siedem wpisów powtarza istniejące foldery inną wielkością liter i zostaje (P-108). Przycisk w kokpicie da się obejrzeć po wydaniu. Następny jest E3.
   Aneks B z 2026-12-28: baza `v4.2.1`, nowy zakres E2; porzucone wersje z cache kasuje sam Claude Code.
 - **Czeka na odbiór i zamknięcie: [USPRAWNIENIA_PANELU](plany/USPRAWNIENIA_PANELU/STATUS.md)** — ZAAKCEPTOWANY 2026-12-22, 8 etapów:
-  wszystkie zamknięte i wydane w 4.0.0, otwarty do odbioru. W panelu 0.27.0: E4 (jeden pas na pytanie, pracę i wynik, „Panel” na pasku planu),
-  E5 („Teraz” na wejściu, komendy w kaflach) i E6 (Koszty z Oszczędnościami i „Kontekstem”, Dokumenty, Mapa ze startem etapu, Pomoc).
-  E7 (panel i paski po angielsku w projekcie angielskim) przyjęty 2026-12-24. Panel 0.27.0 poprawia też trzy usterki z 0.26.1: „Zamknij” w formularzu komendy nie działało, „Zaczynamy”
-  zostawało na pasku po odmowie, a „Otwórz E… obok” gubiło model, gdy plan wymieniał dwa (P-096).
-- Ostatni zamknięty: [SLOWNIK_RZEMIOSLA](archiwum/plany/SLOWNIK_RZEMIOSLA/STATUS.md) (2026-12-28, 5 etapów, wydany w 4.2.0 i 4.2.1), opis w „Co działa”.
-- Przed nim: [NOWY_WYGLAD](archiwum/plany/NOWY_WYGLAD/STATUS.md) (2026-12-28, 7 etapów, wydany w 4.0.0 i 4.1.0): panel, paski,
-  siedem modów, plany HTML, logo, strona i film w jednym stylu „Szlak”. Uwagi testera filmu do słów samego panelu: „Co dalej”.
-- Wcześniej: [TESTY_I_SPOJNOSC](archiwum/plany/TESTY_I_SPOJNOSC/STATUS.md) (2026-12-22, 15 etapów,
-  wydany w 3.11.0, 3.11.1 i 3.12.0). Codex ma regułę zakresu i pierwszeństwa z `core/process/rules-en.js`
-  w trzech miejscach oraz hook `test-guard`; `test-scope.js plan` w jego sandboxie daje kod 4
-  ([PROBA_E8](archiwum/plany/TESTY_I_SPOJNOSC/PROBA_E8.md)). Poprzednio
-  [POPRAWKI_MODOW](archiwum/plany/POPRAWKI_MODOW/STATUS.md) (2026-12-03, 3.10.0).
+  wszystkie zamknięte i wydane w 4.0.0 (panel 0.27.0): nowa rama, „Teraz” na wejściu, komendy w kaflach, przebudowane Koszty, Dokumenty,
+  Mapa i Pomoc, panel i paski po angielsku w projekcie angielskim.
+- Ostatnie zamknięte: [SLOWNIK_RZEMIOSLA](archiwum/plany/SLOWNIK_RZEMIOSLA/STATUS.md) (2026-12-28, wydany w 4.2.0 i 4.2.1),
+  [NOWY_WYGLAD](archiwum/plany/NOWY_WYGLAD/STATUS.md) (2026-12-28, 4.0.0 i 4.1.0; styl „Szlak”),
+  [TESTY_I_SPOJNOSC](archiwum/plany/TESTY_I_SPOJNOSC/STATUS.md) (2026-12-22, 3.11.0–3.12.0; `test-scope.js plan` w sandboxie Codeksa
+  daje kod 4, [PROBA_E8](archiwum/plany/TESTY_I_SPOJNOSC/PROBA_E8.md)).
 - **PANEL_CODEX — nieaktywny, WSTRZYMANY 2026-10-27** decyzją Łukasza (plan
   [PANEL_CODEX](plany/PANEL_CODEX/STATUS.md), ZAAKCEPTOWANY 2026-10-10, 8 etapów, Codex
   `gpt-6.1-sol`). Stan zatrzymania E1: sonda 0.0.7 potwierdziła widok i wiadomość do czatu;
@@ -294,7 +274,7 @@ Kontekst pierwszej tury po KONTEKST_STARTU (E5, `claude -p`, Opus 5.5): „konty
 tokenów, zadanie z wyzwalaczem 24 732 — wobec ok. 72 tys. przed planem
 ([archiwum planu](archiwum/plany/KONTEKST_STARTU/STATUS.md)) •
 Plany zamknięte: 27 (ostatni SLOWNIK_RZEMIOSLA, 2026-12-28) • Aktywny: LEKKA_INSTALACJA • W toku obok: USPRAWNIENIA_PANELU • Wstrzymany:
-PANEL_CODEX • Ostatnia rotacja 2026-12-24 (dziennik i lekcje) •
+PANEL_CODEX • Ostatnia rotacja 2026-12-28 (dziennik i lekcje) •
 Adaptery: 3 • Komendy: 16 • Hooki Claude Code: 15 • Testy (2026-12-24, po poprawce pasków): 4139 bez
 strony i filmu, 0 porażek • Projekty z markerem RelAI na tej maszynie: 15 (status
 `relai-scope` 2026-10-28) • Modele, na których zmierzono proces: Fable, Opus, Sonnet, Haiku,
