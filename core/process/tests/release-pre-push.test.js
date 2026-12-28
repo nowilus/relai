@@ -140,8 +140,8 @@ test('dziennik: wpis obejscia przed nastepna sekcja "## ", konce linii reszty pl
 
 test('wydanie samego modu: czerwony film nie blokuje tagu modu, czerwone README modu - blokuje', (t) => {
   const f = zBramka(t);
-  const F = 'docs/zasoby/film/zrodla/src/komendy.ts';
-  f.zapisz(F, f.czytaj(F).replace("  'relai-e',\n", ''));
+  const F = 'docs/zasoby/film/zrodla/src/dane/okno.json';
+  f.zapisz(F, f.czytaj(F).replace(',"relai-e"', ''));
   f.zapisz('panel/hooks/nowy.ts', 'export {}\n');
   f.zapisz('panel/.claude-plugin/plugin.json', '{\n  "name": "relai-panel",\n  "version": "0.1.1"\n}\n');
   f.zapisz('README.md', f.czytaj('README.md').replace('`relai-panel` (0.1.0)', '`relai-panel` (0.1.1)'));
@@ -159,16 +159,12 @@ test('wydanie samego modu: czerwony film nie blokuje tagu modu, czerwone README 
   const mod = f.push('relai-panel-v0.1.1');
   assert.equal(mod.kod, 0, mod.err);
   assert.match(mod.err, /komponent relai-panel/);
-  // Kontrola pozytywna: brak filmu jest prawdziwy - widzi go raport bez wstrzymania filmu (D-97),
-  // a wydanie rdzenia zatrzymuja inne braki.
-  const bezWstrzymania = JSON.parse(spawnSync(process.execPath, ['core/tools/release-check.js', '--tylko', 'film-komendy', '--bez-wstrzymania', '--json'],
-    { cwd: f.dir, encoding: 'utf8', env: srodowisko() }).stdout);
-  assert.match(bezWstrzymania.kontrole.find((k) => k.id === 'film-komendy').bledy.join(), /film nie pokazuje komend: relai-e/);
+  // Kontrola pozytywna: brak filmu jest prawdziwy - zatrzymuje wydanie rdzenia.
   git(f.dir, ['tag', 'v1.0.1']);
   const rdzen = f.push('v1.0.1');
   assert.notEqual(rdzen.kod, 0);
   assert.match(rdzen.err, /podbicie: relai/);
-  assert.doesNotMatch(rdzen.err, /film-komendy/);
+  assert.match(rdzen.err, /film-komendy: film nie pokazuje komend: relai-e/);
 
   f.zapisz('README.md', f.czytaj('README.md').replace('`relai-panel` (0.1.1)', '`relai-panel` (0.1.0)'));
   f.commit('docs: stary numer panelu');

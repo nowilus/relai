@@ -12,7 +12,7 @@ Plan: [PLAN.html](PLAN.html) · Utworzony: 2026-12-23 · Status planu: **ZAAKCEP
 | E4 | Pozostałe mody | ZREALIZOWANY 2026-12-24 | [PROMPT_ETAP_4.md](PROMPT_ETAP_4.md) | siedem modów ma panele w Szlaku, osiem paneli razem; niewydany, przyjęty w aplikacji 2026-12-25; [WPIS_ETAP_4.md](WPIS_ETAP_4.md) |
 | E5 | Logo, README i wydanie | ZREALIZOWANY 2026-12-25 | [PROMPT_ETAP_5.md](PROMPT_ETAP_5.md) | wydanie 1, wspólne z panelem: `relai` 4.0.0 i dziewięć modów (D-101); nowe logo; historia rund: [WZNOWIENIE_E5.md](WZNOWIENIE_E5.md) |
 | E6 | Strona | ZREALIZOWANY 2026-12-28 | [PROMPT_ETAP_6.md](PROMPT_ETAP_6.md) | nowa strona PL i EN opublikowana (`332ad0c`); kontrole strony wróciły, D-97 dotyczy już tylko filmu |
-| E7 | Film i zamknięcie | GOTOWY DO STARTU | [PROMPT_ETAP_7.md](PROMPT_ETAP_7.md) | wydanie 2; film zostaje poza stroną; po nim plan LEKKA_INSTALACJA |
+| E7 | Film i zamknięcie | W TOKU | [PROMPT_ETAP_7.md](PROMPT_ETAP_7.md) | wydanie 2; film zostaje poza stroną; po nim plan LEKKA_INSTALACJA |
 
 ## Bramki manualne
 
@@ -33,7 +33,7 @@ Plan: [PLAN.html](PLAN.html) · Utworzony: 2026-12-23 · Status planu: **ZAAKCEP
 - **Wybór logo i ikony** · źródło: PROMPT_ETAP_5.md, zakres 2 · **ROZSTRZYGNIĘTA 2026-12-25 — „Zatwierdzam”**: nawigator (`znak-51`), ikona `znak-53`
 - **Numery modów, commit, tagi, wydania, push `main` i aktualizacja pluginów** · źródło: PROMPT_ETAP_5.md, zakres 7 · **ROZSTRZYGNIĘTA 2026-12-25 —
   osobne „tak” na każdy krok**
-- **Spojrzenie na panel z zainstalowanego 4.0.0 po `/reload-plugins`** · źródło: wpis dziennika 2026-12-25 (E5) · **OTWARTA**
+- **Spojrzenie na panel z zainstalowanego 4.0.0 po `/reload-plugins`** · źródło: wpis dziennika 2026-12-25 (E5) · **ROZSTRZYGNIĘTA 2026-12-28 — „Tak, wygląda dobrze”**
 - **Jaka ma być strona (wywiad E6)** · źródło: PROMPT_ETAP_6.md, zakres 1 · **ROZSTRZYGNIĘTA 2026-12-25**, wybory Łukasza dosłownie:
   - wersje: „Jedna, bez 3D (Rekomendowane)” — Biurko znika z modelami i three.js, `/biurko/` przekierowuje na główną;
   - pierwszy ekran: „Zobaczyć panel w działaniu” — duże okno Claude Code z paskami i panelem, instalacja niżej;
@@ -82,6 +82,27 @@ Plan: [PLAN.html](PLAN.html) · Utworzony: 2026-12-23 · Status planu: **ZAAKCEP
   - **opublikowana, 2026-12-28**: „Tak, opublikuj”. Folder roboczy E6 z galerią i makietami skasowany za zgodą Łukasza („Tak, usuń oba”), więc ścieżki do niego powyżej są już tylko historią.
   - skille do makiet, Łukasz 2026-12-25: „używaj skilla UI UX Pro Max, ewentualnie Nathan Herc Design”. Z UI UX Pro Max czytelność i dostępność; podpowiadany
     przez niego brutalizm z czcionką maszynową odpada (kierunki odrzucone na stałe).
+- **Jaki ma być film (wywiad E7)** · źródło: PROMPT_ETAP_7.md, zakres 1 · **ROZSTRZYGNIĘTA 2026-12-28**, wybory Łukasza dosłownie:
+  - odbiorca i długość: „Każdy, ok. 90 s (Rekomendowane)”;
+  - przebieg: „Jeden dzień w projekcie (Rekomendowane)” — jedno okno Claude Code, funkcje wychodzą z historii;
+  - komendy: „Krótko, w panelu (Rekomendowane)” — prawdziwa zakładka „Komendy”, szesnaście rekwizytów odchodzi;
+  - dźwięk: „Ta sama muzyka i napisy (Rekomendowane)”;
+  - projekt w oknie: „Księgarnia ze strony (Rekomendowane)” — liczby przykładowe, w kadrze podpis „projekt przykładowy”, źródłem jest plik danych w repozytorium;
+  - film EN: „Cały po angielsku (Rekomendowane)” — napisy, rozmowa, panel i paski;
+  - pętle GIF: „Usunąć razem z kodem (Rekomendowane)”, po liście i osobnym „tak”;
+  - ilustracje: „Nowe obrazy dla filmu” — 2–4 z Codeksa, każde zlecenie zapowiedziane przed wysłaniem.
+- **Scenariusz i dwa kadry wzorcowe filmu** · źródło: PROMPT_ETAP_7.md, zakres 2 · **ROZSTRZYGNIĘTA 2026-12-28**
+  - na szkicu całego filmu (93 s) i kadrze okna — scenariusz i wygląd okna: „Przyjmuję”;
+  - na kadrze otwarcia z obrazem poranka: „Przyjmuję”;
+  - zlecenia dla Codeksa: „Tak, oba po kolei (Rekomendowane)” — zaplecze księgarni rano, a po jego przyjęciu ten sam pokój wieczorem.
+- **Odbiór całego filmu PL i EN** · źródło: PROMPT_ETAP_7.md, Weryfikacja · **ROZSTRZYGNIĘTA 2026-12-28 — „Przyjmuję”**, po poprawkach z uwag testera
+- **Skasowanie starych plików filmu** (80 plików, 17,4 MB: pętle GIF, kadry kalibracji, stary kod, skrypty i testy) · źródło: PROMPT_ETAP_7.md, zakres 8 ·
+  **ROZSTRZYGNIĘTA 2026-12-28 — „Tak, skasuj (Rekomendowane)”**
+- **Podniesienie paczek `cross-spawn` i `ws` w narzędziach filmu (ryzyko BZ1)** · źródło: skan Trivy w E7 · **ROZSTRZYGNIĘTA 2026-12-28 — „Tak, podnieś (Rekomendowane)”**
+- **Numer wydania 2** · źródło: PROMPT_ETAP_7.md, zakres 10 · **ROZSTRZYGNIĘTA 2026-12-28 — „4.1.0 (Rekomendowane)”**; wcześniejsze „4.0.1” odpadło, bo bramka wydania
+  wymaga numeru co najmniej równego propozycji
+- **Następny plan** · źródło: rozjazd między `STATE.md` i PROMPT_ETAP_7.md · **ROZSTRZYGNIĘTA 2026-12-28 — „SLOWNIK_RZEMIOSLA (Rekomendowane)”**
+- **Wiadomość na Teams o 4.0.0** · źródło: wpis dziennika 2026-12-25 (E5) · **ROZSTRZYGNIĘTA 2026-12-28 — „Nie wysyłam”**
 
 ## Dziennik wdrożenia
 
@@ -116,3 +137,4 @@ Plan: [PLAN.html](PLAN.html) · Utworzony: 2026-12-23 · Status planu: **ZAAKCEP
 - 2026-12-25 — E6 rozpoczęty.
 - 2026-12-26 — E6 wraca do wyboru stylu z galerii: malowany świat odrzucony i usunięty, strona ma być prosta i pokazywać produkt. Przerwane do następnej sesji na prośbę Łukasza.
 - 2026-12-28 — E6 zamknięty: nowa strona PL i EN publiczna, 4282 testy bez porażek, oba workflow zielone, 195 starych plików usuniętych. `PROMPT_ETAP_7.md` wygenerowany.
+- 2026-12-28 — E7 rozpoczęty.

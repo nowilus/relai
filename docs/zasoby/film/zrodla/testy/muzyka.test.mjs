@@ -10,7 +10,7 @@ import { createHash } from 'node:crypto';
 import { join } from 'node:path';
 import { CUT_IN, CUT_OUT, OUT, RATE, SOURCE, SOURCE_SHA256, decode, muzyka, wav } from '../skrypty/muzyka.mjs';
 import { SCENY, dlugosc } from '../src/scenariusz.ts';
-import { REPO } from '../skrypty/dane.mjs';
+import { REPO } from '../skrypty/dzien.mjs';
 
 const FPS = 30;
 const sha = (b) => createHash('sha256').update(b).digest('hex');

@@ -1,6 +1,6 @@
 # USTAWIENIA — projekt: budowa RelAI
 
-Wersja RelAI: 4.0.0 · zainicjowano: 2026-08-07
+Wersja RelAI: 4.1.0 · zainicjowano: 2026-08-07
 
 Rejestr wyborów użytkownika dla tego projektu. Każdy wpis: data, czego dotyczył, decyzja.
 
@@ -16,7 +16,8 @@ Rejestr wyborów użytkownika dla tego projektu. Każdy wpis: data, czego dotycz
 | 2026-08-07 | Gust designowy (konkurs E6) | Cztery kierunki z rundy 1 odrzucone **na stałe**, „Redakcja" zachowana jako baza — oczekiwania i lista zakazów: D-61a i D-61b |
 | 2026-08-08 | **Kierunek designu (wynik konkursu E6)** | Blend „Warsztat" — wzorzec w `docs/zasoby/design-konkurs/runda-3/blend.html`; skład palety i ograniczenia ruchu opisuje wpis dziennika 2026-08-08 (E6) |
 | 2026-08-07 | Fonty w plikach HTML | Osadzone w base64, zero CDN |
-| 2026-10-12 | **Kierunek filmu** (plan FILM_PREZENTACYJNY, E1) | „Warsztat z wigorem” przyjęty przez Łukasza po dwóch rundach („przyjmuję kierunek”): ciemne okno aplikacji z prawdziwymi paskami na kremowym papierze; fonty, kolory i ruch — wzorzec `docs/zasoby/film/kalibracja/E1-klatka.png` i tokeny `docs/zasoby/film/zrodla/src/tokeny.ts` |
+| 2026-12-28 | **Kierunek filmu** (plan NOWY_WYGLAD, E7; zastępuje wiersz z 2026-10-12) | „Jeden dzień w projekcie” dla każdego, ok. 90 s: ciemny wygląd strony i panelu, Nunito, okno z przykładową księgarnią rysowane kodem panelu, dwa malowane obrazy otwarcia i zamknięcia; komendy krótko, w panelu; ta sama muzyka i napisy; wersja EN cała po angielsku; bez pętli GIF |
+| 2026-10-12 | **Kierunek filmu** — zastąpione 2026-12-28 wierszem wyżej (plan FILM_PREZENTACYJNY, E1) | „Warsztat z wigorem” przyjęty przez Łukasza po dwóch rundach („przyjmuję kierunek”): ciemne okno aplikacji z prawdziwymi paskami na kremowym papierze; fonty, kolory i ruch — wzorzec `docs/zasoby/film/kalibracja/E1-klatka.png` i tokeny `docs/zasoby/film/zrodla/src/tokeny.ts` |
 | 2026-08-07 | Baza kolorystyczna propozycji E6 | Mieszanka jasnych i ciemnych, żeby wybór był świadomy |
 | 2026-08-07 | Poziom animacji | Wyraźny, ale służebny — bez animacji dekoracyjnych w pętli |
 | 2026-08-07 | Instalacja pluginu w trakcie budowy | Zainstalowany na stałe (scope `user`); po każdej zmianie obowiązuje sekwencja wydania — [PULAPKI.md](PULAPKI.md) P-005 |

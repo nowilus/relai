@@ -1,7 +1,7 @@
-// The overflow check of E6 (plan FILM_PREZENTACYJNY, "cztery kontrole"; zasada 15): measured in the
+// The overflow check of the film (zasada 15): measured in the
 // Chromium that renders the frame, never estimated. Mounted only when a composition gets the input
-// prop `kontrola`, so the film and the loop render as before without it. After the fonts and the
-// scenes' own measurements, it walks every visible element holding text and reports:
+// prop `kontrola`; without it the film renders as it is. After the fonts and the
+// drawings, it walks every visible element holding text and reports:
 // - "poza": the text's box leaves its container — the nearest ancestor drawn as a box (background
 //   or border: a pill, a card, a button, a note, a window) — by more than one pixel;
 // - "uciety": an element cuts its own text (scrollWidth over clientWidth) without an ellipsis.
@@ -11,7 +11,7 @@
 import { useLayoutEffect } from 'react';
 import { continueRender, delayRender, useCurrentFrame } from 'remotion';
 import { fontsReady } from './fonty';
-import { NOTE } from './tokeny';
+import { KOLOR } from './tokeny';
 
 export type Kontrola = false | 'mierz' | 'podloz';
 type Wada = { rodzaj: 'poza' | 'uciety', tekst: string, o: number };
@@ -82,10 +82,12 @@ export function zmierz(): Wada[] {
       if (o > TOL) wady.push({ rodzaj: 'poza', tekst: tekst.slice(0, 60), o: Math.round(o) });
     }
     // text marked as the frame's own (a title on the desk, with no box around it) must stay whole
-    // inside the frame: here the frame's edge is the container
-    if (el.closest('[data-w-kadrze]')) {
+    // inside the frame: here the frame's edge is the container, or the line given as the mark's value
+    const znak = el.closest('[data-w-kadrze]');
+    if (znak) {
+      const dol = Number(znak.getAttribute('data-w-kadrze')) || window.innerHeight;
       const b = el.getBoundingClientRect();
-      const o = Math.max(-b.left, b.right - window.innerWidth, -b.top, b.bottom - window.innerHeight);
+      const o = Math.max(-b.left, b.right - window.innerWidth, -b.top, b.bottom - dol);
       if (o > TOL) wady.push({ rodzaj: 'poza', tekst: tekst.slice(0, 60), o: Math.round(o) });
     }
     const s = getComputedStyle(el);
@@ -111,16 +113,17 @@ export const KontrolaUkladu = ({ tryb }: { tryb: Kontrola }) => {
     })));
   }, [frame]);
   if (tryb !== 'podloz') return null;
-  // the planted overflows: a pill narrower than its one-line text, and a frame's own line running
-  // past the frame's right edge
+  // the planted overflows: a pill narrower than its one-line text, a frame's own line running past the frame's right edge,
+  // a cut line, a narrow label, and a sentence lower than its place
   return (
     <>
-      <div style={{ position: 'absolute', left: 20, top: 20, width: 90, padding: 6, background: NOTE.paper, whiteSpace: 'nowrap', fontSize: 24 }}>
+      <div style={{ position: 'absolute', left: 20, top: 20, width: 90, padding: 6, background: KOLOR.pole, whiteSpace: 'nowrap', fontSize: 24 }}>
         <span>podłożone przepełnienie kontrolne</span>
       </div>
       <div data-w-kadrze style={{ position: 'absolute', right: -200, top: 80, whiteSpace: 'nowrap', fontSize: 24 }}>podłożony tytuł poza kadrem</div>
       <div style={{ position: 'absolute', left: 20, top: 140, width: 90, overflow: 'hidden', whiteSpace: 'nowrap', fontSize: 24 }}>podłożony napis ucięty</div>
-      <div style={{ position: 'absolute', left: 20, top: 200, width: 90, background: NOTE.paper, whiteSpace: 'nowrap', fontSize: 24 }}>podłożona etykieta za wąska</div>
+      <div style={{ position: 'absolute', left: 20, top: 200, width: 90, background: KOLOR.pole, whiteSpace: 'nowrap', fontSize: 24 }}>podłożona etykieta za wąska</div>
+      <div data-w-kadrze={236} style={{ position: 'absolute', left: 20, top: 220, fontSize: 24 }}>podłożone zdanie za nisko</div>
     </>
   );
 };

@@ -1,5 +1,5 @@
 {
-  "opis": "Mapa wplywu wydania RelAI (plan PIPELINE_WYDAN, E1). Wiersz = typ zmiany: wzorce sciezek, ktore go wykrywaja w diffie od bazy, komponenty do ruszenia i kontrole, ktore to sprawdzaja. Kazdy plik sledzony trafia w dokladnie jeden wiersz (kontrola 'mapa'); plik z diffu bez wiersza = czerwien 'nieznany typ zmiany'. Wzorce: '*' bez ukosnika, '**' dowolna glebokosc, 'wyklucz' zdejmuje pliki z wiersza. Status pliku w diffie (A/D/R/M) daje odmiane typu: nowy / usuniety / przemianowany / zmieniony. Pole 'wydanie': 'rdzen' (numer relai), 'mod:<nazwa>' (numer modu) albo 'brak' (zmiana nie wymaga wydania sama w sobie). Od E2 pole wydanie decyduje o propozycji numeru (patch / minor z conventional commits od bazy, osobno rdzen i kazdy mod; same wiersze 'brak' = brak propozycji) i o kontroli 'podbicie' (numer rowny bazie: ostrzezenie, w trybie --wydanie czerwien). 'historyczne': sciezki pomijane przez kontrole 'stary-numer' - zapis przeszlosci (dziennik, archiwum, history.md) i dane testow (regula '**/*.test.*': testy niosa stare numery jako dane wejsciowe, kod produkcyjny nadal jest sprawdzany).",
+  "opis": "Mapa wplywu wydania RelAI (plan PIPELINE_WYDAN, E1). Wiersz = typ zmiany: wzorce sciezek, ktore go wykrywaja w diffie od bazy, komponenty do ruszenia i kontrole, ktore to sprawdzaja. Kazdy plik sledzony trafia w dokladnie jeden wiersz (kontrola 'mapa'); plik z diffu bez wiersza = czerwien 'nieznany typ zmiany'. Wzorce: '*' bez ukosnika, '**' dowolna glebokosc, 'wyklucz' zdejmuje pliki z wiersza. Status pliku w diffie (A/D/R/M) daje odmiane typu: nowy / usuniety / przemianowany / zmieniony. Pole 'wydanie': 'rdzen' (numer relai), 'mod:<nazwa>' (numer modu) albo 'brak' (zmiana nie wymaga wydania sama w sobie). Od E2 pole wydanie decyduje o propozycji numeru (patch / minor z conventional commits od bazy, osobno rdzen i kazdy mod; same wiersze 'brak' = brak propozycji) i o kontroli 'podbicie' (numer rowny bazie: ostrzezenie, w trybie --wydanie czerwien). 'historyczne': sciezki pomijane przez kontrole 'stary-numer' - zapis przeszlosci (dziennik, archiwum, history.md) i dane testow (regula '**/*.test.*': testy i ich '*-fixture.ts' w modach niosa stare numery jako dane wejsciowe, kod produkcyjny nadal jest sprawdzany).",
   "wiersze": [
     {
       "id": "komenda",
@@ -16,7 +16,7 @@
         "adapters/codex/skills (generator)",
         "adapters/cursor/README.md",
         "adapters/claude-code/commands/relai-update.md",
-        "film: CYKL i rekwizyt w src/sceny/komendy/",
+        "film: zakladka Komendy w oknie i liczba komend (render od nowa)",
         "history.md",
         "docs/ARTEFAKTY.md"
       ],
@@ -24,7 +24,6 @@
         "readme-komendy",
         "strona-fakty",
         "film-komendy",
-        "film-rekwizyty",
         "generator-codex",
         "historia",
         "artefakty",
@@ -465,7 +464,7 @@
       "wydanie": "brak",
       "komponenty": [
         "film: src/dane/*.json",
-        "rekwizyty src/sceny/komendy/",
+        "film: obrazy/ i src/ (scenariusz, slowa, okno)",
         "testy filmu",
         "MP4 w zasobach wydania",
         "site/wideo/index.html, site/pl/wideo/index.html (adres odtwarzacza = tag wersji filmu)"
@@ -473,7 +472,6 @@
       "kontrole": [
         "strona-film",
         "film-komendy",
-        "film-rekwizyty",
         "film-zakladki",
         "film-paski",
         "film-narzedzia",
@@ -580,7 +578,8 @@
     "adapters/claude-code/skills/relai-core/history.md",
     "adapters/codex/skills/relai-core/history.md",
     "**/package-lock.json",
-    "**/*.test.*"
+    "**/*.test.*",
+    "*/hooks/*-fixture.ts"
   ],
   "strona": {
     "komendy": "strona nie ma listy komend; zakladka Komendy w oknie produktu jest rysowana z core/panel. Fakty (site/dane/fakty.json) licza komendy i nazwy PL z NAMES - kontrola 'strona-fakty'; nieaktualny rysunek lapia testy strony (makiety.test.mjs)",
@@ -589,24 +588,13 @@
   },
   "film": {
     "pokazuje": [
-      "komendy (CYKL i manifest.komendy)",
-      "rekwizyt na kazda komende z CYKL",
-      "zakladki panelu (src/teksty.ts wobec TABS)",
+      "komendy (okno.json: zakladka Komendy, i manifest.komendy)",
+      "zakladki panelu (okno.json wobec TABS)",
       "paski (manifest.paski wobec BAND)",
       "narzedzia (manifest.narzedzia i narzedziaNazwy wobec adapters/)"
     ],
     "liczniki": [
-      "wersja",
-      "planyZamkniete",
-      "testyRdzenia"
-    ],
-    "zakladki-poza-filmem": [
-      "Teraz"
-    ],
-    "poza-kategoria": [
-      "progLimitu",
-      "oknoLimitu",
-      "instalacja"
+      "wersja"
     ],
     "nazwyNarzedzi": {
       "claude-code": "Claude Code",

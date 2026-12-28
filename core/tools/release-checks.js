@@ -358,16 +358,9 @@ async function kontrolaStronaFakty(ctx) {
 
 const FILM = 'docs/zasoby/film/zrodla';
 
-function listaZBloku(tekst, otwarcie) {
-  const i = tekst.indexOf(otwarcie);
-  if (i < 0) return null;
-  const koniec = tekst.indexOf(']', i);
-  return (tekst.slice(i, koniec).match(/'([^']+)'/g) || []).map((s) => s.slice(1, -1));
-}
-
-function cyklFilmu(korzen) {
-  const t = czytaj(korzen, FILM + '/src/komendy.ts');
-  return t === null ? null : listaZBloku(t, 'export const CYKL');
+// Co pokazuje okno filmu: spis zapisany przy rysowaniu okna (skrypty/dzien.mjs), wiec stan filmu, nie drzewa.
+function oknoFilmu(korzen) {
+  return czytajJson(korzen, FILM + '/src/dane/okno.json');
 }
 
 function manifestFilmu(korzen) {
@@ -375,48 +368,21 @@ function manifestFilmu(korzen) {
 }
 
 function kontrolaFilmKomendy(ctx) {
-  const w = wynik('film-komendy', 'film: komendy sceny (CYKL) i liczba komend rowne repo');
+  const w = wynik('film-komendy', 'film: zakladka Komendy w oknie filmu i liczba komend rowne repo');
   const komendy = komendyRepo(ctx.korzen);
-  const cykl = cyklFilmu(ctx.korzen);
+  const okno = oknoFilmu(ctx.korzen);
   const man = manifestFilmu(ctx.korzen);
-  if (!cykl || !cykl.length) { w.bledy.push('nie znaleziono CYKL w ' + FILM + '/src/komendy.ts'); return w; }
-  const brak = komendy.filter((k) => !cykl.includes(k));
-  const obce = cykl.filter((k) => !komendy.includes(k));
-  if (brak.length) w.bledy.push('film nie pokazuje komend: ' + brak.join(', ') + ' (CYKL ma ' + cykl.length + ' przy ' + komendy.length + ' w repo)');
+  const wFilmie = (okno && okno.komendy) || [];
+  if (!wFilmie.length) { w.bledy.push('brak listy "komendy" w ' + FILM + '/src/dane/okno.json'); return w; }
+  const brak = komendy.filter((k) => !wFilmie.includes(k));
+  const obce = wFilmie.filter((k) => !komendy.includes(k));
+  if (brak.length) w.bledy.push('film nie pokazuje komend: ' + brak.join(', ') + ' (w filmie ' + wFilmie.length + ' przy ' + komendy.length + ' w repo)');
   if (obce.length) w.bledy.push('film pokazuje komendy spoza repo: ' + obce.join(', '));
   const wMan = man && man.komendy && man.komendy.wartosc;
   if (wMan !== komendy.length) w.bledy.push('manifest filmu: komendy = ' + wMan + ', w repo ' + komendy.length);
   w.sprawdzono = komendy.length;
-  w.licznik = 'komend w repo ' + komendy.length + ', w CYKL ' + cykl.length + ', w manifescie ' + wMan;
-  w.info.push('liczniki pominiete jawnie (stan z wersji filmu): ' + ctx.mapa.film.liczniki.join(', ')
-    + '; poza kategoria E1: ' + ctx.mapa.film['poza-kategoria'].join(', '));
-  return w;
-}
-
-function kontrolaFilmRekwizyty(ctx) {
-  const w = wynik('film-rekwizyty', 'film: plik rekwizytu na kazda komende z CYKL');
-  const cykl = cyklFilmu(ctx.korzen);
-  const scena = czytaj(ctx.korzen, FILM + '/src/sceny/ScenaKomend.tsx');
-  if (!cykl || !cykl.length) { w.bledy.push('nie znaleziono CYKL'); return w; }
-  if (scena === null) { w.bledy.push('brak ' + FILM + '/src/sceny/ScenaKomend.tsx'); return w; }
-  const importy = new Map();
-  for (const m of scena.matchAll(/import \{ (\w+) \} from '\.\/komendy\/(\w+)'/g)) importy.set(m[1], m[2]);
-  // Od "Object.freeze({" po REKWIZYTY, nie od samej nazwy: typ "(p: { t: number }) =>" niesie "})"
-  // i ucinal blok przed pierwszym wpisem (pierwszy przebieg 2026-10-25: 0 rekwizytow przy 14).
-  const poczatek = scena.indexOf('Object.freeze({', scena.indexOf('const REKWIZYTY'));
-  const blok = poczatek < 0 ? '' : scena.slice(poczatek);
-  const mapa = new Map();
-  for (const m of blok.slice(0, blok.indexOf('})')).matchAll(/'(relai-[a-z-]+)':\s*(\w+)/g)) mapa.set(m[1], m[2]);
-  for (const k of cykl) {
-    const komp = mapa.get(k);
-    if (!komp) { w.bledy.push('komenda ' + k + ' z CYKL bez rekwizytu w REKWIZYTY'); continue; }
-    const plik = importy.get(komp);
-    if (!plik || !fs.existsSync(path.join(ctx.korzen, FILM, 'src', 'sceny', 'komendy', plik + '.tsx'))) {
-      w.bledy.push('rekwizyt ' + komp + ' komendy ' + k + ' bez pliku w src/sceny/komendy/');
-    }
-  }
-  w.sprawdzono = cykl.length;
-  w.licznik = 'komend w CYKL ' + cykl.length + ', rekwizytow w mapie ' + mapa.size;
+  w.licznik = 'komend w repo ' + komendy.length + ', w oknie filmu ' + wFilmie.length + ', w manifescie ' + wMan;
+  w.info.push('liczniki pominiete jawnie (stan z wersji filmu): ' + ctx.mapa.film.liczniki.join(', '));
   return w;
 }
 
@@ -429,27 +395,15 @@ function tabsPanelu(korzen) {
 }
 
 function kontrolaFilmZakladki(ctx) {
-  const w = wynik('film-zakladki', 'film: zakladki sceny 3 rowne TABS panelu');
+  const w = wynik('film-zakladki', 'film: zakladki panelu w oknie filmu rowne TABS');
   const tabs = tabsPanelu(ctx.korzen);
-  const teksty = czytaj(ctx.korzen, FILM + '/src/teksty.ts');
+  const okno = oknoFilmu(ctx.korzen);
   if (!tabs || !tabs.length) { w.bledy.push('nie znaleziono TABS w panel/hooks/pane-parts.tsx'); return w; }
-  if (teksty === null) { w.bledy.push('brak ' + FILM + '/src/teksty.ts'); return w; }
-  const listy = teksty.split('\n').filter((l) => /zakladki:\s*Object\.freeze\(\[/.test(l))
-    .map((l) => (l.match(/'([^']+)'/g) || []).map((s) => s.slice(1, -1)));
-  if (!listy.length) { w.bledy.push('src/teksty.ts nie ma listy "zakladki"'); return w; }
-  // Zakladka dodana po renderze filmu (stan z wersji filmu, jak liczniki): wyjatek jawny w mapie.
-  // Film, ktory ja juz pokazuje, albo wyjatek bez zakladki w panelu -> czerwien (wyjatek nieaktualny).
-  const poza = ctx.mapa.film['zakladki-poza-filmem'] || [];
-  const bezZakladki = poza.filter((z) => !tabs.includes(z));
-  if (bezZakladki.length) w.bledy.push('zakladki-poza-filmem bez zakladki w TABS: ' + bezZakladki.join(', '));
-  const oczekiwane = tabs.filter((z) => !poza.includes(z));
-  const dopisek = poza.length ? ' (bez zakladek poza filmem: ' + poza.join(', ') + ')' : '';
-  for (const l of listy) {
-    if (l.join('|') !== oczekiwane.join('|')) w.bledy.push('zakladki filmu [' + l.join(', ') + '] inne niz TABS [' + oczekiwane.join(', ') + ']' + dopisek);
-  }
-  if (poza.length) w.info.push('zakladki poza filmem (stan z wersji filmu): ' + poza.join(', '));
+  const wFilmie = (okno && okno.zakladki) || [];
+  if (!wFilmie.length) { w.bledy.push('brak listy "zakladki" w ' + FILM + '/src/dane/okno.json'); return w; }
+  if (wFilmie.join('|') !== tabs.join('|')) w.bledy.push('zakladki filmu [' + wFilmie.join(', ') + '] inne niz TABS [' + tabs.join(', ') + ']');
   w.sprawdzono = tabs.length;
-  w.licznik = 'zakladek panelu ' + tabs.length + ', list w slowniku ' + listy.length;
+  w.licznik = 'zakladek panelu ' + tabs.length + ', w oknie filmu ' + wFilmie.length;
   return w;
 }
 
@@ -502,8 +456,8 @@ function sekundyFilmu(korzen) {
   if (tekst === null) return null;
   const od = tekst.indexOf('export const SCENY');
   const blok = od < 0 ? '' : tekst.slice(od, tekst.indexOf(']);', od));
-  const sekundy = [...blok.matchAll(/sekundy:\s*(\d+)/g)].map((m) => Number(m[1]));
-  return sekundy.length ? sekundy.reduce((a, b) => a + b, 0) : null;
+  const sekundy = [...blok.matchAll(/sekundy:\s*(\d+(?:\.\d+)?)/g)].map((m) => Number(m[1]));
+  return sekundy.length ? Math.round(sekundy.reduce((a, b) => a + b, 0)) : null;
 }
 
 const czasFilmu = (s) => Math.floor(s / 60) + ' min ' + (s % 60) + ' s';
@@ -782,10 +736,10 @@ const kontrolaGenerator = kontrolaNarzedzia('generator-codex', 'generate-skills.
 const kontrolaSync = kontrolaNarzedzia('sync-panel-core', 'sync-panel-core.js --check', 'core/tools/sync-panel-core.js', ['--check'],
   (out) => Number((/(\d+) plikow core\/panel/.exec(out) || [0, 0])[1]));
 
-// Film stoi do konca przebudowy wygladu RelAI (D-97, 2026-12-23): jego braki nie zatrzymuja wydania,
-// tylko sa w raporcie jako ostrzezenia, a jego testy sa pominiete. Strona wrocila do zwyklych kontroli
-// razem z nowym wygladem (NOWY_WYGLAD E6, 2026-12-28). Koniec wstrzymania = null.
-const WSTRZYMANE = { decyzja: 'D-97', kontrole: /^(film-.+|testy-filmu)$/ };
+// Wstrzymanie kontroli decyzja czlowieka: ich braki sa w raporcie jako ostrzezenia, a zestaw testow jest pominiety.
+// null = nic nie jest wstrzymane. D-97 wstrzymala strone i film na czas przebudowy wygladu (2026-12-23 - 2026-12-28,
+// NOWY_WYGLAD E6 i E7). Ksztalt: { decyzja: 'D-NN', kontrole: /^(id|id)$/ }.
+const WSTRZYMANE = null;
 
 function czyWstrzymana(id, wstrzymane = WSTRZYMANE) {
   return Boolean(wstrzymane && wstrzymane.kontrole.test(id));
@@ -810,7 +764,6 @@ const KONTROLE = [
   ['strona-fakty', kontrolaStronaFakty],
   ['strona-film', kontrolaStronaFilm],
   ['film-komendy', kontrolaFilmKomendy],
-  ['film-rekwizyty', kontrolaFilmRekwizyty],
   ['film-zakladki', kontrolaFilmZakladki],
   ['film-paski', kontrolaFilmPaski],
   ['film-narzedzia', kontrolaFilmNarzedzia],

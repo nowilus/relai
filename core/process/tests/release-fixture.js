@@ -15,7 +15,6 @@ const SKRYPT = path.join(__dirname, '..', '..', 'tools', 'release-check.js');
 const NARZEDZIA = ['release-check.js', 'release-checks.js', 'release-version.js', 'release-map.json', 'release-pre-push.js', 'install-prepush.js', 'release-hint.js'];
 
 const KOMENDY = ['relai-a', 'relai-b', 'relai-c', 'relai-d', 'relai-e'];
-const KOMPONENTY = ['Alfa', 'Beta', 'Gamma', 'Delta', 'Epsilon'];
 // Lista modeli i nakladka z numerem modelu, ktorego nie ma zaden dostawca (TESTY_I_SPOJNOSC E10).
 const LISTA = 'list-date: 2026-10-01\n\nstrong: Opus 9.1 | alias: opus | id: claude-opus-9-1 | family: claude | effort: medium | source: x\n';
 const NAKLADKA = '# Nakladka\n\noverlay-date: 2026-10-01\n\n### C1 — Opus 9.1: regula\n\nZakres: nazwa z listy: Opus 9.1.\nTresc.\n'
@@ -31,7 +30,6 @@ function pliki() {
   ] });
   f['panel/.claude-plugin/plugin.json'] = '{\n  "name": "relai-panel",\n  "version": "0.1.0"\n}\n';
   f['progress/.claude-plugin/plugin.json'] = '{\n  "name": "relai-progress",\n  "version": "0.1.0"\n}\n';
-  // 'Teraz' stoi w release-map.json jako zakladka poza filmem (stan z wersji filmu).
   f['panel/hooks/pane-parts.tsx'] = "export const TABS = [['commands', pl('Komendy')], ['costs', pl('Koszty')], ['now', pl('Teraz')]] as const\n";
   for (const k of KOMENDY) f['adapters/claude-code/commands/' + k + '.md'] = '---\ndescription: "Komenda ' + k + '."\n---\n\nTresc.\n';
   f['adapters/claude-code/hooks/hooks.json'] = JSON.stringify({ hooks: { Stop: [{ hooks: [
@@ -66,19 +64,13 @@ function pliki() {
     + "export async function collectFacts(root) {\n  return { liczbaKomend: readdirSync(join(root, 'adapters', 'claude-code', 'commands')).length };\n}\n";
   f['site/dane/fakty.json'] = JSON.stringify({ liczbaKomend: 5 });
   const F = 'docs/zasoby/film/zrodla/';
-  f[F + 'src/komendy.ts'] = 'export const CYKL = Object.freeze([\n' + KOMENDY.map((k) => "  '" + k + "',").join('\n') + '\n] as const);\n';
-  f[F + 'src/sceny/ScenaKomend.tsx'] = KOMPONENTY.map((c) => "import { " + c + " } from './komendy/" + c + "';").join('\n')
-    + '\n// typ niesie "})" przed pierwszym wpisem - regresja pierwszego przebiegu\n'
-    + 'const REKWIZYTY: Readonly<Record<IdKomendy, (p: { t: number }) => ReactNode>> = Object.freeze({\n'
-    + KOMENDY.map((k, i) => "  '" + k + "': " + KOMPONENTY[i] + ',').join('\n') + '\n});\n';
-  for (const c of KOMPONENTY) f[F + 'src/sceny/komendy/' + c + '.tsx'] = 'export const ' + c + ' = () => null;\n';
-  f[F + 'src/teksty.ts'] = "export const PL = { panel: { zakladki: Object.freeze(['Komendy', 'Koszty']) } };\n";
+  f[F + 'src/dane/okno.json'] = JSON.stringify({ komendy: KOMENDY, zakladki: ['Komendy', 'Koszty', 'Teraz'] });
   for (const [plik, jezyk] of [['site/wideo/index.html', 'en'], ['site/pl/wideo/index.html', 'pl']]) {
     const adres = 'https://github.com/nowilus/relai/releases/download/v1.0.0/relai-film-' + jezyk + '.mp4';
     f[plik] = '<title>RelAI (1 min 30 s)</title>\n<video controls src="' + adres + '">\n  <a href="' + adres + '">MP4</a>\n</video>\n<p>RelAI, 1 min 30 s.</p>\n';
   }
   f[F + 'src/scenariusz.ts'] = 'export const SCENY: readonly Scena[] = Object.freeze([\n'
-    + "  Object.freeze({ id: 'a', tytul: 'A', sekundy: 60 }),\n  Object.freeze({ id: 'b', tytul: 'B', sekundy: 30 }),\n]);\n";
+    + "  Object.freeze({ id: 'a', tytul: 'A', sekundy: 60.5 }),\n  Object.freeze({ id: 'b', tytul: 'B', sekundy: 29.5 }),\n]);\n";
   f[F + 'src/dane/manifest.json'] = JSON.stringify({ wersja: { wartosc: '1.0.0' }, komendy: { wartosc: 5 }, paski: { wartosc: 3 }, narzedzia: { wartosc: 2 }, narzedziaNazwy: { wartosc: ['Claude Code', 'Codex'] } });
   f['core/tools/validate-adapters.js'] = "process.stdout.write('ok\\n  + jedna pozycja\\n');\n";
   f['adapters/codex/generate-skills.js'] = "process.stdout.write('Codex skills (3 plikow), spojne.\\n');\n";
@@ -116,9 +108,8 @@ function repo(t, opcje = {}) {
     git(dir, ['tag', 'relai-panel-v0.1.0']);
   }
   const commit = (msg) => { git(dir, ['add', '-A', '--', '.', ':!.claude']); git(dir, ['commit', '-q', '-m', msg || 'zmiana']); };
-  // Kontrole filmu maja dzialac takze w czasie wstrzymania (D-97), wiec testy je widza.
-  const uruchom = (args = [], { wstrzymanie = false } = {}) => {
-    const r = spawnSync(process.execPath, [SKRYPT, '--repo', dir, '--json', '--szybko'].concat(wstrzymanie ? [] : ['--bez-wstrzymania'], args), { encoding: 'utf8' });
+  const uruchom = (args = []) => {
+    const r = spawnSync(process.execPath, [SKRYPT, '--repo', dir, '--json', '--szybko'].concat(args), { encoding: 'utf8' });
     const json = JSON.parse(r.stdout);
     const k = (id) => (json.kontrole || []).find((x) => x.id === id);
     return { kod: r.status, json, k };

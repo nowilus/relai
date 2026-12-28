@@ -1,0 +1,385 @@
+{
+  "zrodlo": "skrypty/dzien.mjs: src/dane/dzien.mjs narysowany przez site/narzedzia/okno.mjs i core/panel; karty: stageCard (core/panel) i cardDue (cache-keeper)",
+  "rysunki": {
+    "pl": {
+      "paski-rano": {
+        "width": 640,
+        "height": 130,
+        "sha256": "545aa3e11e2298daa61ef2236586f3648e24d2c0a2ccd955410f536a0dd80a96"
+      },
+      "paski-praca": {
+        "width": 640,
+        "height": 193,
+        "sha256": "34535ca24ea114bcaed0fcf44dde82b0c136015dbbb99ef874d4f4d465682885"
+      },
+      "paski-pracaDalej": {
+        "width": 640,
+        "height": 193,
+        "sha256": "5fd579ee8b65cf16842655673b0b86bb2b80b7ce86099a70e3bf78ab236a9f44"
+      },
+      "paski-gotowe": {
+        "width": 640,
+        "height": 121,
+        "sha256": "4d74e5f27fed63b3496b152c1c5b3a5f2068cebf17fd4ef5bd8016e8caf31f07"
+      },
+      "paski-zwroty": {
+        "width": 640,
+        "height": 193,
+        "sha256": "e6cda904343530b0940863e8adced13978a1b2b0698b8dc9211f443f9408022b"
+      },
+      "paski-limit": {
+        "width": 640,
+        "height": 130,
+        "sha256": "f1c7a4ca96500e01712d726f41437c7ac6ec5b6e4795604e79b235b06ab86cc7"
+      },
+      "paski-wieczor": {
+        "width": 640,
+        "height": 121,
+        "sha256": "c385f170ab7a03d6a311a1183e96263ccf1fb99242d828dc7dc4f3f918d05876"
+      },
+      "teraz-rano": {
+        "width": 520,
+        "height": 475,
+        "sha256": "77bfa5137a3360d3e131d9f511071058ab363ef6fa76fbb422e851ac548e3989",
+        "guzik": {
+          "x": 79,
+          "y": 276,
+          "width": 136,
+          "height": 24
+        }
+      },
+      "teraz-praca": {
+        "width": 520,
+        "height": 475,
+        "sha256": "e4d1998880ca42fe3d26ddf4685a95ed83622e34c04f991a9888fe2e815f1d8f",
+        "guzik": {
+          "x": 79,
+          "y": 276,
+          "width": 136,
+          "height": 24
+        }
+      },
+      "teraz-pracaDalej": {
+        "width": 520,
+        "height": 489,
+        "sha256": "5941b40d4e25aecfd4256c69c2a57a323b72830926b4600d310a1ccfaf0dc412",
+        "guzik": {
+          "x": 79,
+          "y": 290,
+          "width": 136,
+          "height": 24
+        }
+      },
+      "teraz-gotowe": {
+        "width": 520,
+        "height": 489,
+        "sha256": "8836557786bb05c57723bc65ed6d508db710d4c1c4a3dbc7bca25817e2ba7daa",
+        "guzik": {
+          "x": 79,
+          "y": 290,
+          "width": 132,
+          "height": 24
+        }
+      },
+      "teraz-pytanie": {
+        "width": 520,
+        "height": 465,
+        "sha256": "26e8de5283fa5f974eae12790d5611b69119b00bd354f54744979769cd8fac4f"
+      },
+      "teraz-zwroty": {
+        "width": 520,
+        "height": 475,
+        "sha256": "fab4e050d33947c046c90d70bf8f147e17b6727fae7ba6b2b48ec11217af112f",
+        "guzik": {
+          "x": 79,
+          "y": 276,
+          "width": 136,
+          "height": 24
+        }
+      },
+      "teraz-limit": {
+        "width": 520,
+        "height": 475,
+        "sha256": "3820e6d76665008827a30b411fa833c311ba03d2530b4a249e3f495836c48a7c",
+        "guzik": {
+          "x": 79,
+          "y": 276,
+          "width": 136,
+          "height": 24
+        }
+      },
+      "mapa-gotowe": {
+        "width": 520,
+        "height": 690,
+        "sha256": "8172e9b95308a7758f7d8ef8298da2a41a956a410535b868b8da8203d09457a1"
+      },
+      "komendy": {
+        "width": 520,
+        "height": 664,
+        "sha256": "4b75400db3f84384e55f583737eb791da76d057ce5b1bd5e3116f3d726ddef57"
+      },
+      "koszty": {
+        "width": 520,
+        "height": 665,
+        "sha256": "167bc67fcd3bb251e477ba49956d356a9ad0362056667ff6cbef2478e8203584"
+      },
+      "dokumenty": {
+        "width": 520,
+        "height": 484,
+        "sha256": "a486522273f08f0b540e94d415a1346001bfe658868b2beb60bda2ca3b598213"
+      },
+      "karta-naglowek": {
+        "width": 520,
+        "height": 34,
+        "sha256": "d308772c46d13aab36e9d4bb1fabb57a61e909f406084c08be07d307590b45f7"
+      },
+      "guzik-tak": {
+        "width": 50,
+        "height": 24,
+        "sha256": "9915494f40e28d9e8c583915a1113a6b0fa74ef0a3e20227301057296695221e"
+      },
+      "guzik-nie": {
+        "width": 48,
+        "height": 24,
+        "sha256": "e2dd6929faafb0cf6e023ed8f606d99924f41fb245f78e5e97328f6d70ac07ea"
+      }
+    },
+    "en": {
+      "paski-rano": {
+        "width": 640,
+        "height": 130,
+        "sha256": "c3a47626106b9d2d002e33ed8047b1e4704d764f2a7cc7dcf529fe6a8884ea46"
+      },
+      "paski-praca": {
+        "width": 640,
+        "height": 202,
+        "sha256": "3eee7d3945f74890b34f9707fc5147c7181048aac963c4a9ce3dd169762e7a2b"
+      },
+      "paski-pracaDalej": {
+        "width": 640,
+        "height": 202,
+        "sha256": "8d042e7a4b7eef782d7161687759babb62567842d95abd7b476f59e311e80c86"
+      },
+      "paski-gotowe": {
+        "width": 640,
+        "height": 130,
+        "sha256": "9bc560f3f50eb6b0165f84763eb820e529a3375d75e10e9ba575d2e25fa61910"
+      },
+      "paski-zwroty": {
+        "width": 640,
+        "height": 202,
+        "sha256": "81b32e208343b9e9d1248babe70e3380635bd1fcf08ad4ba84d96a211f744291"
+      },
+      "paski-limit": {
+        "width": 640,
+        "height": 130,
+        "sha256": "496e0538542a35fd262d04bf376da636704e8f0d7605738a12ad2b19d0afd4e8"
+      },
+      "paski-wieczor": {
+        "width": 640,
+        "height": 130,
+        "sha256": "19cdda86c01462fab1722ec68133d0b38670232aecff8e2f0ed48b1de2ee3280"
+      },
+      "teraz-rano": {
+        "width": 520,
+        "height": 475,
+        "sha256": "4a84079bfd4c8a1d6ca91737556425cfd1d150fe15563316558f8c155f975f1c",
+        "guzik": {
+          "x": 79,
+          "y": 276,
+          "width": 129,
+          "height": 24
+        }
+      },
+      "teraz-praca": {
+        "width": 520,
+        "height": 475,
+        "sha256": "d71922e6c7c6d5595763e54f019c0415517d6c75eb45d29aff6d7b182a0eaed3",
+        "guzik": {
+          "x": 79,
+          "y": 276,
+          "width": 129,
+          "height": 24
+        }
+      },
+      "teraz-pracaDalej": {
+        "width": 520,
+        "height": 475,
+        "sha256": "e5f3c0eff5196e66c6418b335ef2f59939ccffc9f2a56b0eb1fdf9a662f6e597",
+        "guzik": {
+          "x": 79,
+          "y": 276,
+          "width": 129,
+          "height": 24
+        }
+      },
+      "teraz-gotowe": {
+        "width": 520,
+        "height": 475,
+        "sha256": "79147f1458ad00a6862d4c0acadf239dadda568c8dd0537e37f9a98398c8db1f",
+        "guzik": {
+          "x": 79,
+          "y": 276,
+          "width": 116,
+          "height": 24
+        }
+      },
+      "teraz-pytanie": {
+        "width": 520,
+        "height": 451,
+        "sha256": "fb7afe6f54bc5eacc0cf4cc9a0eb524558557ca6588692c857d44ff868a2ccc5"
+      },
+      "teraz-zwroty": {
+        "width": 520,
+        "height": 489,
+        "sha256": "43df987a2d0d40e5e0674e1371ba45daefa848169af0f542a448fda34f0bc7a7",
+        "guzik": {
+          "x": 79,
+          "y": 290,
+          "width": 129,
+          "height": 24
+        }
+      },
+      "teraz-limit": {
+        "width": 520,
+        "height": 489,
+        "sha256": "9aa6adb67124936b654fb964b8455b7567a0d65b30bf8e9346da9af3c3ef7259",
+        "guzik": {
+          "x": 79,
+          "y": 290,
+          "width": 129,
+          "height": 24
+        }
+      },
+      "mapa-gotowe": {
+        "width": 520,
+        "height": 690,
+        "sha256": "446e320ae22535ff3b41456c6c0bbae4f0a32eb8481854748cfc03e1d29bcc99"
+      },
+      "komendy": {
+        "width": 520,
+        "height": 664,
+        "sha256": "c8cfc26384a360145ab0f148f9fea753ac1736416caa564d4fc64c3e4de8878a"
+      },
+      "koszty": {
+        "width": 520,
+        "height": 665,
+        "sha256": "329715b47c8491387162fff450b7400e9d01949ecbef5de1f94460327afb5ae8"
+      },
+      "dokumenty": {
+        "width": 520,
+        "height": 484,
+        "sha256": "48aa54a727692ae4741d6683dcd478e7af338c94d26b3777538f43e74b74775b"
+      },
+      "karta-naglowek": {
+        "width": 520,
+        "height": 34,
+        "sha256": "89aae130053c589933c79054946b8261ea9d16a003f67c597fb713e0ff6f2c0c"
+      },
+      "guzik-tak": {
+        "width": 49,
+        "height": 24,
+        "sha256": "d60fdbb95b5b3a4f772868a2b5764e266395a262e0daa4b4a2980deeed3620b2"
+      },
+      "guzik-nie": {
+        "width": 45,
+        "height": 24,
+        "sha256": "e825f313875375dafa8ce3d00224523c69ffc9e30228f00b352a6d94495d3678"
+      }
+    }
+  },
+  "komendy": [
+    "relai-stage",
+    "relai-prompt",
+    "relai-tour",
+    "relai-crew",
+    "relai-branch",
+    "relai-humanize",
+    "relai-help",
+    "relai-audit",
+    "relai-changelog",
+    "relai-handover",
+    "relai-backup",
+    "relai-clean",
+    "relai-security",
+    "relai-update",
+    "relai-models",
+    "relai-adopt"
+  ],
+  "zakladki": [
+    "Teraz",
+    "Komendy",
+    "Koszty",
+    "Dokumenty",
+    "Mapa",
+    "Pomoc"
+  ],
+  "karty": {
+    "pl": {
+      "start": {
+        "tytul": "Start etapu E4",
+        "fakty": [
+          {
+            "label": "Etap",
+            "value": "E4 z E6 · Zwroty · gotowy do startu"
+          },
+          {
+            "label": "Weryfikacja",
+            "value": "3 punkty"
+          },
+          {
+            "label": "Sesja",
+            "value": "ta — komenda idzie do czatu tej sesji"
+          }
+        ],
+        "pytanie": "Zaczynamy?"
+      },
+      "limit": {
+        "naglowek": "Limit planu",
+        "zdania": [
+          "Limit planu ponad progiem 90 %: 5 h 92,00 %.",
+          "Reset 15:40."
+        ],
+        "pytanie": "Pracować dalej czy zapisać pracę teraz?",
+        "przyciski": [
+          "Pracuję dalej",
+          "Zapisz pracę teraz",
+          "Nie pytaj w tej sesji"
+        ]
+      }
+    },
+    "en": {
+      "start": {
+        "tytul": "Start stage E4",
+        "fakty": [
+          {
+            "label": "Stage",
+            "value": "E4 of E6 · Refunds · ready to start"
+          },
+          {
+            "label": "Checks",
+            "value": "3 checks"
+          },
+          {
+            "label": "Session",
+            "value": "this one: the command goes to the chat of this session"
+          }
+        ],
+        "pytanie": "Shall we start?"
+      },
+      "limit": {
+        "naglowek": "Plan limit",
+        "zdania": [
+          "Plan limit over the 90% threshold: 5 h 92.00%.",
+          "Resets 15:40."
+        ],
+        "pytanie": "Keep working, or save your work now?",
+        "przyciski": [
+          "Keep working",
+          "Save my work now",
+          "Don’t ask in this session"
+        ]
+      }
+    }
+  }
+}

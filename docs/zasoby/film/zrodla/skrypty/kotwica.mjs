@@ -1,22 +1,22 @@
 // RelAI film: the data version of the film (plan PIPELINE_WYDAN E4, branch FILM_TESTY_V3).
 //
-// The film's data (src/dane/paski.json, panel.json, sceny.json, manifest.json) is counted from the
+// The film's data (src/dane/okno.json, manifest.json and the drawings in public/okno/) is made from the
 // repository at ONE commit — the anchor written in src/dane/kotwica.json — never from the working
 // tree as it is today. The generators run in a temporary `git worktree` of that commit; the tests
 // of the film compute the data again in a worktree of the same commit. An unrelated change made
-// after the anchor (a new core test, a stage status) no longer turns the tests red; a change of the
+// after the anchor (a drawing of the panel, a word of a card) no longer turns the tests red; a change of the
 // data or of the anchor does. No anchor, or one git does not know, stops everything loudly.
 //
 // Run (npm run przygotuj does): `node skrypty/kotwica.mjs` regenerates the data from the anchor it
 // finds; `node skrypty/kotwica.mjs --nowa [rev]` first moves the anchor to rev (default HEAD) — the
-// only way it moves. The film's code (core/panel imported by the generators) is the working tree's.
+// only way it moves. Everything the generators draw with (core/panel, site/narzedzia, the film's day) is the anchor's.
 
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { REPO } from './dane.mjs';
+import { REPO } from './dzien.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 export const KOTWICA = join(HERE, '../src/dane/kotwica.json');
@@ -66,12 +66,9 @@ export function writeAnchor(rev = 'HEAD', path = KOTWICA) {
  * @param {string} commit
  */
 export function worktreeAt(commit) {
-  // the worktree's folder has the repository's own name: scene 5 derives the resume file's slug
-  // from it (core/process/resume.js), so a temporary name would change the data from run to run
   const parent = join(tmpdir(), `relai-film-dane-${commit.slice(0, 7)}-${process.pid}-${Date.now()}`);
   const root = join(parent, basename(REPO));
-  // the commit's bytes as committed (LF): with core.autocrlf=true (Git for Windows' default) a
-  // checkout gets CRLF and two parity tests of the core suite count other sums than the source's
+  // the commit's bytes as committed (LF): with core.autocrlf=true (Git for Windows' default) a checkout gets CRLF
   // cleanup is best-effort step by step: a locked file on Windows must not leave the folder, the
   // worktree entry or the caller's own error behind (review of E4)
   const cleanup = () => {
@@ -109,28 +106,18 @@ export async function atAnchor(fn, commit = readAnchor()) {
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const args = process.argv.slice(2);
   const at = args.indexOf('--nowa');
-  // a new anchor is written only after all four files are computed (review of E4): a failure on
+  // a new anchor is written only after everything is computed (review of E4): a failure on
   // the way leaves the old anchor and the old data together
   const target = at >= 0 ? resolveCommit(args[at + 1] ?? 'HEAD') : readAnchor();
-  // imported here, not at the top: each module checks paths at load time against REPO
-  const dane = await import('./dane.mjs');
-  const panel = await import('./panel.mjs');
-  const sceny = await import('./sceny.mjs');
+  // imported here, not at the top: a failure to load them must not look like a failure of the anchor
+  const { dzien, zapisz } = await import('./dzien.mjs');
   const manifest = await import('./manifest.mjs');
-  const write = (/** @type {string} */ out, /** @type {unknown} */ data) => {
-    mkdirSync(dirname(out), { recursive: true });
-    writeFileSync(out, JSON.stringify(data, null, 2) + '\n');
-  };
   await atAnchor(async (root, commit) => {
-    const p = await dane.fromRepo(root);
-    const pn = panel.fromRepo(root);
-    const sc = sceny.fromRepo(root);
-    const m = manifest.fromRepo(root);
-    write(dane.OUT, p);
-    write(panel.OUT, pn);
-    write(sceny.OUT, sc);
-    write(manifest.OUT, m);
+    const okno = await dzien(root);
+    const m = await manifest.fromRepo(root);
+    const ile = zapisz(okno);
+    writeFileSync(manifest.OUT, JSON.stringify(m, null, 2) + '\n');
     if (at >= 0) process.stdout.write(`kotwica: ${writeAnchor(commit)}\n`);
-    process.stdout.write(`dane filmu z ${commit.slice(0, 7)}: ${p.plan.plan.wartosc} ${p.plan.etap.wartosc} ${p.plan.status.wartosc}; RelAI ${m.wersja.wartosc}, ${m.komendy.wartosc} komend, ${m.planyZamkniete.wartosc} planów, ${m.testyRdzenia.wartosc} testów\n`);
+    process.stdout.write(`dane filmu z ${commit.slice(0, 7)}: ${ile} rysunków okna; RelAI ${m.wersja.wartosc}, ${m.komendy.wartosc} komend, narzędzi ${m.narzedzia.wartosc}\n`);
   }, target);
 }

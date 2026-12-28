@@ -2,25 +2,20 @@
   "name": "relai-film",
   "version": "0.1.0",
   "private": true,
-  "description": "RelAI presentation film, rendered with Remotion from the repository's own data (plan FILM_PREZENTACYJNY).",
+  "description": "RelAI presentation film, rendered with Remotion from the repository's own data (plan NOWY_WYGLAD, E7).",
   "type": "module",
   "scripts": {
-    "dane": "node skrypty/dane.mjs",
-    "panel": "node skrypty/panel.mjs",
-    "sceny": "node skrypty/sceny.mjs",
+    "dzien": "node skrypty/dzien.mjs",
     "fonty": "node skrypty/fonty.mjs",
     "znak": "node skrypty/znak.mjs",
     "muzyka": "node skrypty/muzyka.mjs",
-    "manifest": "node skrypty/manifest.mjs",
     "kotwica": "node skrypty/kotwica.mjs",
     "przygotuj": "npm run kotwica && npm run fonty && npm run znak && npm run muzyka",
     "studio": "npm run przygotuj && remotion studio",
-    "klatka": "npm run przygotuj && remotion still Paski out/paski-klatka.png --frame=280",
-    "paski": "npm run przygotuj && remotion render Paski out/paski-10s.mp4",
-    "animatik": "npm run przygotuj && remotion render Animatik out/animatik.mp4 --scale=0.5",
-    "minuta": "npm run przygotuj && remotion render Animatik out/minuta.mp4 --frames=0-1829",
-    "film": "npm run przygotuj && remotion render Animatik out/film.mp4",
+    "szkic": "npm run dzien && remotion render FilmPL out/szkic.mp4 --scale=0.5",
+    "film": "npm run przygotuj && remotion render FilmPL out/film.mp4",
     "film:en": "npm run przygotuj && remotion render FilmEN out/film-en.mp4",
+    "kontrola": "node skrypty/kontrola.mjs FilmPL && node skrypty/kontrola.mjs FilmEN",
     "typy": "tsc --noEmit",
     "test": "node --test testy/*.test.mjs"
   },
@@ -35,6 +30,8 @@
     "typescript": "5.9.3"
   },
   "overrides": {
+    "cross-spawn": "7.1.1",
+    "ws": "8.23.0",
     "zod": "4.6.6"
   }
 }

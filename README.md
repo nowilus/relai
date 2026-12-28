@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <em>Wersja 4.0.0 &nbsp;·&nbsp; licencja MIT &nbsp;·&nbsp; Claude Code, Cursor albo Codex, plus Node.js 14+ &nbsp;·&nbsp; zero zależności npm</em>
+  <em>Wersja 4.1.0 &nbsp;·&nbsp; licencja MIT &nbsp;·&nbsp; Claude Code, Cursor albo Codex, plus Node.js 14+ &nbsp;·&nbsp; zero zależności npm</em>
 </p>
 
 **RelAI to plugin do Claude Code, Cursora i Codeksa, który zamienia rozmowę z agentem w prowadzony projekt.** Ustalenia, decyzje, stan prac i historia
@@ -108,11 +108,11 @@ plan zmian do Twojej zgody; kod zostaje nietknięty.
 ## Zobacz, jak to działa
 
 <p align="center">
-  <a href="https://nowilus.github.io/relai/pl/wideo/"><img src="docs/zasoby/film/relai-film-kadr-pl.jpg" alt="Obejrzyj film o RelAI (2 min 56 s, z muzyką)" width="838"></a>
+  <a href="https://nowilus.github.io/relai/pl/wideo/"><img src="docs/zasoby/film/relai-film-kadr-pl.jpg" alt="Obejrzyj film o RelAI (1 min 33 s, z muzyką)" width="838"></a>
 </p>
 
-Film (2 min 56 s, z muzyką) pokazuje RelAI w pracy: paski nad promptem, panel z przyciskami
-zamiast komend i start etapu w nowej sesji. Wersja z angielskimi napisami:
+Film (1 min 33 s, z muzyką) pokazuje jeden dzień w projekcie: rano wystarczy jedno zdanie, żeby
+wrócić do pracy, a wieczorem ustalenia zostają w plikach projektu. Wersja angielska:
 [nowilus.github.io/relai/wideo](https://nowilus.github.io/relai/wideo/).
 
 ## Na co dzień

@@ -11,6 +11,10 @@ export type Wartosc = string | number | readonly string[];
 export type Fakty = Readonly<Record<string, Fakt<Wartosc>>>;
 export type Jezyk = 'pl' | 'en';
 
+/** The facts of the film's words: the repository's (manifest.json) and the day's (dzien.mjs). For the scenes and the tests. */
+export const faktyFilmu = (manifest: { wersja: Fakt<string>, komendy: Fakt<number>, narzedziaNazwy: Fakt<readonly string[]> }, dzien: Fakty): Fakty =>
+  ({ wersja: manifest.wersja, komendy: manifest.komendy, narzedzia: manifest.narzedziaNazwy, ...dzien });
+
 const MARKER = /\{([A-Za-z]+)(?:\|([^}]*))?\}/g;
 
 const SPOJNIK: Readonly<Record<Jezyk, string>> = Object.freeze({ pl: 'i', en: 'and' });

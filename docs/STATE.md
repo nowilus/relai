@@ -4,8 +4,8 @@ Stan na: 2026-12-28 (RelAI 4.0.0 wydane; NOWY_WYGLAD: E1–E6 zamknięte, nowa s
 
 ## Gdzie jesteśmy
 
-RelAI **4.0.0** z 2026-12-25 niesie nowy wygląd całości: panel, paski, siedem modów, plany HTML i logo, wszystko po polsku albo po angielsku
-(NOWY_WYGLAD E2–E5, USPRAWNIENIA_PANELU E4–E7). Wcześniejsze wydania i ich zakres: tagi i [wydania na GitHubie](https://github.com/nowilus/relai/releases).
+RelAI **4.1.0** z 2026-12-28 niesie nowy wygląd całości: panel, paski, siedem modów, plany HTML i logo, wszystko po polsku albo po angielsku
+(4.0.0 z 2026-12-25), a do tego nową stronę i nowy film (NOWY_WYGLAD, USPRAWNIENIA_PANELU E4–E7). Wcześniejsze wydania i ich zakres: tagi i [wydania na GitHubie](https://github.com/nowilus/relai/releases).
 Plugin `relai` działa w trzech narzędziach — Claude Code, Cursorze i Codeksie — na jednym rdzeniu
 procesu, z szesnastoma komendami i piętnastoma hookami w Claude Code. Marketplace tego repozytorium
 niesie też dziewięć modów: `relai-panel` 0.27.0, `relai-progress` 0.10.0, `relai-cache-keeper` 0.17.0
@@ -66,10 +66,9 @@ Push do `main` uruchamia testy rdzenia i adapterów (`testy.yml`), chyba że zmi
   `release-verify.js` (cache = drzewo tagu, świeża sesja); `release-hint.js` mówi na starcie sesji,
   że jest co wydać. Pierwsze wydanie przez pipeline: 3.4.0 — pytania tylko o zgody i decyzje plus
   dwie fałszywe czerwienie instrumentu, obie naprawione z testem.
-- **Film prezentacyjny**: 16 komend, 2 min 56 s, finał „stan z wersji 3.4.0”, dane z commitu-kotwicy
-  (`docs/zasoby/film/zrodla/src/dane/kotwica.json`, `d917011`); MP4 PL i EN w zasobach wydania
-  `v3.4.0`, odtwarzacz `/wideo/` i `/pl/wideo/` gra je stamtąd (kontrola `strona-film`); testy filmu
-  37/37 przypięte do kotwicy.
+- **Film prezentacyjny** „Jeden dzień w projekcie”: 1 min 33 s, PL i cały EN, okno przykładowej księgarni rysowane kodem panelu
+  z commitu-kotwicy (`docs/zasoby/film/zrodla/src/dane/kotwica.json`); MP4 w zasobach wydania `v4.1.0`, gra je odtwarzacz `/wideo/`
+  i `/pl/wideo/` (kontrola `strona-film`). Źródła, budowanie i kontrole: [README filmu](zasoby/film/README.md).
 - Podyktowane zdanie może wrócić poprawione, zanim ruszy w robotę — na żądanie albo w trybie
   ciągłym, o który sesja pyta raz; oryginał stoi obok propozycji.
 - Załoga deleguje zadania do trzech narzędzi; recenzent bez prawa zapisu, dwa zadania nie piszą
@@ -237,7 +236,7 @@ Push do `main` uruchamia testy rdzenia i adapterów (`testy.yml`), chyba że zmi
 
 ### Wersja i instalacja
 
-Repo **4.0.0** (tag `v4.0.0`); marketplace w tym repozytorium (scope `user`)
+Repo **4.1.0** (tag `v4.1.0`); marketplace w tym repozytorium (scope `user`)
 niesie dziesięć pluginów: `relai` i dziewięć modów, każdy z własną wersją, tagiem i wydaniem GitHub
 (wersje: „Gdzie jesteśmy”). CI: `.github/workflows/testy.yml` — zestawy `node --test`
 i `validate-adapters.js` przy pushu do `main` i w PR (bez testów modów, które wymagają binarki Claude
@@ -281,7 +280,7 @@ mają status pełny, nie „early access” (decyzja Łukasza 2026-11-17), wspó
 
 ### Wymagania i linki
 
-Claude Code, Cursor albo Codex • Node.js 14+ w `PATH` • git (opcjonalnie) • Repo: github.com/nowilus/relai • Wydanie: github.com/nowilus/relai/releases/tag/v4.0.0 • Plany
+Claude Code, Cursor albo Codex • Node.js 14+ w `PATH` • git (opcjonalnie) • Repo: github.com/nowilus/relai • Wydanie: github.com/nowilus/relai/releases/tag/v4.1.0 • Plany
 zamknięte: [docs/archiwum/plany/](archiwum/plany/) • Backupy: `C:\Users\Lukasz\Backupy\RelAI` •
 [PRZENOSNOSC.md](PRZENOSNOSC.md) • [PULAPKI.md](PULAPKI.md) • [KOMENDY.md](KOMENDY.md)
 

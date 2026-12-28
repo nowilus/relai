@@ -1,8 +1,9 @@
 // RelAI film: writes the film's music to public/muzyka/relai.wav (plan FILM_PREZENTACYJNY, Annex
 // C). The track is "daylight hour" by snoozy beats, CC BY 4.0, chosen by Łukasz and kept in
-// docs/zasoby/film/muzyka/ with its source and credit (ZRODLO.md). The track is 107 s, the film
-// longer: it plays from its start to the start of its fade (CUT_OUT), then goes on — at the same
-// place in the bar — from the start of its beat section (CUT_IN), and fades out over the film's
+// docs/zasoby/film/muzyka/ with its source and credit (ZRODLO.md). The track is 107 s. A film
+// that ends before the track's fade takes its start and fades out; for a longer one the track plays
+// from its start to the start of its fade (CUT_OUT), then goes on — at the same place in the bar —
+// from the start of its beat section (CUT_IN), and fades out over the film's
 // last seconds. The two cut points were measured on the track (onset analysis, 91.6 BPM: both on
 // the beat that opens a section). Decoding goes through Remotion's own ffmpeg; the rest is plain
 // sample arithmetic, so the same track gives the same bytes. The file lives outside git.

@@ -5,13 +5,15 @@
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { PLUGINY } from "../js/konfigurator.js";
-import { AGENTS, BRANCH, BRANCHES, COSTS, DOCS, FINISHED_AGENTS, MEASURES, NAMES, PHRASES, PROGRESS, SAMPLE_STATUS, SHELF_REST } from "./okno-dane.mjs";
+import * as SAMPLE from "./okno-dane.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const DEFAULT_ROOT = resolve(HERE, "..", "..");
 
 export const LANGUAGES = Object.freeze(["pl", "en"]);
-export const TABS = Object.freeze(["now", "commands", "costs", "docs", "map", "help"]);
+/** The tabs by id with the panel's own words for them (TABS in panel/hooks/pane-parts.tsx). */
+export const TAB_LABELS = Object.freeze({ now: "Teraz", commands: "Komendy", costs: "Koszty", docs: "Dokumenty", map: "Mapa", help: "Pomoc" });
+export const TABS = Object.freeze(Object.keys(TAB_LABELS));
 /** CSS px of the drawings: the panel beside a chat and the panel of a phone; the bars likewise. */
 export const WIDTHS = Object.freeze({ panel: Object.freeze({ szeroki: 520, waski: 336 }), paski: Object.freeze({ szeroki: 640, waski: 336 }) });
 const GAP = 12; // px between two pieces of a tab
@@ -22,7 +24,7 @@ const CORE_FILES = Object.freeze([
   "objectrow.mjs", "pathrule.mjs", "plan-state.mjs", "scene-commands.mjs", "scene-costs.mjs", "scene-docs.mjs", "scene-help.mjs", "scene-map.mjs",
   "scene-now.mjs", "signpost.mjs", "slurps.mjs", "stageart.mjs", "theme.mjs", "trail.mjs",
 ]);
-const WORD_FILES = Object.freeze(["bar", "command-form", "commands", "costs", "docs", "frame", "help", "map", "now", "plan", "theme"]);
+const WORD_FILES = Object.freeze(["agent-pane", "bar", "command-form", "commands", "costs", "docs", "frame", "help", "map", "now", "plan", "theme"]);
 
 /** Everything of core/panel the window is drawn with, and the road's own rule of the panel (a file of types and pure code). */
 export async function loadCore(repoRoot = DEFAULT_ROOT) {
@@ -69,9 +71,10 @@ function stacked(width, pieces) {
   if (missing >= 0) throw new Error(`okno: element ${missing} zakładki nie dał się narysować przy ${width} px`);
   const laid = pieces.reduce((all, p) => {
     const y = all.y + (all.out.length ? p.gap ?? GAP : 0);
-    return { y: y + p.height, out: [...all.out, { svg: p.svg, x: p.x ?? 0, y, width: p.width }] };
+    return { y: y + p.height, out: [...all.out, { svg: p.svg, x: p.x ?? 0, y, width: p.width, height: p.height }] };
   }, { y: 0, out: [] });
-  return { width, height: Math.ceil(laid.y), svg: together(width, Math.ceil(laid.y), laid.out) };
+  const places = laid.out.map(({ x, y, width: w, height }) => ({ x, y, width: w, height })); // where each piece stands, for one who points at it
+  return { width, height: Math.ceil(laid.y), svg: together(width, Math.ceil(laid.y), laid.out), places };
 }
 
 // ---- the tools one tab is drawn with ---------------------------------------------------------------
@@ -91,15 +94,16 @@ export function strictTranslator(core) {
   return Object.assign(said, { noun, count: (n, ...forms) => `${n} ${noun(n, ...forms)}` });
 }
 
-function toolsOf(core, language, px) {
+/** @param {typeof SAMPLE} data the project to show: the page's sample, or another one of the same shape (the film's day) */
+function toolsOf(core, language, px, data) {
   const { kit } = core;
   const tr = strictTranslator(core);
-  const names = NAMES[language];
-  const { stages } = core.parseStatus(SAMPLE_STATUS);
+  const names = data.NAMES[language];
+  const { stages } = core.parseStatus(data.SAMPLE_STATUS);
   const own = stages.map((s) => ({ ...s, name: names.stages[s.id] ?? s.name }));
   const STATE = { ZREALIZOWANY: "done", "W TOKU": "now", "GOTOWY DO STARTU": "ready" };
   const states = own.map((s) => ({ id: s.id, state: STATE[s.status] ?? "wait" }));
-  const now = own.find((s) => s.status === "W TOKU");
+  const now = own.find((s) => s.status === "W TOKU") ?? own.find((s) => s.status === "GOTOWY DO STARTU");
   /** A sentence the app says in its own letters; here in the page's. */
   const line = (words, tone = "m", font = LINE.font) => {
     const pen = kit.pen();
@@ -132,7 +136,7 @@ function toolsOf(core, language, px) {
     return { svg: together(px, height, placedTiles), width: px, height };
   };
   const roadOf = (count) => core.roadTiles(states, "", now.id, count);
-  return { core, kit, tr, language, px, names, stages: own, states, now, line, row, button, tiles, roadOf, closed: own.filter((s) => s.status === "ZREALIZOWANY").length };
+  return { core, kit, tr, language, px, data, names, stages: own, states, now, line, row, button, tiles, roadOf, closed: own.filter((s) => s.status === "ZREALIZOWANY").length };
 }
 
 const percent = (t, n) => (t.language === "en" ? `${n}%` : `${n} %`);
@@ -141,29 +145,45 @@ const callsOf = (t, n) => t.tr.count(n, "wywołanie", "wywołania", "wywołań")
 
 function tabBarOf(t, open) {
   const { core, tr } = t;
-  const LABELS = { now: "Teraz", commands: "Komendy", costs: "Koszty", docs: "Dokumenty", map: "Mapa", help: "Pomoc" };
   return core.tabBar(t.px, TABS.map((id) => {
     const [icon, hue] = core.TAB_ICONS[id];
-    return { icon: core.PANEL_ICONS[icon], hue, label: tr(LABELS[id]), isOn: id === open };
+    return { icon: core.PANEL_ICONS[icon], hue, label: tr(TAB_LABELS[id]), isOn: id === open };
   }));
 }
 
 // ---- the six tabs, in the order of panel/hooks/pane-*.tsx --------------------------------------------
 
+/** The point worked on, else the next one, else that none is left: nowWords of panel/hooks/pane-now.tsx. */
+function pointWords({ tr, language, data: { PROGRESS } }) {
+  if (PROGRESS.now) return tr`w toku: ${PROGRESS.now[language]}`;
+  return PROGRESS.next ? tr`następny: ${PROGRESS.next[language]}` : tr("wszystkie punkty odhaczone");
+}
+
+/** The plan's limit with the least left; the choice and the hues are the panel's (panel/hooks/now-figures.ts, pane-now.tsx). */
+function nearestLimit(tr, measures) {
+  const leftOf = (name) => Math.round(measures.find((m) => m.name === name).left * 100);
+  const [five, week] = [{ name: tr("Limit 5 godzin"), left: leftOf("five") }, { name: tr("Limit tygodnia"), left: leftOf("week") }];
+  const nearest = week.left < five.left ? week : five;
+  return { ...nearest, hue: nearest.left < 10 ? "clay" : nearest.left < 30 ? "amber" : "teal" };
+}
+
 function nowTab(t) {
   const { core, tr, px } = t;
+  const { AGENTS, BRANCH, COSTS, DOCS, MEASURES, PROGRESS } = t.data;
+  const isRunning = t.now.status === "W TOKU";
+  const limit = nearestLimit(tr, MEASURES);
   const checks = tr("punktów weryfikacji");
   return [
     core.sceneNow({ px, project: { name: t.names.project, branch: BRANCH }, stages: t.stages.length, isWorking: true, agents: AGENTS, tiles: t.roadOf }),
     core.card(px, {
-      icon: core.COMMAND_ICONS.stage, hue: "amber", eyebrow: tr`${t.names.plan} · ${t.now.id} z ${t.stages.length}`, title: t.now.name, tone: "ok",
-      note: [tr("w toku"), tr`${PROGRESS.done} z ${PROGRESS.total} ${checks}`, tr`w toku: ${PROGRESS.now[t.language]}`].join(" · "), done: PROGRESS.done, total: PROGRESS.total, foot: 0,
+      icon: core.COMMAND_ICONS.stage, hue: "amber", eyebrow: tr`${t.names.plan} · ${t.now.id} z ${t.stages.length}`, title: t.now.name, tone: isRunning ? "ok" : "run",
+      note: [core.statusWords(t.now.status), tr`${PROGRESS.done} z ${PROGRESS.total} ${checks}`, pointWords(t)].join(" · "), done: PROGRESS.done, total: PROGRESS.total, foot: 0,
     }),
-    { ...t.button(tr`Wróć do etapu ${t.now.id}…`, "play", "main"), x: px < 320 ? 63 : 79, gap: 0 },
+    ...(t.data.IS_ASKED ? [] : [{ ...t.button(isRunning ? tr`Wróć do etapu ${t.now.id}…` : tr`Uruchom etap ${t.now.id}…`, "play", "main"), x: px < 320 ? 63 : 79, gap: 0 }]), // one main button at a time: none while a card asks
     t.line(tr`Ta sesja: ${`${t.names.plan} · ${t.now.id}`} — ${tr("aktywny plan")}${""}`),
     t.tiles([
       { icon: core.PANEL_ICONS.costs, hue: "amber", label: tr("Koszt tej sesji"), value: usd(COSTS.session), note: tr`z tego na ten etap: ${usd(COSTS.stage)}`, go: tr("Koszty") },
-      { icon: core.PANEL_ICONS.now, hue: "teal", label: tr("Limit tygodnia"), value: tr`zostało ${59} %`, note: tr("najbliższy z limitów planu"), go: tr("Koszty") },
+      { icon: core.PANEL_ICONS.now, hue: limit.hue, label: limit.name, value: tr`zostało ${limit.left} %`, note: tr("najbliższy z limitów planu"), go: tr("Koszty") },
       { icon: core.PANEL_ICONS.docs, hue: "blue", label: tr("Zmienione dokumenty"), value: String(DOCS[t.language].length), note: tr("od ostatniego commita"), go: tr("Dokumenty") },
       { icon: core.PANEL_ICONS.map, hue: "green", label: tr("Postęp planu"), value: tr`${t.closed} z ${t.stages.length}`, note: tr`${t.language === "en" ? "stages" : "etapów"} zamkniętych`, go: tr("Mapa") },
     ]),
@@ -196,13 +216,16 @@ function commandsTab(t) {
 
 function costsTab(t) {
   const { core, tr, px } = t;
+  const { COSTS } = t.data;
   const icons = core.PANEL_ICONS;
   const most = Math.max(...COSTS.stages.map((s) => s.usd));
   const HUES = ["amber", "teal", "blue"];
+  const leftOf = (name) => t.data.MEASURES.find((m) => m.name === name).left;
+  const inPercent = (share) => Math.round(share * 100);
   const objects = [
     { key: "cost", left: null, tone: "none", value: usd(COSTS.session), label: tr("ta sesja") },
-    { key: "five", left: 0.81, tone: "ok", value: percent(t, 81), label: tr("limit 5 h") },
-    { key: "week", left: 0.59, tone: "ok", value: percent(t, 59), label: tr("Limit tygodnia").toLowerCase() },
+    { key: "five", left: leftOf("five"), tone: "ok", value: percent(t, inPercent(leftOf("five"))), label: tr("limit 5 h") },
+    { key: "week", left: leftOf("week"), tone: "ok", value: percent(t, inPercent(leftOf("week"))), label: tr("Limit tygodnia").toLowerCase() },
     { key: "cache", left: 0.87, tone: "ok", value: percent(t, COSTS.cachePercent), label: tr("z cache") },
   ].map((o) => ({ ...o, title: `${o.label}: ${o.value}` }));
   return [
@@ -221,13 +244,14 @@ function costsTab(t) {
       end: [{ words: usd(s.usd), tone: "t" }], share: s.usd / most,
     }))),
     core.heading(px, { icon: icons.savings, title: tr("Zaoszczędzone"), count: usd(COSTS.cacheSaved), isOpen: false }),
-    core.heading(px, { icon: icons.now, title: tr("Limity planu"), count: tr`zostało ${81} %`, isOpen: false }),
-    core.heading(px, { icon: icons.page, title: tr("Kontekst"), count: tr`zajęte ${percent(t, 42)}`, isOpen: false }),
+    core.heading(px, { icon: icons.now, title: tr("Limity planu"), count: tr`zostało ${inPercent(leftOf("five"))} %`, isOpen: false }),
+    core.heading(px, { icon: icons.page, title: tr("Kontekst"), count: tr`zajęte ${percent(t, inPercent(1 - leftOf("ctx")))}`, isOpen: false }),
   ];
 }
 
 function docsTab(t) {
   const { core, tr, px } = t;
+  const { DOCS, SHELF_REST } = t.data;
   const docs = DOCS[t.language];
   const GROUP_LOOK = { core: ["doc", "amber"], knowledge: ["search", "teal"], plan: ["map", "clay"] };
   const rest = (key, n) => Array.from({ length: n }, (_, i) => ({ path: `${key}/${i * 7}`, name: "", isEdited: false, isHot: false, isNew: false }));
@@ -251,18 +275,19 @@ function docsTab(t) {
 
 function mapTab(t) {
   const { core, tr, px } = t;
+  const { BRANCHES, COSTS } = t.data;
   const icons = core.PANEL_ICONS;
-  const LOOK = { ZREALIZOWANY: ["done", "green"], "W TOKU": ["working", "amber"] };
+  const LOOK = { ZREALIZOWANY: [icons.done, "green"], "W TOKU": [icons.working, "amber"], "GOTOWY DO STARTU": [core.COMMAND_ICONS.stage, "teal"] };
   return [
     core.sceneMap({ px, stages: t.stages.length, closed: t.closed, branches: BRANCHES, tiles: t.roadOf }),
     core.card(px, {
       icon: icons.map, hue: "amber", eyebrow: tr("Aktywny plan"), title: t.names.plan, tone: "m", done: t.closed, total: t.stages.length, foot: 0,
-      note: [tr`${t.closed} z ${t.stages.length} zamkniętych`, usd(COSTS.project), `${t.now.id} ${tr("w toku")}`].join(" · "),
+      note: [tr`${t.closed} z ${t.stages.length} zamkniętych`, usd(COSTS.project), `${t.now.id} ${core.statusWords(t.now.status)}`].join(" · "),
     }),
     core.heading(px, { icon: core.COMMAND_ICONS.stage, title: tr("Etapy planu"), count: String(t.stages.length), isOpen: true }),
     core.list(px, t.stages.map((s) => {
-      const [icon, hue] = LOOK[s.status] ?? ["doc", "stone"];
-      return { icon: icons[icon], hue, name: `${s.id} · ${s.name}`, note: core.statusWords(s.status), end: [], share: null };
+      const [icon, hue] = LOOK[s.status] ?? [icons.doc, "stone"];
+      return { icon, hue, name: `${s.id} · ${s.name}`, note: core.statusWords(s.status), end: [], share: null };
     })),
     core.heading(px, { icon: icons.folder, title: tr("Inne plany"), count: "1", isOpen: false }),
     core.heading(px, { icon: icons.archive, title: tr("Archiwum planów"), count: "3", isOpen: false }),
@@ -272,7 +297,7 @@ function mapTab(t) {
 function helpTab(t) {
   const { core, tr, px } = t;
   const icons = core.PANEL_ICONS;
-  const phrases = PHRASES[t.language];
+  const phrases = t.data.PHRASES[t.language];
   return [
     core.sceneHelp({ px, phrases }),
     core.heading(px, { icon: icons.calls, title: tr("Gotowe frazy"), count: "", isOpen: null }),
@@ -289,12 +314,13 @@ const TAB_OF = Object.freeze({ now: nowTab, commands: commandsTab, costs: costsT
 
 function planBar(t) {
   const { core, tr, px } = t;
+  const { BRANCH, PROGRESS } = t.data;
   const isNarrow = px < 480;
   const post = core.signpost(t.names.project, BRANCH, 112);
   const panel = t.button("Panel", "pane", "calm");
   const tiles = t.roadOf(Math.min(t.stages.length, Math.floor((px - post.width - 8) / 40)));
   const words = [
-    [[tr`${t.closed} z ${t.stages.length}`, "run"], [t.names.plan, "m"]], [[t.now.id, "run"], [t.now.name, "t"]], [[tr("w toku"), "ok"], [`· ${tr`${PROGRESS.done} z ${PROGRESS.total}`}`, "m"]],
+    [[tr`${t.closed} z ${t.stages.length}`, "run"], [t.names.plan, "m"]], [[t.now.id, "run"], [t.now.name, "t"]], [[core.statusWords(t.now.status), t.now.status === "W TOKU" ? "ok" : "run"], [`· ${tr`${PROGRESS.done} z ${PROGRESS.total}`}`, "m"]],
   ].map((parts, i) => core.wordsSvg(parts.map(([w, tone]) => ({ words: w, tone })), i === 1 ? 15 : 12));
   const road = tiles.map((tile, i) => ({ svg: core.stageTileSvg(tile), x: post.width + 8 + i * 40, y: 0, width: 40 }));
   const from = isNarrow ? 4 : post.width + 8 + tiles.length * 40 + 14;
@@ -309,6 +335,7 @@ function planBar(t) {
 
 function agentsBar(t) {
   const { core, tr, px } = t;
+  const { AGENTS, FINISHED_AGENTS } = t.data;
   const taken = [];
   const isNarrow = px < 480;
   const step = isNarrow ? px / 2 : 190;
@@ -323,12 +350,14 @@ function agentsBar(t) {
       { svg: core.wordsSvg([{ words: a.act[t.language], tone: "m" }], 11.5, room).svg, x: x + 54, y: 25, width: room },
     ];
   });
-  const said = t.language === "en" ? `${AGENTS.length} working · ${FINISHED_AGENTS} done` : `${AGENTS.length} pracują · ${FINISHED_AGENTS} skończył`;
+  const said = [
+    [AGENTS.length, tr.noun(AGENTS.length, "pracuje", "pracują", "pracuje")], [FINISHED_AGENTS, tr.noun(FINISHED_AGENTS, "skończył", "skończyli", "skończyło")],
+  ].filter(([n]) => n > 0).map((pair) => pair.join(" ")).join(" · ");
   const count = core.wordsSvg([{ words: said, tone: "m" }], 12);
   return { width: px, height: 48, svg: together(px, 48, [...people, ...(isNarrow ? [] : [{ svg: count.svg, x: px - count.width, y: 15, width: count.width }])]) };
 }
 
-function cacheBar(t, measures = MEASURES) {
+function cacheBar(t, measures = t.data.MEASURES) {
   const { core, px, language } = t;
   const drawingOf = (m) => (m.name === "cache" ? core.stopwatch(m.left, m.tone) : m.name === "reset" ? core.alarmClock(m.minutes) : m.name === "cost" ? core.coin() : core.slurp(m.name, m.left, m.tone, m.mark ?? null));
   const objects = measures.map((m) => {
@@ -341,23 +370,24 @@ function cacheBar(t, measures = MEASURES) {
 /** The three bars as the app shows them, a line of the path between two. */
 function barsOf(t) {
   const { core, px } = t;
-  return stacked(px, [planBar(t), { ...core.pathRule(px, 1), gap: 4 }, { ...agentsBar(t), gap: 6 }, { ...core.pathRule(px, 2), gap: 4 }, { ...cacheBar(t), gap: 6 }]);
+  const agents = t.data.AGENTS.length ? [{ ...core.pathRule(px, 1), gap: 4 }, { ...agentsBar(t), gap: 6 }] : []; // no agents, no bar of theirs
+  return stacked(px, [planBar(t), ...agents, { ...core.pathRule(px, 2), gap: 4 }, { ...cacheBar(t), gap: 6 }]);
 }
 
 // ---- every drawing of the window ------------------------------------------------------------------------
 
 /** One tab with the tabs on top, as the panel stands beside the chat. */
-export function tabDrawing(core, language, tab, px) {
+export function tabDrawing(core, language, tab, px, data = SAMPLE) {
   core.setLanguage(language);
   try {
-    const t = toolsOf(core, language, px);
+    const t = toolsOf(core, language, px, data);
     return stacked(px, [tabBarOf(t, tab), ...TAB_OF[tab](t)]);
   } finally { core.setLanguage("pl"); }
 }
 
-export function barsDrawing(core, language, px) {
+export function barsDrawing(core, language, px, data = SAMPLE) {
   core.setLanguage(language);
-  try { return barsOf(toolsOf(core, language, px)); } finally { core.setLanguage("pl"); }
+  try { return barsOf(toolsOf(core, language, px, data)); } finally { core.setLanguage("pl"); }
 }
 
 const LIMITS = Object.freeze(["five", "reset", "week", "cost"]); // the four measures that section speaks of
@@ -365,7 +395,7 @@ const LIMITS = Object.freeze(["five", "reset", "week", "cost"]); // the four mea
 export function oneBarDrawing(core, language, which, px) {
   core.setLanguage(language);
   // stacked gives the drawing a frame of its own; without one a picture stretches with its box
-  try { return stacked(px, [{ agenci: agentsBar, limity: (t) => cacheBar(t, MEASURES.filter((m) => LIMITS.includes(m.name))) }[which](toolsOf(core, language, px))]); } finally { core.setLanguage("pl"); }
+  try { return stacked(px, [{ agenci: agentsBar, limity: (t) => cacheBar(t, SAMPLE.MEASURES.filter((m) => LIMITS.includes(m.name))) }[which](toolsOf(core, language, px, SAMPLE))]); } finally { core.setLanguage("pl"); }
 }
 
 /** All of them: name of the file, size, source. */

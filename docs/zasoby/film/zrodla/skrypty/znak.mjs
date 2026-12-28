@@ -1,28 +1,16 @@
-// RelAI film: copies the RelAI mark and the commands' icons from docs/zasoby/branding/ (the only
-// source) to public/znak/, where Remotion serves them through staticFile(). The copy is made before
-// every render and checked byte for byte, as the fonts are; public/znak/ is outside git.
-
-import { copyFileSync, mkdirSync, readFileSync, readdirSync } from 'node:fs';
-import { createHash } from 'node:crypto';
-import { dirname, join, resolve } from 'node:path';
+// RelAI film: brings the RelAI mark (docs/zasoby/branding/) and the pictures (the page's ribbon, the film's own illustrations)
+// to public/, where Remotion serves them through staticFile(). Each copy is checked byte for byte; public/ is outside git.
+import { existsSync, readdirSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { kopiuj } from './kopie.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-const BRANDING = resolve(HERE, '../../../branding');
-const TO = resolve(HERE, '../public/znak');
+const ZASOBY = resolve(HERE, '../../..');
+const OBRAZY = resolve(ZASOBY, 'film/obrazy');
+const DO = (nazwa) => resolve(HERE, '../public', nazwa);
 
-const sha = (/** @type {string} */ p) => createHash('sha256').update(readFileSync(p)).digest('hex');
-
-/** [source, name in public/znak/]: the mark, then one icon per command (ikony/<name>.svg). */
-const files = [
-  [join(BRANDING, 'logo.svg'), 'logo.svg'],
-  ...readdirSync(join(BRANDING, 'ikony')).filter((f) => f.endsWith('.svg')).sort().map((f) => [join(BRANDING, 'ikony', f), `ikona-${f}`]),
-];
-
-mkdirSync(TO, { recursive: true });
-for (const [src, name] of files) {
-  const dst = join(TO, name);
-  copyFileSync(src, dst);
-  if (sha(src) !== sha(dst)) throw new Error(`mark copy differs from its source: ${name}`);
-}
-process.stdout.write(`znak: ${files.length} plików skopiowanych i zgodnych bajtowo\n`);
+const ile = kopiuj(resolve(ZASOBY, 'branding'), DO('znak'), ['logo.webp', 'logo.svg'])
+  + kopiuj(resolve(ZASOBY, '../../site/grafika/strona'), DO('obrazy'), ['wstega.webp'])
+  + (existsSync(OBRAZY) ? kopiuj(OBRAZY, DO('obrazy'), readdirSync(OBRAZY).filter((f) => f.endsWith('.webp')).sort()) : 0);
+process.stdout.write(`znak i obrazy: ${ile} plików skopiowanych i zgodnych bajtowo\n`);

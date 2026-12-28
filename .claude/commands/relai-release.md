@@ -15,12 +15,6 @@ nie wstawiasz go do polecenia, mówisz jednym zdaniem, co komenda przyjmuje.
 **Źródło prawdy to raport skryptu.** Nie liczysz kontroli od nowa i nie oceniasz „na oko”, co jest
 gotowe. Zmiana kontroli = zmiana w `core/tools/release-checks.js` z testem, nie w tej komendzie.
 
-**Film jest wstrzymany (D-97, 2026-12-23)** do końca przebudowy wyglądu RelAI: wydanie nie wymaga
-renderu filmu. Braki kontroli `film-*` raport podaje jako ostrzeżenia „wstrzymane (D-97)”, a zestaw
-`testy-filmu` pomija. Nie naprawiasz ich i nie pytasz o nie; w werdykcie mówisz o wstrzymaniu jednym
-zdaniem. Wiersz filmu w tabeli Kroku 3 i akapit o MP4 w Kroku 6 wracają, gdy `WSTRZYMANE`
-w `core/tools/release-checks.js` wróci do `null`. Strona liczy się zwyczajnie od 2026-12-28.
-
 ## Krok 1 — raport
 
 Uruchom (Bash, `timeout: 600000` — pełny przebieg z testami trwa ~2 minuty):
@@ -80,7 +74,7 @@ Każdą czerwień i ostrzeżenie przypisz do jednej z dwóch list według tabeli
 | `artefakty` | bezpieczne (szkic) | dla każdego pliku z błędu: nowy wiersz w `docs/ARTEFAKTY.md` — wersja +1, data, co się zmieniło, po co (zasady prowadzenia rejestru) |
 | `strona-mody` | bezpieczne (szkic) | nazwa i jedno zdanie modu w `mods.all` w `site/tresc/pl.json` i `en.json`, wpis w `PLUGINY` w `site/js/konfigurator.js`; ikona modu to praca dla człowieka (`site/README.md`, „Nowy mod”) |
 | notatki wydania EN | bezpieczne (szkic) | `.claude/relai/work/WYDANIE/<wersja>/NOTATKI_EN.md` w układzie notatek `gh release view v<poprzednia>`: zdanie wstępne, lista zmian, linia „Checks:”, instrukcja aktualizacji |
-| `film-komendy`, `film-rekwizyty`, `film-*`, `testy-filmu` | człowiek | rekwizyt i slogan to kalibracja z człowiekiem (plan PIPELINE_WYDAN E4); komenda nie naprawia filmu |
+| `film-*`, `testy-filmu` | człowiek | film rozjechał się z produktem: przesunięcie kotwicy i nowy render obu wersji to decyzja człowieka (`docs/zasoby/film/README.md`, „Zmieniło się to, co film pokazuje”); komenda nie naprawia filmu |
 | `modele` | człowiek | `/relai-models`, potem przeniesienie listy do `adapters/claude-code/MODELE.md` — zmienia artefakt pluginu, osobne „tak” |
 | `mapa`, `diff` | człowiek | nowy plik bez wiersza mapy: który typ zmiany — decyzja; wiersz mapy dopisany w tej samej zmianie |
 | `walidator` (poza numerem), `testy-rdzenia`, `plugin-test` | człowiek | diagnoza (skill `relai-core`, `debugging.md`), nie naprawa „przy okazji” |
