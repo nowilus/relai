@@ -1374,3 +1374,28 @@ Autor: RelAI (Opus 5.6) + Lukasz
 - `docs/USTAWIENIA.md` ma 6,2 KB przy progu 6 KB; rotacja czeka na zgodę.
 
 **Do zrobienia przez człowieka:** —
+
+### 2026-12-28 — SLOWNIK_RZEMIOSLA E5 w toku: 4.2.0 wydane, skill niewidoczny w worktree z aplikacji
+
+Autor: RelAI (Opus 5.6) + Lukasz
+
+**Zrobione:**
+
+- Wydane: RelAI 4.2.0, relai-panel 0.28.0, relai-progress 0.11.0, relai-cache-keeper 0.18.0, relai-input-router 0.5.0, relai-model-router 0.4.0. Zainstalowane u Łukasza.
+- Słownik włączony globalnie. Prywatna kopia usunięta, backup w katalogu backupów pod nazwą craft-anchors_2026-12-28.
+- Próbna linia z katalogiem kopii w .worktreeinclude tego repo, bez commita. Kodu mechanizmu nie zmieniono.
+
+**Zweryfikowane — jak dokładnie:**
+
+- Pełny zestaw zamknięcia: 21 komend, 4353 testy, 0 porażek. Na silniku 2.1.295 te same porażki co w 4.1.0; Łukasz to przyjął.
+- Sześć pluginów w pliku instalacji zgodnych z tagami, każdy sprawdzony świeżą sesją.
+- Wydana wersja z wiersza poleceń, 2.1.355 i 2.1.358: projekt z „tak” i worktree gita mają skill w pierwszej turze, projekt z „nie” nie ma kopii ani pozycji na liście.
+- Worktree z aplikacji desktop, silnik 2.1.358, jedna sesja: kopia na dysku, skilla nie ma na liście w pierwszej ani drugiej turze. Hook oddał prośbę o przeładowanie 1,8 s przed zbudowaniem listy. Punkt Weryfikacji nie przeszedł.
+
+**Świadomie odłożone:**
+
+- Aneks A i wydanie 4.2.1: dopiero po wyniku próby z .worktreeinclude. Łukasz wybrał „Aneks i poprawka”.
+
+**Do zrobienia przez człowieka:**
+
+- Uruchomienie próby 2 w świeżym worktree z aplikacji.

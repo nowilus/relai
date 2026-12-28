@@ -12,7 +12,7 @@
     {
       "name": "relai",
       "source": "./",
-      "version": "4.2.0",
+      "version": "4.2.1",
       "description": "Your project remembers everything — documentation-first process framework for Claude Code, Cursor and Codex",
       "category": "productivity",
       "homepage": "https://github.com/nowilus/relai",
@@ -31,7 +31,7 @@
     {
       "name": "relai-panel",
       "source": "./panel",
-      "version": "0.28.0",
+      "version": "0.28.1",
       "description": "Early access — needs Claude Code with mods (measured on 2.1.295). RelAI panel: a bar above the prompt with a signpost (the folder and its git branch) and the plan as a winding road of its stages (any number of them; press a stage for its card with the state and the items) or a thread with its packets, and on the card the next step only while there is one: a decision card, Wybierz pracę…, Zaczynamy for a start card, Otwórz E… obok (the ready stage in a new session beside this one, on the plan's model), Commit i push (a message to the chat, never git by itself), or another session that waits for an answer; /relai-panel opens a pane of six tabs, each with a drawing of its own data on top: Teraz (the stage, its checks and one main button, the session's cost, the nearest limit, the edited documents), Komendy (tiles for the 16 RelAI commands and the 10 commands of the RelAI mods; a mod missing from the session leads to its install line), Koszty (spent, saved, the plan limits with thresholds to set, what fills the conversation's memory, the price list), Dokumenty (edited since the commit, the folder under each name, changes or content), Mapa (plans, stages, branches and crew runs; a ready stage starts from here too) and Pomoc (phrases, the cheat sheet, the mods). Every change goes through a confirmation card; on the desktop a stage starts in a new session of the app, the old conversation kept. One network request only: the Anthropic pricing page, read after \"Tak\" on a card.",
       "category": "productivity",
       "homepage": "https://github.com/nowilus/relai",

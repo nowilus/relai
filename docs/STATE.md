@@ -1,22 +1,22 @@
 # STATE — RelAI
 
-Stan na: 2026-12-28 (RelAI 4.2.0; plan SLOWNIK_RZEMIOSLA w etapie E5)
+Stan na: 2026-12-28 (RelAI 4.2.1; plan SLOWNIK_RZEMIOSLA w etapie E5)
 
 ## Gdzie jesteśmy
 
-RelAI **4.2.0** z 2026-12-28 dodaje słownik rzemiosła, opcjonalny skill `craft-anchors` włączany jednym pytaniem, zdaniem albo przyciskiem (SLOWNIK_RZEMIOSLA).
+RelAI **4.2.1** z 2026-12-28 niesie słownik rzemiosła, opcjonalny skill `craft-anchors` włączany jednym pytaniem, zdaniem albo przyciskiem, widoczny też w nowym worktree z aplikacji (SLOWNIK_RZEMIOSLA).
 Nowy wygląd całości, stronę i film przyniosły 4.0.0 i 4.1.0 (NOWY_WYGLAD, USPRAWNIENIA_PANELU E4–E7). Wcześniejsze wydania i ich zakres: tagi i [wydania na GitHubie](https://github.com/nowilus/relai/releases).
 Plugin `relai` działa w trzech narzędziach — Claude Code, Cursorze i Codeksie — na jednym rdzeniu
 procesu, z szesnastoma komendami i piętnastoma hookami w Claude Code. Marketplace tego repozytorium
-niesie też dziewięć modów: `relai-panel` 0.28.0, `relai-progress` 0.11.0, `relai-cache-keeper` 0.18.0
+niesie też dziewięć modów: `relai-panel` 0.28.1, `relai-progress` 0.11.0, `relai-cache-keeper` 0.18.0
 (te trzy „early access”), kokpit `relai-mods` 0.6.0 oraz pięć modów
 oszczędzania: `relai-input-router` 0.5.0, `relai-model-router` 0.4.0, `relai-browser` 0.2.0,
 `relai-effort` 0.5.0, `relai-research` 0.2.0. Wydanie: fraza „gotowi do wydania?” (`/relai-release`).
-Na maszynie Łukasza `relai` 4.1.0 stoi w zakresie `user` i lokalnie w tym repo (P-062), a Claude Code
+Na maszynie Łukasza `relai` 4.2.0 stoi w zakresie `user` i lokalnie w tym repo (P-062), a Claude Code
 w PATH to 2.1.355 (od 2.1.354 aliasy `opus` i `sonnet` uruchamiają modele 5.6). Tryb „RelAI tylko
 w projektach” jest dostępny (`relai-scope.js apply`), ale nie jest włączony.
 
-Aktywny plan: SLOWNIK_RZEMIOSLA (E1–E4 zamknięte, E5 gotowy do startu). Plan NOWY_WYGLAD zrealizowany 2026-12-28; plan USPRAWNIENIA_PANELU ma wszystkie etapy zamknięte i wydane, czeka na odbiór i zamknięcie. Główny model pracy to Opus 5.6, subagentów Sonnet 5.6 (D-95); na 5.6 skille wyzwalają się
+Aktywny plan: SLOWNIK_RZEMIOSLA (E1–E4 zamknięte, E5 w toku: Aneks A, kopia w worktree z aplikacji przez `.worktreeinclude`, wydanie poprawki i powtórka sprawdzenia). Plan NOWY_WYGLAD zrealizowany 2026-12-28; plan USPRAWNIENIA_PANELU ma wszystkie etapy zamknięte i wydane, czeka na odbiór i zamknięcie. Główny model pracy to Opus 5.6, subagentów Sonnet 5.6 (D-95); na 5.6 skille wyzwalają się
 14 na 14 ([pomiar](archiwum/pomiary/EVAL_TRIGGERS_2026-12-21.md)), a 12 z 13 zachowań przeszło bez poprawek.
 PANEL_CODEX wstrzymany 2026-10-27 decyzją Łukasza.
 Push do `main` uruchamia testy rdzenia i adapterów (`testy.yml`), chyba że zmienia tylko `docs/` albo `site/`. Opinii spoza projektu nadal nie ma.
@@ -232,7 +232,7 @@ Push do `main` uruchamia testy rdzenia i adapterów (`testy.yml`), chyba że zmi
 
 ### Wersja i instalacja
 
-Repo **4.2.0** (tag `v4.2.0`); marketplace w tym repozytorium (scope `user`)
+Repo **4.2.1** (tag `v4.2.1`); marketplace w tym repozytorium (scope `user`)
 niesie dziesięć pluginów: `relai` i dziewięć modów, każdy z własną wersją, tagiem i wydaniem GitHub
 (wersje: „Gdzie jesteśmy”). CI: `.github/workflows/testy.yml` — zestawy `node --test`
 i `validate-adapters.js` przy pushu do `main` i w PR (bez testów modów, które wymagają binarki Claude
@@ -276,7 +276,7 @@ mają status pełny, nie „early access” (decyzja Łukasza 2026-11-17), wspó
 
 ### Wymagania i linki
 
-Claude Code, Cursor albo Codex • Node.js 14+ w `PATH` • git (opcjonalnie) • Repo: github.com/nowilus/relai • Wydanie: github.com/nowilus/relai/releases/tag/v4.2.0 • Plany
+Claude Code, Cursor albo Codex • Node.js 14+ w `PATH` • git (opcjonalnie) • Repo: github.com/nowilus/relai • Wydanie: github.com/nowilus/relai/releases/tag/v4.2.1 • Plany
 zamknięte: [docs/archiwum/plany/](archiwum/plany/) • Backupy: `C:\Users\Lukasz\Backupy\RelAI` •
 [PRZENOSNOSC.md](PRZENOSNOSC.md) • [PULAPKI.md](PULAPKI.md) • [KOMENDY.md](KOMENDY.md)
 
