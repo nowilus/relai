@@ -1,6 +1,6 @@
 # STATUS — plan LEKKA_INSTALACJA
 
-Plan: [PLAN.html](PLAN.html) · Utworzony: 2026-12-03 · Status planu: **ZAAKCEPTOWANY 2026-12-03** · Model
+Plan: [PLAN.html](PLAN.html) · Utworzony: 2026-12-03 · Status planu: **ZREALIZOWANY 2026-12-29** (zaakceptowany 2026-12-03) · Model
 wykonawczy etapów: **Opus 5.6 w Claude Code** (klasa `strong`), świeże sesje wg `PROMPT_ETAP_N.md`
 (D-85; do 2026-12-22 Opus 5.5, zmiana w Aneksie A) · Baza: tag `v4.2.1`, commit `eef1f42` (Aneks B) · Wydanie:
 jedno, w E5.
@@ -13,13 +13,13 @@ jedno, w E5.
 | E2 | Porządek we wpisach instalacji | ZREALIZOWANY 2026-12-28 | [PROMPT_ETAP_2.md](PROMPT_ETAP_2.md) | zakres z Aneksu B: raport, wpisy nieistniejących folderów po „tak”, polecenia aktualizacji; grupa w `/relai-clean` + przycisk w kokpicie `relai-mods` |
 | E3 | Przenosiny i narzędzia repo | ZREALIZOWANY 2026-12-29 | [PROMPT_ETAP_3.md](PROMPT_ETAP_3.md) | 596 plików w `plugin/`, mapa, walidator, `pre-push`, CI, strona |
 | E4 | Codex i Cursor | ZREALIZOWANY 2026-12-29 | [PROMPT_ETAP_4.md](PROMPT_ETAP_4.md) | werdykt PRZECHODZI, [POMIAR_E4](POMIAR_E4.md); Codeksa potwierdził na żywo Łukasz |
-| E5 | Dokumenty i wydanie | W TOKU | [PROMPT_ETAP_5.md](PROMPT_ETAP_5.md) | numer wydania — decyzja Łukasza (sekcja 9 planu) |
+| E5 | Dokumenty i wydanie | ZREALIZOWANY 2026-12-29 | [PROMPT_ETAP_5.md](PROMPT_ETAP_5.md) | RelAI 5.0.0 (numer wybrał Łukasz), `relai-mods` 0.7.0, `relai-panel` 0.28.2 |
 
 ## Bramki manualne
 
-- **Przycisk „Posprzątaj” w kokpicie `relai-mods` na żywo** · źródło: wpis dziennika 2026-12-28 (E2), punkt 7 Weryfikacji E2 · status **OTWARTA** · da się sprawdzić po wydaniu w E5: kokpit bierze narzędzie
-  z zainstalowanego pluginu `relai`, a 4.2.1 go nie ma. Do obejrzenia: liczba wpisów, karta „Tak / Nie”, zdanie po usunięciu
-- **Akceptacja hooków RelAI w Codeksie Łukasza (`/hooks`)** · źródło: wpis dziennika 2026-12-29 (E4) · status **OTWARTA** · po powrocie na 4.2.1 z GitHuba skróty zaufania dotyczą wersji próbnej. Po wydaniu w E5 akceptacja będzie potrzebna jeszcze raz (P-110)
+- **Przycisk „Posprzątaj” w kokpicie `relai-mods` na żywo** · źródło: wpis dziennika 2026-12-28 (E2), punkt 7 Weryfikacji E2 · status **ROZSTRZYGNIĘTA 2026-12-29** — Łukasz na 5.0.0 z jednym próbnym wpisem: „Wszystko działa”.
+  Plik `installed_plugins.json` po kliknięciu: 92 → 91 wpisów, martwych 0, kopia sprzed zmiany w `~/.claude/relai/kopie/`
+- **Akceptacja hooków RelAI w Codeksie Łukasza (`/hooks`)** · źródło: wpis dziennika 2026-12-29 (E4) · status **ROZSTRZYGNIĘTA 2026-12-29** — Łukasz po aktualizacji Codeksa do 5.0.0: „Wszystko działa”. Odczyt `hooks/list`: pięć hooków RelAI `modified` przed akceptacją, `trusted` po niej
 
 ## Dziennik wdrożenia
 
@@ -53,3 +53,5 @@ jedno, w E5.
 - 2026-12-29 — E4 zrealizowany, werdykt **PRZECHODZI** ([POMIAR_E4](POMIAR_E4.md)): źródło Codeksa `"./plugin"`, w Codeksie 15 skilli i kontekst startu na żywo, Cursor po ponownej instalacji ma hooki z `plugin/`. Każda aktualizacja w Codeksie wymaga ponownej akceptacji hooków.
   Codex Łukasza wrócił na 4.2.1 z GitHuba. `PROMPT_ETAP_5.md` wygenerowany, E5 gotowy do startu; `main` nadal bez pushu.
 - 2026-12-29 — E5 rozpoczęty.
+- 2026-12-29 — E5 zrealizowany i plan zamknięty: żywe dokumenty z nowymi ścieżkami pilnowane testem, wydane RelAI 5.0.0, `relai-mods` 0.7.0 i `relai-panel` 0.28.2, instalacja Łukasza w Claude Code i Codeksie zaktualizowana
+  (604 pliki, 5,8 MB), obie bramki rozstrzygnięte. Folder planu w `docs/archiwum/plany/`.

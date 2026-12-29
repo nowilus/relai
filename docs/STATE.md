@@ -12,11 +12,11 @@ niesie też dziewięć modów: `relai-panel` 0.28.2, `relai-progress` 0.11.0, `r
 (te trzy „early access”), kokpit `relai-mods` 0.7.0 oraz pięć modów
 oszczędzania: `relai-input-router` 0.5.0, `relai-model-router` 0.4.0, `relai-browser` 0.2.0,
 `relai-effort` 0.5.0, `relai-research` 0.2.0. Wydanie: fraza „gotowi do wydania?” (`/relai-release`).
-Na maszynie Łukasza `relai` 4.2.1 stoi w zakresie `user` i lokalnie w tym repo (P-062), słownik rzemiosła jest włączony globalnie, a Claude Code
+Na maszynie Łukasza `relai` 5.0.0 stoi w zakresie `user` i lokalnie w tym repo (P-062), a w jego Codeksie z marketplace GitHub; słownik rzemiosła jest włączony globalnie, a Claude Code
 w PATH to 2.1.355, w aplikacji 2.1.358 (od 2.1.354 aliasy `opus` i `sonnet` uruchamiają modele 5.6). Tryb „RelAI tylko
 w projektach” jest dostępny (`relai-scope.js apply`), ale nie jest włączony.
 
-Aktywny plan: LEKKA_INSTALACJA (E1–E4 zamknięte; E5, dokumenty i wydanie, w toku). Plany NOWY_WYGLAD i SLOWNIK_RZEMIOSLA zrealizowane 2026-12-28; plan USPRAWNIENIA_PANELU ma wszystkie etapy zamknięte i wydane, czeka na odbiór i zamknięcie. Główny model pracy to Opus 5.6, subagentów Sonnet 5.6 (D-95); na 5.6 skille wyzwalają się
+Aktywny plan: brak. Plan LEKKA_INSTALACJA zrealizowany 2026-12-29, NOWY_WYGLAD i SLOWNIK_RZEMIOSLA 2026-12-28; plan USPRAWNIENIA_PANELU ma wszystkie etapy zamknięte i wydane, czeka na odbiór i zamknięcie. Główny model pracy to Opus 5.6, subagentów Sonnet 5.6 (D-95); na 5.6 skille wyzwalają się
 14 na 14 ([pomiar](archiwum/pomiary/EVAL_TRIGGERS_2026-12-21.md)), a 12 z 13 zachowań przeszło bez poprawek.
 PANEL_CODEX wstrzymany 2026-10-27 decyzją Łukasza.
 Push do `main` uruchamia testy rdzenia i adapterów (`testy.yml`), chyba że zmienia tylko `docs/` albo `site/`. Opinii spoza projektu nadal nie ma.
@@ -121,6 +121,10 @@ Push do `main` uruchamia testy rdzenia i adapterów (`testy.yml`), chyba że zmi
   o tej nazwie zostaje. Włącza go jedno pytanie, fraza albo przycisk w „Pomocy”. W Claude Code włącza się sam w 36 z 36 próśb i ani razu
   w 24 kontrolnych, w Codeksie w 15 z 18 ([POMIAR_E4](archiwum/plany/SLOWNIK_RZEMIOSLA/POMIAR_E4.md)). Linia w `.worktreeinclude`
   daje go też nowemu worktree z aplikacji.
+- **Lekka instalacja** (plan [LEKKA_INSTALACJA](archiwum/plany/LEKKA_INSTALACJA/STATUS.md), zamknięty 2026-12-29, wydanie 5.0.0): warstwa wykonawcza
+  mieszka w `plugin/` i tylko ona trafia do użytkownika (604 pliki, 5,8 MB zamiast ok. 118 MB). Wpisy instalacji nieistniejących folderów usuwa `/relai-clean`
+  albo „Posprzątaj” w kokpicie; porzucone wersje z cache kasuje sam Claude Code. Polecenia i linki w żywych dokumentach sprawdza `doc-commands.test.js`.
+  Po aktualizacji użytkownik Codeksa akceptuje hooki od nowa (P-110), a użytkownik Cursora uruchamia instalator z nowej ścieżki.
 - Skille według praktyk Agent Skills (odnoga [AUDYT_SKILLI](fixy/AUDYT_SKILLI/ODNOGA.md)):
   walidator metadanych, pliki doczytywane, ewaluacje wyzwalania, pięć komend tylko na jawne
   wywołanie.
@@ -129,16 +133,11 @@ Push do `main` uruchamia testy rdzenia i adapterów (`testy.yml`), chyba że zmi
 
 ## Nad czym pracujemy teraz
 
-- **Aktywny plan: [LEKKA_INSTALACJA](plany/LEKKA_INSTALACJA/STATUS.md)** (kolejność: decyzja Łukasza 2026-12-28) — ZAAKCEPTOWANY 2026-12-03,
-  5 etapów, Opus 5.6: plugin `relai` instaluje się z podkatalogu `plugin/` (ok. 6 MB zamiast 118 MB na wersję, dystrybucja G1, wariant B), a wpisy instalacji
-  trzymające stare wersje porządkuje grupa w `/relai-clean` i przycisk w kokpicie `relai-mods`. E1–E4 zamknięte
-  ([POMIAR_E1](plany/LEKKA_INSTALACJA/POMIAR_E1.md), [POMIAR_E4](plany/LEKKA_INSTALACJA/POMIAR_E4.md)), E5 w toku: wydanie 5.0.0, numer wybrał Łukasz.
-  Po aktualizacji użytkownik Codeksa akceptuje hooki od nowa (P-110), a użytkownik Cursora uruchamia instalator z nowej ścieżki.
-  Siedem wpisów instalacji u Łukasza powtarza istniejące foldery inną wielkością liter i zostaje (P-108); porzucone wersje z cache kasuje sam Claude Code.
+- **Aktywny plan: brak.** O następnym decyduje Łukasz.
 - **Czeka na odbiór i zamknięcie: [USPRAWNIENIA_PANELU](plany/USPRAWNIENIA_PANELU/STATUS.md)** — ZAAKCEPTOWANY 2026-12-22, 8 etapów:
   wszystkie zamknięte i wydane w 4.0.0 (panel 0.27.0): nowa rama, „Teraz” na wejściu, komendy w kaflach, przebudowane Koszty, Dokumenty,
   Mapa i Pomoc, panel i paski po angielsku w projekcie angielskim.
-- Ostatnie zamknięte: [SLOWNIK_RZEMIOSLA](archiwum/plany/SLOWNIK_RZEMIOSLA/STATUS.md) (2026-12-28, wydany w 4.2.0 i 4.2.1),
+- Ostatnie zamknięte: [LEKKA_INSTALACJA](archiwum/plany/LEKKA_INSTALACJA/STATUS.md) (2026-12-29, 5.0.0), [SLOWNIK_RZEMIOSLA](archiwum/plany/SLOWNIK_RZEMIOSLA/STATUS.md) (2026-12-28, wydany w 4.2.0 i 4.2.1),
   [NOWY_WYGLAD](archiwum/plany/NOWY_WYGLAD/STATUS.md) (2026-12-28, 4.0.0 i 4.1.0; styl „Szlak”),
   [TESTY_I_SPOJNOSC](archiwum/plany/TESTY_I_SPOJNOSC/STATUS.md) (2026-12-22, 3.11.0–3.12.0; `test-scope.js plan` w sandboxie Codeksa
   daje kod 4, [PROBA_E8](archiwum/plany/TESTY_I_SPOJNOSC/PROBA_E8.md)).
@@ -190,9 +189,11 @@ Push do `main` uruchamia testy rdzenia i adapterów (`testy.yml`), chyba że zmi
 - **Bezpieczeństwo:** override `zod` 4.6.6 w narzędziach filmu zdjąć, gdy Remotion przypnie
   bezpieczny `zod`; `apply_patch` w Codeksie nie wyzwala skanu pliku blokady; zaufanie hooka
   `lockfile-scan` w przeglądzie hooków Codeksa (P-054).
+- **Po LEKKA_INSTALACJA:** push samych dokumentów nie uruchamia CI, więc `doc-commands.test.js` łapie wtedy błąd dopiero w bramce wydania; `/relai-update`
+  nie mówi o ponownej instalacji w Cursorze (mówią README i `INSTALACJA.md`); siedem wpisów instalacji powtarza istniejące foldery inną wielkością liter (P-108);
+  żywej sesji Cursora na 5.0.0 nie było.
 - **Modele i nakładki:** nakładka `openai` z 2026-12-22 niezmierzona w żywym Codeksie; `relai-models.md` podaje
-  adresy cursor.com, które przekierowują na docs.grok.com, i stare nazwy tabel; ścieżka `PROBA_E8.md`
-  w `adapters/codex/README.md` sprzed archiwizacji planu.
+  adresy cursor.com, które przekierowują na docs.grok.com, i stare nazwy tabel.
 - **Cudze projekty:** ExpensesManager na 3.11.0 od pilota E9, mapa testów odrzucona; PolyFlow i JiraManager — pre-commit
   od nowa, w PolyFlow 60 martwych linków i rotacja; migracja JiraManagera czeka na właściciela (R5).
 - **Drobne:** znaleziska niskiej wagi audytu 2026-11-09; katalog `adapters/claude-code/hooks/.claude/`
@@ -274,7 +275,7 @@ zamknięte: [docs/archiwum/plany/](archiwum/plany/) • Backupy: `C:\Users\Lukas
 Kontekst pierwszej tury po KONTEKST_STARTU (E5, `claude -p`, Opus 5.5): „kontynuujemy pracę” 32 377
 tokenów, zadanie z wyzwalaczem 24 732 — wobec ok. 72 tys. przed planem
 ([archiwum planu](archiwum/plany/KONTEKST_STARTU/STATUS.md)) •
-Plany zamknięte: 27 (ostatni SLOWNIK_RZEMIOSLA, 2026-12-28) • Aktywny: LEKKA_INSTALACJA • W toku obok: USPRAWNIENIA_PANELU • Wstrzymany:
+Plany zamknięte: 28 (ostatni LEKKA_INSTALACJA, 2026-12-29) • Aktywny: brak • Do odbioru: USPRAWNIENIA_PANELU • Wstrzymany:
 PANEL_CODEX • Ostatnia rotacja 2026-12-28 (dziennik i lekcje) •
 Adaptery: 3 • Komendy: 16 • Hooki Claude Code: 15 • Testy (2026-12-24, po poprawce pasków): 4139 bez
 strony i filmu, 0 porażek • Projekty z markerem RelAI na tej maszynie: 15 (status

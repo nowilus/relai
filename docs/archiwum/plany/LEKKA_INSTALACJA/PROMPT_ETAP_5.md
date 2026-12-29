@@ -89,15 +89,15 @@ zaraz po jego sprawdzeniu, nie na końcu etapu; punkt, który nie przeszedł, zo
 - [x] Polecenia z `docs/INSTALACJA.md` i obu README adapterów uruchomione dosłownie na projekcie próbnym w katalogu roboczym.
 - [x] `node plugin/core/tools/validate-adapters.js` i `node plugin/adapters/codex/generate-skills.js --verify` → kod 0.
 - [x] Testy: jednostkowe sekcji z `test-scope.js plan` (zdanie „Zakres testów: …” przed pierwszą komendą, każdy przebieg z `record`); `test-scope.js check` z kodem 0.
-- [ ] Numer wydania wybrany przez Łukasza, cytat we wpisie.
-- [ ] `node plugin/core/tools/release-check.js --json --skrot --rev <tag> --wydanie` → 0 czerwonych; push przeszedł przez `pre-push`.
-- [ ] `node plugin/core/tools/release-verify.js --sesja` → kod 0; katalog nowej wersji w cache poniżej 10 MB, bez `docs/` i `site/`.
-- [ ] Aktualizacja z 4.2.1 na maszynie Łukasza: świeża sesja ma 16 komend, 4 skille, 4 agentów i linię `[RelAI session-context]`.
-- [ ] Bramki manualne z `STATUS.md` rozstrzygnięte przez Łukasza, słowa zacytowane.
-- [ ] Wpis w `docs/DZIENNIK.md` na końcu sekcji „Wpisy”, z podpisem i cytatami każdego „tak”.
+- [x] Numer wydania wybrany przez Łukasza, cytat we wpisie.
+- [x] `node plugin/core/tools/release-check.js --json --skrot --rev <tag> --wydanie` → 0 czerwonych; push przeszedł przez `pre-push`.
+- [x] `node plugin/core/tools/release-verify.js --sesja` → kod 0; katalog nowej wersji w cache poniżej 10 MB, bez `docs/` i `site/`.
+- [x] Aktualizacja z 4.2.1 na maszynie Łukasza: świeża sesja ma 16 komend, 4 skille, 4 agentów i linię `[RelAI session-context]`.
+- [x] Bramki manualne z `STATUS.md` rozstrzygnięte przez Łukasza, słowa zacytowane.
+- [x] Wpis w `docs/DZIENNIK.md` na końcu sekcji „Wpisy”, z podpisem i cytatami każdego „tak”.
 - [x] Pełny zestaw jednostkowy raz, przed commitem wydania: `test-scope.js plan --zamkniecie`, komendy z wyniku z `record`. Zastana czerwień: Film, jedna porażka (test muzyki, brak `node_modules` w `docs/zasoby/film/zrodla`);
       każda inna porażka nie przechodzi.
-- [ ] Katalog roboczy `.claude/relai/work/LEKKA_INSTALACJA/E5/` przejrzany raportem (`node .claude/relai/tools/clean-work.js raport`; otwarty etap raport pomija —
+- [x] Katalog roboczy `.claude/relai/work/LEKKA_INSTALACJA/E5/` przejrzany raportem (`node .claude/relai/tools/clean-work.js raport`; otwarty etap raport pomija —
       wtedy `find`/`du`) i skasowany po „tak”; liczby przed i po we wpisie. Artefakty spoza katalogu wypisane z nazwy z tym, co się z nimi stało.
 
 ## Na koniec (rytuał obowiązkowy — bez niego etap nie jest ukończony)

@@ -672,6 +672,12 @@ w wyzwalacz, przed pracą doczytujesz pełne brzmienie zasady z sekcji „Pełne
   i dostałem `modified` tam, gdzie miało być `trusted`.
 - **Zasada (zasady 5 i 13):** wejście hooka i zapis cudzej konfiguracji przepisujesz z kodu albo z prawdziwego pliku, w całości, zanim uruchomisz próbę. Kontrola pozytywna, która nie przechodzi, najpierw oskarża Twoje dane.
 
+### L-0451 — Instrukcja aktualizacji podawała polecenie, które w opisanym układzie nic nie robi · 2026-12-29 · AKTYWNA
+
+- **Trigger:** LEKKA_INSTALACJA E5. `INSTALACJA.md` i README Codeksa kazały aktualizować przez `codex plugin marketplace upgrade`, a krok wyżej dodawały marketplace z folderu lokalnego. Dla takiego marketplace polecenie tylko odpowiada,
+  że nie ma czego odświeżyć (P-110). Wyszło to dopiero przy przejściu instrukcji od pierwszego do ostatniego kroku; pomiar w E4 dotyczył marketplace z gita.
+- **Zasada (zasada 2):** polecenie z instrukcji sprawdzasz w układzie, który zbudowały jej wcześniejsze kroki, a wynik oceniasz po numerze zainstalowanej wersji, nie po kodzie wyjścia.
+
 ## Lekcje zwinięte
 
 Pełne wpisy lekcji, których zasady żyją w destylacie „Zasady aktywne" (kompresja 2026-08-20).

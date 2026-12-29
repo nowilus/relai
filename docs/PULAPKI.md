@@ -16,11 +16,13 @@ Specyfikacja: `SPEC_PULAPKI.md`.
 - **Objaw 2:** `codex plugin add` kończy się kodem 0, a na liście nie ma ani jednego skilla. **Przyczyna:** `source.path` wskazuje folder bez `.codex-plugin/plugin.json`; Codex kopiuje cały folder i nie zgłasza błędu.
   **Obejście:** liczysz skille w `codex debug prompt-input`, nie ufasz kodowi wyjścia.
 - **Objaw 3:** hooki pluginu padają w otwartej sesji po aktualizacji (`codex_hook_timing … status=Failed` w `~/.codex/logs_2.sqlite`). **Przyczyna:** Codex kasuje katalog starej wersji od razu, a sesja nadal go wskazuje.
-  **Obejście:** przed aktualizacją zamykasz sesje Codeksa.
+  **Obejście:** przed aktualizacją zamykasz sesje Codeksa. Po ich zamknięciu nadal działają dwa procesy `codex.exe` (`app-server --managed-daemon` i jego pętla aktualizacji); to usługa w tle, nie sesja, i aktualizacji nie przeszkodziła.
+- **Objaw 4:** `codex plugin marketplace upgrade` odpowiada „No configured Git marketplaces to upgrade.” i nic nie zmienia. **Przyczyna:** odświeża tylko marketplace typu git, a ten wskazuje folder lokalny.
+  **Obejście:** `git pull` w folderze i `codex plugin add relai@relai`. Przy marketplace z GitHuba podajesz nazwę (`… upgrade relai`), bo bez niej odświeżają się wszystkie.
 - **Odczyt stanu bez człowieka:** `codex app-server` na stdin dostaje `initialize`, `initialized` i `hooks/list` z polem `cwds`; odpowiedź niesie `trustStatus` i `currentHash` (oba skróty po ukośniku). Na dużym pakiecie odpowiedź przychodzi po kilku sekundach,
   więc czekasz na nią, a nie stały czas.
 - **Próba bez ruszania konfiguracji:** osobny `CODEX_HOME`. Marketplace typu `git` z lokalnego repozytorium daje `url.<repo>.insteadOf` podane przez `GIT_CONFIG_COUNT`; serwer HTTP jest zbędny.
-- **Zasięg:** Codex CLI 0.179.0, Windows 11; pomiar LEKKA_INSTALACJA E4. Uzupełnia P-054.
+- **Zasięg:** Codex CLI 0.179.0 (E4) i 0.180.0 (E5, prawdziwa instalacja 4.2.1 → 5.0.0), Windows 11; pomiar LEKKA_INSTALACJA. Uzupełnia P-054.
 
 ### P-109 — Git przy dużych przenosinach: `diff -M` myli pary identycznych plików, a `hash-object` pokazuje zmiany, których nie ma · 2026-12-29 · AKTYWNA
 
