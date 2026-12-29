@@ -93,22 +93,22 @@ ale te trzy pliki przestaną działać od razu po przenosinach.
 Każdy punkt Weryfikacji, który przeszedł, odhaczasz w `PROMPT_ETAP_3.md` (`- [ ]` → `- [x]`)
 zaraz po jego sprawdzeniu, nie na końcu etapu; punkt, który nie przeszedł, zostaje pusty.
 
-- [ ] Model sesji ma klasę `strong` albo wyższą; `git status --short` przed pracą pokazuje najwyżej `.claude/launch.json`.
-- [ ] Odpowiedź Łukasza na pytanie z zakresu, pkt 1, zacytowana we wpisie.
-- [ ] Przeniesione pliki mają te same sumy co przed (poza zmienionymi w punktach 5–7, wypisanymi z nazwy); `git log --follow` na trzech plikach pokazuje historię sprzed przenosin.
-- [ ] `"$CLAUDE_CODE_EXECPATH" plugin validate plugin` i `plugin validate .` → „Validation passed”.
-- [ ] **Kontrola pozytywna mapy (R2):** podłożony plik w `plugin/` bez wiersza mapy daje w `release-check.js` czerwień; po jego usunięciu raport wraca do stanu bez tej czerwieni.
-- [ ] `release-check.js --json --skrot` na nowym układzie: różnice wobec stanu „przed” wypisane i wyjaśnione, także z `--rev` na commicie etapu.
-- [ ] **Kontrola pozytywna walidatora (R5):** podłożony `require` sięgający poza `plugin/` daje czerwień, a prawdziwe drzewo przechodzi.
-- [ ] `sync-panel-core.js --check`, `words-check.js` i `generate-skills.js --verify` z kodem 0 (R6).
-- [ ] `test-scope.js check` z kodem 0 po zmianie `docs/TESTY.md`.
-- [ ] Świeża sesja w tym repo (R8): 16 komend, 4 skille i 4 agenci RelAI ze ścieżki `plugin/`, linia `[RelAI session-context]` w kontekście, a pomiar plików roboczych zapisany przez osobny proces.
-- [ ] Test `pre-push` na repozytorium próbnym z fixtury: zły tag zatrzymany, dobry przepuszczony.
-- [ ] Testy: jednostkowe sekcji z `test-scope.js plan` (zdanie „Zakres testów: …” przed pierwszą komendą, każdy przebieg z `record`).
-- [ ] Wpis w `docs/DZIENNIK.md` na końcu sekcji „Wpisy”, z podpisem i cytatami każdego „tak”.
-- [ ] Pełny zestaw jednostkowy raz, przed commitem: `test-scope.js plan --zamkniecie`, komendy z wyniku z `record`. Zastana czerwień: Film, jedna porażka (test muzyki, brak `node_modules` w `docs/zasoby/film/zrodla`);
+- [x] Model sesji ma klasę `strong` albo wyższą; `git status --short` przed pracą pokazuje najwyżej `.claude/launch.json`.
+- [x] Odpowiedź Łukasza na pytanie z zakresu, pkt 1, zacytowana we wpisie.
+- [x] Przeniesione pliki mają te same sumy co przed (poza zmienionymi w punktach 5–7, wypisanymi z nazwy); `git log --follow` na trzech plikach pokazuje historię sprzed przenosin.
+- [x] `"$CLAUDE_CODE_EXECPATH" plugin validate plugin` i `plugin validate .` → „Validation passed”.
+- [x] **Kontrola pozytywna mapy (R2):** podłożony plik w `plugin/` bez wiersza mapy daje w `release-check.js` czerwień; po jego usunięciu raport wraca do stanu bez tej czerwieni.
+- [x] `release-check.js --json --skrot` na nowym układzie: różnice wobec stanu „przed” wypisane i wyjaśnione, także z `--rev` na commicie etapu.
+- [x] **Kontrola pozytywna walidatora (R5):** podłożony `require` sięgający poza `plugin/` daje czerwień, a prawdziwe drzewo przechodzi.
+- [x] `sync-panel-core.js --check`, `words-check.js` i `generate-skills.js --verify` z kodem 0 (R6).
+- [x] `test-scope.js check` z kodem 0 po zmianie `docs/TESTY.md`.
+- [x] Świeża sesja w tym repo (R8): 16 komend, 4 skille i 4 agenci RelAI ze ścieżki `plugin/`, linia `[RelAI session-context]` w kontekście, a pomiar plików roboczych zapisany przez osobny proces.
+- [x] Test `pre-push` na repozytorium próbnym z fixtury: zły tag zatrzymany, dobry przepuszczony.
+- [x] Testy: jednostkowe sekcji z `test-scope.js plan` (zdanie „Zakres testów: …” przed pierwszą komendą, każdy przebieg z `record`).
+- [x] Wpis w `docs/DZIENNIK.md` na końcu sekcji „Wpisy”, z podpisem i cytatami każdego „tak”.
+- [x] Pełny zestaw jednostkowy raz, przed commitem: `test-scope.js plan --zamkniecie`, komendy z wyniku z `record`. Zastana czerwień: Film, jedna porażka (test muzyki, brak `node_modules` w `docs/zasoby/film/zrodla`);
       każda inna porażka nie przechodzi.
-- [ ] Katalog roboczy `.claude/relai/work/LEKKA_INSTALACJA/E3/` przejrzany raportem (`node .claude/relai/tools/clean-work.js raport`; otwarty etap raport pomija —
+- [x] Katalog roboczy `.claude/relai/work/LEKKA_INSTALACJA/E3/` przejrzany raportem (`node .claude/relai/tools/clean-work.js raport`; otwarty etap raport pomija —
       wtedy `find`/`du`) i skasowany po „tak”; liczby przed i po we wpisie. Artefakty spoza katalogu wypisane z nazwy z tym, co się z nimi stało.
 
 ## Na koniec (rytuał obowiązkowy — bez niego etap nie jest ukończony)

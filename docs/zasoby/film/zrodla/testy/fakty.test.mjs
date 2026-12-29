@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs';
 import { DZIEN, FAKTY, PUNKTY } from '../src/dane/dzien.mjs';
 import { faktyFilmu, wstaw, znaczniki } from '../src/fakty.ts';
 import { SLOWNIKI } from '../src/teksty.ts';
-import { DEFAULT_THRESHOLD } from '../../../../../core/panel/limit-threshold.mjs';
+import { DEFAULT_THRESHOLD } from '../../../../../plugin/core/panel/limit-threshold.mjs';
 
 const json = (p) => JSON.parse(readFileSync(new URL(p, import.meta.url), 'utf8'));
 const manifest = json('../src/dane/manifest.json');

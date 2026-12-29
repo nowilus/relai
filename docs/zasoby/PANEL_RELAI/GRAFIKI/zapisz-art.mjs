@@ -34,7 +34,7 @@ const inside = (a) => a.paths.slice(1).flatMap(([color, d]) => parts(d).map((p) 
 const list = (a, pad) => a.paths.filter(([, d]) => d).map(([c, d]) => `${pad}['${c}', '${d}'],`).join('\n')
 
 function writeBars() {
-writeFileSync(join(root, 'core/panel/agentart.mjs'), `// RelAI core / panel: agentart — the nine figures of the agents, one a role, as vector paths (USPRAWNIENIA_PANELU E8,
+writeFileSync(join(root, 'plugin/core/panel/agentart.mjs'), `// RelAI core / panel: agentart — the nine figures of the agents, one a role, as vector paths (USPRAWNIENIA_PANELU E8,
 // Aneks C). Data only; agentfigure.mjs draws and moves them. Each figure stands 480 units tall and \`width\` wide; its
 // paths are painted in order: the silhouette in ink, then the areas of each colour, larger first.
 //
@@ -49,7 +49,7 @@ ${Object.entries(load('agenci')).map(([role, a]) => `  ${role}: {\n    width: ${
 
 const { steps, model } = load('ikony')
 const bar = { ...load('pasek'), steps, model }
-writeFileSync(join(root, 'core/panel/slurpart.mjs'), `// RelAI core / panel: slurpart — the drawn objects of the bars above the prompt as vector paths (USPRAWNIENIA_PANELU E8,
+writeFileSync(join(root, 'plugin/core/panel/slurpart.mjs'), `// RelAI core / panel: slurpart — the drawn objects of the bars above the prompt as vector paths (USPRAWNIENIA_PANELU E8,
 // Aneks C). Data only; slurps.mjs fills and moves them. Each object stands 480 units tall and \`width\` wide; its paths are painted in order: the silhouette in ink, then the
 // areas of each colour, larger first. \`inside\` is the empty glass or dial the live part goes into, \`box\` its bounds.
 //
@@ -79,7 +79,7 @@ function writeIcons() {
   if (lost.length || placed.some((k) => !full[k] || !small[k])) throw new Error(`icons without a place: ${lost.join(', ')}`)
   const art = (a) => `{ width: ${a.view[0]}, height: ${a.view[1]}, paths: [\n${list(a, '      ')}\n    ] }`
   for (const [file, { name, about, keys }] of Object.entries(ICON_FILES)) {
-    writeFileSync(join(root, `core/panel/icons-${file}.mjs`), `// RelAI core / panel: icons-${file} — the drawn icons ${about}, as vector paths (NOWY_WYGLAD E2).
+    writeFileSync(join(root, `plugin/core/panel/icons-${file}.mjs`), `// RelAI core / panel: icons-${file} — the drawn icons ${about}, as vector paths (NOWY_WYGLAD E2).
 // Data only; trailkit.mjs draws them. \`small\` has fewer shapes: for lists and for sizes up to 34 px. The paths are
 // painted in order: the silhouette in ink, then the areas of each colour, larger first.
 //

@@ -15,7 +15,7 @@ from fontTools.ttLib import TTFont
 from fontTools.varLib.instancer import instantiateVariableFont
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-OUT = os.path.join(HERE, '..', '..', '..', '..', 'core', 'panel', 'letters.mjs')
+OUT = os.path.join(HERE, '..', '..', '..', '..', 'plugin', 'core', 'panel', 'letters.mjs')
 EM = 160
 WEIGHT = 800
 CHARS = ''.join(chr(c) for c in range(32, 127)) + 'ĄĆĘŁŃÓŚŹŻąćęłńóśźż…·–—„“”‘’×≈≥≤ÄÖÜäöüßéèáíúñç'

@@ -9,7 +9,7 @@ const REPO_ROOT = resolve(HERE, '..', '..');
 const OUTPUT_PATH = join(REPO_ROOT, 'site', 'dane', 'fakty.json');
 
 const PLUGIN_JSON_PATHS = Object.freeze({
-  relai: ['.claude-plugin', 'plugin.json'],
+  relai: ['plugin', '.claude-plugin', 'plugin.json'],
   'relai-panel': ['panel', '.claude-plugin', 'plugin.json'],
   'relai-progress': ['progress', '.claude-plugin', 'plugin.json'],
   'relai-cache-keeper': ['cache-keeper', '.claude-plugin', 'plugin.json'],
@@ -104,7 +104,7 @@ function collectVersions(repoRoot) {
 }
 
 export function collectCommands(repoRoot, names) {
-  const dir = join(repoRoot, 'adapters', 'claude-code', 'commands');
+  const dir = join(repoRoot, 'plugin', 'adapters', 'claude-code', 'commands');
   if (!existsSync(dir)) throw new Error(`Missing directory: ${dir}`);
   const files = readdirSync(dir).filter((f) => f.endsWith('.md')).sort();
   return files.map((file) => {
@@ -117,13 +117,13 @@ export function collectCommands(repoRoot, names) {
       throw new Error(`${path}: ${err.message}`);
     }
     const pl = Object.hasOwn(names, nazwa) ? names[nazwa] : undefined;
-    if (!pl?.[0] || !pl[1]) throw new Error(`Command ${nazwa} has no name or no sentence in NAMES in core/panel/theme.mjs`);
+    if (!pl?.[0] || !pl[1]) throw new Error(`Command ${nazwa} has no name or no sentence in NAMES in plugin/core/panel/theme.mjs`);
     return { nazwa, opisEn: firstSentence(description), nazwaPl: pl[0], opisPl: pl[1] };
   });
 }
 
 function collectAdapters(repoRoot) {
-  const dir = join(repoRoot, 'adapters');
+  const dir = join(repoRoot, 'plugin', 'adapters');
   if (!existsSync(dir)) throw new Error(`Missing directory: ${dir}`);
   return readdirSync(dir, { withFileTypes: true })
     .filter((e) => e.isDirectory())
@@ -132,7 +132,7 @@ function collectAdapters(repoRoot) {
 }
 
 export async function collectFacts(repoRoot = REPO_ROOT) {
-  const themePath = join(repoRoot, 'core', 'panel', 'theme.mjs');
+  const themePath = join(repoRoot, 'plugin', 'core', 'panel', 'theme.mjs');
   if (!existsSync(themePath)) throw new Error(`Missing file: ${themePath}`);
   const { NAMES } = await import(pathToFileURL(themePath).href);
   const komendy = collectCommands(repoRoot, NAMES);

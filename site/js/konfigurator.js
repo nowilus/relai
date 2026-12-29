@@ -47,7 +47,7 @@ function liniePluginuClaude(tryb, rdzen, panele) {
 function linieAdapteru(narzedzie, tryb, jezyk) {
   // in quotes: a bare < is an operator of the shell, and a path of a project often has a space
   const folder = jezyk === "pl" ? '"<folder-projektu>"' : '"<project-folder>"';
-  const instalator = `node ${KATALOG}/adapters/${narzedzie}/install.js ${folder}`;
+  const instalator = `node ${KATALOG}/plugin/adapters/${narzedzie}/install.js ${folder}`;
   const zrodlo = tryb === "instaluje" ? KLON : AKTUALIZACJA_REPO;
   if (narzedzie === "cursor") return [zrodlo, instalator];
   const wtyczka = tryb === "instaluje"

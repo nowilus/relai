@@ -11,7 +11,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const PANEL = '../../../core/panel/';
+const PANEL = '../../../plugin/core/panel/';
 
 /** Icon of one command: the panel's drawing, with its name for a screen reader. */
 function iconFile(svg, name) {

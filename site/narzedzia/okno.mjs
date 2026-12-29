@@ -29,10 +29,10 @@ const WORD_FILES = Object.freeze(["agent-pane", "bar", "command-form", "commands
 /** Everything of core/panel the window is drawn with, and the road's own rule of the panel (a file of types and pure code). */
 export async function loadCore(repoRoot = DEFAULT_ROOT) {
   const load = (...parts) => import(pathToFileURL(join(repoRoot, ...parts)).href);
-  const parts = await Promise.all(CORE_FILES.map((name) => load("core", "panel", name)));
-  const kit = await load("core", "panel", "trailkit.mjs");
-  const words = await Promise.all(WORD_FILES.map((name) => load("core", "panel", `words-${name}.mjs`)));
-  const commands = await load("core", "panel", "commands.mjs");
+  const parts = await Promise.all(CORE_FILES.map((name) => load("plugin", "core", "panel", name)));
+  const kit = await load("plugin", "core", "panel", "trailkit.mjs");
+  const words = await Promise.all(WORD_FILES.map((name) => load("plugin", "core", "panel", `words-${name}.mjs`)));
+  const commands = await load("plugin", "core", "panel", "commands.mjs");
   const road = await load("panel", "hooks", "plan-road.ts");
   return { ...Object.assign({}, ...parts), kit, roadTiles: road.roadTiles, MOD_FORMS: commands.MOD_FORMS, words: words.map((w) => w.EN) };
 }

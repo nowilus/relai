@@ -11,7 +11,7 @@
   "plugins": [
     {
       "name": "relai",
-      "source": "./",
+      "source": "./plugin",
       "version": "4.2.1",
       "description": "Your project remembers everything — documentation-first process framework for Claude Code, Cursor and Codex",
       "category": "productivity",

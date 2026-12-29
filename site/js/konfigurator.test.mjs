@@ -150,11 +150,11 @@ test("cursor install and update lines use the language-specific folder placehold
 
   assert.deepEqual([...inst.linie], [
     "git clone https://github.com/nowilus/relai.git $HOME/narzedzia/relai",
-    'node $HOME/narzedzia/relai/adapters/cursor/install.js "<folder-projektu>"',
+    'node $HOME/narzedzia/relai/plugin/adapters/cursor/install.js "<folder-projektu>"',
   ]);
   assert.deepEqual([...upd.linie], [
     "git -C $HOME/narzedzia/relai pull",
-    'node $HOME/narzedzia/relai/adapters/cursor/install.js "<project-folder>"',
+    'node $HOME/narzedzia/relai/plugin/adapters/cursor/install.js "<project-folder>"',
   ]);
 });
 
@@ -166,13 +166,13 @@ test("codex install and update lines match INSTALACJA.md", () => {
     "git clone https://github.com/nowilus/relai.git $HOME/narzedzia/relai",
     "codex plugin marketplace add $HOME/narzedzia/relai",
     "codex plugin add relai@relai",
-    'node $HOME/narzedzia/relai/adapters/codex/install.js "<project-folder>"',
+    'node $HOME/narzedzia/relai/plugin/adapters/codex/install.js "<project-folder>"',
   ]);
   assert.deepEqual([...upd.linie], [
     "git -C $HOME/narzedzia/relai pull",
     "codex plugin marketplace upgrade",
     "codex plugin add relai@relai",
-    'node $HOME/narzedzia/relai/adapters/codex/install.js "<folder-projektu>"',
+    'node $HOME/narzedzia/relai/plugin/adapters/codex/install.js "<folder-projektu>"',
   ]);
 });
 

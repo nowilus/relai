@@ -15,7 +15,7 @@ import {
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 
 test('liczbaKomend matches the independent count of command files', async () => {
-  const dir = join(repoRoot, 'adapters', 'claude-code', 'commands');
+  const dir = join(repoRoot, 'plugin', 'adapters', 'claude-code', 'commands');
   const count = readdirSync(dir).filter((f) => f.endsWith('.md')).length;
   const facts = await collectFacts(repoRoot);
   assert.equal(facts.liczbaKomend, count);
@@ -32,7 +32,7 @@ test('wersje match marketplace.json read independently', async () => {
 });
 
 test('a command without a Polish name or sentence stops the facts, so the release check sees it', async () => {
-  const { NAMES } = await import('../../core/panel/theme.mjs');
+  const { NAMES } = await import('../../plugin/core/panel/theme.mjs');
   const [first] = Object.keys(NAMES);
   assert.equal(collectCommands(repoRoot, NAMES).length, Object.keys(NAMES).length);
   for (const wrong of [undefined, ['', ''], ['Nazwa', '']]) {

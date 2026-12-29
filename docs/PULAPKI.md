@@ -8,6 +8,15 @@ Specyfikacja: `SPEC_PULAPKI.md`.
 
 ## Pułapki
 
+### P-109 — Git przy dużych przenosinach: `diff -M` myli pary identycznych plików, a `hash-object` pokazuje zmiany, których nie ma · 2026-12-29 · AKTYWNA
+
+- **Objaw 1:** po przeniesieniu katalogu `git diff -M` łączy plik Claude Code z identyczną kopią Codeksa, więc raport widzi przejście między adapterami zamiast przenosin.
+  **Przyczyna:** git paruje po treści, a przy kilku równych kandydatach wybiera sam. **Obejście:** ścieżki starego układu tłumaczysz na nowe i porównujesz sumy blobów; robi to `plugin/core/tools/release-layout.js`.
+- **Objaw 2:** `git hash-object --stdin-paths` dał inną sumę dla plików, których nikt nie ruszał (dwa w `plugin/`, reszta w archiwum).
+  **Przyczyna:** te pliki mają w repozytorium końce CRLF, a `hash-object` normalizuje je przy `core.autocrlf`. **Obejście:** sumy bierzesz z `git ls-files -s`, a zmiany w drzewie z `git diff --name-only`.
+- **Próba na commicie, którego jeszcze nie ma:** kopia indeksu w `GIT_INDEX_FILE`, `git write-tree` i `git commit-tree` dają obiekt dla `git log --follow` i `release-check.js --rev`. Gałąź i prawdziwy indeks zostają nietknięte.
+- **Zasięg:** Git for Windows; LEKKA_INSTALACJA E3, 596 przeniesionych plików.
+
 ### P-108 — `plugin uninstall --scope local` działa tylko na folderze, z którego jest wołane, a przy dublecie ścieżki wyłącza plugin w żywym projekcie · 2026-12-28 · AKTYWNA
 
 - **Objaw 1:** wpis skasowanego folderu zostaje w `installed_plugins.json` na stałe, a polecenie z innego folderu mówi „is not installed in local scope” (kod 1). Opcji wskazania folderu nie ma.

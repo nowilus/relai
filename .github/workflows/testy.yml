@@ -33,14 +33,14 @@ jobs:
         with:
           node-version: 24
       - name: Guardrails
-        run: node --test "core/guardrails/tests/*.test.js"
+        run: node --test "plugin/core/guardrails/tests/*.test.js"
       - name: Proces
-        run: node --test "core/process/tests/*.test.*"
+        run: node --test "plugin/core/process/tests/*.test.*"
       - name: Panel (rdzen)
-        run: node --test "core/panel/tests/*.test.*"
+        run: node --test "plugin/core/panel/tests/*.test.*"
       - name: Adapter Codex
-        run: node --test "adapters/codex/tests/*.test.js"
+        run: node --test "plugin/adapters/codex/tests/*.test.js"
       - name: Adapter Cursor
-        run: node --test "adapters/cursor/tests/*.test.js"
+        run: node --test "plugin/adapters/cursor/tests/*.test.js"
       - name: Spojnosc adapterow
-        run: node core/tools/validate-adapters.js
+        run: node plugin/core/tools/validate-adapters.js

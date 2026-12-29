@@ -11,8 +11,8 @@ jedno, w E5.
 |---|---|---|---|---|
 | E1 | Pomiar przejścia (bramka) | ZREALIZOWANY 2026-12-28 | [PROMPT_ETAP_1.md](PROMPT_ETAP_1.md) | werdykt PRZECHODZI, [POMIAR_E1](POMIAR_E1.md) |
 | E2 | Porządek we wpisach instalacji | ZREALIZOWANY 2026-12-28 | [PROMPT_ETAP_2.md](PROMPT_ETAP_2.md) | zakres z Aneksu B: raport, wpisy nieistniejących folderów po „tak”, polecenia aktualizacji; grupa w `/relai-clean` + przycisk w kokpicie `relai-mods` |
-| E3 | Przenosiny i narzędzia repo | GOTOWY DO STARTU | [PROMPT_ETAP_3.md](PROMPT_ETAP_3.md) | `git mv` do `plugin/`, mapa, walidator, `pre-push`, CI |
-| E4 | Codex i Cursor | OCZEKUJE | — | pomiar na żywo w Codeksie (bramka manualna) |
+| E3 | Przenosiny i narzędzia repo | ZREALIZOWANY 2026-12-29 | [PROMPT_ETAP_3.md](PROMPT_ETAP_3.md) | 596 plików w `plugin/`, mapa, walidator, `pre-push`, CI, strona |
+| E4 | Codex i Cursor | GOTOWY DO STARTU | [PROMPT_ETAP_4.md](PROMPT_ETAP_4.md) | pomiar na żywo w Codeksie (bramka manualna) |
 | E5 | Dokumenty i wydanie | OCZEKUJE | — | numer wydania — decyzja Łukasza (sekcja 9 planu) |
 
 ## Bramki manualne
@@ -45,3 +45,6 @@ jedno, w E5.
 - 2026-12-28 — E2 rozpoczęty.
 - 2026-12-28 — E2 zrealizowany: `install-entries.js`, grupa w `/relai-clean`, przycisk w kokpicie (niewydane). U Łukasza zniknęły 74 martwe wpisy pluginów `@relai`, pozostałe 103 wpisy bez zmian. Wpis usuwa CLI, bez ręcznej
   zmiany pliku. `PROMPT_ETAP_3.md` wygenerowany, E3 gotowy do startu.
+- 2026-12-29 — E3 rozpoczęty.
+- 2026-12-29 — E3 zrealizowany: warstwa wykonawcza w `plugin/`, źródło `"./plugin"`, raport wydania rozpoznaje przenosiny (0 czerwonych, także z `--rev`), świeża sesja z `plugin/` ma 16 komend, 4 skille i 4 agentów.
+  `PROMPT_ETAP_4.md` wygenerowany, E4 gotowy do startu. Do E4 Codex zainstalowany z tego drzewa nie działa, a push `main` udostępnia nowy układ użytkownikom.

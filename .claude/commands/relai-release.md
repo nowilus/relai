@@ -13,14 +13,14 @@ i bez publikacji). Argument inny niż `--rev` z nazwą rewizji (litery, cyfry, `
 nie wstawiasz go do polecenia, mówisz jednym zdaniem, co komenda przyjmuje.
 
 **Źródło prawdy to raport skryptu.** Nie liczysz kontroli od nowa i nie oceniasz „na oko”, co jest
-gotowe. Zmiana kontroli = zmiana w `core/tools/release-checks.js` z testem, nie w tej komendzie.
+gotowe. Zmiana kontroli = zmiana w `plugin/core/tools/release-checks.js` z testem, nie w tej komendzie.
 
 ## Krok 1 — raport
 
 Uruchom (Bash, `timeout: 600000` — pełny przebieg z testami trwa ~2 minuty):
 
 ```bash
-node core/tools/release-check.js --json --skrot $ARGUMENTS
+node plugin/core/tools/release-check.js --json --skrot $ARGUMENTS
 ```
 
 - Kod 2 albo pole `blad` → pokaż błąd jednym zdaniem i zakończ (brak bazy, mapy, rewizji).
@@ -28,7 +28,7 @@ node core/tools/release-check.js --json --skrot $ARGUMENTS
   oznaczy wynik jako błąd („Exit code 1”), ale cały skrót stoi w tym samym wyniku — czytasz go
   stamtąd. Skrót zmierzony 2026-12-02: 10 376 znaków na drzewie roboczym, 11 503 na `--rev v3.9.0`
   (rdzeń + dziewięć modów); budżet 20 000 znaków wyjścia, sprawdzany poleceniem
-  `node core/tools/release-check.js --json --skrot | wc -m`. Pełny `--json` tej samej rewizji
+  `node plugin/core/tools/release-check.js --json --skrot | wc -m`. Pełny `--json` tej samej rewizji
   v3.9.0 ma 30 184 znaki — ponad limit wyniku Bash (P-077), dlatego krok 1 go nie woła. Nie uruchamiasz
   skryptu drugi raz, nie dopisujesz `echo`/`|| true` i nie zapisujesz raportu do pliku
   (`.claude/` to ścieżka wrażliwa harnessu, `/tmp` jest poza katalogiem roboczym — pierwszy
@@ -63,27 +63,27 @@ Każdą czerwień i ostrzeżenie przypisz do jednej z dwóch list według tabeli
 
 | Kontrola | Lista | Co robisz |
 |---|---|---|
-| `podbicie` (i propozycja „do podbicia”) | bezpieczne | numer z propozycji (albo wskazany przez człowieka w zgodzie). **Rdzeń:** `.claude-plugin/plugin.json`, wpis `relai` w `.claude-plugin/marketplace.json`, `.codex-plugin/plugin.json`, wpis `relai` w `.agents/plugins/marketplace.json`, `core/MANIFEST.json`, baner `<em>Wersja` w `README.md`, pierwszy numer w „Gdzie jesteśmy” `docs/STATE.md`, stan docelowy w `adapters/claude-code/commands/relai-update.md`, nagłówek `docs/KOMENDY.md`. **Mod:** `<katalog>/.claude-plugin/plugin.json`, jego wpis w `.claude-plugin/marketplace.json` (i w `.agents/plugins/marketplace.json`, jeśli tam jest), numer w wierszu tabeli „Panel w Claude Code” README. Potem `node core/tools/validate-adapters.js` → „spojne” |
+| `podbicie` (i propozycja „do podbicia”) | bezpieczne | numer z propozycji (albo wskazany przez człowieka w zgodzie). **Rdzeń:** `plugin/.claude-plugin/plugin.json`, wpis `relai` w `.claude-plugin/marketplace.json`, `plugin/.codex-plugin/plugin.json`, wpis `relai` w `.agents/plugins/marketplace.json`, `plugin/core/MANIFEST.json`, baner `<em>Wersja` w `README.md`, pierwszy numer w „Gdzie jesteśmy” `docs/STATE.md`, stan docelowy w `plugin/adapters/claude-code/commands/relai-update.md`, nagłówek `docs/KOMENDY.md`. **Mod:** `<katalog>/.claude-plugin/plugin.json`, jego wpis w `.claude-plugin/marketplace.json` (i w `.agents/plugins/marketplace.json`, jeśli tam jest), numer w wierszu tabeli „Panel w Claude Code” README. Potem `node plugin/core/tools/validate-adapters.js` → „spojne” |
 | `stary-numer` (po podbiciu) | bezpieczne / człowiek | każde trafienie: deklaracja stanu → podbijasz; zapis przeszłości (komentarz „po 3.2.0”, wpis historyczny) → zostaje i trafia do listy dla człowieka z jednym zdaniem dlaczego |
-| `generator-codex` | bezpieczne | `node adapters/codex/generate-skills.js`, potem `--verify` |
-| `sync-panel-core` | bezpieczne | `node core/tools/sync-panel-core.js`, potem `--check` |
+| `generator-codex` | bezpieczne | `node plugin/adapters/codex/generate-skills.js`, potem `--verify` |
+| `sync-panel-core` | bezpieczne | `node plugin/core/tools/sync-panel-core.js`, potem `--check` |
 | `strona-fakty`, `testy-strony` (budowa) | bezpieczne | `node site/narzedzia/fakty.mjs`, `node site/narzedzia/makiety.mjs`, `node site/narzedzia/zbuduj.mjs`, `node --test "site/**/*.test.mjs"` (P-005, krok „strona”) |
 | `readme-mody` | bezpieczne | numer z `plugin.json` modu w nawiasie za nazwą w wierszu tabeli „Panel w Claude Code”: `` `relai-x` (N.N.N) `` |
 | `readme-komendy`, `readme-hooki` | bezpieczne (szkic) | liczba w prozie i wiersz tabeli hooków równe repo |
-| `historia` | bezpieczne (szkic) | wpis `Wersja X.Y.Z (…)` na górze listy w `adapters/claude-code/skills/relai-core/history.md`, układ jak wpis poprzedni (jeden akapit: temat wydania, plan, zmiany po kolei); potem generator Codeksa |
+| `historia` | bezpieczne (szkic) | wpis `Wersja X.Y.Z (…)` na górze listy w `plugin/adapters/claude-code/skills/relai-core/history.md`, układ jak wpis poprzedni (jeden akapit: temat wydania, plan, zmiany po kolei); potem generator Codeksa |
 | `artefakty` | bezpieczne (szkic) | dla każdego pliku z błędu: nowy wiersz w `docs/ARTEFAKTY.md` — wersja +1, data, co się zmieniło, po co (zasady prowadzenia rejestru) |
 | `strona-mody` | bezpieczne (szkic) | nazwa i jedno zdanie modu w `mods.all` w `site/tresc/pl.json` i `en.json`, wpis w `PLUGINY` w `site/js/konfigurator.js`; ikona modu to praca dla człowieka (`site/README.md`, „Nowy mod”) |
 | notatki wydania EN | bezpieczne (szkic) | `.claude/relai/work/WYDANIE/<wersja>/NOTATKI_EN.md` w układzie notatek `gh release view v<poprzednia>`: zdanie wstępne, lista zmian, linia „Checks:”, instrukcja aktualizacji |
 | `film-*`, `testy-filmu` | człowiek | film rozjechał się z produktem: przesunięcie kotwicy i nowy render obu wersji to decyzja człowieka (`docs/zasoby/film/README.md`, „Zmieniło się to, co film pokazuje”); komenda nie naprawia filmu |
-| `modele` | człowiek | `/relai-models`, potem przeniesienie listy do `adapters/claude-code/MODELE.md` — zmienia artefakt pluginu, osobne „tak” |
+| `modele` | człowiek | `/relai-models`, potem przeniesienie listy do `plugin/adapters/claude-code/MODELE.md` — zmienia artefakt pluginu, osobne „tak” |
 | `mapa`, `diff` | człowiek | nowy plik bez wiersza mapy: który typ zmiany — decyzja; wiersz mapy dopisany w tej samej zmianie |
 | `walidator` (poza numerem), `testy-rdzenia`, `plugin-test` | człowiek | diagnoza (skill `relai-core`, `debugging.md`), nie naprawa „przy okazji” |
 | propozycja w stanie „powyzej propozycji”, `powody` z BREAKING albo „poziom niepewny” (pliki bez commitu) | człowiek | czy numer zostaje; major tylko decyzją człowieka; przy plikach bez commitu poziom z propozycji to dolna granica |
 | grupa PANEL_CODEX | człowiek | kolejność wydań z planem PANEL_CODEX |
-| `pre-push` (hook nie zainstalowany albo inny niż źródło) | człowiek (osobne „tak”) | instalacja to zmiana konfiguracji maszyny: pytasz, potem `node core/tools/install-prepush.js` i ponowny raport |
+| `pre-push` (hook nie zainstalowany albo inny niż źródło) | człowiek (osobne „tak”) | instalacja to zmiana konfiguracji maszyny: pytasz, potem `node plugin/core/tools/install-prepush.js` i ponowny raport |
 
 Dokumenty (`README.md`, `history.md`, `ARTEFAKTY.md`, `STATE.md`, `KOMENDY.md`, `DZIENNIK.md`,
-`PULAPKI.md`, `relai-update.md`, `adapters/*/MODELE.md`) i treści strony (`site/tresc/*.json`)
+`PULAPKI.md`, `relai-update.md`, `plugin/adapters/*/MODELE.md`) i treści strony (`site/tresc/*.json`)
 zmieniasz **wyłącznie narzędziem Edit** — nigdy `sed`, `node -e` ani heredokiem (L-0198, L-0207).
 JSON-y manifestów — Edit albo skrypt zapisany narzędziem Write.
 
@@ -108,7 +108,7 @@ blokuje wydanie.
 
 ## Krok 6 — publikacja (tylko zielony raport w trybie wydania)
 
-Warunek wejścia: `node core/tools/release-check.js --json --skrot --wydanie` → kod 0. Skrót, bo
+Warunek wejścia: `node plugin/core/tools/release-check.js --json --skrot --wydanie` → kod 0. Skrót, bo
 warunek czyta tylko `kod` i listę czerwieni, a skrót ma ten sam kod i pełne `bledy`, zaś pełny
 JSON tej samej rewizji może nie zmieścić się w wyniku (P-077). Z `--rev` publikacji nie ma. Każdy krok **zewnętrzny** (oznaczony ⚑) to **osobne pytanie i osobne „tak”**; „tak” na
 jeden krok nie obejmuje następnego. Kolejność (P-005; pierwszy przebieg tą komendą w 3.4.0,
@@ -151,7 +151,7 @@ nikt, więc sprawdzasz go sam. Pliki MP4 do wydania kopiujesz pod nazwami `relai
    instalację:
 
    ```bash
-   node core/tools/release-verify.js --plugin <relai|relai-mod> --wersja <N.N.N> --sesja
+   node plugin/core/tools/release-verify.js --plugin <relai|relai-mod> --wersja <N.N.N> --sesja
    ```
 
    Skrypt porównuje cache `~/.claude/plugins/cache/relai/<plugin>/<numer>/` z drzewem tagu (po
@@ -177,4 +177,4 @@ Zmiana w profilu użytkownika (`~/.claude/…`) — wyłącznie ⚑ po osobnym �
 - Nie omijasz kontroli i nie poprawiasz instrumentu „na szybko”, żeby wyszło zielono: fałszywa
   czerwień to zgłoszenie do człowieka i poprawka w `release-checks.js` z testem.
 - W Codeksie i Cursorze ta komenda nie istnieje: fraza „gotowi do wydania?” znaczy tam
-  `node core/tools/release-check.js` i raport, bez napraw i bez publikacji.
+  `node plugin/core/tools/release-check.js` i raport, bez napraw i bez publikacji.

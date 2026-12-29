@@ -1,10 +1,10 @@
 // RelAI branding: the icon, the banner and the diagram as drawings, in the look of the bars and the panel (NOWY_WYGLAD E5).
 // The letters are Nunito outlines and the icons are the panel's own, so a file carries no font and looks the same
 // everywhere GitHub shows it. Pure functions; zbuduj.js writes the files, obrazy.mjs the pictures.
-import { COMMAND_ICONS } from '../../../core/panel/icons-commands.mjs'
-import { PANEL_ICONS } from '../../../core/panel/icons-panel.mjs'
-import { isDrawable, measure } from '../../../core/panel/drawntext.mjs'
-import { INK, VARS, n, pen } from '../../../core/panel/trailkit.mjs'
+import { COMMAND_ICONS } from '../../../plugin/core/panel/icons-commands.mjs'
+import { PANEL_ICONS } from '../../../plugin/core/panel/icons-panel.mjs'
+import { isDrawable, measure } from '../../../plugin/core/panel/drawntext.mjs'
+import { INK, VARS, n, pen } from '../../../plugin/core/panel/trailkit.mjs'
 
 /** @typedef {{ width: number, height: number, paths: readonly (readonly [string, string])[] }} Art */
 

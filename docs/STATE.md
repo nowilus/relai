@@ -1,6 +1,6 @@
 # STATE — RelAI
 
-Stan na: 2026-12-28 (RelAI 4.2.1; plan SLOWNIK_RZEMIOSLA zamknięty, następny LEKKA_INSTALACJA)
+Stan na: 2026-12-29 (RelAI 4.2.1; plan LEKKA_INSTALACJA po E3, plugin mieszka w `plugin/`, niewydane)
 
 ## Gdzie jesteśmy
 
@@ -16,7 +16,7 @@ Na maszynie Łukasza `relai` 4.2.1 stoi w zakresie `user` i lokalnie w tym repo 
 w PATH to 2.1.355, w aplikacji 2.1.358 (od 2.1.354 aliasy `opus` i `sonnet` uruchamiają modele 5.6). Tryb „RelAI tylko
 w projektach” jest dostępny (`relai-scope.js apply`), ale nie jest włączony.
 
-Aktywny plan: LEKKA_INSTALACJA (E1 i E2 zamknięte; E3, przenosiny do `plugin/`, gotowy do startu). Plany NOWY_WYGLAD i SLOWNIK_RZEMIOSLA zrealizowane 2026-12-28; plan USPRAWNIENIA_PANELU ma wszystkie etapy zamknięte i wydane, czeka na odbiór i zamknięcie. Główny model pracy to Opus 5.6, subagentów Sonnet 5.6 (D-95); na 5.6 skille wyzwalają się
+Aktywny plan: LEKKA_INSTALACJA (E1–E3 zamknięte; E4, Codex i Cursor, gotowy do startu). Plany NOWY_WYGLAD i SLOWNIK_RZEMIOSLA zrealizowane 2026-12-28; plan USPRAWNIENIA_PANELU ma wszystkie etapy zamknięte i wydane, czeka na odbiór i zamknięcie. Główny model pracy to Opus 5.6, subagentów Sonnet 5.6 (D-95); na 5.6 skille wyzwalają się
 14 na 14 ([pomiar](archiwum/pomiary/EVAL_TRIGGERS_2026-12-21.md)), a 12 z 13 zachowań przeszło bez poprawek.
 PANEL_CODEX wstrzymany 2026-10-27 decyzją Łukasza.
 Push do `main` uruchamia testy rdzenia i adapterów (`testy.yml`), chyba że zmienia tylko `docs/` albo `site/`. Opinii spoza projektu nadal nie ma.
@@ -134,7 +134,9 @@ Push do `main` uruchamia testy rdzenia i adapterów (`testy.yml`), chyba że zmi
   trzymające stare wersje porządkuje grupa w `/relai-clean` i przycisk w kokpicie `relai-mods`. E1 zamknięty 2026-12-28 werdyktem PRZECHODZI:
   po `plugin update` RelAI ładuje się z `plugin/` w komplecie, 5,7 MB zamiast 118,5 MB ([pomiar](plany/LEKKA_INSTALACJA/POMIAR_E1.md)).
   E2 zamknięty 2026-12-28, niewydany: `install-entries.js` pokazuje, kto trzyma stare wersje, i usuwa wpisy nieistniejących folderów przez CLI. Na maszynie Łukasza zostało 91 wpisów `@relai`, żaden martwy;
-  siedem wpisów powtarza istniejące foldery inną wielkością liter i zostaje (P-108). Przycisk w kokpicie da się obejrzeć po wydaniu. Następny jest E3.
+  siedem wpisów powtarza istniejące foldery inną wielkością liter i zostaje (P-108). Przycisk w kokpicie da się obejrzeć po wydaniu.
+  E3 zamknięty 2026-12-29, niewydany: warstwa wykonawcza (596 plików) mieszka w `plugin/`, marketplace Claude Code wskazuje `"./plugin"`, raport wydania i `pre-push` liczą nowy układ. Codex z tego drzewa ruszy dopiero po E4,
+  a push `main` przed wydaniem dałby nowym instalacjom nowy układ. Następny jest E4 z pomiarem na żywo w Codeksie.
   Aneks B z 2026-12-28: baza `v4.2.1`, nowy zakres E2; porzucone wersje z cache kasuje sam Claude Code.
 - **Czeka na odbiór i zamknięcie: [USPRAWNIENIA_PANELU](plany/USPRAWNIENIA_PANELU/STATUS.md)** — ZAAKCEPTOWANY 2026-12-22, 8 etapów:
   wszystkie zamknięte i wydane w 4.0.0 (panel 0.27.0): nowa rama, „Teraz” na wejściu, komendy w kaflach, przebudowane Koszty, Dokumenty,
@@ -239,6 +241,8 @@ Walidator `core/tools/validate-adapters.js` sprawdza 7 źródeł wersji i wpis m
 pluginu panelu. Pre-commit repo: układ 1.9.2.
 
 ### Zawartość pluginu
+
+Od 2026-12-29 (E3) całość leży w `plugin/`; ścieżki `core/…` i `adapters/…` w tym pliku liczą się od tego folderu.
 
 **Rdzeń** (`core/`): specyfikacje dokumentów, szablon planu HTML, guardraile, rozpoznania startu
 sesji, artefakty robocze, załoga, tryb ciągły, baza reguł optymalizatora z nakładkami `claude`

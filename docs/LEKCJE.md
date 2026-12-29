@@ -659,6 +659,13 @@ w wyzwalacz, przed pracą doczytujesz pełne brzmienie zasady z sekcji „Pełne
   dostałby angielskie tytuły. Znalazł to subagent przy ocenie wpływu; test nowej sekcji był zielony.
 - **Zasada (zasada 4):** zanim zmienisz stan modułu wspólnego, szukasz wszystkich, którzy go czytają. Stan dla jednej części ustawiasz tylko na czas jej budowania, a test sprawdza też napis spoza tej części.
 
+### L-0449 — Po przenosinach szukałem starych ścieżek w narzędziach, a pękł import spoza nich · 2026-12-29 · AKTYWNA
+
+- **Trigger:** LEKKA_INSTALACJA E3. Narzędzia, testy i strona były poprawione, a test filmu, skrypty brandingu i dwa generatory rysunków dalej sięgały do `core/panel/` w korzeniu. Film pokazał pełny zestaw testów, pozostałe cztery pliki
+  testów nie mają i wyszły dopiero z przeszukania.
+- **Zasada (zasada 4):** po przeniesieniu katalogu przeszukujesz całe repozytorium trzema wzorcami: ścieżka od korzenia, import względny kończący się nazwą katalogu i `path.join` z nazwą w osobnym argumencie. Szukasz też skryptów, które do tego
+  katalogu zapisują. Zielone testy mówią tylko o plikach, które mają testy.
+
 ## Lekcje zwinięte
 
 Pełne wpisy lekcji, których zasady żyją w destylacie „Zasady aktywne" (kompresja 2026-08-20).
