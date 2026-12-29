@@ -58,7 +58,7 @@ Specyfikacja: `SPEC_PULAPKI.md`.
   **Przyczyna:** silnik ładuje wszystkie moduły moda od nowa dla każdego testu; sam hook startu panelu trwa ok. 5 ms (pomiar w środku hooka).
   **Obejście:** mniej uruchomień i krótsze pliki, nie zmiana hooka.
 - **Objaw 2:** `plugin test --help` nie zna `--file`, a przełącznik działa dla jednego pliku i przy porażce daje kod 0 (P-069).
-  **Obejście:** `node core/tools/mod-test.js <mod> <plik>`, zwykła komenda na kopii modu.
+  **Obejście:** `node plugin/core/tools/mod-test.js <mod> <plik>`, zwykła komenda na kopii modu.
 - **Objaw 3:** czas panelu z P-092 (ok. 12 s) dotyczy 409 testów z 2026-12-23. Przy 1700 testach pełny zestaw trwa ok. 90 s na 2.1.358.
 - **Zasięg:** Claude Code 2.1.358, Windows, 16 wątków, z grą działającą w tle.
 
@@ -609,7 +609,7 @@ Specyfikacja: `SPEC_PULAPKI.md`.
   bieżącego; wpis `user` i wpisy innych projektów zostają na starej wersji, a sesja wzięła ścieżkę
   z wpisu `user`.
 - **Obejście:** `claude plugin update relai@relai --scope user` (i każdy mod tak samo), potem
-  `node core/tools/release-verify.js --plugin <plugin> --wersja <N> --sesja` — po nim sesja
+  `node plugin/core/tools/release-verify.js --plugin <plugin> --wersja <N> --sesja` — po nim sesja
   ładowała 3.7.0 i 0.7.1. Wpisy lokalne innych projektów (PolyFlow, PolyFlow-rust, PekaoWektor,
   worktree) zostały na 3.6.0 — która ścieżka wygrywa w sesji tamtych projektów, niezmierzone.
 - **Zasięg:** Claude Code 2.1.309 z wpisami lokalnymi pluginu. Lekcja L-0306.
@@ -1221,8 +1221,8 @@ Specyfikacja: `SPEC_PULAPKI.md`.
      czytasz, zanim policzysz wynik.
   3. **Warstwa:** zachowanie, które ma działać zawsze, sprawdzasz w hooku i `CLAUDE.md`, nie w opisie
      skilla (L-0030); cisza hooka bez kontroli pozytywnej w tym samym przebiegu nic nie dowodzi.
-  4. **Pomiar:** `node core/tools/eval-triggers.js --model <alias>` na zestawie
-     `core/evals/triggers.json` (prompt przez stdin — P-002; ustawienia i pluginy użytkownika
+  4. **Pomiar:** `node plugin/core/tools/eval-triggers.js --model <alias>` na zestawie
+     `plugin/core/evals/triggers.json` (prompt przez stdin — P-002; ustawienia i pluginy użytkownika
      wyłączone; limit tur na cały łańcuch — L-0113); `--baseline` daje zachowanie bez pluginu,
      `--plugin-dir <worktree>` — starą wersję opisu do porównania w jednym przebiegu.
   5. **Poprawka opisu:** fraza pozytywna, której brakuje, albo zawężenie frazy ogólnej do projektu
@@ -1779,7 +1779,7 @@ Specyfikacja: `SPEC_PULAPKI.md`.
   zatrzymany. Do 1.9.1 blokowane było jedno i drugie, więc tego zdania nie dało się zapisać:
 
   ```
-  node <RelAI>/core/guardrails/secret-scan.js docs/PULAPKI.md
+  node <RelAI>/plugin/core/guardrails/secret-scan.js docs/PULAPKI.md
   ```
 
   Oczekiwany wynik dla tego pliku: `BRAK` i kod 0.

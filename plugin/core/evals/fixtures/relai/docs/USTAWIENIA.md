@@ -1,6 +1,6 @@
 # USTAWIENIA
 
-Wersja RelAI: 4.2.1 · zainicjowano: 2026-10-01
+Wersja RelAI: 5.0.0 · zainicjowano: 2026-10-01
 
 | Data | Czego dotyczy | Decyzja |
 |---|---|---|

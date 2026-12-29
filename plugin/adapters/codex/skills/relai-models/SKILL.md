@@ -166,8 +166,8 @@ człowieka"), z jakiego dnia jest teraz lista. Pozycje `<TO BE FILLED IN: …>`,
 wymieniasz z nazwy klasy.
 
 Lista dostała nową nazwę w klasie `strong` albo `balanced`, a projekt ma zestaw ewaluacji
-wyzwalania (`core/evals/triggers.json`, repozytorium RelAI) → czwarte zdanie proponuje jego
-przebieg na nowym modelu: `node core/tools/eval-triggers.js --model <alias>` (D-90: kryterium
+wyzwalania (`plugin/core/evals/triggers.json`, repozytorium RelAI) → czwarte zdanie proponuje jego
+przebieg na nowym modelu: `node plugin/core/tools/eval-triggers.js --model <alias>` (D-90: kryterium
 odbioru to modele flagowe). Przebieg uruchamiasz dopiero po „tak” — kosztuje sesje modelu.
 Pliku zestawu nie ma → tego zdania nie piszesz.
 

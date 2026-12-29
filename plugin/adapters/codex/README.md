@@ -1,15 +1,16 @@
 # RelAI — adapter Codex
 
-Adapter Codeksa jest natywnym pluginem od wersji 2.0.0 (wcześniej dostępny eksperymentalnie w 1.10.0). Źródłem prawdy jest repozytorium RelAI:
-`.codex-plugin/plugin.json` opisuje pakiet, `.agents/plugins/marketplace.json` wystawia repozytorium,
-a `adapters/codex/skills/` powstaje deterministycznie z 16 komend adaptera Claude Code oraz czterech
+Adapter Codeksa jest natywnym pluginem od wersji 2.0.0 (wcześniej dostępny eksperymentalnie w 1.10.0). Źródłem prawdy jest repozytorium RelAI,
+a korzeniem pluginu jego folder `plugin/`: `.agents/plugins/marketplace.json` w korzeniu repozytorium wskazuje `"./plugin"`,
+`plugin/.codex-plugin/plugin.json` opisuje pakiet. Dalsze ścieżki w tym pliku, poza poleceniami, liczą się od `plugin/`.
+Katalog `adapters/codex/skills/` powstaje deterministycznie z 16 komend adaptera Claude Code oraz czterech
 skilli dołączonych: `relai-core`, `relai-planning`, `trivy-scan` (skan zależności Trivy, na którym stoi
 `/relai-security`) i `security-audit` (pełny audyt kodu od Cloudflare dla `/relai-security --full`,
 kopia 1:1 z notą licencji MIT). Lista mieszka w `core/process/bundled-skills.js`; generator kopiuje
 każdy plik skilla z podkatalogami (skrypty, `references/`, `LICENSE`), pomija tylko `evals/` — materiał
 testowy autora skilla. Nie kopiuj `core/` do drugiego drzewa.
 
-**Katalog skilli nie może wrócić do korzenia** (P-010, naprawione w 2.1.1). Korzeń repozytorium jest
+**Katalog skilli nie może wrócić do korzenia** (P-010, naprawione w 2.1.1). Folder `plugin/` jest
 jednocześnie korzeniem pluginu Claude Code, a ta aplikacja skanuje `skills/` niezależnie od
 `.claude-plugin/plugin.json` i przy kolizji nazw pomija **własne komendy** — a nazwy są identyczne,
 bo jedne i drugie generują się z tych samych plików. Zmierzone 2026-09-06: Codex rejestruje
@@ -49,18 +50,21 @@ z bramką `CLAUDECODE`): przy komendzie pełnego zestawu testów z mapy `docs/TE
 zakresu (`test-scope.js plan`) dopisuje ostrzeżenie do kontekstu modelu i nigdy nie blokuje
 polecenia — ten sam rdzeń (`core/process/test-guard.js`) co piąty nawyk `bash-guard` w Claude Code.
 Zmierzone 2026-12-20 na Codeksie 0.179.0: `additionalContext` z `PreToolUse` trafia do wejścia
-modelu jako wiadomość `developer` (`docs/plany/TESTY_I_SPOJNOSC/PROBA_E8.md`). Po aktualizacji
-pluginu nowy wpis czeka na zaufanie w przeglądzie hooków. `test-scope.js plan` w sandboxie
+modelu jako wiadomość `developer` (`docs/archiwum/plany/TESTY_I_SPOJNOSC/PROBA_E8.md` w repozytorium). Po każdej aktualizacji
+pluginu na zaufanie czekają od nowa wszystkie jego hooki, nie tylko nowe: wpisz `/hooks` i zaakceptuj je
+(P-110). Przed aktualizacją zamknij sesje Codeksa. `test-scope.js plan` w sandboxie
 Codeksa kończy się kodem 4 (git niedostępny), nie „brak zmian”. Regułę zakresu testów i regułę
 pierwszeństwa RelAI (D-94) niesie zdanie hooka `SessionStart`, router z `install.js` i `AGENTS.md`
 adaptera — jedno brzmienie z `core/process/rules-en.js`.
 
 ## Weryfikacja
 
+Z korzenia repozytorium:
+
 ```text
-node adapters/codex/generate-skills.js --verify
-node core/tools/validate-adapters.js
-node --test adapters/codex/tests/*.test.js
+node plugin/adapters/codex/generate-skills.js --verify
+node plugin/core/tools/validate-adapters.js
+node --test plugin/adapters/codex/tests/*.test.js
 ```
 
 Świeża sesja, praca naprzemienna i ograniczenia są raportowane w

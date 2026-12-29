@@ -237,7 +237,7 @@ wyłącznie ładowanie i start procedury.
 | `/relai-backup` | działa tak samo | wymaga narzędzia pakującego w `PATH` (jak w Claude Code); Cursor ma narzędzie powłoki |
 | `/relai-handover` | działa tak samo | generuje jeden plik HTML z osadzonymi fontami |
 | `/relai-adopt` | działa inaczej | backup-bramka i procedura bez zmian; pytania tekstem, a raport adopcji opisuje adapter Cursora zamiast pluginu |
-| `/relai-update` | działa inaczej | w Cursorze nie ma menedżera pluginów: wersję adaptera bierze z `core/MANIFEST.json` miejsca instalacji, a aktualizacja adaptera to ponowne uruchomienie `adapters/cursor/install.js`. Sam `/relai-update` aktualizuje **dokumenty projektu**, nie pliki adaptera |
+| `/relai-update` | działa inaczej | w Cursorze nie ma menedżera pluginów: wersję adaptera bierze z `core/MANIFEST.json` miejsca instalacji (w repozytorium `plugin/core/MANIFEST.json`), a aktualizacja adaptera to ponowne uruchomienie `plugin/adapters/cursor/install.js`. Sam `/relai-update` aktualizuje **dokumenty projektu**, nie pliki adaptera |
 
 ### 3.3 Praca naprzemienna
 

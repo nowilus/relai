@@ -11,7 +11,7 @@ Reguły wyglądu (litery, odstępy, stany, ruch, grafiki): [docs/zasoby/STRONA/R
 | `tresc/pl.json`, `tresc/en.json` | cała treść strony; tu zmieniasz słowa. Oba pliki mają te same klucze |
 | `narzedzia/fakty.mjs` | fakty z repo (komendy, wersje, adaptery) → `dane/fakty.json` |
 | `narzedzia/makiety.mjs` | rysunki okna produktu → `grafika/okno/*.svg` i ich rozmiary → `dane/okno.json`; kopiuje też logo i ikony z `docs/zasoby/branding/` |
-| `narzedzia/okno.mjs`, `okno-dane.mjs` | okno rysowane kodem panelu z `core/panel/`, na przykładowym projekcie „Księgarnia” |
+| `narzedzia/okno.mjs`, `okno-dane.mjs` | okno rysowane kodem panelu z `plugin/core/panel/`, na przykładowym projekcie „Księgarnia” |
 | `narzedzia/zbuduj.mjs`, `sekcje.mjs` | generator: treść + fakty + rozmiary → strony; adres publiczny stoi w `PUBLIC_URL` |
 | `narzedzia/podglad.mjs` | obrazek pokazywany przy wysłanym linku → `grafika/podglad-{pl,en}.jpg` |
 | `narzedzia/przegladarka.mjs` | własny serwer i Chrome bez okna, dla obrazka linku i dla `zachowanie.test.mjs`, który klika stronę jak człowiek |
@@ -38,7 +38,7 @@ node --test "site/**/*.test.mjs"
 
 Plik zapisuje się tylko wtedy, gdy treść się zmieniła; drugi przebieg wypisuje „bez zmian”.
 `makiety.mjs` importuje `panel/hooks/plan-road.ts`, więc potrzebuje Node 24 (albo 22.18 i nowszego).
-Zmiana w `core/panel/` zmienia rysunki okna: bez nowego przebiegu testy strony są czerwone.
+Zmiana w `plugin/core/panel/` zmienia rysunki okna: bez nowego przebiegu testy strony są czerwone.
 `zachowanie.test.mjs` potrzebuje Chrome (zmienna `CHROME`, gdy stoi gdzie indziej). Bez niego na zwykłym komputerze test się pomija i mówi o tym,
 a w workflow jest obowiązkowy.
 

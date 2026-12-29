@@ -31,12 +31,13 @@ format pliku komendy, protokół `permissionDecision`, sposób zadania pytania c
 Praktyczny test: gdyby jutro powstał adapter Cursora, czy ten plik trafiłby do niego bez zmian?
 Tak → rdzeń. Nie → adapter.
 
-Dzisiejszy adapter Claude Code mieszka w `adapters/claude-code/` (skille, komendy, hooki), a jego
+Rdzeń i adaptery leżą w repozytorium w folderze `plugin/`, który jest korzeniem pluginu; ścieżki niżej,
+poza poleceniami z `<RelAI>`, liczą się od niego. Dzisiejszy adapter Claude Code mieszka w `adapters/claude-code/` (skille, komendy, hooki), a jego
 manifest w `.claude-plugin/` — tam, gdzie wymaga tego Claude Code. Od 1.5.0 obok stoi
 `adapters/cursor/`: reguły `.mdc`, dwa hooki i instalator, który kopiuje do projektu komendy
 i skille **z adaptera Claude Code** — bo Cursor czyta ten sam format (zmierzone, `docs/PRZENOSNOSC.md`).
 Od 1.10.0 `adapters/codex/` dostarcza natywny router projektu, generator skilli i cienkie hooki;
-manifest pluginu leży w `.codex-plugin/`, a automatycznie wykrywane hooki w rootowym `hooks/`.
+manifest pluginu leży w `.codex-plugin/`, a automatycznie wykrywane hooki w `hooks/` w korzeniu pluginu.
 
 ## Instalacja pre-commita
 
@@ -44,13 +45,13 @@ Jawna czynność człowieka. RelAI nie podkłada hooków gita sam: `.git/hooks/`
 użytkownika, nie narzędzia.
 
 ```
-node <RelAI>/core/guardrails/install-precommit.js <katalog-projektu>
+node <RelAI>/plugin/core/guardrails/install-precommit.js <katalog-projektu>
 ```
 
 Cofnięcie — jedno polecenie:
 
 ```
-node <RelAI>/core/guardrails/install-precommit.js <katalog-projektu> --uninstall
+node <RelAI>/plugin/core/guardrails/install-precommit.js <katalog-projektu> --uninstall
 ```
 
 Instalator kopiuje do `.git/hooks/` trzy pliki: shim powłokowy `pre-commit`, logikę
@@ -113,7 +114,7 @@ blokujący, więc musiał poznać rozpoznanie liczone **od ścieżki zmienianego
 ## Walidacja przed wydaniem
 
 ```
-node <RelAI>/core/tools/validate-adapters.js
+node <RelAI>/plugin/core/tools/validate-adapters.js
 ```
 
 Milczy wynikiem zerowym, gdy wszystko się zgadza; przy rozjeździe wypisuje listę problemów

@@ -1,22 +1,22 @@
 # STATE — RelAI
 
-Stan na: 2026-12-29 (RelAI 4.2.1; plan LEKKA_INSTALACJA po E3, plugin mieszka w `plugin/`, niewydane)
+Stan na: 2026-12-29 (RelAI 5.0.0, plugin mieszka w `plugin/`)
 
 ## Gdzie jesteśmy
 
-RelAI **4.2.1** z 2026-12-28 niesie słownik rzemiosła, opcjonalny skill `craft-anchors` włączany jednym pytaniem, zdaniem albo przyciskiem, widoczny też w nowym worktree z aplikacji (SLOWNIK_RZEMIOSLA).
-Nowy wygląd całości, stronę i film przyniosły 4.0.0 i 4.1.0 (NOWY_WYGLAD, USPRAWNIENIA_PANELU E4–E7). Wcześniejsze wydania i ich zakres: tagi i [wydania na GitHubie](https://github.com/nowilus/relai/releases).
+RelAI **5.0.0** z 2026-12-29 instaluje się z podfolderu `plugin/` (ok. 6 MB zamiast 118 MB na wersję) i porządkuje wpisy instalacji w nieistniejących folderach (LEKKA_INSTALACJA).
+Wydania 4.2.0 i 4.2.1 przyniosły słownik rzemiosła, opcjonalny skill `craft-anchors` (SLOWNIK_RZEMIOSLA). Nowy wygląd całości, stronę i film przyniosły 4.0.0 i 4.1.0 (NOWY_WYGLAD, USPRAWNIENIA_PANELU E4–E7). Wcześniejsze wydania i ich zakres: tagi i [wydania na GitHubie](https://github.com/nowilus/relai/releases).
 Plugin `relai` działa w trzech narzędziach — Claude Code, Cursorze i Codeksie — na jednym rdzeniu
 procesu, z szesnastoma komendami i piętnastoma hookami w Claude Code. Marketplace tego repozytorium
-niesie też dziewięć modów: `relai-panel` 0.28.1, `relai-progress` 0.11.0, `relai-cache-keeper` 0.18.0
-(te trzy „early access”), kokpit `relai-mods` 0.6.0 oraz pięć modów
+niesie też dziewięć modów: `relai-panel` 0.28.2, `relai-progress` 0.11.0, `relai-cache-keeper` 0.18.0
+(te trzy „early access”), kokpit `relai-mods` 0.7.0 oraz pięć modów
 oszczędzania: `relai-input-router` 0.5.0, `relai-model-router` 0.4.0, `relai-browser` 0.2.0,
 `relai-effort` 0.5.0, `relai-research` 0.2.0. Wydanie: fraza „gotowi do wydania?” (`/relai-release`).
 Na maszynie Łukasza `relai` 4.2.1 stoi w zakresie `user` i lokalnie w tym repo (P-062), słownik rzemiosła jest włączony globalnie, a Claude Code
 w PATH to 2.1.355, w aplikacji 2.1.358 (od 2.1.354 aliasy `opus` i `sonnet` uruchamiają modele 5.6). Tryb „RelAI tylko
 w projektach” jest dostępny (`relai-scope.js apply`), ale nie jest włączony.
 
-Aktywny plan: LEKKA_INSTALACJA (E1–E4 zamknięte; E5, dokumenty i wydanie, gotowy do startu). Plany NOWY_WYGLAD i SLOWNIK_RZEMIOSLA zrealizowane 2026-12-28; plan USPRAWNIENIA_PANELU ma wszystkie etapy zamknięte i wydane, czeka na odbiór i zamknięcie. Główny model pracy to Opus 5.6, subagentów Sonnet 5.6 (D-95); na 5.6 skille wyzwalają się
+Aktywny plan: LEKKA_INSTALACJA (E1–E4 zamknięte; E5, dokumenty i wydanie, w toku). Plany NOWY_WYGLAD i SLOWNIK_RZEMIOSLA zrealizowane 2026-12-28; plan USPRAWNIENIA_PANELU ma wszystkie etapy zamknięte i wydane, czeka na odbiór i zamknięcie. Główny model pracy to Opus 5.6, subagentów Sonnet 5.6 (D-95); na 5.6 skille wyzwalają się
 14 na 14 ([pomiar](archiwum/pomiary/EVAL_TRIGGERS_2026-12-21.md)), a 12 z 13 zachowań przeszło bez poprawek.
 PANEL_CODEX wstrzymany 2026-10-27 decyzją Łukasza.
 Push do `main` uruchamia testy rdzenia i adapterów (`testy.yml`), chyba że zmienia tylko `docs/` albo `site/`. Opinii spoza projektu nadal nie ma.
@@ -56,7 +56,7 @@ Push do `main` uruchamia testy rdzenia i adapterów (`testy.yml`), chyba że zmi
   pierwszym audytem zależności w punktach procesu (D-91). Codex i Cursor mają oba skille
   bezpieczeństwa; Cursor bez hooka (pomiar odłożony).
 - **Pipeline wydań** (plan [PIPELINE_WYDAN](archiwum/plany/PIPELINE_WYDAN/STATUS.md), zamknięty
-  2026-10-26): `node core/tools/release-check.js` porównuje diff od ostatniego tagu z mapą wpływu (`release-map.json`,
+  2026-10-26): `node plugin/core/tools/release-check.js` porównuje diff od ostatniego tagu z mapą wpływu (`release-map.json`,
   plik bez wiersza = czerwień), robi 27 kontroli i proponuje numery z conventional commits. Komenda projektowa `/relai-release`
   (tylko w tym repo). Hook `pre-push` odmawia tagu przy czerwieni w jego drzewie; obejście tylko z powodem i wpisem
   w dzienniku. Po publikacji `release-verify.js`; na starcie sesji `release-hint.js` mówi, że jest co wydać.
@@ -131,15 +131,10 @@ Push do `main` uruchamia testy rdzenia i adapterów (`testy.yml`), chyba że zmi
 
 - **Aktywny plan: [LEKKA_INSTALACJA](plany/LEKKA_INSTALACJA/STATUS.md)** (kolejność: decyzja Łukasza 2026-12-28) — ZAAKCEPTOWANY 2026-12-03,
   5 etapów, Opus 5.6: plugin `relai` instaluje się z podkatalogu `plugin/` (ok. 6 MB zamiast 118 MB na wersję, dystrybucja G1, wariant B), a wpisy instalacji
-  trzymające stare wersje porządkuje grupa w `/relai-clean` i przycisk w kokpicie `relai-mods`. E1 zamknięty 2026-12-28 werdyktem PRZECHODZI:
-  po `plugin update` RelAI ładuje się z `plugin/` w komplecie, 5,7 MB zamiast 118,5 MB ([pomiar](plany/LEKKA_INSTALACJA/POMIAR_E1.md)).
-  E2 zamknięty 2026-12-28, niewydany: `install-entries.js` pokazuje, kto trzyma stare wersje, i usuwa wpisy nieistniejących folderów przez CLI. Na maszynie Łukasza zostało 91 wpisów `@relai`, żaden martwy;
-  siedem wpisów powtarza istniejące foldery inną wielkością liter i zostaje (P-108). Przycisk w kokpicie da się obejrzeć po wydaniu.
-  E3 zamknięty 2026-12-29, niewydany: warstwa wykonawcza (596 plików) mieszka w `plugin/`, marketplace Claude Code wskazuje `"./plugin"`, raport wydania i `pre-push` liczą nowy układ. Push `main`
-  przed wydaniem dałby nowym instalacjom nowy układ, więc czeka na E5.
-  E4 zamknięty 2026-12-29, niewydany: Codex i Cursor działają z `plugin/` ([pomiar](plany/LEKKA_INSTALACJA/POMIAR_E4.md)), w Codeksie potwierdzone na żywo. Po aktualizacji użytkownik Codeksa akceptuje hooki od nowa (P-110),
-  a użytkownik Cursora uruchamia instalator z nowej ścieżki. Następny jest E5: dokumenty i wydanie, numer wybiera Łukasz.
-  Aneks B z 2026-12-28: baza `v4.2.1`, nowy zakres E2; porzucone wersje z cache kasuje sam Claude Code.
+  trzymające stare wersje porządkuje grupa w `/relai-clean` i przycisk w kokpicie `relai-mods`. E1–E4 zamknięte
+  ([POMIAR_E1](plany/LEKKA_INSTALACJA/POMIAR_E1.md), [POMIAR_E4](plany/LEKKA_INSTALACJA/POMIAR_E4.md)), E5 w toku: wydanie 5.0.0, numer wybrał Łukasz.
+  Po aktualizacji użytkownik Codeksa akceptuje hooki od nowa (P-110), a użytkownik Cursora uruchamia instalator z nowej ścieżki.
+  Siedem wpisów instalacji u Łukasza powtarza istniejące foldery inną wielkością liter i zostaje (P-108); porzucone wersje z cache kasuje sam Claude Code.
 - **Czeka na odbiór i zamknięcie: [USPRAWNIENIA_PANELU](plany/USPRAWNIENIA_PANELU/STATUS.md)** — ZAAKCEPTOWANY 2026-12-22, 8 etapów:
   wszystkie zamknięte i wydane w 4.0.0 (panel 0.27.0): nowa rama, „Teraz” na wejściu, komendy w kaflach, przebudowane Koszty, Dokumenty,
   Mapa i Pomoc, panel i paski po angielsku w projekcie angielskim.
@@ -224,7 +219,7 @@ Push do `main` uruchamia testy rdzenia i adapterów (`testy.yml`), chyba że zmi
 
 ### Wersja i instalacja
 
-Repo **4.2.1** (tag `v4.2.1`); marketplace w tym repozytorium (scope `user`)
+Repo **5.0.0** (tag `v5.0.0`); marketplace w tym repozytorium (scope `user`)
 niesie dziesięć pluginów: `relai` i dziewięć modów, każdy z własną wersją, tagiem i wydaniem GitHub
 (wersje: „Gdzie jesteśmy”). CI: `.github/workflows/testy.yml` — zestawy `node --test`
 i `validate-adapters.js` przy pushu do `main` i w PR (bez testów modów, które wymagają binarki Claude
@@ -270,7 +265,7 @@ mają status pełny, nie „early access” (decyzja Łukasza 2026-11-17), wspó
 
 ### Wymagania i linki
 
-Claude Code, Cursor albo Codex • Node.js 14+ w `PATH` • git (opcjonalnie) • Repo: github.com/nowilus/relai • Wydanie: github.com/nowilus/relai/releases/tag/v4.2.1 • Plany
+Claude Code, Cursor albo Codex • Node.js 14+ w `PATH` • git (opcjonalnie) • Repo: github.com/nowilus/relai • Wydanie: github.com/nowilus/relai/releases/tag/v5.0.0 • Plany
 zamknięte: [docs/archiwum/plany/](archiwum/plany/) • Backupy: `C:\Users\Lukasz\Backupy\RelAI` •
 [PRZENOSNOSC.md](PRZENOSNOSC.md) • [PULAPKI.md](PULAPKI.md) • [KOMENDY.md](KOMENDY.md)
 

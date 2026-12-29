@@ -65,8 +65,8 @@ function main() {
     process.stderr.write(
       'RelAI pre-commit: nie znalazlem skryptu skanu sekretow obok tego hooka.\n' +
       'Commit zatrzymany, bo bez skanu nie ma gwarancji. Zainstaluj hook ponownie:\n' +
-      '  node <RelAI>/core/guardrails/install-precommit.js\n' +
-      'albo usun go: node <RelAI>/core/guardrails/install-precommit.js --uninstall\n'
+      '  node <RelAI>/plugin/core/guardrails/install-precommit.js\n' +
+      'albo usun go: node <RelAI>/plugin/core/guardrails/install-precommit.js --uninstall\n'
     );
     return 1;
   }

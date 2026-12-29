@@ -224,59 +224,61 @@ Uczciwie, bez obiecywania więcej, niż jest.
 ### Struktura repo
 
 Od wersji 1.4.0 repozytorium ma jawną granicę między **rdzeniem** — tym, co jest prawdą o RelAI —
-a **adapterem** konkretnego narzędzia:
+a **adapterem** konkretnego narzędzia. Oba leżą w `plugin/`: to jest cały plugin `relai`, i tylko ten
+folder narzędzie kopiuje do zainstalowanych wersji. Dokumentacja, strona i mody zostają w repozytorium obok:
 
 ```
 relai/
-├── core/                        # RDZEŃ — wspólny dla wszystkich narzędzi
-│   ├── MANIFEST.json            #   spis treści rdzenia i rejestr adapterów
-│   ├── README.md                #   gdzie przebiega granica, jak zainstalować pre-commit
-│   ├── templates/               #   SPECYFIKACJE dokumentów dla modelu (nie pliki do kopiowania)
-│   │   └── HTML_PLAN/           #     jedyny wyjątek: realny szablon planu HTML + fonty WOFF2
-│   ├── guardrails/
-│   │   ├── secret-scan.js       #   czysta logika "czy to sekret" — biblioteka i CLI
-│   │   ├── pre-commit.js        #   hook gita: commit z sekretem nie przechodzi
-│   │   └── install-precommit.js #   instalacja i cofnięcie jednym poleceniem
-│   ├── process/
-│   │   ├── session-signals.js   #   rozpoznania startu sesji: marker, luka promptu, rozjazd stanu
-│   │   └── crew.js              #   załoga: rozpoznanie narzędzi, fale zadań, delegacja, przegląd krzyżowy
-│   └── tools/
-│       └── validate-adapters.js #   wykrywa rozjazd rdzenia i adapterów
-├── adapters/
-│   ├── claude-code/             # ADAPTER Claude Code
-│   │   ├── skills/              #   relai-core (rytuały, rejestry), relai-planning (plany, etapy),
-│   │   │                        #     trivy-scan (skan zależności)
-│   │   ├── commands/            #   szesnaście komend: stage, branch, backup, audit, changelog,
-│   │   │                        #     handover, tour, help, adopt, update, clean, models, crew, prompt,
-│   │   │                        #     humanize, security
-│   │   ├── agents/              #   czterej subagenci: trzej załogi + relai-prompt-optimizer
-│   │   └── hooks/
-│   │       ├── hooks.json       #   rejestracja piętnastu hooków (zdarzenia i matchery)
-│   │       └── *.js             #   piętnaście hooków Node.js, zero zależności npm
-│   ├── cursor/                  # ADAPTER Cursor (od 1.5.0)
-│       ├── install.js           #   instalacja i cofnięcie jednym poleceniem
-│       ├── rules/               #   trzy reguły .mdc: rdzeń i guardraile zawsze, planowanie na żądanie
-│       ├── hooks/               #   sessionStart (kontekst) i preToolUse (skan sekretów)
-│       └── README.md            #   instrukcja instalacji i tabela różnic
-│   └── codex/                   # ADAPTER Codex (od 1.10.0, stabilny w 2.0.0)
-│       ├── AGENTS.md            #   router warstwy zawsze-w-kontekście
-│       ├── generate-skills.js   #   generator z jednego źródła komend Claude Code
-│       ├── install.js           #   odwracalna integracja D-86
-│       ├── skills/              #   wygenerowany pakiet: 16 procedur + 4 skille dołączane (od 2.1.1)
-│       └── hooks/               #   cienkie hooki konsumujące core/, z bramką hosta
-├── hooks/hooks.json             # hooki Codeksa (jego konwencja korzenia), z bramką hosta — P-013
-├── .claude-plugin/              # manifest pluginu i marketplace Claude Code
-│   ├── plugin.json              #   bo tego wymaga Claude Code; wskazuje na adapters/claude-code/
-│   └── marketplace.json
-├── .codex-plugin/plugin.json    # manifest natywnego pluginu Codex
-├── .agents/plugins/marketplace.json # repo-marketplace Codex wskazujący ten root
-├── hooks/hooks.json             # automatycznie wykrywane hooki Codex
-└── docs/                        # dokumentacja budowy samego RelAI (dogfooding)
-    ├── PRZENOSNOSC.md           #   co Cursor i Codex realnie dają — wejście do adapterów
-    └── ZGODNOSC.md              #   reguły i pluginy obok RelAI: kto prowadzi co, znane kolizje
+├── plugin/                          # PLUGIN relai — to, co się instaluje
+│   ├── core/                        # RDZEŃ — wspólny dla wszystkich narzędzi
+│   │   ├── MANIFEST.json            #   spis treści rdzenia i rejestr adapterów
+│   │   ├── README.md                #   gdzie przebiega granica, jak zainstalować pre-commit
+│   │   ├── templates/               #   SPECYFIKACJE dokumentów dla modelu (nie pliki do kopiowania)
+│   │   │   └── HTML_PLAN/           #     jedyny wyjątek: realny szablon planu HTML + fonty WOFF2
+│   │   ├── guardrails/
+│   │   │   ├── secret-scan.js       #   czysta logika "czy to sekret" — biblioteka i CLI
+│   │   │   ├── pre-commit.js        #   hook gita: commit z sekretem nie przechodzi
+│   │   │   └── install-precommit.js #   instalacja i cofnięcie jednym poleceniem
+│   │   ├── process/
+│   │   │   ├── session-signals.js   #   rozpoznania startu sesji: marker, luka promptu, rozjazd stanu
+│   │   │   └── crew.js              #   załoga: rozpoznanie narzędzi, fale zadań, delegacja, przegląd krzyżowy
+│   │   └── tools/
+│   │       └── validate-adapters.js #   wykrywa rozjazd rdzenia i adapterów
+│   ├── adapters/
+│   │   ├── claude-code/             # ADAPTER Claude Code
+│   │   │   ├── skills/              #   relai-core (rytuały, rejestry), relai-planning (plany, etapy),
+│   │   │   │                        #     trivy-scan (skan zależności)
+│   │   │   ├── commands/            #   szesnaście komend: stage, branch, backup, audit, changelog,
+│   │   │   │                        #     handover, tour, help, adopt, update, clean, models, crew, prompt,
+│   │   │   │                        #     humanize, security
+│   │   │   ├── agents/              #   czterej subagenci: trzej załogi + relai-prompt-optimizer
+│   │   │   └── hooks/
+│   │   │       ├── hooks.json       #   rejestracja piętnastu hooków (zdarzenia i matchery)
+│   │   │       └── *.js             #   piętnaście hooków Node.js, zero zależności npm
+│   │   ├── cursor/                  # ADAPTER Cursor (od 1.5.0)
+│   │   │   ├── install.js           #   instalacja i cofnięcie jednym poleceniem
+│   │   │   ├── rules/               #   trzy reguły .mdc: rdzeń i guardraile zawsze, planowanie na żądanie
+│   │   │   ├── hooks/               #   sessionStart (kontekst) i preToolUse (skan sekretów)
+│   │   │   └── README.md            #   instrukcja instalacji i tabela różnic
+│   │   └── codex/                   # ADAPTER Codex (od 1.10.0, stabilny w 2.0.0)
+│   │       ├── AGENTS.md            #   router warstwy zawsze-w-kontekście
+│   │       ├── generate-skills.js   #   generator z jednego źródła komend Claude Code
+│   │       ├── install.js           #   odwracalna integracja D-86
+│   │       ├── skills/              #   wygenerowany pakiet: 16 procedur + 4 skille dołączane (od 2.1.1)
+│   │       └── hooks/               #   cienkie hooki konsumujące core/, z bramką hosta
+│   ├── hooks/hooks.json             # hooki Codeksa (jego konwencja korzenia), z bramką hosta — P-013
+│   ├── .claude-plugin/plugin.json   # manifest pluginu Claude Code; wskazuje na adapters/claude-code/
+│   └── .codex-plugin/plugin.json    # manifest natywnego pluginu Codex
+├── .claude-plugin/marketplace.json  # marketplace Claude Code; relai → ./plugin, mody → ich foldery
+├── .agents/plugins/marketplace.json # marketplace Codeksa; relai → ./plugin
+├── panel/, progress/, mods/…        # dziewięć modów Claude Code, każdy instalowany osobno
+├── site/                            # strona nowilus.github.io/relai
+└── docs/                            # dokumentacja budowy samego RelAI (dogfooding)
+    ├── PRZENOSNOSC.md               #   co Cursor i Codex realnie dają — wejście do adapterów
+    └── ZGODNOSC.md                  #   reguły i pluginy obok RelAI: kto prowadzi co, znane kolizje
 ```
 
-Katalog `core/templates/` zawiera **specyfikacje**, a nie gotowce: model generuje dokument w języku
+Katalog `plugin/core/templates/` zawiera **specyfikacje**, a nie gotowce: model generuje dokument w języku
 projektu i pod jego realia, zamiast kopiować szablon z placeholderami.
 
 Praktyczny test granicy: czy ten plik trafiłby bez zmian do adaptera innego narzędzia? Tak → rdzeń.
@@ -296,7 +298,7 @@ blokadę zapisu sekretu.
 Oba narzędzia czytają i piszą **te same** `docs/` — pracę można prowadzić naprzemiennie, a wersję
 struktury projektu podbija wyłącznie `/relai-update`. Szczegóły, w tym uczciwa lista różnic
 (czego w Cursorze nie ma i co zachowuje się inaczej), są w
-[adapters/cursor/README.md](../adapters/cursor/README.md) i w
+[plugin/adapters/cursor/README.md](../plugin/adapters/cursor/README.md) i w
 [docs/PRZENOSNOSC.md](PRZENOSNOSC.md), sekcja 3.
 
 Adapter przeszedł **pilotaż na żywym projekcie** (2026-08-17, wersja 1.5.1): w aplikacji Cursora
@@ -315,13 +317,13 @@ w narzędziu.
 Instalacja jest jawną czynnością człowieka — RelAI nie podkłada hooków gita sam:
 
 ```bash
-node <RelAI>/core/guardrails/install-precommit.js <katalog-projektu>
+node <RelAI>/plugin/core/guardrails/install-precommit.js <katalog-projektu>
 ```
 
 Cofnięcie jednym poleceniem:
 
 ```bash
-node <RelAI>/core/guardrails/install-precommit.js <katalog-projektu> --uninstall
+node <RelAI>/plugin/core/guardrails/install-precommit.js <katalog-projektu> --uninstall
 ```
 
 Bez Node.js w `PATH` instalator odmawia i mówi o tym wprost — warstwa dokumentowo-procesowa działa

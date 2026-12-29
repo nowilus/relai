@@ -13,7 +13,7 @@ jedno, w E5.
 | E2 | Porządek we wpisach instalacji | ZREALIZOWANY 2026-12-28 | [PROMPT_ETAP_2.md](PROMPT_ETAP_2.md) | zakres z Aneksu B: raport, wpisy nieistniejących folderów po „tak”, polecenia aktualizacji; grupa w `/relai-clean` + przycisk w kokpicie `relai-mods` |
 | E3 | Przenosiny i narzędzia repo | ZREALIZOWANY 2026-12-29 | [PROMPT_ETAP_3.md](PROMPT_ETAP_3.md) | 596 plików w `plugin/`, mapa, walidator, `pre-push`, CI, strona |
 | E4 | Codex i Cursor | ZREALIZOWANY 2026-12-29 | [PROMPT_ETAP_4.md](PROMPT_ETAP_4.md) | werdykt PRZECHODZI, [POMIAR_E4](POMIAR_E4.md); Codeksa potwierdził na żywo Łukasz |
-| E5 | Dokumenty i wydanie | GOTOWY DO STARTU | [PROMPT_ETAP_5.md](PROMPT_ETAP_5.md) | numer wydania — decyzja Łukasza (sekcja 9 planu) |
+| E5 | Dokumenty i wydanie | W TOKU | [PROMPT_ETAP_5.md](PROMPT_ETAP_5.md) | numer wydania — decyzja Łukasza (sekcja 9 planu) |
 
 ## Bramki manualne
 
@@ -52,3 +52,4 @@ jedno, w E5.
 - 2026-12-29 — E4 rozpoczęty.
 - 2026-12-29 — E4 zrealizowany, werdykt **PRZECHODZI** ([POMIAR_E4](POMIAR_E4.md)): źródło Codeksa `"./plugin"`, w Codeksie 15 skilli i kontekst startu na żywo, Cursor po ponownej instalacji ma hooki z `plugin/`. Każda aktualizacja w Codeksie wymaga ponownej akceptacji hooków.
   Codex Łukasza wrócił na 4.2.1 z GitHuba. `PROMPT_ETAP_5.md` wygenerowany, E5 gotowy do startu; `main` nadal bez pushu.
+- 2026-12-29 — E5 rozpoczęty.

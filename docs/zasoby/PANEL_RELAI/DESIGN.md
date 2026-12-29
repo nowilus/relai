@@ -22,7 +22,7 @@ przed pokazaniem czegokolwiek.
 ## 1. Charakter
 
 - **Paleta „Warsztat”** (wybrana 2026-08-08): papier, glina, musztarda, szałwia. Źródło barw:
-  `ROOT` w `core/panel/theme.mjs`, wierna kopia `:root` szablonu planów HTML.
+  `ROOT` w `plugin/core/panel/theme.mjs`, wierna kopia `:root` szablonu planów HTML.
 - **Odrzucone na stałe:** konsola monospace, panel administracyjny, blueprint, plakat
   brutalistyczno-szwajcarski. Nie proponujesz ich nawet jako inspiracji.
 - **Czego Łukasz szuka:** „wigor”, zaokrąglenia, typografia z charakterem (dawniej odręczny
@@ -253,7 +253,7 @@ Rysunki są we wspólnym kodzie, a wszystkie sześć zakładek i panele siedmiu 
 - **Kolejność zakładki:** zakładki z ikoną, pytanie, scena, karta tego, co trwa, kafle, listy. Barwy spokojne, ikony mniejsze.
 - **Scena** ma 100 px od 420 px szerokości, 84 px od 300 i 66 px od 200; niżej jej nie ma. Pokazuje tylko dane, które
   zakładka już ma, i ustępuje pierwsza: najpierw maleje, potem pokazuje mniej rzeczy, na końcu znika. Granice (wysokość,
-  131 072 znaki, budżet zakładki w `most`) pilnuje jedno miejsce, `sceneIn` w `core/panel/scene.mjs`:
+  131 072 znaki, budżet zakładki w `most`) pilnuje jedno miejsce, `sceneIn` w `plugin/core/panel/scene.mjs`:
 
   | Zakładka | Plik | Co pokazuje | Co odchodzi najpierw |
   |---|---|---|---|
@@ -263,7 +263,7 @@ Rysunki są we wspólnym kodzie, a wszystkie sześć zakładek i panele siedmiu 
   | Komendy | `scene-commands.mjs` | warsztat: narzędzie to komenda, polecana z przodu, niedostępna przygaszona | podpisy grup, potem ostatnie grupy jako `+N` |
   | Mapa | `scene-map.mjs` | cały szlak planu, odnogi jako ścieżki w bok, „N z M zamkniętych” | licznik, potem etapy dalekie od bieżącego |
   | Pomoc | `scene-help.mjs` | tablica z pięcioma frazami; kółko czyta, romb idzie przez kartę | wielkość liter, potem frazy jako `+N` |
-- **Gotowe części** są w `core/panel/trail.mjs` (`tile`, `list`, `heading`, `card`, `tabBar`, `grid`, `aura`), a jako elementy
+- **Gotowe części** są w `plugin/core/panel/trail.mjs` (`tile`, `list`, `heading`, `card`, `tabBar`, `grid`, `aura`), a jako elementy
   z polami do kliknięcia w `panel/hooks/trail-draw.tsx`. Zakładki i mody biorą je stamtąd i nie rysują własnych. Lista dłuższa niż
   24 wiersze idzie w kilku rysunkach, bo silnik nie pokazuje rysunku od 131 072 znaków (P-089).
 - **Droga zapasowa:** każda część ma wersję słowami i zwykłym przyciskiem. Staje ona w terminalu, VS Code, na telefonie,
@@ -278,7 +278,7 @@ Rysunki są we wspólnym kodzie, a wszystkie sześć zakładek i panele siedmiu 
 - **W modach** rysunek, szerokość i światło ustala `howOf` w `trail-how.ts`, a budżetu pilnuje `withinBudget` (najpierw odchodzi
   światło, potem rysunki od 13., 9. i 5. wiersza, na końcu wszystkie).
 - **Nagłówek sekcji** to kamień milowy i linia trawy na całą szerokość; liczba po prawej.
-- **Każda funkcja ma własną ikonę** (48, arkusze `GRAFIKI/panel-1.webp` do `panel-4.webp`; kształty w `core/panel/icons-commands.mjs`,
+- **Każda funkcja ma własną ikonę** (48, arkusze `GRAFIKI/panel-1.webp` do `panel-4.webp`; kształty w `plugin/core/panel/icons-commands.mjs`,
   `icons-mods.mjs` i `icons-panel.mjs`). Mod bierze tylko plik, którego używa. Do 34 px i w listach wersja uproszczona.
 - **Pod kursorem** nic nie zmienia miejsca: dochodzi światło, iskry i podskok ikony. Rysunek leży w `Box`, przezroczysty
   `Button` na nim (P-094).
@@ -348,7 +348,7 @@ jeden dla wszystkich zakładek (Łukasz: „brakuje w ogóle jakichś paddingów
 
 ## 5. Typografia i słowa
 
-- Nagłówki sekcji i liczby kosztów — literami Nunito jako `Svg` (`wordArt` w `core/panel/drawntext.mjs`; spis nagłówków to
+- Nagłówki sekcji i liczby kosztów — literami Nunito jako `Svg` (`wordArt` w `plugin/core/panel/drawntext.mjs`; spis nagłówków to
   `HEADINGS` w `theme.mjs`, rysuje je `headings.mjs`). Generatora nie ma: nowy nagłówek to jeden wiersz w `HEADINGS`.
   Słowa bez cyfry („brak ceny”) i dłuższy tekst zmienny w czasie — krojem powierzchni.
 - Strzałki `→` nie ma w kroju: w rysunku stoi „to”, w słowach strzałka. Wybrana wartość w rysunku ma ptaszka i jasny
@@ -362,7 +362,7 @@ jeden dla wszystkich zakładek (Łukasz: „brakuje w ogóle jakichś paddingów
 ### 5.1 Język projektu (USPRAWNIENIA_PANELU E7)
 
 - Panel, pasek planu, agentów i cache mówią językiem projektu, nie aplikacji. Polskie zdanie stoi w kodzie i jest kluczem pary w
-  `core/panel/words-<moduł>.mjs`; mówi je `tr` z `lang.mjs` w miejscu rysowania, nigdy przy ładowaniu modułu.
+  `plugin/core/panel/words-<moduł>.mjs`; mówi je `tr` z `lang.mjs` w miejscu rysowania, nigdy przy ładowaniu modułu.
 - Klucze, stany i porównania biorą wartość polską albo techniczną, nigdy przetłumaczone słowo. Komendy i linie czytane przez programy zostają.
 - To samo polskie zdanie ma wszędzie to samo angielskie. Słowniczek: `docs/plany/USPRAWNIENIA_PANELU/WPIS_ETAP_7_1.md`, sekcja 5.
 - Po angielsku: cudzysłów “…”, kropka dziesiętna, procent bez spacji, data `RRRR-MM-DD`. Słowo, które po polsku mieści się przy 31 kolumnach, mieści się też po
@@ -490,7 +490,7 @@ jeden dla wszystkich zakładek (Łukasz: „brakuje w ogóle jakichś paddingów
 - [ ] `claude plugin validate` i `plugin test` binarką aplikacji (P-024), rdzeń `node --test`,
       `sync-panel-core.js --check`.
 - [ ] Terminal, VS Code i starsza aplikacja: odpowiednik tekstowy, testy zielone (3.8).
-- [ ] Nowe słowo ma parę w `words-*.mjs`, a nowy stan ekranu stoi w `english*.test.ts` (`node core/tools/words-check.js`).
+- [ ] Nowe słowo ma parę w `words-*.mjs`, a nowy stan ekranu stoi w `english*.test.ts` (`node plugin/core/tools/words-check.js`).
 - [ ] Pasek: jeden niski rząd, szerokość wykorzystana, przy zwężaniu okna nic się nie powiększa (3.3).
 
 ## 13. Źródła

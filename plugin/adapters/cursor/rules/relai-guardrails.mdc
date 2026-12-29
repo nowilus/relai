@@ -20,7 +20,8 @@ not advisory.
   yourself — refuse and explain, do not write.
 - The git pre-commit hook (`core/guardrails/pre-commit.js`) blocks such a commit independently of
   the tool. It is installed per repository with
-  `node core/guardrails/install-precommit.js <project>` — a human action, never yours.
+  `node <relai>/plugin/core/guardrails/install-precommit.js <project>` (`<relai>` is the user's clone
+  of the RelAI repository) — a human action, never yours.
 - Loosening this rule requires a conscious decision frozen in `docs/DECYZJE.md`.
 
 ## 2. Protected configuration — ask, never edit silently

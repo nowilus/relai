@@ -1,6 +1,6 @@
 # SETTINGS
 
-**RelAI version:** 4.2.1
+**RelAI version:** 5.0.0
 
 | Date | Concerns | Decision |
 |---|---|---|

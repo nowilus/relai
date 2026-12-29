@@ -25,7 +25,7 @@ pozostałych narzędzi nie potrzebujesz.
 | Co instalujesz | plugin z marketplace'u | adapter z repozytorium | plugin z repo-marketplace'u |
 | Zasięg instalacji | **raz na maszynę**, działa w każdym folderze | **raz na projekt**, pliki lądują w projekcie | plugin z repo-marketplace'u, raz na maszynę |
 | Potrzebne repozytorium RelAI na dysku | nie | **tak** — hooki wskazują jego ścieżkę | marketplace lokalny lub repozytorium |
-| Aktualizacja | `claude plugin update relai@relai` + restart — [instrukcja](#aktualizacja) | `git pull` w repo RelAI + ponowny instalator w projektach — [instrukcja](#aktualizacja) | `codex plugin marketplace upgrade` + reinstall — [instrukcja](#aktualizacja) |
+| Aktualizacja | `claude plugin update relai@relai` + restart — [instrukcja](#aktualizacja) | `git pull` w repo RelAI + ponowny instalator w projektach — [instrukcja](#aktualizacja) | `git pull` w repo RelAI + `codex plugin add relai@relai` + zgoda w `/hooks` — [instrukcja](#aktualizacja) |
 
 ### A. Claude Code — plugin
 
@@ -97,7 +97,7 @@ mkdir C:/Users/<Ty>/Desktop/MojProjekt
 **4. Uruchom instalator**, wskazując folder projektu:
 
 ```bash
-node C:/Narzedzia/relai/adapters/cursor/install.js C:/Users/<Ty>/Desktop/MojProjekt
+node C:/Narzedzia/relai/plugin/adapters/cursor/install.js C:/Users/<Ty>/Desktop/MojProjekt
 ```
 
 Instalator wypisze, co położył: trzy reguły `.cursor/rules/relai-*.mdc`, szesnaście komend
@@ -123,7 +123,7 @@ klonujesz raz.
 **Aktualizacja:** pełna instrukcja krok po kroku jest w sekcji [„Aktualizacja"](#aktualizacja)
 niżej. Instalator jest idempotentny — ponowne uruchomienie nie mnoży wpisów.
 
-**Deinstalacja:** `node C:/Narzedzia/relai/adapters/cursor/install.js <projekt> --uninstall` —
+**Deinstalacja:** `node C:/Narzedzia/relai/plugin/adapters/cursor/install.js <projekt> --uninstall` —
 usuwa dokładnie to, co położył instalator. `docs/`, `CLAUDE.md` i cache specyfikacji zostają,
 bo dokumenty projektu należą do projektu.
 
@@ -138,7 +138,7 @@ agent nie zapisze żadnego pliku. To jest świadome — Cursor ignoruje niewykon
 Świadoma rezygnacja z tego guardraila:
 
 ```bash
-node C:/Narzedzia/relai/adapters/cursor/install.js <projekt> --bez-skanu
+node C:/Narzedzia/relai/plugin/adapters/cursor/install.js <projekt> --bez-skanu
 ```
 
 Wtedy wpis `preToolUse` w ogóle nie powstaje, a instalator mówi wprost, że twardej blokady nie ma.
@@ -147,17 +147,21 @@ gdy Node jest, ale nie ma go w `PATH` sesji: zmienna `RELAI_NODE` wskazująca in
 
 ### C. Codex — natywny plugin (2.0.0; kompatybilność Codexa od 1.10.0)
 
-Codex korzysta z repozytorium jako korzenia pluginu: `.codex-plugin/plugin.json`,
-`.agents/plugins/marketplace.json`, `adapters/codex/skills/` generowane deterministycznie z adaptera
-Claude Code i `hooks/hooks.json` — hooki Codeksa mają bramkę hosta, więc pod Claude Code milczą
+Katalog marketplace'u to repozytorium (`.agents/plugins/marketplace.json`), a korzeniem pluginu jest jego
+podfolder `plugin/`: manifest `plugin/.codex-plugin/plugin.json`, skille `plugin/adapters/codex/skills/`
+generowane z adaptera Claude Code i hooki `plugin/hooks/hooks.json`. Codex kopiuje do siebie tylko ten
+podfolder. Hooki Codeksa mają bramkę hosta, więc pod Claude Code milczą
 i nie dublują hooków adaptera ([P-013](PULAPKI.md)). Dla projektu używanego przez Codex instalator D-86 tworzy router `AGENTS.md`,
 przenosi zastaną treść do kopii i zostawia `CLAUDE.md` jako wskaźnik.
 
 ```bash
 codex plugin marketplace add C:/Narzedzia/relai
 codex plugin add relai@relai
-node C:/Narzedzia/relai/adapters/codex/install.js C:/Users/<Ty>/Desktop/MojProjekt
+node C:/Narzedzia/relai/plugin/adapters/codex/install.js C:/Users/<Ty>/Desktop/MojProjekt
 ```
+
+Potem otwórz `codex` w projekcie, wpisz `/hooks` i zaakceptuj hooki RelAI. Bez tej zgody Codex je pomija
+i nic o tym nie mówi, także skan sekretów.
 
 Hook startu dostarcza kontekst wyłącznie projektom z markerem RelAI, a `PreToolUse` skanuje zapisy
 niezależnie od reguły modelowej. Szczegóły dowodów i ograniczeń adaptera są w
@@ -226,11 +230,15 @@ git pull
 podmień ścieżkę na swój projekt:
 
 ```bash
-node C:/Narzedzia/relai/adapters/cursor/install.js C:/Users/<Ty>/Desktop/MojProjekt
+node C:/Narzedzia/relai/plugin/adapters/cursor/install.js C:/Users/<Ty>/Desktop/MojProjekt
 ```
 
 Instalator jest bezpieczny do wielokrotnego uruchamiania — nadpisuje stare pliki nowymi, nie
 duplikuje wpisów.
+
+> **Aktualizujesz z wersji sprzed 5.0.0?** Tego kroku nie można pominąć. Adapter leży teraz w folderze
+> `plugin/`, a hooki projektu wskazują jeszcze stare miejsce. Do ponownej instalacji nie działają, także
+> skan sekretów, a Cursor o tym nie mówi. Gitowy pre-commit ma w projekcie własną kopię i działa dalej.
 
 **3.** Zrestartuj Cursora w każdym z tych projektów.
 
@@ -239,24 +247,30 @@ duplikuje wpisów.
 **Gdzie wkleić:** terminal systemowy (PowerShell/cmd na Windows, Terminal na macOS/Linux) — Codex
 nie ma odpowiednika tej operacji w czacie.
 
-**1.** Pobierz nową wersję repozytorium (ta sama ścieżka co przy instalacji):
+**1.** Zamknij otwarte sesje Codeksa. Aktualizacja kasuje katalog starej wersji, a sesja, która go używa,
+traci hooki.
+
+**2.** Pobierz nową wersję repozytorium (ta sama ścieżka co przy instalacji):
 
 ```bash
 cd C:/Narzedzia/relai
 git pull
 ```
 
-**2.** Odśwież plugin z marketplace'u:
+**3.** Zainstaluj plugin z odświeżonego folderu:
 
 ```bash
-codex plugin marketplace upgrade
 codex plugin add relai@relai
 ```
 
-**3.** Dla każdego projektu z adapterem Codex uruchom ponownie instalator:
+Marketplace dodany z GitHuba, a nie z folderu na dysku? Zamiast kroku 3 uruchom
+`codex plugin marketplace upgrade`. Krok 2 zostaje, bo instalator z kroku 4 bierzesz z folderu repozytorium.
+
+**4.** Dla każdego projektu z adapterem Codex uruchom ponownie instalator:
 
 ```bash
-node C:/Narzedzia/relai/adapters/codex/install.js C:/Users/<Ty>/Desktop/MojProjekt
+node C:/Narzedzia/relai/plugin/adapters/codex/install.js C:/Users/<Ty>/Desktop/MojProjekt
 ```
 
-**4.** Zrestartuj Codex.
+**5.** Otwórz `codex` w projekcie, wpisz `/hooks` i zaakceptuj hooki RelAI. Codex wymaga tego po każdej
+aktualizacji pluginu, nie tylko po pierwszej instalacji.

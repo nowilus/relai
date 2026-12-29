@@ -4,7 +4,7 @@ RelAI w Cursorze to **te same dokumenty i ten sam proces** co w Claude Code, zł
 które Cursor naprawdę ma. Ten plik jest instrukcją dla człowieka; warstwa czytana przez model
 (reguły `.mdc`) jest po angielsku — tak stanowi Aneks A planu ROZWOJ_PO_WYDANIU.
 
-Wersja adaptera: **4.2.1**. Rozpoznanie, na którym stoi, jest w [docs/PRZENOSNOSC.md](../../docs/PRZENOSNOSC.md);
+Wersja adaptera: **5.0.0**. Rozpoznanie, na którym stoi, jest w [docs/PRZENOSNOSC.md](../../../docs/PRZENOSNOSC.md);
 zmierzono je 2026-08-12 na Cursorze 3.7.12 i `cursor-agent` 2026.08.11-e8db854 (Windows 11).
 
 ## Czego potrzebujesz
@@ -63,8 +63,8 @@ Usuwa dokładnie to, co jest w spisie instalacji, i czyści wyłącznie własne 
 ### Ważne: adapter nie jest kopiowany do projektu
 
 Hooki w `hooks.json` wskazują pliki **tego repozytorium** (ścieżka bezwzględna). Przeniesienie
-katalogu RelAI w inne miejsce wymaga ponownej instalacji. Tak samo po aktualizacji z wersji 4.2.1
-albo starszej: adapter leży teraz w `plugin/`, więc uruchom instalator jeszcze raz. Powód: rdzeń (`core/`) ma być jeden,
+katalogu RelAI w inne miejsce wymaga ponownej instalacji. Tak samo po aktualizacji z wersji
+sprzed 5.0.0: adapter leży teraz w `plugin/`, więc uruchom instalator jeszcze raz. Powód: rdzeń (`core/`) ma być jeden,
 a nie po kopii w każdym projekcie — inaczej wraca ryzyko rozjazdu wersji.
 
 ## Co zaczyna się dziać
@@ -131,7 +131,7 @@ Trzecia droga, gdy Node jest, ale nie w `PATH` sesji: zmienna `RELAI_NODE` wskaz
 ## Czego w Cursorze nie ma
 
 Pełna tabela — co działa tak samo, co inaczej, czego nie ma — jest w
-[docs/PRZENOSNOSC.md](../../docs/PRZENOSNOSC.md), sekcja 3. Dwie rzeczy warto znać od razu:
+[docs/PRZENOSNOSC.md](../../../docs/PRZENOSNOSC.md), sekcja 3. Dwie rzeczy warto znać od razu:
 
 - **Brak ustrukturyzowanego pytania.** Cursor nie daje adapterowi odpowiednika `AskUserQuestion`,
   więc procedury pytają zwykłym tekstem: ponumerowane opcje, rekomendacja pierwsza, potem cisza

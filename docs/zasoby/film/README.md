@@ -87,11 +87,11 @@ kontrola `strona-film` raportu wydania. Sam film numeru wersji nie pokazuje.
 
 Na ekranie nie ma liczby, której nie da się wskazać w repozytorium.
 
-- **Okno** (paski, zakładki panelu) rysuje kod produktu: `core/panel` przez `site/narzedzia/okno.mjs`,
+- **Okno** (paski, zakładki panelu) rysuje kod produktu: `plugin/core/panel` przez `site/narzedzia/okno.mjs`,
   ten sam co na stronie. Film podaje mu dane z `dzien.mjs`.
 - **Liczby projektu** (etapy, limity, koszty, pliki) stoją w `dzien.mjs` i w próbce strony
   `site/narzedzia/okno-dane.mjs`. Nie pochodzą od żadnej prawdziwej osoby ani projektu.
-- **Karta startu etapu** to `stageCard()` z `core/panel`, a **karta limitu** to `cardDue()`
+- **Karta startu etapu** to `stageCard()` z `plugin/core/panel`, a **karta limitu** to `cardDue()`
   z `cache-keeper/hooks/limit.ts`. Próg 90 % jest wartością domyślną produktu.
 - **Fakty o RelAI** w napisach (liczba komend, nazwy narzędzi) wchodzą do tekstu znacznikiem
   i są liczone z repozytorium przez `skrypty/manifest.mjs`.
@@ -103,7 +103,7 @@ Na ekranie nie ma liczby, której nie da się wskazać w repozytorium.
 | testy | `npm test` (po `npm run przygotuj`) | źródło każdej liczby w tekstach, te same klucze PL i EN, prywatność kadru, czas czytania napisów, rysunki okna równe kodowi z kotwicy, suma i długość muzyki |
 | typy | `npm run typy` | TypeScript w trybie ścisłym |
 | przepełnienia | `npm run kontrola` | Chromium układa klatki obu wersji i mierzy teksty filmu (napisy, rozmowa, karty, finał): czy mieszczą się w swoim polu i w kadrze, a napis nie wchodzi na okno. Tekstów wewnątrz rysunków paneli i pasków nie mierzy; pilnują ich testy rdzenia panelu |
-| raport wydania | `node core/tools/release-check.js --tylko film-komendy,film-zakladki,film-paski,film-narzedzia,strona-film` (z korzenia) | film mówi to samo co bieżący produkt, odtwarzacz ma właściwy czas i adres |
+| raport wydania | `node plugin/core/tools/release-check.js --tylko film-komendy,film-zakladki,film-paski,film-narzedzia,strona-film` (z korzenia) | film mówi to samo co bieżący produkt, odtwarzacz ma właściwy czas i adres |
 
 Kontrola przepełnień ma kontrolę pozytywną: `node skrypty/kontrola.mjs FilmPL --podloz` podkłada
 za długi tekst i musi go zgłosić.

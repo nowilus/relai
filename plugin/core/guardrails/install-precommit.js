@@ -6,8 +6,8 @@
 // bo .git/hooks/ jest przestrzenia uzytkownika, nie narzedzia. Cofniecie to jedno
 // polecenie z flaga --uninstall.
 //
-//   node core/guardrails/install-precommit.js [<katalog-repo>]
-//   node core/guardrails/install-precommit.js [<katalog-repo>] --uninstall
+//   node plugin/core/guardrails/install-precommit.js [<katalog-repo>]
+//   node plugin/core/guardrails/install-precommit.js [<katalog-repo>] --uninstall
 //
 // Bez argumentu katalogu bierzemy biezacy katalog roboczy.
 //

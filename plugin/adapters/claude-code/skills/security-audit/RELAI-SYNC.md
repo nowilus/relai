@@ -11,7 +11,7 @@ odsyła tutaj.
    i sumy nie zgodzą się z blobami.
 3. **Różnice** — `git diff <stary commit> <nowy commit> -- skills/security-audit LICENSE` w klonie:
    lista plików dodanych, usuniętych i zmienionych.
-4. **Przegląd** wg `core/templates/SPEC_PRZYJECIE_KODU.md` — wszystkie siedem punktów na nowym
+4. **Przegląd** wg `plugin/core/templates/SPEC_PRZYJECIE_KODU.md` — wszystkie siedem punktów na nowym
    commicie, ze szczególną uwagą na pliki z różnic (sieć, zapisy, procesy, licencja). Werdykt
    `ODRZUCONY` → kopia zostaje na starym commicie, powód do dziennika.
 5. **Kopia** — po werdykcie `PRZYJĘTY` albo `PRZYJĘTY Z WARUNKAMI` i po „tak” człowieka: zawartość
@@ -20,7 +20,7 @@ odsyła tutaj.
    różnic, ta sama lista plików (bez `RELAI-*`).
 6. **Zapis źródła** — `commit:`, `commit-date:` i `copied:` w `RELAI-SOURCE.txt`; lista plików
    i tekst licencji w `RELAI-NOTICE.md`, gdy się zmieniły.
-7. **Walidator** — `node core/tools/validate-adapters.js` kończy się „spojne”, linia noty Cloudflare
+7. **Walidator** — `node plugin/core/tools/validate-adapters.js` kończy się „spojne”, linia noty Cloudflare
    wymienia wszystkie pliki kopii.
 8. **Wpis w `docs/DZIENNIK.md`** — stary i nowy commit, lista różnic, werdykt przeglądu
    (`Werdykt przeglądu: …`), wynik walidatora, wpis w `docs/ARTEFAKTY.md`.
