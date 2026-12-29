@@ -20,7 +20,7 @@ zmierzono je 2026-08-12 na Cursorze 3.7.12 i `cursor-agent` 2026.08.11-e8db854 (
 Z katalogu repozytorium RelAI:
 
 ```bash
-node adapters/cursor/install.js <ścieżka-do-projektu>
+node plugin/adapters/cursor/install.js <ścieżka-do-projektu>
 ```
 
 Instalator kładzie w projekcie dokładnie sześć rzeczy i wypisuje, co zrobił:
@@ -54,7 +54,7 @@ w `hooks.json`. Zapisuje też `.cursor/relai-install.json` — spis tego, co po�
 ### Odinstalowanie
 
 ```bash
-node adapters/cursor/install.js <ścieżka-do-projektu> --uninstall
+node plugin/adapters/cursor/install.js <ścieżka-do-projektu> --uninstall
 ```
 
 Usuwa dokładnie to, co jest w spisie instalacji, i czyści wyłącznie własne wpisy w `hooks.json`.
@@ -63,7 +63,8 @@ Usuwa dokładnie to, co jest w spisie instalacji, i czyści wyłącznie własne 
 ### Ważne: adapter nie jest kopiowany do projektu
 
 Hooki w `hooks.json` wskazują pliki **tego repozytorium** (ścieżka bezwzględna). Przeniesienie
-katalogu RelAI w inne miejsce wymaga ponownej instalacji. Powód: rdzeń (`core/`) ma być jeden,
+katalogu RelAI w inne miejsce wymaga ponownej instalacji. Tak samo po aktualizacji z wersji 4.2.1
+albo starszej: adapter leży teraz w `plugin/`, więc uruchom instalator jeszcze raz. Powód: rdzeń (`core/`) ma być jeden,
 a nie po kopii w każdym projekcie — inaczej wraca ryzyko rozjazdu wersji.
 
 ## Co zaczyna się dziać
@@ -114,7 +115,7 @@ zamiast zapisywać wszystko bez kontroli.
 Zespół, który świadomie nie chce tego guardraila, instaluje adapter tak:
 
 ```bash
-node adapters/cursor/install.js <ścieżka-do-projektu> --bez-skanu
+node plugin/adapters/cursor/install.js <ścieżka-do-projektu> --bez-skanu
 ```
 
 Wtedy wpis `preToolUse` w ogóle nie powstaje, a instalator wypisuje wprost, że twardej blokady nie
@@ -122,7 +123,7 @@ ma. Zostaje reguła `relai-guardrails.mdc` (w pomiarze model sam odmówił zapis
 pre-commit — on też potrzebuje Node.js, ale przy instalacji mówi o tym wprost i odmawia:
 
 ```bash
-node core/guardrails/install-precommit.js <ścieżka-do-projektu>
+node plugin/core/guardrails/install-precommit.js <ścieżka-do-projektu>
 ```
 
 Trzecia droga, gdy Node jest, ale nie w `PATH` sesji: zmienna `RELAI_NODE` wskazująca interpreter.

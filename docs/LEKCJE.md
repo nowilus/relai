@@ -666,6 +666,12 @@ w wyzwalacz, przed pracą doczytujesz pełne brzmienie zasady z sekcji „Pełne
 - **Zasada (zasada 4):** po przeniesieniu katalogu przeszukujesz całe repozytorium trzema wzorcami: ścieżka od korzenia, import względny kończący się nazwą katalogu i `path.join` z nazwą w osobnym argumencie. Szukasz też skryptów, które do tego
   katalogu zapisują. Zielone testy mówią tylko o plikach, które mają testy.
 
+### L-0450 — Wejście hooka napisane z pamięci udawało przepuszczony sekret · 2026-12-29 · AKTYWNA
+
+- **Trigger:** LEKKA_INSTALACJA E4. Podłożony klucz AWS przeszedł przez skan Cursora, bo moje wejście miało pole `contents`, a hook czyta `content`. W tym samym etapie odtworzyłem zaufanie hooka Codeksa z jednym polem zamiast dwóch
+  i dostałem `modified` tam, gdzie miało być `trusted`.
+- **Zasada (zasady 5 i 13):** wejście hooka i zapis cudzej konfiguracji przepisujesz z kodu albo z prawdziwego pliku, w całości, zanim uruchomisz próbę. Kontrola pozytywna, która nie przechodzi, najpierw oskarża Twoje dane.
+
 ## Lekcje zwinięte
 
 Pełne wpisy lekcji, których zasady żyją w destylacie „Zasady aktywne" (kompresja 2026-08-20).

@@ -42,6 +42,24 @@ for (const pliki of [{}, { 'AGENTS.md': 'agent rules\n' }, { 'CLAUDE.md': 'claud
   });
 }
 
+// --- LEKKA_INSTALACJA E4 --------------------------------------------------------------------
+// Projekt zainstalowany do 4.2.1 ma hooki ze sciezka sprzed plugin/; ponowna instalacja je podmienia.
+test('ponowna instalacja zastepuje hooki ze starej sciezki i zostawia cudze', (t) => {
+  const dir = projekt(t);
+  const plik = path.join(dir, '.cursor', 'hooks.json');
+  const stary = (nazwa) => ({ command: 'node "C:/stare/relai/adapters/cursor/hooks/' + nazwa + '"', description: 'RelAI: ' + nazwa });
+  const cudzy = { command: 'node cudzy.js', description: 'moj hook' };
+  fs.mkdirSync(path.dirname(plik));
+  fs.writeFileSync(plik, JSON.stringify({ version: 1, hooks: { sessionStart: [cudzy, stary('session-context.js')], preToolUse: [stary('secret-scanner.cmd')] } }));
+  const r = spawnSync(process.execPath, [INSTALL, dir], { encoding: 'utf8', timeout: 120000 });
+  assert.equal(r.status, 0, r.stderr);
+  const { sessionStart, preToolUse } = JSON.parse(fs.readFileSync(plik, 'utf8')).hooks;
+  assert.deepEqual(sessionStart[0], cudzy);
+  const nasze = [...sessionStart.slice(1), ...preToolUse].map((wpis) => wpis.command.match(/"([^"]+)"/)[1]);
+  assert.equal(nasze.length, 2);
+  for (const sciezka of nasze) assert.ok(fs.existsSync(sciezka), sciezka);
+});
+
 // --- TESTY_I_SPOJNOSC E14 -------------------------------------------------------------------
 // Pola model i effort pliku agenta to aliasy Claude Code; w Cursorze subagent zostaje bez nich.
 test('subagenci Cursora nie dostaja pol model i effort z plikow agentow Claude Code', (t) => {

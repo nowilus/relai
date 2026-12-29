@@ -16,7 +16,7 @@ Na maszynie Łukasza `relai` 4.2.1 stoi w zakresie `user` i lokalnie w tym repo 
 w PATH to 2.1.355, w aplikacji 2.1.358 (od 2.1.354 aliasy `opus` i `sonnet` uruchamiają modele 5.6). Tryb „RelAI tylko
 w projektach” jest dostępny (`relai-scope.js apply`), ale nie jest włączony.
 
-Aktywny plan: LEKKA_INSTALACJA (E1–E3 zamknięte; E4, Codex i Cursor, gotowy do startu). Plany NOWY_WYGLAD i SLOWNIK_RZEMIOSLA zrealizowane 2026-12-28; plan USPRAWNIENIA_PANELU ma wszystkie etapy zamknięte i wydane, czeka na odbiór i zamknięcie. Główny model pracy to Opus 5.6, subagentów Sonnet 5.6 (D-95); na 5.6 skille wyzwalają się
+Aktywny plan: LEKKA_INSTALACJA (E1–E4 zamknięte; E5, dokumenty i wydanie, gotowy do startu). Plany NOWY_WYGLAD i SLOWNIK_RZEMIOSLA zrealizowane 2026-12-28; plan USPRAWNIENIA_PANELU ma wszystkie etapy zamknięte i wydane, czeka na odbiór i zamknięcie. Główny model pracy to Opus 5.6, subagentów Sonnet 5.6 (D-95); na 5.6 skille wyzwalają się
 14 na 14 ([pomiar](archiwum/pomiary/EVAL_TRIGGERS_2026-12-21.md)), a 12 z 13 zachowań przeszło bez poprawek.
 PANEL_CODEX wstrzymany 2026-10-27 decyzją Łukasza.
 Push do `main` uruchamia testy rdzenia i adapterów (`testy.yml`), chyba że zmienia tylko `docs/` albo `site/`. Opinii spoza projektu nadal nie ma.
@@ -135,8 +135,10 @@ Push do `main` uruchamia testy rdzenia i adapterów (`testy.yml`), chyba że zmi
   po `plugin update` RelAI ładuje się z `plugin/` w komplecie, 5,7 MB zamiast 118,5 MB ([pomiar](plany/LEKKA_INSTALACJA/POMIAR_E1.md)).
   E2 zamknięty 2026-12-28, niewydany: `install-entries.js` pokazuje, kto trzyma stare wersje, i usuwa wpisy nieistniejących folderów przez CLI. Na maszynie Łukasza zostało 91 wpisów `@relai`, żaden martwy;
   siedem wpisów powtarza istniejące foldery inną wielkością liter i zostaje (P-108). Przycisk w kokpicie da się obejrzeć po wydaniu.
-  E3 zamknięty 2026-12-29, niewydany: warstwa wykonawcza (596 plików) mieszka w `plugin/`, marketplace Claude Code wskazuje `"./plugin"`, raport wydania i `pre-push` liczą nowy układ. Codex z tego drzewa ruszy dopiero po E4,
-  a push `main` przed wydaniem dałby nowym instalacjom nowy układ. Następny jest E4 z pomiarem na żywo w Codeksie.
+  E3 zamknięty 2026-12-29, niewydany: warstwa wykonawcza (596 plików) mieszka w `plugin/`, marketplace Claude Code wskazuje `"./plugin"`, raport wydania i `pre-push` liczą nowy układ. Push `main`
+  przed wydaniem dałby nowym instalacjom nowy układ, więc czeka na E5.
+  E4 zamknięty 2026-12-29, niewydany: Codex i Cursor działają z `plugin/` ([pomiar](plany/LEKKA_INSTALACJA/POMIAR_E4.md)), w Codeksie potwierdzone na żywo. Po aktualizacji użytkownik Codeksa akceptuje hooki od nowa (P-110),
+  a użytkownik Cursora uruchamia instalator z nowej ścieżki. Następny jest E5: dokumenty i wydanie, numer wybiera Łukasz.
   Aneks B z 2026-12-28: baza `v4.2.1`, nowy zakres E2; porzucone wersje z cache kasuje sam Claude Code.
 - **Czeka na odbiór i zamknięcie: [USPRAWNIENIA_PANELU](plany/USPRAWNIENIA_PANELU/STATUS.md)** — ZAAKCEPTOWANY 2026-12-22, 8 etapów:
   wszystkie zamknięte i wydane w 4.0.0 (panel 0.27.0): nowa rama, „Teraz” na wejściu, komendy w kaflach, przebudowane Koszty, Dokumenty,

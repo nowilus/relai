@@ -266,8 +266,10 @@ if (codexMarketplace) {
   const entry = Array.isArray(codexMarketplace.plugins) && codexMarketplace.plugins.find((item) => item.name === 'relai');
   if (!entry) bledy.push('marketplace Codeksa nie ma wpisu relai');
   else {
-    if (!entry.source || entry.source.source !== 'local' || entry.source.path !== './') {
-      bledy.push('marketplace Codeksa musi wskazywac lokalny korzen repozytorium przez source.path "./"');
+    const zrodlo = entry.source || {};
+    const wymagane = './' + PLUGIN_DIR;
+    if (zrodlo.source !== 'local' || zrodlo.path !== wymagane) {
+      bledy.push('marketplace Codeksa: zrodlo ' + zrodlo.source + ' "' + zrodlo.path + '" zamiast local "' + wymagane + '"');
     }
     if (!entry.policy || entry.policy.installation !== 'AVAILABLE' || entry.policy.authentication !== 'ON_INSTALL') {
       bledy.push('marketplace Codeksa musi deklarowac policy AVAILABLE/ON_INSTALL');

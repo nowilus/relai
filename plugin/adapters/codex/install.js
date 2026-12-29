@@ -89,7 +89,7 @@ if (require.main === module) {
   const args = process.argv.slice(2);
   const target = args.find((arg) => !arg.startsWith('--'));
   if (!target || args.some((arg) => !['--uninstall', target].includes(arg))) {
-    process.stderr.write('Usage: node adapters/codex/install.js <project> [--uninstall]\n');
+    process.stderr.write('Usage: node plugin/adapters/codex/install.js <project> [--uninstall]\n');
     process.exit(2);
   }
   const project = path.resolve(target);

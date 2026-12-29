@@ -32,6 +32,9 @@ test('validator rejects a manual duplicate of a core file and a faulty optional 
   fs.appendFileSync(path.join(copy, 'plugin', 'core', 'process', 'resume.js'), "\nconst outside = () => require('../../../site/package.json');\n");
   const market = path.join(copy, '.claude-plugin', 'marketplace.json');
   fs.writeFileSync(market, fs.readFileSync(market, 'utf8').replace('"source": "./plugin"', '"source": "./"'));
+  // LEKKA_INSTALACJA E4: with "./" Codex reports success, copies the whole repository and finds no skill in it.
+  const codexMarket = path.join(copy, '.agents', 'plugins', 'marketplace.json');
+  fs.writeFileSync(codexMarket, fs.readFileSync(codexMarket, 'utf8').replace('"path": "./plugin"', '"path": "./"'));
   // SLOWNIK_RZEMIOSLA E2: an optional skill outside the manifest, with a description over the limit.
   const faulty = path.join(copy, 'plugin', 'core', 'optional-skills', 'faulty-skill');
   fs.mkdirSync(faulty);
@@ -50,6 +53,14 @@ test('validator rejects a manual duplicate of a core file and a faulty optional 
   assert.match(result.stderr, /sciezka poza pluginem: core\/process\/resume\.js: "\.\.\/\.\.\/\.\.\/site\/package\.json" wychodzi poza plugin/);
   assert.equal(result.stderr.match(/wychodzi poza plugin/g).length, 1, result.stderr);
   assert.match(result.stderr, /marketplace\.json \(relai\): zrodlo "\.\/" zamiast "\.\/plugin"/);
+  assert.match(result.stderr, /marketplace Codeksa: zrodlo local "\.\/" zamiast local "\.\/plugin"/);
+});
+
+test('both marketplaces of this repository point at the plugin folder', () => {
+  const read = (...parts) => JSON.parse(fs.readFileSync(path.join(ROOT, ...parts), 'utf8')).plugins.find((item) => item.name === 'relai').source;
+  assert.equal(read('.claude-plugin', 'marketplace.json'), './plugin');
+  assert.deepEqual(read('.agents', 'plugins', 'marketplace.json'), { source: 'local', path: './plugin' });
+  assert.ok(fs.existsSync(path.join(ROOT, 'plugin', '.codex-plugin', 'plugin.json')));
 });
 
 test('validator rejects a version drift in the README banner or in STATE "Gdzie jesteśmy"', (t) => {

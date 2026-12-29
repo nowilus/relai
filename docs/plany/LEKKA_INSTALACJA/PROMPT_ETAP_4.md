@@ -88,20 +88,20 @@ plugin/core/tools/release-layout.js    # raport wydania porównuje nowy układ z
 Każdy punkt Weryfikacji, który przeszedł, odhaczasz w `PROMPT_ETAP_4.md` (`- [ ]` → `- [x]`)
 zaraz po jego sprawdzeniu, nie na końcu etapu; punkt, który nie przeszedł, zostaje pusty.
 
-- [ ] Model sesji ma klasę `strong` albo wyższą; `git status --short` przed pracą pokazuje najwyżej `.claude/launch.json`.
-- [ ] `node plugin/core/tools/validate-adapters.js` → kod 0 ze źródłem `"./plugin"`; ze źródłem `"./"` → czerwień (test i próba na drzewie).
-- [ ] `node plugin/adapters/codex/generate-skills.js --verify` → kod 0.
-- [ ] Codex z osobnym `CODEX_HOME`: plugin zainstalowany z `plugin/`, 16 komend i 4 skille w pakiecie, wszystkie pliki z `hooks/hooks.json` istnieją, brak `docs/` i `site/`; waga i liczba plików w `POMIAR_E4.md`.
-- [ ] Codex, przejście 4.2.1 → układ `plugin/` na marketplace próbnym: wynik i kroki dla użytkownika zapisane w `POMIAR_E4.md`.
-- [ ] **Bramka manualna R3:** zrzut z Codeksa od Łukasza pokazuje skille RelAI i skutek hooka startu; cytat jego słów we wpisie.
-- [ ] Prawdziwa konfiguracja Codeksa po próbach: `~/.codex/config.toml` porównany z kopią sprzed prób, każda różnica wyjaśniona albo cofnięta.
-- [ ] Cursor: instalacja, ponowna instalacja ze starej ścieżki i deinstalacja na projekcie próbnym; hook startu daje kontekst, a skan sekretów zatrzymuje podłożony wzorzec.
-- [ ] Testy: jednostkowe sekcji z `test-scope.js plan` (zdanie „Zakres testów: …” przed pierwszą komendą, każdy przebieg z `record`); `test-scope.js check` z kodem 0.
-- [ ] `node plugin/core/tools/release-check.js --json --skrot` → 0 czerwonych.
-- [ ] Wpis w `docs/DZIENNIK.md` na końcu sekcji „Wpisy”, z podpisem i cytatami każdego „tak”.
-- [ ] Pełny zestaw jednostkowy raz, przed commitem: `test-scope.js plan --zamkniecie`, komendy z wyniku z `record`. Zastana czerwień: Film, jedna porażka (test muzyki, brak `node_modules` w `docs/zasoby/film/zrodla`);
+- [x] Model sesji ma klasę `strong` albo wyższą; `git status --short` przed pracą pokazuje najwyżej `.claude/launch.json`.
+- [x] `node plugin/core/tools/validate-adapters.js` → kod 0 ze źródłem `"./plugin"`; ze źródłem `"./"` → czerwień (test i próba na drzewie).
+- [x] `node plugin/adapters/codex/generate-skills.js --verify` → kod 0.
+- [x] Codex z osobnym `CODEX_HOME`: plugin zainstalowany z `plugin/`, 16 komend i 4 skille w pakiecie, wszystkie pliki z `hooks/hooks.json` istnieją, brak `docs/` i `site/`; waga i liczba plików w `POMIAR_E4.md`.
+- [x] Codex, przejście 4.2.1 → układ `plugin/` na marketplace próbnym: wynik i kroki dla użytkownika zapisane w `POMIAR_E4.md`.
+- [x] **Bramka manualna R3:** zrzut z Codeksa od Łukasza pokazuje skille RelAI i skutek hooka startu; cytat jego słów we wpisie.
+- [x] Prawdziwa konfiguracja Codeksa po próbach: `~/.codex/config.toml` porównany z kopią sprzed prób, każda różnica wyjaśniona albo cofnięta.
+- [x] Cursor: instalacja, ponowna instalacja ze starej ścieżki i deinstalacja na projekcie próbnym; hook startu daje kontekst, a skan sekretów zatrzymuje podłożony wzorzec.
+- [x] Testy: jednostkowe sekcji z `test-scope.js plan` (zdanie „Zakres testów: …” przed pierwszą komendą, każdy przebieg z `record`); `test-scope.js check` z kodem 0.
+- [x] `node plugin/core/tools/release-check.js --json --skrot` → 0 czerwonych.
+- [x] Wpis w `docs/DZIENNIK.md` na końcu sekcji „Wpisy”, z podpisem i cytatami każdego „tak”.
+- [x] Pełny zestaw jednostkowy raz, przed commitem: `test-scope.js plan --zamkniecie`, komendy z wyniku z `record`. Zastana czerwień: Film, jedna porażka (test muzyki, brak `node_modules` w `docs/zasoby/film/zrodla`);
       każda inna porażka nie przechodzi.
-- [ ] Katalog roboczy `.claude/relai/work/LEKKA_INSTALACJA/E4/` przejrzany raportem (`node .claude/relai/tools/clean-work.js raport`; otwarty etap raport pomija —
+- [x] Katalog roboczy `.claude/relai/work/LEKKA_INSTALACJA/E4/` przejrzany raportem (`node .claude/relai/tools/clean-work.js raport`; otwarty etap raport pomija —
       wtedy `find`/`du`) i skasowany po „tak”; liczby przed i po we wpisie. Artefakty spoza katalogu wypisane z nazwy z tym, co się z nimi stało.
 
 ## Na koniec (rytuał obowiązkowy — bez niego etap nie jest ukończony)

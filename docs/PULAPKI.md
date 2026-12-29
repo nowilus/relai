@@ -8,6 +8,20 @@ Specyfikacja: `SPEC_PULAPKI.md`.
 
 ## Pułapki
 
+### P-110 — Codex: każda aktualizacja pluginu unieważnia zaufanie wszystkich jego hooków, a złe źródło pluginu instaluje się „z sukcesem” · 2026-12-29 · AKTYWNA
+
+- **Objaw 1:** po `codex plugin marketplace upgrade` wszystkie hooki pluginu mają stan `modified`, choć `hooks.json` się nie zmienił.
+  **Przyczyna:** obok `trusted_hash` (wpis hooka) `~/.codex/config.toml` trzyma `trusted_content_hash`, czyli skrót treści całego pluginu. Zmienia go nawet podbicie numeru wersji.
+  **Obejście:** człowiek akceptuje hooki w `/hooks` po każdej aktualizacji.
+- **Objaw 2:** `codex plugin add` kończy się kodem 0, a na liście nie ma ani jednego skilla. **Przyczyna:** `source.path` wskazuje folder bez `.codex-plugin/plugin.json`; Codex kopiuje cały folder i nie zgłasza błędu.
+  **Obejście:** liczysz skille w `codex debug prompt-input`, nie ufasz kodowi wyjścia.
+- **Objaw 3:** hooki pluginu padają w otwartej sesji po aktualizacji (`codex_hook_timing … status=Failed` w `~/.codex/logs_2.sqlite`). **Przyczyna:** Codex kasuje katalog starej wersji od razu, a sesja nadal go wskazuje.
+  **Obejście:** przed aktualizacją zamykasz sesje Codeksa.
+- **Odczyt stanu bez człowieka:** `codex app-server` na stdin dostaje `initialize`, `initialized` i `hooks/list` z polem `cwds`; odpowiedź niesie `trustStatus` i `currentHash` (oba skróty po ukośniku). Na dużym pakiecie odpowiedź przychodzi po kilku sekundach,
+  więc czekasz na nią, a nie stały czas.
+- **Próba bez ruszania konfiguracji:** osobny `CODEX_HOME`. Marketplace typu `git` z lokalnego repozytorium daje `url.<repo>.insteadOf` podane przez `GIT_CONFIG_COUNT`; serwer HTTP jest zbędny.
+- **Zasięg:** Codex CLI 0.179.0, Windows 11; pomiar LEKKA_INSTALACJA E4. Uzupełnia P-054.
+
 ### P-109 — Git przy dużych przenosinach: `diff -M` myli pary identycznych plików, a `hash-object` pokazuje zmiany, których nie ma · 2026-12-29 · AKTYWNA
 
 - **Objaw 1:** po przeniesieniu katalogu `git diff -M` łączy plik Claude Code z identyczną kopią Codeksa, więc raport widzi przejście między adapterami zamiast przenosin.

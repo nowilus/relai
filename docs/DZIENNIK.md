@@ -783,3 +783,42 @@ Autor: RelAI (Opus 5.6) + Lukasz
 - Skrypty filmu czytają pliki z commitu-kotwicy, który ma stary układ. Przesunięcie kotwicy za ten commit wymaga ścieżek `plugin/` w `dzien.mjs`, `slowa.mjs` i `manifest.mjs`.
 
 **Do zrobienia przez człowieka:** —
+
+### 2026-12-29 — LEKKA_INSTALACJA E4: Codex i Cursor działają z `plugin/`
+
+Autor: RelAI (Opus 5.6) + Lukasz
+
+**Zrobione:**
+
+- Marketplace Codeksa wskazuje `"./plugin"`. Walidator wymaga tego źródła, liczonego z `plugin-root.js`, i nazywa zastane oraz oczekiwane.
+- Polecenia instalacji w `install.js` i README obu adapterów mają ścieżkę `plugin/adapters/…`, a polecenie pre-commit w adapterze Cursora `plugin/core/…`. README Cursora mówi o ponownej instalacji po aktualizacji z 4.2.1 albo starszej.
+- Testy: złe źródło Codeksa daje czerwień, oba marketplace wskazują `plugin/`, ponowna instalacja Cursora podmienia hooki ze starej ścieżki i zostawia cudze.
+- [POMIAR_E4](plany/LEKKA_INSTALACJA/POMIAR_E4.md) ze zdaniami do notatek wydania, wersja 5 instrukcji adaptera Codeksa w `ARTEFAKTY.md`, pułapka P-110, lekcja L-0450, [PROMPT_ETAP_5](plany/LEKKA_INSTALACJA/PROMPT_ETAP_5.md).
+
+**Zweryfikowane — jak dokładnie:**
+
+- `validate-adapters.js`: kod 0 na drzewie, kod 1 na klonie ze źródłem `"./"`. Nowy test był czerwony przed zmianą. `generate-skills.js --verify`: kod 0.
+- Codex 0.179.0 na osobnym `CODEX_HOME`: 16 komend i 4 skille w pakiecie, 15 na liście modelu, sześć plików hooków istnieje, brak `docs/` i `site/`. Ze źródłem `"./"` instalacja też kończy się kodem 0, ale skilli jest 0.
+- Przejście 4.2.1 → `plugin/`: samo `codex plugin marketplace upgrade`, 266,5 MB (2231 plików) → 5,8 MB (603 pliki). Zaufanie pięciu hooków zmienia się z `trusted` na `modified`; ten sam skutek ma podbicie samego numeru.
+- **Bramka R3 na żywo:** zrzut Łukasza z jego Codeksa, 15 skilli i kontekst hooka startu; ocena: „Tak, działa (Rekomendowane)”. „Hook failed, code 7” na zrzucie to jego własny hook `Stop` (log Codeksa: `source="user"`), nie RelAI.
+  Hook `SessionEnd` RelAI nie uruchomił się przy zamykaniu tej sesji, bo 85 s wcześniej przywróciłem 4.2.1 i skasowany został katalog, na który wskazywała. Notatki wydania każą zamknąć sesje przed aktualizacją.
+- Zgody na zmiany w `~/.codex`: „Tak, odłącz (Rekomendowane)”, „Tak, podłącz (Rekomendowane)”, „Tak, zainstaluj (Rekomendowane)”; powrót: „Tak, odłącz (Rekomendowane)”, „Tak, dodaj (Rekomendowane)”, „Tak, zainstaluj (Rekomendowane)”.
+  Po powrocie 4.2.1 z GitHuba. `config.toml` różni się od kopii tylko miejscem wpisu marketplace i sześcioma skrótami treści hooków (pięć RelAI, jeden `ecc`).
+- Cursor na projekcie próbnym: instalacja z drzewa 4.2.1, ponowna z `plugin/`, hook startu z kontekstem, `deny` dla podłożonego klucza i cisza dla zwykłej treści, deinstalacja z `CLAUDE.md` i `docs/` bez zmian. Żywej sesji Cursora nie było.
+- Ocena wpływu przez subagenta przed testami; sekcje z planu zakresu zielone, `test-scope.js check` kod 0.
+- Pełny zestaw jednostkowy, 21 komend z `record`: 20 zielonych, w tym rdzeń 756, panel rdzenia 433, strona 135, mod panel 1700. Film 21 z 22, zostaje znany test muzyki (`muzyka.test.mjs`).
+- Raport wydania: najpierw 1 czerwona (brak wpisu README Codeksa w rejestrze artefaktów), po wpisie 0.
+- Katalog roboczy E4: ok. 58,5 tys. plików i 2,2 GB przed, 0 po. Zgoda: „Tak, skasuj (Rekomendowane)”. Poza nim powstały dwie sesje próbne w `~/.codex/sessions/2026/12/29/`; zostają.
+- Uchybienie: dwa razy użyłem gołego `cd` w Bashu mimo reguły z `CLAUDE.md` (L-0298, L-0302). Katalog sesji przesunął się raz, bez skutku dla plików.
+
+**Świadomie odłożone:**
+
+- Nieaktualne dokumenty z listy w `POMIAR_E4.md` — E5.
+- Po deinstalacji w Cursorze zostaje skill `craft-anchors` położony przez hook startu. Tak jest od 4.2.0, przenosiny tego nie zmieniły.
+- `plugin/adapters/claude-code/hooks/.claude/` to 55 ignorowanych przez gita plików z października i listopada. Trafiają do instalacji z lokalnego folderu, z gita nie. Do skasowania po zgodzie.
+- W `~/.codex/config.toml` został marketplace `relai-codex-dev` bez manifestu; przez niego `codex plugin marketplace list` kończy się błędem. Należy do wstrzymanego PANEL_CODEX.
+- 28 grudnia między 19:33 a 19:53 log Codeksa ma 63 błędy hooków RelAI w czterech sesjach, na wersji sprzed tego etapu. Pasuje do aktualizacji pluginu przy otwartych sesjach (P-110), ale tego nie sprawdziłem.
+
+**Do zrobienia przez człowieka:**
+
+- Zaakceptować hooki RelAI 4.2.1 w Codeksie (`/hooks`). Do tego czasu mogą nie działać, także skan sekretów.

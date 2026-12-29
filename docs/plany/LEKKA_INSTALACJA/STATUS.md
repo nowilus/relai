@@ -12,13 +12,14 @@ jedno, w E5.
 | E1 | Pomiar przejścia (bramka) | ZREALIZOWANY 2026-12-28 | [PROMPT_ETAP_1.md](PROMPT_ETAP_1.md) | werdykt PRZECHODZI, [POMIAR_E1](POMIAR_E1.md) |
 | E2 | Porządek we wpisach instalacji | ZREALIZOWANY 2026-12-28 | [PROMPT_ETAP_2.md](PROMPT_ETAP_2.md) | zakres z Aneksu B: raport, wpisy nieistniejących folderów po „tak”, polecenia aktualizacji; grupa w `/relai-clean` + przycisk w kokpicie `relai-mods` |
 | E3 | Przenosiny i narzędzia repo | ZREALIZOWANY 2026-12-29 | [PROMPT_ETAP_3.md](PROMPT_ETAP_3.md) | 596 plików w `plugin/`, mapa, walidator, `pre-push`, CI, strona |
-| E4 | Codex i Cursor | GOTOWY DO STARTU | [PROMPT_ETAP_4.md](PROMPT_ETAP_4.md) | pomiar na żywo w Codeksie (bramka manualna) |
-| E5 | Dokumenty i wydanie | OCZEKUJE | — | numer wydania — decyzja Łukasza (sekcja 9 planu) |
+| E4 | Codex i Cursor | ZREALIZOWANY 2026-12-29 | [PROMPT_ETAP_4.md](PROMPT_ETAP_4.md) | werdykt PRZECHODZI, [POMIAR_E4](POMIAR_E4.md); Codeksa potwierdził na żywo Łukasz |
+| E5 | Dokumenty i wydanie | GOTOWY DO STARTU | [PROMPT_ETAP_5.md](PROMPT_ETAP_5.md) | numer wydania — decyzja Łukasza (sekcja 9 planu) |
 
 ## Bramki manualne
 
 - **Przycisk „Posprzątaj” w kokpicie `relai-mods` na żywo** · źródło: wpis dziennika 2026-12-28 (E2), punkt 7 Weryfikacji E2 · status **OTWARTA** · da się sprawdzić po wydaniu w E5: kokpit bierze narzędzie
   z zainstalowanego pluginu `relai`, a 4.2.1 go nie ma. Do obejrzenia: liczba wpisów, karta „Tak / Nie”, zdanie po usunięciu
+- **Akceptacja hooków RelAI w Codeksie Łukasza (`/hooks`)** · źródło: wpis dziennika 2026-12-29 (E4) · status **OTWARTA** · po powrocie na 4.2.1 z GitHuba skróty zaufania dotyczą wersji próbnej. Po wydaniu w E5 akceptacja będzie potrzebna jeszcze raz (P-110)
 
 ## Dziennik wdrożenia
 
@@ -48,3 +49,6 @@ jedno, w E5.
 - 2026-12-29 — E3 rozpoczęty.
 - 2026-12-29 — E3 zrealizowany: warstwa wykonawcza w `plugin/`, źródło `"./plugin"`, raport wydania rozpoznaje przenosiny (0 czerwonych, także z `--rev`), świeża sesja z `plugin/` ma 16 komend, 4 skille i 4 agentów.
   `PROMPT_ETAP_4.md` wygenerowany, E4 gotowy do startu. Do E4 Codex zainstalowany z tego drzewa nie działa, a push `main` udostępnia nowy układ użytkownikom.
+- 2026-12-29 — E4 rozpoczęty.
+- 2026-12-29 — E4 zrealizowany, werdykt **PRZECHODZI** ([POMIAR_E4](POMIAR_E4.md)): źródło Codeksa `"./plugin"`, w Codeksie 15 skilli i kontekst startu na żywo, Cursor po ponownej instalacji ma hooki z `plugin/`. Każda aktualizacja w Codeksie wymaga ponownej akceptacji hooków.
+  Codex Łukasza wrócił na 4.2.1 z GitHuba. `PROMPT_ETAP_5.md` wygenerowany, E5 gotowy do startu; `main` nadal bez pushu.

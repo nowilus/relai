@@ -27,7 +27,7 @@ z sandboxem `read-only` albo `workspace-write`; flag omijających sandbox narzę
 ```text
 codex plugin marketplace add <ścieżka-do-relai>
 codex plugin add relai@relai
-node <ścieżka-do-relai>/adapters/codex/install.js <projekt>
+node <ścieżka-do-relai>/plugin/adapters/codex/install.js <projekt>
 ```
 
 Instalator projektu zachowuje zastane `AGENTS.md` i `CLAUDE.md`: kopiuje je do

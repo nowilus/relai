@@ -2,9 +2,9 @@
 'use strict';
 // RelAI / adapter Cursor: instalator.
 //
-//   node adapters/cursor/install.js <katalog-projektu>
-//   node adapters/cursor/install.js <katalog-projektu> --bez-skanu
-//   node adapters/cursor/install.js <katalog-projektu> --uninstall
+//   node plugin/adapters/cursor/install.js <katalog-projektu>
+//   node plugin/adapters/cursor/install.js <katalog-projektu> --bez-skanu
+//   node plugin/adapters/cursor/install.js <katalog-projektu> --uninstall
 //
 // Co robi instalacja (kolejnosc jest tresciwa, nie kosmetyczna):
 //   1) reguly zawsze-w-kontekscie  -> <projekt>/.cursor/rules/relai-*.mdc
@@ -93,7 +93,7 @@ function wersja() {
 
 function uzycie(msg) {
   process.stderr.write('RelAI install (Cursor): ' + msg + '\n');
-  process.stderr.write('Uzycie: node adapters/cursor/install.js <katalog-projektu> [--bez-skanu] [--uninstall]\n');
+  process.stderr.write('Uzycie: node plugin/adapters/cursor/install.js <katalog-projektu> [--bez-skanu] [--uninstall]\n');
   process.stderr.write('  --bez-skanu  swiadomie pomija hook skanu sekretow (projekt bez Node.js)\n');
   process.exit(2);
 }
@@ -305,7 +305,7 @@ function install(projekt, bezSkanu) {
   if (bezSkanu) {
     process.stdout.write('UWAGA: skan sekretow zostal SWIADOMIE pominiety (--bez-skanu). Twarda blokada ' +
       'zapisu sekretu w tym projekcie NIE dziala; zostaje regula .cursor/rules/relai-guardrails.mdc ' +
-      'i gitowy pre-commit: node core/guardrails/install-precommit.js <projekt>\n');
+      'i gitowy pre-commit: node plugin/core/guardrails/install-precommit.js <projekt>\n');
   } else {
     process.stdout.write('Uwaga (zmierzone 2026-08-12): hook skanu jest wolany przez opakowanie powloki, ' +
       'zeby brak Node.js nie zniknal po cichu — bez interpretera opakowanie konczy sie kodem 2, czyli ' +
